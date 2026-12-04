@@ -84,7 +84,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
     #       display_name → human label used in admin UI config-sets page
     #       level        → depth in the DAG tree (global=0, its children=1, …)
     #                      psd and preprocess are both level=1 (both branch off global)
-    #       cli          → msnoise sub-command token list to run this category's worker
+    #       cli          → ``msnoise`` sub-command token list to run this category's worker
     #                      None for pass-through categories (filter, global) — no jobs
     #
     # Plugin packages can add entries via msnoise.plugins.workflow_chains:

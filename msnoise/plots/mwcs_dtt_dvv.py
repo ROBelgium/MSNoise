@@ -6,9 +6,9 @@ written by :mod:`msnoise.s07_compute_dvv`.
 
 Example:
 
-``msnoise cc dtt plot mwcs_dtt`` will plot all defaults.
+``msnoise cc dtt dvv plot mwcs_dvv`` will plot all defaults.
 
-``msnoise cc dtt plot mwcs_dtt -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
+``msnoise cc dtt dvv plot mwcs_dvv -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
 component ZZ.
 
 .. image:: ../.static/dvv.png
@@ -29,7 +29,7 @@ def main(preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=None, refst
     """Plot network-level dv/v from the MWCS-DTT aggregate.
 
     Requires the ``mwcs_dtt_dvv`` step to have been run first
-    (``msnoise dtt dvv compute_mwcs_dtt_dvv``).
+    (``msnoise cc dtt dvv compute_mwcs_dtt_dvv``).
 
     :param dvvid: ``mwcs_dtt_dvv`` config set number.
     :param stackid_item: 1-based index into ``params.stack.mov_stack``.

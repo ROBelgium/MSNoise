@@ -8,7 +8,7 @@ computed by the MWCS-DTT step.
 
 Example:
 
-``msnoise cc dtt plot dtt BE.UCC.-- BE.MEM.-- 2023-06-15 -f 1 -w 1 -d 1``
+``msnoise cc dtt plot mwcs_dtt_day BE.UCC.-- BE.MEM.-- 2023-06-15 -f 1 -w 1 -d 1``
 will plot MWCS scatter + DTT regression for that day:
 
 .. image:: .static/dtt.png
@@ -67,7 +67,8 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
                                         refstack=refstackid, mwcs=mwcsid,
                                         mwcs_dtt=mwcsdttid)
 
-    # DTT lag window params
+    # DTT lag window params (from the mwcs_dtt lineage)
+    params = dtt_result.params
     dtt_lag    = params.mwcs_dtt.dtt_lag
     dtt_v      = params.mwcs_dtt.dtt_v
     dtt_minlag = params.mwcs_dtt.dtt_minlag

@@ -256,11 +256,11 @@ call low-level ``core.io`` functions.  The recommended interface is
 
     # Stacked CCFs
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1, stack=1)
-    da = r.get_ccf("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ", ("1D", "1D"))
+    da = r.get_ccf("BE.UCC.00:BE.MEM.00", "ZZ", ("1D", "1D"))
 
     # Raw (pre-stack) CC outputs — only cc in lineage needed
     r_cc = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)
-    da = r_cc.get_ccf_raw("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ",
+    da = r_cc.get_ccf_raw("BE.UCC.00:BE.MEM.00", "ZZ",
                            date="2023-01-01", kind="all")
 
     # dv/v via MWCS

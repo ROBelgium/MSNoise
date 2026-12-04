@@ -204,7 +204,11 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                 pre_filt=params.preprocess.response_prefilt, taper=False)
         except Exception as exc:
             logger.error(
-                f"Bad or no instrument response for {stream[0].id}: {exc}")
+                f"No usable instrument response for {stream[0].id} "
+                f"(response_path={getattr(params.global_, 'response_path', '?')!r}): "
+                f"{exc}. Import the StationXML with 'msnoise utils "
+                f"import-stationxml FILE', or set "
+                f"'msnoise config set preprocess.remove_response N'.")
             return _Stream()
 
     for tr in stream:

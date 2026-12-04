@@ -3,64 +3,63 @@
 How To's - Recipes
 ==================
 
-Run MSNoise only to have Power Spectral Densities and Spectrograms:
--------------------------------------------------------------------
+Run MSNoise only to have Power Spectral Densities
+-------------------------------------------------
 
 This recipe is a kind of "let's check noise content rapidly":
 
 .. code-block:: sh
 
-    msnoise db init --tech 1
+    msnoise db init --tech 1 -y
+    msnoise datasource set local --uri /path/to/archive --structure SDS
+    msnoise utils import-stationxml /path/to/stationxml/*.xml   # responses are needed
 
-    msnoise config set startdate=2019-01-01
-    msnoise config set enddate=2019-02-01
-    msnoise config set response_path=/path/to/response_files
+    msnoise config set global.startdate 2019-01-01
+    msnoise config set global.enddate 2019-02-01
 
-    msnoise scan_archive --path /path/to/archive --recursively
-    msnoise populate --fromDA
-    msnoise db update_loc_chan
-    msnoise new_jobs --init --nocc
-
-    msnoise admin # check the qc_* parameters
-
+    msnoise scan_archive --init
+    msnoise new_jobs --init
     msnoise qc compute_psd
-    msnoise qc plot_psd YA.UV05.00.HHZ
+    msnoise qc compute_psd_rms
+
+The PSD results are read with
+:meth:`MSNoiseResult.get_psd <msnoise.results.MSNoiseResult.get_psd>`.
 
 
 Run the simplest MSNoise run ever
 ---------------------------------
 
-This recipe is a kind of "let's check this data rapidly":
+This recipe is a kind of "let's check this data rapidly" (see
+:doc:`getting_started` for the explained version):
 
 .. code-block:: sh
 
-    msnoise db init --tech 1
+    msnoise db init --tech 1 -y
+    msnoise datasource set local --uri /path/to/archive --structure SDS
+    msnoise utils import-stationxml /path/to/stationxml/*.xml
 
-    msnoise config set startdate=2019-01-01
-    msnoise config set enddate=2019-02-01
-    msnoise config set overlap=0.5
-    msnoise config set mov_stack=1,5,10
+    msnoise config set global.startdate 2019-01-01
+    msnoise config set global.enddate 2019-02-01
+    msnoise config set cc.overlap 0.5
+    msnoise config set stack.mov_stack "(('1D','1D'),('5D','1D'),('10D','1D'))"
+    msnoise config set filter.freqmin 0.1
+    msnoise config set filter.freqmax 1.0
 
-    msnoise scan_archive --path /path/to/archive --recursively
-    msnoise populate --fromDA
-    msnoise db update_loc_chan
+    msnoise scan_archive --init
     msnoise new_jobs --init
-
-    msnoise admin # add 1 filter in the Filter table
-    # or
-    msnoise db execute "insert into filters (ref, low, mwcs_low, high, mwcs_high, mwcs_wlen, mwcs_step, used) values (1, 0.1, 0.1, 1.0, 1.0, 12.0, 4.0, 1)"
 
     # Option A: run all steps automatically (recommended)
     msnoise utils run_workflow
 
-    # Option B: step by step
+    # Option B: step by step (this order)
+    msnoise cc preprocess
     msnoise cc compute_cc
+    msnoise cc stack
     msnoise cc stack_refstack
-    msnoise cc stack -m
     msnoise cc dtt compute_mwcs
     msnoise cc dtt compute_mwcs_dtt
     msnoise cc dtt dvv compute_mwcs_dtt_dvv
-    msnoise cc dtt plot dvv
+    msnoise cc dtt dvv plot mwcs_dvv
 
 
 .. _run_workflow:

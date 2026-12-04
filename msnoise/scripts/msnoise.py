@@ -274,7 +274,7 @@ def info_plugins(db):
 @click.option('-t', '--threads', default=1, help='Number of threads to use \
 (only affects modules that are designed to do parallel processing)')
 @click.option('-d', '--delay', default=1,  help='In the case of multi-threading'
-                    ', defines the number of seconds to wait before lauching '
+                    ', defines the number of seconds to wait before launching '
                     'the next thread. Defaults to [1] second ')
 @click.option('-c', '--custom', default=False, is_flag=True, help='Use custom \
  file for plots. To use this, copy the plot script here and edit it.')
@@ -318,6 +318,34 @@ def admin(port, host, debug):
     """
     from ..msnoise_admin import main
     main(port=port, host=host, debug=debug)
+
+_LEGACY_1X = {
+    "install": "msnoise db init",
+    "upgrade_db": "msnoise db upgrade",
+    "compute_cc": "msnoise cc compute_cc",
+    "stack": "msnoise cc stack  (then: msnoise cc stack_refstack)",
+    "compute_mwcs": "msnoise cc dtt compute_mwcs",
+    "compute_dtt": "msnoise cc dtt compute_mwcs_dtt  (then: msnoise cc dtt dvv compute_mwcs_dtt_dvv)",
+    "compute_stretching": "msnoise cc dtt compute_stretching",
+    "bugreport": "msnoise utils bugreport",
+}
+
+
+def _make_legacy(old, new):
+    @cli.command(name=old, hidden=True,
+                 context_settings=dict(ignore_unknown_options=True,
+                                       allow_extra_args=True))
+    def _legacy():
+        click.secho(f"'msnoise {old}' is a MSNoise 1.x command. In 2.x use: {new}\n"
+                    f"Or run the whole workflow with 'msnoise utils run_workflow'.",
+                    fg='yellow', err=True)
+        sys.exit(2)
+    return _legacy
+
+
+for _old, _new in _LEGACY_1X.items():
+    _make_legacy(_old, _new)
+
 
 @cli.group(cls=OrderedGroup)
 def datasource():
@@ -757,6 +785,18 @@ def db_upgrade():
 
     click.echo(f"✓ DB upgrade complete: {added} new parameter(s) added across "
                f"{len(csv_files)} categories.")
+    try:
+        from ..core.workflow import (create_workflow_steps_from_config_sets,
+                                     create_workflow_links_from_steps)
+        _db = connect()
+        n_steps, _, _ = create_workflow_steps_from_config_sets(_db)
+        n_links, _, _ = create_workflow_links_from_steps(_db)
+        _db.close()
+        if n_steps or n_links:
+            click.echo(f"✓ Workflow: {n_steps} step(s) and {n_links} link(s) "
+                       f"added for config sets that had none.")
+    except Exception as e:
+        click.echo(f"⚠ Could not sync workflow steps/links: {e}", err=True)
 
     # Legacy index creation (idempotent — errors are expected on up-to-date DBs)
     for stmt, label in [
@@ -985,8 +1025,15 @@ def config_set(ctx, key, value):
         except ValueError as e:
             click.echo(f"Error: {e}", err=True)
             if "not found" in str(e):
-                click.echo(f"Use 'msnoise config list {category}' to see "
-                           f"available parameters.", err=True)
+                cats = sorted({r.category for r in db.query(Config)
+                               .filter(Config.name == name)})
+                if cats:
+                    click.echo(f"'{name}' exists in: {', '.join(cats)}. Use e.g. "
+                               f"'msnoise config set {cats[0]}.{name} {value}' "
+                               f"(or {cats[0]}.N.{name} for set N).", err=True)
+                else:
+                    click.echo(f"Use 'msnoise config list {category}' to see "
+                               f"available parameters.", err=True)
             ctx.exit(1)
             return
         click.echo(f"✓  {category}.{set_number}.{name}  =  {stored}")
@@ -1156,24 +1203,49 @@ def config_reset(ctx, key):
 
 @config.command()
 @click.argument('set_name')
+@click.option('--wire/--no-wire', default=True, show_default=True,
+              help='Also create the workflow step and its links')
 @click.pass_context
-def create_set(ctx, set_name):
-    """Create a configuration set for a workflow step.
+def create_set(ctx, set_name, wire):
+    """Create a configuration set for a workflow category.
 
-    SET_NAME: Name of the workflow step (e.g., mwcs, mwcs_dtt, etc.)
+    SET_NAME: workflow category (e.g. filter, stack, mwcs, mwcs_dtt).
+
+    By default the matching workflow step (e.g. filter_2) and its links are
+    created too, so the new set is used by the next run.
+
+    \b
+    Example (second frequency band):
+      msnoise config create-set filter
+      msnoise config set filter.2.freqmin 1.0
+      msnoise config set filter.2.freqmax 2.0
     """
     from ..core.config import create_config_set
     from ..core.db import connect
+    from ..core.workflow import (create_workflow_steps_from_config_sets,
+                                 create_workflow_links_from_steps)
 
     db = connect()
-
-    set_number = create_config_set(db, set_name)
-    if set_number is not None:
-        click.echo(f"Configuration set '{set_name}' created successfully with set_number: {set_number}")
-    else:
-        click.echo(f"Error: Configuration file for '{set_name}' not found.")
-
-    db.close()
+    try:
+        set_number = create_config_set(db, set_name)
+        if set_number is None:
+            raise click.BadParameter(f"Unknown category {set_name!r} (no "
+                                     f"config_{set_name}.csv).")
+        click.echo(f"✓ Config set {set_name}_{set_number} created "
+                   f"(edit with 'msnoise config set {set_name}.{set_number}.<name> VALUE').")
+        if wire:
+            n_steps, _, err1 = create_workflow_steps_from_config_sets(db)
+            n_links, _, err2 = create_workflow_links_from_steps(db)
+            if err1 or err2:
+                click.echo(f"⚠ Workflow wiring: {err1 or err2}", err=True)
+            else:
+                click.echo(f"✓ Workflow: {n_steps} step(s), {n_links} link(s) added. "
+                           f"Check with 'msnoise config show-workflow-graph'.")
+            click.echo("  Existing results are not recomputed: create jobs for "
+                       "the new branch with 'msnoise reset <upstream step> -a -d' "
+                       "or 'msnoise new_jobs'.")
+    finally:
+        db.close()
 
 
 @config.command()
@@ -1874,8 +1946,8 @@ dtt_lineage_options = common_options(
                  context_settings=dict(ignore_unknown_options=True, ))
 @click.option('-f', '--filterid', default=1, help='Filter ID')
 @click.option('-c', '--comp', default="ZZ", help='Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ')
-@click.option('-a', '--ampli', default=1.0, help='Amplification of the individual lines on the vertical axis ('
-                                                 'default=1)')
+@click.option('-a', '--ampli', default=1.0, show_default=True,
+              help='Amplification of the individual lines on the vertical axis')
 @show_option
 @outfile_option
 @click.option('-r', '--refilter', default=None,
@@ -1933,8 +2005,8 @@ def cc_plot_interferogram(ctx, sta1, sta2,  preprocessid, ccid, filterid, stacki
 @click.argument('sta1')
 @click.argument('sta2')
 @full_options
-@click.option('-a', '--ampli', default=5.0, help='Amplification of the individual lines on the vertical axis ('
-                                                 'default=1)')
+@click.option('-a', '--ampli', default=5.0, show_default=True,
+              help='Amplification of the individual lines on the vertical axis')
 @click.option('-S', '--seismic', is_flag=True, help='Seismic style: fill the space between the zero and the positive '
                                                     'wiggles')
 @show_option
@@ -1972,8 +2044,8 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
 @click.argument('sta1')
 @click.argument('sta2')
 @full_options
-@click.option('-a', '--ampli', default=5.0, help='Amplification of the individual lines on the vertical axis ('
-                                                 'default=1)')
+@click.option('-a', '--ampli', default=5.0, show_default=True,
+              help='Amplification of the individual lines on the vertical axis')
 @show_option
 @outfile_option
 @click.option('-r', '--refilter', default=None,
