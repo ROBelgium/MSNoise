@@ -34,7 +34,7 @@ plt.style.use("ggplot")
 from obspy.core.util.attribdict import AttribDict
 
 from msnoise.core.db import connect
-from msnoise.core.compute import myCorr2, whiten
+from msnoise.core.compute import myCorr2, whiten2
 from msnoise.core.signal import winsorizing, get_preprocessed_stream
 from msnoise.results import MSNoiseResult
 
@@ -68,6 +68,7 @@ METHODS = [
 
 def ccf_for_method(win_data, method):
     """Normalise, whiten and cross-correlate one window; return the CCF."""
+    import scipy.fft as sf
     p = AttribDict({"cc": AttribDict({
         "winsorizing": method,
         "cc_sampling_rate": fs,
@@ -77,10 +78,17 @@ def ccf_for_method(win_data, method):
     normed = winsorizing(win_data.copy(), p)          # (2, n) array
     delta = 1.0 / fs
     nfft = normed.shape[1]
-    ffts = np.array([np.fft.fft(whiten(normed[i], nfft, delta,
-                                       freqmin, freqmax))
-                     for i in range(2)])
-    energy = np.array([np.sqrt(np.mean(normed[i] ** 2)) for i in range(2)])
+    # same pipeline as s03: FFT of the normalised traces, then in-place
+    # spectral whitening (brutal) band-limited to [freqmin, freqmax]
+    ffts = sf.fftn(normed, [nfft, ], axes=[1])
+    pos = np.abs(sf.fftfreq(nfft, d=delta))[:nfft // 2 + 1]
+    J = np.where((pos >= freqmin) & (pos <= freqmax))[0]
+    napod = 100
+    low = max(J[0] - napod, 0)
+    high = min(J[-1] + napod, nfft // 2)
+    whiten2(ffts, nfft, low, high, J[0], J[-1], None, "B")  # inplace
+    energy = np.real(np.sqrt(np.mean(sf.ifft(ffts, n=nfft, axis=1) ** 2,
+                                     axis=1)))
     ccfs = myCorr2(ffts, maxlag, energy, [(0, 0, 1)], normalized="NO")
     return ccfs[0]
 
