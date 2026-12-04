@@ -178,11 +178,11 @@ def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate):
     :param sampling_rate: CCF sampling rate in Hz.
     :returns: *data*, masked.
     """
-    sr   = int(sampling_rate)
-    lo   = mid - int(minlag * sr)
-    hi   = mid + int(minlag * sr)
-    lo2  = mid - int(maxlag2 * sr)
-    hi2  = mid + int(maxlag2 * sr)
+    sr   = float(sampling_rate)   # not int(): 12.5 Hz -> 12 shifted the window
+    lo   = mid - int(round(minlag * sr))
+    hi   = mid + int(round(minlag * sr))
+    lo2  = mid - int(round(maxlag2 * sr))
+    hi2  = mid + int(round(maxlag2 * sr))
     if data.ndim == 1:
         data[lo:hi] = 0.0
         data[:lo2]  = 0.0

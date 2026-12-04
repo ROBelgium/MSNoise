@@ -220,9 +220,14 @@ def main(loglevel="INFO"):
                 # Valid mask: EM != 1.0 (not flagged) AND MCOH != 0.0 (coherent)
                 valid_mask = (EM != 1.0) & (MCOH != 0.0)   # (n_times, n_lag)
 
-                # Weight matrix: w = 1/EM where valid, 0 elsewhere
-                w_raw = np.where(valid_mask, 1.0 / np.where(EM != 0, EM, 1.0), 0.0)
-                w_raw = np.where(np.isfinite(w_raw), w_raw, 1.0)
+                # Weight matrix: w = 1/EM where valid, 0 elsewhere. EM == 0
+                # (perfect fit) gets the largest weight, via the smallest
+                # positive EM, not weight 1.
+                _pos = EM[valid_mask & (EM > 0) & np.isfinite(EM)]
+                _em_floor = float(np.min(_pos)) if _pos.size else 1e-12
+                w_raw = np.where(valid_mask,
+                                 1.0 / np.maximum(np.where(np.isfinite(EM), EM, np.inf),
+                                                  _em_floor), 0.0)
                 # Zero out invalid entries so they do not contribute to sums
                 w_raw = w_raw * valid_mask
 

@@ -229,11 +229,16 @@ def main(loglevel="INFO"):
                 continue
 
             if wienerfilt:
-                c = wiener_filt(c, wiener_M, wiener_N,
-                                gap_threshold if wiener_mode == "scipy"
-                                else pd.to_timedelta(params.refstack.wiener_mlen),
+                # raw CCF rows: missing windows are absent (not NaN), so
+                # segments are split on the timestamps in both modes
+                _row_s = params.cc.corr_duration if params.cc.keep_all else 86400.0
+                _M = max(1, int(round(pd.to_timedelta(
+                    params.refstack.wiener_mlen).total_seconds() / _row_s)))
+                c = wiener_filt(c, _M, wiener_N,
+                                pd.to_timedelta(params.refstack.wiener_mlen),
                                 mode=wiener_mode,
-                                row_spacing=pd.to_timedelta(params.cc.corr_duration))
+                                row_spacing=pd.to_timedelta(_row_s, unit="s"),
+                                segment_by_time=(wiener_mode == "scipy"))
 
             # Dispatch to stack() — handles linear / pws / tfpws.
             # freqmin/freqmax from the parent filter configset (params.filter)

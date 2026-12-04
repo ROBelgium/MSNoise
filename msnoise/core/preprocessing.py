@@ -154,20 +154,26 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     # 4. Filter and downsample
     # Pre-compute SOS once per call — constant for all traces at the same
     # native sampling rate.  Avoids iirfilter+zpk2sos inside the trace loop.
-    if stream:
-        native_sr = stream[0].stats.sampling_rate
-        _nyq = 0.5 * native_sr
-        _z, _p, _k = _iirfilter(4, highpass / _nyq, btype='highpass',
-                                 ftype='butter', output='zpk')
-        _sos_hp = _zpk2sos(_z, _p, _k)
-        _needs_lp = native_sr != cc_sr
-        if _needs_lp:
-            _z, _p, _k = _iirfilter(8, lowpass / _nyq, btype='lowpass',
+    # SOS designed once per native sampling rate (traces may differ).
+    _sos_cache = {}
+
+    def _sos_for(sr):
+        if sr not in _sos_cache:
+            _nyq = 0.5 * sr
+            _z, _p, _k = _iirfilter(4, highpass / _nyq, btype='highpass',
                                      ftype='butter', output='zpk')
-            _sos_lp = _zpk2sos(_z, _p, _k)
+            hp = _zpk2sos(_z, _p, _k)
+            lp = None
+            if sr != cc_sr:
+                _z, _p, _k = _iirfilter(8, lowpass / _nyq, btype='lowpass',
+                                         ftype='butter', output='zpk')
+                lp = _zpk2sos(_z, _p, _k)
+            _sos_cache[sr] = (hp, lp)
+        return _sos_cache[sr]
 
     bad_traces = []
     for trace in stream:
+        _sos_hp, _sos_lp = _sos_for(trace.stats.sampling_rate)
         trace.data = _sosfiltfilt(_sos_hp, trace.data)
         if trace.stats.sampling_rate != cc_sr:
             trace.data = _sosfiltfilt(_sos_lp, trace.data)
