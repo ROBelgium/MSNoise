@@ -90,8 +90,8 @@ stacks, peaks = {}, {}
 for method, label in METHODS:
     acc = None
     n = 0
-    d1, d2 = stream.select(station=stations[0].split(".")[1])[0].data, \
-              stream.select(station=stations[1].split(".")[1])[0].data
+    d1 = stream.select(station=stations[0].split(".")[1], channel="*Z")[0].data
+    d2 = stream.select(station=stations[1].split(".")[1], channel="*Z")[0].data
     m = min(len(d1), len(d2))
     for start in range(0, m - corr_duration, corr_duration):
         win = np.vstack([d1[start:start + corr_duration],
