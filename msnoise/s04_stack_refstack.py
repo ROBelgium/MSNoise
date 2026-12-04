@@ -147,6 +147,7 @@ def main(loglevel="INFO"):
         # Wiener params now live on the refstack configset (params.refstack.*),
         # since refstack is no longer a child of stack and has no stack layer.
         wienerfilt  = params.refstack.wienerfilt
+        wiener_mode = getattr(params.refstack, "wiener_mode", "scipy")
         wiener_M    = None
         wiener_N    = None
         gap_threshold = None
@@ -208,7 +209,11 @@ def main(loglevel="INFO"):
                 continue
 
             if wienerfilt:
-                c = wiener_filt(c, wiener_M, wiener_N, gap_threshold)
+                c = wiener_filt(c, wiener_M, wiener_N,
+                                gap_threshold if wiener_mode == "scipy"
+                                else pd.to_timedelta(params.refstack.wiener_mlen),
+                                mode=wiener_mode,
+                                row_spacing=pd.to_timedelta(params.cc.corr_duration))
 
             # Dispatch to stack() — handles linear / pws / tfpws.
             # freqmin/freqmax from the parent filter configset (params.filter)

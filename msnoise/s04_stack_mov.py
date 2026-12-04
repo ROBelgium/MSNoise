@@ -104,6 +104,7 @@ def main(stype, loglevel="INFO"):
         wiener_mlen = params.stack.wiener_mlen
         wiener_nlen = params.stack.wiener_nlen
         wienerfilt = params.stack.wienerfilt
+        wiener_mode = getattr(params.stack, "wiener_mode", "scipy")
         wiener_M = int(pd.to_timedelta(wiener_mlen).total_seconds() / params.cc.corr_duration)
         wiener_N = int(pd.to_timedelta(wiener_nlen).total_seconds() * params.cc.cc_sampling_rate)
 
@@ -232,7 +233,11 @@ def main(stype, loglevel="INFO"):
 
             if wienerfilt:
                 _t0 = time.time()
-                dr = wiener_filt(dr, wiener_M, wiener_N, wiener_gap_threshold)
+                dr = wiener_filt(dr, wiener_M, wiener_N,
+                                 wiener_gap_threshold if wiener_mode == "scipy"
+                                 else pd.to_timedelta(wiener_mlen),
+                                 mode=wiener_mode,
+                                 row_spacing=pd.to_timedelta(params.cc.corr_duration))
                 logger.debug(f"  [timing] wiener_filt: {time.time()-_t0:.2f}s")
 
             # Validate the resampled stack (dr), not the raw windowed data (c).

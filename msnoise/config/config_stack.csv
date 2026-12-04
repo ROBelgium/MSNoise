@@ -7,3 +7,4 @@ wienerfilt,N,Apply wiener filter before stacking? Y[N],bool,Y/N
 wiener_mlen,24h,Smoothing along date axis (time delta),str,
 wiener_nlen,0.5s,Smoothing along lag time axis (time delta),str,
 tfpws_nscales,20,"Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only)",int,
+wiener_mode,scipy,Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation),str,scipy/adaptive
