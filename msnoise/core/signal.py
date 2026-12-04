@@ -186,19 +186,62 @@ def getGaps(stream, min_gap=None, max_gap=None):
 
 
 
-def winsorizing(data, params, input="timeseries", nfft=0):
-    """Clip (Winsorise) a 2-D data array in the time or frequency domain.
+def _ramn(trace, params):
+    """Running absolute mean normalisation (RAMN), Bensen et al. 2007 §2.1.
 
-    Supports both one-shot sign-clipping (``winsorizing == -1``) and
-    RMS-based clipping (``winsorizing > 0``).  When *input* is ``"fft"``
-    the array is temporarily transformed back to the time domain, clipped,
-    then re-transformed.
+    Divides the trace by the running mean of its absolute value over a
+    centred window of ``2*half_win + 1`` samples, where ``half_win`` is
+    ``params.cc.ramn_window`` (seconds) times ``params.cc.cc_sampling_rate``.
+    A window of a single sample reduces to one-bit (sign) normalisation.
+
+    If ``params.cc.ramn_eqfilt`` is set to ``"fmin,fmax"`` (Hz), the running
+    mean is computed on a copy of the trace bandpassed to the earthquake
+    band and the weights are applied to the raw trace (Bensen et al. 2007,
+    eq. 2), which strongly down-weights earthquake/coda intervals.
+
+    Edges use a shrunk window (only the available samples); windows with a
+    near-zero mean are left unnormalised (guard against division by zero).
+    """
+    import scipy.signal
+    fs = float(params.cc.cc_sampling_rate)
+    half_win = int(round(float(params.cc.ramn_window) * fs))
+    src = trace
+    eqfilt = str(getattr(params.cc, "ramn_eqfilt", "") or "")
+    if eqfilt.count(",") == 1:
+        fmin, fmax = (float(v) for v in eqfilt.split(","))
+        if 0.0 < fmin < fmax < 0.5 * fs:
+            sos = scipy.signal.butter(4, [fmin, fmax], btype="band", fs=fs,
+                                      output="sos")
+            src = scipy.signal.sosfilt(sos, trace)
+    absx = np.abs(src)
+    n = absx.shape[0]
+    if half_win < 1:
+        r = absx  # one-sample window: normalise by |d| itself (one-bit)
+    else:
+        # O(n) running mean via cumulative sum; edges shrink the window
+        c = np.concatenate(([0.0], np.cumsum(absx)))
+        idx = np.arange(n)
+        lo = np.maximum(idx - half_win, 0)
+        hi = np.minimum(idx + half_win + 1, n)
+        r = (c[hi] - c[lo]) / (hi - lo)
+    r = np.where(r < 1e-12, 1.0, r)  # zero-mean guard
+    return trace / r
+
+
+def winsorizing(data, params, input="timeseries", nfft=0):
+    """Clip or normalise a 2-D data array in the time or frequency domain.
+
+    Supports one-shot sign-clipping (``winsorizing == -1``), RMS-based
+    clipping (``winsorizing > 0``, clip at N x RMS) and running absolute
+    mean normalisation (``winsorizing == -2``, see :func:`_ramn`).  When
+    *input* is ``"fft"`` the array is temporarily transformed back to the
+    time domain, processed, then re-transformed.
 
     :param data: 1-D or 2-D array of shape ``(n_traces, n_samples)``.
     :param params: MSNoise params object; must expose ``params.cc.winsorizing``.
     :param input: ``"timeseries"`` (default) or ``"fft"``.
     :param nfft: FFT length used when *input* is ``"fft"``; ignored otherwise.
-    :returns: Clipped array (same shape as input).
+    :returns: Processed array (same shape as input).
     """
     import scipy.fft as sf
     input1D = False
@@ -219,6 +262,8 @@ def winsorizing(data, params, input="timeseries", nfft=0):
     for i in range(data.shape[0]):
         if params.cc.winsorizing == -1:
             np.sign(data[i], data[i])  # inplace
+        elif params.cc.winsorizing == -2:
+            data[i] = _ramn(data[i], params)
         elif params.cc.winsorizing != 0:
             rms = data[i].std() * params.cc.winsorizing
             np.clip(data[i], -rms, rms, data[i])  # inplace
