@@ -116,7 +116,15 @@ def smoke_db(tmp_path_factory):
     create_workflow_links_from_steps(db)
 
     params = get_params(db)
-    return db, params, root
+    yield db, params, root
+    # Close the session and dispose the engine so no sqlite connection is
+    # left unclosed at interpreter shutdown (ResourceWarning on py3.13/3.14
+    # CI, where an unraisable warning at exit can flip the exit code to 1).
+    try:
+        db.close()
+        db.get_bind().dispose()
+    except Exception:
+        pass
 
 
 # ── Constants ─────────────────────────────────────────────────────────────────
