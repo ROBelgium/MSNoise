@@ -1125,9 +1125,7 @@ def test_smoke_26_lineage_insert_race_safe(smoke_db):
     """_get_or_create_lineage_id must not crash on a concurrent-insert race:
     simulate by inserting the row externally between lookup and insert."""
     db, params, root = smoke_db
-    from ..core.workflow import _get_or_create_lineage_id, _lineage_id_for
-    from ..msnoise_table_def import declare_tables
-    schema = declare_tables()
+    from ..core.workflow import _get_or_create_lineage_id
 
     lid1 = _get_or_create_lineage_id(db, "preprocess_1/cc_1/test_race")
     assert lid1 is not None
@@ -1143,9 +1141,7 @@ def test_smoke_27_bulk_upsert_jobs_chunked_dedup(smoke_db):
     (per-chunk rollback) without raising."""
     db, params, root = smoke_db
     from ..core.workflow import bulk_upsert_jobs, query_active_steps
-    from ..msnoise_table_def import declare_tables
     import datetime as dt
-    schema = declare_tables()
     step = query_active_steps(db, "cc")[0]
     from ..core.workflow import _get_or_create_lineage_id
     lid = _get_or_create_lineage_id(db, "preprocess_1/cc_1")
