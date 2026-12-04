@@ -229,19 +229,19 @@ def _ramn(trace, params):
 
 
 def winsorizing(data, params, input="timeseries", nfft=0):
-    """Normalise a 2-D data array in the time or frequency domain.
+    """Clip or normalise a 2-D data array in the time or frequency domain.
 
     Supports one-shot sign-clipping (``winsorizing == -1``), RMS-based
     clipping (``winsorizing > 0``, clip at N x RMS) and running absolute
     mean normalisation (``winsorizing == -2``, see :func:`_ramn`).  When
     *input* is ``"fft"`` the array is temporarily transformed back to the
-    time domain, normalised, then re-transformed.
+    time domain, processed, then re-transformed.
 
     :param data: 1-D or 2-D array of shape ``(n_traces, n_samples)``.
     :param params: MSNoise params object; must expose ``params.cc.winsorizing``.
     :param input: ``"timeseries"`` (default) or ``"fft"``.
     :param nfft: FFT length used when *input* is ``"fft"``; ignored otherwise.
-    :returns: Normalised array (same shape as input).
+    :returns: Processed array (same shape as input).
     """
     import scipy.fft as sf
     input1D = False
