@@ -246,6 +246,29 @@ def distance_from_coords(x1, y1, x2, y2, coordinates="DEG"):
         return np.hypot(float(x2 - x1), float(y2 - y1)) / 1e3
 
 
+def azimuth_from_coords(x1, y1, x2, y2, coordinates="DEG"):
+    """Azimuth in degrees from point 1 to point 2 (clockwise from North).
+
+    Pure function, counterpart of :func:`distance_from_coords`.
+    """
+    if coordinates == "DEG":
+        from obspy.geodetics import gps2dist_azimuth
+        _, az, _ = gps2dist_azimuth(y1, x1, y2, x2)
+        return float(az)
+    else:
+        import math
+        return float(math.degrees(math.atan2(x2 - x1, y2 - y1)) % 360.0)
+
+
+def get_azimuth(station1, station2, coordinates="DEG"):
+    """Azimuth (deg, from North) from station1 to station2.
+
+    :param station1/station2: Station ORM objects (with X=lon, Y=lat).
+    """
+    return azimuth_from_coords(station1.X, station1.Y,
+                               station2.X, station2.Y, coordinates)
+
+
 def get_interstation_distance(station1, station2, coordinates="DEG"):
     """Returns the distance in km between `station1` and `station2`.
 

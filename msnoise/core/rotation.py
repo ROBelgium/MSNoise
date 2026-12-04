@@ -1,0 +1,106 @@
+"""Rotation of the 3x3 cross-correlation tensor into R/T coordinates.
+
+Cross-correlation is bilinear in the two traces and stacking is linear, so
+rotating the *stacked* CCF tensor is equivalent to rotating the traces
+before correlating — provided preprocessing is linear and component-uniform
+(response removal, bandpass, N x RMS clipping are fine; one-bit/RAMN and
+brutal/Hann whitening are not amplitude-preserving).
+
+Convention: for an inter-station pair A:B, R at both stations points
+along the great circle from A toward B (azimuth A->B at A, back-azimuth
++ 180 deg at B; identical on a flat Earth).  For a single-station pair A:A both sides use the same
+reference azimuth (config ``cc.rotation_azimuth_single_station``).
+"""
+
+import numpy as np
+
+__all__ = ["rotation_matrix", "rotate_ccf_tensor", "components_with_rotated", "BASE_COMPS"]
+
+# component order used for the 3x3 tensor: Z, E, N
+BASE_COMPS = ("Z", "E", "N")
+
+# rotated component labels produced from the tensor
+ROTATED_COMPS = ("ZZ", "ZR", "ZT", "RZ", "RR", "RT", "TZ", "TR", "TT")
+
+
+def rotation_matrix(azimuth_deg):
+    """3x3 rotation matrix over (Z, E, N): Z unchanged, (E, N) -> (R, T).
+
+    ``azimuth_deg`` is a compass azimuth (clockwise from North), as returned
+    by :func:`msnoise.core.stations.get_azimuth`.  T is R rotated 90 deg
+    clockwise (same as :func:`obspy.signal.rotate.rotate_ne_rt` with
+    ``ba = az + 180``)::
+
+        u_R = sin(az) * u_E + cos(az) * u_N
+        u_T = cos(az) * u_E - sin(az) * u_N
+    """
+    a = np.deg2rad(float(azimuth_deg))
+    M = np.eye(3)
+    M[1, 1] = np.sin(a)
+    M[1, 2] = np.cos(a)
+    M[2, 1] = np.cos(a)
+    M[2, 2] = -np.sin(a)
+    return M
+
+
+def rotate_ccf_tensor(ccfs, az1, az2, out_comps=ROTATED_COMPS):
+    """Rotate a tensor of CCFs into R/T coordinates.
+
+    :param ccfs: dict mapping base component pair ("ZZ", "ZE", "EN", ...)
+        to a 1-D (taxis,) or 2-D (times, taxis) array.  All 9 combos of
+        BASE_COMPS must be present.
+    :param az1: azimuth (deg) used for the first station of each pair.
+    :param az2: azimuth (deg) used for the second station.
+    :param out_comps: which rotated labels to return.
+    :returns: dict mapping e.g. "ZR" -> array of the same shape.
+    """
+    missing = [a + b for a in BASE_COMPS for b in BASE_COMPS
+               if a + b not in ccfs]
+    if missing:
+        raise KeyError(
+            "rotate_ccf_tensor: missing base component CCFs: %s — add them "
+            "to cc.components_to_compute / components_to_compute_single_station"
+            % ", ".join(missing))
+    shape = None
+    for c in ccfs.values():
+        shape = c.shape
+        break
+    # C[k, l] = CCF of component k (station 1) with component l (station 2)
+    C = np.empty((3, 3) + shape, dtype=np.result_type(*[c.dtype for c in ccfs.values()]))
+    for i, a in enumerate(BASE_COMPS):
+        for j, b in enumerate(BASE_COMPS):
+            C[i, j] = ccfs[a + b]
+    M1 = rotation_matrix(az1)
+    M2 = rotation_matrix(az2)
+    # tensor law per lag: C' = M1 @ C @ M2^T
+    C2 = np.einsum("ik,kl...,jl->ij...", M1, C, M2)
+    template = next(iter(ccfs.values()))
+    is_xr = hasattr(template, "dims")
+    labels = {"ZZ": (0, 0), "ZR": (0, 1), "ZT": (0, 2),
+              "RZ": (1, 0), "RR": (1, 1), "RT": (1, 2),
+              "TZ": (2, 0), "TR": (2, 1), "TT": (2, 2)}
+    out = {}
+    for name, (i, j) in labels.items():
+        if name in out_comps:
+            # keep xarray coords (times, taxis) when inputs are DataArrays
+            out[name] = template.copy(data=C2[i, j]) if is_xr else C2[i, j]
+    return out
+
+
+def _as_comp_list(value):
+    """Normalise a component spec (list/tuple or comma string) to a list."""
+    if value is None:
+        return []
+    if isinstance(value, (list, tuple)):
+        items = value
+    else:
+        items = str(value).split(",")
+    return [str(c).strip() for c in items if str(c).strip()]
+
+
+def components_with_rotated(params, base):
+    """Base component list plus the rotated components from
+    ``cc.rotation_components`` (deduplicated, order preserved)."""
+    base = _as_comp_list(base)
+    extra = _as_comp_list(getattr(params.cc, "rotation_components", ""))
+    return base + [c for c in extra if c not in base]
