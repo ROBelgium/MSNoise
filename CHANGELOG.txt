@@ -1,6 +1,27 @@
 master
 ======
 
+Consolidated fork improvements (from asyates & LaureBrenot forks):
+
+* core.workflow — PostgreSQL/concurrency robustness (port from asyates/alec-msnoise2-dev):
+  _get_or_create_lineage_id catches concurrent-insert races (rollback + re-query);
+  bulk_upsert_jobs inserts in 900-row chunks with per-chunk rollback so duplicate
+  rows from parallel workers are skipped instead of crashing.
+* s04_stack_mov — keep_all=N fallback branch now skips empty CCF sets with a
+  warning (guard previously only existed in the keep_all=Y branch).
+* core.signal — new opt-in adaptive 2-D Wiener filter (port from asyates):
+  wiener2d() with centred odd box (odd_window) and reflected edge padding,
+  find_segments_times() for timestamp-aware gap segmentation, and
+  wiener_filt(..., mode="adaptive", row_spacing=...). Select with the new
+  stack.wiener_mode / refstack.wiener_mode config param (default "scipy",
+  unchanged behaviour).
+* Verified already present upstream (no port needed): WCT dv/v weighting fix,
+  smoothCFS off-by-one fix, per-day CCF normalisation in s08, fused per-day
+  xwt across wavelet_dtt sets, rolling/moving reference for all methods
+  (refstack Mode B), filter CC/SC/AC toggles, validate_stack_data,
+  filter_within_daterange, incremental WCT-DTT saves, WCT-DVV plot None guards.
+
+
 Major:
 * MSNoise can now work with subdaily CCFs natively, from CC to dv/v!
 * added support for Location IDs: TODO + add documentation

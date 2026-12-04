@@ -4,6 +4,7 @@ __all__ = [
     "check_and_phase_shift",
     "compute_wct_dtt",
     "find_segments",
+    "find_segments_times",
     "getCoherence",
     "getGaps",
     "get_preprocessed_stream",
@@ -12,6 +13,7 @@ __all__ = [
     "get_window",
     "make_same_length",
     "nextpow2",
+    "odd_window",
     "preload_instrument_responses",
     "prepare_abs_positive_fft",
     "psd_df_rms",
@@ -20,6 +22,7 @@ __all__ = [
     "smoothCFS",
     "stack",
     "validate_stack_data",
+    "wiener2d",
     "wiener_filt",
     "winsorizing",
     "xwt",
@@ -1352,7 +1355,63 @@ def find_segments(data, gap_threshold):
     return continuous_segments
 
 
-def wiener_filt(data, M, N, gap_threshold):
+def odd_window(n):
+    """Nearest odd window length >= 1 (an even box is not centred)."""
+    n = max(1, int(round(n)))
+    return n if n % 2 else n + 1
+
+
+def find_segments_times(times, row_spacing, gap_threshold):
+    """Split row indices into continuous segments based on actual timestamps.
+
+    Unlike :func:`find_segments` (index-based), this uses the real time axis:
+    a missing span of at least *gap_threshold* between two data rows starts a
+    new segment; shorter spans are bridged.
+
+    :param times: sorted datetime64 array, one value per data row.
+    :param row_spacing: nominal spacing between rows (``pd.Timedelta``-like).
+    :param gap_threshold: minimum missing span that splits segments.
+    :returns: list of integer index arrays into *times*.
+    """
+    import pandas as pd
+    times = np.asarray(times, dtype="datetime64[ns]")
+    if not len(times):
+        return []
+    missing = np.diff(times) - np.timedelta64(pd.Timedelta(row_spacing))
+    split = np.flatnonzero(
+        missing >= np.timedelta64(pd.Timedelta(gap_threshold))) + 1
+    return np.split(np.arange(len(times)), split)
+
+
+def wiener2d(im, size, noise=None):
+    """Adaptive 2-D Wiener filter (as ``scipy.signal.wiener``) with a centred
+    odd box and reflected edges.
+
+    Ported from asyates/alec-stable ``wiener.py``: the box is always odd
+    (an even box in ``scipy.signal.wiener`` shifts the output by half a
+    sample) and edges are padded by reflection instead of zeros, so the
+    local mean is not pulled towards zero at segment/lag ends.
+
+    :param im: 2-D array (times × lag).
+    :param size: (M, N) box size, each made odd via :func:`odd_window`.
+    :param noise: noise level; defaults to the mean local variance.
+    """
+    from scipy.ndimage import uniform_filter
+    im = np.asarray(im, dtype=float)
+    size = tuple(odd_window(s) for s in size)
+    l_mean = uniform_filter(im, size, mode="reflect")
+    l_var = uniform_filter(im * im, size, mode="reflect") - l_mean ** 2
+    l_var = np.maximum(l_var, 0.0)  # round-off can make it slightly < 0
+    if noise is None:
+        noise = l_var.mean()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        out = l_mean + (1.0 - noise / l_var) * (im - l_mean)
+    # <= (not <): where l_var == noise the result is l_mean anyway, and it
+    # avoids 0/0 on flat regions (l_var == noise == 0)
+    return np.where(l_var <= noise, l_mean, out)
+
+
+def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None):
     """Apply a 2-D Wiener filter to the CCF dataset, segment by segment.
 
     Operates only on continuous (non-NaN) segments of the time axis to avoid
@@ -1361,20 +1420,37 @@ def wiener_filt(data, M, N, gap_threshold):
     :param data: xarray Dataset containing a ``CCF`` variable (times × taxis).
     :param M: Wiener filter window size along the time axis.
     :param N: Wiener filter window size along the lag axis.
-    :param gap_threshold: Passed to :func:`find_segments`.
+    :param gap_threshold: Passed to :func:`find_segments` (mode="scipy") or,
+        with *row_spacing* set, to :func:`find_segments_times`
+        (mode="adaptive").
+    :param mode: ``"scipy"`` (default, original behaviour) or ``"adaptive"``
+        for the centred/reflect-padded :func:`wiener2d` with timestamp-aware
+        segmentation (requires *row_spacing*).
+    :param row_spacing: nominal spacing of the time rows (e.g. the CC
+        ``corr_duration``); only used in ``"adaptive"`` mode.
     :returns: Copy of *data* with the filtered ``CCF`` variable.
     """
     from scipy.signal import wiener as _wiener
     import xarray as xr
 
     ccfs = data["CCF"]
-    segments = find_segments(ccfs, gap_threshold)
+    if mode == "adaptive":
+        if row_spacing is None:
+            raise ValueError("wiener_filt mode='adaptive' requires row_spacing")
+        rows = np.flatnonzero(~np.isnan(ccfs.values).all(axis=1))
+        segments = [rows[seg] for seg in
+                    find_segments_times(ccfs.times.values[rows], row_spacing,
+                                        gap_threshold)]
+        filt = lambda arr: wiener2d(arr, (M, N))
+    else:
+        segments = find_segments(ccfs, gap_threshold)
+        filt = lambda arr: _wiener(arr, (M, N))
 
     # Work on a single numpy array (one allocation) rather than two deep
     # DataArray/Dataset copies; peak memory is now ~2× CCF instead of ~3×.
     filtered_values = ccfs.values.copy()
     for segment in segments:
-        filtered_values[segment, :] = _wiener(ccfs.values[segment, :], (M, N))
+        filtered_values[segment, :] = filt(ccfs.values[segment, :])
 
     filtered_data = data.copy(deep=False)   # shallow: copies Dataset shell only
     filtered_data["CCF"] = xr.DataArray(
