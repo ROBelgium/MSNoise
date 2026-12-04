@@ -71,6 +71,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_station_pairs
 from .core.workflow import get_next_lineage_batch, is_next_job_for_step, massive_update_job
 from .core.io import aggregate_dvv_pairs, xr_save_dvv_agg, xr_save_dvv_pairs
+from .core.rotation import components_with_rotated
 
 # Maps DVV step category → parent DTT step category
 PARENT_CATEGORY = {
@@ -148,8 +149,8 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                     ))
 
         # Only include components that were actually computed per filter flags
-        cc_comps = [c for c in params.cc.components_to_compute if c]                    if params.filter.CC else []
-        ss_comps = [c for c in params.cc.components_to_compute_single_station if c]                    if (params.filter.SC or params.filter.AC) else []
+        cc_comps = components_with_rotated(params, params.cc.components_to_compute)                    if params.filter.CC else []
+        ss_comps = components_with_rotated(params, params.cc.components_to_compute_single_station)                    if (params.filter.SC or params.filter.AC) else []
         all_components = list(dict.fromkeys(cc_comps + ss_comps))
 
         split_pair_type  = params.category_layer.dvv_split_pair_type

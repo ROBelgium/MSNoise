@@ -91,6 +91,7 @@ from .core.db import connect, get_logger
 from .core.workflow import (compute_rolling_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.signal import get_window, nextpow2
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs
+from .core.rotation import components_with_rotated
 
 def main(loglevel="INFO"):
     logger = get_logger('msnoise.mwcs', loglevel, with_pid=True)
@@ -141,11 +142,11 @@ def main(loglevel="INFO"):
         if station1 == station2:
             if not (params.filter.SC or params.filter.AC):
                 continue
-            components_to_compute = params.cc.components_to_compute_single_station
+            components_to_compute = components_with_rotated(params, params.cc.components_to_compute_single_station)
         else:
             if not params.filter.CC:
                 continue
-            components_to_compute = params.cc.components_to_compute
+            components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
 
         for components in components_to_compute:
             # Skip component types not enabled in filter config
