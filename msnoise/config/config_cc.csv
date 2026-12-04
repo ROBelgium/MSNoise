@@ -5,7 +5,7 @@ maxlag,120.0,Maximum lag (in seconds),float,
 corr_duration,1800.0,Data windows to correlate (in seconds),float,
 overlap,0.0,Amount of overlap between data windows [0:1],float,
 winsorizing,3.0,"Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007)",float,
-ramn_window,10.0,"RAMN window half-length in seconds (used when winsorizing=-2); rule of thumb: about half the maximum target period",float,
+ramn_window,10.0,"RAMN window half-length in seconds (used when winsorizing=-2); rule of thumb: about a quarter of the maximum target period (full window about half the maximum period, Bensen et al. 2007)",float,
 ramn_eqfilt,,"Optional earthquake-band filter 'fmin,fmax' in Hz: RAMN weights are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace",str,
 whitening,A,"Whiten Traces before cross-correlation: [A]ll (except for autocorr), [N]one, or only if [C]omponents are different",str,A/N/C
 whitening_type,B,"Type of spectral whitening function to use: [B]rutal (amplitude to 1.0), divide spectrum by its [PSD] or by band-passing the white spectrum with a hanning-window [HANN]. WARNING: only works for compute_cc, not compute_cc_rot, where it will always be B",str,B/PSD/HANN
