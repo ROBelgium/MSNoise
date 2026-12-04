@@ -1,99 +1,106 @@
 """
-Plots the PPSD and PSD-spectrograms
+Plots the PSD statistics and the PSD spectrogram of one channel
 .. include:: /clickhelp/msnoise-qc-plot_psd.rst
 
+Reads the ``psd_N`` NetCDF outputs (one file per day, PSD in dB relative to
+1 (m/s²)²/Hz, the PPSD convention of :footcite:t:`McNamara2004`) through
+:class:`~msnoise.results.MSNoiseResult` and draws:
 
-
+* the 5th, 50th and 95th percentiles of the PSDs against the
+  :footcite:t:`Peterson1993` new low / high noise models;
+* the PSD spectrogram (time × period).
 
 Example:
 
-``msnoise qc plot_psd YA.UV01.00.HHZ`` :
+``msnoise qc plot_psd YA.UV01.00.HHZ -o uv01.png``
 
-.. image:: ../.static/undervolc_spectrogram.png
-
+.. footbibliography::
 """
 
-import logging
-
 import matplotlib.pyplot as plt
+import numpy as np
+import xarray as xr
 from matplotlib.gridspec import GridSpec
-from obspy import UTCDateTime
+
 from ..core.db import connect, get_logger
-from ..core.workflow import build_movstack_datelist
-from ..core.io import psd_ppsd_to_dataframe, psd_read_results
 
 
-def main(net, sta, loc, chan, time_of_weekday=None, period_lim=None, show=False,
-         outfile=None, cmap="viridis", color_lim=None, loglevel="INFO"):
-    logger = get_logger('msnoise.qc_compute_psd', loglevel,
-                        with_pid=True)
+def load_psd(seed_id, psd_id=1):
+    """Concatenate the daily PSD files of *seed_id* along ``times``.
+
+    :returns: :class:`xarray.DataArray` ``(times, periods)`` or ``None``.
+    """
+    from ..results import MSNoiseResult
     db = connect()
-    logging.debug('Preloading all instrument response')
+    try:
+        r = MSNoiseResult.from_ids(db, psd=psd_id)
+        days = r.get_psd(seed_id=seed_id)
+    finally:
+        db.close()
+    if not days:
+        return None
+    parts = [ds["PSD"].load() for _, ds in sorted(days.items())]
+    da = xr.concat(parts, dim="times").sortby("times")
+    # daily files overlap by half a window at midnight: keep the first copy
+    _, idx = np.unique(da["times"].values, return_index=True)
+    return da.isel(times=np.sort(idx))
 
-    start, end, datelist = build_movstack_datelist(db)
-    ppsd = psd_read_results(net, sta, loc, chan, datelist)
 
-    if not ppsd:
-        # f = open(os.path.join(os.path.split(__file__)[0], "nodata.png"), 'rb').read()
-        # outfile.write(f)
-        return
+def main(seed_id, psd_id=1, period_lim=None, cmap="viridis",
+         color_lim=None, show=False, outfile=None, loglevel="INFO"):
+    """Plot PSD percentiles and spectrogram for *seed_id* (NET.STA.LOC.CHAN)."""
+    logger = get_logger("msnoise.plot_psd", loglevel, with_pid=True)
+    da = load_psd(seed_id, psd_id)
+    if da is None or da.sizes.get("times", 0) == 0:
+        logger.error(f"No PSD data for {seed_id} in psd_{psd_id}: run "
+                     f"'msnoise qc compute_psd' first (or check the SEED id "
+                     f"NET.STA.LOC.CHAN).")
+        return None
 
-    logger.debug("Calculate histogram...")
-    ppsd.calculate_histogram( time_of_weekday=time_of_weekday)
-    if len(ppsd._times_processed) < 2:
-        logger.warning("Not enough data for %s.%s - %s"%(net, sta, chan))
-        return
-    logger.info("Plotting PPSD...")
-    fig = ppsd.plot(show_mean=True, show=False, period_lim=period_lim,show_coverage=False)
+    periods = da["periods"].values
+    psd = da.values
+    if period_lim is None:
+        period_lim = (float(periods.min()), float(periods.max()))
+    fig = plt.figure(figsize=(8.2, 11.0))
+    gs = GridSpec(2, 2, width_ratios=[30, 1], hspace=0.3, wspace=0.05,
+                  left=0.12, right=0.88, top=0.92, bottom=0.08)
 
-    logger.info("Plotting spectrogram...")
-    gs = GridSpec(2, 2, width_ratios=[10,1], hspace=0.3, left=0.2, right=0.85, top=0.80, bottom=0.2)
-    fig.set_size_inches(8.2, 11.6, forward=True)
-    fig.axes[0].set_subplotspec(gs[0])
-    fig.axes[0].set_position(gs[0].get_position(fig))
-    fig.axes[1].set_subplotspec(gs[1])
-    fig.axes[1].set_position(gs[1].get_position(fig))
+    ax1 = fig.add_subplot(gs[0, 0])
+    q05, q50, q95 = np.nanpercentile(psd, [5, 50, 95], axis=0)
+    ax1.fill_between(periods, q05, q95, color="0.8", label="5–95 %")
+    ax1.semilogx(periods, q50, "k", lw=1.5, label="median")
+    try:
+        from obspy.signal.spectral_estimation import get_nlnm, get_nhnm
+        p, nlnm = get_nlnm()
+        ax1.semilogx(p, nlnm, "0.4", ls="--", lw=1, label="NLNM / NHNM")
+        p, nhnm = get_nhnm()
+        ax1.semilogx(p, nhnm, "0.4", ls="--", lw=1)
+    except Exception:  # pragma: no cover - obspy always present in practice
+        pass
+    ax1.set_xlim(*period_lim)
+    ax1.set_xlabel("Period [s]")
+    ax1.set_ylabel("Amplitude [dB re 1 (m/s²)²/Hz]")
+    ax1.grid(True, which="both", alpha=0.3)
+    ax1.legend(loc="lower right")
 
-    fig.axes[0].set_title("")
-    ax2 = plt.subplot(gs[2])
-
-    data = psd_ppsd_to_dataframe(ppsd)
-    # TODO : why resample here ?
-    # data = data.resample("H").fillna(method="ffill")
-
+    ax2 = fig.add_subplot(gs[1, 0])
+    kw = {}
     if color_lim:
-        vmin, vmax = color_lim
-        plt.pcolormesh(data.index, ppsd.period_bin_centers, data.T, cmap=cmap,
-                       vmin=vmin, vmax=vmax, rasterized=True)
-    else:
-        plt.pcolormesh(data.index, ppsd.period_bin_centers, data.T, cmap=cmap,
-                       rasterized=True)
-
-    cb = plt.colorbar(cax=plt.subplot(gs[3]), use_gridspec=True)
-    plt.sca(ax2)
+        kw["vmin"], kw["vmax"] = color_lim
+    im = ax2.pcolormesh(da["times"].values, periods, psd.T, cmap=cmap,
+                        shading="nearest", rasterized=True, **kw)
+    ax2.set_yscale("log")
+    ax2.set_ylim(*period_lim)
+    ax2.set_ylabel("Period [s]")
+    cb = fig.colorbar(im, cax=fig.add_subplot(gs[1, 1]))
     cb.set_label("Amplitude [dB]")
-    plt.ylabel("Period [s]")
-    plt.semilogy((UTCDateTime(ppsd.times_processed[0]).datetime), 0, alpha=0)
-
-    plt.xlim(UTCDateTime(ppsd.times_processed[0]).datetime, UTCDateTime(ppsd.times_processed[-1]).datetime)
-    plt.ylim(period_lim[0], period_lim[1])
-    plt.suptitle(ppsd._get_plot_title())
-    fig.autofmt_xdate()
-    xax = plt.gca().get_xaxis()  # get the x-axis
-    adf = xax.get_major_formatter()  # the the auto-formatter
-
-    adf.scaled[1. / 24] = '%Y-%m-%d %H:%M'  # set the < 1d scale to H:M
-    adf.scaled[1.0] = '%Y-%m-%d'  # set the > 1d < 1m scale to Y-m-d
-    adf.scaled[30.] = '%Y-%m'  # set the > 1m < 1Y scale to Y-m
-    adf.scaled[365.] = '%Y'  # set the > 1y scale to Y
+    plt.setp(ax2.get_xticklabels(), rotation=30, ha="right")
+    fig.suptitle(f"{seed_id} — psd_{psd_id} — {da.sizes['times']} PSD windows")
 
     if outfile:
-        logger.info("output to: %s" % outfile)
-        plt.savefig(outfile)
-
+        logger.info(f"Saving to: {outfile}")
+        fig.savefig(outfile)
     if show:
         plt.show()
-    plt.gcf()
-    plt.gca()
     plt.close(fig)
-    del fig
+    return outfile
