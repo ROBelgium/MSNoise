@@ -68,7 +68,9 @@ for date, group in result_df.groupby(level="date"):
         iN = group.loc["N"].values
     except Exception:
         continue
-    hvsr = np.sqrt((iE + iN) / iZ)
+    # iE/iN/iZ are velocity spectral *amplitudes*: square them to get power,
+    # and average the two horizontal components against the vertical (factor 2)
+    hvsr = np.sqrt((iE ** 2 + iN ** 2) / (2.0 * iZ ** 2))
     HVSRs[date] = hvsr
 
 HVSR = pd.DataFrame(HVSRs, index=result_df.columns)

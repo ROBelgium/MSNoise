@@ -1,7 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-Compute the H/V spectral ratio from the imaginary part of the CCFs
-==================================================================
+Compute the H/V spectral ratio from the power spectra of the autocorrelations
+==============================================================================
+
+The ZZ/EE/NN CCFs of a station with itself are autocorrelations: real and
+even about zero lag, so their Fourier transform is real (Wiener-Khinchin:
+FFT of the autocorrelation = power spectrum). The imaginary part is
+identically zero and must NOT be used here (the Im(G) HVSR method of
+Sanchez-Sesma & Perton applies to H-V *cross*-correlations, not
+autocorrelations).
 
 """
 
@@ -62,11 +69,19 @@ result_df = merged.swaplevel("channel", "date").sort_index(level="date")
 # Helper functions
 
 
-def get_imag(d, fs):
+def get_psd(d, fs):
+    """Power spectrum of a CCF via Wiener-Khinchin.
+
+    The CCF is stored with zero lag at the *center* index (taxis runs from
+    -maxlag to +maxlag), while np.fft.fft assumes t=0 at index 0, so the raw
+    FFT carries a exp(-i*w*t0) phase ramp. De-phase before taking the real
+    part: an autocorrelation is real and even, hence its spectrum is real.
+    """
     NFFT = 1024 * 32
-    iX = np.imag(np.fft.fft(d, n=NFFT)[:NFFT // 2])
     freqs = np.fft.fftfreq(NFFT, d=1 / fs)[:NFFT // 2]
-    return freqs, iX
+    t0 = (len(d) // 2) / fs  # zero lag sits at the center of the CCF window
+    X = np.fft.fft(d, n=NFFT)[:NFFT // 2] * np.exp(2j * np.pi * freqs * t0)
+    return freqs, X.real
 
 ##############################################################
 # Doing the job!
@@ -77,12 +92,14 @@ for date, group in result_df.groupby(level="date"):
     print(f"Date: {date}")
     group = group.droplevel(0)
     try:
-        f, iZZ = get_imag(group.loc["ZZ"].values, 20)
-        f, iEE = get_imag(group.loc["EE"].values, 20)
-        f, iNN = get_imag(group.loc["NN"].values, 20)
+        f, sZZ = get_psd(group.loc["ZZ"].values, 20)
+        f, sEE = get_psd(group.loc["EE"].values, 20)
+        f, sNN = get_psd(group.loc["NN"].values, 20)
     except Exception:
         continue
-    hvsr = np.sqrt((iEE + iNN) / iZZ)
+    # two horizontal components averaged vs one vertical -> factor 2
+    hvsr = np.sqrt((sEE + sNN) / (2.0 * np.maximum(sZZ, 1e-12)))
+    hvsr[sZZ < 1e-12] = np.nan
     HVSRs[date] = hvsr
 
 HVSR = pd.DataFrame(HVSRs, index=f)
