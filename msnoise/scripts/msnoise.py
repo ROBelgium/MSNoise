@@ -1666,6 +1666,23 @@ def cc_stack_refstack(ctx):
     run_threaded(main, ctx)
 
 
+@cc.command(name="rotate")
+@click.pass_context
+@preprocessid_option
+@ccid_option
+@filterid_option
+@stackid_option
+def cc_rotate(ctx, preprocessid, ccid, filterid, stackid):
+    """Rotate stacked CCF tensors into R/T components (ZR, ZT, RR, RT, TT).
+
+    Requires the full base tensor (ZZ..NN) to be computed: set
+    cc.components_to_compute (inter-station) and/or
+    cc.components_to_compute_single_station accordingly.
+    """
+    from ..s04_rotate import main
+    main(preprocess=preprocessid, cc=ccid, filter=filterid, stack=stackid)
+
+
 @cc.group(name="plot")
 def cc_plot():
     """Commands to trigger different plots"""

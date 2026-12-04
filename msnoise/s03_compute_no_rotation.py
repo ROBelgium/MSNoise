@@ -779,16 +779,19 @@ def main(loglevel="INFO", chunk_size=0):
             else:
                 psds = np.zeros(1)
 
+            # Share one mean PSD across the components listed in
+            # cc.whitening_psd_share (default ZEN): dividing all of them by
+            # the same spectrum preserves their relative amplitudes, which
+            # is required for CCF-tensor rotation (msnoise cc rotate).
+            share = [c for c in str(params.cc.whitening_psd_share).upper()
+                     if c in "ZEN"]
             for chan in channel_index:
                 comps = channel_index[chan].keys()
-                if "E" in comps and "N" in comps:
-                    i_e = channel_index[chan]["E"]
-                    i_n = channel_index[chan]["N"]
-                    # iZ = channel_index[chan]["Z"]
-                    mm = psds[[i_e,i_n]].mean(axis=0)
-                    psds[i_e] = mm
-                    psds[i_n] = mm
-                    # psds[iZ] = mm
+                idx = [channel_index[chan][c] for c in share if c in comps]
+                if len(idx) >= 2:
+                    mm = psds[idx].mean(axis=0)
+                    for i in idx:
+                        psds[i] = mm
 
             # define pairwise CCs
             # Pairwise CC index: for each (sta1, sta2) combination we build
