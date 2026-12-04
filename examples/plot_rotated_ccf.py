@@ -55,22 +55,37 @@ if taxis is None:
     raise SystemExit("no CCFs found for the pair")
 
 ##############################################################
-# 1. CCF panel around the ballistic arrival (+- 30 s)
+# 1. Full CCF tensor: 3x3 base matrix (Z,E,N) x (Z,E,N) + rotated
 
-fig, axes = plt.subplots(len(ccfs), 1, figsize=(10, 8), sharex=True)
-for ax, (comp, ccf) in zip(axes, ccfs.items()):
-    ax.plot(taxis, ccf.values.squeeze(), lw=0.8)
-    ax.set_ylabel(comp)
-    ax.grid()
-axes[-1].set_xlabel("Lag (s)")
-axes[-1].set_xlim(-30, 30)
-fig.suptitle(f"Rotated CCFs {pair} (mov_stack {mov_stack})")
+BASE = ["ZZ", "ZE", "ZN", "EZ", "EE", "EN", "NZ", "NE", "NN"]
+ROT = ["ZR", "ZT", "RR", "RT", "TT"]
+allc = {c: ccfs[c] for c in BASE + ROT if c in ccfs}
+
+fig = plt.figure(figsize=(14, 11))
+gs = fig.add_gridspec(4, 5, height_ratios=[1, 1, 1, 1.1])
+# top-left 3x3: base tensor (Z,E,N) x (Z,E,N)
+for i, a in enumerate("ZEN"):
+    for j, b in enumerate("ZEN"):
+        ax = fig.add_subplot(gs[i, j])
+        if a + b in allc:
+            ax.plot(taxis, allc[a + b].values.squeeze(), lw=0.7)
+        ax.set_title(a + b, fontsize=9)
+        ax.set_xlim(-30, 30)
+# bottom row: rotated components
+for j, comp in enumerate(ROT):
+    ax = fig.add_subplot(gs[3, j])
+    if comp in allc:
+        ax.plot(taxis, allc[comp].values.squeeze(), lw=0.7, color="darkred")
+    ax.set_title(comp + " (rotated)", fontsize=9, color="darkred")
+    ax.set_xlim(-30, 30)
+    ax.set_xlabel("Lag (s)")
+fig.suptitle(f"Full CCF tensor {pair} (mov_stack {mov_stack}) — bottom row = rotated R/T")
 plt.show()
 
 ##############################################################
-# 2+3. Particle motion of the ballistic wave (causal side, 0-30 s)
+# 2+3. Particle motion of the ballistic wave (causal wavelet, 2-10 s)
 
-win = (taxis >= 0) & (taxis <= 30)
+win = (taxis >= 2) & (taxis <= 10)
 t = taxis[win]
 
 # Rayleigh wave: motion in the Z-R plane
