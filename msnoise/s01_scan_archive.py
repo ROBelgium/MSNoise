@@ -608,13 +608,20 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
             for ds in local_ds:
                 ds_uri       = ds.uri or ""
                 data_folder  = os.path.realpath(ds_uri) if ds_uri else os.getcwd()
+                if not ds_uri:
+                    logger.warning(
+                        "DataSource %r has no URI: scanning the current folder "
+                        "%s. Set the archive path with 'msnoise datasource set "
+                        "%s --uri /path/to/archive'." % (ds.name, data_folder, ds.name))
                 ds_structure = ds.data_structure or "SDS"
                 ds_format    = ds.archive_format or ""
                 ds_channels  = [c.strip() for c in (ds.channels or "*").split(',')]
                 ds_stns      = ds_stations_map.get(ds.ref, [])
 
                 if not ds_stns:
-                    logger.debug("DataSource %r: no stations assigned, skipping." % ds.name)
+                    logger.warning("DataSource %r: no stations use it, skipping. "
+                                   "Add stations with 'msnoise utils import-stationxml' "
+                                   "or 'msnoise populate'." % ds.name)
                     continue
                 rawpath = get_data_structure(ds_structure)
                 if rawpath is None:
@@ -630,6 +637,13 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
                 scan_plans.append((ds, data_folder, ds_format, folders))
                 logger.info("DataSource %r (%s): %d directories to scan"
                             % (ds.name, data_folder, len(folders)))
+                if not folders:
+                    logger.warning(
+                        "DataSource %r: no directory matches the %s layout "
+                        "<root>/%s under %s for the stations/years/channels in "
+                        "the project (check uri, data_structure, startdate/"
+                        "enddate and station codes)."
+                        % (ds.name, ds_structure, rawpath, data_folder))
 
             db.close()
 
