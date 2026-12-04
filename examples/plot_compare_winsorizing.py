@@ -86,7 +86,7 @@ def ccf_for_method(win_data, method):
 
 
 # loop over the sub-daily windows of the day and stack the CCFs
-stacks, peaks = {}, {}
+stacks, snr = {}, {}
 for method, label in METHODS:
     acc = None
     n = 0
@@ -100,19 +100,22 @@ for method, label in METHODS:
         acc = ccf if acc is None else acc + ccf
         n += 1
     stacks[label] = acc / max(n, 1)
-    # peak amplitude in the causal window as a simple SNR proxy
+    # SNR proxy: zero-lag peak over the RMS of the coda (30-60 s lags)
     mid = maxlag
-    peaks[label] = np.abs(stacks[label][mid:]).max()
+    coda = np.r_[stacks[label][mid + int(30 * fs):mid + int(60 * fs)],
+                 stacks[label][mid - int(60 * fs):mid - int(30 * fs)]]
+    peak = abs(stacks[label][mid])
+    snr[label] = peak / coda.std()
 
 taxis = np.arange(-maxlag, maxlag + 1) / fs
 
 ##############################################################
-# Plot the four stacked CCFs
+# Plot the four stacked CCFs (each panel autoscaled)
 
-fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True, sharey=True)
+fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True)
 for ax, (method, label) in zip(axes.flat, METHODS):
     ax.plot(taxis, stacks[label])
-    ax.set_title(f"winsorizing={method:g} — {label}")
+    ax.set_title(f"winsorizing={method:g} - {label}")
     ax.set_xlim(-params.cc.maxlag, params.cc.maxlag)
     ax.grid()
 axes[1, 0].set_xlabel("Lag (s)")
@@ -124,22 +127,29 @@ fig.suptitle(f"Effect of temporal normalisation on the CCF of "
 plt.show()
 
 ##############################################################
-# Overlay + peak-amplitude comparison
+# Overlay of the CCF shapes (normalised to their zero-lag peak)
 
 plt.subplots(figsize=(10, 6))
 for method, label in METHODS:
-    plt.plot(taxis, stacks[label] / peaks[label], label=label)
+    ccf = stacks[label]
+    plt.plot(taxis, ccf / abs(ccf[maxlag]), label=label, lw=1.5)
 plt.xlim(-params.cc.maxlag, params.cc.maxlag)
 plt.xlabel("Lag (s)")
-plt.ylabel("CCF (normalised to causal peak)")
-plt.legend()
+plt.ylabel("CCF (normalised to zero-lag peak)")
+plt.ylim(-1.5, 1.6)  # one-bit spikes above 1; clip the view to compare shapes
+plt.legend(loc="upper right", bbox_to_anchor=(1.0, 0.88))
 plt.title("CCF shape comparison")
 plt.show()
 
+##############################################################
+# SNR comparison (zero-lag peak / coda RMS)
+
 plt.subplots(figsize=(8, 5))
-plt.bar([label for _, label in METHODS], [peaks[label] for _, label in METHODS])
-plt.ylabel("max |CCF| in causal window")
-plt.title("Earthquake suppression proxy per method")
+plt.bar([label for _, label in METHODS], [snr[label] for _, label in METHODS])
+plt.ylabel("SNR (zero-lag peak / coda RMS)")
+plt.title("CCF signal-to-noise ratio per normalisation method")
+plt.xticks(rotation=15, ha="right")
+plt.tight_layout()
 plt.show()
 
 #EOF
