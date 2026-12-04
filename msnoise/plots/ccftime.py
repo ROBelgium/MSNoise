@@ -44,7 +44,8 @@ from pandas.plotting import register_matplotlib_converters
 
 from ..core.db import connect, get_logger
 from ..core.config import build_plot_outfile
-from ..core.stations import check_stations_uniqueness
+from ..core.stations import (check_stations_uniqueness, get_station,
+                             get_interstation_distance)
 from ..core.workflow import build_movstack_datelist
 from ..results import MSNoiseResult
 
@@ -121,8 +122,18 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     plt.xlabel("Lag Time (s)")
     plt.axhline(0, lw=0.5, c='k')
     plt.grid()
-    title = '%s : %s, %s\n Preprocess %i - CC %i - Filter %d (%.2f - %.2f Hz) - Stack %i (%s_%s)' %\
-            (sta1, sta2, components, preprocessid, ccid,
+    # inter-station distance (skip when coordinates are the 0/0 placeholder)
+    dist_str = ""
+    try:
+        s1 = get_station(db, *sta1.split(".")[:2])
+        s2 = get_station(db, *sta2.split(".")[:2])
+        if (s1.X, s1.Y) != (0.0, 0.0) and (s2.X, s2.Y) != (0.0, 0.0):
+            dist = get_interstation_distance(s1, s2, s1.coordinates)
+            dist_str = ", %.2f km" % dist
+    except Exception:
+        pass
+    title = '%s : %s%s, %s\n Preprocess %i - CC %i - Filter %d (%.2f - %.2f Hz) - Stack %i (%s_%s)' %\
+            (sta1, sta2, dist_str, components, preprocessid, ccid,
              filterid, low, high, stackid, mov_stack[0], mov_stack[1])
     if refilter:
         title += ", Re-filtered (%.2f - %.2f Hz)" % (freqmin, freqmax)
