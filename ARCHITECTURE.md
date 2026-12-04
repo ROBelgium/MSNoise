@@ -87,7 +87,11 @@ msnoise/
                          # get_preprocessed_stream, validate_stack_data,
                          # psd_rms, psd_df_rms,       ← pure DSP; psd_df_rms takes xarray Dataset, returns Dataset
                          # make_same_length,           ← kept as public API for plugins
-                         # find_segments, wiener_filt  ← Wiener filter helpers (moved from wiener.py)
+                         # find_segments, find_segments_times, wiener_filt, wiener2d, odd_window
+                         #   ← Wiener helpers (moved from wiener.py); wiener_filt(mode="adaptive")
+                         #     uses wiener2d (centred odd box, reflect padding) +
+                         #     find_segments_times (timestamp-aware gaps); select via
+                         #     stack.wiener_mode / refstack.wiener_mode (default "scipy")
     io.py                # xr_save_ccf, xr_get_ccf, xr_save_ccf_daily, xr_get_ccf_daily,
                          # xr_save_ccf_all, xr_get_ccf_all,
                          # xr_save_ref, xr_get_ref, xr_load_ccf_for_stack,
