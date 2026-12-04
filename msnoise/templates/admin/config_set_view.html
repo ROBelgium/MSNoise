@@ -7,22 +7,22 @@
             <div class="page-header">
                 <h2>
                     View Configuration Set:
-                    <span class="label label-info">{{ category }}</span>
+                    <span class="badge badge-info">{{ category }}</span>
                     #{{ set_number }}
                 </h2>
-                <p class="help-block">
+                <p class="form-text text-muted">
                     Read-only view of all parameters for this workflow configuration set.
                 </p>
             </div>
 
-            <div class="panel panel-default">
-                <div class="panel-heading">
-                    <h3 class="panel-title">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
                         <i class="fa fa-cog"></i> Configuration Parameters
                         <span class="badge pull-right">{{ configs|length }} parameters</span>
                     </h3>
                 </div>
-                <div class="panel-body">
+                <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-striped table-hover">
                             <thead>
@@ -44,7 +44,7 @@
                                     {% endif %}
                                 </td>
                                 <td>
-                                        <span class="label label-{% if config.value == config.default_value %}default{% else %}success{% endif %}">
+                                        <span class="badge badge-{% if config.value == config.default_value %}default{% else %}success{% endif %}">
                                             {{ config.value or '(empty)' }}
                                         </span>
                                 </td>
@@ -54,7 +54,7 @@
                                         </span>
                                 </td>
                                 <td>
-                                    <span class="label label-info">{{ config.param_type }}</span>
+                                    <span class="badge badge-info">{{ config.param_type }}</span>
                                 </td>
                                 <td>
                                     <small>{{ config.description or 'No description available' }}</small>
@@ -66,7 +66,7 @@
                     </div>
                 </div>
 
-                <div class="panel-footer">
+                <div class="card-footer">
                     <div class="btn-group">
                         <a href="{{ url_for('.edit_set', category=category, set_number=set_number) }}"
                            class="btn btn-primary">
@@ -78,7 +78,7 @@
                         </a>
                     </div>
                     <div class="btn-group pull-right">
-                        <a href="{{ url_for('.index') }}" class="btn btn-default">
+                        <a href="{{ url_for('.index') }}" class="btn btn-secondary">
                             <i class="fa fa-arrow-left"></i> Back to List
                         </a>
                     </div>

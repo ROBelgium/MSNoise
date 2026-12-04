@@ -16,6 +16,7 @@
             {% endif %}
 
             <form method="POST" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label>FDSN Station URL</label>
                     <input type="text" name="url" class="form-control"
@@ -50,16 +51,16 @@
                 <button type="submit" class="btn btn-primary">
                     <i class="fa fa-upload"></i> Import
                 </button>
-                <a href="{{ url_for('station.index_view') }}" class="btn btn-default">
+                <a href="{{ url_for('station.index_view') }}" class="btn btn-secondary">
                     View Stations
                 </a>
             </form>
         </div>
 
         <div class="col-md-4">
-            <div class="panel panel-info">
-                <div class="panel-heading"><strong>Current DataSources</strong></div>
-                <div class="panel-body">
+            <div class="card border-info">
+                <div class="card-header"><strong>Current DataSources</strong></div>
+                <div class="card-body">
                     <table class="table table-condensed">
                         <thead><tr><th>ID</th><th>Name</th><th>URI</th></tr></thead>
                         <tbody>
@@ -72,7 +73,7 @@
                         {% endfor %}
                         </tbody>
                     </table>
-                    <a href="{{ url_for('data_sources.index_view') }}" class="btn btn-xs btn-default">
+                    <a href="{{ url_for('data_sources.index_view') }}" class="btn btn-sm btn-secondary">
                         Manage DataSources
                     </a>
                 </div>

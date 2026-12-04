@@ -52,6 +52,7 @@ could occur with SQLite.
 
 """
 
+import ast
 import time
 import numpy as np
 import xarray as xr
@@ -167,7 +168,7 @@ def main(loglevel="INFO"):
         wct_norm = params.wavelet.wct_norm
         _wt_raw = (params.wavelet.wavelet_type or "").strip()
         try:
-            wavelet_type = tuple(eval(_wt_raw)) if _wt_raw else ("Morlet", 6.)
+            wavelet_type = tuple(ast.literal_eval(_wt_raw)) if _wt_raw else ("Morlet", 6.)
         except Exception:
             logger.warning(f"Could not parse wavelet_type {_wt_raw!r}, using Morlet(6)")
             wavelet_type = ("Morlet", 6.)

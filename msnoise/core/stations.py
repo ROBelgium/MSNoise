@@ -490,6 +490,7 @@ def add_data_source(session, name, uri="", data_structure="SDS",
     :returns: The created :class:`~msnoise.msnoise_table_def.DataSource` object.
     """
     from ..msnoise_table_def import DataSource
+    validate_data_source(uri=uri, data_structure=data_structure)
     ds = DataSource(name=name, uri=uri, data_structure=data_structure,
                     auth_env=auth_env)
     session.add(ds)
@@ -497,6 +498,29 @@ def add_data_source(session, name, uri="", data_structure="SDS",
     session.refresh(ds)
     logger.info(f"Added DataSource {name!r} (id={ds.ref}, uri={uri!r})")
     return ds
+
+
+def validate_data_source(uri="", data_structure="SDS"):
+    """Check a DataSource definition before it is stored.
+
+    :param uri: empty/bare path, ``sds://…``, ``fdsn://http(s)://…`` or
+        ``eida://http(s)://…``.
+    :param data_structure: a known structure name or a custom path pattern.
+    :raises ValueError: unsupported URI scheme or empty data structure.
+    """
+    from urllib.parse import urlsplit
+    uri = (uri or "").strip()
+    scheme = urlsplit(uri).scheme.lower() if "://" in uri else ""
+    if scheme not in ("", "sds", "fdsn", "eida"):
+        raise ValueError(f"Unsupported DataSource URI scheme {scheme!r}: use a "
+                         f"path, sds://, fdsn://http(s)://… or eida://http(s)://…")
+    if scheme in ("fdsn", "eida"):
+        inner = uri.split("://", 1)[1]
+        if not inner.lower().startswith(("http://", "https://")):
+            raise ValueError(f"{scheme}:// URIs must wrap an http(s) URL, "
+                             f"e.g. {scheme}://https://service.example.org")
+    if scheme in ("", "sds") and not (data_structure or "").strip():
+        raise ValueError("A local DataSource needs a data_structure (e.g. SDS).")
 
 
 def get_data_source(session, id=None, name=None):

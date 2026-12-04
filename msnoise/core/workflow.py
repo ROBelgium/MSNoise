@@ -1744,14 +1744,29 @@ def is_next_job_for_step(session, step_category="preprocess", flag='T'):
 
 
 
-def get_workflow_job_counts(db):
+def get_workflow_job_counts(db, by_step=False):
     """
     Get job counts by status for the workflow
 
     :param db: Database connection
+    :param by_step: Return ``{step_name: {"T": n, "I": n, "D": n, "F": n}}``
+        (ordered like the workflow) instead of overall counts.
     :return: Dictionary with job counts by status
     """
     from sqlalchemy import func
+
+    if by_step:
+        rows = (db.query(WorkflowStep.step_name, WorkflowStep.category,
+                         WorkflowStep.set_number, Job.flag, func.count(Job.ref))
+                .join(Job, Job.step_id == WorkflowStep.step_id)
+                .group_by(WorkflowStep.step_name, WorkflowStep.category,
+                          WorkflowStep.set_number, Job.flag).all())
+        order = {c: i for i, c in enumerate(get_workflow_order())}
+        out = {}
+        for name, cat, sn, flag, n in sorted(
+                rows, key=lambda r: (order.get(r[1], 99), r[2], r[0])):
+            out.setdefault(name, {"T": 0, "I": 0, "D": 0, "F": 0})[flag] = n
+        return out
 
     counts = db.query(
         Job.flag,
