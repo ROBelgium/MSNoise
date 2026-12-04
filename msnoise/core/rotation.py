@@ -20,7 +20,7 @@ __all__ = ["rotation_matrix", "rotate_ccf_tensor", "components_with_rotated", "B
 BASE_COMPS = ("Z", "E", "N")
 
 # rotated component labels produced from the tensor
-ROTATED_COMPS = ("ZR", "ZT", "RR", "RT", "TT")
+ROTATED_COMPS = ("ZZ", "ZR", "ZT", "RZ", "RR", "RT", "TZ", "TR", "TT")
 
 
 def rotation_matrix(azimuth_deg):
@@ -69,7 +69,9 @@ def rotate_ccf_tensor(ccfs, az1, az2, out_comps=ROTATED_COMPS):
     M2 = rotation_matrix(az2)
     # tensor law per lag: C' = M1 @ C @ M2^T
     C2 = np.einsum("ik,kl...,jl->ij...", M1, C, M2)
-    labels = {"ZR": (0, 1), "ZT": (0, 2), "RR": (1, 1), "RT": (1, 2), "TT": (2, 2)}
+    labels = {"ZZ": (0, 0), "ZR": (0, 1), "ZT": (0, 2),
+              "RZ": (1, 0), "RR": (1, 1), "RT": (1, 2),
+              "TZ": (2, 0), "TR": (2, 1), "TT": (2, 2)}
     return {name: C2[i, j] for name, (i, j) in labels.items() if name in out_comps}
 
 

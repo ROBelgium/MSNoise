@@ -70,28 +70,38 @@ taxis = taxis - taxis[len(taxis) // 2]  # ensure zero lag at center
 # 1. Full CCF tensor: 3x3 base matrix (Z,E,N) x (Z,E,N) + rotated
 
 BASE = ["ZZ", "ZE", "ZN", "EZ", "EE", "EN", "NZ", "NE", "NN"]
-ROT = ["ZR", "ZT", "RR", "RT", "TT"]
+ROT = ["ZZ", "ZR", "ZT", "RZ", "RR", "RT", "TZ", "TR", "TT"]  # full rotated 3x3
 allc = {c: ccfs[c] for c in BASE + ROT if c in ccfs}
 
-fig = plt.figure(figsize=(14, 11))
-gs = fig.add_gridspec(4, 5, height_ratios=[1, 1, 1, 1.1])
-# top-left 3x3: base tensor (Z,E,N) x (Z,E,N)
+ROWLBL = ["Z", "R", "T"]
+# full rotated tensor (Z,R,T) x (Z,R,T) — shows the near-empty
+# off-diagonal terms (ZT, TZ, RT, ...)
+fig2, axes2 = plt.subplots(3, 3, figsize=(11, 9), sharex=True)
+for i, a in enumerate(ROWLBL):
+    for j, b in enumerate(ROWLBL):
+        ax = axes2[i, j]
+        comp = a + b
+        if comp in allc:
+            ax.plot(taxis, allc[comp], lw=0.7, color="darkred")
+        ax.set_title(comp + " (rotated)", fontsize=9, color="darkred")
+        ax.set_xlim(-30, 30)
+for ax in axes2[-1]:
+    ax.set_xlabel("Lag (s)")
+fig2.suptitle(f"Rotated CCF tensor {pair} (mov_stack {mov_stack}, az from station coords)")
+plt.show()
+
+# and the base tensor alone:
+fig, axes = plt.subplots(3, 3, figsize=(11, 9), sharex=True)
 for i, a in enumerate("ZEN"):
     for j, b in enumerate("ZEN"):
-        ax = fig.add_subplot(gs[i, j])
+        ax = axes[i, j]
         if a + b in allc:
             ax.plot(taxis, allc[a + b], lw=0.7)
         ax.set_title(a + b, fontsize=9)
         ax.set_xlim(-30, 30)
-# bottom row: rotated components
-for j, comp in enumerate(ROT):
-    ax = fig.add_subplot(gs[3, j])
-    if comp in allc:
-        ax.plot(taxis, allc[comp], lw=0.7, color="darkred")
-    ax.set_title(comp + " (rotated)", fontsize=9, color="darkred")
-    ax.set_xlim(-30, 30)
+for ax in axes[-1]:
     ax.set_xlabel("Lag (s)")
-fig.suptitle(f"Full CCF tensor {pair} (mov_stack {mov_stack}) — bottom row = rotated R/T")
+fig.suptitle(f"Base CCF tensor {pair} (mov_stack {mov_stack})")
 plt.show()
 
 ##############################################################
