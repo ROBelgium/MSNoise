@@ -68,9 +68,10 @@ for date, group in result_df.groupby(level="date"):
         iN = group.loc["N"].values
     except Exception:
         continue
-    # iE/iN/iZ are velocity spectral *amplitudes*: square them to get power,
-    # and average the two horizontal components against the vertical (factor 2)
-    hvsr = np.sqrt((iE ** 2 + iN ** 2) / (2.0 * iZ ** 2))
+    # iE/iN/iZ are velocity spectral *amplitudes*: square them to get power.
+    # Diffuse-field definition (Sanchez-Sesma et al., 2011): horizontal
+    # energies are summed, no factor 1/2 (same as plot_compute_hvsr.py)
+    hvsr = np.sqrt((iE ** 2 + iN ** 2) / iZ ** 2)
     HVSRs[date] = hvsr
 
 HVSR = pd.DataFrame(HVSRs, index=result_df.columns)
