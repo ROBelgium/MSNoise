@@ -1469,3 +1469,46 @@ class TestAzimuthFromCoords:
     def test_due_north(self):
         from ..core.stations import azimuth_from_coords
         assert azimuth_from_coords(0.0, 0.0, 0.0, 1.0) == pytest.approx(0.0, abs=1e-6)
+
+
+class TestPopulatePreservesCoords:
+    """#463: an archive scan (0, 0 placeholder) must not reset real coords."""
+
+    def _session(self):
+        from sqlalchemy import create_engine
+        from sqlalchemy.orm import sessionmaker
+        from ..msnoise_table_def import declare_tables
+        schema = declare_tables()
+        engine = create_engine("sqlite:///:memory:")
+        schema.Base.metadata.create_all(engine)
+        return sessionmaker(bind=engine)(), schema
+
+    def test_scan_placeholder_keeps_existing_coords(self):
+        from ..core.stations import _add_scanned_station, update_station
+        db, schema = self._session()
+        update_station(db, net="PF", sta="FJS", X=6.23, Y=50.79,
+                       altitude=300.0, coordinates="DEG")
+        _add_scanned_station(db, "PF", "FJS", 0.0, 0.0, 0.0, "UTM")
+        s = db.query(schema.Station).filter_by(net="PF", sta="FJS").one()
+        assert s.X == pytest.approx(6.23)
+        assert s.Y == pytest.approx(50.79)
+        assert s.coordinates == "DEG"
+        assert s.altitude == pytest.approx(300.0)
+
+    def test_scan_with_real_coords_updates(self):
+        from ..core.stations import _add_scanned_station, update_station
+        db, schema = self._session()
+        update_station(db, net="PF", sta="FJS", X=6.23, Y=50.79,
+                       altitude=300.0, coordinates="DEG")
+        _add_scanned_station(db, "PF", "FJS", 6.30, 50.80, 310.0, "DEG")
+        s = db.query(schema.Station).filter_by(net="PF", sta="FJS").one()
+        assert s.X == pytest.approx(6.30)
+        assert s.Y == pytest.approx(50.80)
+        assert s.altitude == pytest.approx(310.0)
+
+    def test_new_station_gets_placeholder(self):
+        from ..core.stations import _add_scanned_station
+        db, schema = self._session()
+        _add_scanned_station(db, "PF", "FOR", 0.0, 0.0, 0.0, "UTM")
+        s = db.query(schema.Station).filter_by(net="PF", sta="FOR").one()
+        assert s.X == 0.0 and s.Y == 0.0 and s.coordinates == "UTM"
