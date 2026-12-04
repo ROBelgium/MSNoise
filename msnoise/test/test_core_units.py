@@ -1428,6 +1428,9 @@ class TestCcfTensorRotation:
         assert components_with_rotated(p, "ZZ,ZE") == ["ZZ", "ZE", "ZR", "ZT", "RR", "RT", "TT"]
         # no duplicates
         assert components_with_rotated(p, "ZZ,ZR") == ["ZZ", "ZR", "ZT", "RR", "RT", "TT"]
+        # config values are cast to list at runtime — must not str() them
+        assert components_with_rotated(p, ["ZZ"]) == ["ZZ", "ZR", "ZT", "RR", "RT", "TT"]
+        assert components_with_rotated(p, None) == ["ZR", "ZT", "RR", "RT", "TT"]
 
 
 class TestAzimuthFromCoords:
