@@ -783,7 +783,7 @@ def main(loglevel="INFO", chunk_size=0):
             # cc.whitening_psd_share (default ZEN): dividing all of them by
             # the same spectrum preserves their relative amplitudes, which
             # is required for CCF-tensor rotation (msnoise cc rotate).
-            share = [c for c in str(params.cc.whitening_psd_share).upper()
+            share = [c for c in str(getattr(params.cc, "whitening_psd_share", "ZEN") or "ZEN").upper()
                      if c in "ZEN"]
             for chan in channel_index:
                 comps = channel_index[chan].keys()

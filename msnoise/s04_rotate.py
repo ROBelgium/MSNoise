@@ -34,10 +34,10 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO"):
     step_name = result._step_name_for(CATEGORY)
     taxis = get_t_axis(params)
 
-    out_comps = [c.strip() for c in str(params.cc.rotation_components).split(",") if c.strip()]
+    out_comps = [c.strip() for c in str(getattr(params.cc, "rotation_components", "") or "").split(",") if c.strip()]
     if not out_comps:
         out_comps = list(ROTATED_COMPS)
-    single_az = float(params.cc.rotation_azimuth_single_station)
+    single_az = float(getattr(params.cc, "rotation_azimuth_single_station", 0.0) or 0.0)
 
     mov_stacks = params.stack.mov_stack
     pairs = list(get_station_pairs(db, include_single_station=True))
