@@ -1615,9 +1615,17 @@ def cc_compute_cc(ctx, chunk_size):
 @cc.command(name='compute_cc_rot')
 @click.pass_context
 def cc_compute_cc_rot(ctx):
-    """Computes the CC jobs too (allows for R or T components)"""
-    from msnoise.unused.s03compute_cc import main
-    run_threaded(main, ctx)
+    """Deprecated: rotation (R/T components) is not supported by the 2.0
+    pipeline. Use ``msnoise cc compute_cc`` with the components you need
+    configured in ``cc.components_to_compute`` /
+    ``cc.components_to_compute_single_station``."""
+    import sys
+    click.secho(
+        "ERROR: 'msnoise cc compute_cc_rot' is deprecated and no longer "
+        "supported.\nUse 'msnoise cc compute_cc' instead; configure the "
+        "component pairs in the cc config set.",
+        fg='red', err=True)
+    sys.exit(1)
 
 
 @cc.command(name="stack")
