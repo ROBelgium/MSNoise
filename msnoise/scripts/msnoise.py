@@ -8,6 +8,7 @@ import sqlalchemy
 from sqlalchemy import text
 import time
 
+import ast
 import click
 # from click_plugins import with_plugins
 # import importlib.metadata
@@ -28,7 +29,25 @@ from ..msnoise_table_def import DataAvailability
 from ..msnoise_table_def import Config
 
 
-class OrderedGroup(click.Group):
+class TolerantGroup(click.Group):
+    """Accept ``snake_case`` and ``kebab-case`` spellings of subcommands.
+
+    Click derives ``create-set`` from a function named ``create_set`` while
+    most MSNoise commands are registered with underscores (``scan_archive``),
+    so either spelling is resolved here.
+    """
+    def get_command(self, ctx, cmd_name):
+        cmd = super().get_command(ctx, cmd_name)
+        if cmd is None:
+            for alt in (cmd_name.replace("_", "-"), cmd_name.replace("-", "_")):
+                if alt != cmd_name:
+                    cmd = super().get_command(ctx, alt)
+                    if cmd is not None:
+                        break
+        return cmd
+
+
+class OrderedGroup(TolerantGroup):
     def list_commands(self, ctx):
         return self.commands.keys()
 
@@ -64,7 +83,10 @@ def parse_extra_args(ctx, param, extra_args):
     kwargs = {}
     for e in extra_args:
         kw, value = e.split("=")
-        kwargs[kw.replace("--", "")] = eval(value)
+        try:
+            kwargs[kw.replace("--", "")] = ast.literal_eval(value)
+        except (ValueError, SyntaxError):
+            kwargs[kw.replace("--", "")] = value
     return kwargs
 
 
@@ -751,7 +773,7 @@ def info(jobs):
     db.close()
 
 
-@cli.group()
+@cli.group(cls=TolerantGroup)
 def config():
     """
     This command allows to set a parameter value in the database, show
@@ -821,7 +843,7 @@ def config_set(ctx, key, value):
       msnoise config set mwcs.2.mwcs_wlen 10
       msnoise config set global.hpc Y
     """
-    from ..core.config import parse_config_key, _cast_config_value, update_config
+    from ..core.config import parse_config_key, set_config_value
     from ..core.db import connect
 
     try:
@@ -833,31 +855,16 @@ def config_set(ctx, key, value):
 
     db = connect()
     try:
-        # Look up the param_type from the DB for validation
-        row = (db.query(Config)
-               .filter(Config.name == name)
-               .filter(Config.category == category)
-               .filter(Config.set_number == set_number)
-               .first())
-        if row is None:
-            click.echo(
-                f"Error: parameter '{name}' not found in {category} set {set_number}.\n"
-                f"Use 'msnoise config list {category}' to see available parameters.",
-                err=True
-            )
-            ctx.exit(1)
-            return
-
         try:
-            validated = _cast_config_value(name, value, row.param_type or "str")
+            stored = set_config_value(db, category, set_number, name, value)
         except ValueError as e:
             click.echo(f"Error: {e}", err=True)
+            if "not found" in str(e):
+                click.echo(f"Use 'msnoise config list {category}' to see "
+                           f"available parameters.", err=True)
             ctx.exit(1)
             return
-
-        update_config(db, name, validated, category=category, set_number=set_number)
-        db.commit()
-        click.echo(f"✓  {category}.{set_number}.{name}  =  {validated}")
+        click.echo(f"✓  {category}.{set_number}.{name}  =  {stored}")
     finally:
         db.close()
 
@@ -1049,11 +1056,16 @@ def create_set(ctx, set_name):
 @click.argument('set_number', type=int)
 @click.option('--confirm', is_flag=True,
               help='Skip confirmation prompt')
-def delete_set(set_name, set_number, confirm):
+@click.option('--cascade', is_flag=True,
+              help='Also delete the workflow step(s), links and jobs using this set')
+def delete_set(set_name, set_number, confirm, cascade):
     """Delete a configuration set.
 
     SET_NAME: The category name (e.g., mwcs, mwcs_dtt)
     SET_NUMBER: The set number to delete
+
+    The global set cannot be deleted. A set used by a workflow step is only
+    deleted with --cascade (which removes that step, its links and jobs).
     """
     session = connect()
 
@@ -1075,7 +1087,7 @@ def delete_set(set_name, set_number, confirm):
                 return
 
         # Perform deletion
-        if delete_config_set(session, set_name, set_number):
+        if delete_config_set(session, set_name, set_number, cascade=cascade):
             click.echo(f"✓ Successfully deleted config set '{set_name}' set_number {set_number}")
         else:
             click.echo(f"✗ Failed to delete config set '{set_name}' set_number {set_number}")
@@ -1156,63 +1168,36 @@ def show_set(set_name, set_number):
 @click.argument('new_set_name')
 @click.argument('new_set_number', type=int)
 def copy_set(old_set_name, old_set_number, new_set_name, new_set_number):
-    """Copy a configuration set to a new set.
+    """Copy a configuration set to a new set number of the same category.
 
-    Useful for creating variations of existing configurations.
+    \b
+    Example:
+      msnoise config copy-set cc 1 cc 2
     """
+    from ..core.config import copy_config_set
+    if new_set_name != old_set_name:
+        click.echo("Error: a config set can only be copied within its own "
+                   "category (parameters differ between categories).", err=True)
+        return
     session = connect()
-
     try:
-        from .msnoise_table_def import Config
-
-        # Get source config set
-        source_configs = session.query(Config).filter(
-            Config.category == old_set_name,
-            Config.set_number == old_set_number
-        ).all()
-
-        if not source_configs:
-            click.echo(f"Source config set '{old_set_name}' set_number {old_set_number} not found.")
-            return
-
-        # Check if destination already exists
-        existing = session.query(Config).filter(
+        exists = session.query(Config).filter(
             Config.category == new_set_name,
-            Config.set_number == new_set_number
-        ).first()
-
-        if existing:
-            if not click.confirm(f"Config set '{new_set_name}' set_number {new_set_number} already exists. Overwrite?"):
+            Config.set_number == new_set_number).first()
+        overwrite = False
+        if exists:
+            if not click.confirm(f"Config set '{new_set_name}' set_number "
+                                 f"{new_set_number} already exists. Overwrite?"):
                 click.echo("Copy cancelled.")
                 return
-
-            # Delete existing entries
-            delete_config_set(session, new_set_name, new_set_number)
-
-        # Copy configs
-        for config in source_configs:
-            new_config = Config(
-                name=config.name,
-                category=new_set_name,
-                set_number=new_set_number,
-                value=config.value,
-                param_type=config.param_type,
-                default_value=config.default_value,
-                description=config.description,
-                units=config.units,
-                possible_values=config.possible_values,
-                used_in=config.used_in,
-                used=config.used
-            )
-            session.add(new_config)
-
-        session.commit()
-        click.echo(f"✓ Successfully copied {len(source_configs)} config entries from "
-                   f"'{old_set_name}' #{old_set_number} to '{new_set_name}' #{new_set_number}")
-
-    except Exception as e:
-        session.rollback()
-        click.echo(f"Error: {str(e)}")
+            overwrite = True
+        dst = copy_config_set(session, old_set_name, old_set_number,
+                              new_set_number, overwrite=overwrite)
+        click.echo(f"✓ Copied '{old_set_name}' #{old_set_number} to "
+                   f"'{new_set_name}' #{dst}. Run 'msnoise config "
+                   f"create_workflow_steps_from_configs' to add its workflow step.")
+    except ValueError as e:
+        click.echo(f"Error: {e}", err=True)
     finally:
         session.close()
 
@@ -1261,7 +1246,7 @@ def create_workflow_step(ctx):
     """Create a new workflow step interactively"""
     from ..core.workflow import create_workflow_step
 
-    session = ctx.obj['session']
+    session = connect()
 
     step_name = click.prompt('Step name')
     category = click.prompt('Category (preprocess, cc, filter, stack, etc.)')
@@ -1512,7 +1497,7 @@ def scan_archive(ctx, init, crondays, path, recursively):
         s01scan_archive.main(init, nthreads, crondays)
 
 
-@cli.group(name="plot")
+@cli.group(name="plot", cls=TolerantGroup)
 def plot():
     """Commands to trigger plots (data availability, station map)"""
     pass
@@ -1674,7 +1659,7 @@ def cc_stack_refstack(ctx):
     run_threaded(main, ctx)
 
 
-@cc.group(name="plot")
+@cc.group(name="plot", cls=TolerantGroup)
 def cc_plot():
     """Commands to trigger different plots"""
     pass
