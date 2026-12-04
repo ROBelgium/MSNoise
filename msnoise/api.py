@@ -15,8 +15,17 @@ convenience::
     from msnoise.api import get_params, get_next_lineage_batch, xr_get_ccf
 """
 
-# The one symbol most code needs
+# The one symbol most code needs (msnoise.core is lazy — see core/__init__.py)
 from .core.db import connect  # noqa: F401
 
-# Full core namespace re-export (respects __all__ in each submodule)
-from .core import *  # noqa: F401,F403
+
+def __getattr__(name):
+    # Full core namespace re-export, lazily (PEP 562): heavy submodules are
+    # only imported when one of their symbols is actually accessed.
+    from . import core
+    return getattr(core, name)
+
+
+def __dir__():
+    from . import core
+    return sorted(set(globals()) | set(dir(core)))

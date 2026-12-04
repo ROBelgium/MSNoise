@@ -22,14 +22,43 @@ Usage
     from msnoise.core.io           import xr_save_ccf, xr_get_ccf, aggregate_dvv_pairs
     from msnoise.core.compute      import myCorr2, whiten2, mwcs
     from msnoise.core.preprocessing import preprocess
+
+The submodules are imported lazily (PEP 562): ``import msnoise.core`` stays
+cheap, and each heavy submodule (obspy/scipy via ``compute``, pandas via
+``workflow``, xarray via ``io`` ...) is only loaded when one of its symbols
+is actually accessed.  ``from msnoise.core import <name>`` works as before.
 """
 
-from .db import *            # noqa: F401,F403
-from .config import *        # noqa: F401,F403
-from .stations import *      # noqa: F401,F403
-from .workflow import *      # noqa: F401,F403
-from .signal import *        # noqa: F401,F403
-from .io import *            # noqa: F401,F403
-from .fdsn import *          # noqa: F401,F403
-from .compute import *       # noqa: F401,F403
-from .preprocessing import * # noqa: F401,F403
+import importlib
+
+_SUBMODULES = (
+    "db",
+    "config",
+    "stations",
+    "workflow",
+    "signal",
+    "io",
+    "fdsn",
+    "compute",
+    "preprocessing",
+)
+
+# name -> submodule, filled on first access
+_resolved = {}
+
+
+def __getattr__(name):
+    if name.startswith("__"):
+        raise AttributeError(name)
+    if name in _resolved:
+        return getattr(importlib.import_module(f".{_resolved[name]}", __name__), name)
+    for mod in _SUBMODULES:
+        m = importlib.import_module(f".{mod}", __name__)
+        if name in getattr(m, "__all__", ()) or hasattr(m, name):
+            _resolved[name] = mod
+            return getattr(m, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__():
+    return sorted(set(globals()) | set(_resolved))
