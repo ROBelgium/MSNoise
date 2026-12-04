@@ -1671,3 +1671,83 @@ class TestCodaMaskAndWiener:
                           row_spacing=pd.Timedelta("1D"), segment_by_time=True)
         # no smearing of the +100 block into the first block
         assert np.abs(out["CCF"].values[:5]).max() < 10
+
+
+class TestWctSidesAndDof:
+    def _synth(self):
+        freqs = np.array([0.5, 1.0])
+        t = np.linspace(-50, 50, 1001)
+        amp = np.ones((2, t.size))
+        coh = np.ones((2, t.size))
+        dt = np.where(t > 0, 0.01 * t, -0.02 * t)  # dt/t: +0.01 right, +0.02 left... sign by side
+        return freqs, t, amp, coh, np.vstack([dt, dt])
+
+    def test_sides(self):
+        from ..core.signal import compute_wct_dtt
+        f, t, a, c, d = self._synth()
+        kw = dict(lag_min=5, coda_cycles=20, mincoh=0.0, maxdt=10.0,
+                  min_nonzero=0.1, freqmin=0.4, freqmax=1.1)
+        r, _, _ = compute_wct_dtt(f, t, a, c, d, sides="right", **kw)
+        l, _, _ = compute_wct_dtt(f, t, a, c, d, sides="left", **kw)
+        assert r[0] == pytest.approx(0.01, rel=1e-3)
+        assert l[0] == pytest.approx(-0.02, rel=1e-3)
+
+    def test_zero_weights_do_not_change_error(self):
+        from ..core.signal import compute_wct_dtt
+        f, t, a, c, d = self._synth()
+        rng = np.random.default_rng(1)
+        d = d + rng.normal(0, 0.05, d.shape)
+        kw = dict(lag_min=5, coda_cycles=20, mincoh=0.5, maxdt=10.0,
+                  min_nonzero=0.1, freqmin=0.4, freqmax=1.1, sides="right")
+        _, e1, _ = compute_wct_dtt(f, t, a, c, d, **kw)
+        c2 = c.copy()
+        c2[:, (t > 30)] = 0.0       # extra samples with zero weight
+        t_keep = (t <= 30)
+        _, e2, _ = compute_wct_dtt(f, t[t_keep], a[:, t_keep], c[:, t_keep],
+                                   d[:, t_keep], **kw)
+        _, e3, _ = compute_wct_dtt(f, t, a, c2, d, **kw)
+        assert e3[0] == pytest.approx(e2[0], rel=1e-6)
+
+
+class TestRollingMeanPrecision:
+    def test_long_series_precision(self):
+        import pandas as pd
+        from ..core.signal import rolling_mean_nan
+        rng = np.random.default_rng(0)
+        a = (1 + 0.01 * rng.standard_normal((40000, 3))).astype(np.float32)
+        a[100:200, 1] = np.nan
+        r = rolling_mean_nan(a, 48)
+        ref = pd.DataFrame(a.astype(float)).rolling(48, min_periods=1).mean().values
+        assert np.nanmax(np.abs(r - ref) / np.abs(ref)) < 1e-6
+        assert r.dtype == np.float32
+
+
+class TestMovingStackSampling:
+    def test_last_row_not_bin_mean(self):
+        import pandas as pd
+        import xarray as xr
+        from ..s04_stack_mov import sample_rolled_stack
+        t = pd.date_range("2020-01-01", periods=8, freq="6h")
+        xx = xr.Dataset({"CCF": (("times", "taxis"),
+                                 np.arange(8.)[:, None] * np.ones((1, 2)))},
+                        coords={"times": t, "taxis": [0, 1]})
+        out = sample_rolled_stack(xx, "1D")
+        # labels 2020-01-02 and 2020-01-03 take rows 3 and 7 (window ends)
+        assert out["CCF"].values[:, 0].tolist() == [3.0, 7.0]
+        assert list(out.times.values) == list(pd.to_datetime(["2020-01-02", "2020-01-03"]))
+
+    def test_equals_resample_mean_when_window_equals_step(self):
+        import pandas as pd
+        import xarray as xr
+        from ..s04_stack_mov import sample_rolled_stack
+        from ..core.signal import rolling_mean_nan
+        rng = np.random.default_rng(0)
+        t = pd.date_range("2020-01-01", periods=96, freq="30min")
+        v = rng.standard_normal((96, 4)).astype(np.float32)
+        dr = xr.Dataset({"CCF": (("times", "taxis"), v)},
+                        coords={"times": t, "taxis": np.arange(4)})
+        rolled = xr.Dataset({"CCF": (("times", "taxis"), rolling_mean_nan(v, 48))},
+                            coords=dr.coords)
+        a = sample_rolled_stack(rolled, "1D")["CCF"].values
+        b = dr.resample(times="1D", label="right").mean()["CCF"].values
+        np.testing.assert_allclose(a, b, rtol=1e-5)

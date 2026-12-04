@@ -814,6 +814,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         min_nonzero=fp.wct_min_nonzero,
         freqmin=freqmin,
         freqmax=freqmax,
+        sides=str(getattr(fp, "wct_sides", "both") or "both").lower(),
     )
     coh_row = get_wct_avgcoh(
         freqs, taxis, Wcoh,
@@ -821,6 +822,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         freqmax=freqmax,
         lag_min=lag_min,
         coda_cycles=coda_cycles,
+        sides=str(getattr(fp, "wct_sides", "both") or "both").lower(),
     )
     mask = (freqs >= freqmin) & (freqs <= freqmax)
     freqs_subset = freqs[mask]

@@ -14,7 +14,8 @@ reference azimuth (config ``cc.rotation_azimuth_single_station``).
 
 import numpy as np
 
-__all__ = ["rotation_matrix", "rotate_ccf_tensor", "components_with_rotated", "BASE_COMPS"]
+__all__ = ["rotation_matrix", "rotate_ccf_tensor", "components_with_rotated",
+           "BASE_COMPS", "rotation_config_issues"]
 
 # component order used for the 3x3 tensor: Z, E, N
 BASE_COMPS = ("Z", "E", "N")
@@ -104,3 +105,39 @@ def components_with_rotated(params, base):
     base = _as_comp_list(base)
     extra = _as_comp_list(getattr(params.cc, "rotation_components", ""))
     return base + [c for c in extra if c not in base]
+
+
+def rotation_config_issues(params):
+    """Settings that break the relative amplitudes of the Z/E/N components.
+
+    Rotating stacked CCFs is only equivalent to rotating the traces when
+    every component keeps its relative amplitude through the processing.
+
+    :returns: list of human-readable problems (empty when safe).
+    """
+    issues = []
+    cc = params.cc
+    w = str(getattr(cc, "whitening", "N")).upper()
+    wt = str(getattr(cc, "whitening_type", "B")).upper()
+    if w != "N" and wt != "PSD":
+        issues.append(f"cc.whitening={w} with whitening_type={wt} normalises "
+                      f"each component's spectrum (use whitening=N, or "
+                      f"whitening_type=PSD with whitening_psd_share=ZEN)")
+    if w != "N" and wt == "PSD" and \
+            str(getattr(cc, "whitening_psd_share", "ZEN")).upper() != "ZEN":
+        issues.append("PSD whitening must share one PSD across Z, E and N "
+                      "(cc.whitening_psd_share=ZEN)")
+    if str(getattr(cc, "cc_normalisation", "NO")).upper() not in ("NO", "N", ""):
+        issues.append(f"cc.cc_normalisation={cc.cc_normalisation} scales each "
+                      f"CCF separately (use NO)")
+    if str(getattr(cc, "cc_type", "CC")).upper() != "CC":
+        issues.append(f"cc.cc_type={cc.cc_type} discards amplitude (use CC)")
+    try:
+        if float(getattr(cc, "winsorizing", 0)) < 0:
+            issues.append("cc.winsorizing < 0 (1-bit / RAMN) discards amplitude")
+    except (TypeError, ValueError):
+        pass
+    sm = str(getattr(getattr(params, "stack", None), "stack_method", "linear")).lower()
+    if sm != "linear":
+        issues.append(f"stack.stack_method={sm} is not linear")
+    return issues

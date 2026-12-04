@@ -1911,7 +1911,10 @@ comp_option = click.option('-c', '--comp', default="ZZ", help='Components (ZZ, Z
 @ccid_option
 @filterid_option
 @stackid_option
-def cc_rotate(ctx, preprocessid, ccid, filterid, stackid):
+@click.option('--force', is_flag=True,
+              help='Rotate even if the configuration does not preserve the '
+                   'relative amplitudes of Z, E and N')
+def cc_rotate(ctx, preprocessid, ccid, filterid, stackid, force):
     """Rotate stacked CCF tensors into R/T components (ZR, ZT, RR, RT, TT).
 
     Requires the full base tensor (ZZ..NN) to be computed: set
@@ -1919,7 +1922,9 @@ def cc_rotate(ctx, preprocessid, ccid, filterid, stackid):
     cc.components_to_compute_single_station accordingly.
     """
     from ..s04_rotate import main
-    main(preprocess=preprocessid, cc=ccid, filter=filterid, stack=stackid)
+    if main(preprocess=preprocessid, cc=ccid, filter=filterid, stack=stackid,
+            force=force) is False:
+        ctx.exit(1)
 
 
 
