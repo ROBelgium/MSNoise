@@ -648,31 +648,135 @@ def get_workflow_graph(session):
 
 
 
-def create_workflow_step(session, step_name, category, set_number, description=None):
-    """Create a new workflow step"""
+def _downstream_categories(category):
+    """Categories reachable from *category* in the workflow DAG."""
+    chains = get_workflow_chains()
+    seen, queue = set(), list(chains.get(category, {}).get("next_steps", []))
+    while queue:
+        c = queue.pop(0)
+        if c in seen:
+            continue
+        seen.add(c)
+        queue.extend(chains.get(c, {}).get("next_steps", []))
+    return seen
+
+
+def validate_workflow_step(session, step_name, category, set_number):
+    """Check a new workflow step before it is created.
+
+    :raises ValueError: unknown category, missing config set, or a step with
+        the same name or the same (category, set_number) already exists.
+    """
+    from ..msnoise_table_def import Config
+    if category not in get_workflow_chains():
+        raise ValueError(f"Unknown workflow category {category!r}.")
+    try:
+        set_number = int(set_number)
+    except (TypeError, ValueError):
+        raise ValueError(f"Set number must be an integer, got {set_number!r}.")
+    if not session.query(Config).filter(Config.category == category,
+                                        Config.set_number == set_number).first():
+        raise ValueError(f"Config set {category}_{set_number} does not exist; "
+                         f"create it first.")
+    dup = session.query(WorkflowStep).filter(
+        (WorkflowStep.step_name == step_name) |
+        ((WorkflowStep.category == category) &
+         (WorkflowStep.set_number == set_number))).first()
+    if dup is not None:
+        raise ValueError(f"Workflow step {dup.step_name!r} already exists for "
+                         f"{category}_{set_number}.")
+
+
+def validate_workflow_link(session, from_step_id, to_step_id):
+    """Check a new workflow link before it is created.
+
+    The target category must lie downstream of the source category in the
+    workflow DAG (directly or through intermediate categories, so manual
+    links such as ``stack -> mwcs`` stay valid).
+
+    :raises ValueError: self-link, missing step, or backwards/unrelated link.
+    """
+    try:
+        from_step_id, to_step_id = int(from_step_id), int(to_step_id)
+    except (TypeError, ValueError):
+        raise ValueError("Both link ends must be workflow step ids.")
+    if from_step_id == to_step_id:
+        raise ValueError("A step cannot be linked to itself.")
+    src = session.get(WorkflowStep, from_step_id)
+    dst = session.get(WorkflowStep, to_step_id)
+    if src is None or dst is None:
+        raise ValueError(f"Workflow step {from_step_id if src is None else to_step_id} "
+                         f"does not exist.")
+    if dst.category not in _downstream_categories(src.category):
+        raise ValueError(f"Cannot link {src.step_name} → {dst.step_name}: "
+                         f"{dst.category} is not downstream of {src.category}.")
+
+
+def create_workflow_step(session, step_name, category, set_number,
+                         description=None, validate=True):
+    """Create a new workflow step.
+
+    :param validate: run :func:`validate_workflow_step` first (default).
+    :raises ValueError: when validation fails (nothing is written).
+    """
+    if validate:
+        validate_workflow_step(session, step_name, category, set_number)
     step = WorkflowStep(
         step_name=step_name, category=category,
-        set_number=set_number, description=description,
+        set_number=int(set_number), description=description,
     )
-    session.add(step)
-    session.commit()
+    try:
+        session.add(step)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
     return step
 
 
+def create_workflow_link(session, from_step_id, to_step_id, link_type="default",
+                         validate=True):
+    """Create a link between two workflow steps (idempotent).
 
-def create_workflow_link(session, from_step_id, to_step_id, link_type="default"):
-    """Create a link between two workflow steps"""
+    :param validate: run :func:`validate_workflow_link` first (default).
+    :raises ValueError: when validation fails (nothing is written).
+    """
     existing = session.query(WorkflowLink).filter(
         WorkflowLink.from_step_id == from_step_id,
         WorkflowLink.to_step_id == to_step_id,
     ).first()
     if existing:
         return existing
+    if validate:
+        validate_workflow_link(session, from_step_id, to_step_id)
     link = WorkflowLink(from_step_id=from_step_id, to_step_id=to_step_id, link_type=link_type)
-    session.add(link)
-    session.commit()
+    try:
+        session.add(link)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
     return link
 
+
+def set_job_flags(session, refs, flag):
+    """Set the flag of the jobs *refs* (list of ``Job.ref``) to *flag*.
+
+    :param flag: one of ``T`` (todo), ``I`` (in progress), ``D`` (done),
+        ``F`` (failed).
+    :returns: number of jobs updated.
+    """
+    from sqlalchemy import update as sa_update
+    if flag not in ("T", "I", "D", "F"):
+        raise ValueError(f"Invalid job flag {flag!r}; expected T, I, D or F.")
+    refs = [int(r) for r in refs]
+    if not refs:
+        return 0
+    now = datetime.datetime.now(datetime.timezone.utc)
+    res = session.execute(sa_update(Job).where(Job.ref.in_(refs))
+                          .values(flag=flag, lastmod=now))
+    session.commit()
+    return res.rowcount
 
 
 def get_step_successors(session, step_id):
@@ -780,6 +884,7 @@ def create_workflow_steps_from_config_sets(session):
                 create_workflow_step(
                     session, f"{category}_{set_number}", category, set_number,
                     f"Auto-generated step for {category} configuration set {set_number}",
+                    validate=False,
                 )
                 created_count += 1
             else:
@@ -829,7 +934,8 @@ def create_workflow_links_from_steps(session):
                             WorkflowLink.to_step_id == target_step.step_id,
                         ).first()
                         if not existing_link:
-                            create_workflow_link(session, source_step.step_id, target_step.step_id, 'default')
+                            create_workflow_link(session, source_step.step_id, target_step.step_id, 'default',
+                                                     validate=False)
                             created_count += 1
                         else:
                             existing_count += 1
@@ -1466,12 +1572,14 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
         if reset_e:
             flags.append('F')
 
+    now = datetime.datetime.now(datetime.timezone.utc)
     for step in target_steps:
         q = sa_update(Job).where(Job.jobtype == step.step_name)
         if alljobs:
-            session.execute(q.values(flag='T'))
+            session.execute(q.values(flag='T', lastmod=now))
         elif flags:
-            session.execute(q.where(Job.flag.in_(flags)).values(flag='T'))
+            session.execute(q.where(Job.flag.in_(flags)).values(flag='T',
+                                                                 lastmod=now))
 
     session.commit()
     return [s.step_name for s in target_steps]

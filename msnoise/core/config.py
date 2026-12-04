@@ -103,7 +103,16 @@ def _cast_config_value(name, value_str, param_type):
             raise ValueError(
                 f"'{name}' expects a float. Got {value_str!r}."
             )
-    # 'str' and 'eval' accept any string — no further validation
+    elif param_type == "eval":
+        import ast
+        try:
+            ast.literal_eval(value_str)
+        except (ValueError, SyntaxError):
+            raise ValueError(
+                f"'{name}' expects a Python literal (number, string, tuple "
+                f"or list). Got {value_str!r}."
+            )
+    # 'str' accepts any string
     return value_str
 
 
@@ -402,15 +411,21 @@ def create_project_from_yaml(session, yaml_path):
                     value = str(tuple(tuple(v) for v in value))
                 else:
                     value = ",".join(str(v) for v in value)
-            result = update_config(session, key, str(value),
-                                   category=category, set_number=set_number)
-            if result is None:
-                w = f"{yaml_key!r}: unknown key {key!r} — ignored (typo?)."
+            try:
+                set_config_value(session, category, set_number, key, str(value))
+            except ValueError as e:
+                if "not found" in str(e):
+                    w = f"{yaml_key!r}: unknown key {key!r} — ignored (typo?)."
+                else:
+                    # keep the YAML value (explicit user choice) but warn
+                    update_config(session, key, str(value),
+                                  category=category, set_number=set_number)
+                    w = f"{yaml_key!r}: {e} — stored as given."
                 warnings.append(w)
                 logger.warning(w)
         step = create_workflow_step(
             session, f"{category}_{set_number}", category, set_number,
-            description=f"Created from {yaml_path}",
+            description=f"Created from {yaml_path}", validate=False,
         )
         step_by_yaml_key[yaml_key] = step
         created_steps.append(f"{category}_{set_number}")
@@ -429,7 +444,15 @@ def create_project_from_yaml(session, yaml_path):
                 logger.warning(w)
                 continue
             from_step = step_by_yaml_key[parent_key]
-            create_workflow_link(session, from_step.step_id, to_step.step_id)
+            try:
+                create_workflow_link(session, from_step.step_id, to_step.step_id)
+            except ValueError as e:
+                # unusual topology: keep it (the YAML is explicit) but warn
+                create_workflow_link(session, from_step.step_id,
+                                     to_step.step_id, validate=False)
+                w = f"Link {parent_key!r} → {yaml_key!r}: {e}"
+                warnings.append(w)
+                logger.warning(w)
 
     # Pass 3: data sources
     # The first declared data source overwrites the installer default
@@ -622,9 +645,13 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
     return yaml_path
 
 
-def delete_config_set(session, set_name, set_number):
+def delete_config_set(session, set_name, set_number, cascade=False):
     """
     Delete a configuration set for a workflow step.
+
+    The ``global`` set cannot be deleted. A set still referenced by a
+    :class:`~msnoise.msnoise_table_def.WorkflowStep` is only deleted with
+    ``cascade=True``, which also deletes that step, its links and its jobs.
 
     :type session: :class:`sqlalchemy.orm.session.Session`
     :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
@@ -633,47 +660,198 @@ def delete_config_set(session, set_name, set_number):
     :param set_name: The name of the workflow step (e.g., 'mwcs', 'mwcs_dtt', etc.)
     :type set_number: int
     :param set_number: The set number to delete
+    :type cascade: bool
+    :param cascade: Also delete the workflow step(s), links and jobs that use
+        this set.
     :rtype: bool
-    :returns: True if set was deleted successfully, False otherwise
+    :returns: True if the set was deleted, False if it does not exist.
+    :raises ValueError: for ``global``, bad arguments, or a set still used by
+        a workflow step when ``cascade`` is False.
     """
+    from sqlalchemy import func, or_
+    from ..msnoise_table_def import WorkflowStep, WorkflowLink, Job
+
+    if not isinstance(set_number, int) or set_number < 1:
+        raise ValueError("set_number must be a positive integer")
+    if not set_name or not isinstance(set_name, str):
+        raise ValueError("set_name must be a non-empty string")
+    if set_name == "global":
+        raise ValueError("The global config set cannot be deleted.")
+
+    config_count = session.query(func.count(Config.ref)).filter(
+        Config.category == set_name,
+        Config.set_number == set_number
+    ).scalar()
+    if config_count == 0:
+        return False
+
+    steps = session.query(WorkflowStep).filter(
+        WorkflowStep.category == set_name,
+        WorkflowStep.set_number == set_number).all()
+    if steps and not cascade:
+        ids = [s.step_id for s in steps]
+        n_jobs = session.query(func.count(Job.ref)).filter(
+            Job.step_id.in_(ids)).scalar()
+        raise ValueError(
+            f"Config set {set_name}_{set_number} is used by workflow step(s) "
+            f"{', '.join(s.step_name for s in steps)} ({n_jobs} jobs). "
+            f"Delete with cascade to remove the step(s), links and jobs too.")
     try:
-        from sqlalchemy import func
-        from ..msnoise_table_def import Config
-
-        # Validate input parameters
-        if not isinstance(set_number, int) or set_number < 1:
-            raise ValueError("set_number must be a positive integer")
-
-        if not set_name or not isinstance(set_name, str):
-            raise ValueError("set_name must be a non-empty string")
-
-        # Check if the config set exists
-        config_count = session.query(func.count(Config.ref)).filter(
-            Config.category == set_name,
-            Config.set_number == set_number
-        ).scalar()
-
-        if config_count == 0:
-            return False  # Set doesn't exist
-
-        # Delete all config entries for this set
+        if steps:
+            ids = [s.step_id for s in steps]
+            session.query(Job).filter(Job.step_id.in_(ids)).delete(
+                synchronize_session=False)
+            session.query(WorkflowLink).filter(or_(
+                WorkflowLink.from_step_id.in_(ids),
+                WorkflowLink.to_step_id.in_(ids))).delete(
+                synchronize_session=False)
+            session.query(WorkflowStep).filter(
+                WorkflowStep.step_id.in_(ids)).delete(synchronize_session=False)
         deleted_count = session.query(Config).filter(
             Config.category == set_name,
             Config.set_number == set_number
-        ).delete()
-
+        ).delete(synchronize_session=False)
         session.commit()
-
-        get_logger("msnoise", "INFO").info(f"Deleted config set '{set_name}' set_number {set_number} "
-                          f"({deleted_count} entries)")
-
-        return True
-
-    except Exception as e:
+    except Exception:
         session.rollback()
-        traceback.print_exc()
-        get_logger("msnoise").error(f"Failed to delete config set '{set_name}' set_number {set_number}: {str(e)}")
-        return False
+        raise
+    get_logger("msnoise", "INFO").info(
+        f"Deleted config set '{set_name}' set_number {set_number} "
+        f"({deleted_count} entries{', with ' + str(len(steps)) + ' step(s)' if steps else ''})")
+    return True
+
+
+def _validate_config_row(row, raw):
+    """Return the string to store for config *row* given user input *raw*.
+
+    ``None`` or ``"NULL"`` clears the value (stored as an empty string).
+    Booleans are normalised to ``Y``/``N``; other types are checked with
+    :func:`_cast_config_value` and against ``possible_values`` when the
+    parameter declares them.
+
+    :raises ValueError: when *raw* is not valid for the parameter.
+    """
+    if raw is None or str(raw).strip().upper() == "NULL":
+        return ""
+    ptype = (row.param_type or "str").lower()
+    value = _cast_config_value(row.name, str(raw).strip() if ptype != "str"
+                               else str(raw), ptype)
+    if ptype != "bool" and row.possible_values:
+        valid = [v.strip() for v in str(row.possible_values).split("/")
+                 if v.strip()]
+        if valid and value not in valid:
+            raise ValueError(
+                f"Invalid value {value!r} for parameter '{row.name}'. "
+                f"Valid values are: {valid}")
+    return value
+
+
+def set_config_value(session, category, set_number, name, raw, commit=True):
+    """Validate and store one configuration value.
+
+    Single entry point used by the CLI (``msnoise config set``), the web
+    admin and project YAML seeding, so all front-ends apply the same rules
+    (type check, ``possible_values``, boolean normalisation to ``Y``/``N``).
+
+    :param category: Config category, e.g. ``"cc"`` or ``"global"``.
+    :param set_number: Config set number (``1`` for global).
+    :param name: Parameter name.
+    :param raw: User input (string), or ``None`` / ``"NULL"`` to clear.
+    :param commit: Commit the session (default True).
+    :returns: The stored string.
+    :raises ValueError: unknown parameter or invalid value.
+    """
+    row = (session.query(Config)
+           .filter(Config.name == name, Config.category == category,
+                   Config.set_number == set_number)
+           .first())
+    if row is None:
+        raise ValueError(
+            f"Parameter '{name}' not found in {category} set {set_number}.")
+    row.value = _validate_config_row(row, raw)
+    if commit:
+        session.commit()
+    return row.value
+
+
+def set_config_values(session, category, set_number, values):
+    """Validate and store several values of one config set atomically.
+
+    Every value is validated before anything is written; on any error
+    nothing is changed.
+
+    :param values: ``{name: raw}`` mapping.
+    :returns: ``{name: stored_string}`` for the values that changed.
+    :raises ValueError: listing every invalid parameter.
+    """
+    rows = {r.name: r for r in session.query(Config).filter(
+        Config.category == category, Config.set_number == set_number)}
+    errors, new = [], {}
+    for name, raw in values.items():
+        row = rows.get(name)
+        if row is None:
+            errors.append(f"unknown parameter '{name}'")
+            continue
+        try:
+            new[name] = _validate_config_row(row, raw)
+        except ValueError as e:
+            errors.append(str(e))
+    if errors:
+        raise ValueError("; ".join(errors))
+    changed = {}
+    try:
+        for name, value in new.items():
+            if rows[name].value != value:
+                rows[name].value = value
+                changed[name] = value
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    return changed
+
+
+def copy_config_set(session, category, src_set, dst_set=None, overwrite=False):
+    """Copy every parameter of ``category`` set *src_set* to a new set.
+
+    :param dst_set: Target set number; next free number when ``None``.
+    :param overwrite: Replace an existing target set.
+    :returns: The target set number.
+    :raises ValueError: source missing, target exists without *overwrite*,
+        or ``category == "global"``.
+    """
+    from sqlalchemy import func
+    if category == "global":
+        raise ValueError("The global config set cannot be copied.")
+    src = session.query(Config).filter(Config.category == category,
+                                       Config.set_number == int(src_set)).all()
+    if not src:
+        raise ValueError(f"Config set {category}_{src_set} does not exist.")
+    if dst_set is None:
+        dst_set = (session.query(func.max(Config.set_number))
+                   .filter(Config.category == category).scalar() or 0) + 1
+    dst_set = int(dst_set)
+    if dst_set < 1 or dst_set == int(src_set):
+        raise ValueError("Target set number must be >= 1 and differ from the source.")
+    q = session.query(Config).filter(Config.category == category,
+                                     Config.set_number == dst_set)
+    if q.count():
+        if not overwrite:
+            raise ValueError(f"Config set {category}_{dst_set} already exists.")
+        q.delete(synchronize_session=False)
+    try:
+        for r in src:
+            session.add(Config(
+                name=r.name, category=category, set_number=dst_set,
+                value=r.value, param_type=r.param_type,
+                default_value=r.default_value, description=r.description,
+                units=r.units, possible_values=r.possible_values,
+                used_in=r.used_in, used=r.used))
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    return dst_set
 
 
 
