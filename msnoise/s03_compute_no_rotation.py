@@ -37,8 +37,9 @@ The classic ambient-noise cross-correlation (:footcite:t:`ShapiroCampillo2004`;
 **Shared pre-processing per time window** (CC and SC modes — NOT AC):
 
 1. **Temporal normalisation** — optional Winsorising (clipping to
-   ``winsorizing`` × RMS) applied either *before* whitening (default) or
-   *after* (``clip_after_whiten = Y``).
+   ``winsorizing`` × RMS) or running absolute mean normalisation
+   (``winsorizing = -2``, RAMN, Bensen et al. 2007) applied either
+   *before* whitening (default) or *after* (``clip_after_whiten = Y``).
 
 2. **Time-domain taper** — a cosine (Hann) taper of width
    ``cc_taper_fraction × N`` is applied symmetrically to both ends to
@@ -266,6 +267,8 @@ this step:
 * |cc.maxlag|
 * |cc.corr_duration|
 * |cc.winsorizing|
+* |cc.ramn_window|
+* |cc.ramn_eqfilt|
 * |cc.whitening|
 * |cc.whitening_type|
 * |cc.keep_all|
