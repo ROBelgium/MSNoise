@@ -22,7 +22,7 @@ dependencies:
   - pip
   - pymysql
   - xarray
-  - sqlalchemy-utils
+  - sqlalchemy-utils>=0.43.0
   - pooch
   - pytest
   - pytest-order
