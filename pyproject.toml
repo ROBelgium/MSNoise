@@ -47,12 +47,12 @@ dependencies = [
     # "click-command-tree",  # CLI code using it is commented out
     "pymysql",
     "flask",
-    "flask-admin<2",      # flask-admin 2.x has breaking changes
+    "flask-admin",        # 1.x and 2.x both supported (theme chosen at runtime)
     "flask_babel",
     "flask-wtf",
     "markdown",
     "folium",
-    "wtforms<3.2",        # flask-admin compat: wtforms>=3.2 breaks form rendering
+    "wtforms",
     "jinja2",
     # "scandir",            # Python 2 backport; os.scandir is stdlib since Python 3.5
     "logbook",
