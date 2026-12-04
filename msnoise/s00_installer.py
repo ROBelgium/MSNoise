@@ -192,7 +192,6 @@ from getpass import getpass
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy_utils import database_exists, create_database
 import pickle
 
 from .msnoise_table_def import declare_tables
@@ -367,9 +366,14 @@ def main(tech=None, hostname=None, username=None, password=None,
 
 
 
-    if not database_exists(engine.url):
-        logging.info("Database does not exist. Creating it right away!")
-        create_database(engine.url)
+    if tech != 1:
+        # Only needed for server-based DBs; imported lazily so that a broken
+        # or SQLAlchemy-2-incompatible sqlalchemy_utils install does not break
+        # sqlite-only setups (it used to be imported at module level).
+        from sqlalchemy_utils import database_exists, create_database
+        if not database_exists(engine.url):
+            logging.info("Database does not exist. Creating it right away!")
+            create_database(engine.url)
 
     create_database_inifile(tech, hostname, database, username, password,
                             prefix)
