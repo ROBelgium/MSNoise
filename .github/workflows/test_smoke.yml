@@ -74,17 +74,18 @@ jobs:
       - name: Smoke test suite
         shell: bash -l {0}
         run: |
-          pytest -s --cov msnoise msnoise/test/test_smoke.py --cov-report=xml 2>&1 | tee smoke_test.log
-          status=${PIPESTATUS[0]}
+          pytest -s --cov msnoise msnoise/test/test_smoke.py --cov-report=xml > smoke_test.log 2>&1
+          pystatus=$?
+          cat smoke_test.log
           # Fail the job if any ERROR-level msnoise log line was emitted,
           # even when all tests pass (e.g. config parsing errors that only
           # surface as log noise).
           if grep -qE "msnoise \[ERROR\]" smoke_test.log; then
             echo "::error::ERROR-level msnoise log lines detected in smoke test output"
             grep -E "msnoise \[ERROR\]" smoke_test.log | head -20
-            status=1
+            pystatus=1
           fi
-          exit $status
+          exit $pystatus
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v6
