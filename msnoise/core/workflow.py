@@ -2450,13 +2450,14 @@ def refstack_needs_recompute(session, pair, cc_lineage_prefix, params):
 def compute_rolling_ref(data, ref_begin, ref_end):
     """Compute a per-index rolling reference from CCF data.
 
-    For each time index ``i``, the reference is::
+    For each time index ``i``, the reference is the mean of rows
+    ``i + ref_begin`` … ``i + ref_end`` **inclusive**::
 
-        mean(data[i + ref_begin : i + ref_end])
+        mean(data[i + ref_begin : i + ref_end + 1])
 
-    Both ``ref_begin`` and ``ref_end`` must be negative integers with
-    ``ref_begin < ref_end <= -1``.  Use ``ref_end=-1`` to exclude the current
-    window (compare to the previous N windows).
+    Both ``ref_begin`` and ``ref_end`` are negative integers with
+    ``ref_begin <= ref_end <= -1``: ``(-5, -1)`` averages the 5 windows
+    before the current one (the current window is excluded).
 
     Uses ``min_periods=1`` semantics: the first few steps receive whatever
     partial window is available rather than NaN.
@@ -2472,17 +2473,13 @@ def compute_rolling_ref(data, ref_begin, ref_end):
         Shape ``(n_times, n_lag_samples)``.  Row ``i`` is the reference for
         time step ``i``.
     """
-    import xarray as xr_mod
-    if isinstance(data, xr_mod.DataArray):
-        arr = data.values
-    else:
-        arr = data.values  # DataFrame.values
+    arr = data.values if hasattr(data, "values") else np.asarray(data)
     n = arr.shape[0]
     refs = np.full_like(arr, np.nan, dtype=float)
 
     for i in range(n):
         start_idx = i + ref_begin   # e.g. i - 5
-        end_idx   = i + ref_end     # e.g. i - 1  (exclusive in slice)
+        end_idx   = i + ref_end + 1  # e.g. i (exclusive) -> rows up to i-1
         if end_idx <= 0:
             continue                # not enough history yet
         start_idx = max(0, start_idx)

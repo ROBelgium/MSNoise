@@ -366,9 +366,14 @@ def main(loglevel="INFO"):
                 logger.debug("Processing %s:%s m%s %s" % (station1, station2, mov_stack, components))
 
                 to_search = extend_days(days)
-                # Filter to relevant days and drop all-NaN time steps
-                data = data.sel(times=data.times.dt.floor('D').isin(to_search))
+                # Drop all-NaN time steps; the rolling reference (Mode B) is
+                # computed on the FULL series before keeping this batch's days
                 data = data.dropna('times', how='all')
+                _keep = data.times.dt.floor('D').isin(to_search).values
+                ref_rolling_full = (compute_rolling_ref(
+                    data, int(params.refstack.ref_begin), int(params.refstack.ref_end))[_keep]
+                    if rolling_mode else None)
+                data = data.isel(times=_keep)
 
                 if not data.sizes['times']:
                     continue
@@ -387,9 +392,7 @@ def main(loglevel="INFO"):
                 if rolling_mode:
                     # ── Mode B: per-row rolling reference ────────────────────
                     # compute_rolling_ref returns shape (n_times, n_samples)
-                    ref_rolling = compute_rolling_ref(
-                        data_values, int(params.refstack.ref_begin), int(params.refstack.ref_end)
-                    )
+                    ref_rolling = ref_rolling_full
 
                     # ── Mode B: vectorise masking + normalisation, keep
                     # per-row stretch call (each row has a different rolling ref)
