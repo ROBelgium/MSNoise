@@ -1,0 +1,145 @@
+# -*- coding: utf-8 -*-
+"""
+Compare temporal normalisation methods on the cross-correlation
+=================================================================
+
+Shows the effect of the ``cc.winsorizing`` setting on the daily CCF of one
+station pair:
+
+* ``0``  — no normalisation (raw traces)
+* ``3``  — Winsorising / clipping at 3 x RMS (the default)
+* ``-1`` — one-bit (sign) normalisation
+* ``-2`` — RAMN: running absolute mean normalisation (Bensen et al. 2007)
+
+For each method, the preprocessed day of both stations is windowed,
+normalised with :func:`msnoise.core.signal.winsorizing`, spectrally whitened,
+and cross-correlated with :func:`msnoise.core.compute.myCorr2`; the
+sub-daily CCFs are then stacked linearly.
+
+"""
+
+import os
+if "SPHINX_DOC_BUILD" in os.environ:
+    if "MSNOISE_DOC" in os.environ:
+        os.chdir(os.environ["MSNOISE_DOC"])
+
+import matplotlib
+matplotlib.use("agg")
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+plt.style.use("ggplot")
+
+from obspy.core.util.attribdict import AttribDict
+
+from msnoise.core.db import connect
+from msnoise.core.compute import myCorr2, whiten
+from msnoise.core.signal import winsorizing, get_preprocessed_stream
+from msnoise.results import MSNoiseResult
+
+# connect to the database
+db = connect()
+
+# any result object at the cc step gives us the params (sampling rate, ...)
+params = MSNoiseResult.from_ids(db, preprocess=1, cc=1).params
+
+fs = params.cc.cc_sampling_rate
+maxlag = int(params.cc.maxlag * fs)          # output half-length, samples
+corr_duration = int(params.cc.corr_duration)  # sub-daily window, samples
+
+# the two stations of the first configured pair
+stations = ["PF.FJS.00", "PF.FOR.00"]
+day = "2010-02-01"  # any processed day works
+
+stream = get_preprocessed_stream(params.global_.output_folder,
+                                 params.lineage_names[0], day, stations)
+
+# bandpass used for whitening (same for all methods)
+freqmin, freqmax = 0.5, 4.0
+
+METHODS = [
+    (0.0,  "off (raw)"),
+    (3.0,  "clip 3x RMS (default)"),
+    (-1.0, "one-bit"),
+    (-2.0, "RAMN"),
+]
+
+
+def ccf_for_method(win_data, method):
+    """Normalise, whiten and cross-correlate one window; return the CCF."""
+    p = AttribDict({"cc": AttribDict({
+        "winsorizing": method,
+        "cc_sampling_rate": fs,
+        "ramn_window": 10.0,   # seconds; rule of thumb: ~half max target period
+        "ramn_eqfilt": "",     # e.g. "0.01,0.1" to weight by the earthquake band
+    })})
+    normed = winsorizing(win_data.copy(), p)          # (2, n) array
+    delta = 1.0 / fs
+    nfft = normed.shape[1]
+    ffts = np.array([np.fft.fft(whiten(normed[i], nfft, delta,
+                                       freqmin, freqmax))
+                     for i in range(2)])
+    energy = np.array([np.sqrt(np.mean(normed[i] ** 2)) for i in range(2)])
+    ccfs = myCorr2(ffts, maxlag, energy, [(0, 0, 1)], normalized="NO")
+    return ccfs[0]
+
+
+# loop over the sub-daily windows of the day and stack the CCFs
+stacks, peaks = {}, {}
+for method, label in METHODS:
+    acc = None
+    n = 0
+    d1, d2 = stream.select(station=stations[0].split(".")[1])[0].data, \
+              stream.select(station=stations[1].split(".")[1])[0].data
+    m = min(len(d1), len(d2))
+    for start in range(0, m - corr_duration, corr_duration):
+        win = np.vstack([d1[start:start + corr_duration],
+                         d2[start:start + corr_duration]])
+        ccf = ccf_for_method(win, method)
+        acc = ccf if acc is None else acc + ccf
+        n += 1
+    stacks[label] = acc / max(n, 1)
+    # peak amplitude in the causal window as a simple SNR proxy
+    mid = maxlag
+    peaks[label] = np.abs(stacks[label][mid:]).max()
+
+taxis = np.arange(-maxlag, maxlag + 1) / fs
+
+##############################################################
+# Plot the four stacked CCFs
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True, sharey=True)
+for ax, (method, label) in zip(axes.flat, METHODS):
+    ax.plot(taxis, stacks[label])
+    ax.set_title(f"winsorizing={method:g} — {label}")
+    ax.set_xlim(-params.cc.maxlag, params.cc.maxlag)
+    ax.grid()
+axes[1, 0].set_xlabel("Lag (s)")
+axes[1, 1].set_xlabel("Lag (s)")
+axes[0, 0].set_ylabel("CCF amplitude")
+axes[1, 0].set_ylabel("CCF amplitude")
+fig.suptitle(f"Effect of temporal normalisation on the CCF of "
+             f"{stations[0]} : {stations[1]} ({day})")
+plt.show()
+
+##############################################################
+# Overlay + peak-amplitude comparison
+
+plt.subplots(figsize=(10, 6))
+for method, label in METHODS:
+    plt.plot(taxis, stacks[label] / peaks[label], label=label)
+plt.xlim(-params.cc.maxlag, params.cc.maxlag)
+plt.xlabel("Lag (s)")
+plt.ylabel("CCF (normalised to causal peak)")
+plt.legend()
+plt.title("CCF shape comparison")
+plt.show()
+
+plt.subplots(figsize=(8, 5))
+plt.bar([label for _, label in METHODS], [peaks[label] for _, label in METHODS])
+plt.ylabel("max |CCF| in causal window")
+plt.title("Earthquake suppression proxy per method")
+plt.show()
+
+#EOF
