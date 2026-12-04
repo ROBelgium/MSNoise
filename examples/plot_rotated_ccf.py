@@ -54,6 +54,18 @@ taxis = ccfs["ZZ"].coords["taxis"].values if "ZZ" in ccfs else None
 if taxis is None:
     raise SystemExit("no CCFs found for the pair")
 
+# Display band for the particle motion: 0.1-1.0 Hz is much cleaner on real
+# data than the raw filter band (the CCFs themselves are whatever filter
+# band the project used).
+import scipy.signal
+disp_fmin, disp_fmax = 0.1, 1.0
+fs_ccf = 1.0 / (taxis[1] - taxis[0])
+sos = scipy.signal.butter(4, [disp_fmin, disp_fmax], btype="band", fs=fs_ccf,
+                          output="sos")
+ccfs = {c: scipy.signal.sosfiltfilt(sos, v.values.squeeze(), axis=-1)
+        for c, v in ccfs.items()}
+taxis = taxis - taxis[len(taxis) // 2]  # ensure zero lag at center
+
 ##############################################################
 # 1. Full CCF tensor: 3x3 base matrix (Z,E,N) x (Z,E,N) + rotated
 
@@ -68,14 +80,14 @@ for i, a in enumerate("ZEN"):
     for j, b in enumerate("ZEN"):
         ax = fig.add_subplot(gs[i, j])
         if a + b in allc:
-            ax.plot(taxis, allc[a + b].values.squeeze(), lw=0.7)
+            ax.plot(taxis, allc[a + b], lw=0.7)
         ax.set_title(a + b, fontsize=9)
         ax.set_xlim(-30, 30)
 # bottom row: rotated components
 for j, comp in enumerate(ROT):
     ax = fig.add_subplot(gs[3, j])
     if comp in allc:
-        ax.plot(taxis, allc[comp].values.squeeze(), lw=0.7, color="darkred")
+        ax.plot(taxis, allc[comp], lw=0.7, color="darkred")
     ax.set_title(comp + " (rotated)", fontsize=9, color="darkred")
     ax.set_xlim(-30, 30)
     ax.set_xlabel("Lag (s)")
@@ -90,8 +102,8 @@ t = taxis[win]
 
 # Rayleigh wave: motion in the Z-R plane
 if {"ZZ", "ZR"} <= ccfs.keys():
-    z = ccfs["ZZ"].values.squeeze()[win]
-    zr = ccfs["ZR"].values.squeeze()[win]
+    z = ccfs["ZZ"][win]
+    zr = ccfs["ZR"][win]
     plt.subplots(figsize=(6, 6))
     plt.plot(z, zr, lw=1.2)
     plt.xlabel("C_ZZ (vertical)")
@@ -103,8 +115,8 @@ if {"ZZ", "ZR"} <= ccfs.keys():
 
 # horizontal motion in the R-T plane
 if {"RR", "RT"} <= ccfs.keys():
-    rr = ccfs["RR"].values.squeeze()[win]
-    rt = ccfs["RT"].values.squeeze()[win]
+    rr = ccfs["RR"][win]
+    rt = ccfs["RT"][win]
     plt.subplots(figsize=(6, 6))
     plt.plot(rr, rt, lw=1.2)
     plt.xlabel("C_RR")
