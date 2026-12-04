@@ -92,7 +92,7 @@ def test_cc_rotate_end_to_end(rot_project):
                            "XX.AAA.00_XX.BBB.00.nc")
     zz_before = open(zz_path, "rb").read()
 
-    main(preprocess=1, cc=1, filter=1, stack=1)
+    main(preprocess=1, cc=1, filter=1, stack=1, force=True)
 
     az1 = azimuth_from_coords(5.0, 50.0, 5.1, 50.1)
     az2 = (azimuth_from_coords(5.1, 50.1, 5.0, 50.0) + 180.0) % 360.0
@@ -131,6 +131,13 @@ def test_cc_rotate_skips_incomplete_tensor(rot_project, caplog):
     root, upstream, _, _ = _write_tensor(db)
     os.remove(os.path.join(root, *upstream, "stack_1", "_output", "1D_1D", "EN",
                            "XX.AAA.00_XX.BBB.00.nc"))
-    main(preprocess=1, cc=1, filter=1, stack=1)
+    main(preprocess=1, cc=1, filter=1, stack=1, force=True)
     assert not os.path.exists(os.path.join(root, *upstream, "stack_1", "_output",
                                            "1D_1D", "RR"))
+
+
+def test_cc_rotate_refuses_amplitude_destroying_config(rot_project):
+    from msnoise.s04_rotate import main
+    _write_tensor(rot_project)
+    # default config: whitening A + brutal whitening
+    assert main(preprocess=1, cc=1, filter=1, stack=1) is False

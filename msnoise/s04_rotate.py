@@ -43,7 +43,7 @@ def _align_common_times(ccfs):
     return {k: v.sel(times=common) for k, v in ccfs.items()}
 
 
-def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO"):
+def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
     logger = get_logger("msnoise.cc_rotate", loglevel, with_pid=True)
     db = connect()
     result = MSNoiseResult.from_ids(db, preprocess=preprocess, cc=cc,
@@ -54,6 +54,15 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO"):
     # xr_save_* take the *upstream* lineage + step_name (as s04_stack_mov)
     lineage = result._lineage_through(CATEGORY)[:-1]
     taxis = get_t_axis(params)
+
+    from .core.rotation import rotation_config_issues
+    issues = rotation_config_issues(params)
+    if issues:
+        for msg in issues:
+            logger.error(f"Rotation not valid with this configuration: {msg}")
+        if not force:
+            logger.error("Refusing to rotate (use --force to rotate anyway).")
+            return False
 
     out_comps = _as_comp_list(getattr(params.cc, "rotation_components", ""))
     if not out_comps:
