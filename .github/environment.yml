@@ -7,11 +7,11 @@ dependencies:
   - obspy>=1.4.1
   - sqlalchemy
   - flask
-  - flask-admin<2
+  - flask-admin
   - flask-wtf
   - flask-babel
   - markdown
-  - wtforms<3.2
+  - wtforms
   - scandir
   - logbook
   - pytables
