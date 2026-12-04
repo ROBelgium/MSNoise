@@ -2333,14 +2333,25 @@ def qc_compute_psd(ctx, chunk_size):
 
 @qc.command(name='plot_psd')
 @click.argument('seed_id')
+@click.option('--psd-id', default=1, show_default=True, type=int,
+              help='psd config set number')
+@click.option('--period-lim', default=None,
+              help='Period range MIN:MAX in seconds (default: the data range)')
+@click.option('-o', '--outfile', default=None, help='Save the figure to this file')
+@click.option('--show/--no-show', default=True, show_default=True)
 @click.pass_context
-def qc_plot_psd(ctx, seed_id):
-    """Plots the PSD and spectrogram based on NPZ files"""
+def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
+    """Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN)
+    from the psd_N NetCDF outputs."""
     from ..plots.ppsd import main
-    net,sta,loc,chan = seed_id.split(".")
-    main(net, sta, loc, chan, time_of_weekday=None,
-         period_lim=(0.02, 50.0), cmap="viridis",
-         color_lim=None, show=True)
+    lim = None
+    if period_lim:
+        try:
+            lim = tuple(float(v) for v in period_lim.split(":"))
+        except ValueError:
+            raise click.BadParameter("use MIN:MAX, e.g. 0.1:50", param_hint="--period-lim")
+    main(seed_id, psd_id=psd_id, period_lim=lim, show=show,
+         outfile=outfile, loglevel=ctx.obj.get('MSNOISE_verbosity', 'INFO'))
 
 
 @qc.command(name='compute_psd_rms')
