@@ -166,6 +166,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                                      ftype='butter', output='zpk')
             _sos_lp = _zpk2sos(_z, _p, _k)
 
+    bad_traces = []
     for trace in stream:
         trace.data = _sosfiltfilt(_sos_hp, trace.data)
         if trace.stats.sampling_rate != cc_sr:
@@ -177,17 +178,23 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
             elif resamp_method == "Decimate":
                 factor = trace.stats.sampling_rate / cc_sr
                 if int(factor) != factor:
-                    raise ValueError(
+                    # skip only this trace, not the whole station/day job
+                    logger.error(
                         f"{trace.id}: cannot decimate by non-integer factor "
-                        f"{factor} (sr={trace.stats.sampling_rate} → "
-                        f"cc_sampling_rate={cc_sr}). "
+                        f"{factor} (sr={trace.stats.sampling_rate} -> "
+                        f"cc_sampling_rate={cc_sr}); skipping this trace. "
                         f"Use Resample or Lanczos instead."
                     )
+                    bad_traces.append(trace)
+                    continue
                 trace.data = trace.data[::int(factor)]
             elif resamp_method == "Lanczos":
                 trace.data = np.array(trace.data)
                 trace.interpolate(method="lanczos", sampling_rate=cc_sr, a=1.0)
             trace.stats.sampling_rate = cc_sr
+
+    if bad_traces:
+        stream = Stream([tr for tr in stream if tr not in bad_traces])
 
     # 5. Instrument response removal
     if do_response and responses is not None:
