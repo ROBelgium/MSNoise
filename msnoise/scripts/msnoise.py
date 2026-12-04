@@ -301,11 +301,20 @@ def cli(ctx, threads, delay, custom, verbose, quiet):
 
 
 @cli.command()
-@click.option('-p', '--port', default=5000, help='Port to open')
-def admin(port):
-    """Starts the Web Admin on http://localhost:5000 by default"""
+@click.option('-p', '--port', default=5000, show_default=True, help='Port to open')
+@click.option('--host', default='127.0.0.1', show_default=True,
+              help='Interface to bind. The admin has no authentication: only '
+                   'use 0.0.0.0 on a trusted network.')
+@click.option('--debug', is_flag=True, default=False,
+              help='Enable the Flask/Werkzeug debugger (allows code execution; '
+                   'never on a shared host).')
+def admin(port, host, debug):
+    """Start the web admin (http://127.0.0.1:5000 by default).
+
+    Run it from the project folder (where db.ini is).
+    """
     from ..msnoise_admin import main
-    main(port)
+    main(port=port, host=host, debug=debug)
 
 @cli.group(cls=OrderedGroup)
 def db():

@@ -1,6 +1,32 @@
 master
 ======
 
+Web admin and shared core functions (audit C, 2026-12-05):
+
+* security — admin binds 127.0.0.1 without the debugger by default
+  (`msnoise admin --host/--debug`), random per-process secret key, CSRF
+  protection on every POST, config-set creation is POST-only, HTML of
+  database strings is escaped, StationXML URL field only accepts http(s),
+  wavelet_type parsed with ast.literal_eval (was eval).
+* core.config — set_config_value / set_config_values (one validated setter
+  for CLI, admin and YAML), copy_config_set, delete_config_set refuses the
+  global set and sets used by a workflow step unless cascade=True.
+* core.workflow — validate_workflow_step / validate_workflow_link (DAG
+  reachability), set_job_flags, get_workflow_job_counts(by_step=True);
+  reset_jobs updates lastmod. core.stations.validate_data_source.
+* admin — new server-rendered dashboard (per-step job counts, reset
+  failed/all/downstream); edit set is atomic and validated (wavelet sets
+  can be saved again); Expert view edits values only; job list shows
+  lineage and Failed, actions via core; DataSource 1 / used sources cannot
+  be deleted; station data source is a dropdown; workflow step/link views
+  validate; job-dependencies and builder 500s fixed; creating a set also
+  creates its workflow step; category menus include plugins; Bootstrap 4
+  classes; 1.x templates/static removed.
+* CLI — config copy-set (ImportError) and create-workflow-step (KeyError)
+  fixed; delete-set --cascade; snake_case and kebab-case subcommand names
+  both accepted; wct_norm / wct_compute_dtt use Y/N.
+* CI — tests/ is now part of the full test job.
+
 Review fixes (2026-12-04):
 
 * results — MSNoiseResult.to_dataframe() now returns the documented shapes:
