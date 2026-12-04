@@ -48,6 +48,7 @@ dependencies = [
     "pymysql",
     "flask",
     "flask-admin",        # 1.x and 2.x both supported (theme chosen at runtime)
+    "flask-sqlalchemy",   # flask-admin 2.x contrib.sqla imports T_SESSION from flask_sqlalchemy
     "flask_babel",
     "flask-wtf",
     "markdown",
