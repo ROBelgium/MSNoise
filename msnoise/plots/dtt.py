@@ -24,7 +24,7 @@ from ..core.stations import check_stations_uniqueness, get_interstation_distance
 from ..results import MSNoiseResult
 
 def main(sta1, sta2, filterid=1, components="ZZ", day=None,
-         preprocessid=1, ccid=1, stackid=1, stackid_item=1,
+         preprocessid=1, ccid=1, stackid=1, stackid_item=1, refstackid=1,
          mwcsid=1, mwcsdttid=1,
          show=True, outfile=None, loglevel="INFO"):
     """Plot dt vs t scatter and regression lines for a single day.
@@ -57,14 +57,14 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
     # MWCS result — for raw scatter points
     mwcs_result = MSNoiseResult.from_ids(db, preprocess=preprocessid, cc=ccid,
                                          filter=filterid, stack=stackid,
-                                         refstack=1, mwcs=mwcsid)
+                                         refstack=refstackid, mwcs=mwcsid)
     params = mwcs_result.params
     mov_stack = params.stack.mov_stack[stackid_item - 1]
 
     # DTT result — for regression lines
     dtt_result = MSNoiseResult.from_ids(db, preprocess=preprocessid, cc=ccid,
                                         filter=filterid, stack=stackid,
-                                        refstack=1, mwcs=mwcsid,
+                                        refstack=refstackid, mwcs=mwcsid,
                                         mwcs_dtt=mwcsdttid)
 
     # DTT lag window params

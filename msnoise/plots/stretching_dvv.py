@@ -89,6 +89,7 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
     plt.subplots_adjust(bottom=0.06, hspace=0.3)
     left = right = None
 
+    n_plotted = 0
     for i, mov_stack in enumerate(mov_stacks):
         ax = axes[i] if len(mov_stacks) > 1 else axes
         plt.sca(ax)
@@ -105,10 +106,13 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
                 continue
 
             t = ds.coords["times"].values
+            # stored as a fraction unless dvv_output_percent=Y: plot in %
+            _scale = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+            n_plotted += 1
             for stat_name, alpha in [("weighted_mean", 1.0), ("mean", 0.6),
                                       ("median", 0.6), ("trimmed_mean", 0.6)]:
                 if stat_name in ds:
-                    ax.plot(t, ds[stat_name].values,
+                    ax.plot(t, ds[stat_name].values * _scale,
                             label=f"{comp}: {stat_name}", alpha=alpha)
 
             if left is None and len(t):
@@ -133,6 +137,12 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
         % (",".join(comp_list), filterid, low, high)
     )
 
+    if n_plotted == 0:
+        logger.error("Nothing to plot: no dv/v data for pair_type=%s, "
+                     "components=%s. Check the lineage ids and that the dv/v "
+                     "step has run." % (pair_type, components))
+        plt.close(fig)
+        return
     if outfile:
         outfile = build_plot_outfile(
             outfile, "dvv_stretching", result.lineage_names,

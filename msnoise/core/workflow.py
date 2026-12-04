@@ -398,10 +398,21 @@ def run_workflow_plan(
     ]
 
     # -- Apply --from / --until ------------------------------------------------
-    if from_category and from_category in runnable_order:
+    def _check(cat, opt):
+        if cat is None:
+            return None
+        c = cat.strip().lower()
+        c = c.rsplit("_", 1)[0] if c.rsplit("_", 1)[-1].isdigit() else c
+        if c not in runnable_order:
+            raise ValueError(f"Unknown category {cat!r} for {opt}. Available: "
+                             f"{', '.join(runnable_order)}")
+        return c
+    from_category = _check(from_category, "--from")
+    until_category = _check(until_category, "--until")
+    if from_category:
         idx = runnable_order.index(from_category)
         runnable_order = runnable_order[idx:]
-    if until_category and until_category in runnable_order:
+    if until_category:
         idx = runnable_order.index(until_category)
         runnable_order = runnable_order[:idx + 1]
 
