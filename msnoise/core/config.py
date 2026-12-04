@@ -721,6 +721,9 @@ def delete_config_set(session, set_name, set_number, cascade=False):
     return True
 
 
+_DATE_PARAMS = ("startdate", "enddate", "ref_begin", "ref_end")
+
+
 def _validate_config_row(row, raw):
     """Return the string to store for config *row* given user input *raw*.
 
@@ -736,6 +739,17 @@ def _validate_config_row(row, raw):
     ptype = (row.param_type or "str").lower()
     value = _cast_config_value(row.name, str(raw).strip() if ptype != "str"
                                else str(raw), ptype)
+    if row.name in _DATE_PARAMS and value.strip():
+        import datetime as _dt
+        v = value.strip()
+        try:
+            _dt.date.fromisoformat(v)
+        except ValueError:
+            if not (row.name in ("ref_begin", "ref_end")
+                    and v.lstrip("-").isdigit() and v.startswith("-")):
+                allowed = ("YYYY-MM-DD or a negative integer (rolling)"
+                           if row.name in ("ref_begin", "ref_end") else "YYYY-MM-DD")
+                raise ValueError(f"'{row.name}' expects {allowed}. Got {v!r}.")
     if ptype != "bool" and row.possible_values:
         valid = [v.strip() for v in str(row.possible_values).split("/")
                  if v.strip()]

@@ -1358,7 +1358,12 @@ def main(init=False, nocc=False, after=False):
         if tmp not in stations_to_analyse:
             continue
 
-        start, end = nf.starttime.date(), nf.endtime.date()
+        _end = nf.endtime
+        # a file ending exactly at 00:00:00 holds no sample of that day
+        if (_end is not None and nf.starttime is not None and _end > nf.starttime
+                and (_end.hour, _end.minute, _end.second, _end.microsecond) == (0, 0, 0, 0)):
+            _end = _end - datetime.timedelta(microseconds=1)
+        start, end = nf.starttime.date(), _end.date()
         for date in pd.date_range(start, end, freq="D"):
             if filter_within_daterange(date.date(), start_date, end_date):
                 updated_days.append(date.date())
@@ -1388,7 +1393,6 @@ def main(init=False, nocc=False, after=False):
                 logger.debug('Already 100.000 jobs, inserting/updating')
                 massive_insert_job(db, all_jobs)
                 all_jobs = []
-                count += 1e5
 
 
     if len(all_jobs) != 0:
@@ -1404,7 +1408,6 @@ def main(init=False, nocc=False, after=False):
                                     lineage=job.get('lineage'),  # <-- NEW
                                     commit=False)
     db.commit()
-    count += len(all_jobs)
 
     for sta in get_stations(db, all=True):
         mark_data_availability(db, sta.net, sta.sta, flag='A')

@@ -135,6 +135,7 @@ def main(loglevel="INFO"):
         lineage_names_mov = batch["lineage_names_mov"]
         lineage_str = batch["lineage_str"]
         step = batch["step"]
+        missing_ref = False
         root = params.global_.output_folder
 
         logger.info(f"New WCT Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
@@ -252,7 +253,11 @@ def main(loglevel="INFO"):
                         else:
                             ori_waveform = ref
                     except FileNotFoundError as fp:
-                        logger.error(f"FILE DOES NOT EXIST: {fp}, skipping")
+                        logger.error(f"No reference stack {fp}: run 'msnoise cc "
+                                     f"stack_refstack' (after 'msnoise cc stack') "
+                                     f"before the wavelet step; these jobs are "
+                                     f"marked Failed.")
+                        missing_ref = True
                         continue
                     except Exception as e:
                         logger.error(f"Error getting reference waveform: {str(e)}")
@@ -434,6 +439,9 @@ def main(loglevel="INFO"):
                     except Exception as e:
                         logger.error(f"Error saving WCT: {str(e)}")
 
+        if missing_ref:
+            massive_update_job(db, jobs, "F")
+            continue
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             # In fused mode, wavelet_dtt output files are already written above.

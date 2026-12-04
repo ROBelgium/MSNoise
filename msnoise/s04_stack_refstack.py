@@ -60,6 +60,8 @@ Configuration Parameters
 * |global.hpc|
 """
 
+import glob
+import os
 import time
 
 import numpy as np
@@ -128,6 +130,24 @@ def main(loglevel="INFO"):
         # the reference is unaffected — skip recomputation and mark Done.
         if not refstack_is_rolling(params):
             if not refstack_needs_recompute(db, pair, batch["lineage_names_upstream"], params):
+                _s1, _s2 = pair.split(":")
+                _ref_glob = os.path.join(params.global_.output_folder,
+                                         *lineage_names, step.step_name,
+                                         "_output", "REF", "*",
+                                         f"{_s1}_{_s2}.nc")
+                if not glob.glob(_ref_glob):
+                    # Nothing to reuse: the moving stacks have not been
+                    # computed yet (or not for the REF period). Fail loudly
+                    # instead of marking Done without a reference.
+                    logger.error(
+                        f"No REF for {pair}: no Done stack days inside "
+                        f"ref_begin={params.refstack.ref_begin} .. "
+                        f"ref_end={params.refstack.ref_end} and no existing "
+                        f"REF file. Run 'msnoise cc stack' first (refstack "
+                        f"reads the stack outputs), then "
+                        f"'msnoise reset {step.step_name}'.")
+                    massive_update_job(db, jobs, "F")
+                    continue
                 logger.info(
                     f"REF skip for {pair}: no Done stack days fall inside "
                     f"ref_begin={params.refstack.ref_begin} .. "

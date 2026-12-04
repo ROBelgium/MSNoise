@@ -14,9 +14,9 @@ Two plot styles are available via the ``--visualize`` option:
 
 Example:
 
-``msnoise cc dtt dvv plot wavelet_dtt_dvv`` will plot all defaults (timeseries).
+``msnoise cc dtt dvv plot wavelet_dvv`` will plot all defaults (timeseries).
 
-``msnoise cc dtt dvv plot wavelet_dtt_dvv -v heatmap -f 1 -w 1 -d 1`` plots a
+``msnoise cc dtt dvv plot wavelet_dvv -v heatmap -f 1 -w 1 -d 1`` plots a
 heatmap for filter 1, WCT set 1, DTT set 1.
 """
 
@@ -60,7 +60,7 @@ def _plot_timeseries(result, mov_stacks, comp_list,
             except (FileNotFoundError, ValueError):
                 logger.warning(
                     f"No wavelet_dtt_dvv data for mov_stack={mov_stack} comp={comp}. "
-                    "Run 'msnoise dtt compute_wavelet_dtt_dvv' first."
+                    "Run 'msnoise cc dtt dvv compute_wavelet_dtt_dvv' first."
                 )
                 continue
 
@@ -211,7 +211,7 @@ def main(mov_stackid=0, components="ZZ", pair_type="CC", filterid=1, wctid=1, dt
     if not all_results:
         logger.error(
             f"No completed {target_cat} results found. "
-            + ("Run 'msnoise dtt compute_wavelet_dtt_dvv' first."
+            + ("Run 'msnoise cc dtt dvv compute_wavelet_dtt_dvv' first."
                if target_cat == "wavelet_dtt_dvv" else "")
         )
         return

@@ -6,9 +6,9 @@ written by :mod:`msnoise.s07_compute_dvv`.
 
 Example:
 
-``msnoise cc dtt plot dvvs`` will plot all defaults.
+``msnoise cc dtt dvv plot stretching_dvv`` will plot all defaults.
 
-``msnoise cc dtt plot dvvs -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
+``msnoise cc dtt dvv plot stretching_dvv -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
 component ZZ.
 """
 
@@ -25,7 +25,7 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
     """Plot network-level dv/v from the stretching aggregate.
 
     Requires the ``stretching_dvv`` step to have been run first
-    (``msnoise dtt compute_stretching_dvv``).
+    (``msnoise cc dtt dvv compute_stretching_dvv``).
 
     :param mov_stackid: 1-based index into ``params.stack.mov_stack``.
         ``None`` or ``0`` plots all moving-stack windows.
@@ -49,7 +49,7 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
     if not all_results:
         logger.error(
             "No completed stretching_dvv results found. "
-            "Run 'msnoise dtt compute_stretching_dvv' first."
+            "Run 'msnoise cc dtt dvv compute_stretching_dvv' first."
         )
         return
 
@@ -101,7 +101,7 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
             except (FileNotFoundError, ValueError):
                 logger.warning(
                     f"No stretching_dvv data for mov_stack={mov_stack} comp={comp}. "
-                    "Run 'msnoise dtt compute_stretching_dvv' first."
+                    "Run 'msnoise cc dtt dvv compute_stretching_dvv' first."
                 )
                 continue
 
