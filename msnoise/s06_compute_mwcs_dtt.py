@@ -3,7 +3,8 @@ r"""Compute dt/t from MWCS measurements using weighted linear regression.
 Reads the per-pair MWCS NetCDF files written by :mod:`msnoise.s05_compute_mwcs`
 and, for each time step, fits a weighted linear regression of the measured delay
 ``delta_t`` against lag time ``t``, following :footcite:t:`Clarke2011` (which
-extends :footcite:t:`Poupinet1984`):
+extends :footcite:t:`Poupinet1984`; applied to ambient noise by
+:footcite:t:`Brenguier2008`):
 
 .. math::
 

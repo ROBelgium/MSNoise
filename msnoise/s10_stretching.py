@@ -1,6 +1,8 @@
 r"""Compute seismic velocity changes via the stretching method.
 
-The stretching technique (:footcite:t:`SensSchoenfelder2006`) measures
+The stretching technique (:footcite:t:`SensSchoenfelder2006`; see
+:footcite:t:`Hadziioannou2009` for its stability compared with the doublet
+method) measures
 :math:`dv/v` by finding the uniform dilation factor :math:`\varepsilon`
 that maximises the normalised cross-correlation between a time-stretched
 copy of the reference CCF and the current daily CCF:
@@ -86,7 +88,13 @@ will start 4 instances of the code (after 1 second delay to avoid database
 conflicts). This works both with SQLite and MySQL but be aware problems
 could occur with SQLite.
 
-    Parallel Processing
+.. note::
+
+   The error reported with each dv/v is the half-width at half-maximum of
+   the correlation-vs-stretch curve (a width of the peak, in dv/v units),
+   not a statistical standard deviation. For the theoretical rms error of
+   the stretching estimate, which depends on bandwidth, lag window and
+   decorrelation, see :footcite:t:`Weaver2011`.
 
 .. footbibliography::
 """

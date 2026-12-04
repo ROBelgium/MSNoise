@@ -17,8 +17,9 @@ if needed, low-passed (at ``preprocess_lowpass`` Hz) and decimated/downsampled.
 Decimation/Downsampling are configurable (``resampling_method``) and users are
 advised testing Decimate. One advantage of Downsampling over Decimation is that
 it is able to downsample the data by any factor, not only integer factors.
-Downsampling is achieved with the ObsPy Lanczos resampler which we tested
-against the old scikits.samplerate.
+``Resample`` uses libsamplerate's ``sinc_fastest`` converter
+(:footcite:t:`DeCastroLopo2013`, through ``scikits.samplerate``); ``Decimate``
+low-passes and keeps every n-th sample (integer factors only).
 
 If configured, each 1-day long trace is corrected for its instrument response.
 Currently, only dataless seed and inventory XML are supported.
@@ -31,6 +32,8 @@ Currently, only dataless seed and inventory XML are supported.
 As from MSNoise 1.5, the preprocessing routine is separated from the compute_cc
 and can be used by plugins with their own parameters. The routine returns a
 Stream object containing all the traces for all the stations/components.
+
+.. footbibliography::
 """
 
 __all__ = [

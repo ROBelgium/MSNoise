@@ -10,6 +10,10 @@ Convention: for an inter-station pair A:B, R at both stations points
 along the great circle from A toward B (azimuth A->B at A, back-azimuth
 + 180 deg at B; identical on a flat Earth).  For a single-station pair A:A both sides use the same
 reference azimuth (config ``cc.rotation_azimuth_single_station``).
+This is the convention used for the ambient-noise correlation tensor by
+:footcite:t:`Lin2008` (Z, R, T with R along the inter-station great circle).
+
+.. footbibliography::
 """
 
 import numpy as np

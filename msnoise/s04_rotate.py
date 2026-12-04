@@ -6,9 +6,17 @@ rotates the 3x3 tensor with :func:`msnoise.core.rotation.rotate_ccf_tensor`
 and writes the rotated CCFs (ZR, ZT, RR, RT, TT) back into the same
 stack output, so downstream steps select them by component name.
 
-Inter-station pairs use the great-circle azimuth between the two stations
-(radial at A points toward B, at B back toward A).  Single-station pairs
+Inter-station pairs use the azimuth from A to B at station A and the
+back-azimuth + 180° at station B, so that R points along the A→B great
+circle at both stations (:footcite:t:`Lin2008`).  Single-station pairs
 (A:A) use ``cc.rotation_azimuth_single_station`` on both sides.
+
+The rotation is only valid when the processing keeps the relative
+amplitudes of Z, E and N (no per-component whitening or normalisation,
+linear stacking); ``msnoise cc rotate`` refuses other configurations unless
+``--force`` is given (see :func:`msnoise.core.rotation.rotation_config_issues`).
+
+.. footbibliography::
 """
 
 import os

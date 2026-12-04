@@ -187,7 +187,7 @@ def getGaps(stream, min_gap=None, max_gap=None):
 
 
 def _ramn(trace, params):
-    """Running absolute mean normalisation (RAMN), Bensen et al. 2007 §2.1.
+    """Running absolute mean normalisation (RAMN), :footcite:t:`Bensen2007` §2.1.
 
     Divides the trace by the running mean of its absolute value over a
     centred window of ``2*half_win + 1`` samples, where ``half_win`` is
@@ -197,7 +197,9 @@ def _ramn(trace, params):
     If ``params.cc.ramn_eqfilt`` is set to ``"fmin,fmax"`` (Hz), the running
     mean is computed on a copy of the trace bandpassed to the earthquake
     band and the weights are applied to the raw trace (Bensen et al. 2007,
-    eq. 2), which strongly down-weights earthquake/coda intervals.
+    eq. 2), which strongly down-weights earthquake/coda intervals. The
+    earthquake-band filter is zero-phase so the weights stay aligned with
+    the events.
 
     Edges use a shrunk window (only the available samples); windows with a
     near-zero mean are left unnormalised (guard against division by zero).
@@ -349,7 +351,14 @@ def smoothCFS(cfs, scales, dt, ns, nt):
     Time-axis smoothing is a Gaussian applied in the Fourier domain, with a
     width proportional to the (dt-normalised) scale of *that* row.  Scale-axis
     smoothing is a length-``ns`` moving average across rows.  Port of MATLAB
-    ``wcoherence``'s ``smoothCFS``.
+    ``wcoherence``'s ``smoothCFS``; the smoothing needed for a meaningful
+    wavelet coherence is discussed by :footcite:t:`TorrenceWebster1999` and
+    :footcite:t:`Grinsted2004`.
+
+    With ``exp(-nt·(s/dt)²·ω²)`` in the Fourier domain the time smoothing is
+    a Gaussian of standard deviation ``sqrt(2·nt)·s`` (Torrence & Webster
+    use ``s``, i.e. ``nt = 0.5``); the scale smoothing is over ``ns`` rows of
+    the frequency grid, so its width in octaves depends on the grid spacing.
 
     :param cfs: CWT coefficient array, shape ``(n_scales, n_times)``.
     :param scales: 1-D array of wavelet scales.
@@ -1144,7 +1153,17 @@ def _morlet_wavelet(M, s, w=5.0):
 
 
 def tfpws_stack(data, fs, freqmin, freqmax, power=2, nscales=20):
-    """Time-frequency phase-weighted stack (Schimmel & Gallart 2007).
+    """Scale-averaged phase-weighted stack, after the time-frequency PWS of
+    :footcite:t:`Schimmel2007` and :footcite:t:`Schimmel2011`.
+
+    .. note::
+
+       The published tf-PWS weights each time-frequency cell of the
+       S-transform of the linear stack and transforms back. Here the
+       phase coherence is averaged over scales into a single weight per
+       lag, applied to the time-domain linear stack: an approximation that
+       cannot keep a coherent band while suppressing an incoherent one at
+       the same lags.
 
     Computes the CWT of every input trace with a complex Morlet wavelet at
     *nscales* log-spaced scales, derives the instantaneous-phase coherence
@@ -1477,6 +1496,10 @@ def wiener2d(im, size, noise=None):
 def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None,
                 segment_by_time=False):
     """Apply a 2-D Wiener filter to the CCF dataset, segment by segment.
+
+    Denoising of the (time × lag) CCF matrix with an adaptive 2-D Wiener
+    filter, following :footcite:t:`Hadziioannou2011`; see also the
+    SVD-based Wiener filter of :footcite:t:`Moreau2017`.
 
     Operates only on continuous (non-NaN) segments of the time axis to avoid
     smearing across data gaps.
