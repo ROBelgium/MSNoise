@@ -76,7 +76,7 @@ allc = {c: ccfs[c] for c in BASE + ROT if c in ccfs}
 ROWLBL = ["Z", "R", "T"]
 # full rotated tensor (Z,R,T) x (Z,R,T) — shows the near-empty
 # off-diagonal terms (ZT, TZ, RT, ...)
-fig2, axes2 = plt.subplots(3, 3, figsize=(11, 9), sharex=True)
+fig2, axes2 = plt.subplots(3, 3, figsize=(11, 9), sharex=True, sharey=True)
 for i, a in enumerate(ROWLBL):
     for j, b in enumerate(ROWLBL):
         ax = axes2[i, j]
@@ -91,7 +91,7 @@ fig2.suptitle(f"Rotated CCF tensor {pair} (mov_stack {mov_stack}, az from statio
 plt.show()
 
 # and the base tensor alone:
-fig, axes = plt.subplots(3, 3, figsize=(11, 9), sharex=True)
+fig, axes = plt.subplots(3, 3, figsize=(11, 9), sharex=True, sharey=True)
 for i, a in enumerate("ZEN"):
     for j, b in enumerate("ZEN"):
         ax = axes[i, j]
