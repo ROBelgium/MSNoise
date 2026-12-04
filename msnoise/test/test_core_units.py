@@ -1378,34 +1378,58 @@ class TestCcfTensorRotation:
         # horizontal energy is invariant under rotation
         assert np.allclose(r["RR"] + r["TT"], c["EE"] + c["NN"])
 
-    def test_azimuth_zero_maps_R_to_E_T_to_N(self):
+    def test_azimuth_zero_maps_R_to_N_T_to_E(self):
+        # compass azimuth 0 = due North: R = N, T = E
         from ..core.rotation import rotate_ccf_tensor
         c = self._tensor()
         r = rotate_ccf_tensor(c, az1=0.0, az2=0.0)
-        assert np.allclose(r["ZR"], c["ZE"])
-        assert np.allclose(r["ZT"], c["ZN"])
-        assert np.allclose(r["RR"], c["EE"])
-        assert np.allclose(r["TT"], c["NN"])
-        assert np.allclose(r["RT"], c["EN"])
+        assert np.allclose(r["ZR"], c["ZN"])
+        assert np.allclose(r["ZT"], c["ZE"])
+        assert np.allclose(r["RR"], c["NN"])
+        assert np.allclose(r["TT"], c["EE"])
+        assert np.allclose(r["RT"], c["NE"])
 
-    def test_azimuth_90_maps_R_to_N_T_to_minus_E(self):
+    def test_azimuth_90_maps_R_to_E_T_to_minus_N(self):
+        # compass azimuth 90 = due East: R = E, T = -N
         from ..core.rotation import rotate_ccf_tensor
         c = self._tensor()
         r = rotate_ccf_tensor(c, az1=90.0, az2=90.0)
-        assert np.allclose(r["RR"], c["NN"])
-        assert np.allclose(r["TT"], c["EE"])
-        assert np.allclose(r["ZR"], c["ZN"])
-        assert np.allclose(r["RT"], -c["NE"])
+        assert np.allclose(r["RR"], c["EE"])
+        assert np.allclose(r["TT"], c["NN"])
+        assert np.allclose(r["ZR"], c["ZE"])
+        assert np.allclose(r["RT"], -c["EN"])
+
+    def test_matches_obspy_rotate_ne_rt(self):
+        from ..core.rotation import rotate_ccf_tensor
+        from obspy.signal.rotate import rotate_ne_rt
+        rng = np.random.default_rng(0)
+        zn, ze = rng.normal(size=50), rng.normal(size=50)
+        c = {a + b: np.zeros(50) for a in "ZEN" for b in "ZEN"}
+        c["ZN"], c["ZE"] = zn, ze
+        az = 37.0
+        r_ref, t_ref = rotate_ne_rt(zn, ze, (az + 180.0) % 360.0)
+        r = rotate_ccf_tensor(c, az1=0.0, az2=az)
+        assert np.allclose(r["ZR"], r_ref)
+        assert np.allclose(r["ZT"], t_ref)
+
+    def test_dataarray_in_dataarray_out(self):
+        import xarray as xr
+        from ..core.rotation import rotate_ccf_tensor
+        c = {k: xr.DataArray(v[None, :], dims=["times", "taxis"],
+                             coords={"times": [0], "taxis": np.arange(v.size)})
+             for k, v in self._tensor().items()}
+        r = rotate_ccf_tensor(c, 30.0, 30.0)
+        assert isinstance(r["RR"], xr.DataArray)
+        assert r["RR"].dims == ("times", "taxis")
 
     def test_same_azimuth_both_sides_preserves_energy(self):
-        # legacy MSNoise convention: both stations rotated with the same
-        # azimuth (R at both points from station 1 toward station 2)
+        # flat-Earth case: same compass azimuth at both stations
         from ..core.rotation import rotate_ccf_tensor
         c = self._tensor()
         r = rotate_ccf_tensor(c, az1=57.0, az2=57.0)
         assert np.allclose(r["RR"] + r["TT"], c["EE"] + c["NN"])
-        assert np.allclose(r["ZR"], np.cos(np.deg2rad(57.0)) * c["ZE"]
-                           + np.sin(np.deg2rad(57.0)) * c["ZN"])
+        assert np.allclose(r["ZR"], np.sin(np.deg2rad(57.0)) * c["ZE"]
+                           + np.cos(np.deg2rad(57.0)) * c["ZN"])
 
     def test_missing_component_raises_with_hint(self):
         from ..core.rotation import rotate_ccf_tensor
@@ -1431,6 +1455,10 @@ class TestCcfTensorRotation:
         # config values are cast to list at runtime — must not str() them
         assert components_with_rotated(p, ["ZZ"]) == ["ZZ", "ZR", "ZT", "RR", "RT", "TT"]
         assert components_with_rotated(p, None) == ["ZR", "ZT", "RR", "RT", "TT"]
+        # MSNoiseParams already parses components_to_compute into a list
+        assert components_with_rotated(p, ["ZZ", "ZE"]) == ["ZZ", "ZE", "ZR", "ZT", "RR", "RT", "TT"]
+        p0 = AttribDict({"cc": AttribDict({"rotation_components": ""})})
+        assert components_with_rotated(p0, ["ZZ", "ZE"]) == ["ZZ", "ZE"]
 
 
 class TestAzimuthFromCoords:
