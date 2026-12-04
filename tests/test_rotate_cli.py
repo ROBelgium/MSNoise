@@ -1,0 +1,136 @@
+"""End-to-end test of ``msnoise cc rotate`` (s04_rotate.main) on synthetic data.
+
+Builds a throw-away project (SQLite) with two stations, writes a synthetic
+3x3 (Z, E, N) stack tensor and REF tensor for the pair, runs the rotation
+step and checks that:
+
+* every rotated component file is written for the stack and the REF;
+* files keep the layout of the base files (CCF: times x taxis, REF: taxis);
+* values equal ``rotate_ccf_tensor`` with the expected compass azimuths
+  (R along the A->B great circle at both stations);
+* the base ZZ file is not modified.
+"""
+import os
+
+import numpy as np
+import pandas as pd
+import pytest
+import xarray as xr
+
+
+@pytest.fixture
+def rot_project(tmp_path, monkeypatch):
+    from msnoise.core.db import create_database_inifile, connect
+    from msnoise.core.config import create_config_set, update_config
+    from msnoise.core.workflow import (create_workflow_steps_from_config_sets,
+                                       create_workflow_links_from_steps)
+    from msnoise.core.stations import update_station
+    from msnoise.msnoise_table_def import declare_tables, DataSource
+
+    monkeypatch.chdir(tmp_path)
+    create_database_inifile(tech=1, hostname="rot.sqlite", database="",
+                            username="", password="", prefix="")
+    db = connect()
+    declare_tables().Base.metadata.create_all(db.get_bind())
+    db.add(DataSource(name="local", uri=str(tmp_path / "data"),
+                      data_structure="SDS", auth_env="MSNOISE",
+                      network_code="*", channels="*"))
+    db.commit()
+    for cat in ["global", "preprocess", "cc", "filter", "stack", "refstack"]:
+        create_config_set(db, cat)
+    update_config(db, "maxlag", "5.0", category="cc", set_number=1)
+    update_config(db, "cc_sampling_rate", "10.0", category="cc", set_number=1)
+    update_config(db, "mov_stack", "(('1D','1D'),)", category="stack",
+                  set_number=1)
+    create_workflow_steps_from_config_sets(db)
+    create_workflow_links_from_steps(db)
+    # B is ~north-east of A
+    update_station(db, "XX", "AAA", 5.0, 50.0, 0.0, coordinates="DEG", used=1)
+    update_station(db, "XX", "BBB", 5.1, 50.1, 0.0, coordinates="DEG", used=1)
+    yield db
+    db.close()
+
+
+def _write_tensor(db, seed=0):
+    from msnoise.results import MSNoiseResult
+    from msnoise.core.io import xr_save_ccf, xr_save_ref
+    from msnoise.core.workflow import get_t_axis
+
+    r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1, stack=1)
+    params = r.params
+    taxis = get_t_axis(params)
+    root = params.global_.output_folder
+    upstream = r._lineage_through("stack")[:-1]
+    times = pd.date_range("2020-01-01", periods=3)
+    rng = np.random.default_rng(seed)
+    base, ref = {}, {}
+    for a in "ZEN":
+        for b in "ZEN":
+            c = a + b
+            data = rng.standard_normal((len(times), len(taxis))).astype("float32")
+            da = xr.DataArray(data, dims=["times", "taxis"],
+                              coords={"times": times, "taxis": taxis}, name="CCF")
+            xr_save_ccf(root, upstream, "stack_1", "XX.AAA.00", "XX.BBB.00", c,
+                        ("1D", "1D"), taxis, da.to_dataset(), overwrite=True)
+            base[c] = da
+            rv = xr.DataArray(rng.standard_normal(len(taxis)).astype("float32"),
+                              dims=["taxis"], coords={"taxis": taxis}, name="REF")
+            xr_save_ref(root, upstream, "refstack_1", "XX.AAA.00", "XX.BBB.00", c,
+                        taxis, rv.to_dataset(), overwrite=True)
+            ref[c] = rv
+    return root, upstream, base, ref
+
+
+def test_cc_rotate_end_to_end(rot_project):
+    from msnoise.s04_rotate import main
+    from msnoise.core.rotation import rotate_ccf_tensor
+    from msnoise.core.stations import azimuth_from_coords
+
+    db = rot_project
+    root, upstream, base, ref = _write_tensor(db)
+    zz_path = os.path.join(root, *upstream, "stack_1", "_output", "1D_1D", "ZZ",
+                           "XX.AAA.00_XX.BBB.00.nc")
+    zz_before = open(zz_path, "rb").read()
+
+    main(preprocess=1, cc=1, filter=1, stack=1)
+
+    az1 = azimuth_from_coords(5.0, 50.0, 5.1, 50.1)
+    az2 = (azimuth_from_coords(5.1, 50.1, 5.0, 50.0) + 180.0) % 360.0
+    assert 0 < az1 < 90
+    exp = rotate_ccf_tensor(base, az1, az2)
+    exp_ref = rotate_ccf_tensor(ref, az1, az2)
+
+    for comp in ["ZR", "ZT", "RZ", "RR", "RT", "TZ", "TR", "TT"]:
+        p = os.path.join(root, *upstream, "stack_1", "_output", "1D_1D", comp,
+                         "XX.AAA.00_XX.BBB.00.nc")
+        assert os.path.isfile(p), comp
+        with xr.open_dataset(p) as ds:
+            got = ds["CCF"].load()
+        assert got.dims == ("times", "taxis")
+        np.testing.assert_allclose(got.values, exp[comp].values, rtol=1e-4,
+                                   atol=1e-5)
+
+        pr = os.path.join(root, *upstream, "refstack_1", "_output", "REF", comp,
+                          "XX.AAA.00_XX.BBB.00.nc")
+        assert os.path.isfile(pr), "REF " + comp
+        with xr.open_dataset(pr) as ds:
+            gr = ds["REF"].load()
+        assert gr.dims == ("taxis",)
+        np.testing.assert_allclose(gr.values, exp_ref[comp].values, rtol=1e-4,
+                                   atol=1e-5)
+
+    # rotation never rewrites the base ZZ
+    assert open(zz_path, "rb").read() == zz_before
+    # nothing written into a doubled stack_1/stack_1 path
+    assert not os.path.exists(os.path.join(root, *upstream, "stack_1", "stack_1"))
+
+
+def test_cc_rotate_skips_incomplete_tensor(rot_project, caplog):
+    from msnoise.s04_rotate import main
+    db = rot_project
+    root, upstream, _, _ = _write_tensor(db)
+    os.remove(os.path.join(root, *upstream, "stack_1", "_output", "1D_1D", "EN",
+                           "XX.AAA.00_XX.BBB.00.nc"))
+    main(preprocess=1, cc=1, filter=1, stack=1)
+    assert not os.path.exists(os.path.join(root, *upstream, "stack_1", "_output",
+                                           "1D_1D", "RR"))
