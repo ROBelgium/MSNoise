@@ -191,16 +191,17 @@ def main(loglevel="INFO"):
                 # data = data.loc[todo]
 
                 to_search = extend_days(days)
-                # Filter to relevant days and drop all-NaN time steps
-                data = data.sel(times=data.times.dt.floor('D').isin(to_search))
+                # Drop all-NaN time steps, then keep the days of this batch.
+                # The rolling reference (Mode B) is computed on the FULL
+                # series first, so it does not depend on how jobs are batched.
                 data = data.dropna('times', how='all')
-
+                _keep = data.times.dt.floor('D').isin(to_search).values
                 if rolling_mode:
-                    # Mode B: compute per-index rolling reference from MOV data
                     ref_rolling = compute_rolling_ref(
                         data, int(params.refstack.ref_begin), int(params.refstack.ref_end)
-                    )
+                    )[_keep]
                     # ref_rolling shape: (n_times, n_lag_samples)
+                data = data.isel(times=_keep)
 
                 # print("Whitening %s" % fn)
                 # data = pd.DataFrame(data)

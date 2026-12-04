@@ -1551,3 +1551,95 @@ class TestToDataframeShapes:
         df = MSNoiseResult.to_dataframe(ds)
         assert df.shape == (3, 10)
         assert df.columns.nlevels == 2
+
+
+class TestDvvAggregation:
+    """aggregate_dvv_pairs: sign consistency, units, pooling, robust clip."""
+
+    _times = np.array(['2020-01-01', '2020-01-02'], dtype='datetime64[ns]')
+    _dtt = -0.005  # true dv/v = +0.5 %
+
+    def _patch(self, monkeypatch, dtt_values=None):
+        import xarray as xr
+        import msnoise.core.io as io
+        t = self._times
+
+        def dtt_ds(root, lin, s1, s2, comp, ms):
+            d = (dtt_values or {}).get((s1, s2, comp), self._dtt)
+            v = np.array([[d, 1e-4, 0, 0, d, 1e-4, 0.9]] * 2)
+            return xr.Dataset({"DTT": (("times", "keys"), v)},
+                              coords={"times": t, "keys": ["m", "em", "a", "ea",
+                                                           "m0", "em0", "mcoh"]})
+
+        def str_ds(*a, **k):
+            v = np.array([[1 - self._dtt, 0.9, 1e-4]] * 2)
+            return xr.Dataset({"STR": (("times", "keys"), v)},
+                              coords={"times": t, "keys": ["Delta", "Coeff", "Error"]})
+
+        def wct_ds(*a, **k):
+            f = np.array([0.5, 1.0])
+            z = np.full((2, 2), self._dtt)
+            return xr.Dataset({"DTT": (("times", "frequency"), z),
+                               "ERR": (("times", "frequency"), np.full((2, 2), 1e-4)),
+                               "COH": (("times", "frequency"), np.full((2, 2), 0.9))},
+                              coords={"times": t, "frequency": f})
+        monkeypatch.setattr(io, "xr_get_dtt", dtt_ds)
+        monkeypatch.setattr(io, "_xr_get_stretching", str_ds)
+        monkeypatch.setattr(io, "xr_get_wct_dtt", wct_ds)
+
+    def _params(self, percent="Y", trimmed="N"):
+        from types import SimpleNamespace as NS
+        return NS(category_layer=NS(
+            dvv_quality_min=0.0, dvv_weighted_mean="Y", dvv_trimmed_mean=trimmed,
+            dvv_trim_limit=3.0, dvv_output_percent=percent, dvv_percentiles="",
+            dvv_freqmin=0.4, dvv_freqmax=1.1, dvv_freq_agg="mean"))
+
+    def test_same_sign_for_all_methods(self, monkeypatch):
+        import msnoise.core.io as io
+        self._patch(monkeypatch)
+        for cat in ["mwcs_dtt", "stretching", "wavelet_dtt"]:
+            ds, dp = io.aggregate_dvv_pairs(
+                "/x", ["a"], "a", cat, ("1D", "1D"), "ZZ", "CC",
+                [("A.B.00", "C.D.00")], self._params())
+            assert float(ds["mean"][0]) == pytest.approx(0.5), cat
+            # error converted to percent too
+            assert float(dp["err"][0, 0]) == pytest.approx(1e-2), cat
+
+    def test_all_components_pooled(self, monkeypatch):
+        import msnoise.core.io as io
+        self._patch(monkeypatch)
+        ds, dp = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "mwcs_dtt", ("1D", "1D"), "ALL", "ALL",
+            [("A.B.00", "C.D.00"), ("A.B.00", "E.F.00")], self._params(),
+            components=["ZZ", "RR"])
+        assert int(ds["n_pairs"][0]) == 4
+        assert set(dp["pair"].values) == {
+            "A.B.00:C.D.00:ZZ", "A.B.00:C.D.00:RR",
+            "A.B.00:E.F.00:ZZ", "A.B.00:E.F.00:RR"}
+
+    def test_trimmed_mean_rejects_outlier_in_small_network(self, monkeypatch):
+        import msnoise.core.io as io
+        pairs = [("A.B.00", f"X.S{i}.00") for i in range(5)]
+        vals = {(s1, s2, "ZZ"): -0.0001 * (1 + 0.1 * i) for i, (s1, s2) in enumerate(pairs)}
+        vals[pairs[-1] + ("ZZ",)] = -0.01  # 100x outlier
+        self._patch(monkeypatch, vals)
+        ds, _ = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "mwcs_dtt", ("1D", "1D"), "ZZ", "CC",
+            pairs, self._params(percent="N", trimmed="Y"))
+        assert float(ds["trimmed_mean"][0]) < 2e-4
+        assert float(ds["mean"][0]) > 1e-3
+
+
+class TestRollingRef:
+    def test_inclusive_end(self):
+        from ..core.workflow import compute_rolling_ref
+        data = np.arange(10, dtype=float)[:, None] * np.ones((1, 3))
+        ref = compute_rolling_ref(data, -5, -1)
+        assert np.isnan(ref[0]).all()
+        assert ref[9, 0] == pytest.approx(np.mean(np.arange(4, 9)))  # rows 4..8
+        assert ref[1, 0] == pytest.approx(0.0)                        # row 0 only
+
+    def test_accepts_ndarray(self):
+        from ..core.workflow import compute_rolling_ref
+        out = compute_rolling_ref(np.ones((4, 3)), -2, -1)
+        assert out.shape == (4, 3)

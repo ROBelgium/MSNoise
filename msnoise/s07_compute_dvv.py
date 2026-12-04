@@ -187,6 +187,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                             component=comp,
                             pair_type=pt,
                             pairs=all_pairs,
+                            components=all_components,
                             params=params,
                         )
                     except ValueError:

@@ -977,7 +977,8 @@ def xr_get_dvv_pairs(root, lineage, step_name, mov_stack,
 
 def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                         parent_category: str, mov_stack, component: str,
-                        pair_type: str, pairs, params) -> xr.Dataset:
+                        pair_type: str, pairs, params,
+                        components=None) -> xr.Dataset:
     """Aggregate per-pair DTT/STR/WCT-DTT results into network-level dv/v statistics.
 
     Reads all per-pair output files for the given ``(mov_stack, component)``
@@ -991,15 +992,22 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     :param parent_step_name: Step name of the parent DTT step.
     :param parent_category: ``"mwcs_dtt"``, ``"stretching"``, or ``"wavelet_dtt"``.
     :param mov_stack: Tuple ``(window, step)`` e.g. ``("1D", "1D")``.
-    :param component: Component string e.g. ``"ZZ"``.
+    :param component: Component string e.g. ``"ZZ"``, or ``"ALL"`` to pool
+        every component listed in *components* (pairs are then labelled
+        ``sta1:sta2:comp``).
     :param pair_type: ``"CC"``, ``"SC"``, ``"AC"``, or ``"ALL"``.
     :param pairs: Iterable of ``(sta1, sta2)`` SEED-id string tuples.
     :param params: Params object from :func:`get_params`.
+    :param components: Components pooled when ``component == "ALL"``.
     :returns: :class:`xarray.Dataset` with dim ``times`` and stat variables.
     :raises ValueError: if no data files are found for the given combination.
     """
-    dv_col, err_col, quality_col = _dvv_column_spec(
-        parent_category, pair_type, params)
+    if component == "ALL":
+        if not components:
+            raise ValueError("component='ALL' needs the list of components")
+        comps = list(components)
+    else:
+        comps = [component]
 
     # All xr_get_* functions expect *lineage to already end with the step name,
     # e.g. [..., "mwcs_dtt_1"].  parent_lineage = lineage_names_upstream of the
@@ -1025,16 +1033,20 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     pair_dvv    = []   # list of (times_array, dv_array, err_array)
     pair_labels = []   # list of "sta1:sta2" strings
 
-    for sta1, sta2 in pairs:
-        # Filter by pair_type
-        pt = _classify_pair_type(sta1, sta2, component)
+    for comp, sta1, sta2 in [(c, s1, s2) for c in comps for s1, s2 in pairs]:
+        # Filter by pair_type (classified with the actual component)
+        pt = _classify_pair_type(sta1, sta2, comp)
         if pair_type != "ALL" and pt != pair_type:
             continue
+        # dv/v and error columns depend on the actual pair type (AC/SC
+        # default to the origin-forced m0 column, CC to m)
+        dv_col, err_col, quality_col = _dvv_column_spec(
+            parent_category, pt, params)
 
         try:
             if parent_category == "mwcs_dtt":
                 ds = xr_get_dtt(root, dtt_lineage, sta1, sta2,
-                                 component, mov_stack)
+                                 comp, mov_stack)
                 # dv/v = -1 * dt/t estimated by compute_mwcs_dtt
                 da_dv  = -1 * ds["DTT"].sel(keys=dv_col)
                 da_err = ds["DTT"].sel(keys=err_col)
@@ -1049,7 +1061,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
 
             elif parent_category == "stretching":
                 ds = _xr_get_stretching(root, dtt_lineage, sta1, sta2,
-                                         component, mov_stack)
+                                         comp, mov_stack)
                 # dv/v is "stretching factor - 1" because in msnoise the REF is stretched, not the current CCF.
                 da_dv  = ds["STR"].sel(keys=dv_col) - 1
                 da_err = ds["STR"].sel(keys=err_col)
@@ -1064,36 +1076,37 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
 
             elif parent_category == "wavelet_dtt":
                 ds = xr_get_wct_dtt(root, dtt_lineage, sta1, sta2,
-                                     component, mov_stack)
+                                     comp, mov_stack)
+                # _freq_average_wct already returns dv/v (= -dt/t)
                 da_dv, da_err = _freq_average_wct(
                     ds, wct_freqmin, wct_freqmax, quality_min, wct_freq_agg)
-                # wavelet dtt is returning dt/t -> *=-1 for dv/v
-                da_dv *= -1
                 # Materialise before closing the file handle
                 da_dv, da_err = da_dv.load(), da_err.load()
                 ds.close()
 
         except FileNotFoundError as e:
             logging.getLogger("msnoise").warning(
-                f"DTT file not found for {sta1}:{sta2}/{component} "
+                f"DTT file not found for {sta1}:{sta2}/{comp} "
                 f"(lineage={dtt_lineage}, mov_stack={mov_stack}): {e}")
             continue
         except Exception as e:
             import traceback
             logging.getLogger("msnoise").warning(
-                f"Error reading {sta1}:{sta2}/{component}: {e}\n"
+                f"Error reading {sta1}:{sta2}/{comp}: {e}\n"
                 + traceback.format_exc()
             )
             continue
 
         if out_percent:
             da_dv = da_dv * 100.0
+            da_err = da_err * 100.0
 
         times = da_dv.coords["times"].values
         dv    = da_dv.values.astype(float)
         err   = da_err.values.astype(float)
         pair_dvv.append((times, dv, err))
-        pair_labels.append(f"{sta1}:{sta2}")
+        pair_labels.append(f"{sta1}:{sta2}" if len(comps) == 1
+                           else f"{sta1}:{sta2}:{comp}")
 
     if not pair_dvv:
         raise ValueError(
@@ -1156,7 +1169,10 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         data_vars["weighted_mean"] = ("times", wmean)
         data_vars["weighted_std"]  = ("times", wstd)
 
-    # Trimmed mean/std (sigma-based: remove pairs > trim_sigma*std from mean)
+    # Trimmed mean/std: robust sigma-clipping around the median, with the
+    # scaled median absolute deviation (1.4826·MAD ≈ σ for Gaussian data) so
+    # that a single outlier can be rejected even in small networks (a
+    # mean ± k·std clip can never reject anything when n ≤ k² + 1).
     if do_trimmed:
         tmean = np.full(n_t, np.nan)
         tstd  = np.full(n_t, np.nan)
@@ -1167,9 +1183,12 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                 tmean[j] = np.nan if len(valid) == 0 else valid[0]
                 tstd[j]  = np.nan
                 continue
-            mu = np.mean(valid)
-            sigma = np.std(valid, ddof=1)
-            kept = valid[np.abs(valid - mu) <= trim_sigma * sigma]
+            med = np.median(valid)
+            sigma = 1.4826 * np.median(np.abs(valid - med))
+            if sigma == 0:
+                kept = valid[valid == med] if len(valid) > 2 else valid
+            else:
+                kept = valid[np.abs(valid - med) <= trim_sigma * sigma]
             tmean[j] = np.mean(kept) if len(kept) > 0 else np.nan
             tstd[j]  = np.std(kept, ddof=1) if len(kept) > 1 else np.nan
         data_vars["trimmed_mean"] = ("times", tmean)
