@@ -75,9 +75,18 @@ def rotate_ccf_tensor(ccfs, az1, az2, out_comps=ROTATED_COMPS):
     return {name: C2[i, j] for name, (i, j) in labels.items() if name in out_comps}
 
 
+def _as_list(value):
+    """Config values arrive as list (cast) or comma-separated string."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [c.strip() for c in value.split(",") if c.strip()]
+    return [str(c).strip() for c in value if str(c).strip()]
+
+
 def components_with_rotated(params, base):
     """Base component list plus the rotated components from
     ``cc.rotation_components`` (deduplicated, order preserved)."""
-    base = [c.strip() for c in str(base or "").split(",") if c.strip()]
-    extra = [c.strip() for c in str(getattr(params.cc, "rotation_components", "") or "").split(",") if c.strip()]
+    base = _as_list(base)
+    extra = _as_list(getattr(params.cc, "rotation_components", "") or "")
     return base + [c for c in extra if c not in base]
