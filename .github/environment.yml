@@ -8,6 +8,7 @@ dependencies:
   - sqlalchemy
   - flask
   - flask-admin
+  - flask-sqlalchemy
   - flask-wtf
   - flask-babel
   - markdown
