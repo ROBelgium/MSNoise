@@ -1268,3 +1268,93 @@ class TestStretching:
         assert strvec[50] == pytest.approx(1.0)
         # the unstretched row must reproduce the reference
         assert np.corrcoef(M[50], ref)[0, 1] > 0.999
+
+
+# ============================================================================
+# core/signal.py — winsorizing RAMN (-2)
+# ============================================================================
+
+class TestWinsorizingRamn:
+    @staticmethod
+    def _params(winsorizing=-2.0, ramn_window=5.0, ramn_eqfilt="", fs=20.0):
+        from obspy.core.util.attribdict import AttribDict
+        return AttribDict({"cc": AttribDict({
+            "winsorizing": winsorizing,
+            "cc_sampling_rate": fs,
+            "ramn_window": ramn_window,
+            "ramn_eqfilt": ramn_eqfilt,
+        })})
+
+    @staticmethod
+    def _trace(n=2001, fs=20.0, event=(900, 1100), event_gain=50.0, seed=0):
+        """noise with a sustained high-amplitude 'earthquake' segment."""
+        rng = np.random.default_rng(seed)
+        d = rng.standard_normal(n)
+        d[event[0]:event[1]] *= event_gain
+        return d
+
+    def test_event_segment_is_downweighted(self):
+        from ..core.signal import winsorizing
+        d = self._trace()
+        ev = slice(900, 1100)
+        p = self._params()
+        out = winsorizing(d.copy(), p)
+        # RAMN targets sustained high-amplitude intervals (Bensen eq. 1-2):
+        # the event segment must be strongly suppressed relative to raw
+        assert out[ev].std() < 0.2 * d[ev].std()
+        # background keeps its relative amplitude
+        bg = np.r_[0:800, 1200:2001]
+        assert out[bg].std() == pytest.approx(d[bg].std() / d[bg].std(), rel=0.5)
+        assert np.all(np.isfinite(out))
+
+    def test_single_sample_window_equals_one_bit(self):
+        from ..core.signal import winsorizing
+        d = self._trace(event_gain=1.0)
+        r = winsorizing(d.copy(), self._params(ramn_window=0.0))
+        b = winsorizing(d.copy(), self._params(winsorizing=-1.0))
+        assert np.allclose(r, b)
+
+    def test_zero_trace_is_safe(self):
+        from ..core.signal import winsorizing
+        out = winsorizing(np.zeros(101), self._params())
+        assert np.all(out == 0.0)
+        assert np.all(np.isfinite(out))
+
+    def test_2d_and_1d_shapes_preserved(self):
+        from ..core.signal import winsorizing
+        d = np.stack([self._trace(seed=1), self._trace(seed=2)])
+        out = winsorizing(d.copy(), self._params())
+        assert out.shape == d.shape
+        out1 = winsorizing(d[0].copy(), self._params())
+        assert out1.shape == d[0].shape
+        assert np.allclose(out[0], out1)
+
+    def test_eqfilt_weights_path_runs(self):
+        from ..core.signal import winsorizing
+        d = self._trace()
+        ev = slice(900, 1100)
+        p = self._params(ramn_eqfilt="0.5,4.0")
+        out = winsorizing(d.copy(), p)
+        assert np.all(np.isfinite(out))
+        assert out[ev].std() < 0.2 * d[ev].std()
+
+    def test_fft_input_roundtrip(self):
+        import scipy.fft as sf
+        from ..core.signal import winsorizing
+        d = self._trace()
+        nfft = 4096
+        f = sf.fftn(d, [nfft])
+        out = winsorizing(f, self._params(), input="fft", nfft=nfft)
+        back = np.real(sf.ifftn(out, [nfft]))
+        # the fft path normalises the zero-padded trace, so compare against
+        # RAMN of the padded trace, not of the bare one
+        ref = winsorizing(np.pad(d, (0, nfft - len(d))), self._params())
+        assert np.allclose(back, ref, atol=1e-8)
+
+    def test_existing_modes_unchanged(self):
+        from ..core.signal import winsorizing
+        d = self._trace(event_gain=1.0)
+        off = winsorizing(d.copy(), self._params(winsorizing=0.0))
+        assert np.array_equal(off, d)
+        clip = winsorizing(d.copy(), self._params(winsorizing=3.0))
+        assert np.abs(clip).max() <= 3.0 * d.std() + 1e-12
