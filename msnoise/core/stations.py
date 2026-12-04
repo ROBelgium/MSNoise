@@ -857,7 +857,8 @@ def populate_stations(db, loglevel="INFO"):
     Walks the archive directory according to the configured ``data_structure``
     (SDS, BUD, IDDS, PDF, or a custom format).  Station coordinates are
     initialised to zero — use :func:`import_stationxml` afterwards to set
-    real coordinates.
+    real coordinates.  Existing non-zero coordinates are never reset to
+    zero by a scan (#463).
 
     For custom data structures, a ``custom.py`` file in the current working
     directory must export a ``populate(data_folder)`` function that returns a
@@ -915,7 +916,26 @@ def populate_stations(db, loglevel="INFO"):
 
     for key, (net, sta, lon, lat, alt, coordinates) in stationdict.items():
         logger.info(f"Adding: {net}.{sta}")
-        update_station(db, net=net, sta=sta,
-                       X=float(lon), Y=float(lat), altitude=float(alt),
-                       coordinates=coordinates)
+        _add_scanned_station(db, net, sta, float(lon), float(lat),
+                             float(alt), coordinates)
+    return True
+
+
+def _add_scanned_station(session, net, sta, lon, lat, altitude, coordinates):
+    """Insert or update a station found by scanning the archive.
+
+    Archive scans (SDS/BUD/IDDS/PDF) carry no coordinates (0, 0): in that
+    case an existing station's real coordinates are preserved instead of
+    being reset to 0/0 (#463).
+    """
+    if lon == 0.0 and lat == 0.0:
+        station = session.query(Station).filter(Station.net == net).\
+            filter(Station.sta == sta).first()
+        if station is not None and (station.X != 0.0 or station.Y != 0.0):
+            update_station(session, net=net, sta=sta, X=station.X, Y=station.Y,
+                           altitude=station.altitude or altitude,
+                           coordinates=station.coordinates)
+            return True
+    update_station(session, net=net, sta=sta, X=lon, Y=lat,
+                   altitude=altitude, coordinates=coordinates)
     return True
