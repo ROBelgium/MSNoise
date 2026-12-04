@@ -11,10 +11,12 @@ Inter-station pairs use the great-circle azimuth between the two stations
 (A:A) use ``cc.rotation_azimuth_single_station`` on both sides.
 """
 
+import os
+
 import numpy as np
 
 from .core.db import connect, get_logger
-from .core.stations import get_station, get_station_pairs, get_azimuth
+from .core.stations import get_station_pairs, get_azimuth
 from .core.rotation import BASE_COMPS, ROTATED_COMPS, rotate_ccf_tensor, _as_comp_list
 from .core.io import xr_save_ccf, xr_get_ref, xr_save_ref
 from .core.workflow import get_t_axis
@@ -48,8 +50,9 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO"):
                                     filter=filter, stack=stack)
     params = result.params
     root = result.output_folder
-    lineage = result._lineage_through(CATEGORY)
     step_name = result._step_name_for(CATEGORY)
+    # xr_save_* take the *upstream* lineage + step_name (as s04_stack_mov)
+    lineage = result._lineage_through(CATEGORY)[:-1]
     taxis = get_t_axis(params)
 
     out_comps = _as_comp_list(getattr(params.cc, "rotation_components", ""))
@@ -60,21 +63,27 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO"):
     single_az = float(getattr(params.cc, "rotation_azimuth_single_station", 0.0) or 0.0)
 
     mov_stacks = params.stack.mov_stack
-    pairs = list(get_station_pairs(db, include_single_station=True))
+    # (Station, Station) -> "NET.STA.LOC" names, one per location combo
+    pairs = []
+    single = bool(params.filter.SC or params.filter.AC)
+    for st1, st2 in get_station_pairs(db, include_single_station=single):
+        for loc1 in (st1.locs() or ["00"]):
+            for loc2 in (st2.locs() or ["00"]):
+                pairs.append((st1, st2, f"{st1.net}.{st1.sta}.{loc1}",
+                              f"{st2.net}.{st2.sta}.{loc2}"))
     logger.info(f"Rotating CCF tensors for {len(pairs)} pairs x {len(mov_stacks)} mov_stacks")
 
-    # fixed reference stack: rotate its tensor too (when present), so that
-    # fixed-reference MWCS / stretching can use the rotated components
-    try:
-        ref_lineage = result._lineage_through("refstack")
-        ref_step = result._step_name_for("refstack")
-    except ValueError:
-        ref_lineage = ref_step = None
+    # fixed reference stacks are siblings of the stack step (same filter):
+    # rotate every refstack_* tensor found next to it, so fixed-reference
+    # MWCS / stretching can use the rotated components
+    filter_dir = os.path.join(root, *lineage)
+    ref_steps = sorted(d for d in os.listdir(filter_dir)
+                       if d.startswith("refstack_")
+                       and os.path.isdir(os.path.join(filter_dir, d, "_output", "REF"))) \
+        if os.path.isdir(filter_dir) else []
 
-    for pair in pairs:
-        sta1, sta2 = pair.split(":")
-        s1 = get_station(db, *sta1.split(".")[:2])
-        s2 = get_station(db, *sta2.split(".")[:2])
+    for s1, s2, sta1, sta2 in pairs:
+        pair = f"{sta1}:{sta2}"
         if sta1 == sta2:
             az1 = az2 = single_az
         else:
@@ -105,12 +114,14 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO"):
             rotated = rotate_ccf_tensor(ccfs, az1, az2, out_comps=out_comps)
             for comp, arr in rotated.items():
                 xr_save_ccf(root, lineage, step_name, sta1, sta2, comp,
-                            mov_stack, taxis, arr, overwrite=True)
+                            mov_stack, taxis, arr.rename("CCF").to_dataset(),
+                            overwrite=True)
             logger.info(f"{pair} {mov_stack}: wrote rotated CCFs "
                         f"{sorted(rotated)} (az1={az1:.1f}, az2={az2:.1f})")
 
-        # rotate the fixed reference tensor with the same azimuths
-        if ref_lineage is not None:
+        # rotate the fixed reference tensor(s) with the same azimuths
+        for ref_step in ref_steps:
+            ref_lineage = lineage + [ref_step]
             ref_ccfs = {}
             ref_missing = []
             for a in BASE_COMPS:
@@ -118,21 +129,22 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO"):
                     comp = a + b
                     try:
                         ref_ccfs[comp] = xr_get_ref(root, ref_lineage, sta1, sta2,
-                                                    comp, taxis)
+                                                    comp, taxis).load()
                     except (FileNotFoundError, ValueError):
                         ref_missing.append(comp)
             if ref_missing:
-                logger.info(f"{pair}: REF tensor incomplete ({ref_missing}); "
+                logger.info(f"{pair} {ref_step}: REF tensor incomplete ({ref_missing}); "
                             f"rotated REF components not written")
             else:
                 ref_ccfs = _align_common_times(ref_ccfs)
                 if ref_ccfs is None:
-                    logger.warning(f"{pair}: REF has no common time steps; skipping")
+                    logger.warning(f"{pair} {ref_step}: REF has no common time steps; skipping")
                 else:
                     rotated_ref = rotate_ccf_tensor(ref_ccfs, az1, az2,
                                                     out_comps=out_comps)
                     for comp, arr in rotated_ref.items():
-                        xr_save_ref(root, ref_lineage, ref_step, sta1, sta2, comp,
-                                    taxis, arr, overwrite=True)
-                    logger.info(f"{pair}: wrote rotated REF CCFs {sorted(rotated_ref)}")
+                        xr_save_ref(root, lineage, ref_step, sta1, sta2, comp,
+                                    taxis, arr.rename("REF").to_dataset(),
+                                    overwrite=True)
+                    logger.info(f"{pair} {ref_step}: wrote rotated REF CCFs {sorted(rotated_ref)}")
     logger.info("*** Finished: cc rotate ***")

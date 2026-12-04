@@ -39,7 +39,9 @@ params = result.params
 mov_stack = params.stack.mov_stack[0]
 
 pair = "PF.FJS.00:PF.FOR.00"   # any inter-station pair of the project
-COMPS = ["ZZ", "ZR", "RR", "RT", "TT"]
+BASE = ["ZZ", "ZE", "ZN", "EZ", "EE", "EN", "NZ", "NE", "NN"]
+ROT = ["ZZ", "ZR", "ZT", "RZ", "RR", "RT", "TZ", "TR", "TT"]  # full rotated 3x3
+COMPS = list(dict.fromkeys(BASE + ROT))
 
 ccfs = {}
 for comp in COMPS:
@@ -62,15 +64,14 @@ disp_fmin, disp_fmax = 0.1, 1.0
 fs_ccf = 1.0 / (taxis[1] - taxis[0])
 sos = scipy.signal.butter(4, [disp_fmin, disp_fmax], btype="band", fs=fs_ccf,
                           output="sos")
-ccfs = {c: scipy.signal.sosfiltfilt(sos, v.values.squeeze(), axis=-1)
+# average over the mov_stack time steps -> one CCF per component
+ccfs = {c: scipy.signal.sosfiltfilt(sos, v.mean("times").values, axis=-1)
         for c, v in ccfs.items()}
 taxis = taxis - taxis[len(taxis) // 2]  # ensure zero lag at center
 
 ##############################################################
 # 1. Full CCF tensor: 3x3 base matrix (Z,E,N) x (Z,E,N) + rotated
 
-BASE = ["ZZ", "ZE", "ZN", "EZ", "EE", "EN", "NZ", "NE", "NN"]
-ROT = ["ZZ", "ZR", "ZT", "RZ", "RR", "RT", "TZ", "TR", "TT"]  # full rotated 3x3
 allc = {c: ccfs[c] for c in BASE + ROT if c in ccfs}
 
 ROWLBL = ["Z", "R", "T"]
