@@ -1,6 +1,21 @@
 master
 ======
 
+Review fixes (2026-12-04):
+
+* results — MSNoiseResult.to_dataframe() now returns the documented shapes:
+  2-D (times, taxis) DataArrays give a wide frame indexed by times (was a
+  long (times, taxis) MultiIndex frame, so .resample() failed); Datasets
+  with extra dims get (variable, coordinate) MultiIndex columns.
+* core.project_io — archive extraction refuses members escaping the target
+  directory (tarfile filter="data", manual check on older Python patches).
+* s03 — docstring/flowchart: AC is never whitened (flowchart showed whiten2
+  on the AC path); note on amplitude-preserving AC settings for H/V.
+* examples/plot_compute_hvsr — require winsorizing = 0: N x RMS clipping
+  distorted DFA H/V by up to ~50 % on test data.
+* tests — end-to-end test for `msnoise cc rotate` on a synthetic tensor;
+  tar path-traversal tests; to_dataframe shape tests.
+
 Consolidated fork improvements (from asyates & LaureBrenot forks):
 
 * core.workflow — PostgreSQL/concurrency robustness (port from asyates/alec-msnoise2-dev):

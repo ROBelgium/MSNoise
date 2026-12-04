@@ -71,6 +71,27 @@ import tarfile
 from pathlib import Path
 
 
+
+def _safe_extractall(tf, dest):
+    """Extract a tar archive refusing members that escape *dest*.
+
+    Uses the PEP 706 ``filter="data"`` (absolute paths, ``..``, links
+    outside *dest*, device files are rejected) when available, and a manual
+    path check on older Python patch releases that lack it.
+    """
+    import tarfile
+    if hasattr(tarfile, "data_filter"):
+        tf.extractall(dest, filter="data")
+        return
+    root = Path(dest).resolve()
+    for member in tf:
+        target = (root / member.name).resolve()
+        if root != target and root not in target.parents:
+            raise ValueError(f"Unsafe path in archive: {member.name!r}")
+        if member.issym() or member.islnk() or member.isdev():
+            raise ValueError(f"Refusing link/device in archive: {member.name!r}")
+        tf.extract(member, dest)
+
 def extract_archive(src: str | Path, dest: str | Path) -> Path:
     """Extract a ``.tar.zst`` project archive into *dest*.
 
@@ -104,7 +125,7 @@ def extract_archive(src: str | Path, dest: str | Path) -> Path:
         dctx = zstd.ZstdDecompressor()
         with dctx.stream_reader(fh) as reader:
             with tarfile.open(fileobj=reader, mode="r|") as tf:
-                tf.extractall(dest)
+                _safe_extractall(tf, dest)
 
     # Detect single top-level directory layout (common when archiving a folder)
     entries = [e for e in dest.iterdir() if not e.name.startswith(".")]

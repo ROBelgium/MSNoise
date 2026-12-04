@@ -26,8 +26,11 @@ amplitudes of Z, E and N are preserved:
 
 * ``cc.cc_type_single_station_AC = CC`` (PCC discards amplitude: H/V ~ 1)
 * ``cc.cc_normalisation = NO`` (POW/MAX/ABSMAX normalise each component)
-* ``cc.winsorizing >= 0`` (N x RMS clipping is acceptable; not 1-bit ``-1``
-  nor RAMN ``-2``)
+* ``cc.winsorizing = 0`` (no temporal normalisation). Clipping at N x RMS
+  is non-linear and depends on each component's own transients: on test
+  data, ``winsorizing = 3`` moved H/V peaks by up to ~50 %, while
+  ``winsorizing = 0`` matched the H/V of the raw waveforms within ~6 %.
+  1-bit (``-1``) and RAMN (``-2``) remove amplitude altogether.
 * ``cc.stack_method = stack.stack_method = linear`` (PWS is not a power
   average)
 * ``preprocess.remove_response = Y``, or identical gains on Z/E/N
@@ -69,8 +72,8 @@ if str(params.cc.cc_type_single_station_AC).upper() != "CC":
     _issues.append("cc_type_single_station_AC should be CC")
 if str(params.cc.cc_normalisation).upper() not in ("NO", "N", "", "NONE", "FALSE"):
     _issues.append("cc_normalisation should be NO")
-if float(params.cc.winsorizing) < 0:
-    _issues.append("winsorizing should be >= 0 (no 1-bit / RAMN)")
+if float(params.cc.winsorizing) != 0:
+    _issues.append("winsorizing should be 0 (clipping / 1-bit / RAMN distort H/V)")
 for _sec in ("cc", "stack"):
     if str(getattr(params, _sec).stack_method).lower() != "linear":
         _issues.append(f"{_sec}.stack_method should be linear")

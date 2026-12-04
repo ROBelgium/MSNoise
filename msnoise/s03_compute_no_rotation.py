@@ -220,10 +220,17 @@ temporal normalisation.
 
 .. note::
 
-    Spectral whitening must **not** be applied before AC (set
-    ``whitening = N`` when ``cc_type_single_station_AC = PCC``). Whitening
-    before autocorrelation collapses the ACF to a sinc function, destroying
-    all structural information.
+    Spectral whitening is **never** applied to AC, whatever the
+    ``whitening`` setting: whitening forces :math:`|X_i(\nu)| = 1`, so the
+    ACF would collapse to a sinc and carry no structural information. AC
+    always uses the bandpassed, non-whitened data (``_data_bp``); temporal
+    normalisation (``winsorizing``) still applies.
+
+    To keep the relative amplitudes of the Z, E, N autocorrelations (needed
+    e.g. for diffuse-field H/V ratios), use ``cc_type_single_station_AC =
+    CC``, ``cc_normalisation = NO`` and ``winsorizing = 0``: PCC and
+    per-component normalisation discard amplitude, and per-component
+    clipping distorts the spectral ratios.
 
 .. rubric:: References
 
@@ -445,11 +452,9 @@ where ``whiten2`` applies the spectral window itself).
            P_AC_CAW [label="Winsorise (time-series)"]
 
            node [shape=box fillcolor="#FFF9C4" fontcolor="#0D1B2A" color="#F9A825" style="filled,rounded"]
-           P_AC_CC_F  [label="FFT → nfft"]
-           P_AC_CC_W  [label="whiten2  (inplace)\nif whitening != N"]
+           P_AC_CC_F  [label="FFT(_data_bp) → nfft\n(never whitened)"]
            P_AC_CC_E  [label="Compute RMS energy"]
            P_AC_CC_C  [label="myCorr2\n(IFFT · fold · normalise)"]
-           P_AC_PCC_W [label="FFT → whiten2 → IFFT\n(optional, whitening != N)"]
            P_AC_PCC_C [label="pcc_xcorr\nHilbert → φ(t) → FFT\ncross-spec → IFFT / N"]
        }
 
@@ -502,11 +507,9 @@ where ``whiten2`` applies the spectral window itself).
        D_CAW_AC -> D_ACTYPE  [label="no"]
        P_AC_CAW -> D_ACTYPE
        D_ACTYPE -> P_AC_CC_F  [label="CC"]
-       D_ACTYPE -> P_AC_PCC_W [label="PCC"]
-       P_AC_CC_F  -> P_AC_CC_W
-       P_AC_CC_W  -> P_AC_CC_E
+       D_ACTYPE -> P_AC_PCC_C [label="PCC"]
+       P_AC_CC_F  -> P_AC_CC_E
        P_AC_CC_E  -> P_AC_CC_C
-       P_AC_PCC_W -> P_AC_PCC_C
        P_AC_CC_C  -> P_ACC
        P_AC_PCC_C -> P_ACC
 
