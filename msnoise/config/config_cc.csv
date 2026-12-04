@@ -22,6 +22,6 @@ cc_type_single_station_SC,CC,Cross-Correlation type for Cross-Components (same a
 keep_all,Y,Keep all cross-corr (length: ``corr_duration``),bool,Y/N
 keep_days,Y,Keep all daily cross-corr,bool,Y/N
 cc_taper_fraction,0.04,Fraction of each trace to taper (cosine) before cross-correlation. Applied symmetrically to both ends. Standard seismological convention is 0.04 (4%). Range: 0.0 (no taper) to 0.5 (full Hann window).,float,
-rotation_components,"ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT","Rotated component CCFs produced by 'msnoise cc rotate'",str,
+rotation_components,,"Rotated component CCFs produced by 'msnoise cc rotate' and picked up by downstream steps; empty (default) = no rotated components. Set e.g. 'ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT' to enable them",str,
 rotation_azimuth_single_station,0.0,"Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation",float,
 whitening_psd_share,ZEN,"Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing)",str,ZEN/EN
