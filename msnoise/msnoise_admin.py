@@ -1284,14 +1284,16 @@ MSNOISE_INDEX_TEMPLATE = """
 def create_admin_app():
     """Create and configure the Flask-Admin application"""
 
-    # Initialize Flask-Admin
-    admin = Admin(
-        app,
-        name='MSNoise Admin',
-        template_mode='bootstrap3',
-        base_template='admin/base.html',
-        index_view=MSNoiseAdminIndexView(),
-    )
+    # Initialize Flask-Admin. flask-admin 2.x removed template_mode/base_template
+    # in favour of theme objects; support both generations.
+    admin_kwargs = dict(name='MSNoise Admin', index_view=MSNoiseAdminIndexView())
+    try:
+        from flask_admin.theme import Bootstrap4Theme  # flask-admin >= 2
+        admin_kwargs["theme"] = Bootstrap4Theme()
+    except ImportError:  # flask-admin 1.x
+        admin_kwargs["template_mode"] = 'bootstrap3'
+        admin_kwargs["base_template"] = 'admin/base.html'
+    admin = Admin(app, **admin_kwargs)
 
     # Add model views
     # admin.add_view(FilterView(db_session, name='Filters', category='Configuration'))
