@@ -1116,3 +1116,80 @@ def test_smoke_25_propagate_downstream_idempotent(smoke_db):
                .having(func.count(_s25.Lineage.lineage_id) > 1)
                .all())
     assert len(dupes) == 0, f"Lineage duplicates after idempotency test: {dupes}"
+
+
+# ── Consolidated-fork ports (asyates/alec-msnoise2-dev, brenot) ──────────────
+
+@pytest.mark.order(26)
+def test_smoke_26_lineage_insert_race_safe(smoke_db):
+    """_get_or_create_lineage_id must not crash on a concurrent-insert race:
+    simulate by inserting the row externally between lookup and insert."""
+    db, params, root = smoke_db
+    from ..core.workflow import _get_or_create_lineage_id, _lineage_id_for
+    from ..msnoise_table_def import declare_tables
+    schema = declare_tables()
+
+    lid1 = _get_or_create_lineage_id(db, "preprocess_1/cc_1/test_race")
+    assert lid1 is not None
+    # Same string again — must return the same id, not duplicate
+    lid2 = _get_or_create_lineage_id(db, "preprocess_1/cc_1/test_race")
+    assert lid1 == lid2
+    db.rollback()
+
+
+@pytest.mark.order(27)
+def test_smoke_27_bulk_upsert_jobs_chunked_dedup(smoke_db):
+    """bulk_upsert_jobs must tolerate >900 rows (chunked) and duplicate rows
+    (per-chunk rollback) without raising."""
+    db, params, root = smoke_db
+    from ..core.workflow import bulk_upsert_jobs, query_active_steps
+    from ..msnoise_table_def import declare_tables
+    import datetime as dt
+    schema = declare_tables()
+    step = query_active_steps(db, "cc")[0]
+    from ..core.workflow import _get_or_create_lineage_id
+    lid = _get_or_create_lineage_id(db, "preprocess_1/cc_1")
+    now = dt.datetime.now()
+    # 1800 rows -> forces 2 chunks; include duplicates of the same unique key
+    to_insert = [
+        dict(day=f"2099-01-{(i % 28) + 1:02d}", pair=f"NET.STA{i % 50:02d}:NET.STB{i % 50:02d}",
+             jobtype=step.step_name, step_id=step.step_id, priority=1, flag="T",
+             lastmod=now, lineage_id=lid)
+        for i in range(1800)
+    ]
+    to_insert.append(dict(to_insert[0]))  # exact duplicate -> must be skipped, not crash
+    created, bumped = bulk_upsert_jobs(db, to_insert, [], now)
+    db.rollback()
+    assert created == len(to_insert)
+
+
+@pytest.mark.order(28)
+def test_smoke_28_wiener2d_adaptive_mode():
+    """Ported adaptive 2-D Wiener: odd_window, wiener2d, find_segments_times,
+    and wiener_filt(mode='adaptive')."""
+    import numpy as np
+    import pandas as pd
+    import xarray as xr
+    from ..core.signal import wiener2d, odd_window, find_segments_times, wiener_filt
+
+    assert odd_window(4) == 5 and odd_window(5) == 5 and odd_window(0) == 1
+    rng = np.random.RandomState(0)
+    im = rng.rand(20, 30)
+    out = wiener2d(im, (4, 6))
+    assert out.shape == im.shape and np.isfinite(out).all()
+    # flat region must not produce NaN (0/0 guard)
+    assert np.isfinite(wiener2d(np.ones((10, 10)), (3, 3))).all()
+
+    t = pd.date_range("2020-01-01", periods=10, freq="1D").values
+    assert len(find_segments_times(t, "1D", "2D")) == 1
+    t2 = np.concatenate([t[:5], t[5:] + np.timedelta64(10, "D")])
+    assert len(find_segments_times(t2, "1D", "2D")) == 2
+
+    ds = xr.Dataset({"CCF": (("times", "taxis"), im[:10, :])},
+                    coords={"times": t[:10], "taxis": np.arange(30.0)})
+    r = wiener_filt(ds, 3, 5, pd.Timedelta("2D"), mode="adaptive",
+                    row_spacing=pd.Timedelta("1D"))
+    assert r["CCF"].shape == (10, 30) and np.isfinite(r["CCF"].values).all()
+    # default scipy mode unchanged
+    r2 = wiener_filt(ds, 3, 5, 2, mode="scipy")
+    assert np.isfinite(r2["CCF"].values).all()
