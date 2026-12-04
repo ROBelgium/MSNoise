@@ -1358,3 +1358,114 @@ class TestWinsorizingRamn:
         assert np.array_equal(off, d)
         clip = winsorizing(d.copy(), self._params(winsorizing=3.0))
         assert np.abs(clip).max() <= 3.0 * d.std() + 1e-12
+
+
+# ============================================================================
+# core/rotation.py — CCF tensor rotation
+# ============================================================================
+
+class TestCcfTensorRotation:
+    @staticmethod
+    def _tensor(seed=0, n=51):
+        rng = np.random.default_rng(seed)
+        from ..core.rotation import BASE_COMPS
+        return {a + b: rng.standard_normal(n) for a in BASE_COMPS for b in BASE_COMPS}
+
+    def test_energy_conservation(self):
+        from ..core.rotation import rotate_ccf_tensor
+        c = self._tensor()
+        r = rotate_ccf_tensor(c, az1=33.0, az2=33.0)
+        # horizontal energy is invariant under rotation
+        assert np.allclose(r["RR"] + r["TT"], c["EE"] + c["NN"])
+
+    def test_azimuth_zero_maps_R_to_N_T_to_E(self):
+        # compass azimuth 0 = due North: R = N, T = E
+        from ..core.rotation import rotate_ccf_tensor
+        c = self._tensor()
+        r = rotate_ccf_tensor(c, az1=0.0, az2=0.0)
+        assert np.allclose(r["ZR"], c["ZN"])
+        assert np.allclose(r["ZT"], c["ZE"])
+        assert np.allclose(r["RR"], c["NN"])
+        assert np.allclose(r["TT"], c["EE"])
+        assert np.allclose(r["RT"], c["NE"])
+
+    def test_azimuth_90_maps_R_to_E_T_to_minus_N(self):
+        # compass azimuth 90 = due East: R = E, T = -N
+        from ..core.rotation import rotate_ccf_tensor
+        c = self._tensor()
+        r = rotate_ccf_tensor(c, az1=90.0, az2=90.0)
+        assert np.allclose(r["RR"], c["EE"])
+        assert np.allclose(r["TT"], c["NN"])
+        assert np.allclose(r["ZR"], c["ZE"])
+        assert np.allclose(r["RT"], -c["EN"])
+
+    def test_matches_obspy_rotate_ne_rt(self):
+        from ..core.rotation import rotate_ccf_tensor
+        from obspy.signal.rotate import rotate_ne_rt
+        rng = np.random.default_rng(0)
+        zn, ze = rng.normal(size=50), rng.normal(size=50)
+        c = {a + b: np.zeros(50) for a in "ZEN" for b in "ZEN"}
+        c["ZN"], c["ZE"] = zn, ze
+        az = 37.0
+        r_ref, t_ref = rotate_ne_rt(zn, ze, (az + 180.0) % 360.0)
+        r = rotate_ccf_tensor(c, az1=0.0, az2=az)
+        assert np.allclose(r["ZR"], r_ref)
+        assert np.allclose(r["ZT"], t_ref)
+
+    def test_dataarray_in_dataarray_out(self):
+        import xarray as xr
+        from ..core.rotation import rotate_ccf_tensor
+        c = {k: xr.DataArray(v[None, :], dims=["times", "taxis"],
+                             coords={"times": [0], "taxis": np.arange(v.size)})
+             for k, v in self._tensor().items()}
+        r = rotate_ccf_tensor(c, 30.0, 30.0)
+        assert isinstance(r["RR"], xr.DataArray)
+        assert r["RR"].dims == ("times", "taxis")
+
+    def test_same_azimuth_both_sides_preserves_energy(self):
+        # flat-Earth case: same compass azimuth at both stations
+        from ..core.rotation import rotate_ccf_tensor
+        c = self._tensor()
+        r = rotate_ccf_tensor(c, az1=57.0, az2=57.0)
+        assert np.allclose(r["RR"] + r["TT"], c["EE"] + c["NN"])
+        assert np.allclose(r["ZR"], np.sin(np.deg2rad(57.0)) * c["ZE"]
+                           + np.cos(np.deg2rad(57.0)) * c["ZN"])
+
+    def test_missing_component_raises_with_hint(self):
+        from ..core.rotation import rotate_ccf_tensor
+        c = self._tensor()
+        del c["NE"]
+        with pytest.raises(KeyError, match="NE"):
+            rotate_ccf_tensor(c, 0.0, 180.0)
+
+    def test_2d_shape_preserved(self):
+        from ..core.rotation import rotate_ccf_tensor, BASE_COMPS
+        rng = np.random.default_rng(1)
+        c = {a + b: rng.standard_normal((4, 51)) for a in BASE_COMPS for b in BASE_COMPS}
+        r = rotate_ccf_tensor(c, 10.0, 190.0)
+        assert r["RR"].shape == (4, 51)
+
+    def test_components_with_rotated(self):
+        from ..core.rotation import components_with_rotated
+        from obspy.core.util.attribdict import AttribDict
+        p = AttribDict({"cc": AttribDict({"rotation_components": "ZR,ZT,RR,RT,TT"})})
+        assert components_with_rotated(p, "ZZ,ZE") == ["ZZ", "ZE", "ZR", "ZT", "RR", "RT", "TT"]
+        # no duplicates
+        assert components_with_rotated(p, "ZZ,ZR") == ["ZZ", "ZR", "ZT", "RR", "RT", "TT"]
+        # config values are cast to list at runtime — must not str() them
+        assert components_with_rotated(p, ["ZZ"]) == ["ZZ", "ZR", "ZT", "RR", "RT", "TT"]
+        assert components_with_rotated(p, None) == ["ZR", "ZT", "RR", "RT", "TT"]
+        # MSNoiseParams already parses components_to_compute into a list
+        assert components_with_rotated(p, ["ZZ", "ZE"]) == ["ZZ", "ZE", "ZR", "ZT", "RR", "RT", "TT"]
+        p0 = AttribDict({"cc": AttribDict({"rotation_components": ""})})
+        assert components_with_rotated(p0, ["ZZ", "ZE"]) == ["ZZ", "ZE"]
+
+
+class TestAzimuthFromCoords:
+    def test_due_east(self):
+        from ..core.stations import azimuth_from_coords
+        assert azimuth_from_coords(0.0, 0.0, 1.0, 0.0) == pytest.approx(90.0, abs=1e-6)
+
+    def test_due_north(self):
+        from ..core.stations import azimuth_from_coords
+        assert azimuth_from_coords(0.0, 0.0, 0.0, 1.0) == pytest.approx(0.0, abs=1e-6)

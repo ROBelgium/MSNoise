@@ -95,6 +95,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
 from .core.workflow import (compute_rolling_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
+from .core.rotation import components_with_rotated
 
 import time
 
@@ -299,11 +300,11 @@ def main(loglevel="INFO"):
         if station1 == station2:
             if not (params.filter.SC or params.filter.AC):
                 continue
-            components_to_compute = params.cc.components_to_compute_single_station
+            components_to_compute = components_with_rotated(params, params.cc.components_to_compute_single_station)
         else:
             if not params.filter.CC:
                 continue
-            components_to_compute = params.cc.components_to_compute
+            components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
         
         for components in components_to_compute:
             # Skip component types not enabled in filter config

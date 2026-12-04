@@ -77,6 +77,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
 from .core.workflow import (extend_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.io import xr_get_mwcs, xr_save_dtt
+from .core.rotation import components_with_rotated
 
 
 def main(loglevel="INFO"):
@@ -123,11 +124,11 @@ def main(loglevel="INFO"):
         if station1 == station2:
             if not (params.filter.SC or params.filter.AC):
                 continue
-            components_to_compute = params.cc.components_to_compute_single_station
+            components_to_compute = components_with_rotated(params, params.cc.components_to_compute_single_station)
         else:
             if not params.filter.CC:
                 continue
-            components_to_compute = params.cc.components_to_compute
+            components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
             
         n1, s1, l1 = netsta1.split(".")
         n2, s2, l2 = netsta2.split(".")
