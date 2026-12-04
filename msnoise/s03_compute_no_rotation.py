@@ -948,14 +948,25 @@ def main(loglevel="INFO", chunk_size=0):
                     # both are released above (tmp) or go out of scope here.
 
                 # ── Cross-Correlation (CC) ────────────────────────────────
-                if len(cc_index):
+                # whitening = A (all pairs), N (none) or C (only pairs of
+                # different components, e.g. ZE; ZZ/EE/NN are not whitened)
+                _w = params.cc.whitening
+                if _w == "C":
+                    _cc_groups = [
+                        ([p for p in cc_index if p[0][-2] != p[0][-1]], True),
+                        ([p for p in cc_index if p[0][-2] == p[0][-1]], False)]
+                else:
+                    _cc_groups = [(cc_index, _w != "N")]
+                for cc_index, _do_whiten in _cc_groups:
+                    if not len(cc_index):
+                        continue
                     if params.cc.cc_type == "CC":
                         # CC+whiten: whiten2 applies the spectral window, so
                         # feed raw data into FFT (no prior bandpass needed).
                         # CC+no-whiten: use the pre-bandpassed copy.
-                        _cc_src = _data_raw if params.cc.whitening != "N" else _data_bp
+                        _cc_src = _data_raw if _do_whiten else _data_bp
                         ffts = sf.fftn(_cc_src, [nfft, ], axes=[1, ])
-                        if params.cc.whitening != "N":
+                        if _do_whiten:
                             whiten2(ffts, nfft, low, high, p1, p2, psds,
                                     params.cc.whitening_type)  # inplace
                         if params.cc.clip_after_whiten:
@@ -980,7 +991,7 @@ def main(loglevel="INFO", chunk_size=0):
                         # PCC: bandpass is already done (_data_bp). If whitening
                         # is requested, whiten2 adds spectral shaping on top.
                         _data_pcc = _data_bp.copy()
-                        if params.cc.whitening != "N":
+                        if _do_whiten:
                             ffts_pcc = sf.fftn(_data_pcc, [nfft, ], axes=[1, ])
                             whiten2(ffts_pcc, nfft, low, high, p1, p2, psds,
                                     params.cc.whitening_type)  # inplace
@@ -1007,9 +1018,9 @@ def main(loglevel="INFO", chunk_size=0):
                 if len(single_station_pair_index_sc):
                     if params.cc.cc_type_single_station_SC == "CC":
                         # Same logic as CC/CC above: raw → whiten2, or bp → no-whiten.
-                        _sc_src = _data_raw if params.cc.whitening != "N" else _data_bp
+                        _sc_src = _data_raw if params.cc.whitening in ("A", "C") else _data_bp
                         ffts = sf.fftn(_sc_src, [nfft, ], axes=[1, ])
-                        if params.cc.whitening != "N":
+                        if params.cc.whitening in ("A", "C"):
                             whiten2(ffts, nfft, low, high, p1, p2, psds,
                                     params.cc.whitening_type)  # inplace
                         if params.cc.clip_after_whiten:
@@ -1034,7 +1045,7 @@ def main(loglevel="INFO", chunk_size=0):
                     elif params.cc.cc_type_single_station_SC == "PCC":
                         # Same as CC/PCC: start from _data_bp, optionally whiten.
                         _data_sc_pcc = _data_bp.copy()
-                        if params.cc.whitening != "N":
+                        if params.cc.whitening in ("A", "C"):
                             ffts_sc_pcc = sf.fftn(_data_sc_pcc, [nfft, ], axes=[1, ])
                             whiten2(ffts_sc_pcc, nfft, low, high, p1, p2, psds,
                                     params.cc.whitening_type)  # inplace

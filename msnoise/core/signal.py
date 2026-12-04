@@ -1456,7 +1456,8 @@ def wiener2d(im, size, noise=None):
     return np.where(l_var <= noise, l_mean, out)
 
 
-def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None):
+def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None,
+                segment_by_time=False):
     """Apply a 2-D Wiener filter to the CCF dataset, segment by segment.
 
     Operates only on continuous (non-NaN) segments of the time axis to avoid
@@ -1472,7 +1473,12 @@ def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None):
         for the centred/reflect-padded :func:`wiener2d` with timestamp-aware
         segmentation (requires *row_spacing*).
     :param row_spacing: nominal spacing of the time rows (e.g. the CC
-        ``corr_duration``); only used in ``"adaptive"`` mode.
+        ``corr_duration``); used in ``"adaptive"`` mode and with
+        *segment_by_time*.
+    :param segment_by_time: in ``"scipy"`` mode, split segments on the
+        timestamps (:func:`find_segments_times`, *gap_threshold* is then a
+        duration) instead of on NaN rows — needed when missing windows are
+        absent rather than NaN (e.g. the raw CCFs of a REF stack).
     :returns: Copy of *data* with the filtered ``CCF`` variable.
     """
     from scipy.signal import wiener as _wiener
@@ -1487,6 +1493,14 @@ def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None):
                     find_segments_times(ccfs.times.values[rows], row_spacing,
                                         gap_threshold)]
         filt = lambda arr: wiener2d(arr, (M, N))
+    elif segment_by_time:
+        if row_spacing is None:
+            raise ValueError("segment_by_time=True requires row_spacing")
+        rows = np.flatnonzero(~np.isnan(ccfs.values).all(axis=1))
+        segments = [rows[seg] for seg in
+                    find_segments_times(ccfs.times.values[rows], row_spacing,
+                                        gap_threshold)]
+        filt = lambda arr: _wiener(arr, (M, N))
     else:
         segments = find_segments(ccfs, gap_threshold)
         filt = lambda arr: _wiener(arr, (M, N))

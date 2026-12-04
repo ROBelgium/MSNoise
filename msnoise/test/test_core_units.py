@@ -1643,3 +1643,31 @@ class TestRollingRef:
         from ..core.workflow import compute_rolling_ref
         out = compute_rolling_ref(np.ones((4, 3)), -2, -1)
         assert out.shape == (4, 3)
+
+
+class TestCodaMaskAndWiener:
+    def test_coda_mask_non_integer_rate(self):
+        from ..s10_stretching import apply_coda_mask
+        sr, n = 12.5, 2001
+        mid = n // 2
+        d = np.ones(n)
+        apply_coda_mask(d, mid, 10.0, 40.0, sr)
+        # zeroed inner span = 2*round(10*12.5) = 250 samples
+        assert (d[mid - 125:mid + 125] == 0).all()
+        assert d[mid - 126] == 1 and d[mid + 125] == 1
+
+    def test_wiener_segments_split_on_time_gaps(self):
+        import pandas as pd
+        import xarray as xr
+        from ..core.signal import wiener_filt
+        t = list(pd.date_range("2020-01-01", periods=5, freq="1D")) + \
+            list(pd.date_range("2020-01-20", periods=5, freq="1D"))
+        rng = np.random.default_rng(0)
+        vals = rng.standard_normal((10, 21))
+        vals[5:] += 100.0   # second block very different
+        ds = xr.Dataset({"CCF": (("times", "taxis"), vals)},
+                        coords={"times": t, "taxis": np.arange(21)})
+        out = wiener_filt(ds, 3, 3, pd.Timedelta("2D"), mode="scipy",
+                          row_spacing=pd.Timedelta("1D"), segment_by_time=True)
+        # no smearing of the +100 block into the first block
+        assert np.abs(out["CCF"].values[:5]).max() < 10
