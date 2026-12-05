@@ -676,7 +676,8 @@ class MSNoiseResult:
                 for (fp_id,) in filter_parent_ids:
                     fp_step = self._db.query(WorkflowStep).filter(
                         WorkflowStep.step_id == fp_id).first()
-                    if fp_step and fp_step.category == "filter":
+                    if (fp_step and fp_step.category == "filter"
+                            and fp_step.step_name in self.lineage_names):
                         # Stack steps linked from this filter
                         stk_links = (
                             self._db.query(WorkflowLink)
@@ -687,7 +688,10 @@ class MSNoiseResult:
                         for sl in stk_links:
                             s = self._db.query(WorkflowStep).filter(
                                 WorkflowStep.step_id == sl.to_step_id).first()
-                            if s and s.category == "stack":
+                            # paired with this reference: stack_N → refstack_M
+                            if (s and s.category == "stack"
+                                    and (s.step_id,) in filter_parent_ids
+                                    and s.step_name not in sibling_stack_names):
                                 sibling_stack_names.append(s.step_name)
 
                 if not sibling_stack_names:
@@ -706,6 +710,10 @@ class MSNoiseResult:
             else:
                 candidate_lineages = [self.lineage_names + [child_step.step_name]]
 
+            from .core.workflow import get_link_scopes, lineage_allowed
+            _scopes = get_link_scopes(self._db)
+            candidate_lineages = [c for c in candidate_lineages
+                                  if lineage_allowed(c, _scopes)]
             for child_names in candidate_lineages:
                 if not include_empty:
                     from .msnoise_table_def import Lineage as _Lineage

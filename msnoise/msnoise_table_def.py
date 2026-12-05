@@ -41,7 +41,7 @@ def declare_tables(prefix=None):
     # Define the namedtuple to return
     sqlschema = namedtuple('SQLSchema', ['Base', 'PrefixerBase',
         'Job', 'Station', 'Config', 'DataAvailability', 'WorkflowStep', 'WorkflowLink',
-        'Lineage', 'DataSource'])
+        'Lineage', 'DataSource', 'WorkflowLinkScope'])
 
     # Create the SQLAlchemy base and subclass it to prefix the table names
     Base = declarative_base()
@@ -643,8 +643,41 @@ def declare_tables(prefix=None):
             CheckConstraint('from_step_id != to_step_id', name='no_self_links'),
         )
 
+        # Lineage scope (see WorkflowLinkScope): empty = the link is used by
+        # every lineage reaching from_step.
+        scopes = relationship("WorkflowLinkScope", cascade="all, delete-orphan",
+                              back_populates="link")
+
         def __repr__(self):
             return f"<WorkflowLink({self.from_step_id} -> {self.to_step_id})>"
+
+    class WorkflowLinkScope(Base):
+        """Restricts a :class:`WorkflowLink` to some lineages.
+
+        A link with scope rows is only used by lineages that contain at least
+        one of the scope steps (upstream of, or equal to, the link's
+        ``from_step``). Example: ``mwcs_1 → mwcs_dtt_1`` scoped to
+        ``stack_1``: ``mwcs_dtt_1`` only runs on ``…/stack_1/…/mwcs_1``.
+        A link without scope rows is used by every lineage (the default).
+        """
+        __tablename__ = f"{prefix}workflow_link_scopes"
+
+        scope_id = Column(Integer, primary_key=True, autoincrement=True)
+        link_id = Column(Integer, ForeignKey(f"{prefix}workflow_links.link_id",
+                                             ondelete="CASCADE"), nullable=False)
+        step_id = Column(Integer, ForeignKey(f"{prefix}workflow_steps.step_id",
+                                             ondelete="CASCADE"), nullable=False)
+
+        link = relationship("WorkflowLink", back_populates="scopes")
+        step = relationship("WorkflowStep",
+                            backref=backref("scope_refs", cascade="all, delete-orphan"))
+
+        __table_args__ = (
+            UniqueConstraint('link_id', 'step_id', name='unique_link_scope'),
+        )
+
+        def __repr__(self):
+            return f"<WorkflowLinkScope(link {self.link_id} via step {self.step_id})>"
 
     # Register before_insert on THIS call's Job class so the event
     # always targets the class actually used by active sessions.
@@ -679,10 +712,10 @@ def declare_tables(prefix=None):
     # Return the schema namedtuple
     return sqlschema(Base, PrefixerBase,
                      Job, Station, Config, DataAvailability, WorkflowStep, WorkflowLink,
-                     Lineage, DataSource)
+                     Lineage, DataSource, WorkflowLinkScope)
     # end of declare_tables()
 
-Base, PrefixerBase, Job, Station, Config, DataAvailability, WorkflowStep, WorkflowLink, Lineage, DataSource = declare_tables()
+Base, PrefixerBase, Job, Station, Config, DataAvailability, WorkflowStep, WorkflowLink, Lineage, DataSource, WorkflowLinkScope = declare_tables()
 
 
 

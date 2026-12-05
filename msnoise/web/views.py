@@ -545,13 +545,51 @@ def param_delete(category, n):
 @bp.route("/workflow")
 def workflow():
     from ..msnoise_table_def import WorkflowLink
+    from ..core.workflow import get_link_scopes, get_lineages_to_step_id
     steps = _steps()
     links = db().query(WorkflowLink).all()
-    graph = _layout(steps, links)
-    return render_template("web/workflow.html", graph=graph, page="workflow")
+    scopes = get_link_scopes(db())
+    graph = _layout(steps, links, scopes)
+    names = {s.step_id: s for s in steps}
+    order = lambda s: (meta.step_info(s.category)["order"], s.set_number or 0)
+    rows = []
+    for l in links:
+        a, b = names.get(l.from_step_id), names.get(l.to_step_id)
+        if a is None or b is None or a.category in ("global",):
+            continue
+        up = {a.step_name}
+        for pth in get_lineages_to_step_id(db(), a.step_id, apply_scopes=False):
+            up |= {x.step_name for x in pth if x.category != "global"}
+        cand = [x.step_name for x in sorted((names[i] for i in names
+                                              if names[i].step_name in up), key=order)
+                if x.category not in ("preprocess",) or len(up) > 1]
+        rows.append({"a": a.step_name, "b": b.step_name, "ka": order(a), "kb": order(b),
+                     "via": sorted(scopes.get((a.step_name, b.step_name), ())),
+                     "cand": cand,
+                     "pair": a.category == "stack" and b.category == "refstack"})
+    rows.sort(key=lambda r: (r["ka"], r["kb"]))
+    return render_template("web/workflow.html", graph=graph, links=rows, page="workflow")
 
 
-def _layout(steps, links):
+@bp.route("/workflow/link-scope", methods=["POST"])
+def link_scope():
+    """Same as 'msnoise config link FROM TO --via …' (or --all)."""
+    from ..core.workflow import set_link_scope
+    a, b = request.form.get("from", ""), request.form.get("to", "")
+    via = request.form.getlist("via")
+    try:
+        n = set_link_scope(db(), a, b, via)
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("web.workflow") + "#links")
+    flash(f"{a} → {b}: " + (f"only after {' or '.join(via)}." if via else "every lineage.")
+          + (f" {n} job(s) on lineages it now excludes were deleted (files kept)." if n else ""),
+          "success")
+    return redirect(url_for("web.workflow") + "#links")
+
+
+def _layout(steps, links, scopes=None):
+    scopes = scopes or {}
     """Layered layout (column = depth in the DAG) for an SVG drawing."""
     byid = {s.step_id: s for s in steps}
     parents = {s.step_id: [] for s in steps}
@@ -600,7 +638,13 @@ def _layout(steps, links):
     for l in links:
         if l.from_step_id in pos and l.to_step_id in pos:
             (x1, y1), (x2, y2) = pos[l.from_step_id], pos[l.to_step_id]
-            edges.append({"x1": x1 + W, "y1": y1 + H / 2, "x2": x2, "y2": y2 + H / 2})
+            a, b = byid[l.from_step_id], byid[l.to_step_id]
+            via = sorted(scopes.get((a.step_name, b.step_name), ()))
+            edges.append({"x1": x1 + W, "y1": y1 + H / 2, "x2": x2, "y2": y2 + H / 2,
+                          "via": via,
+                          "pair": a.category == "stack" and b.category == "refstack",
+                          "title": f"{a.step_name} → {b.step_name}"
+                                   + (f" (only after {' or '.join(via)})" if via else "")})
     width = 40 + (max(cols) + 1) * dx if cols else 400
     height = 40 + max(len(c) for c in cols.values()) * dy if cols else 200
     return {"nodes": nodes, "edges": edges, "width": width, "height": height}

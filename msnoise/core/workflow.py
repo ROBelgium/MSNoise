@@ -8,6 +8,10 @@ __all__ = [
     "create_workflow_links_from_steps",
     "wire_new_config_sets",
     "add_step_like",
+    "get_link_scopes",
+    "lineage_allowed",
+    "set_link_scope",
+    "prune_disallowed_jobs",
     "create_workflow_step",
     "create_workflow_steps_from_config_sets",
     "extend_days",
@@ -75,6 +79,7 @@ from ..msnoise_table_def import Job, WorkflowStep, DataAvailability, Lineage
 from ..msnoise_table_def import declare_tables as _declare_tables
 _schema = _declare_tables()
 WorkflowLink = _schema.WorkflowLink
+WorkflowLinkScope = _schema.WorkflowLinkScope
 Config       = _schema.Config
 
 # ── Built-in workflow topology ────────────────────────────────────────────────
@@ -1016,13 +1021,146 @@ def add_step_like(session, category, set_number, like=None):
                                description=f"variant of {ref.step_name}", validate=False)
     n = 0
     for l in session.query(WorkflowLink).filter(WorkflowLink.to_step_id == ref.step_id).all():
-        create_workflow_link(session, l.from_step_id, new.step_id, validate=False)
+        nl = create_workflow_link(session, l.from_step_id, new.step_id, validate=False)
+        copy_link_scopes(session, l, nl, {ref.step_id: new.step_id})
         n += 1
     for l in session.query(WorkflowLink).filter(WorkflowLink.from_step_id == ref.step_id).all():
-        create_workflow_link(session, new.step_id, l.to_step_id, validate=False)
+        nl = create_workflow_link(session, new.step_id, l.to_step_id, validate=False)
+        copy_link_scopes(session, l, nl, {ref.step_id: new.step_id})
         n += 1
     session.commit()
     return name, n
+
+
+# ── lineage-scoped links ─────────────────────────────────────────────────
+
+def get_link_scopes(session):
+    """``{(from_step_name, to_step_name): {scope step names}}`` for every
+    link that has a scope (links without scope are absent)."""
+    names = {s.step_id: s.step_name for s in session.query(WorkflowStep).all()}
+    links = {l.link_id: l for l in session.query(WorkflowLink).all()}
+    out = {}
+    for sc in session.query(WorkflowLinkScope).all():
+        l = links.get(sc.link_id)
+        if l is None or sc.step_id not in names:
+            continue
+        key = (names.get(l.from_step_id), names.get(l.to_step_id))
+        out.setdefault(key, set()).add(names[sc.step_id])
+    return out
+
+
+def lineage_allowed(names, scopes):
+    """True if every scoped link along the lineage *names* is allowed.
+
+    *names* is a lineage as a list of step names (upstream → downstream,
+    ``global`` optional). A link ``a → b`` that has a scope is only allowed
+    when one of its scope steps appears in the lineage up to ``a``.
+
+    :param scopes: :func:`get_link_scopes` result.
+    """
+    if not scopes:
+        return True
+    names = [n for n in names if n and not n.startswith("global")]
+    cat = [n.rsplit("_", 1)[0] for n in names]
+    for i in range(1, len(names)):
+        sc = scopes.get((names[i - 1], names[i]))
+        if sc and not (sc & set(names[:i])):
+            return False
+        # …/filter_F/stack_S/refstack_R/…: the reference itself is computed
+        # through the link filter_F → refstack_R (not in the string): its
+        # scope applies too.
+        if cat[i] == "refstack" and cat[i - 1] == "stack":
+            f = next((names[j] for j in range(i - 1, -1, -1) if cat[j] == "filter"), None)
+            sc = scopes.get((f, names[i])) if f else None
+            if sc and not (sc & set(names[:i])):
+                return False
+    return True
+
+
+def set_link_scope(session, from_step, to_step, via=(), prune=True):
+    """Restrict the link *from_step* → *to_step* to lineages through *via*
+    (step names). ``via=()`` removes the restriction.
+
+    Each *via* step must be upstream of (or equal to) *from_step*.
+    With *prune*, jobs already created on lineages that the scope now
+    excludes are deleted (result files on disk are kept).
+
+    :returns: number of jobs deleted.
+    :raises ValueError: unknown step or link, or a *via* step that is not
+        upstream of *from_step*.
+    """
+    by_name = {s.step_name: s for s in session.query(WorkflowStep).all()}
+    for n in (from_step, to_step) + tuple(via):
+        if n not in by_name:
+            raise ValueError(f"No workflow step named {n!r}.")
+    link = session.query(WorkflowLink).filter(
+        WorkflowLink.from_step_id == by_name[from_step].step_id,
+        WorkflowLink.to_step_id == by_name[to_step].step_id).first()
+    if link is None:
+        raise ValueError(f"No link {from_step} → {to_step}.")
+    if via:
+        upstream = {from_step}
+        for path in get_lineages_to_step_id(session, by_name[from_step].step_id,
+                                            include_self=True, apply_scopes=False):
+            upstream |= {s.step_name for s in path}
+        bad = [v for v in via if v not in upstream]
+        if bad:
+            raise ValueError(f"{', '.join(bad)} is not upstream of {from_step}: the "
+                             f"link would never be used.")
+    session.query(WorkflowLinkScope).filter(
+        WorkflowLinkScope.link_id == link.link_id).delete(synchronize_session=False)
+    for v in dict.fromkeys(via):
+        session.add(WorkflowLinkScope(link_id=link.link_id, step_id=by_name[v].step_id))
+    session.commit()
+    return prune_disallowed_jobs(session) if prune else 0
+
+
+def prune_disallowed_jobs(session):
+    """Delete jobs whose lineage is excluded by a link scope.
+
+    :returns: number of jobs deleted.
+    """
+    from ..msnoise_table_def import declare_tables
+    sch = declare_tables()
+    scopes = get_link_scopes(session)
+    if not scopes:
+        return 0
+    bad = [l.lineage_id for l in session.query(sch.Lineage).all()
+           if not lineage_allowed(l.lineage_str.split("/"), scopes)]
+    n = 0
+    for i in range(0, len(bad), 500):
+        n += session.query(Job).filter(Job.lineage_id.in_(bad[i:i + 500])).delete(
+            synchronize_session=False)
+    session.commit()
+    return n
+
+
+def copy_link_scopes(session, src_link, dst_link, step_map=None):
+    """Copy the scope rows of *src_link* onto *dst_link*; scope steps found in
+    *step_map* (``{old_step_id: new_step_id}``) are replaced."""
+    step_map = step_map or {}
+    for sc in session.query(WorkflowLinkScope).filter(
+            WorkflowLinkScope.link_id == src_link.link_id).all():
+        sid = step_map.get(sc.step_id, sc.step_id)
+        if not session.query(WorkflowLinkScope).filter(
+                WorkflowLinkScope.link_id == dst_link.link_id,
+                WorkflowLinkScope.step_id == sid).first():
+            session.add(WorkflowLinkScope(link_id=dst_link.link_id, step_id=sid))
+
+
+def delete_link_scopes(session, link_ids=(), step_ids=()):
+    """Delete scope rows of these links, or that point at these steps
+    (bulk deletes bypass the ORM cascade, and SQLite does not enforce
+    ON DELETE CASCADE by default)."""
+    from sqlalchemy import or_
+    conds = []
+    if link_ids:
+        conds.append(WorkflowLinkScope.link_id.in_(list(link_ids)))
+    if step_ids:
+        conds.append(WorkflowLinkScope.step_id.in_(list(step_ids)))
+    if conds:
+        session.query(WorkflowLinkScope).filter(or_(*conds)).delete(
+            synchronize_session=False)
 
 
 def _get_or_create_lineage_id(session, lineage_str):
@@ -1161,6 +1299,24 @@ def bulk_upsert_jobs(session, to_insert, to_bump_refs, now, *, bump_flag_filter=
     created = 0
     bumped = 0
     _CHUNK = 900
+
+    # never create (or revive) jobs on lineages excluded by a link scope
+    scopes = get_link_scopes(session)
+    if scopes and (to_insert or to_bump_refs):
+        lids = {r.get("lineage_id") for r in to_insert}
+        if to_bump_refs:
+            lids |= {j.lineage_id for j in session.query(Job.lineage_id).filter(
+                Job.ref.in_(list(to_bump_refs)[:5000]))}
+        lids.discard(None)
+        strs = resolve_lineage_ids(session, lids) if lids else {}
+        bad = {lid for lid, s in strs.items()
+               if not lineage_allowed(s.split("/"), scopes)}
+        if bad:
+            to_insert = [r for r in to_insert if r.get("lineage_id") not in bad]
+            if to_bump_refs:
+                ok_refs = {j.ref for j in session.query(Job.ref).filter(
+                    Job.ref.in_(list(to_bump_refs)), ~Job.lineage_id.in_(bad))}
+                to_bump_refs = [r for r in to_bump_refs if r in ok_refs]
 
     if to_insert:
         for chunk_start in range(0, len(to_insert), _CHUNK):
@@ -1953,6 +2109,7 @@ def get_lineages_to_step_id(
     include_self=True,
     max_depth=50,
     max_paths=5000,
+    apply_scopes=True,
 ):
     """
     Enumerate upstream lineages (all distinct paths) ending at `step_id`.
@@ -2021,6 +2178,27 @@ def get_lineages_to_step_id(
     else:
         dfs(step_id, [], set(), 0)
 
+    # A path that goes on after a reference stack must contain a moving
+    # stack (the "current" CCFs): filter → refstack → mwcs alone is not a
+    # lineage any job can have (convention A1: …/stack_N/refstack_M/mwcs_K).
+    def _valid(pth):
+        cats = [s.category for s in pth]
+        if "refstack" in cats:
+            if cats.index("refstack") < len(cats) - 1:
+                return "stack" in cats     # mwcs… needs a moving stack
+            return "stack" not in cats     # the REF itself: …/filter/refstack
+        return True
+    paths = [pth for pth in paths if _valid(pth if include_self else pth + [start])]
+
+    if apply_scopes:
+        scopes = get_link_scopes(session)
+        if scopes:
+            names_of = lambda pth: [s.step_name for s in pth]
+            if include_self:
+                paths = [pth for pth in paths if lineage_allowed(names_of(pth), scopes)]
+            else:
+                paths = [pth for pth in paths
+                         if lineage_allowed(names_of(pth) + [start.step_name], scopes)]
     return paths
 
 

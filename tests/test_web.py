@@ -78,3 +78,16 @@ def test_failed_save_keeps_edits(client, project):  # noqa: F811
     assert b'value="0.3"' in r.data and b'value="abc"' in r.data
     project.expire_all()
     assert float(get_config(project, "freqmin", category="mwcs", set_number=1)) == 0.1
+
+
+def test_link_scope_from_web(client, project):  # noqa: F811
+    from msnoise.core.workflow import get_link_scopes
+    assert client.get("/workflow").status_code == 200
+    r = client.post("/workflow/link-scope", data={"from": "mwcs_1", "to": "mwcs_dtt_1",
+                                                   "via": ["stack_1"]})
+    assert r.status_code == 302
+    assert get_link_scopes(project)[("mwcs_1", "mwcs_dtt_1")] == {"stack_1"}
+    r = client.get("/workflow")
+    assert b"only after" in r.data
+    client.post("/workflow/link-scope", data={"from": "mwcs_1", "to": "mwcs_dtt_1"})
+    assert ("mwcs_1", "mwcs_dtt_1") not in get_link_scopes(project)

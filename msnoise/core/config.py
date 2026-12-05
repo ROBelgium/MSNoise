@@ -375,6 +375,7 @@ def create_project_from_yaml(session, yaml_path):
 
     # Parse entries, preserving YAML order (insertion order in py3.7+ dicts).
     entries = []       # [(yaml_key, category, set_number_hint, after_list, overrides)]
+    via_by_parent = {}
     for key, body in doc.items():
         if key in _SKIP:
             continue
@@ -390,6 +391,12 @@ def create_project_from_yaml(session, yaml_path):
             else list(after_raw) if after_raw
             else []
         )
+        via_raw = body.pop("via", None) or {}
+        if not isinstance(via_raw, dict):
+            raise ValueError(f"{key}: 'via' must map a parent step to the step(s) "
+                             f"its link is limited to, e.g. via: {{mwcs_1: stack_1}}.")
+        via_by_parent[key] = {p: ([v] if isinstance(v, str) else list(v))
+                              for p, v in via_raw.items()}
         entries.append((key, m.group("category"), int(m.group("set_number")),
                         after_list, body))
 
@@ -451,6 +458,17 @@ def create_project_from_yaml(session, yaml_path):
                 create_workflow_link(session, from_step.step_id,
                                      to_step.step_id, validate=False)
                 w = f"Link {parent_key!r} → {yaml_key!r}: {e}"
+                warnings.append(w)
+                logger.warning(w)
+
+    # Pass 2b: link scopes ("via")
+    from ..core.workflow import set_link_scope
+    for yaml_key, via_map in via_by_parent.items():
+        for parent, vias in via_map.items():
+            try:
+                set_link_scope(session, parent, yaml_key, tuple(vias), prune=False)
+            except ValueError as e:
+                w = f"via {parent!r} → {yaml_key!r}: {e}"
                 warnings.append(w)
                 logger.warning(w)
 
@@ -562,6 +580,8 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
     steps = get_workflow_steps(session)
     links = get_workflow_links(session)
 
+    from .workflow import get_link_scopes
+    scopes = get_link_scopes(session)
     step_by_id = {s.step_id: s for s in steps}
     parents_of = {s.step_name: [] for s in steps}   # step_name → [parent step_names]
     for lnk in links:
@@ -596,6 +616,10 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
             entry["after"] = pnames[0]
         elif len(pnames) > 1:
             entry["after"] = pnames
+        via = {p: sorted(scopes[(p, step.step_name)]) for p in pnames
+               if (p, step.step_name) in scopes}
+        if via:
+            entry["via"] = {p: (v[0] if len(v) == 1 else v) for p, v in via.items()}
 
         # config values
         defaults = _csv_defaults(step.category)
@@ -709,6 +733,11 @@ def delete_config_set(session, set_name, set_number, cascade=False):
             if lids:
                 session.query(Job).filter(Job.lineage_id.in_(lids)).delete(
                     synchronize_session=False)
+            from .workflow import delete_link_scopes
+            gone = [l.link_id for l in session.query(WorkflowLink).filter(or_(
+                WorkflowLink.from_step_id.in_(ids),
+                WorkflowLink.to_step_id.in_(ids)))]
+            delete_link_scopes(session, link_ids=gone, step_ids=ids)
             session.query(WorkflowLink).filter(or_(
                 WorkflowLink.from_step_id.in_(ids),
                 WorkflowLink.to_step_id.in_(ids))).delete(
