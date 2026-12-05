@@ -280,6 +280,14 @@ def _rule_components(p, names, ctx):
                                  (_step_of(names, "cc"),), ("cc.rotation_components",)))
         except Exception:  # pragma: no cover - partial params
             pass
+        out.append(Issue("info", "cc.rotation_run",
+                         f"Rotated components ({', '.join(rot)}) are made by "
+                         f"'msnoise cc rotate', which run_workflow does not run: "
+                         f"run it after the stacks, before MWCS/stretching/WCT.",
+                         "msnoise utils run_workflow --until refstack; then for "
+                         "each filter F and stack M: msnoise cc rotate -f F -m M; "
+                         "then msnoise utils run_workflow --from mwcs",
+                         (_step_of(names, "cc"),), ("cc.rotation_components",)))
     return out
 
 
