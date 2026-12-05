@@ -1,0 +1,61 @@
+{% extends "web/base.html" %}
+{% block title %}Parameters{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Parameters</h1></div>
+<p class="lead-what">Every step of the processing and its parameter sets, indented as they follow each other in the workflow. Open a set to edit it, with live checks and previews.</p>
+<div class="panel ptree">
+  <div class="ptree-head">
+    <span>Step and set</span><span>Values</span><span>Checks</span><span>Jobs</span><span></span>
+  </div>
+  {% for r in rows %}
+  {% set first = loop.first or loop.previtem.cat != r.cat %}
+  {% if first %}
+  <div class="ptree-cat g-{{ r.group }}" style="--d: {{ r.depth }}">
+    <span class="t">{{ r.title }}</span>
+    <span class="muted small what">{{ r.what|truncate(110) }}</span>
+    {% if r.cat != 'global' %}
+    <form method="post" action="{{ url_for('web.param_new', category=r.cat) }}" class="ms-auto">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-link p-0" title="New {{ r.cat }} set with default values"><i class="bi bi-plus-lg"></i> New set</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="ptree-row g-{{ r.group }} {{ 'inactive' if not r.active }}" style="--d: {{ r.depth }}">
+    <a class="setname" href="{{ url_for('web.step_page', step_name=r.name) }}">
+      <span class="chip">{{ r.name }}</span>
+      {% if not r.has_step %}<span class="small" style="color:var(--warn)">not in the workflow</span>
+      {% elif not r.active %}<span class="small muted">inactive</span>{% endif %}
+    </a>
+    <span class="small">{{ r.params }}{% if r.changed %} · <b>{{ r.changed }} changed</b>{% else %} · defaults{% endif %}</span>
+    <span class="small">
+      {% if r.err %}<span class="tag err"><i class="bi bi-x-octagon-fill"></i> {{ r.err }}</span>{% endif %}
+      {% if r.warn %}<span class="tag warn"><i class="bi bi-exclamation-triangle-fill"></i> {{ r.warn }}</span>{% endif %}
+      {% if not r.err and not r.warn %}<span class="muted">ok</span>{% endif %}
+    </span>
+    <span class="small mono">
+      {% if r.D or r.F or r.T %}{{ r.D }} done{% if r.F %} · <span style="color:var(--err)">{{ r.F }} failed</span>{% endif %}{% if r.T %} · {{ r.T }} to do{% endif %}{% else %}<span class="muted">—</span>{% endif %}
+    </span>
+    <span class="acts">
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('web.step_page', step_name=r.name) }}">Edit</a>
+      {% if r.cat != 'global' %}
+      <form method="post" action="{{ url_for('web.param_copy', category=r.cat, n=r.n) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-secondary" title="Copy into a new set">Copy</button>
+      </form>
+      <details class="del">
+        <summary class="btn btn-sm btn-outline-danger">Delete</summary>
+        <form method="post" action="{{ url_for('web.param_delete', category=r.cat, n=r.n) }}" class="del-pop panel">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <p class="small mb-2">Delete <b class="mono">{{ r.name }}</b>?{% if r.has_step %} It is a workflow step: its links and jobs, and the jobs computed through it, are deleted too. Result files on disk stay.{% endif %}</p>
+          {% if r.has_step %}<input type="hidden" name="cascade" value="1">{% endif %}
+          <button class="btn btn-sm btn-danger">Delete {{ r.name }}</button>
+        </form>
+      </details>
+      {% endif %}
+    </span>
+  </div>
+  {% endfor %}
+</div>
+<p class="muted small mt-2">Add a whole frequency band (filter and everything after it) from the <a href="{{ url_for('web.workflow') }}">Workflow</a> page.</p>
+{% endblock %}

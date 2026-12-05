@@ -21,26 +21,12 @@
     <nav class="nav-main">
       <a href="{{ url_for('web.overview') }}" class="{{ 'on' if page == 'overview' }}"><i class="bi bi-house"></i>Overview</a>
       <a href="{{ url_for('web.data') }}" class="{{ 'on' if page == 'data' }}"><i class="bi bi-broadcast-pin"></i>Stations &amp; data</a>
+      <a href="{{ url_for('web.parameters') }}" class="{{ 'on' if page == 'parameters' or page.startswith('step:') }}"><i class="bi bi-sliders"></i>Parameters</a>
       <a href="{{ url_for('web.workflow') }}" class="{{ 'on' if page == 'workflow' }}"><i class="bi bi-diagram-3"></i>Workflow</a>
       <a href="{{ url_for('web.jobs') }}" class="{{ 'on' if page == 'jobs' }}"><i class="bi bi-list-check"></i>Jobs
         {% if n_failed %}<span class="badge rounded-pill" title="failed jobs">{{ n_failed }}</span>{% endif %}</a>
       <a href="{{ url_for('web.results') }}" class="{{ 'on' if page == 'results' }}"><i class="bi bi-activity"></i>Results</a>
     </nav>
-    <div class="pipe" aria-label="Processing steps">
-      {% for key, grp in sidebar %}
-        <div class="pipe-group">{{ grp.title }}</div>
-        <ol>
-        {% for c in grp.cats %}
-          <li class="{{ 'on' if page in c.names }}">
-            <a href="{{ url_for('web.step_page', step_name=c.names[0]) }}" class="{{ 'on' if page in c.names }}">
-              <span class="dot {{ c.state }}"></span>{{ c.title }}</a>
-            {% if c.sets|length > 1 %}<span class="sets">{% for s in c.sets %}<a href="{{ url_for('web.step_page', step_name=s.name) }}"
-               class="set {{ s.state }} {{ 'on' if page == s.name }} {{ 'off' if not s.active }}" title="{{ s.name }}">{{ s.n }}</a>{% endfor %}</span>{% endif %}
-          </li>
-        {% endfor %}
-        </ol>
-      {% endfor %}
-    </div>
     <div class="rail-foot">
       <a class="btn btn-sm btn-outline-secondary" href="/admin/" title="Raw database tables"><i class="bi bi-table"></i> Tables</a>
       <button class="btn btn-sm btn-outline-secondary" onclick="msnToggleTheme()" title="Light / dark"><i class="bi bi-circle-half"></i></button>
