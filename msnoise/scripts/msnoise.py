@@ -3276,6 +3276,7 @@ def utils_export_dvv(ctx, lineage, preprocessid, ccid, filterid, stackid,
     Examples::
 
         # MWCS dv/v, all components and mov_stacks, output to current directory
+        # (here -s is the stack set and -m the MWCS set)
         msnoise utils export-dvv -p 1 -cc 1 -f 1 -s 1 -r 1 -m 1 -md 1 -mdd 1
 
         # Stretching dv/v, ZZ only, custom output directory
@@ -3324,6 +3325,17 @@ def utils_export_dvv(ctx, lineage, preprocessid, ccid, filterid, stackid,
 
     steps      = lineage_str_to_steps(db, lin_str, sep="/", strict=False)
     step_names = [s.step_name for s in steps]
+    if not step_names or not step_names[-1].endswith("_dvv"):
+        from ..msnoise_table_def import Job, Lineage, WorkflowStep
+        avail = sorted({l for (l,) in db.query(Lineage.lineage_str)
+                        .join(Job, Job.lineage_id == Lineage.lineage_id)
+                        .join(WorkflowStep, Job.step_id == WorkflowStep.step_id)
+                        .filter(WorkflowStep.category.like("%_dvv"),
+                                Job.flag == "D")})
+        raise click.ClickException(
+            f"'{lin_str}' does not end at a dv/v step (add -m/-md/-mdd, -S/-sd "
+            f"or -W/-wd/-wdv, or use --lineage). Computed dv/v lineages:\n  "
+            + ("\n  ".join(avail) or "none"))
     result     = MSNoiseResult(db, step_names)
 
     ms_tuple = None
