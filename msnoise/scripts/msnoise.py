@@ -1063,6 +1063,54 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
     db.close()
 
 
+@config.command(name='explain')
+@click.argument('name')
+@click.pass_context
+def config_explain(ctx, name):
+    """Explain a parameter: what it does, unit, default, value in every set,
+    and the current problems that involve it.
+
+    NAME is a parameter name (maxlag) or category.name (mwcs.freqmin).
+    """
+    from ..core.db import connect
+    from ..core.checks import check_project
+    from ..web import meta
+    db = connect()
+    try:
+        cat = None
+        if "." in name:
+            cat, name = name.split(".", 1)
+        q = db.query(Config).filter(Config.name == name)
+        if cat:
+            q = q.filter(Config.category == cat)
+        rows = q.order_by(Config.category, Config.set_number).all()
+        if not rows:
+            raise click.ClickException(f"No parameter named {name!r}. "
+                                       f"'msnoise config list' shows them all.")
+        for c in sorted({r.category for r in rows}):
+            r0 = next(r for r in rows if r.category == c)
+            unit = meta.UNITS.get(name, "")
+            click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else ""), bold=True)
+            click.echo(f"  {meta.definition(c, name) or r0.description or ''}")
+            click.echo(f"  type {r0.param_type}, default {r0.default_value!r}"
+                       + (f", one of {r0.possible_values}" if r0.possible_values else ""))
+            step_txt = meta.step_info(c).get("what", "")
+            if step_txt:
+                click.echo(f"  Step: {meta.step_info(c)['title']} — {step_txt}")
+            for r in rows:
+                if r.category == c:
+                    mark = "" if (r.value or "") == (r0.default_value or "") else "   (changed)"
+                    click.echo(f"    {c}_{r.set_number}: {r.value!r}{mark}")
+        issues = [i for i in check_project(db)
+                  if any(pp.split(".", 1)[-1] == name and (cat is None or pp.startswith(cat + "."))
+                         for pp in i.params)]
+        if issues:
+            click.echo("")
+            _print_issues(issues)
+    finally:
+        db.close()
+
+
 @config.command(name='check')
 @click.option('--json', 'as_json', is_flag=True, help='Print the issues as JSON.')
 @click.option('--all', 'show_info', is_flag=True, help='Also show remarks (info).')
