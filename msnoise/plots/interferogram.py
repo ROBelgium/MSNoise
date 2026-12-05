@@ -19,7 +19,7 @@ Example:
 # plot interferogram
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.dates import date2num, DateFormatter
+from matplotlib.dates import AutoDateLocator, ConciseDateFormatter, date2num
 from matplotlib.widgets import Cursor
 
 from obspy.signal.filter import bandpass
@@ -91,11 +91,10 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     plt.axhline(0, lw=0.5, c='k')
     plt.grid()
 
-    # ax.xaxis.set_major_locator(DayLocator())
-    # ax.xaxis.set_major_formatter(DateFormatter('%Y-%m-%d'))
-    ax.xaxis.set_major_formatter(DateFormatter("%Y-%m-%d"))
-    # ax.xaxis.set_minor_locator(DayLocator())
-    # ax.xaxis.set_minor_formatter(DateFormatter('%Y-%m-%d %H:%M'))
+    # concise labels: no repeated day when ticks fall within one day
+    _loc = AutoDateLocator()
+    ax.xaxis.set_major_locator(_loc)
+    ax.xaxis.set_major_formatter(ConciseDateFormatter(_loc))
 
     filter_params = get_config_set_details(db, 'filter', filterid, format='AttribDict')
     if filter_params:

@@ -155,7 +155,10 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     plt.title(title)
     plt.scatter(0, [start, ], alpha=0)
     plt.xlabel("Time Lag (s)")
-    plt.ylim(_times_num[0]-10, _times_num[-1]+10)
+    # margin for the first/last wiggles (they reach ±ampli days)
+    _pad = max(float(ampli),
+               min(10., 0.1 * (_times_num[-1] - _times_num[0])))
+    plt.ylim(_times_num[0] - _pad, _times_num[-1] + _pad)
     if "xlim" in kwargs:
         plt.xlim(kwargs["xlim"][0],kwargs["xlim"][1])
     else:
