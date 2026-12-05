@@ -110,3 +110,12 @@ def test_add_frequency_band_is_independent_and_clean(project):
     assert float(get_config(project, "freqmin", category="mwcs", set_number=2)) == 1.0
     assert float(get_config(project, "wct_dtt_freqmax", category="wavelet_dtt",
                             set_number=2)) == 2.0
+
+
+def test_cli_explain(project):
+    from click.testing import CliRunner
+    from msnoise.scripts.msnoise import cli
+    res = CliRunner().invoke(cli, ["config", "explain", "mwcs.freqmin"], obj={})
+    assert res.exit_code == 0 and "mwcs_1" in res.output, res.output
+    res = CliRunner().invoke(cli, ["config", "explain", "nope"], obj={})
+    assert res.exit_code != 0
