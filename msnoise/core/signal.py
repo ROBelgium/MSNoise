@@ -1059,6 +1059,9 @@ def psd_df_rms(d, freqs, output="VEL"):
     :param d: :class:`xarray.Dataset` with a ``PSD`` variable and dims
         ``(times, periods)``, as returned by :func:`~msnoise.core.io.xr_load_psd`.
     :param freqs: List of ``(fmin, fmax)`` tuples defining frequency bands.
+        The PSD stops at the Nyquist frequency of the raw data: a band reaching
+        above it is integrated up to Nyquist (its label is kept), a band
+        entirely above it is left out.
     :param output: Physical unit - ``"VEL"`` (default), ``"ACC"``, or ``"DISP"``.
     :returns: :class:`xarray.Dataset` with one ``RMS`` variable and dims
         ``(times, bands)``, ready for :func:`~msnoise.core.io.xr_save_rms`.
