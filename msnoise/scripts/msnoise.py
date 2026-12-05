@@ -999,9 +999,9 @@ def info(jobs):
     from ..core.db import connect
 
     if not os.path.isfile('db.ini'):
-        click.secho(' - db.ini is not present, is MSNoise installed here ?',
-                    fg='red')
-        return
+        raise click.ClickException(
+            "db.ini not found: this is not an MSNoise project folder (create "
+            "one with 'msnoise db init').")
 
     db = connect()
     if not jobs:
@@ -1010,6 +1010,14 @@ def info(jobs):
         info_stations(db)
     info_jobs(db)
     info_plugins(db)
+    try:
+        from ..core.actions import getting_started
+        todo = [(label, cmd) for label, done, cmd in getting_started(db) if not done]
+        if todo:
+            lab = todo[0][0]
+            click.echo(f"\nNext: {lab[0].lower() + lab[1:]}: {todo[0][1]}")
+    except Exception:
+        pass
     db.close()
 
 

@@ -148,3 +148,44 @@ def outdated_after_change(session, category, set_number):
     if not n:
         return 0, len(ids), None
     return n, len(ids), f"msnoise reset {seed.step_name} -a -d"
+
+
+def getting_started(session, issues=None):
+    """The getting-started checklist of a project (shared by ``msnoise info``
+    and the web overview).
+
+    :returns: list of ``(label, done, command)``; *issues* (from
+        :func:`~msnoise.core.checks.check_project`) adds the "fix the
+        parameter problems" item.
+    """
+    from sqlalchemy import func
+    from ..msnoise_table_def import DataAvailability, DataSource, Job, Station
+    from .config import get_params
+    gp = get_params(session).global_
+    srcs = session.query(DataSource).all()
+    n_sta = session.query(Station).filter(Station.used == True).count()  # noqa: E712
+    n_files = session.query(func.count(DataAvailability.ref)).scalar() or 0
+    flags = dict(session.query(Job.flag, func.count(Job.ref)).group_by(Job.flag).all())
+    n_jobs = sum(flags.values())
+    default_dates = (str(gp.startdate).startswith("1970")
+                     or str(gp.enddate).startswith("2100"))
+    out = [
+        ("Tell MSNoise where the waveforms are",
+         bool(srcs) and all((x.uri or "").strip() for x in srcs),
+         "msnoise datasource set local --uri /path/to/SDS --structure SDS"),
+        ("Import the stations", n_sta > 0,
+         "msnoise utils import-stationxml /path/to/stationxml/"),
+        ("Choose the processing period", not default_dates,
+         "msnoise config set global.startdate YYYY-MM-DD (and global.enddate)"),
+        ("Scan the archive", n_files > 0, "msnoise scan_archive --init"),
+        ("Create the jobs", n_jobs > 0, "msnoise new_jobs --init"),
+    ]
+    if issues is not None:
+        out.append(("Fix the parameter problems",
+                    not any(i.level == "error" for i in issues),
+                    "msnoise config check"))
+    out.append(("Run the workflow",
+                n_jobs > 0 and not flags.get("T") and not flags.get("I")
+                and flags.get("D", 0) > 0,
+                "msnoise utils run_workflow"))
+    return out
