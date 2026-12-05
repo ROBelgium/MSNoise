@@ -1061,10 +1061,19 @@ def lineage_allowed(names, scopes):
     if not scopes:
         return True
     names = [n for n in names if n and not n.startswith("global")]
+    cat = [n.rsplit("_", 1)[0] for n in names]
     for i in range(1, len(names)):
         sc = scopes.get((names[i - 1], names[i]))
         if sc and not (sc & set(names[:i])):
             return False
+        # …/filter_F/stack_S/refstack_R/…: the reference itself is computed
+        # through the link filter_F → refstack_R (not in the string): its
+        # scope applies too.
+        if cat[i] == "refstack" and cat[i - 1] == "stack":
+            f = next((names[j] for j in range(i - 1, -1, -1) if cat[j] == "filter"), None)
+            sc = scopes.get((f, names[i])) if f else None
+            if sc and not (sc & set(names[:i])):
+                return False
     return True
 
 
@@ -2174,8 +2183,10 @@ def get_lineages_to_step_id(
     # lineage any job can have (convention A1: …/stack_N/refstack_M/mwcs_K).
     def _valid(pth):
         cats = [s.category for s in pth]
-        if "refstack" in cats and cats.index("refstack") < len(cats) - 1:
-            return "stack" in cats
+        if "refstack" in cats:
+            if cats.index("refstack") < len(cats) - 1:
+                return "stack" in cats     # mwcs… needs a moving stack
+            return "stack" not in cats     # the REF itself: …/filter/refstack
         return True
     paths = [pth for pth in paths if _valid(pth if include_self else pth + [start])]
 

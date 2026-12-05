@@ -239,3 +239,19 @@ def test_db_upgrade_adds_scope_table(project):
     r = CliRunner().invoke(cli, ["db", "upgrade"], obj={})
     assert r.exit_code == 0, r.output
     assert "workflow_link_scopes" in inspect(eng).get_table_names()
+
+
+def test_two_cc_sets_reference_per_cc(project):
+    """cc_1 (whitened) and cc_2 (not whitened) share filter_1 and stack_1;
+    the reference for rotation-friendly processing comes from cc_2 only."""
+    from msnoise.core.workflow import set_link_scope
+    _new(project, "cc", whitening="N")                 # cc_2, like cc_1
+    _new(project, "refstack")                          # refstack_2, like refstack_1
+    set_link_scope(project, "filter_1", "refstack_1", ["cc_1"])
+    set_link_scope(project, "filter_1", "refstack_2", ["cc_2"])
+    r1, r2 = _lineages(project, "refstack_1"), _lineages(project, "refstack_2")
+    assert r1 == ["preprocess_1/cc_1/filter_1/refstack_1"]
+    assert r2 == ["preprocess_1/cc_2/filter_1/refstack_2"]
+    # downstream follows: every mwcs_1 lineage through refstack_2 went through cc_2
+    m = _lineages(project, "mwcs_1")
+    assert all(("/cc_2/" in l) == ("refstack_2" in l) for l in m)
