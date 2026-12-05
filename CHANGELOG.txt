@@ -49,6 +49,13 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
+Parameter documentation, one source (2026-12-05):
+
+* The config CSVs carry a unit and a level (essential, advanced,
+  deprecated) per parameter; the web forms, config list/explain and the
+  parameter reference page read them (msnoise.core.param_docs). The web
+  essential lists and units moved out of msnoise/web/meta.py.
+
 Stations from the command line (2026-12-05):
 
 * New ``msnoise station list|add|set|remove``. Add a few stations by hand
