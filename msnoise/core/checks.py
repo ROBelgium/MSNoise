@@ -508,6 +508,14 @@ def _rule_reference(p, names, ctx):
                              "Move ref_begin/ref_end inside startdate/enddate.",
                              st, ("refstack.ref_begin", "refstack.ref_end",
                                   "global.startdate", "global.enddate")))
+    dr = ctx.get("data_range")
+    if dr and (e < dr[0] or b > dr[1]) and str(b) != "1970-01-01":
+        out.append(Issue("warning", "refstack.data",
+                         f"No data in the reference period {b}–{e} yet: the "
+                         f"scanned data cover {dr[0]}–{dr[1]}, so the "
+                         f"reference jobs will fail.",
+                         "Move ref_begin/ref_end to a period with data.",
+                         st, ("refstack.ref_begin", "refstack.ref_end")))
     return out
 
 
@@ -835,6 +843,10 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
         from sqlalchemy import func
         from ..msnoise_table_def import DataAvailability
         ctx["raw_sr"] = session.query(func.max(DataAvailability.samplerate)).scalar()
+        lo, hi = session.query(func.min(DataAvailability.starttime),
+                               func.max(DataAvailability.endtime)).first()
+        if lo and hi:
+            ctx["data_range"] = (lo.date(), hi.date())
     except Exception:
         ctx["raw_sr"] = None
     issues = []
