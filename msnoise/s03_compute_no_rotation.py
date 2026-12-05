@@ -584,7 +584,7 @@ import numpy as np
 
 from .core.db import connect, get_logger
 from .core.config import get_config_set_details
-from .core.workflow import (get_filter_steps_for_cc_step, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, get_filter_steps_for_cc_step, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.signal import stack, winsorizing, get_preprocessed_stream
 from .core.io import save_daily_ccf, xr_save_ccf_all
 from .core.compute import myCorr2
@@ -600,6 +600,7 @@ from obspy.signal.filter import bandpass
 from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfilt as _sosfilt
 
 
+@resilient_worker
 def main(loglevel="INFO", chunk_size=0):
     global logger
     logger = get_logger('msnoise.cc', loglevel, with_pid=True)
