@@ -1502,8 +1502,8 @@ def test_100000_msnoise_admin():
         assert response.is_json, "admin/job-stats must return JSON"
 
         response = test_client.get("admin/job-dependencies/1")
-        assert response.status_code in (200, 404, 500), \
-            "admin/job-dependencies/1 must return 200, 404, or 500"
+        assert response.status_code in (200, 404), \
+            f"admin/job-dependencies/1 returned {response.status_code}"
 
         # ModelView list pages
         for route in ["admin/data_sources/", "admin/workflowstep/",
@@ -1523,10 +1523,9 @@ def test_100000_msnoise_admin():
         response = test_client.get("admin/workflow_builder/")
         assert response.status_code == 200, "Error following route admin/workflow_builder/"
 
-        # ConfigView bulk_update (template may be absent in test env)
-        response = test_client.get("admin/config/bulk_update/")
-        assert response.status_code in (200, 500), \
-            "Error following route admin/config/bulk_update/"
+        # dashboard is server-rendered (no dead JSON polling)
+        response = test_client.get("admin/")
+        assert b"Jobs per workflow step" in response.data
 
         # StationXMLImportView
         response = test_client.get("admin/import_stationxml/")
@@ -1846,6 +1845,89 @@ def test_120020_msnoise_result_get_ccf_xarray():
     pair_k, comp_k, ms_k = next(iter(all_ccfs))
     da = r.get_ccf(pair_k, comp_k, ms_k)
     assert isinstance(da, xr.DataArray)
+    db.close()
+
+
+@pytest.mark.order(100001)
+def test_100001_msnoise_admin_posts():
+    """Admin POST paths: CSRF, shared validation, guarded deletes."""
+    import re
+    from ..msnoise_admin import get_app
+    from ..core.db import connect
+    from ..msnoise_table_def import Config, WorkflowStep, WorkflowLink
+    app = get_app()
+    db = connect()
+
+    def token(client, url):
+        html = client.get(url).get_data(as_text=True)
+        m = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', html) or \
+            re.search(r'id="csrf_token"[^>]*value="([^"]+)"', html)
+        assert m, f"no CSRF token in {url}"
+        return m.group(1)
+
+    with app.test_client() as c:
+        # 1. POST without CSRF token is refused
+        r = c.post("admin/config_sets/create/cc/")
+        assert r.status_code == 400
+        # create_set is POST-only now (no state change on GET)
+        assert c.get("admin/config_sets/create/cc/").status_code == 405
+
+        t = token(c, "admin/config_sets/")
+        # 2. unknown category: redirect + flash, no 500
+        r = c.post("admin/config_sets/create/bogus/", data={"csrf_token": t})
+        assert r.status_code == 302
+
+        # 3. global set cannot be deleted
+        n_global = db.query(Config).filter(Config.category == "global").count()
+        r = c.post("admin/config_sets/delete/global/1/", data={"csrf_token": t})
+        assert r.status_code == 302
+        db.expire_all()
+        assert db.query(Config).filter(Config.category == "global").count() == n_global
+
+        # 4. a set used by a workflow step is not deleted without cascade
+        r = c.post("admin/config_sets/delete/cc/1/", data={"csrf_token": t})
+        db.expire_all()
+        assert db.query(Config).filter(Config.category == "cc",
+                                       Config.set_number == 1).count() > 0
+        assert db.query(WorkflowStep).filter(WorkflowStep.step_name == "cc_1").count() == 1
+
+        # 5. an unchanged wavelet set can be saved (bool Y/N vs True/False bug)
+        rows = db.query(Config).filter(Config.category == "wavelet",
+                                       Config.set_number == 1).all()
+        if rows:
+            url = "admin/config_sets/edit/wavelet/1/"
+            data = {"csrf_token": token(c, url)}
+            for row in rows:
+                if row.param_type == "bool":
+                    if (row.value or "").upper() in ("Y", "TRUE", "1", "YES"):
+                        data[f"param_{row.ref}"] = "y"
+                else:
+                    data[f"param_{row.ref}"] = row.value or ""
+            r = c.post(url, data=data)
+            assert r.status_code == 302, r.get_data(as_text=True)[:500]
+
+        # 6. invalid value is rejected and nothing is written (atomic)
+        row = db.query(Config).filter(Config.category == "cc", Config.set_number == 1,
+                                      Config.name == "cc_normalisation").first()
+        before = row.value
+        url = "admin/config/edit/?id=%d" % row.ref
+        r = c.post(url, data={"csrf_token": token(c, url), "value": "BOGUS"})
+        db.expire_all()
+        assert db.get(Config, row.ref).value == before
+
+        # 7. backwards workflow link is rejected by the builder
+        steps = {s.step_name: s.step_id for s in db.query(WorkflowStep)}
+        n_links = db.query(WorkflowLink).count()
+        t = token(c, "admin/workflow_builder/")
+        c.post("admin/workflow_builder/create_link",
+               data={"csrf_token": t, "from_step_id": steps["filter_1"],
+                     "to_step_id": steps["preprocess_1"]})
+        # missing field: no 500
+        r = c.post("admin/workflow_builder/create_step",
+                   data={"csrf_token": t, "category": "cc"})
+        assert r.status_code == 302
+        db.expire_all()
+        assert db.query(WorkflowLink).count() == n_links
     db.close()
 
 

@@ -6,9 +6,9 @@ written by :mod:`msnoise.s07_compute_dvv`.
 
 Example:
 
-``msnoise cc dtt plot mwcs_dtt`` will plot all defaults.
+``msnoise cc dtt dvv plot mwcs_dvv`` will plot all defaults.
 
-``msnoise cc dtt plot mwcs_dtt -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
+``msnoise cc dtt dvv plot mwcs_dvv -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
 component ZZ.
 
 .. image:: ../.static/dvv.png
@@ -29,7 +29,7 @@ def main(preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=None, refst
     """Plot network-level dv/v from the MWCS-DTT aggregate.
 
     Requires the ``mwcs_dtt_dvv`` step to have been run first
-    (``msnoise dtt dvv compute_mwcs_dtt_dvv``).
+    (``msnoise cc dtt dvv compute_mwcs_dtt_dvv``).
 
     :param dvvid: ``mwcs_dtt_dvv`` config set number.
     :param stackid_item: 1-based index into ``params.stack.mov_stack``.
@@ -68,6 +68,7 @@ def main(preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=None, refst
     plt.subplots_adjust(bottom=0.06, hspace=0.3)
     left = right = None
 
+    n_plotted = 0
     for i, mov_stack in enumerate(mov_stacks):
         ax = axes[i] if len(mov_stacks) > 1 else axes
         plt.sca(ax)
@@ -79,7 +80,7 @@ def main(preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=None, refst
             except (FileNotFoundError, ValueError):
                 logger.warning(
                     "No mwcs_dtt_dvv data for mov_stack=%s comp=%s pair_type=%s. "
-                    "Run 'msnoise dtt dvv compute_mwcs_dtt_dvv' first." % (mov_stack, comp, pair_type)
+                    "Run 'msnoise cc dtt dvv compute_mwcs_dtt_dvv' first." % (mov_stack, comp, pair_type)
                 )
                 continue
             except Exception:
@@ -87,13 +88,16 @@ def main(preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=None, refst
                 continue
 
             t = ds.coords["times"].values
+            # stored as a fraction unless dvv_output_percent=Y: plot in %
+            _scale = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+            n_plotted += 1
             for stat_name in ("mean", "median", "trimmed_mean", "weighted_mean"):
                 if stat_name in ds:
-                    ax.plot(t, ds[stat_name].values,
+                    ax.plot(t, ds[stat_name].values * _scale,
                             label="%s: %s" % (comp, stat_name))
             for stat_name in ("q05", "q95"):
                 if stat_name in ds:
-                    ax.plot(t, ds[stat_name].values,
+                    ax.plot(t, ds[stat_name].values * _scale,
                             label="%s: %s" % (comp, stat_name), alpha=0.4)
 
             if left is None and len(t):
@@ -121,6 +125,12 @@ def main(preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=None, refst
         )
     )
 
+    if n_plotted == 0:
+        logger.error("Nothing to plot: no dv/v data for pair_type=%s, "
+                     "components=%s. Check the lineage ids and that the dv/v "
+                     "step has run." % (pair_type, components))
+        plt.close(fig)
+        return
     if outfile:
         outfile = build_plot_outfile(
             outfile, "dvv_mwcs", result.lineage_names,

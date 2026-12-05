@@ -20,7 +20,9 @@ from flask_admin import Admin, BaseView, expose, AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.actions import action
 from flask_babel import Babel, gettext, ngettext
-from markupsafe import Markup
+from markupsafe import Markup, escape
+from flask_wtf import FlaskForm
+from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import func
 from wtforms import Form, StringField, TextAreaField, SelectField, BooleanField, IntegerField, FloatField
 from wtforms.validators import Optional
@@ -30,24 +32,29 @@ from .core.config import get_config_categories_definition
 from .msnoise_table_def import declare_tables
 from .core.workflow import get_workflow_chains as _get_workflow_chains
 
-SafeMarkup = Markup
-
 
 # Initialize Flask app and extensions
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'msnoise-admin-secret-key')
-app.config['FLASK_ADMIN_SWATCH'] = 'cerulean'
+# Random per-process key unless MSNOISE_ADMIN_SECRET_KEY is set: sessions and
+# CSRF tokens then simply expire when the admin restarts.
+app.config['SECRET_KEY'] = (os.environ.get('MSNOISE_ADMIN_SECRET_KEY')
+                            or os.environ.get('SECRET_KEY')
+                            or os.urandom(32).hex())
+# Every POST (model views, custom views, actions) must carry a CSRF token.
+csrf = CSRFProtect(app)
 
 
 def get_app():
     """Return the Flask application instance for testing.
     Ensures admin routes are registered before the app is returned.
     """
-    try:
-        create_admin_app()
-    except Exception:
-        pass  # already registered
+    global _ADMIN
+    if _ADMIN is None:
+        _ADMIN = create_admin_app()
     return app
+
+
+_ADMIN = None
 
 # Babel for internationalization
 babel = Babel(app)
@@ -73,8 +80,10 @@ def job_stats():
         from .core.workflow import get_workflow_job_counts
         db = connect()
 
-        stats = get_workflow_job_counts(db)
-
+        try:
+            stats = get_workflow_job_counts(db)
+        finally:
+            db.close()
         return jsonify(stats)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -121,12 +130,16 @@ def job_dependencies(job_id):
             # Get successor jobs — match by lineage that starts with current
             for link in job.workflow_step.outgoing_links:
                 if link.is_active:
-                    succ_jobs = db.query(schema.Job).filter(
-                        schema.Job.day == job.day,
-                        schema.Job.pair == job.pair,
-                        schema.Job.step_id == link.to_step_id,
-                        schema.Job.lineage.startswith(job_lineage + '/') if job_lineage else schema.Job.lineage.isnot(None),
-                    ).all()
+                    q = (db.query(schema.Job)
+                         .outerjoin(schema.Lineage,
+                                    schema.Job.lineage_id == schema.Lineage.lineage_id)
+                         .filter(schema.Job.day == job.day,
+                                 schema.Job.pair == job.pair,
+                                 schema.Job.step_id == link.to_step_id))
+                    if job_lineage:
+                        q = q.filter(schema.Lineage.lineage_str.startswith(
+                            job_lineage + '/'))
+                    succ_jobs = q.all()
 
                     for succ_job in succ_jobs:
                         dependencies['successors'].append({
@@ -138,6 +151,8 @@ def job_dependencies(job_id):
         return jsonify(dependencies)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+    finally:
+        db.close()
 
 # ============================================================================
 # Base Classes and Utilities
@@ -149,6 +164,9 @@ class BaseModelView(ModelView):
     Simplified from the original complex implementation.
     """
 
+    # Forms carry a Flask-WTF CSRF token (checked by CSRFProtect)
+    form_base_class = FlaskForm
+
     # Common settings
     can_export = True
     can_view_details = True
@@ -157,43 +175,59 @@ class BaseModelView(ModelView):
 
     # Default column formatters
     column_formatters = {
-        'used': lambda view, context, model, name: SafeMarkup('✓' if model.used else '✗') if hasattr(model, 'used') else '',
+        'used': lambda view, context, model, name: Markup('✓' if model.used else '✗') if hasattr(model, 'used') else '',
     }
 
     def __init__(self, model, session, *args, **kwargs):
         super(BaseModelView, self).__init__(model, session, *args, **kwargs)
         self.session = session
 
-    def get_query(self):
-        """Override to add common filters"""
-        return self.session.query(self.model)
 
-    def get_count_query(self):
-        """Override to add common filters"""
-        return self.session.query(func.count('*')).select_from(self.model)
+def _code(value):
+    """``<code>value</code>`` with *value* HTML-escaped."""
+    return Markup('<code>{}</code>').format(value) if value else ''
+
+
+def _badge(value, kind="info"):
+    """Bootstrap 4 badge with the text HTML-escaped."""
+    return Markup('<span class="badge badge-{}">{}</span>').format(kind, value)
 
 
 class MSNoiseAdminIndexView(AdminIndexView):
-    """Custom admin index view with MSNoise-specific dashboard"""
+    """Dashboard: project info, stations, per-step job counts and resets."""
 
     @expose('/')
     def index(self):
-        """Display MSNoise dashboard"""
-        # Get basic statistics
-        stats = {}
+        from .core.workflow import get_workflow_job_counts
+        info = {"cwd": os.getcwd(), "stations": 0, "steps": []}
         try:
-            stats['stations'] = db_session.query(schema.Station).filter(schema.Station.used.is_(True)).count()
-            # stats['filters'] = db_session.query(schema.Filter).filter(schema.Filter.used == True).count()
-            # stats['workflow_steps'] = db_session.query(schema.WorkflowSteps).filter(schema.WorkflowSteps.used == True).count()
-            stats['jobs_total'] = db_session.query(schema.Job).count()
-            stats['jobs_todo'] = db_session.query(schema.Job).filter(schema.Job.flag == 'T').count()
-            stats['jobs_done'] = db_session.query(schema.Job).filter(schema.Job.flag == 'D').count()
-            stats['config_params'] = db_session.query(schema.Config).count()
+            info["stations"] = db_session.query(schema.Station).filter(
+                schema.Station.used.is_(True)).count()
+            info["config_sets"] = db_session.query(
+                schema.Config.category, schema.Config.set_number).distinct().count()
+            info["steps"] = get_workflow_job_counts(db_session, by_step=True)
         except Exception as e:
+            db_session.rollback()
             logger.error(f"Error getting dashboard stats: {e}")
-            stats = {}
+            info["error"] = str(e)
+        return self.render('admin/index.html', info=info)
 
-        return self.render('admin/index.html', stats=stats)
+    @expose('/reset_step/', methods=['POST'])
+    def reset_step(self):
+        """Reset jobs of one step (failed/in-progress, or all), optionally downstream."""
+        from .core.workflow import reset_jobs
+        step = request.form.get('step', '')
+        alljobs = request.form.get('scope') == 'all'
+        downstream = bool(request.form.get('downstream'))
+        try:
+            steps = reset_jobs(db_session, step, alljobs=alljobs,
+                               downstream=downstream)
+            flash(f"Reset {'all' if alljobs else 'failed/in-progress'} jobs of "
+                  f"{', '.join(steps)} to Todo.", 'success')
+        except ValueError as e:
+            db_session.rollback()
+            flash(str(e), 'error')
+        return redirect(url_for('.index'))
 
 
 # ============================================================================
@@ -211,117 +245,55 @@ class ConfigView(BaseModelView):
     column_filters = ['category', 'set_number']
     column_sortable_list = ['name', 'category', 'set_number']
 
-    form_columns = ['name', 'category', 'set_number', 'value', 'param_type',
-                    'default_value', 'description', 'units', 'possible_values']
+    # Parameters come from the config_*.csv definitions: only the value is
+    # editable here; rows are created with config sets.
+    can_create = False
+    form_columns = ['value']
 
     column_descriptions = {
         'name': 'Parameter name (e.g., maxlag, dtt_minlag)',
         'category': 'Configuration category (global, mwcs, stretching, etc.)',
-        'set_number': 'Configuration set number (NULL for global configs)',
-        'value': 'Current parameter value',
-        'param_type': 'Data type of the parameter',
+        'set_number': 'Configuration set number',
+        'value': 'Current parameter value (validated on save)',
         'description': 'Description of what this parameter does',
     }
 
-    form_choices = {
-        'category': get_config_categories_definition(),
-        'param_type': [
-            ('str', 'String'),
-            ('int', 'Integer'),
-            ('float', 'Float'),
-            ('bool', 'Boolean'),
-        ]
-    }
-
-    # Custom column formatters
     column_formatters = dict(BaseModelView.column_formatters, **{
-        'value': lambda view, context, model, name: SafeMarkup(f'<code>{model.value}</code>') if model.value else '',
-        'category': lambda view, context, model, name: SafeMarkup(f'<span class="label label-info">{model.category}</span>'),
-        'param_type': lambda view, context, model, name: SafeMarkup(f'<span class="label label-default">{model.param_type}</span>'),
+        'value': lambda view, context, model, name: _code(model.value),
+        'category': lambda view, context, model, name: _badge(model.category),
+        'param_type': lambda view, context, model, name: _badge(model.param_type, 'secondary'),
         'set_number': lambda view, context, model, name: str(model.set_number) if model.set_number is not None else 'Global',
     })
 
     def __init__(self, session, *args, **kwargs):
         super(ConfigView, self).__init__(schema.Config, session, *args, **kwargs)
 
-    def create_model(self, form):
-        """Create new configuration parameter with validation"""
-        try:
-            model = self.model()
-            form.populate_obj(model)
-
-            # Validate value type
-            if model.param_type == 'int':
-                int(model.value)
-            elif model.param_type == 'float':
-                float(model.value)
-            elif model.param_type == 'bool':
-                model.value = str(model.value).lower() in ('true', 'yes', '1', 'on')
-
-            # Validate against possible values if defined
-            model.validate_value()
-
-            self.session.add(model)
-            self.session.commit()
-            return model
-        except Exception as e:
-            self.session.rollback()
-            flash(f'Failed to create configuration: {str(e)}', 'error')
-            return False
-
     def update_model(self, form, model):
-        """Update configuration parameter with validation"""
+        """Validate the new value with the shared core setter."""
+        from .core.config import set_config_value
         try:
-            form.populate_obj(model)
-
-            # Validate value type
-            if model.param_type == 'int':
-                int(model.value)
-            elif model.param_type == 'float':
-                float(model.value)
-            elif model.param_type == 'bool':
-                model.value = str(model.value).lower() in ('true', 'yes', '1', 'on')
-
-            # Validate against possible values if defined
-            model.validate_value()
-
-            self.session.commit()
+            set_config_value(self.session, model.category, model.set_number,
+                             model.name, form.value.data)
             return True
         except Exception as e:
             self.session.rollback()
-            flash(f'Failed to update configuration: {str(e)}', 'error')
+            flash(f'Failed to update {model.name}: {e}', 'error')
             return False
-
-    @expose('/bulk_update/', methods=['GET', 'POST'])
-    def bulk_update(self):
-        """Bulk update configuration parameters"""
-        if request.method == 'POST':
-            try:
-                updates = request.form.to_dict()
-                for key, value in updates.items():
-                    if key.startswith('config_'):
-                        config_id = int(key.split('_')[1])
-                        config = self.session.query(schema.Config).get(config_id)
-                        if config:
-                            config.value = value
-                            # Config table has no updated_at column; skip.
-
-                self.session.commit()
-                flash('Configuration updated successfully', 'success')
-            except Exception as e:
-                self.session.rollback()
-                flash(f'Failed to update configuration: {str(e)}', 'error')
-
-            return redirect(url_for('.index_view'))
-
-        # GET request - show bulk update form
-        configs = self.session.query(schema.Config).all()
-        return self.render('admin/config_bulk_update.html', configs=configs)
 
 
 # ============================================================================
 # 4. Simplified Base Classes - Standard Model Views
 # ============================================================================
+
+def _category_menu():
+    """Workflow categories (incl. plugins) that can get a new config set."""
+    from .core.workflow import get_category_display_info
+    return [c for c in get_category_display_info() if c["category"] != "global"]
+
+
+def _int_or_none(v):
+    return int(v) if v not in (None, '', 'None') else None
+
 
 class StationView(BaseModelView):
     """Simplified station management"""
@@ -338,8 +310,23 @@ class StationView(BaseModelView):
                     'used_location_codes', 'used_channel_names', 'used',
                     'data_source_id']
 
+    form_overrides = {'data_source_id': SelectField}
+    form_args = {'data_source_id': {'label': 'DataSource', 'coerce': _int_or_none}}
+
     def __init__(self, session, *args, **kwargs):
         super(StationView, self).__init__(schema.Station, session, *args, **kwargs)
+
+    def _prepare(self, form):
+        form.data_source_id.choices = [('', 'Project default (id=1)')] + [
+            (ds.ref, f"{ds.ref}: {ds.name}") for ds in
+            self.session.query(schema.DataSource).order_by(schema.DataSource.ref)]
+        return form
+
+    def create_form(self, obj=None):
+        return self._prepare(super().create_form(obj))
+
+    def edit_form(self, obj=None):
+        return self._prepare(super().edit_form(obj))
 
 
 class JobView(BaseModelView):
@@ -351,53 +338,48 @@ class JobView(BaseModelView):
         # Call parent with model and session
         super(JobView, self).__init__(Job, session, *args, **kwargs)
 
-    # Update column list to include new workflow fields
-    column_list = ['ref', 'day', 'pair', 'step_name', 'priority', 'jobtype', 'flag', 'lastmod']
-
-    # Add searchable columns
+    column_list = ['ref', 'day', 'pair', 'step_name', 'lineage', 'priority', 'flag', 'lastmod']
     column_searchable_list = ['day', 'pair', 'jobtype']
-
-    # Add filters for better navigation
     column_filters = ['flag', 'jobtype', 'day', 'priority']
-
-    # Sort by priority and last modified by default
     column_default_sort = [('priority', True), ('lastmod', False)]
 
-    # Add column labels for better readability
     column_labels = {
         'ref': 'Job ID',
         'day': 'Date',
         'pair': 'Station Pair',
         'step_name': 'Step',
+        'lineage': 'Lineage',
         'priority': 'Priority',
-        'jobtype': 'Job Type',
         'flag': 'Status',
         'lastmod': 'Last Modified'
     }
-
-    # Add descriptions for columns
     column_descriptions = {
         'step_name': 'Workflow step name',
+        'lineage': 'Upstream steps this job belongs to',
         'priority': 'Job priority (higher = more important)',
-        'flag': 'T=Todo, I=In Progress, D=Done'
+        'flag': 'T=Todo, I=In Progress, D=Done, F=Failed',
     }
 
-    # Custom column formatting
+    _FLAG_BADGES = {'T': ('warning', 'Todo'), 'I': ('info', 'In Progress'),
+                    'D': ('success', 'Done'), 'F': ('danger', 'Failed')}
+
     column_formatters = {
-        'flag': lambda v, c, m, p: {
-            'T': Markup('<span class="label label-warning">Todo</span>'),
-            'I': Markup('<span class="label label-info">In Progress</span>'),
-            'D': Markup('<span class="label label-success">Done</span>')
-        }.get(m.flag, m.flag),
-        'priority': lambda v, c, m, p: Markup(f'<span class="badge badge-{"danger" if m.priority > 5 else "warning" if m.priority > 0 else "default"}">{m.priority}</span>'),
-        'step_name': lambda v, c, m, p: Markup(m.workflow_step.step_name if hasattr(m, 'workflow_step') and m.workflow_step else 'N/A'),
-
+        'flag': lambda v, c, m, p: _badge(*reversed(JobView._FLAG_BADGES.get(
+            m.flag, ('secondary', m.flag)))),
+        'priority': lambda v, c, m, p: _badge(
+            m.priority, "danger" if m.priority > 5 else "warning" if m.priority > 0 else "secondary"),
+        'step_name': lambda v, c, m, p: (m.workflow_step.step_name
+                                         if getattr(m, 'workflow_step', None) else 'N/A'),
+        'lineage': lambda v, c, m, p: m.lineage or '',
     }
 
-    # Form configuration
-    form_columns = ['day', 'pair', 'step_id', 'priority', 'jobtype', 'flag']
+    # Jobs are created by the workflow (new_jobs / propagation), not by hand;
+    # only the status and priority can be edited.
+    can_create = False
+    form_columns = ['flag', 'priority']
+    form_choices = {'flag': [('T', 'Todo'), ('I', 'In Progress'),
+                             ('D', 'Done'), ('F', 'Failed')]}
 
-    # Custom query to join with WorkflowStep
     def get_query(self):
         from .msnoise_table_def import WorkflowStep
         return self.session.query(self.model).outerjoin(WorkflowStep)
@@ -407,75 +389,30 @@ class JobView(BaseModelView):
         from sqlalchemy import func
         return self.session.query(func.count('*')).select_from(self.model).outerjoin(WorkflowStep)
 
-    # Add custom actions with proper decorator
-    @action('reset_jobs', 'Reset Selected Jobs', 'Are you sure you want to reset the selected jobs?')
+    def _set_flags(self, ids, flag, label):
+        from .core.workflow import set_job_flags
+        try:
+            count = set_job_flags(self.session, ids, flag)
+            flash(ngettext(f'Job marked {label}.',
+                           f'%(count)s jobs marked {label}.',
+                           count, count=count), 'success')
+        except Exception as ex:
+            self.session.rollback()
+            if not self.handle_view_exception(ex):
+                raise
+            flash(gettext('Failed to update jobs. %(error)s', error=str(ex)), 'error')
+
+    @action('reset_jobs', 'Reset to Todo', 'Reset the selected jobs to Todo?')
     def action_reset_jobs(self, ids):
-        try:
-            query = self.session.query(self.model).filter(self.model.ref.in_(ids))
-            count = 0
-            for job in query.all():
-                job.flag = 'T'
-                job.lastmod = datetime.datetime.now(datetime.timezone.utc)
-                count += 1
-            self.session.commit()
-            flash(ngettext('Job was successfully reset.',
-                           '%(count)s jobs were successfully reset.',
-                           count, count=count), 'success')
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                raise
-            flash(gettext('Failed to reset jobs. %(error)s', error=str(ex)), 'error')
+        self._set_flags(ids, 'T', 'Todo')
 
-    @action('mark_done', 'Mark as Done', 'Are you sure you want to mark the selected jobs as done?')
+    @action('mark_done', 'Mark as Done', 'Mark the selected jobs as Done?')
     def action_mark_done(self, ids):
-        try:
-            query = self.session.query(self.model).filter(self.model.ref.in_(ids))
-            count = 0
-            for job in query.all():
-                job.flag = 'D'
-                job.lastmod = datetime.datetime.now(datetime.timezone.utc)
-                count += 1
-            self.session.commit()
-            flash(ngettext('Job was successfully marked as done.',
-                           '%(count)s jobs were successfully marked as done.',
-                           count, count=count), 'success')
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                raise
-            flash(gettext('Failed to mark jobs as done. %(error)s', error=str(ex)), 'error')
+        self._set_flags(ids, 'D', 'Done')
 
-    @action('mark_todo', 'Mark as Todo', 'Are you sure you want to mark the selected jobs as todo?')
-    def action_mark_todo(self, ids):
-        try:
-            query = self.session.query(self.model).filter(self.model.ref.in_(ids))
-            count = 0
-            for job in query.all():
-                job.flag = 'T'
-                job.lastmod = datetime.datetime.now(datetime.timezone.utc)
-                count += 1
-            self.session.commit()
-            flash(ngettext('Job was successfully marked as todo.',
-                           '%(count)s jobs were successfully marked as todo.',
-                           count, count=count), 'success')
-        except Exception as ex:
-            if not self.handle_view_exception(ex):
-                raise
-            flash(gettext('Failed to mark jobs as todo. %(error)s', error=str(ex)), 'error')
-
-    # Add workflow statistics to context
-    def get_list_stats(self):
-        """Get job statistics"""
-        from sqlalchemy import func
-        counts = self.session.query(
-            self.model.flag,
-            func.count(self.model.ref).label('count')
-        ).group_by(self.model.flag).all()
-
-        stats = {'T': 0, 'I': 0, 'D': 0}
-        for flag, count in counts:
-            stats[flag] = count
-
-        return stats
+    @action('mark_failed', 'Mark as Failed', 'Mark the selected jobs as Failed?')
+    def action_mark_failed(self, ids):
+        self._set_flags(ids, 'F', 'Failed')
 
 
 
@@ -515,6 +452,21 @@ class DataSourceView(BaseModelView):
     def __init__(self, session, *args, **kwargs):
         from .msnoise_table_def import DataSource
         super(DataSourceView, self).__init__(DataSource, session, *args, **kwargs)
+
+    def on_model_change(self, form, model, is_created):
+        from .core.stations import validate_data_source
+        validate_data_source(uri=model.uri, data_structure=model.data_structure)
+
+    def on_model_delete(self, model):
+        from flask_admin.babel import gettext as _g  # noqa: F401
+        if model.ref == 1:
+            raise ValueError("DataSource 1 is the project default and cannot be "
+                             "deleted (stations without an explicit source use it).")
+        n = self.session.query(schema.Station).filter(
+            schema.Station.data_source_id == model.ref).count()
+        if n:
+            raise ValueError(f"DataSource {model.ref} is used by {n} station(s); "
+                             f"reassign them first.")
 
     def after_model_change(self, form, model, is_created):
         action = 'Created' if is_created else 'Updated'
@@ -566,6 +518,9 @@ class StationXMLImportView(BaseView):
                             save_to_response_path=True)
                     _os.unlink(tmp.name)
                 elif url:
+                    if not url.lower().startswith(('http://', 'https://')):
+                        raise ValueError("Only http(s):// URLs are accepted here; "
+                                         "use the file upload for local files.")
                     created, updated, saved_path = import_stationxml(
                         db, url, data_source_id=ds_id,
                         save_to_response_path=True)
@@ -626,23 +581,27 @@ class ConfigSetView(BaseView):
         ordered_categories = get_config_sets_organized(self.session)
 
         return self.render('admin/config_sets_index.html',
-                           categories=ordered_categories)
+                           categories=ordered_categories,
+                           category_menu=_category_menu())
 
 
-    @expose('/create/<category>/', methods=['GET', 'POST'])
+    @expose('/create/<category>/', methods=['POST'])
     def create_set(self, category):
-        """Create a new configuration set for a category"""
-
+        """Create a new configuration set (and its workflow step)."""
         from .core.config import create_config_set
+        from .core.workflow import (create_workflow_steps_from_config_sets,
+                                    create_workflow_links_from_steps)
         set_number = create_config_set(self.session, category)
-
-
-        if set_number is not None:
-            self.session.commit()
-            flash(f'Configuration set "{category}" #{set_number} created successfully', 'success')
-            return redirect(url_for('.edit_set', category=category, set_number=set_number))
-
-        return
+        if set_number is None:
+            flash(f'Unknown configuration category "{category}"', 'error')
+            return redirect(url_for('.index'))
+        # keep the workflow in sync so the new set is actually used
+        create_workflow_steps_from_config_sets(self.session)
+        create_workflow_links_from_steps(self.session)
+        flash(f'Configuration set "{category}" #{set_number} created, with its '
+              f'workflow step {category}_{set_number}. Check the links in the '
+              f'Workflow Builder.', 'success')
+        return redirect(url_for('.edit_set', category=category, set_number=set_number))
 
     @expose('/view/<category>/<int:set_number>/')
     def view_set(self, category, set_number):
@@ -661,8 +620,6 @@ class ConfigSetView(BaseView):
         # Group configs by logical sections if needed
         config_groups = {}
         for config in configs:
-            config.description = Markup(config.description)
-            # You can add logic here to group configs by prefix or type
             group_name = "Configuration Parameters"
             if group_name not in config_groups:
                 config_groups[group_name] = []
@@ -699,100 +656,45 @@ class ConfigSetView(BaseView):
             form = form_class()
 
         if request.method == 'POST' and form.validate():
-            try:
-                # Update all config values
-                for config in configs:
-                    field_name = f"param_{config.ref}"
-                    if hasattr(form, field_name):
-                        field = getattr(form, field_name)
-                        new_value = field.data
-
-                        # Handle different field types and preserve existing values if new value is empty
-                        if config.param_type == 'bool':
-                            # For boolean fields
-                            if isinstance(field, BooleanField):
-                                # WTForms BooleanField returns True/False
-                                new_value = 'Y' if new_value else 'N'
-                            elif isinstance(field, SelectField):
-                                # SelectField for boolean with Y/N choices
-                                new_value = str(new_value) if new_value else config.value
-                            else:
-                                new_value = str(new_value) if new_value else config.value
-                        elif config.param_type == 'int':
-                            if new_value is not None and str(new_value).strip():
-                                try:
-                                    new_value = str(int(new_value))
-                                except (ValueError, TypeError):
-                                    # Keep original value if conversion fails
-                                    new_value = config.value
-                            else:
-                                # Keep original value if empty
-                                new_value = config.value
-                        elif config.param_type == 'float':
-                            if new_value is not None and str(new_value).strip():
-                                try:
-                                    new_value = str(float(new_value))
-                                except (ValueError, TypeError):
-                                    # Keep original value if conversion fails
-                                    new_value = config.value
-                            else:
-                                # Keep original value if empty
-                                new_value = config.value
-                        else:  # string type
-                            if new_value is not None:
-                                new_value = str(new_value).strip()
-                                # Allow empty strings for string fields
-                            else:
-                                new_value = config.value
-
-                        # Only update if we have a valid new value
-                        if new_value is not None:
-                            config.value = new_value
-                            # Config table has no updated_at column; skip.
-
-                            # Validate against possible values (only for non-empty values)
-                            if new_value.strip():
-                                try:
-                                    config.validate_value()
-                                except ValueError as ve:
-                                    flash(f'Validation error for {config.name}: {str(ve)}', 'error')
-                                    raise ve
-                            # flash(f'Updated parameter "{config.name}"="{new_value}"', 'success')
-                            self.session.commit()
-                self.session.commit()
-                flash(f'Configuration set "{category}" #{set_number} updated successfully', 'success')
-                return redirect(url_for('.view_set', category=category, set_number=set_number))
-
-            except Exception as e:
-                self.session.rollback()
-                flash(f'Error updating configuration: {str(e)}', 'error')
-
-        else:
-            # Populate form with current values (GET request or validation failed)
+            from .core.config import set_config_values
+            values = {}
             for config in configs:
-                config.description = Markup(config.description)
+                field = getattr(form, f"param_{config.ref}", None)
+                if field is None:
+                    continue
+                data = field.data
+                if config.param_type == 'bool':
+                    values[config.name] = 'Y' if data else 'N'
+                elif data is None or (isinstance(data, str) and not data.strip()
+                                      and config.param_type in ('int', 'float')):
+                    continue  # empty numeric field = keep the current value
+                else:
+                    values[config.name] = str(data)
+            try:
+                changed = set_config_values(self.session, category, set_number, values)
+                flash(f'Configuration set "{category}" #{set_number} updated '
+                      f'({len(changed)} change(s))', 'success')
+                return redirect(url_for('.view_set', category=category, set_number=set_number))
+            except ValueError as e:
+                flash(f'Nothing saved: {e}', 'error')
+
+        if True:
+            # Populate form with current values on GET (POST keeps user input)
+            for config in configs:
                 field_name = f"param_{config.ref}"
-                if hasattr(form, field_name):
+                if hasattr(form, field_name) and request.method == 'GET':
                     field = getattr(form, field_name)
                     current_value = config.value if config.value is not None else ''
-                    field.description = config.description
                     if config.param_type == 'bool':
-                        # Handle boolean conversion for different formats
-                        if isinstance(field, BooleanField):
-                            field.data = current_value.upper() in ('Y', 'TRUE', 'YES', '1', 'ON')
-                        else:  # SelectField for boolean
-                            field.data = current_value
+                        field.data = current_value.upper() in ('Y', 'TRUE', 'YES', '1', 'ON')
                     elif config.param_type in ['int', 'float']:
                         try:
                             if current_value and str(current_value).strip():
-                                if config.param_type == 'float':
-                                    field.data = float(current_value)
-                                else:
-                                    field.data = int(current_value)
+                                field.data = (float(current_value) if config.param_type == 'float'
+                                              else int(current_value))
                             else:
                                 field.data = None
                         except (ValueError, TypeError):
-                            # If conversion fails, set as string for display
                             field.data = current_value
                     else:
                         field.data = current_value
@@ -811,86 +713,44 @@ class ConfigSetView(BaseView):
 
     @expose('/copy/<category>/<int:set_number>/', methods=['GET', 'POST'])
     def copy_set(self, category, set_number):
-        """Copy a configuration set to create a new one"""
-
+        """Copy a configuration set to a new set number (same category)."""
+        from .core.config import copy_config_set
         if request.method == 'POST':
-            new_category = request.form.get('new_category', category)
-            new_set_number = int(request.form.get('new_set_number', set_number + 1))
-
+            raw = (request.form.get('new_set_number') or '').strip()
             try:
-                # Check if target already exists
-                existing = self.session.query(schema.Config).filter(
-                    schema.Config.category == new_category,
-                    schema.Config.set_number == new_set_number
-                ).first()
-
-                if existing:
-                    flash(f'Configuration set "{new_category}" #{new_set_number} already exists', 'error')
-                    return redirect(url_for('.index'))
-
-                # Get source configs
-                source_configs = self.session.query(schema.Config).filter(
-                    schema.Config.category == category,
-                    schema.Config.set_number == set_number
-                ).all()
-
-                if not source_configs:
-                    flash('Source configuration set not found', 'error')
-                    return redirect(url_for('.index'))
-
-                # Copy configs
-                for config in source_configs:
-                    new_config = schema.Config(
-                        name=config.name,
-                        category=new_category,
-                        set_number=new_set_number,
-                        value=config.value,
-                        param_type=config.param_type,
-                        default_value=config.default_value,
-                        description=config.description,
-                        units=config.units,
-                        possible_values=config.possible_values,
-                    )
-                    self.session.add(new_config)
-
-                self.session.commit()
-                flash(f'Configuration set copied to "{new_category}" #{new_set_number}', 'success')
-                return redirect(url_for('.edit_set', category=new_category, set_number=new_set_number))
-
-            except Exception as e:
+                if raw and not raw.isdigit():
+                    raise ValueError(f"set number must be a positive integer, got {raw!r}")
+                dst = copy_config_set(self.session, category, set_number,
+                                      int(raw) if raw else None)
+                flash(f'Configuration set copied to "{category}" #{dst}. Create '
+                      f'its workflow step in the Workflow Builder to use it.', 'success')
+                return redirect(url_for('.edit_set', category=category, set_number=dst))
+            except ValueError as e:
                 self.session.rollback()
-                flash(f'Error copying configuration: {str(e)}', 'error')
-
+                flash(f'Copy failed: {e}', 'error')
         return self.render('admin/config_set_copy.html',
                            category=category,
                            set_number=set_number)
 
     @expose('/delete/<category>/<int:set_number>/', methods=['POST'])
     def delete_set(self, category, set_number):
-        """Delete a configuration set"""
-
+        """Delete a configuration set (cascade=1 also removes its step/jobs)."""
+        from .core.config import delete_config_set
+        cascade = request.form.get('cascade') in ('1', 'on', 'true')
         try:
-            deleted_count = self.session.query(schema.Config).filter(
-                schema.Config.category == category,
-                schema.Config.set_number == set_number
-            ).delete()
-            self.session.commit()
-            if deleted_count > 0:
-                self.session.commit()
-                flash(f'Configuration set "{category}" #{set_number} deleted ({deleted_count} parameters)', 'success')
+            if delete_config_set(self.session, category, set_number, cascade=cascade):
+                flash(f'Configuration set "{category}" #{set_number} deleted', 'success')
             else:
                 flash(f'Configuration set "{category}" #{set_number} not found', 'error')
-
-        except Exception as e:
+        except ValueError as e:
             self.session.rollback()
-            flash(f'Error deleting configuration: {str(e)}', 'error')
-
+            flash(str(e), 'error')
         return redirect(url_for('.index'))
 
     def _create_dynamic_form(self, configs):
         """Create a dynamic WTForms class based on config parameters"""
 
-        class DynamicConfigForm(Form):
+        class DynamicConfigForm(FlaskForm):
             pass
 
         for config in configs:
@@ -964,6 +824,15 @@ class ConfigSetView(BaseView):
             #     current_desc = field.description or ""
             #     field.description = f"{current_desc} Possible values: {config.possible_values}".strip()
 
+            extra = []
+            if config.units:
+                extra.append(f"Units: {config.units}")
+            if config.possible_values and config.param_type != 'bool' \
+                    and field.field_class is not SelectField:
+                extra.append(f"Possible values: {config.possible_values}")
+            if extra:
+                field.kwargs['description'] = (
+                    (config.description or '') + ' (' + '; '.join(extra) + ')')
             setattr(DynamicConfigForm, field_name, field)
 
         return DynamicConfigForm
@@ -986,12 +855,29 @@ class WorkflowStepView(BaseModelView):
 
     # Custom column formatters
     column_formatters = dict(BaseModelView.column_formatters, **{
-        'category': lambda view, context, model, name: SafeMarkup(f'<span class="label label-info">{model.category}</span>'),
-        'is_active': lambda view, context, model, name: SafeMarkup('✓' if model.is_active else '✗'),
+        'category': lambda view, context, model, name: _badge(model.category),
+        'is_active': lambda view, context, model, name: '✓' if model.is_active else '✗',
     })
+
+    # Steps are created from config sets (Workflow Builder / YAML); here
+    # only the description and the active flag are edited.
+    can_create = False
+    form_columns = ['description', 'is_active']
 
     def __init__(self, session, *args, **kwargs):
         super(WorkflowStepView, self).__init__(schema.WorkflowStep, session, *args, **kwargs)
+
+    def on_model_delete(self, model):
+        n = self.session.query(schema.Job).filter(
+            schema.Job.step_id == model.step_id).count()
+        if n:
+            raise ValueError(f"Step {model.step_name} has {n} job(s). Delete its "
+                             f"config set with cascade (Configuration Sets) to "
+                             f"remove the step and its jobs together.")
+        self.session.query(schema.WorkflowLink).filter(
+            (schema.WorkflowLink.from_step_id == model.step_id) |
+            (schema.WorkflowLink.to_step_id == model.step_id)).delete(
+            synchronize_session=False)
 
 
 class WorkflowLinkView(BaseModelView):
@@ -1027,8 +913,8 @@ class WorkflowLinkView(BaseModelView):
     column_formatters = dict(BaseModelView.column_formatters, **{
         'from_step': lambda view, context, model, name: model.from_step.step_name if model.from_step else '',
         'to_step': lambda view, context, model, name: model.to_step.step_name if model.to_step else '',
-        'link_type': lambda view, context, model, name: SafeMarkup(f'<span class="label label-default">{model.link_type}</span>'),
-        'is_active': lambda view, context, model, name: SafeMarkup('✓' if model.is_active else '✗'),
+        'link_type': lambda view, context, model, name: _badge(model.link_type, 'secondary'),
+        'is_active': lambda view, context, model, name: '✓' if model.is_active else '✗',
     })
 
     def __init__(self, session, *args, **kwargs):
@@ -1069,47 +955,23 @@ class WorkflowLinkView(BaseModelView):
         kwargs.update(self._extra_template_args())
         return super().render(template, **kwargs)
 
-    def create_model(self, form):
-        from_id = form.from_step_id.data
-        to_id   = form.to_step_id.data
-        existing = self.session.query(schema.WorkflowLink).filter_by(
-            from_step_id=from_id, to_step_id=to_id
-        ).first()
-        if existing:
-            from_step = self.session.query(schema.WorkflowStep).get(from_id)
-            to_step   = self.session.query(schema.WorkflowStep).get(to_id)
-            flash(
-                f'A link from "{from_step.step_name}" to "{to_step.step_name}" already exists.',
-                'error'
-            )
-            return False
-        return super().create_model(form)
-
     def validate_form(self, form):
         if not super().validate_form(form):
             return False
-        from_id = getattr(form, 'from_step_id', None)
-        to_id   = getattr(form, 'to_step_id',   None)
-        if from_id is None or to_id is None:
+        from .core.workflow import validate_workflow_link
+        from_f = getattr(form, 'from_step_id', None)
+        to_f = getattr(form, 'to_step_id', None)
+        if from_f is None or to_f is None:
             return True
-        from_step = self.session.query(schema.WorkflowStep).get(from_id.data)
-        to_step   = self.session.query(schema.WorkflowStep).get(to_id.data)
-        if from_step is None or to_step is None:
-            return True
-        if from_step.step_id == to_step.step_id:
-            to_id.errors.append("A step cannot link to itself.")
+        existing = self.session.query(schema.WorkflowLink).filter_by(
+            from_step_id=from_f.data, to_step_id=to_f.data).first()
+        if existing and request.endpoint and request.endpoint.endswith('create_view'):
+            to_f.errors.append("This link already exists.")
             return False
-        _wc = _get_workflow_chains()
-        _entry = _wc.get(from_step.category, {})
-        allowed = _entry.get('next_steps', []) if isinstance(_entry, dict) else _entry
-        if to_step.category not in allowed:
-            terminal = not allowed
-            hint = ("This is a terminal step — no outgoing links allowed."
-                    if terminal else
-                    f"Allowed targets for '{from_step.category}': {', '.join(allowed)}.")
-            to_id.errors.append(
-                f"Invalid link: {from_step.category} → {to_step.category} is not permitted. {hint}"
-            )
+        try:
+            validate_workflow_link(self.session, from_f.data, to_f.data)
+        except ValueError as e:
+            to_f.errors.append(str(e))
             return False
         return True
 
@@ -1131,22 +993,26 @@ class WorkflowBuilderView(BaseView):
         graph_data = get_workflow_graph(self.session)
 
         return self.render('admin/workflow_builder.html',
-                           graph_data=graph_data)
+                           graph_data=graph_data,
+                           category_menu=_category_menu())
 
     @expose('/create_step', methods=['POST'])
     def create_step(self):
         """Create a new workflow step"""
         from .core.workflow import create_workflow_step
 
-        step_name = request.form.get('step_name')
-        category = request.form.get('category')
-        set_number = int(request.form.get('set_number'))
+        category = (request.form.get('category') or '').strip()
+        set_number = request.form.get('set_number', type=int)
+        step_name = (request.form.get('step_name') or '').strip() or (
+            f"{category}_{set_number}" if set_number else '')
         description = request.form.get('description')
-
         try:
+            if not category or set_number is None:
+                raise ValueError("Category and an integer set number are required.")
             create_workflow_step(self.session, step_name, category, set_number, description)
             flash(f'Workflow step "{step_name}" created successfully', 'success')
         except Exception as e:
+            self.session.rollback()
             flash(f'Error creating workflow step: {str(e)}', 'error')
 
         return redirect(url_for('.index'))
@@ -1156,14 +1022,16 @@ class WorkflowBuilderView(BaseView):
         """Create a new workflow link"""
         from .core.workflow import create_workflow_link
 
-        from_step_id = int(request.form.get('from_step_id'))
-        to_step_id = int(request.form.get('to_step_id'))
+        from_step_id = request.form.get('from_step_id', type=int)
+        to_step_id = request.form.get('to_step_id', type=int)
         link_type = request.form.get('link_type', 'default')
-
         try:
+            if from_step_id is None or to_step_id is None:
+                raise ValueError("Select both a source and a target step.")
             create_workflow_link(self.session, from_step_id, to_step_id, link_type)
             flash('Workflow link created successfully', 'success')
         except Exception as e:
+            self.session.rollback()
             flash(f'Error creating workflow link: {str(e)}', 'error')
 
         return redirect(url_for('.index'))
@@ -1210,73 +1078,6 @@ class WorkflowBuilderView(BaseView):
 
         return redirect(url_for('.index'))
 
-CONFIG_BULK_UPDATE_TEMPLATE = """
-{% extends 'admin/base.html' %}
-
-{% block body %}
-<div class="container-fluid">
-    <h2>Bulk Configuration Update</h2>
-    
-    <form method="post">
-        {% for config in configs %}
-        <div class="form-group">
-            <label>{{ config.name }} ({{ config.category }})</label>
-            <input type="text" name="config_{{ config.ref }}" value="{{ config.value }}" class="form-control">
-            <small class="help-block">{{ config.description }}</small>
-        </div>
-        {% endfor %}
-        
-        <button type="submit" class="btn btn-primary">Update All</button>
-    </form>
-</div>
-{% endblock %}
-"""
-
-MSNOISE_INDEX_TEMPLATE = """
-{% extends 'admin/index.html' %}
-
-{% block body %}
-<div class="container-fluid">
-    <h2>MSNoise Dashboard</h2>
-    
-    <div class="row">
-        <div class="col-md-3">
-            <div class="panel panel-primary">
-                <div class="panel-heading">Stations</div>
-                <div class="panel-body">
-                    <h3>{{ stats.get('stations', 0) }}</h3>
-                    <p>Active stations</p>
-                </div>
-            </div>
-        </div>
-       
-        
-        <div class="col-md-3">
-            <div class="panel panel-success">
-                <div class="panel-heading">Workflows</div>
-                <div class="panel-body">
-                    <h3>{{ stats.get('workflow_steps', 0) }}</h3>
-                    <p>Active workflow steps</p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3">
-            <div class="panel panel-warning">
-                <div class="panel-heading">Jobs</div>
-                <div class="panel-body">
-                    <h3>{{ stats.get('jobs_todo', 0) }} / {{ stats.get('jobs_total', 0) }}</h3>
-                    <p>Todo / Total jobs</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-{% endblock %}
-"""
-
-
-
 # ============================================================================
 # Main Application Setup
 # ============================================================================
@@ -1289,14 +1090,12 @@ def create_admin_app():
     admin_kwargs = dict(name='MSNoise Admin', index_view=MSNoiseAdminIndexView())
     try:
         from flask_admin.theme import Bootstrap4Theme  # flask-admin >= 2
-        admin_kwargs["theme"] = Bootstrap4Theme()
+        admin_kwargs["theme"] = Bootstrap4Theme(swatch='cerulean')
     except ImportError:  # flask-admin 1.x
         admin_kwargs["template_mode"] = 'bootstrap3'
         admin_kwargs["base_template"] = 'admin/base.html'
     admin = Admin(app, **admin_kwargs)
 
-    # Add model views
-    # admin.add_view(FilterView(db_session, name='Filters', category='Configuration'))
 
     admin.add_view(ConfigSetView(db_session, name='Configuration Sets', endpoint='config_sets', category='Configuration'))
     admin.add_view(DataSourceView(db_session, name='Data Sources', endpoint='data_sources', category='Configuration'))
@@ -1313,12 +1112,6 @@ def create_admin_app():
     admin.add_view(JobView(db_session, name='Jobs', category='Processing'))
 
     admin.add_view(ConfigView(db_session, name='Configuration (Expert)', category='Expert'))
-    # Add API view
-    # admin.add_view(WorkflowAPIView(name='Workflow API', category='API'))
-
-    # Add custom templates
-    app.jinja_env.globals['CONFIG_BULK_UPDATE_TEMPLATE'] = CONFIG_BULK_UPDATE_TEMPLATE
-    app.jinja_env.globals['MSNOISE_INDEX_TEMPLATE'] = MSNOISE_INDEX_TEMPLATE
 
 
     return admin
@@ -1328,13 +1121,25 @@ def create_admin_app():
 # Main Entry Point
 # ============================================================================
 
-def main(port=5099):
-    """Main entry point for the MSNoise admin interface"""
+def main(port=5000, host="127.0.0.1", debug=False):
+    """Start the MSNoise admin interface.
 
+    :param host: interface to bind. The default ``127.0.0.1`` only accepts
+        connections from this machine. The admin has **no authentication**:
+        binding another interface exposes it (and the database) to the
+        network.
+    :param debug: enable the Werkzeug debugger (never on a shared host: it
+        allows remote code execution).
+    """
     logger.info("Starting MSNoise Admin Interface")
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        logger.warning(f"Admin bound to {host}: it has no authentication; "
+                       f"anyone who can reach this port can change the project.")
+    if debug:
+        logger.warning("Debug mode: the Werkzeug debugger allows code execution.")
 
     # Create admin interface
-    create_admin_app()
+    get_app()
 
     # Configure Flask app
     app.config['TEMPLATES_AUTO_RELOAD'] = True
@@ -1364,7 +1169,7 @@ def main(port=5099):
 
     # Start the application
     try:
-        app.run(host='0.0.0.0', port=port, debug=True)
+        app.run(host=host, port=port, debug=debug)
     except KeyboardInterrupt:
         logger.info("Shutting down MSNoise Admin Interface")
     finally:

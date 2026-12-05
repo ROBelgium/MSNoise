@@ -26,9 +26,9 @@ To run this step:
 
 .. code-block:: sh
 
-    $ msnoise cc dtt compute_mwcs_dtt_dvv      # for MWCS
-    $ msnoise cc dtt compute_stretching_dvv    # for Stretching
-    $ msnoise cc dtt compute_wavelet_dtt_dvv   # for WCT
+    $ msnoise cc dtt dvv compute_mwcs_dtt_dvv      # for MWCS
+    $ msnoise cc dtt dvv compute_stretching_dvv    # for Stretching
+    $ msnoise cc dtt dvv compute_wavelet_dtt_dvv   # for WCT
 
 Aggregates per-pair dv/v results (from ``mwcs_dtt``, ``stretching``, or
 ``wavelet_dtt``) into network-level statistics across station pairs.

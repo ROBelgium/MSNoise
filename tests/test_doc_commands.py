@@ -1,0 +1,82 @@
+"""Every ``msnoise …`` command shown in the docs and docstrings must exist.
+
+Scans ``doc/**/*.rst`` (except release notes) and the package's ``.py``
+files, resolves the leading command words against the click tree and
+reports any path that is not a real command.
+"""
+import pathlib
+import re
+
+import click
+import pytest
+
+from msnoise.scripts.msnoise import cli
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+_CMD_RE = re.compile(r"(?<![\w/.-])msnoise((?:\s+[a-z][a-z0-9_-]*)+)")
+_SKIP_DIRS = ("releasenotes", "_build", ".build", "unused", "notebooks")
+# pages that quote MSNoise 1.x commands on purpose
+_SKIP_FILES = ("migration_1x.rst",)
+
+
+def _files():
+    for p in sorted((ROOT / "doc").rglob("*.rst")):
+        if not any(d in p.parts for d in _SKIP_DIRS) and p.name not in _SKIP_FILES:
+            yield p
+    for p in sorted((ROOT / "msnoise").rglob("*.py")):
+        if not any(d in p.parts for d in _SKIP_DIRS) and "test" not in p.parts:
+            yield p
+
+
+def _resolve(words):
+    """Return None if *words* lead to a real command, else the bad prefix."""
+    group = cli
+    for i, w in enumerate(words):
+        if not isinstance(group, click.Group):
+            return None  # reached a leaf command: rest are arguments
+        cmd = group.get_command(None, w)
+        if cmd is None:
+            # first word that is not a subcommand: fine if we already are
+            # at a command; an error if we are still inside a group
+            return " ".join(words[: i + 1])
+        group = cmd
+    return None
+
+
+def _find_bad():
+    bad = []
+    for path in _files():
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            for m in _CMD_RE.finditer(line):
+                words = m.group(1).split()
+                # stop at things that are clearly arguments/prose
+                kept = []
+                for w in words:
+                    if w in ("is", "and", "or", "the", "to", "for", "with",
+                             "will", "can", "does", "in", "on", "a", "an",
+                             "project", "projects", "commands", "command",
+                             "version", "package", "documentation", "users",
+                             "cli", "itself", "uses", "itself", "has", "was",
+                             "be", "run", "runs", "python", "code", "core",
+                             "api", "import", "as", "tables", "options",
+                             "path", "binary"):
+                        break
+                    kept.append(w)
+                if not kept:
+                    continue
+                if kept[0] == "plugin":  # plugin names are user-defined
+                    continue
+                err = _resolve(kept)
+                if err:
+                    bad.append(f"{path.relative_to(ROOT)}:{lineno}: msnoise {err}")
+    return bad
+
+
+def test_doc_commands_exist():
+    bad = _find_bad()
+    assert not bad, "Unknown msnoise commands referenced:\n" + "\n".join(bad)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    print("\n".join(_find_bad()))

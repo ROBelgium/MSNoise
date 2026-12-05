@@ -52,6 +52,7 @@ could occur with SQLite.
 
 """
 
+import ast
 import time
 import numpy as np
 import xarray as xr
@@ -134,6 +135,7 @@ def main(loglevel="INFO"):
         lineage_names_mov = batch["lineage_names_mov"]
         lineage_str = batch["lineage_str"]
         step = batch["step"]
+        missing_ref = False
         root = params.global_.output_folder
 
         logger.info(f"New WCT Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
@@ -167,7 +169,7 @@ def main(loglevel="INFO"):
         wct_norm = params.wavelet.wct_norm
         _wt_raw = (params.wavelet.wavelet_type or "").strip()
         try:
-            wavelet_type = tuple(eval(_wt_raw)) if _wt_raw else ("Morlet", 6.)
+            wavelet_type = tuple(ast.literal_eval(_wt_raw)) if _wt_raw else ("Morlet", 6.)
         except Exception:
             logger.warning(f"Could not parse wavelet_type {_wt_raw!r}, using Morlet(6)")
             wavelet_type = ("Morlet", 6.)
@@ -251,7 +253,11 @@ def main(loglevel="INFO"):
                         else:
                             ori_waveform = ref
                     except FileNotFoundError as fp:
-                        logger.error(f"FILE DOES NOT EXIST: {fp}, skipping")
+                        logger.error(f"No reference stack {fp}: run 'msnoise cc "
+                                     f"stack_refstack' (after 'msnoise cc stack') "
+                                     f"before the wavelet step; these jobs are "
+                                     f"marked Failed.")
+                        missing_ref = True
                         continue
                     except Exception as e:
                         logger.error(f"Error getting reference waveform: {str(e)}")
@@ -433,6 +439,9 @@ def main(loglevel="INFO"):
                     except Exception as e:
                         logger.error(f"Error saving WCT: {str(e)}")
 
+        if missing_ref:
+            massive_update_job(db, jobs, "F")
+            continue
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             # In fused mode, wavelet_dtt output files are already written above.

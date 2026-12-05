@@ -11,7 +11,7 @@ To run:
 
 .. code-block:: sh
 
-    $ msnoise cc dtt compute_wavelet_dtt_dvv
+    $ msnoise cc dtt dvv compute_wavelet_dtt_dvv
 
 The output files are written under:
 

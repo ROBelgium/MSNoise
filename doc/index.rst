@@ -21,11 +21,14 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :caption: Getting Started
 
     installation
+    getting_started
+    migration_1x
     workflow_concepts
     config_reference
 
-Install MSNoise and learn the 2.x concepts — config sets, lineages, and
-jobs — before running anything.
+Install MSNoise, run a first project end to end (:doc:`getting_started`),
+or map your MSNoise 1.x habits to 2.x (:doc:`migration_1x`). Then learn the
+2.x concepts — config sets, lineages, and jobs.
 
 
 .. toctree::
