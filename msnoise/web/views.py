@@ -746,8 +746,28 @@ def results():
             continue
         p, names = _params_for(st)
         figs = pv.previews_for(st.category, p, {"dvv": _load_dvv(p, names)})
-        out.append((st, figs))
+        out.append((st, figs, _pending_upstream(st)))
     return render_template("web/results.html", blocks=out, page="results")
+
+
+def _pending_upstream(step):
+    """Jobs still to do / failed in *step* and every step before it: the
+    curves shown are then from an earlier run."""
+    from sqlalchemy import func
+    from ..msnoise_table_def import Job, WorkflowLink
+    prev = {}
+    for l in db().query(WorkflowLink).all():
+        prev.setdefault(l.to_step_id, []).append(l.from_step_id)
+    seen, todo = {step.step_id}, [step.step_id]
+    while todo:
+        for f in prev.get(todo.pop(), []):
+            if f not in seen:
+                seen.add(f)
+                todo.append(f)
+    rows = dict(db().query(Job.flag, func.count(Job.ref))
+                .filter(Job.step_id.in_(seen), Job.flag.in_(("T", "I", "F")))
+                .group_by(Job.flag).all())
+    return {"todo": rows.get("T", 0) + rows.get("I", 0), "failed": rows.get("F", 0)}
 
 
 @bp.route("/api/check")
