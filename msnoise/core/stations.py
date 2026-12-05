@@ -491,6 +491,8 @@ def add_data_source(session, name, uri="", data_structure="SDS",
     """
     from ..msnoise_table_def import DataSource
     validate_data_source(uri=uri, data_structure=data_structure)
+    if session.query(DataSource).filter(DataSource.name == name).first():
+        raise ValueError(f"A data source named {name!r} already exists.")
     ds = DataSource(name=name, uri=uri, data_structure=data_structure,
                     auth_env=auth_env)
     session.add(ds)

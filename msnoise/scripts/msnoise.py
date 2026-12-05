@@ -461,6 +461,10 @@ def db_init(tech, auto_workflow, from_yaml, yes):
     """This command initializes the current folder to be a MSNoise Project
     by creating a database and a db.ini file."""
     import os
+    if os.path.isfile("db.ini"):
+        raise click.ClickException(
+            "This folder is already an MSNoise project (db.ini exists). Use "
+            "'msnoise db upgrade' to update it, or start in an empty folder.")
     if from_yaml:
         # validate the YAML before anything is created on disk
         if not os.path.isfile(from_yaml):
@@ -1271,8 +1275,8 @@ def delete_set(set_name, set_number, confirm, cascade):
         details = get_config_set_details(session, set_name, set_number)
 
         if not details:
-            click.echo(f"Config set '{set_name}' set_number {set_number} not found.")
-            return
+            raise click.ClickException(
+                f"Config set '{set_name}' set_number {set_number} not found.")
 
         click.echo(f"Config set '{set_name}' set_number {set_number} contains {len(details)} entries:")
         for detail in details:
@@ -1287,10 +1291,13 @@ def delete_set(set_name, set_number, confirm, cascade):
         if delete_config_set(session, set_name, set_number, cascade=cascade):
             click.echo(f"✓ Successfully deleted config set '{set_name}' set_number {set_number}")
         else:
-            click.echo(f"✗ Failed to delete config set '{set_name}' set_number {set_number}")
+            raise click.ClickException(
+                f"Failed to delete config set '{set_name}' set_number {set_number}")
 
+    except click.ClickException:
+        raise
     except Exception as e:
-        click.echo(f"Error: {str(e)}")
+        raise click.ClickException(str(e))
     finally:
         session.close()
 
