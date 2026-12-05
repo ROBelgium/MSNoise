@@ -55,6 +55,30 @@ On a step page, every change is checked **before it is saved**: the
 Nothing is written until *Save changes*. Saved values do not update results
 already computed: recompute the step from the *Jobs* page.
 
+Combining parameter sets: which lineages use a link
+----------------------------------------------------
+
+One parameter set can be used by several branches: ``mwcs_1`` after
+``stack_1`` and ``stack_2``, ``stack_1`` and ``refstack_1`` for two
+frequency bands… By default a link is used by every lineage that reaches its
+first step, so every combination is computed. To keep only some, limit the
+link to lineages through given steps (*Workflow → Which lineages use each
+link*, or the command line):
+
+.. code-block:: sh
+
+    # two moving stacks share mwcs_1; one dt/t set per stack
+    msnoise config link mwcs_1 mwcs_dtt_1 --via stack_1
+    msnoise config link mwcs_1 mwcs_dtt_2 --via stack_2
+    # two bands share stack_1 / refstack_1; one MWCS set per band
+    msnoise config link refstack_1 mwcs_1 --via filter_1
+    msnoise config link refstack_1 mwcs_2 --via filter_2
+    msnoise config links                    # list
+    msnoise config link mwcs_1 mwcs_dtt_1 --all   # back to every lineage
+
+Several ``--via`` steps mean "any of them". In a project YAML file, the same
+is written ``via: {mwcs_1: stack_1}`` in the ``mwcs_dtt_1`` entry.
+
 Checking a project from the command line
 ----------------------------------------
 

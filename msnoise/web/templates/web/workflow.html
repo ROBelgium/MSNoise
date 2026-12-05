@@ -9,7 +9,7 @@
     <path d="M0,0 L10,5 L0,10 z" style="fill:var(--todo);stroke:none"/></marker></defs>
   {% for e in graph.edges %}
   {% set mx = (e.x1 + e.x2) / 2 %}
-  <path d="M{{ e.x1 }},{{ e.y1 }} C{{ mx }},{{ e.y1 }} {{ mx }},{{ e.y2 }} {{ e.x2 - 2 }},{{ e.y2 }}" marker-end="url(#arr)"/>
+  <path class="{{ 'scoped' if e.via }} {{ 'pair' if e.pair }}" d="M{{ e.x1 }},{{ e.y1 }} C{{ mx }},{{ e.y1 }} {{ mx }},{{ e.y2 }} {{ e.x2 - 2 }},{{ e.y2 }}" marker-end="url(#arr)"><title>{{ e.title }}</title></path>
   {% endfor %}
   {% for n in graph.nodes %}
   <a href="{{ url_for('web.step_page', step_name=n.name) }}" class="g-{{ n.group }}">
@@ -20,6 +20,41 @@
   </a>
   {% endfor %}
 </svg>
+</div>
+
+<p class="muted small mt-2">Solid arrow: results feed the next step. Dotted: a moving stack <i>paired with</i> a reference (dv/v compares them). Dashed blue: a link used only for some lineages (hover it, or see the table below).</p>
+
+<div class="panel" id="links">
+  <h2>Which lineages use each link</h2>
+  <p class="muted small">By default a link is used by every lineage that reaches its first step, so two stacks × two dt/t sets give four dv/v. Choose "only after" to keep one combination, e.g. <span class="mono">mwcs_1 → mwcs_dtt_1</span> only after <span class="mono">stack_1</span>. Same as <code>msnoise config link FROM TO --via STEP</code>.</p>
+  <table class="tbl links-tbl">
+    <thead><tr><th>Link</th><th>Used by</th><th></th></tr></thead>
+    <tbody>
+    {% for l in links if l.cand|length > 1 %}
+    <tr>
+      <td class="mono small">{{ l.a }} → {{ l.b }}{% if l.pair %} <span class="muted">(paired)</span>{% endif %}</td>
+      <td class="small">{% if l.via %}only after <b class="mono">{{ l.via|join(' or ') }}</b>{% else %}<span class="muted">every lineage</span>{% endif %}</td>
+      <td class="text-end">
+        <details class="del">
+          <summary class="btn btn-sm btn-outline-secondary">Change</summary>
+          <form method="post" action="{{ url_for('web.link_scope') }}" class="del-pop panel text-start">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="from" value="{{ l.a }}"><input type="hidden" name="to" value="{{ l.b }}">
+            <p class="small mb-1">Use <span class="mono">{{ l.a }} → {{ l.b }}</span> only for lineages through (none = all):</p>
+            <div class="via-list">
+            {% for c in l.cand if c != l.b %}
+              <label class="form-check small"><input class="form-check-input" type="checkbox" name="via" value="{{ c }}" {{ 'checked' if c in l.via }}> <span class="mono">{{ c }}</span></label>
+            {% endfor %}
+            </div>
+            <p class="small muted mb-2">Jobs already created on lineages that are excluded are deleted (result files are kept).</p>
+            <button class="btn btn-sm btn-primary">Apply</button>
+          </form>
+        </details>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
 </div>
 
 <div class="row g-3 mt-1">

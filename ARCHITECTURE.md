@@ -208,6 +208,12 @@ psd_1/psd_rms_1                            ← psd_rms must include its own step
 
 ---
 
+### Lineage-scoped links (2026-12)
+- Links are step-to-step, so by default every link applies to every lineage reaching its `from_step` (2 stacks × 2 dt/t sets = 4 lineages).
+- `WorkflowLinkScope` limits a link: `mwcs_1 → mwcs_dtt_1` only after `stack_1`. `core.workflow.lineage_allowed(names, get_link_scopes(db))` is the single rule; a scope on `filter_F → refstack_R` also applies to `…/filter_F/stack_S/refstack_R/…` lineages (the REF link is implicit there).
+- Honoured in: `get_lineages_to_step_id` (also drops phantom paths: refstack→mwcs without a stack, REF paths through a stack), `bulk_upsert_jobs` (never inserts/bumps excluded lineages: covers every `propagate_*`), `MSNoiseResult.branches`, checks, YAML (`via:`), CLI `config link/links`, web Workflow page.
+- `set_link_scope(..., prune=True)` deletes jobs on lineages it excludes (files stay).
+
 ## 5. Worker Script Pattern
 
 Every worker script follows this canonical loop:
@@ -397,6 +403,7 @@ Exception: `core/workflow.py` uses a module-level `_schema = declare_tables()` t
 | `DataAvailability` | `ref` (PK), `net`, `sta`, `loc`, `chan`, `path`, `file`, `starttime`, `endtime`, `data_source_id` |
 | `WorkflowStep` | `step_id` (PK), `step_name` (unique), `category`, `set_number`, `description`, `is_active` |
 | `WorkflowLink` | `link_id` (PK), `from_step_id`, `to_step_id`, `link_type`, `is_active` |
+| `WorkflowLinkScope` | `scope_id` (PK), `link_id` → workflow_links, `step_id` → workflow_steps. A link with scope rows is used only by lineages containing one of those steps (OR). No rows = every lineage. Created by `db upgrade` on old projects (`create_all`). |
 
 `WorkflowStep` has a `UniqueConstraint('category', 'set_number')` — one step per config set.
 `Job` has `Index('job_index', 'day', 'pair', 'step_id', 'lineage_id', unique=True)`.

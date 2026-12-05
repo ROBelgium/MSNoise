@@ -146,7 +146,7 @@ def file_sha256(path: str | Path) -> str:
 
 
 # Keys in project.yaml step dicts that are workflow metadata, not config values.
-_STEP_META_KEYS = frozenset({"after", "next_steps"})
+_STEP_META_KEYS = frozenset({"after", "next_steps", "via"})
 
 
 def scan_lineages(
