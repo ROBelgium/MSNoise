@@ -472,18 +472,22 @@ else:
     plt.show()
 
 
-""
-import numpy as np
-A = np.fft.fft(ccf_cc)
-f = np.fft.fftfreq(len(A), d=1/20.)[:len(A)//2]
-A /= A.max()
-B = np.fft.fft(ccf_pcc)
-B /= B.max()
-plt.figure(figsize=(15,5))
-plt.plot(f, abs(A[:len(A)//2]))
-plt.plot(f, abs(B[:len(B)//2]))
-# plt.ylim(0,0.15)
-plt.xlim(0,5)
+###############################################################################
+# Amplitude spectra of the last CC and PCC stacks above (normalised).
+
+if common_keys:
+    A = np.fft.fft(ccf_cc)
+    f = np.fft.fftfreq(len(A), d=1 / 20.)[:len(A) // 2]
+    A /= np.abs(A).max()
+    B = np.fft.fft(ccf_pcc)
+    B /= np.abs(B).max()
+    plt.figure(figsize=(15, 5))
+    plt.plot(f, abs(A[:len(A) // 2]), label="CC")
+    plt.plot(f, abs(B[:len(B) // 2]), label="PCC")
+    plt.xlim(0, 5)
+    plt.xlabel("Frequency (Hz)")
+    plt.legend()
+    plt.show()
 
 ###############################################################################
 # ## 14 · Overlay: CC vs PCC on the same axes (one panel per pair)
