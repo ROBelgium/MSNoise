@@ -28,6 +28,11 @@ import numpy as np
 
 def main(filterid, components, ampli=1, show=True, outfile=None,
          refilter=None, virtual_source=None, loglevel="INFO", **kwargs):
+    """Plot the reference CCFs of every pair against interstation distance.
+
+    :param refilter: ``"fmin:fmax"`` band-pass before plotting.
+    :param virtual_source: keep only the pairs that include this station.
+    """
     logger = get_logger('msnoise.plotdistance_child', loglevel,
                         with_pid=True)
     db = connect()
