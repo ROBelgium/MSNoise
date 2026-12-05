@@ -54,11 +54,7 @@ from msnoise.plots.psd_rms import (
 )
 
 # ── Project settings — edit these ────────────────────────────────────────────
-SEED_IDS = [
-    "BE.UCC..HHZ",
-    "BE.MEM..HHZ",
-    "BE.RCHB..HHZ",
-]
+SEED_IDS = None   # None: every computed channel; or e.g. ["BE.UCC..HHZ", "BE.MEM..HHZ"]
 PSD_ID     = 1   # config-set number of psd step     (psd_1)
 PSD_RMS_ID = 1   # config-set number of psd_rms step (psd_rms_1)
 BAND         = None          # None = first available band; or e.g. "1.0-10.0"
@@ -294,7 +290,7 @@ OUTPUT_FOLDER = _r.output_folder
 _db2.close()
 
 
-for sid in SEED_IDS:
+for sid in (SEED_IDS or available)[:2]:
     ds = _r.get_psd_rms(seed_id=sid)
     if ds is not None:
         print(f"{sid}:\n{ds}\n")

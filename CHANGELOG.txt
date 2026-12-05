@@ -181,8 +181,12 @@ Archives made with earlier 2.0 versions must be exported again.
 * MSNoiseProject.get_stations returned a query, not a list.
 * SQLite: a relative database path in db.ini is relative to the db.ini
   folder (was the current folder).
-* MRP notebooks: dv/v variables (mean, std, already in %) and get_dvv
-  arguments.
+* MRP notebooks and the aurelogram / dv/v comparison examples: dv/v in %
+  or fraction per the file's dvv_unit (was multiplied by 100 again: 100x
+  too large, and the aurelogram error mask removed nearly every pair);
+  notebook dv/v variables (mean, std) and get_dvv arguments.
+* PSD-RMS examples use every computed channel by default (hard-coded
+  BE stations).
 
 3-component multistation run (2026-12-05):
 
