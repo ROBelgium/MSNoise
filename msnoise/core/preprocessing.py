@@ -4,11 +4,12 @@ Waveform Pre-processing
 Pairs are first split and a station list is created. The database is then
 queried to get file paths. For each station, all files potentially containing
 data for the day are opened. The traces are then merged and split, to obtain
-the most continuous chunks possible. The different chunks are then demeaned,
-tapered and merged again to a 1-day long trace. If a chunk is not aligned
-on the sampling grid (that is, start at a integer times the sample spacing in s)
-, the chunk is phase-shifted in the frequency domain. This requires tapering and
-fft/ifft. If the gap between two chunks is small, compared to
+the most continuous chunks possible. If a chunk is not aligned on the
+sampling grid (its start is not a whole multiple of the sample spacing), it
+is shifted by the fraction of a sample in the frequency domain, without
+taper or demean (:func:`~msnoise.core.signal.check_and_phase_shift`), so the
+chunks join without notches or offset steps. If the gap between two chunks is
+small, compared to
 ``preprocess_max_gap``, the gap is filled with interpolated values.
 Larger gaps will not be filled with interpolated values.
 
@@ -107,7 +108,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
 
     # 1. Phase-shift alignment
     for i, trace in enumerate(stream):
-        stream[i] = check_and_phase_shift(trace, taper_length)
+        stream[i] = check_and_phase_shift(trace)
 
     # 2. Gap detection and filling
     gaps = getGaps(stream)
