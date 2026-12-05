@@ -53,7 +53,8 @@ Robustness and CLI (red teams 2-3, 2026-12-05):
 * Cron mode: new or modified data (scan_archive --crondays, new_jobs) put
   Done preprocess days back to To do, and every downstream job (stack,
   REF, MWCS / stretching / WCT, dt/t, dv/v) is queued again when its input
-  was recomputed after it. Before, modified days were never reprocessed.
+  was recomputed after it (earlier 2.0 development versions never
+  reprocessed modified days).
 * A crashing batch no longer stops the step and leaves its jobs In
   progress: its jobs are marked Failed and the worker goes on with the next
   ones (all workers). run_workflow reports stuck jobs and how to reset
