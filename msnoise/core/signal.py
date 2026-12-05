@@ -129,10 +129,14 @@ def check_and_phase_shift(trace, pad_seconds=10.0):
     import scipy.fft as sf
     from scipy.fft import next_fast_len
 
-    dt = np.mod(trace.stats.starttime.datetime.microsecond * 1.0e-6,
-                trace.stats.delta)
-    if (trace.stats.delta - dt) <= np.finfo(float).eps:
-        dt = 0.
+    # offset from the grid of whole multiples of delta since the epoch, in
+    # ns: microsecond % delta is wrong when delta does not divide 1 s
+    # (12.5 Hz: 0.08 s) and loses sub-microsecond precision
+    delta_ns = int(round(trace.stats.delta * 1e9))
+    off_ns = trace.stats.starttime.ns % delta_ns
+    if off_ns == 0 or delta_ns - off_ns <= 1:
+        return trace
+    dt = off_ns * 1e-9
     if dt == 0.:
         return trace
     # shift towards the nearest sample: at most half a sample

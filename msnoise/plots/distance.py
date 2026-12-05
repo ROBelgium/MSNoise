@@ -43,7 +43,8 @@ def main(filterid, components, ampli=1, show=True, outfile=None,
 
     cc_sampling_rate = float(params.cc.cc_sampling_rate)
     maxlag = float(params.cc.maxlag)
-    taxis = np.linspace(-maxlag, maxlag, int(2 * maxlag * cc_sampling_rate) + 1)
+    from ..core.workflow import get_t_axis
+    taxis = get_t_axis(params)
 
     pairs = get_station_pairs(db, used=1)
 

@@ -102,7 +102,7 @@ could occur with SQLite.
 
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
-from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
+from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
 from .core.compute import coda_lag_start
 from .core.rotation import components_with_rotated, is_rotated_only
@@ -191,25 +191,22 @@ def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate, sides="both"):
     :returns: *data*, masked.
     """
     sr   = float(sampling_rate)   # not int(): 12.5 Hz -> 12 shifted the window
-    lo   = mid - int(round(minlag * sr))
-    hi   = mid + int(round(minlag * sr))
-    lo2  = mid - int(round(maxlag2 * sr))
-    hi2  = mid + int(round(maxlag2 * sr))
-    if data.ndim == 1:
-        data[lo:hi] = 0.0
-        data[:lo2]  = 0.0
-        data[hi2:]  = 0.0
-    else:
-        data[:, lo:hi] = 0.0
-        data[:, :lo2]  = 0.0
-        data[:, hi2:]  = 0.0
+    m    = int(round(minlag * sr))
+    M    = int(round(maxlag2 * sr))
+    # lag index of every sample; keep m <= |k| <= M (mirror-symmetric, both
+    # edges included, like the MWCS and WCT windows). Slicing with
+    # mid - M < 0 (window past maxlag) used to wrap around and zero the
+    # whole trace.
+    k    = np.arange(data.shape[-1]) - mid
+    keep = (np.abs(k) >= m) & (np.abs(k) <= M)
     sides = str(sides).lower()
     if sides == "left":
-        data[..., mid:] = 0.0
+        keep &= k < 0
     elif sides == "right":
-        data[..., :mid + 1] = 0.0
+        keep &= k > 0
     elif sides != "both":
         raise ValueError(f"stretching_sides must be both/left/right, not {sides!r}")
+    data[..., ~keep] = 0.0
     return data
 
 
@@ -358,7 +355,7 @@ def main(loglevel="INFO"):
                                     params.stretching.stretching_minlag,
                                     params.stretching.stretching_v, dist)
             maxlag2 = minlag + params.stretching.stretching_width
-            mid = int(params.cc.cc_sampling_rate * params.cc.maxlag)
+            mid = int(round(params.cc.cc_sampling_rate * params.cc.maxlag))
             str_range = params.stretching.stretching_max
             sides = params.stretching.stretching_sides
             nstr = params.stretching.stretching_nsteps
@@ -403,11 +400,10 @@ def main(loglevel="INFO"):
                     continue
                 logger.debug("Processing %s:%s m%s %s" % (station1, station2, mov_stack, components))
 
-                to_search = extend_days(days)
                 # Drop all-NaN time steps; the rolling reference (Mode B) is
                 # computed on the FULL series before keeping this batch's days
                 data = data.dropna('times', how='all')
-                _keep = data.times.dt.floor('D').isin(to_search).values
+                _keep = labels_for_days(data.times.values, days, mov_stack)
                 ref_rolling_full = (compute_rolling_ref(
                     data, int(params.refstack.ref_begin), int(params.refstack.ref_end))[_keep]
                     if rolling_mode else None)
