@@ -166,7 +166,7 @@ def _config_rows(category, set_number):
 
 
 def _field(row):
-    ess = meta.step_info(row.category).get("essential", [])
+    from ..core.param_docs import level as _level
     pv_ = [v.strip() for v in (row.possible_values or "").split("/") if v.strip()]
     kind = "text"
     if (row.param_type or "") == "bool":
@@ -183,10 +183,11 @@ def _field(row):
     return {"name": row.name, "value": val, "default": row.default_value or "",
             "changed": (row.value or "") != (row.default_value or ""),
             "help": meta.definition(row.category, row.name) or row.description or "",
-            "unit": meta.UNITS.get(row.name, ""),
+            "unit": meta.unit(row.category, row.name),
             "kind": kind, "choices": pv_, "type": row.param_type,
-            "essential": row.name in ess or not ess,
-            "order": ess.index(row.name) if row.name in ess else 999}
+            "essential": _level(row.category, row.name) == "essential",
+            "deprecated": _level(row.category, row.name) == "deprecated",
+            "order": row.ref}
 
 
 def _context(step, p, names):
@@ -341,7 +342,9 @@ def step_page(step_name, posted=None, errors=None):
     from ..core.checks import check_project
     step = _step(step_name)
     info = meta.step_info(step.category)
-    fields = sorted((_field(r) for r in _config_rows(step.category, step.set_number)),
+    fields = sorted((f for f in (_field(r) for r in _config_rows(step.category,
+                                                                  step.set_number))
+                     if not f["deprecated"] or f["changed"]),
                     key=lambda f: (not f["essential"], f["order"]))
     overrides, n_changed = None, 0
     if posted is not None:  # failed save: keep what the user typed
