@@ -207,3 +207,13 @@ def test_run_workflow_from_until_is_graph_closure(proj):
     assert "compute_psd" in res.output and "compute_cc" not in res.output
     run("utils", "run_workflow", "--dry-run", "--no-check", "--from", "mwcs",
         "--until", "stack", ok=False)
+
+
+def test_datasource_add_remove(proj):
+    res = run("datasource", "add", "extra", "--uri", "fdsn://http://example.org",
+              "--network", "XX", "--channels", "HH?")
+    assert "extra" in res.output
+    run("datasource", "set", "extra", "--auth-env", "OTHER")
+    run("datasource", "remove", "1", ok=False)
+    run("datasource", "remove", "extra")
+    run("datasource", "remove", "extra", ok=False)
