@@ -1369,14 +1369,9 @@ def get_merged_params_for_lineage(db, orig_params, step_params, lineage,
                 else:
                     cfg[name] = v
 
-    # orig_params is now a single-layer MSNoiseParams; unwrap the global AttribDict
-    global_attrib = (
-        orig_params.global_
-        if hasattr(orig_params, "_layers")
-        else orig_params  # backward compat if raw AttribDict passed
-    )
+    # orig_params: the MSNoiseParams of get_params(); only its global layer
     params = _build_msnoise_params(
-        global_attrib=global_attrib,
+        global_attrib=orig_params.global_,
         lineage_steps=lineage,
         lineage_names=lineage_names,
         step_configs=lineage_cfgs,

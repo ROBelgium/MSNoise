@@ -1683,7 +1683,7 @@ def config_check(ctx, as_json, show_info):
 @config.command(name='set',
                 context_settings={"ignore_unknown_options": True})
 @click.argument('key')
-@click.argument('value', required=False)
+@click.argument('value')
 @click.pass_context
 def config_set(ctx, key, value):
     """Set a configuration parameter using dot notation.
@@ -1706,11 +1706,6 @@ def config_set(ctx, key, value):
     from ..core.config import parse_config_key, set_config_value
     from ..core.db import connect
 
-    if value is None:
-        if "=" in key:  # 1.x form: msnoise config set name=value
-            key, value = key.split("=", 1)
-        else:
-            raise click.UsageError("Missing VALUE: msnoise config set KEY VALUE")
     try:
         category, set_number, name = parse_config_key(key)
     except ValueError as e:
@@ -2436,8 +2431,6 @@ def reset(jobtype, alljobs, downstream, rule):
     from ..core.workflow import reset_jobs
     dbini = read_db_inifile()
     prefix = (dbini.prefix + '_') if dbini.prefix != '' else ''
-    if jobtype.upper() != "DA":
-        jobtype = jobtype.lower()   # 'CC' (1.x habit) -> 'cc'
     session = connect()
     if jobtype.upper() == "DA":
         n = session.execute(text("UPDATE {0}data_availability SET flag='M'"
@@ -2641,21 +2634,13 @@ def cc():
 
 
 @cc.command()
-@click.option("-t", "--threads", "old_threads", default=None, type=int,
-              hidden=True)
-@click.option("-v", "old_verbose", count=True, hidden=True)
 @click.pass_context
-def preprocess(ctx, old_threads, old_verbose):
+def preprocess(ctx):
     """Run the preprocessing jobs (preprocess_N).
 
     Parallel workers and verbosity are top-level options:
     'msnoise -t 4 -v cc preprocess'.
     """
-    if old_threads is not None or old_verbose:
-        click.echo("⚠ 'cc preprocess -t/--threads/-v' is deprecated: use "
-                   "'msnoise -t N -v cc preprocess'.", err=True)
-        if old_threads is not None:
-            ctx.obj["MSNOISE_threads"] = old_threads
     from ..s02_preprocessing import main
     run_threaded(main, ctx)
 

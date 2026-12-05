@@ -590,7 +590,7 @@ def get_category_display_info():
     chains = get_workflow_chains()
 
     # Canonical UI display order: CC branch first, PSD branch at end.
-    # This differs from WORKFLOW_ORDER (which is pipeline/topological order)
+    # This differs from get_workflow_order() (pipeline/topological order)
     # but matches the tree structure users see in the admin config-sets page.
     _UI_ORDER = [
         "global",
@@ -661,11 +661,6 @@ def is_entry_category(category):
     return False
 
 
-# Backward-compat aliases — code that imported these from msnoise_table_def
-# (or from workflow.py directly) still works.
-WORKFLOW_CHAINS = _BUILTIN_WORKFLOW_CHAINS
-WORKFLOW_ORDER  = _BUILTIN_WORKFLOW_ORDER
-
 
 
 def get_workflow_steps(session):
@@ -694,7 +689,7 @@ def get_workflow_graph(session):
     steps = get_workflow_steps(session)
     links = get_workflow_links(session)
 
-    # Sort steps by workflow order (WORKFLOW_ORDER imported from msnoise_table_def)
+    # Sort steps by workflow order
     _wf_order = get_workflow_order()
     def get_workflow_order_key(step):
         try:
