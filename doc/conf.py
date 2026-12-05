@@ -1,4 +1,4 @@
-# -*- coding: latin-1 -*-
+# -*- coding: utf-8 -*-
 #
 # MSNoise documentation build configuration file, created by
 # sphinx-quickstart on Wed Oct 02 13:37:02 2013.
@@ -46,9 +46,13 @@ for _fn in sorted(_glob.glob(os.path.join(_config_dir, "config_*.csv"))):
             _name = _row["name"].strip()
             _defn = _row.get("definition", "").strip().replace("<br>", " | ")
             _dflt = _row.get("default", "").strip()
+            _unit = (_row.get("unit") or "").strip()
             _alias = f"{_cat}.{_name}"
             _alias_lines.append(
-                f".. |{_alias}| replace:: ``{_alias}`` : {_defn} (default={_dflt})"
+                f".. |{_alias}| replace:: ``{_alias}`` : {_defn}"
+                + (f" ({_unit}" if _unit else " (")
+                + (f", default={_dflt})" if _dflt and _unit else
+                   f"default={_dflt})" if _dflt else ")" if _unit else "")
             )
 with open("configs.hrst", "w", encoding="utf-8") as _fh:
     _fh.write("\n".join(_alias_lines) + "\n")
@@ -113,18 +117,24 @@ for _cat in _REF_CATEGORY_ORDER:
         "", f".. _{_cat}_params:", "", _title, "-" * len(_title), "",
         f"Configuration set category: ``{_cat}``", "",
     ]
-    _table_rows = []
+    # definition list (a grid table is clipped on narrow screens)
     for _r in _rows_raw:
-        _name = _ref_esc(_r.get("name", ""))
-        _dflt = _ref_esc(_r.get("default", ""))
-        _typ  = _ref_esc(_r.get("type", "str"))
-        _defn = _ref_esc(_r.get("definition", "").replace("<br>", " "))
+        _name = _r.get("name", "").strip()
+        _lvl = (_r.get("level") or "advanced").strip()
+        _unit = (_r.get("unit") or "").strip()
+        _dflt = (_r.get("default") or "").strip()
+        _meta = [m for m in (_unit, (_r.get("type") or "str").strip()) if m]
+        _line = " · ".join(_meta) + (f" · default ``{_dflt}``" if _dflt else "")
         _poss = (_r.get("possible_values") or "").strip()
         if _poss:
-            _defn += f" *[{_ref_esc(_poss)}]*"
-        _table_rows.append([f"``{_name}``", _dflt, _typ, _defn])
-    _ref_lines.append(_ref_table(["Parameter", "Default", "Type", "Description"], _table_rows))
-    _ref_lines.append("")
+            _line += f" · one of ``{_poss}``"
+        if _lvl == "deprecated":
+            _line += " · **deprecated (not used)**"
+        elif _lvl == "essential":
+            _line += " · essential"
+        _defn = (_r.get("definition") or "").replace("<br>", " ").strip()
+        _ref_lines += [f".. _param-{_cat}-{_name}:", "", f"``{_name}``",
+                       f"   {_line}", "", f"   {_defn}", ""]
 with open("config_reference.rst", "w", encoding="utf-8") as _fh:
     _fh.write("\n".join(_ref_lines) + "\n")
 # ?????????????????????????????????????????????????????????????????????????????

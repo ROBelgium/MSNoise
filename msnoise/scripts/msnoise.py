@@ -1268,8 +1268,12 @@ def config_explain(ctx, name):
                                        f"'msnoise config list' shows them all.")
         for c in sorted({r.category for r in rows}):
             r0 = next(r for r in rows if r.category == c)
-            unit = meta.UNITS.get(name, "")
-            click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else ""), bold=True)
+            from ..core.param_docs import level as _level
+            unit = meta.unit(c, name)
+            lev = _level(c, name)
+            click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else "")
+                        + ("  [deprecated: not used]" if lev == "deprecated" else ""),
+                        bold=True)
             click.echo(f"  {meta.definition(c, name) or r0.description or ''}")
             click.echo(f"  type {r0.param_type}, default {r0.default_value!r}"
                        + (f", one of {r0.possible_values}" if r0.possible_values else ""))
@@ -1584,10 +1588,10 @@ def config_list(ctx, filter_key):
                 click.echo("─" * len(header))
                 current_header = header
 
-            from ..web.meta import UNITS as _UNITS
+            from ..core.param_docs import unit as _unit
             marker = " *" if row.value != row.default_value else "  "
             name_col  = f"{row.name:<40}"
-            unit = _UNITS.get(row.name, "")
+            unit = _unit(row.category, row.name)
             val_col   = f"{str(row.value) + (' ' + unit if unit else ''):<20}"
             type_col  = f"[{row.param_type or 'str'}]"
             click.echo(f"  {name_col}{val_col}{marker} {type_col}")
