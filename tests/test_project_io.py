@@ -234,7 +234,7 @@ class TestExportImportRoundtrip:
                 dctx = zstd.ZstdDecompressor()
                 with dctx.stream_reader(fh) as r:
                     with tarfile.open(fileobj=r, mode="r|") as tf:
-                        tf.extractall(td)
+                        tf.extractall(td, filter="data")
 
             manifest = json.loads((td / "MANIFEST.json").read_text())
             for rel_path, info in manifest.items():
@@ -253,7 +253,7 @@ class TestExportImportRoundtrip:
                 dctx = zstd.ZstdDecompressor()
                 with dctx.stream_reader(fh) as r:
                     with tarfile.open(fileobj=r, mode="r|") as tf:
-                        tf.extractall(td)
+                        tf.extractall(td, filter="data")
 
             meta = yaml.safe_load((td / "meta.yaml").read_text())
             assert meta["entry_level"] == "stack"
@@ -348,3 +348,32 @@ class TestExportImportRoundtrip:
         proj = MSNoiseProject.from_project_dir(simple_project)
         with pytest.raises(RuntimeError, match="init_db"):
             _ = proj.db
+
+
+class TestSafeExtract:
+    """extract_archive must refuse members escaping the destination."""
+
+    def _make_zst(self, tmp_path, name, data=b"x"):
+        import io
+        zstd = pytest.importorskip("zstandard")
+        raw = io.BytesIO()
+        with tarfile.open(fileobj=raw, mode="w") as tf:
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+        out = tmp_path / "evil.tar.zst"
+        out.write_bytes(zstd.ZstdCompressor().compress(raw.getvalue()))
+        return out
+
+    def test_parent_traversal_rejected(self, tmp_path):
+        arc = self._make_zst(tmp_path, "../escape.txt")
+        dest = tmp_path / "dest"
+        with pytest.raises(Exception):
+            extract_archive(arc, dest)
+        assert not (tmp_path / "escape.txt").exists()
+
+    def test_normal_member_extracted(self, tmp_path):
+        arc = self._make_zst(tmp_path, "sub/ok.txt", b"hello")
+        dest = tmp_path / "dest"
+        extract_archive(arc, dest)
+        assert (dest / "sub" / "ok.txt").read_bytes() == b"hello"
