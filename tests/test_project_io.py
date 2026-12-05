@@ -126,7 +126,7 @@ class TestScopes:
         old = root / "preprocess_1/cc_1/filter_2/stack_2/refstack_2/mwcs_1"
         _nc(old / "_output" / "1D_1D" / "ZZ" / f"{PAIR}.nc", ["2014-01-02"])
         assert len(scan_lineages(root, "mwcs")) == 2
-        scopes = {("refstack_1", "mwcs_1"): {"stack_1"}}
+        scopes = {("refstack_2", "mwcs_1"): {"stack_1"}}
         got = scan_lineages(root, "mwcs", scopes)
         assert [r[0][3] for r in got] == ["stack_1"]
 
