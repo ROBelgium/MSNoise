@@ -1682,17 +1682,38 @@ class MSNoiseResult:
             ds = r.get_mwcs_dtt("BE.UCC:BE.MEM", "ZZ", ("1D", "1D"))
             df = MSNoiseResult.to_dataframe(ds)
 
-        For Datasets with multiple variables the result is a DataFrame with a
-        :class:`~pandas.MultiIndex` on the columns.  For DataArrays the result
-        is a flat DataFrame indexed by ``times``.
+        Shapes returned:
+
+        * 2-D :class:`~xarray.DataArray` with a ``times`` dimension (CCFs:
+          ``(times, taxis)``) → wide DataFrame, index ``times``, one column
+          per lag.
+        * 1-D DataArray (e.g. a REF stack over ``taxis``) → one-column
+          DataFrame indexed by that dimension.
+        * :class:`~xarray.Dataset` with ``times`` plus other dimensions
+          (e.g. MWCS ``(times, taxis)``) → index ``times``, columns a
+          :class:`~pandas.MultiIndex` ``(variable, coordinate)``.
+        * Dataset with ``times`` only → index ``times``, one column per
+          variable.
+
+        Non-dimension coordinates are dropped.
 
         :param ds: :class:`xarray.Dataset` or :class:`xarray.DataArray`.
         :returns: :class:`~pandas.DataFrame`.
         """
         import xarray as xr
+        ds = ds.reset_coords(drop=True)
         if isinstance(ds, xr.DataArray):
-            return ds.to_dataframe(name=ds.name or "value")
-        return ds.to_dataframe()
+            name = ds.name or "value"
+            if ds.ndim == 2 and "times" in ds.dims:
+                df = ds.transpose("times", ...).to_pandas()
+                df.columns.name = [d for d in ds.dims if d != "times"][0]
+                return df
+            return ds.to_dataframe(name=name)
+        df = ds.to_dataframe()
+        others = [d for d in ds.dims if d != "times"]
+        if "times" in ds.dims and others:
+            df = df.unstack(others)
+        return df
 
     # ── export ────────────────────────────────────────────────────────────────
 

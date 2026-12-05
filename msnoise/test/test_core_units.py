@@ -1512,3 +1512,42 @@ class TestPopulatePreservesCoords:
         _add_scanned_station(db, "PF", "FOR", 0.0, 0.0, 0.0, "UTM")
         s = db.query(schema.Station).filter_by(net="PF", sta="FOR").one()
         assert s.X == 0.0 and s.Y == 0.0 and s.coordinates == "UTM"
+
+
+class TestToDataframeShapes:
+    """MSNoiseResult.to_dataframe returns the shapes its docstring promises."""
+
+    def _t(self):
+        import pandas as pd
+        return pd.date_range("2020-01-01", periods=3), np.linspace(-1, 1, 5)
+
+    def test_ccf_dataarray_is_wide_times_index(self):
+        import xarray as xr
+        from ..results import MSNoiseResult
+        t, tax = self._t()
+        da = xr.DataArray(np.zeros((3, 5)), dims=["times", "taxis"],
+                          coords={"times": t, "taxis": tax}, name="CCF")
+        df = MSNoiseResult.to_dataframe(da)
+        assert df.shape == (3, 5)
+        assert df.index.name == "times"
+        # time-based resampling must work (regression: long format broke it)
+        assert df.resample("1D").mean().shape == (3, 5)
+
+    def test_1d_ref(self):
+        import xarray as xr
+        from ..results import MSNoiseResult
+        _, tax = self._t()
+        da = xr.DataArray(np.zeros(5), dims=["taxis"], coords={"taxis": tax},
+                          name="REF")
+        assert MSNoiseResult.to_dataframe(da).shape == (5, 1)
+
+    def test_dataset_times_by_taxis_multiindex_columns(self):
+        import xarray as xr
+        from ..results import MSNoiseResult
+        t, tax = self._t()
+        ds = xr.Dataset({"M": (("times", "taxis"), np.zeros((3, 5))),
+                         "EM": (("times", "taxis"), np.zeros((3, 5)))},
+                        coords={"times": t, "taxis": tax})
+        df = MSNoiseResult.to_dataframe(ds)
+        assert df.shape == (3, 10)
+        assert df.columns.nlevels == 2
