@@ -38,7 +38,8 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   YAML), project export/import archives, reproducible-paper bundles.
 * msnoise admin is a new web interface (parameters as the workflow tree,
   checks while typing, interactive previews, workflow, jobs, results);
-  msnoise config check/explain/add-band/link from the command line.
+  msnoise config check/explain/add-band/link and msnoise station from
+  the command line.
 * Plugins can add workflow steps, job types, tables and commands (entry
   points msnoise.plugins.*).
 * Python >= 3.10.
