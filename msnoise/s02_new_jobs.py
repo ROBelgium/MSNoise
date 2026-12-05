@@ -252,6 +252,19 @@ def propagate_stack_jobs_from_cc_done(session):
         session.commit()
         return 0
 
+    # A moving stack longer than one day also contains the CC of the days
+    # before it: a recomputed CC of day D makes the stacks of D+1..D+k-1 stale.
+    _span = {st.step_id: _mov_stack_days(session, st) for st in stack_steps}
+    for (sid, day, pair, lid), t in list(cc_time.items()):
+        extra = _span.get(sid, 1) - 1
+        if extra <= 0:
+            continue
+        d0 = datetime.date.fromisoformat(day[:10])
+        for k in range(1, extra + 1):
+            k2 = (sid, (d0 + datetime.timedelta(days=k)).isoformat(), pair, lid)
+            if k2 in desired and t > cc_time.get(k2, t):
+                cc_time[k2] = t
+
     # --- Find already-existing STACK jobs for these step_ids ------------------
     stack_step_ids = list({k[0] for k in desired})
 
@@ -305,6 +318,23 @@ def propagate_stack_jobs_from_cc_done(session):
     session.commit()
     logger.info(f"[--after cc] MOV STACK jobs: created={created}, bumped_to_T={bumped}")
     return created + bumped
+
+
+def _mov_stack_days(session, stack_step):
+    """Longest moving-stack window of a stack step, in whole days (>= 1)."""
+    import math
+    import pandas as pd
+    try:
+        cfg = get_config_set_details(session, "stack", stack_step.set_number,
+                                     format="AttribDict")
+        ms = cfg.mov_stack
+        if isinstance(ms, str):
+            from .core.config import cast_config_value
+            ms = cast_config_value(ms, "tuple")
+        windows = [pd.to_timedelta(w[0]) for w in ms]
+        return max(1, max(math.ceil(w / pd.Timedelta("1D")) for w in windows))
+    except Exception:
+        return 1
 
 
 def _ref_window(session, ref_step):
