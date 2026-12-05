@@ -874,7 +874,7 @@ Configuration set category: ``stretching``
 ``stretching_nsteps``
    int · default ``1000`` · essential
 
-   Number of stretching values tested between −max and +max (resolution 2·max/nsteps).
+   Number of stretching values tested between −max and +max (resolution 2·max/(nsteps−1)).
 
 
 .. _stretching_dvv_params:
@@ -967,21 +967,21 @@ Configuration set category: ``wavelet``
 .. _param-wavelet-wct_ns:
 
 ``wct_ns``
-   float · default ``5`` · essential
+   int · default ``5`` · essential
 
-   Smoothing of the coherence across scales (frequency); larger is smoother.
+   Smoothing of the coherence across scales: moving average over this many rows of the frequency grid (its width in octaves depends on wct_nptsfreq and the band).
 
 .. _param-wavelet-wct_nt:
 
 ``wct_nt``
    float · default ``5`` · essential
 
-   Smoothing of the coherence along time; larger is smoother.
+   Smoothing of the coherence along time: Gaussian of standard deviation √(2·nt) × scale (Torrence & Webster 1999 use nt = 0.5); larger is smoother.
 
 .. _param-wavelet-wct_vpo:
 
 ``wct_vpo``
-   float · default ``12`` · essential
+   int · default ``12`` · essential
 
    Voices per octave: controls the scale resolution of the CWT. Values of 10-12 are standard in ambient-noise WCT literature and give adequate time-frequency resolution for dv/v measurements. 20 (old default) is very fine and rarely changes results while tripling computation time. Default reduced from 20 to 12.
 
@@ -1098,9 +1098,9 @@ Configuration set category: ``wavelet_dtt``
 .. _param-wavelet_dtt-wct_min_nonzero:
 
 ``wct_min_nonzero``
-   % · float · default ``0.1``
+   fraction · float · default ``0.1``
 
-   Percentage of data points with non-zero weighting
+   Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %).
 
 
 .. _wavelet_dtt_dvv_params:
@@ -1223,14 +1223,14 @@ Configuration set category: ``psd``
 ``psd_ppsd_period_smoothing_width_octaves``
    octaves · float · default ``0.125``
 
-   Determines over what period/frequency range the psd is smoothed around every central period/frequency. Given in fractions of octaves (default of ``1`` means the psd is averaged over a full octave at each central frequency).
+   Width of the smoothing around each central period, in octaves (1 = one full octave).
 
 .. _param-psd-psd_ppsd_period_step_octaves:
 
 ``psd_ppsd_period_step_octaves``
    octaves · float · default ``0.0125``
 
-   Step length on frequency axis in fraction of octaves (default of ``0.125`` means one smoothed psd value on the frequency axis is measured every 1/8 of an octave).
+   Step between central periods, in octaves (0.125 = one value every 1/8 octave).
 
 .. _param-psd-psd_ppsd_period_limits:
 
