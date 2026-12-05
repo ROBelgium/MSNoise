@@ -293,7 +293,7 @@ def scan_folders(folders, mintime, startdate, enddate, goal_sampling_rate,
     """
     global logger
     # Reconfigure logger to show the pid number in log records
-    logger = api.get_logger('msnoise.scan_archive', logger.level,
+    logger = api.get_logger('msnoise.scan_archive', logger.level or "INFO",
                             with_pid=True)
     db = api.connect()
     # Fetch stations once per worker — avoids a DB round-trip per folder.

@@ -187,7 +187,7 @@ def getGaps(stream, min_gap=None, max_gap=None):
 
 
 def _ramn(trace, params):
-    """Running absolute mean normalisation (RAMN), Bensen et al. 2007 §2.1.
+    """Running absolute mean normalisation (RAMN), :footcite:t:`Bensen2007` §2.1.
 
     Divides the trace by the running mean of its absolute value over a
     centred window of ``2*half_win + 1`` samples, where ``half_win`` is
@@ -197,7 +197,9 @@ def _ramn(trace, params):
     If ``params.cc.ramn_eqfilt`` is set to ``"fmin,fmax"`` (Hz), the running
     mean is computed on a copy of the trace bandpassed to the earthquake
     band and the weights are applied to the raw trace (Bensen et al. 2007,
-    eq. 2), which strongly down-weights earthquake/coda intervals.
+    eq. 2), which strongly down-weights earthquake/coda intervals. The
+    earthquake-band filter is zero-phase so the weights stay aligned with
+    the events.
 
     Edges use a shrunk window (only the available samples); windows with a
     near-zero mean are left unnormalised (guard against division by zero).
@@ -212,7 +214,9 @@ def _ramn(trace, params):
         if 0.0 < fmin < fmax < 0.5 * fs:
             sos = scipy.signal.butter(4, [fmin, fmax], btype="band", fs=fs,
                                       output="sos")
-            src = scipy.signal.sosfilt(sos, trace)
+            # zero-phase: the weights must stay aligned with the event
+            # (a causal filter delayed them by ~ one period)
+            src = scipy.signal.sosfiltfilt(sos, trace)
     absx = np.abs(src)
     n = absx.shape[0]
     if half_win < 1:
@@ -224,7 +228,10 @@ def _ramn(trace, params):
         lo = np.maximum(idx - half_win, 0)
         hi = np.minimum(idx + half_win + 1, n)
         r = (c[hi] - c[lo]) / (hi - lo)
-    r = np.where(r < 1e-12, 1.0, r)  # zero-mean guard
+    # zero guard relative to the trace level: an absolute 1e-12 left quiet
+    # stretches of response-corrected data (m/s, ~1e-9) unnormalised
+    _floor = 1e-6 * np.median(r[r > 0]) if np.any(r > 0) else 1.0
+    r = np.where(r < _floor, 1.0, r)
     return trace / r
 
 
@@ -347,7 +354,14 @@ def smoothCFS(cfs, scales, dt, ns, nt):
     Time-axis smoothing is a Gaussian applied in the Fourier domain, with a
     width proportional to the (dt-normalised) scale of *that* row.  Scale-axis
     smoothing is a length-``ns`` moving average across rows.  Port of MATLAB
-    ``wcoherence``'s ``smoothCFS``.
+    ``wcoherence``'s ``smoothCFS``; the smoothing needed for a meaningful
+    wavelet coherence is discussed by :footcite:t:`TorrenceWebster1999` and
+    :footcite:t:`Grinsted2004`.
+
+    With ``exp(-nt·(s/dt)²·ω²)`` in the Fourier domain the time smoothing is
+    a Gaussian of standard deviation ``sqrt(2·nt)·s`` (Torrence & Webster
+    use ``s``, i.e. ``nt = 0.5``); the scale smoothing is over ``ns`` rows of
+    the frequency grid, so its width in octaves depends on the grid spacing.
 
     :param cfs: CWT coefficient array, shape ``(n_scales, n_times)``.
     :param scales: 1-D array of wavelet scales.
@@ -663,8 +677,26 @@ def xwt(trace_ref, trace_current, fs, ns=3, nt=0.25, vpo=12,
 
 
 
+def _wct_lag_index(tvec, lag_min, lag_max, sides="both"):
+    """Indices of *tvec* in the coda window ``lag_min <= |t| <= lag_max``.
+
+    :param sides: ``"both"`` (default), ``"left"`` (negative lags only) or
+        ``"right"`` (positive lags only).
+    """
+    left = (tvec >= -lag_max) & (tvec <= -lag_min)
+    right = (tvec >= lag_min) & (tvec <= lag_max)
+    if sides == "left":
+        sel = left
+    elif sides == "right":
+        sel = right
+    else:
+        sel = left | right
+    return np.where(sel)[0]
+
+
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
-                    mincoh=0.5, maxdt=0.2, min_nonzero=0.25, freqmin=0.1, freqmax=2.0):
+                    mincoh=0.5, maxdt=0.2, min_nonzero=0.25, freqmin=0.1, freqmax=2.0,
+                    sides="both"):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
@@ -697,8 +729,10 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     from obspy.signal.regression import linear_regression
 
     inx = np.where((freqs >= freqmin) & (freqs <= freqmax))
-    dvv = np.zeros(len(inx[0]))
-    err = np.zeros(len(inx[0]))
+    # NaN, not 0: a frequency that is skipped must not pull the band
+    # average of dt/t towards zero
+    dvv = np.full(len(inx[0]), np.nan)
+    err = np.full(len(inx[0]), np.nan)
 
     # Never mutate the caller's array: s09 hands in a WXdt read straight from
     # a NetCDF, and s08 reuses its in-memory copy for get_wct_avgcoh.
@@ -737,10 +771,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     for ii, ifreq in enumerate(inx[0]):
         period = 1.0 / freqs[ifreq]
         lag_max = lag_min + (period * coda_cycles)
-        tindex = np.where(
-            ((tvec >= -lag_max) & (tvec <= -lag_min)) |
-            ((tvec >= lag_min) & (tvec <= lag_max))
-        )[0]
+        tindex = _wct_lag_index(tvec, lag_min, lag_max, sides)
         # len(tindex), not len(tvec): the coda window can be empty (or nearly
         # so) when lag_min exceeds the lag axis — with dynamic lag and a long
         # interstation distance, for instance — and the nzc_perc division
@@ -751,11 +782,14 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
             delta_t[ifreq][tindex] = np.nan_to_num(delta_t[ifreq][tindex])
             w = wf[ifreq]
             nzc_perc = np.count_nonzero(w[tindex] > 0) / len(tindex)
-            if nzc_perc >= min_nonzero:
+            # fit on weighted samples only: zero-weight samples would count
+            # as degrees of freedom and shrink em
+            fit = tindex[w[tindex] > 0]
+            if nzc_perc >= min_nonzero and len(fit) > 2:
                 with warnings.catch_warnings(record=True) as w_catcher:
                     warnings.simplefilter("always", OptimizeWarning)
-                    m, em = linear_regression(tvec[tindex], delta_t[ifreq][tindex],
-                                              w[tindex], intercept_origin=True)
+                    m, em = linear_regression(tvec[fit], delta_t[ifreq][fit],
+                                              w[fit], intercept_origin=True)
                     if any(issubclass(warning.category, OptimizeWarning)
                            for warning in w_catcher):
                         problematic_freqs.append(freqs[ifreq])
@@ -774,7 +808,8 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
 
 
 
-def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=20):
+def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=20,
+                   sides="both"):
     """
     Calculate average wavelet coherence over a frequency range and coda window.
 
@@ -792,10 +827,7 @@ def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=2
     for ii, ifreq in enumerate(inx[0]):
         period = 1.0 / freqs[ifreq]
         lag_max = lag_min + (period * coda_cycles)
-        tindex = np.where(
-            ((tvec >= -lag_max) & (tvec <= -lag_min)) |
-            ((tvec >= lag_min) & (tvec <= lag_max))
-        )[0]
+        tindex = _wct_lag_index(tvec, lag_min, lag_max, sides)
         if len(tindex) > 2:   # was len(tvec) — see compute_wct_dtt
             if not np.any(wcoh[ifreq]) or wcoh[ifreq][tindex].size == 0:
                 coh[ii] = np.nan
@@ -1126,7 +1158,17 @@ def _morlet_wavelet(M, s, w=5.0):
 
 
 def tfpws_stack(data, fs, freqmin, freqmax, power=2, nscales=20):
-    """Time-frequency phase-weighted stack (Schimmel & Gallart 2007).
+    """Scale-averaged phase-weighted stack, after the time-frequency PWS of
+    :footcite:t:`Schimmel2007` and :footcite:t:`Schimmel2011`.
+
+    .. note::
+
+       The published tf-PWS weights each time-frequency cell of the
+       S-transform of the linear stack and transforms back. Here the
+       phase coherence is averaged over scales into a single weight per
+       lag, applied to the time-domain linear stack: an approximation that
+       cannot keep a coherent band while suppressing an incoherent one at
+       the same lags.
 
     Computes the CWT of every input trace with a complex Morlet wavelet at
     *nscales* log-spaced scales, derives the instantaneous-phase coherence
@@ -1372,7 +1414,7 @@ def find_segments(data, gap_threshold):
 
     :param data: 2-D xarray DataArray (times × lags).
     :param gap_threshold: Maximum index gap before treating as a new segment.
-        A run of ``> gap_threshold`` consecutive all-NaN rows starts a new
+        A run of ``>= gap_threshold`` consecutive all-NaN rows starts a new
         segment; shorter runs are bridged.
     :returns: List of lists of row indices forming each continuous segment.
     """
@@ -1456,8 +1498,13 @@ def wiener2d(im, size, noise=None):
     return np.where(l_var <= noise, l_mean, out)
 
 
-def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None):
+def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None,
+                segment_by_time=False):
     """Apply a 2-D Wiener filter to the CCF dataset, segment by segment.
+
+    Denoising of the (time × lag) CCF matrix with an adaptive 2-D Wiener
+    filter, following :footcite:t:`Hadziioannou2011`; see also the
+    SVD-based Wiener filter of :footcite:t:`Moreau2017`.
 
     Operates only on continuous (non-NaN) segments of the time axis to avoid
     smearing across data gaps.
@@ -1472,7 +1519,12 @@ def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None):
         for the centred/reflect-padded :func:`wiener2d` with timestamp-aware
         segmentation (requires *row_spacing*).
     :param row_spacing: nominal spacing of the time rows (e.g. the CC
-        ``corr_duration``); only used in ``"adaptive"`` mode.
+        ``corr_duration``); used in ``"adaptive"`` mode and with
+        *segment_by_time*.
+    :param segment_by_time: in ``"scipy"`` mode, split segments on the
+        timestamps (:func:`find_segments_times`, *gap_threshold* is then a
+        duration) instead of on NaN rows — needed when missing windows are
+        absent rather than NaN (e.g. the raw CCFs of a REF stack).
     :returns: Copy of *data* with the filtered ``CCF`` variable.
     """
     from scipy.signal import wiener as _wiener
@@ -1487,6 +1539,14 @@ def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None):
                     find_segments_times(ccfs.times.values[rows], row_spacing,
                                         gap_threshold)]
         filt = lambda arr: wiener2d(arr, (M, N))
+    elif segment_by_time:
+        if row_spacing is None:
+            raise ValueError("segment_by_time=True requires row_spacing")
+        rows = np.flatnonzero(~np.isnan(ccfs.values).all(axis=1))
+        segments = [rows[seg] for seg in
+                    find_segments_times(ccfs.times.values[rows], row_spacing,
+                                        gap_threshold)]
+        filt = lambda arr: _wiener(arr, (M, N))
     else:
         segments = find_segments(ccfs, gap_threshold)
         filt = lambda arr: _wiener(arr, (M, N))
@@ -1525,37 +1585,31 @@ def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1) -> "n
 
     # ── validity mask and value fill ──────────────────────────────────────
     valid  = ~np.isnan(arr)                          # bool  (T, F)
-    filled = np.where(valid, arr, np.float32(0.0))   # float32 — no promotion
 
-    # ── padded cumulative sums ─────────────────────────────────────────────
-    # float32 cumsum is accurate for CCF values in [-1, 1]: worst-case
-    # accumulated rounding error over 30 000 steps < 0.004, negligible.
-    cv = np.empty((T + 1, F), dtype=np.float32)
-    cv[0] = 0.0
-    np.cumsum(filled, axis=0, out=cv[1:])
-    del filled                                        # free early
-
-    # int32 is sufficient: max count = window, well within int32.
-    cc = np.empty((T + 1, F), dtype=np.int32)
-    cc[0] = 0
-    np.cumsum(valid, axis=0, out=cc[1:])
-    del valid                                         # free early
-
-    # ── window sums and counts ─────────────────────────────────────────────
+    # ── window sums via cumulative sums, float64, by column blocks ─────────
+    # float32 cumulative sums lose precision linearly with T (relative error
+    # ~5e-4 after 35 000 rows); float64 is exact enough, and processing the
+    # lag axis in blocks keeps the extra memory bounded.
     i1 = np.arange(1, T + 1)
     i0 = np.maximum(0, i1 - window)
-
-    win_val = cv[i1] - cv[i0]                        # float32 (T, F)
-    del cv
-    win_cnt = cc[i1] - cc[i0]                        # int32  (T, F)
-    del cc
-
-    # ── masked mean ────────────────────────────────────────────────────────
-    enough   = win_cnt >= min_periods
-    safe_cnt = np.where(win_cnt > 0, win_cnt, np.int32(1))
-    del win_cnt
-    result   = np.where(enough, win_val / safe_cnt, np.float32(np.nan))
-    del win_val, enough, safe_cnt
+    result = np.empty((T, F), dtype=np.result_type(arr.dtype, np.float32))
+    block = max(1, int(64 * 2**20 // (8 * (T + 1))))   # ~64 MB per block
+    for c0 in range(0, F, block):
+        c1 = min(F, c0 + block)
+        v = valid[:, c0:c1]
+        cv = np.zeros((T + 1, c1 - c0), dtype=np.float64)
+        np.cumsum(np.where(v, arr[:, c0:c1], 0.0), axis=0, out=cv[1:])
+        cc = np.zeros((T + 1, c1 - c0), dtype=np.int32)
+        np.cumsum(v, axis=0, out=cc[1:])
+        win_val = cv[i1] - cv[i0]
+        win_cnt = cc[i1] - cc[i0]
+        del cv, cc
+        with np.errstate(invalid="ignore", divide="ignore"):
+            blk = np.where(win_cnt >= min_periods,
+                           win_val / np.where(win_cnt > 0, win_cnt, 1), np.nan)
+        result[:, c0:c1] = blk
+        del win_val, win_cnt, blk
+    del valid
     return result.astype(arr.dtype)
 
 

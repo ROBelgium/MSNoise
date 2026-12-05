@@ -303,15 +303,16 @@ def main(loglevel="INFO"):
 
                 # ── Time filtering ───────────────────────────────────────
                 to_search = extend_days(days)
+                # rolling reference from the FULL series (independent of the
+                # job batching), then keep the days of this batch
+                data = data.dropna("times", how="all")
                 times_floor = data.coords["times"].values.astype("datetime64[D]")
                 mask = np.isin(times_floor, np.array(list(to_search), dtype="datetime64[D]"))
-                data = data.isel(times=mask)
-                data = data.dropna("times", how="all")
-
                 if rolling_mode:
                     ref_rolling = compute_rolling_ref(
                         data, int(params.refstack.ref_begin), int(params.refstack.ref_end)
-                    )
+                    )[mask]
+                data = data.isel(times=mask)
 
                 # Materialise the full CCF array once before the time loop —
                 # avoids a disk read per iteration now that data is lazy.

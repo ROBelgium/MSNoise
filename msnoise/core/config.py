@@ -701,6 +701,14 @@ def delete_config_set(session, set_name, set_number, cascade=False):
             ids = [s.step_id for s in steps]
             session.query(Job).filter(Job.step_id.in_(ids)).delete(
                 synchronize_session=False)
+            # downstream jobs whose lineage passes through the deleted step
+            from ..msnoise_table_def import Lineage
+            names = {s.step_name for s in steps}
+            lids = [l.lineage_id for l in session.query(Lineage).all()
+                    if names & set(l.lineage_str.split("/"))]
+            if lids:
+                session.query(Job).filter(Job.lineage_id.in_(lids)).delete(
+                    synchronize_session=False)
             session.query(WorkflowLink).filter(or_(
                 WorkflowLink.from_step_id.in_(ids),
                 WorkflowLink.to_step_id.in_(ids))).delete(
@@ -722,6 +730,39 @@ def delete_config_set(session, set_name, set_number, cascade=False):
 
 
 _DATE_PARAMS = ("startdate", "enddate", "ref_begin", "ref_end")
+
+
+def _check_mov_stack(value):
+    """Raise ValueError unless *value* is a list of (window, step) pairs."""
+    import ast
+    import pandas as pd
+    hint = ("expects (window, step) pairs, e.g. \"(('1D','1D'),('5D','1D'))\"")
+    try:
+        ms = ast.literal_eval(value)
+    except (ValueError, SyntaxError):
+        ms = None
+    if isinstance(ms, (int, float)) or (isinstance(ms, tuple) and ms
+                                        and all(isinstance(m, (int, float)) for m in ms)):
+        days = ms if isinstance(ms, tuple) else (ms,)
+        sug = ",".join(f"('{int(d)}D','1D')" for d in days)
+        raise ValueError(f"mov_stack {hint}. The 1.x value {value!r} is "
+                         f"\"({sug},)\" in 2.x.")
+    if isinstance(ms, (list, tuple)) and ms and not isinstance(ms[0], (list, tuple)):
+        ms = [ms]
+    ok = isinstance(ms, (list, tuple)) and len(ms) > 0
+    if ok:
+        for m in ms:
+            if not (isinstance(m, (list, tuple)) and len(m) == 2
+                    and all(isinstance(x, str) for x in m)):
+                ok = False
+                break
+            try:
+                if any(pd.to_timedelta(x) <= pd.Timedelta(0) for x in m):
+                    ok = False
+            except (ValueError, TypeError):
+                ok = False
+    if not ok:
+        raise ValueError(f"mov_stack {hint}. Got {value!r}.")
 
 
 def _validate_config_row(row, raw):
@@ -750,6 +791,8 @@ def _validate_config_row(row, raw):
                 allowed = ("YYYY-MM-DD or a negative integer (rolling)"
                            if row.name in ("ref_begin", "ref_end") else "YYYY-MM-DD")
                 raise ValueError(f"'{row.name}' expects {allowed}. Got {v!r}.")
+    if row.name == "mov_stack" and value.strip():
+        _check_mov_stack(value)
     if ptype != "bool" and row.possible_values:
         valid = [v.strip() for v in str(row.possible_values).split("/")
                  if v.strip()]
@@ -859,8 +902,7 @@ def copy_config_set(session, category, src_set, dst_set=None, overwrite=False):
                 name=r.name, category=category, set_number=dst_set,
                 value=r.value, param_type=r.param_type,
                 default_value=r.default_value, description=r.description,
-                units=r.units, possible_values=r.possible_values,
-                used_in=r.used_in, used=r.used))
+                units=r.units, possible_values=r.possible_values))
         session.commit()
     except Exception:
         session.rollback()

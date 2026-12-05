@@ -6,9 +6,17 @@ rotates the 3x3 tensor with :func:`msnoise.core.rotation.rotate_ccf_tensor`
 and writes the rotated CCFs (ZR, ZT, RR, RT, TT) back into the same
 stack output, so downstream steps select them by component name.
 
-Inter-station pairs use the great-circle azimuth between the two stations
-(radial at A points toward B, at B back toward A).  Single-station pairs
+Inter-station pairs use the azimuth from A to B at station A and the
+back-azimuth + 180° at station B, so that R points along the A→B great
+circle at both stations (:footcite:t:`Lin2008`).  Single-station pairs
 (A:A) use ``cc.rotation_azimuth_single_station`` on both sides.
+
+The rotation is only valid when the processing keeps the relative
+amplitudes of Z, E and N (no per-component whitening or normalisation,
+linear stacking); ``msnoise cc rotate`` refuses other configurations unless
+``--force`` is given (see :func:`msnoise.core.rotation.rotation_config_issues`).
+
+.. footbibliography::
 """
 
 import os
@@ -43,7 +51,7 @@ def _align_common_times(ccfs):
     return {k: v.sel(times=common) for k, v in ccfs.items()}
 
 
-def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO"):
+def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
     logger = get_logger("msnoise.cc_rotate", loglevel, with_pid=True)
     db = connect()
     result = MSNoiseResult.from_ids(db, preprocess=preprocess, cc=cc,
@@ -54,6 +62,15 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO"):
     # xr_save_* take the *upstream* lineage + step_name (as s04_stack_mov)
     lineage = result._lineage_through(CATEGORY)[:-1]
     taxis = get_t_axis(params)
+
+    from .core.rotation import rotation_config_issues
+    issues = rotation_config_issues(params)
+    if issues:
+        for msg in issues:
+            logger.error(f"Rotation not valid with this configuration: {msg}")
+        if not force:
+            logger.error("Refusing to rotate (use --force to rotate anyway).")
+            return False
 
     out_comps = _as_comp_list(getattr(params.cc, "rotation_components", ""))
     if not out_comps:

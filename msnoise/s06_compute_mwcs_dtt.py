@@ -3,7 +3,11 @@ r"""Compute dt/t from MWCS measurements using weighted linear regression.
 Reads the per-pair MWCS NetCDF files written by :mod:`msnoise.s05_compute_mwcs`
 and, for each time step, fits a weighted linear regression of the measured delay
 ``delta_t`` against lag time ``t``, following :footcite:t:`Clarke2011` (which
-extends :footcite:t:`Poupinet1984`):
+extends :footcite:t:`Poupinet1984`; applied to ambient noise by
+:footcite:t:`Brenguier2008`). For a homogeneous velocity change the delay
+grows linearly with lag time, :math:`\delta t / t = -dv/v`
+(coda-wave interferometry, :footcite:t:`Snieder2002`,
+:footcite:t:`Snieder2006`):
 
 .. math::
 
@@ -17,10 +21,13 @@ Two fits are produced at each time step:
   .. math::
 
       \frac{dv}{v} = -\frac{
-          \sum_j w_j\, t_j\, \delta t_j
+          \sum_j w_j^2\, t_j\, \delta t_j
       }{
-          \sum_j w_j\, t_j^2
+          \sum_j w_j^2\, t_j^2
       }
+
+  with :math:`w_j = 1/e_j` (the MWCS error of window *j*), i.e. the usual
+  inverse-variance weights :math:`1/e_j^2`.
 
 - **With intercept** (``m / em / a / ea``): free :math:`a` accounts for a
   constant clock drift or instrumental offset.
@@ -220,9 +227,14 @@ def main(loglevel="INFO"):
                 # Valid mask: EM != 1.0 (not flagged) AND MCOH != 0.0 (coherent)
                 valid_mask = (EM != 1.0) & (MCOH != 0.0)   # (n_times, n_lag)
 
-                # Weight matrix: w = 1/EM where valid, 0 elsewhere
-                w_raw = np.where(valid_mask, 1.0 / np.where(EM != 0, EM, 1.0), 0.0)
-                w_raw = np.where(np.isfinite(w_raw), w_raw, 1.0)
+                # Weight matrix: w = 1/EM where valid, 0 elsewhere. EM == 0
+                # (perfect fit) gets the largest weight, via the smallest
+                # positive EM, not weight 1.
+                _pos = EM[valid_mask & (EM > 0) & np.isfinite(EM)]
+                _em_floor = float(np.min(_pos)) if _pos.size else 1e-12
+                w_raw = np.where(valid_mask,
+                                 1.0 / np.maximum(np.where(np.isfinite(EM), EM, np.inf),
+                                                  _em_floor), 0.0)
                 # Zero out invalid entries so they do not contribute to sums
                 w_raw = w_raw * valid_mask
 
@@ -252,7 +264,10 @@ def main(loglevel="INFO"):
                 Sw2t  = (w2 * t[None, :]).sum(axis=1)
                 Sw2y  = (w2 * y).sum(axis=1)
                 denom = Sw2 * Sw2t2 - Sw2t ** 2
-                m_all  = np.where(denom != 0, (Sw2 * Sw2ty - Sw2t * Sw2y) / denom, np.nan)
+                # an intercept fit through 2 points is exact (no error):
+                # report NaN rather than an unweighted, error-less slope
+                m_all  = np.where((denom != 0) & (n_valid > 2),
+                                  (Sw2 * Sw2ty - Sw2t * Sw2y) / denom, np.nan)
                 a_all  = np.where(denom != 0, (Sw2t2 * Sw2y - Sw2t * Sw2ty) / denom, np.nan)
                 res1   = y - m_all[:, None] * t[None, :] - a_all[:, None]
                 chi21  = (w2 * res1 ** 2).sum(axis=1)

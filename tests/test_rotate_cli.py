@@ -92,7 +92,7 @@ def test_cc_rotate_end_to_end(rot_project):
                            "XX.AAA.00_XX.BBB.00.nc")
     zz_before = open(zz_path, "rb").read()
 
-    main(preprocess=1, cc=1, filter=1, stack=1)
+    main(preprocess=1, cc=1, filter=1, stack=1, force=True)
 
     az1 = azimuth_from_coords(5.0, 50.0, 5.1, 50.1)
     az2 = (azimuth_from_coords(5.1, 50.1, 5.0, 50.0) + 180.0) % 360.0
@@ -131,6 +131,56 @@ def test_cc_rotate_skips_incomplete_tensor(rot_project, caplog):
     root, upstream, _, _ = _write_tensor(db)
     os.remove(os.path.join(root, *upstream, "stack_1", "_output", "1D_1D", "EN",
                            "XX.AAA.00_XX.BBB.00.nc"))
-    main(preprocess=1, cc=1, filter=1, stack=1)
+    main(preprocess=1, cc=1, filter=1, stack=1, force=True)
     assert not os.path.exists(os.path.join(root, *upstream, "stack_1", "_output",
                                            "1D_1D", "RR"))
+
+
+def test_cc_rotate_refuses_amplitude_destroying_config(rot_project):
+    from msnoise.s04_rotate import main
+    _write_tensor(rot_project)
+    # default config: whitening A + brutal whitening
+    assert main(preprocess=1, cc=1, filter=1, stack=1) is False
+
+
+def _plane_wave_tensor(az, pol):
+    """Tensor of a wave polarised along *pol* ('T', 'R' or 'Z') at both
+    stations of a pair whose great circle has azimuth *az* (flat Earth)."""
+    a = np.radians(az)
+    vec = {"R": {"Z": 0.0, "E": np.sin(a), "N": np.cos(a)},
+           "T": {"Z": 0.0, "E": np.cos(a), "N": -np.sin(a)},
+           "Z": {"Z": 1.0, "E": 0.0, "N": 0.0}}[pol]
+    c = xr.DataArray(np.sin(np.linspace(0, 20, 201)), dims=["taxis"])
+    return {i + j: vec[i] * vec[j] * c for i in "ZEN" for j in "ZEN"}, c
+
+
+@pytest.mark.parametrize("az", [17.0, 135.0, 250.0])
+def test_rotation_physics_love_and_rayleigh(az):
+    from msnoise.core.rotation import rotate_ccf_tensor
+    t, c = _plane_wave_tensor(az, "T")
+    out = rotate_ccf_tensor(t, az, az)
+    np.testing.assert_allclose(np.abs(out["TT"].values), np.abs(c.values), atol=1e-6)
+    for k in ("RR", "RT", "TR", "ZR", "RZ", "ZT", "TZ"):
+        assert np.abs(out[k].values).max() < 1e-6, k
+    r, c = _plane_wave_tensor(az, "R")
+    out = rotate_ccf_tensor(r, az, az)
+    np.testing.assert_allclose(np.abs(out["RR"].values), np.abs(c.values), atol=1e-6)
+    for k in ("TT", "RT", "TR"):
+        assert np.abs(out[k].values).max() < 1e-6, k
+
+
+def test_rotation_guard_accepts_amplitude_preserving_config():
+    from types import SimpleNamespace as NS
+    from msnoise.core.rotation import rotation_config_issues
+    ok = NS(cc=NS(whitening="N", whitening_type="B", cc_normalisation="NO",
+                  cc_type="CC", winsorizing=0, stack_method="linear",
+                  cc_type_single_station_AC="CC",
+                  cc_type_single_station_SC="CC"),
+            stack=NS(stack_method="linear", wienerfilt=False),
+            refstack=NS(stack_method="linear", wienerfilt=False))
+    assert rotation_config_issues(ok) == []
+    ok.stack.wienerfilt = True
+    ok.cc.winsorizing = 3
+    issues = rotation_config_issues(ok)
+    assert any("wienerfilt" in i for i in issues)
+    assert any("winsorizing" in i for i in issues)

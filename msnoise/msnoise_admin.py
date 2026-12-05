@@ -339,6 +339,12 @@ class JobView(BaseModelView):
         super(JobView, self).__init__(Job, session, *args, **kwargs)
 
     column_list = ['ref', 'day', 'pair', 'step_name', 'lineage', 'priority', 'flag', 'lastmod']
+    # plain columns only: relationship formatters hit a closed session while
+    # the CSV is streamed (DetachedInstanceError)
+    column_export_list = ['ref', 'day', 'pair', 'jobtype', 'lineage_id',
+                          'priority', 'flag', 'lastmod']
+    column_formatters_export = {'priority': lambda v, c, m, p: m.priority,
+                                'flag': lambda v, c, m, p: m.flag}
     column_searchable_list = ['day', 'pair', 'jobtype']
     column_filters = ['flag', 'jobtype', 'day', 'priority']
     column_default_sort = [('priority', True), ('lastmod', False)]
@@ -589,15 +595,13 @@ class ConfigSetView(BaseView):
     def create_set(self, category):
         """Create a new configuration set (and its workflow step)."""
         from .core.config import create_config_set
-        from .core.workflow import (create_workflow_steps_from_config_sets,
-                                    create_workflow_links_from_steps)
+        from .core.workflow import wire_new_config_sets
         set_number = create_config_set(self.session, category)
         if set_number is None:
             flash(f'Unknown configuration category "{category}"', 'error')
             return redirect(url_for('.index'))
         # keep the workflow in sync so the new set is actually used
-        create_workflow_steps_from_config_sets(self.session)
-        create_workflow_links_from_steps(self.session)
+        wire_new_config_sets(self.session)
         flash(f'Configuration set "{category}" #{set_number} created, with its '
               f'workflow step {category}_{set_number}. Check the links in the '
               f'Workflow Builder.', 'success')
@@ -701,9 +705,12 @@ class ConfigSetView(BaseView):
 
             # Show validation errors if any
             if request.method == 'POST':
+                _names = {f"param_{c.ref}": c.name for c in configs}
                 for field_name, errors in form.errors.items():
                     for error in errors:
-                        flash(f'Validation error in {field_name}: {error}', 'error')
+                        flash(f'Validation error in '
+                              f'{_names.get(field_name, field_name)}: {error}',
+                              'error')
 
         return self.render('admin/config_set_edit.html',
                            form=form,
