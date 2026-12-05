@@ -146,8 +146,11 @@ def main(loglevel="INFO"):
                         root, lineage_names, station1, station2, component, mov_stack
                     )
                 except FileNotFoundError:
-                    logger.warning(
-                        f"No WCT data found for {pair}/{component}/{mov_stack}, skipping"
+                    # normal when wct_compute_dtt=Y: the wavelet step
+                    # already wrote the dt/t
+                    logger.info(
+                        f"No WCT file for {pair}/{component}/{mov_stack} "
+                        f"(dt/t computed by the wavelet step, or no data)"
                     )
                     continue
                 except Exception as e:
