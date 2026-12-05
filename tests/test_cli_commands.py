@@ -226,3 +226,20 @@ def test_unknown_command_suggestions():
     assert r.exit_code == 2 and "msnoise db upgrade" in r.output
     r = CliRunner().invoke(cli, ["confg"], obj={})
     assert "config" in r.output and "upgrade_db" not in r.output
+
+
+def test_add_then_remove_band(proj):
+    from msnoise.core.db import connect
+    from msnoise.msnoise_table_def import WorkflowStep
+    db = connect()
+    n0 = db.query(WorkflowStep).count()
+    db.close()
+    run("config", "add-band", "1", "2")
+    run("config", "remove-band", "1", "--yes", ok=True)   # filter_1: its own branch
+    db = connect()
+    names = {s.step_name for s in db.query(WorkflowStep)}
+    n1 = len(names)
+    db.close()
+    assert "filter_1" not in names and "filter_2" in names and n1 == n0
+    run("config", "remove-band", "2", "--yes", ok=False)  # the only band left
+    run("config", "remove-band", "9", "--yes", ok=False)
