@@ -1297,6 +1297,14 @@ def config_set(ctx, key, value):
             ctx.exit(1)
             return
         click.echo(f"✓  {category}.{set_number}.{name}  =  {stored}")
+        try:
+            from ..core.actions import outdated_after_change
+            n_done, n_steps, cmd = outdated_after_change(db, category, set_number)
+            if cmd:
+                click.echo(f"   {n_done} Done job(s) in {n_steps} step(s) were computed "
+                           f"with the old value. To recompute: {cmd}")
+        except Exception:
+            pass
     finally:
         db.close()
 
