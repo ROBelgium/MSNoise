@@ -1188,6 +1188,19 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
         click.echo(f"    {old:>20s} → {new}")
     click.echo("  Check it: msnoise config check")
     click.echo("  Compute it: msnoise reset cc -a -d && msnoise utils run_workflow")
+    try:
+        from ..core.actions import outdated_after_change
+        from ..msnoise_table_def import WorkflowStep
+        f = db.query(WorkflowStep).filter_by(category="filter",
+                                             set_number=from_filter).first()
+        if f is not None:
+            n_done, n_steps, _ = outdated_after_change(db, "filter", from_filter)
+            if n_done:
+                click.echo(f"  (the CC step computes every band at once: this also "
+                           f"recomputes the {n_done} Done jobs of the existing "
+                           f"branches, {n_steps} steps)")
+    except Exception:
+        pass
     db.close()
 
 
