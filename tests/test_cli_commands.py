@@ -192,3 +192,11 @@ def test_reset_counts_and_rule(proj):
     run("reset", "cc", "--rule", "not valid sql", ok=False)
     res = run("reset", "DA")
     assert "marked Modified" in res.output
+
+
+def test_config_set_validates_components_and_sets(proj):
+    run("config", "set", "cc.components_to_compute", "ZX,QQ", ok=False)
+    run("config", "set", "cc.cc_sampling_rate", "-20", ok=False)
+    run("config", "set", "cc.components_to_compute", "ZZ,ZE")
+    res = run("config", "set", "filter.9.freqmin", "1", ok=False)
+    assert "filter_9 does not exist" in res.output

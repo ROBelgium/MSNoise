@@ -799,6 +799,36 @@ def _check_mov_stack(value):
         raise ValueError(f"mov_stack {hint}. Got {value!r}.")
 
 
+_PAIR_COMPONENTS = ("components_to_compute", "components_to_compute_single_station",
+                    "rotation_components")
+_SINGLE_COMPONENTS = ("preprocess_components", "psd_components")
+
+
+def _check_components_and_rates(name, value):
+    """Reject component lists with unknown letters and non-positive rates
+    (they used to be stored and only failed at run time)."""
+    v = str(value).strip()
+    if not v:
+        return
+    if name in _PAIR_COMPONENTS or name in _SINGLE_COMPONENTS:
+        size = 2 if name in _PAIR_COMPONENTS else 1
+        letters = "ZRT" if name == "rotation_components" else "ZENRT123"
+        bad = [t for t in (x.strip() for x in v.split(","))
+               if len(t) != size or any(c not in letters for c in t.upper())]
+        if bad:
+            what = "two letters (e.g. ZZ,ZE)" if size == 2 else "one letter (e.g. Z,E,N)"
+            raise ValueError(
+                f"'{name}': {', '.join(repr(b) for b in bad)} is not valid; expected "
+                f"a comma-separated list of {what} from {', '.join(letters)}.")
+    if name.endswith("sampling_rate"):
+        try:
+            ok = float(v) > 0
+        except ValueError:
+            ok = False
+        if not ok:
+            raise ValueError(f"'{name}' must be a positive number (Hz). Got {v!r}.")
+
+
 def _validate_config_row(row, raw):
     """Return the string to store for config *row* given user input *raw*.
 
@@ -828,6 +858,7 @@ def _validate_config_row(row, raw):
                 raise ValueError(f"'{row.name}' expects {allowed}. Got {v!r}.")
     if row.name == "mov_stack" and value.strip():
         _check_mov_stack(value)
+    _check_components_and_rates(row.name, value)
     if ptype != "bool" and row.possible_values:
         valid = [v.strip() for v in str(row.possible_values).split("/")
                  if v.strip()]
