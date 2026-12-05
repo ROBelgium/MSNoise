@@ -2652,6 +2652,36 @@ def extend_days(days):
 
 
 
+def labels_for_days(times, days, mov_stack):
+    """Mask of the moving-stack labels that use data of the job *days*.
+
+    A stack labelled ``L`` holds the data of ``[L - rolling, L)`` (labels
+    are the END of the stacking window). Day ``d`` is in it when
+    ``d < L < d + 1 day + rolling``: for ``('1D','1D')`` the label ``d+1``;
+    for ``('2D','1D')`` ``d+1`` and ``d+2``; for ``('12h','6h')`` the labels
+    from ``d 06:00`` to ``d+1 06:00``. (The previous rule, the job days
+    plus the day after the LAST one, missed ``d+1`` for every day but the
+    last of a non-contiguous batch, and ``d+2`` for 2-day stacks.)
+
+    :param times: Stack labels (array-like of datetime64).
+    :param days: Job days (date-like).
+    :param mov_stack: ``(rolling, step)``, e.g. ``("2D", "1D")``.
+    :returns: Boolean :class:`numpy.ndarray`, one value per label.
+    """
+    t = pd.DatetimeIndex(pd.to_datetime(np.asarray(times)))
+    if not len(t) or not len(days):
+        return np.zeros(len(t), dtype=bool)
+    rolling = pd.to_timedelta(mov_stack[0])
+    d = np.sort(pd.to_datetime(list(days)).normalize().values.astype("datetime64[ns]"))
+    lv = t.values.astype("datetime64[ns]")
+    # latest job day strictly before each label: L > d
+    i = np.searchsorted(d, lv, side="left") - 1
+    ok = i >= 0
+    di = d[np.clip(i, 0, None)]
+    lim = (rolling + pd.Timedelta("1D")).to_timedelta64()
+    return ok & (lv < di + lim)
+
+
 def get_t_axis(params):
     """
     Returns the time axis (in seconds) of the CC functions.
@@ -2659,8 +2689,14 @@ def get_t_axis(params):
     :rtype: :class:`numpy.array`
     :returns: the time axis in seconds
     """
-    samples = int(2 * params.cc.maxlag * params.cc.cc_sampling_rate) + 1
-    return np.linspace(-params.cc.maxlag, params.cc.maxlag, samples)
+    # same lags as the CC (myCorr2 / pcc_xcorr): N = round(maxlag * fs)
+    # samples on each side of zero lag, spacing exactly 1 / fs. The old
+    # int(2 * maxlag * fs) + 1 points between +-maxlag gave an even count
+    # (no zero-lag sample, spacing != 1/fs) when maxlag * fs was not an
+    # integer, or after float error (1.15 s * 20 Hz -> 45.999...).
+    fs = float(params.cc.cc_sampling_rate)
+    n = int(round(float(params.cc.maxlag) * fs))
+    return np.arange(-n, n + 1) / fs
 
 
 

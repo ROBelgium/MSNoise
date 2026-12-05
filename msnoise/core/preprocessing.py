@@ -50,8 +50,8 @@ from .stations import get_waveform_path
 
 try:
     from scikits.samplerate import resample
-except Exception:
-    pass
+except Exception:   # optional: only for resampling_method = Resample
+    resample = None
 
 from .db import connect, get_logger
 import logging as _logging
@@ -182,6 +182,11 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
         if trace.stats.sampling_rate != cc_sr:
             trace.data = _sosfiltfilt(_sos_lp, trace.data)
             if resamp_method == "Resample":
+                if resample is None:
+                    raise RuntimeError(
+                        "resampling_method = Resample needs the "
+                        "scikits.samplerate package; install it or use "
+                        "Lanczos or Decimate.")
                 trace.data = resample(
                     trace.data, cc_sr / trace.stats.sampling_rate,
                     "sinc_fastest")
@@ -205,6 +210,15 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
 
     if bad_traces:
         stream = Stream([tr for tr in stream if tr not in bad_traces])
+
+    # 4b. Samples on the cc_sampling_rate grid. Step 1 aligned the NATIVE
+    # samples; decimating or resampling keeps the start time, so a trace
+    # starting at .01 s gives 20 Hz samples at .01, .06, ... while another
+    # starts at .00: the CC (sample by sample) then carries a hidden
+    # sub-sample delay, which changes when a gap or restart changes the
+    # start, and a through-origin dt/t fit reads it as dv/v.
+    for i, trace in enumerate(stream):
+        stream[i] = check_and_phase_shift(trace)
 
     # 5. Instrument response removal
     if do_response and responses is not None:

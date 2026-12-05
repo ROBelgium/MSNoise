@@ -74,7 +74,7 @@ def sample_rolled_stack(xx, mov_sample):
     xarray returns the *mean* of each bin, which widens the effective window
     to ``mov_rolling + mov_sample`` and shifts it earlier.)
     """
-    return (xx.resample(times=mov_sample, label="right")
+    return (xx.resample(times=mov_sample, label="right", origin="epoch")
               .last(skipna=False)
               .dropna("times", how="all"))
 
@@ -225,7 +225,8 @@ def main(stype, loglevel="INFO"):
                     logger.warning("No data found for %s-%s" % (sta1, sta2))
                     continue
                 _t0 = time.time()
-                dr = c.resample(times="%is" % params.cc.corr_duration).mean()
+                dr = c.resample(times="%is" % params.cc.corr_duration,
+                                origin="epoch").mean()
                 c.close()
                 del c  # free raw CCF data — dr is all we need from here
                 dr = dr.compute()
@@ -242,7 +243,7 @@ def main(stype, loglevel="INFO"):
                     continue
                 logger.debug(f"  [timing] load CCF keep_days ({len(all_days)} days): {time.time()-_t0:.2f}s")
                 _t0 = time.time()
-                dr = c.resample(times="1D").mean()
+                dr = c.resample(times="1D", origin="epoch").mean()
                 c.close()
                 del c  # free raw CCF data — dr is all we need from here
                 dr = dr.compute()
@@ -279,7 +280,12 @@ def main(stype, loglevel="INFO"):
                 _t0 = time.time()
 
                 if mov_rolling == mov_sample:
-                    xx = dr.resample(times=mov_sample, label="right", skipna=True).mean().dropna("times", how="all")
+                    # origin="epoch": a fixed label grid. The default
+                    # (start_day) anchors the bins at the first loaded day,
+                    # so steps longer than a day ('5D') got another grid in
+                    # every job batch, and both were merged in one file.
+                    xx = dr.resample(times=mov_sample, label="right", skipna=True,
+                                     origin="epoch").mean().dropna("times", how="all")
                 else:
                     mov_rolling = pd.to_timedelta(mov_rolling).total_seconds()
                     if params.cc.keep_all:

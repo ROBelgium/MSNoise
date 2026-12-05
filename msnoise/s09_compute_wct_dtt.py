@@ -59,7 +59,7 @@ import numpy as np
 
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
-from .core.workflow import (resilient_worker, extend_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, extend_days, labels_for_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
 from .core.io import xr_load_wct, xr_save_wct_dtt
 
@@ -183,13 +183,8 @@ def main(loglevel="INFO"):
                     continue
                 freqs_subset = freqs[freq_inx]
 
-                # Use extend_days to handle label="right" resampling:
-                # daily mov_stack stamps are at midnight of the *next* day,
-                # so we extend the search window by one extra day.
-                to_search = extend_days(days)  # pandas DatetimeIndex + 1 extra day
-                times_np  = times.astype("datetime64[D]")
-                to_search_d = np.array(to_search, dtype="datetime64[D]")
-                valid_mask  = np.isin(times_np, to_search_d)
+                # labels are window ends: keep those using these days' data
+                valid_mask = labels_for_days(times, days, mov_stack)
 
                 # Materialise the full 3D WCT arrays once before the time loop
                 # so that each ds[var].values[i] is a cheap numpy index, not a
