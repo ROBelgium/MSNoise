@@ -89,6 +89,18 @@ Robustness and CLI (red teams 2-3, 2026-12-05):
   runs only psd and psd_rms).
 * dv/v plots with nothing to plot and station_map without PyGMT exit 1 with
   a clear message; a warning for SQLite with several workers.
+* CLI: every command accepts snake_case and kebab-case (run_workflow /
+  run-workflow); unknown commands suggest visible commands (not the 1.x
+  stubs); msnoise info prints the next getting-started step and exits 1
+  outside a project; datasource remove; units in config list; help for
+  every option; run_workflow stops early when no job is To do.
+* config check: reference or processing period without scanned data, all
+  RMS bands above Nyquist in one warning, a reminder that cc rotate is not
+  part of run_workflow.
+* Web: Results say when a curve is not up to date; previews use the
+  project dates.
+* Docs: troubleshooting page; HPC sequences for 2.x; rotation in Getting
+  started; release notes highlights; CLI reference without 1.x stubs.
 
 Friendly interface and checks (2026-12-05):
 
