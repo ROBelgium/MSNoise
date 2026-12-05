@@ -708,6 +708,54 @@ def _project_rules(session, gparams, ctx):
             out.append(Issue("info", "workflow.dead_end",
                              f"Step {s.step_name} has no downstream link: its "
                              f"results are not used further.", "", (s.step_name,), ()))
+    # link scopes
+    try:
+        from .workflow import get_link_scopes, get_lineages_to_step_id, lineage_allowed
+        scopes = get_link_scopes(session)
+    except Exception:
+        scopes = {}
+    if scopes:
+        byname = {s.step_name: s for s in steps}
+        for (a, b), via in sorted(scopes.items()):
+            if a not in byname:
+                continue
+            up = {a}
+            for pth in get_lineages_to_step_id(session, byname[a].step_id,
+                                               apply_scopes=False):
+                up |= {x.step_name for x in pth}
+            bad = sorted(via - up)
+            if bad:
+                out.append(Issue("warning", "workflow.scope",
+                                 f"Link {a} → {b} is limited to lineages through "
+                                 f"{', '.join(bad)}, which is not upstream of {a}.",
+                                 f"msnoise config link {a} {b} --via STEP (a step before {a})",
+                                 (a, b), ()))
+        for s in steps:
+            if not s.is_active or s.step_id not in has_in:
+                continue
+            try:
+                if not get_lineages_to_step_id(session, s.step_id):
+                    out.append(Issue("warning", "workflow.scope_unreachable",
+                                     f"Step {s.step_name} is reached by no lineage: the "
+                                     f"link scopes exclude every path to it.",
+                                     "Check the 'only after' links on the Workflow page "
+                                     "(msnoise config links).", (s.step_name,), ()))
+            except Exception:
+                pass
+        try:
+            from ..msnoise_table_def import declare_tables
+            sch = declare_tables()
+            bad = [l.lineage_id for l in session.query(sch.Lineage).all()
+                   if not lineage_allowed(l.lineage_str.split("/"), scopes)]
+            n = session.query(sch.Job).filter(sch.Job.lineage_id.in_(bad)).count() if bad else 0
+            if n:
+                out.append(Issue("info", "workflow.scope_jobs",
+                                 f"{n} job(s) exist on lineages that the link scopes now "
+                                 f"exclude; they are ignored.",
+                                 "msnoise config link --prune deletes them.", (), ()))
+        except Exception:
+            pass
+
     stepset = {(s.category, s.set_number) for s in steps}
     sets = {(c.category, c.set_number) for c in
             session.query(Config.category, Config.set_number).distinct()}

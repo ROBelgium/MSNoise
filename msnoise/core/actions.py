@@ -48,7 +48,7 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
     """
     from ..msnoise_table_def import WorkflowStep, WorkflowLink
     from .config import copy_config_set, set_config_value
-    from .workflow import create_workflow_step, create_workflow_link
+    from .workflow import create_workflow_step, create_workflow_link, copy_link_scopes
 
     freqmin, freqmax = float(freqmin), float(freqmax)
     if not (0 < freqmin < freqmax):
@@ -102,9 +102,11 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
                 WorkflowLink.to_step_id == base.step_id).all():
             create_workflow_link(session, l.from_step_id,
                                  mapping[base.step_id].step_id, validate=False)
+        step_map = {old: new.step_id for old, new in mapping.items()}
         for l in links:
-            create_workflow_link(session, mapping[l.from_step_id].step_id,
-                                 mapping[l.to_step_id].step_id, validate=False)
+            nl = create_workflow_link(session, mapping[l.from_step_id].step_id,
+                                      mapping[l.to_step_id].step_id, validate=False)
+            copy_link_scopes(session, l, nl, step_map)
         session.commit()
     except Exception:
         session.rollback()
