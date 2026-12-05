@@ -590,8 +590,29 @@ def get_wavelet_type(wavelet_type):
 
 
 
+def wct_frequencies(freqmin, freqmax, vpo=12, grid="linear", nptsfreq=100):
+    """WCT frequency grid, from *freqmax* down to *freqmin* (both included).
+
+    * ``linear``: *nptsfreq* evenly spaced frequencies. Most points are at
+      high frequency, so a plain average over frequency (wavelet dv/v)
+      weights the high frequencies, which have more cycles in the coda
+      window and scatter less: lower scatter of the averaged dv/v.
+    * ``log``: *vpo* per octave, as MATLAB ``wcoherence`` and
+      :footcite:t:`Mao2020`. Every octave counts the same in the average,
+      so the noisier low frequencies count more (consider
+      ``dvv_freq_agg = median``); the scale smoothing (``ns`` neighbouring
+      scales) has the same width in octaves at every frequency.
+    """
+    fmin, fmax = float(freqmin), float(freqmax)
+    if str(grid).lower() == "log":
+        n = max(2, int(round(np.log2(fmax / fmin) * float(vpo))) + 1)
+        return np.geomspace(fmax, fmin, num=n)
+    return np.linspace(fmax, fmin, num=max(2, int(nptsfreq)), endpoint=True)
+
+
 def prepare_ref_wct(trace_ref, fs, ns=3, nt=0.25, vpo=12,
-                    freqmin=0.1, freqmax=8.0, nptsfreq=100, mother=None):
+                    freqmin=0.1, freqmax=8.0, nptsfreq=100, mother=None,
+                    grid="linear"):
     """Pre-compute the CWT and smoothed power of the **reference** trace.
 
     Call this once for a fixed reference waveform (Mode A), then pass the
@@ -601,14 +622,17 @@ def prepare_ref_wct(trace_ref, fs, ns=3, nt=0.25, vpo=12,
 
     :param trace_ref: Reference signal (1-D numpy array).
     :param fs: Sampling frequency in Hz.
-    :param ns: Scale-axis smoothing parameter.
-    :param nt: Time-axis smoothing parameter.
-    :param vpo: Voices-per-octave.
+    :param ns: Number of neighbouring frequencies (rows) averaged in the
+        scale smoothing.
+    :param nt: Time smoothing: Gaussian of standard deviation
+        √(2·nt) × scale (0.25, as MATLAB ``wcoherence``).
+    :param vpo: Voices per octave of the ``log`` grid.
     :param freqmin: Lowest frequency of interest (Hz).
     :param freqmax: Highest frequency of interest (Hz).
-    :param nptsfreq: Number of frequency points.
+    :param nptsfreq: Number of frequencies of the ``linear`` grid.
     :param mother: Wavelet instance from :func:`get_wavelet_type`.
         If ``None``, defaults to ``_Morlet(6)``.
+    :param grid: ``linear`` or ``log``, see :func:`wct_frequencies`.
     :returns: ``(cwt_ref, cfs1, scales, freqs, coi, invscales, dt, freqlim,
         mother)`` — an opaque tuple to pass directly to :func:`apply_wct`.
         Treat it as opaque: unpack by index, not by fixed-width tuple
@@ -621,7 +645,7 @@ def prepare_ref_wct(trace_ref, fs, ns=3, nt=0.25, vpo=12,
     dt = 1.0 / fs
     dj = 1.0 / vpo
     s0 = 2 * dt
-    freqlim = np.linspace(freqmax, freqmin, num=nptsfreq, endpoint=True)
+    freqlim = wct_frequencies(freqmin, freqmax, vpo, grid, nptsfreq)
     cwt_ref, scales, freqs, coi, _, _ = _cwt(
         x_ref, dt, dj, s0, -1, mother, freqs=freqlim)
     scales_col = np.array([[kk] for kk in scales])
@@ -679,7 +703,8 @@ def apply_wct(ref_wct_data, trace_current, ns=3, nt=0.25):
 
 
 def xwt(trace_ref, trace_current, fs, ns=3, nt=0.25, vpo=12,
-        freqmin=0.1, freqmax=8.0, nptsfreq=100, wavelet_type=("Morlet", 6.)):
+        freqmin=0.1, freqmax=8.0, nptsfreq=100, wavelet_type=("Morlet", 6.),
+        grid="linear"):
     """Wavelet Coherence Transform (WCT) between two time series
     (:footcite:t:`Grinsted2004`; traveltime estimation: :footcite:t:`Mao2020`).
 
@@ -690,18 +715,19 @@ def xwt(trace_ref, trace_current, fs, ns=3, nt=0.25, vpo=12,
     :param trace_ref: Reference signal (1-D array).
     :param trace_current: Current signal (1-D array, same length).
     :param fs: Sampling frequency in Hz.
-    :param ns: Scale-axis smoothing parameter.
-    :param nt: Time-axis smoothing parameter.
-    :param vpo: Voices-per-octave; higher = finer scale resolution.
+    :param ns: Number of neighbouring frequencies averaged (scale smoothing).
+    :param nt: Time smoothing (Gaussian σ = √(2·nt) × scale).
+    :param vpo: Voices per octave of the ``log`` grid.
     :param freqmin: Lowest frequency of interest (Hz).
     :param freqmax: Highest frequency of interest (Hz).
-    :param nptsfreq: Number of frequency points between *freqmin* and *freqmax*.
+    :param nptsfreq: Number of frequencies of the ``linear`` grid.
     :param wavelet_type: ``(name, param)`` tuple passed to :func:`get_wavelet_type`.
+    :param grid: ``linear`` or ``log`` frequency grid (:func:`wct_frequencies`).
     :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``
     """
     mother = get_wavelet_type(wavelet_type)
     ref_data = prepare_ref_wct(trace_ref, fs, ns, nt, vpo,
-                               freqmin, freqmax, nptsfreq, mother)
+                               freqmin, freqmax, nptsfreq, mother, grid)
     return apply_wct(ref_data, trace_current, ns, nt)
 
 
