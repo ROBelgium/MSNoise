@@ -15,7 +15,7 @@ def client(project):  # noqa: F811
 
 def test_pages_render(client, project):  # noqa: F811
     from msnoise.msnoise_table_def import WorkflowStep
-    urls = ["/", "/workflow", "/jobs", "/jobs?flag=all", "/data", "/results", "/api/check"]
+    urls = ["/", "/parameters", "/workflow", "/jobs", "/jobs?flag=all", "/data", "/results", "/api/check"]
     urls += [f"/step/{s.step_name}" for s in project.query(WorkflowStep).all()]
     for u in urls:
         r = client.get(u)
@@ -41,3 +41,17 @@ def test_save_and_add_band(client, project):  # noqa: F811
                                                   "from_filter": "1"})
     assert r.status_code == 302
     assert client.get("/step/mwcs_2").status_code == 200
+
+
+def test_parameters_actions(client, project):  # noqa: F811
+    from msnoise.msnoise_table_def import WorkflowStep, Config
+    r = client.post("/parameters/mwcs/1/copy")
+    assert r.status_code == 302 and "/step/mwcs_2" in r.headers["Location"]
+    assert project.query(WorkflowStep).filter_by(step_name="mwcs_2").count() == 1
+    r = client.post("/parameters/mwcs/2/delete", data={"cascade": "1"})
+    assert r.status_code == 302
+    project.expire_all()
+    assert project.query(Config).filter_by(category="mwcs", set_number=2).count() == 0
+    r = client.post("/parameters/stretching/new")
+    assert r.status_code == 302
+    assert client.get("/parameters/mwcs/1/delete").status_code == 405  # no GET

@@ -32,6 +32,7 @@
 </div>
 {% endmacro %}
 {% block content %}
+<div class="crumb"><a href="{{ url_for('web.parameters') }}">Parameters</a> › {{ info.title }}</div>
 <div class="page-head">
   <h1>{{ info.title }}</h1><span class="chip">{{ step.step_name }}</span>
   {% if siblings|length > 1 %}

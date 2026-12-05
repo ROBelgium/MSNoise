@@ -115,6 +115,12 @@ STEPS = {
                     essential=["psd_rms_frequency_ranges", "psd_rms_type"]),
 }
 
+# indentation level on the Parameters page (position in the workflow tree)
+DEPTH = {"global": 0, "preprocess": 1, "psd": 1, "psd_rms": 2, "cc": 2, "filter": 3,
+         "stack": 4, "refstack": 4, "mwcs": 5, "mwcs_dtt": 6, "mwcs_dtt_dvv": 7,
+         "stretching": 5, "stretching_dvv": 6, "wavelet": 5, "wavelet_dtt": 6,
+         "wavelet_dtt_dvv": 7}
+
 UNITS = {
     "cc_sampling_rate": "Hz", "preprocess_highpass": "Hz", "preprocess_lowpass": "Hz",
     "preprocess_max_gap": "s", "preprocess_taper_length": "s",

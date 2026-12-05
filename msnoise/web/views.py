@@ -330,7 +330,7 @@ def step_page(step_name):
     figs = pv.previews_for(step.category, p, _context(step, p, names))
     siblings = [x.step_name for x in _steps() if x.category == step.category]
     return render_template("web/step.html", step=step, info=info, fields=fields,
-                           issues=issues, figs=figs, lineage=names, page=step_name,
+                           issues=issues, figs=figs, lineage=names, page="step:" + step_name,
                            siblings=siblings)
 
 
@@ -400,6 +400,89 @@ def step_save(step_name):
           f"already computed are not updated: reset this step to recompute.",
           "success")
     return redirect(url_for("web.step_page", step_name=step_name))
+
+
+
+# ── parameters: every config set, indented like the workflow ─────────────
+
+@bp.route("/parameters")
+def parameters():
+    from ..core.checks import check_project
+    from ..core.workflow import get_workflow_job_counts
+    from ..msnoise_table_def import Config
+    s = db()
+    try:
+        issues = check_project(s)
+    except Exception:
+        issues = []
+    counts = get_workflow_job_counts(s, by_step=True) or {}
+    steps = {x.step_name: x for x in _steps()}
+    sets = {}
+    for c in s.query(Config).filter(Config.set_number.isnot(None)).all():
+        d = sets.setdefault((c.category, c.set_number), {"n": 0, "changed": 0})
+        d["n"] += 1
+        if (c.value or "") != (c.default_value or ""):
+            d["changed"] += 1
+    rows = []
+    for (cat, n), d in sorted(sets.items(), key=lambda kv: (
+            meta.step_info(kv[0][0])["order"], kv[0][1] or 0)):
+        name = f"{cat}_{n}"
+        info = meta.step_info(cat)
+        st = steps.get(name)
+        c = counts.get(name, {}) if isinstance(counts, dict) else {}
+        mine = [i for i in issues if name in i.steps]
+        rows.append({"cat": cat, "n": n, "name": name, "title": info["title"],
+                     "depth": meta.DEPTH.get(cat, 1), "group": info["group"],
+                     "params": d["n"], "changed": d["changed"],
+                     "has_step": st is not None, "active": bool(st and st.is_active),
+                     "err": sum(1 for i in mine if i.level == "error"),
+                     "warn": sum(1 for i in mine if i.level == "warning"),
+                     "D": c.get("D", 0), "F": c.get("F", 0),
+                     "T": c.get("T", 0) + c.get("I", 0),
+                     "what": info.get("what", "")})
+    return render_template("web/parameters.html", rows=rows, page="parameters")
+
+
+@bp.route("/parameters/<category>/new", methods=["POST"])
+def param_new(category):
+    from ..core.config import create_config_set
+    from ..core.workflow import wire_new_config_sets
+    n = create_config_set(db(), category)
+    if n is None:
+        flash(f"Unknown step type {category!r}.", "danger")
+        return redirect(url_for("web.parameters"))
+    wire_new_config_sets(db())
+    flash(f"Created {category}_{n} with the default values and linked it in the "
+          f"workflow. Check its links on the Workflow page.", "success")
+    return redirect(url_for("web.step_page", step_name=f"{category}_{n}"))
+
+
+@bp.route("/parameters/<category>/<int:n>/copy", methods=["POST"])
+def param_copy(category, n):
+    from ..core.config import copy_config_set
+    from ..core.workflow import wire_new_config_sets
+    try:
+        m = copy_config_set(db(), category, n)
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("web.parameters"))
+    wire_new_config_sets(db())
+    flash(f"Copied {category}_{n} to {category}_{m} and linked it in the workflow.",
+          "success")
+    return redirect(url_for("web.step_page", step_name=f"{category}_{m}"))
+
+
+@bp.route("/parameters/<category>/<int:n>/delete", methods=["POST"])
+def param_delete(category, n):
+    from ..core.config import delete_config_set
+    try:
+        delete_config_set(db(), category, n,
+                          cascade=request.form.get("cascade") == "1")
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("web.parameters"))
+    flash(f"Deleted {category}_{n}.", "success")
+    return redirect(url_for("web.parameters"))
 
 
 @bp.route("/workflow")
