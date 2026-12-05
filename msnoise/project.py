@@ -46,7 +46,8 @@ pipeline step whose outputs are included.
 ================  ===========================================  ===========================
 Level             What is bundled                              Resume from …
 ================  ===========================================  ===========================
-``preprocess``    SDS waveform cache                           ``cc`` onwards
+``preprocess``    Preprocessed waveforms                       ``cc`` onwards
+``psd``           PSDs + PSD RMS                               PSD plots / notebooks
 ``cc``            Raw CCF NetCDFs                              ``stack`` + ``refstack``
 ``stack``         Stacked CCFs + reference stacks              ``mwcs``, ``stretching``, ``wavelet``
 ``mwcs``          MWCS + DTT outputs                           ``mwcs_dtt_dvv``
@@ -65,8 +66,8 @@ Run from the project root after the pipeline has finished::
     msnoise project export --level stack --output /data/level_stack.tar.zst
 
 The command prints the archive SHA-256 to paste into ``bundle_pointer.yaml``.
-No database connection is needed — only the ``_output/`` tree and
-``project.yaml`` are read.
+The archived ``project.yaml`` is exported from the project database at that
+moment; the outputs are stored under ``OUTPUT/``.
 
 Python equivalent::
 
@@ -87,7 +88,7 @@ Download, verify, extract, and initialise the database in one step::
 ``--with-jobs`` reconstructs ``flag=D`` jobs from the ``_output/`` tree so
 the pipeline can be resumed immediately afterwards::
 
-    msnoise new_jobs --after stack
+    msnoise new_jobs --after refstack   # printed by the import
 
 Reading results without a database
 ------------------------------------
@@ -98,7 +99,7 @@ Reading results without a database
     results = project.list("stack")
 
     for result in results:
-        print(result.lineage_names)   # ['global_1', ..., 'stack_1']
+        print(result.lineage_names)   # ['preprocess_1', ..., 'stack_1']
         ds = result.get_ccf(component="ZZ", mov_stack=("1D", "1D"))
 
     # Traverse to child steps (folder scan, no DB)
@@ -149,6 +150,7 @@ class MSNoiseProject:
         self._db = _db
         self._tmpdir = _tmpdir  # TemporaryDirectory kept alive if archive extracted to temp
         self._imported_levels = _imported_levels  # set when created via from_archive / import
+        self._live = False  # from_current: list() reads the database
 
     # ------------------------------------------------------------------ #
     # Constructors                                                         #
@@ -175,7 +177,9 @@ class MSNoiseProject:
                 "Is this an MSNoise project directory?"
             )
         db = connect(inifile=str(inifile))
-        return cls(project_dir, _db=db)
+        inst = cls(project_dir, _db=db)
+        inst._live = True
+        return inst
 
     @classmethod
     def from_archive(
@@ -258,12 +262,9 @@ class MSNoiseProject:
         Runs ``msnoise db init --from-yaml project.yaml`` in
         :attr:`project_dir`, then connects to the created database.
 
-        :param with_jobs: If ``True``, also reconstruct ``flag=D`` jobs by
-                          scanning the extracted ``_output/`` tree.  Only
-                          needed when continuing the pipeline after importing
-                          a project archive.
-        :raises NotImplementedError: if ``with_jobs=True`` but ``meta.yaml``
-                                     is absent from the project directory.
+        :param with_jobs: If ``True``, also reconstruct ``flag=D`` jobs from
+                          the outputs of every imported level.  Only needed
+                          to continue the pipeline after an import.
         """
         import subprocess
         from .core.db import connect
@@ -275,7 +276,7 @@ class MSNoiseProject:
             )
 
         subprocess.run(
-            ["msnoise", "db", "init", "--from-yaml", yaml_path],
+            ["msnoise", "db", "init", "-y", "--from-yaml", yaml_path],
             cwd=self.project_dir,
             check=True,
         )
@@ -284,35 +285,16 @@ class MSNoiseProject:
         self._db = connect(inifile=inifile)
 
         if with_jobs:
-            from .core.project_io import reconstruct_jobs_from_filesystem, LEVEL_CATEGORIES
+            from .core.project_io import (reconstruct_jobs_from_filesystem,
+                                          imported_levels)
             from .msnoise_table_def import declare_tables
-            import yaml as _yaml
-            _schema = declare_tables()
-
-            # Determine which levels to reconstruct:
-            # 1. Use _imported_levels if set (set by from_archive / import_project_archive)
-            # 2. Fall back to meta.yaml (single-level import via CLI)
-            if self._imported_levels:
-                levels_to_reconstruct = self._imported_levels
-            else:
-                meta_path = os.path.join(self.project_dir, "meta.yaml")
-                if not os.path.isfile(meta_path):
-                    raise FileNotFoundError(
-                        "meta.yaml not found — cannot determine entry level for "
-                        "job reconstruction.  Ensure the project archive is intact."
-                    )
-                with open(meta_path, encoding="utf-8") as _fh:
-                    meta = _yaml.safe_load(_fh)
-                levels_to_reconstruct = [meta["entry_level"]]
-
-            total = 0
-            for lv in levels_to_reconstruct:
-                n = reconstruct_jobs_from_filesystem(
-                    self._db, _schema, level=lv, root=self.project_dir
-                )
-                total += n
+            levels = self._imported_levels or imported_levels(self.project_dir)
+            total = sum(
+                reconstruct_jobs_from_filesystem(
+                    self._db, declare_tables(), level=lv, root=self.project_dir)
+                for lv in levels)
             print(f"Reconstructed {total} flag=D jobs from filesystem "
-                  f"(levels={levels_to_reconstruct}).")
+                  f"(levels={levels}).")
 
     # ------------------------------------------------------------------ #
     # Result access                                                       #
@@ -322,112 +304,34 @@ class MSNoiseProject:
         """Return all computed :class:`~msnoise.results.MSNoiseResult` objects
         for *category*.
 
-        Always filesystem-based — no database required.  Scans
-        :attr:`project_dir` for ``<category>_N`` directories that contain an
-        ``_output/`` subdirectory.  A ``params.yaml`` is written alongside
-        ``_output/`` on first access (Option A) and reused on subsequent calls.
+        Live project (:meth:`from_current`): the database lineages, as
+        :meth:`MSNoiseResult.list <msnoise.results.MSNoiseResult.list>`.
+        Otherwise filesystem-based, no database: scans the output folder
+        (``global_1.output_folder`` of ``project.yaml``) for ``<category>_N``
+        folders holding an ``_output/`` folder.  Parameters are built from
+        ``project.yaml`` with the same types as the live path.  ``cc`` (or
+        ``filter``) returns one result per CC frequency band (``filter_N``).
 
-        The returned objects share the same interface as those obtained via
-        :meth:`~msnoise.results.MSNoiseResult.from_bundle` — all ``get_*``
-        methods work immediately.  :meth:`~msnoise.results.MSNoiseResult.branches`
-        uses a folder scan and is fully functional.
-
-        :param category: Category name without set number, e.g. ``"stack"``.
-        :returns: List of :class:`~msnoise.results.MSNoiseResult` (``_db=None``),
-                  sorted by lineage path.
-        :raises FileNotFoundError: if ``project.yaml`` is absent from
-                                   :attr:`project_dir`.
+        :param category: Step category, e.g. ``"stack"``.
+        :returns: :class:`~msnoise.results.MSNoiseResult` list (``_db=None``),
+                  sorted by lineage.
+        :raises FileNotFoundError: if ``project.yaml`` is absent.
         """
-        from .core.project_io import scan_lineages, build_params_from_project_yaml
-        from .results import MSNoiseResult, _step_prefix
-        from obspy.core.util.attribdict import AttribDict
+        from .core.project_io import (build_params_from_project_yaml,
+                                      load_project_yaml, output_root,
+                                      scan_lineages)
+        from .results import MSNoiseResult
 
-        project_dir = Path(self.project_dir)
-        yaml_path = project_dir / "project.yaml"
-        if not yaml_path.exists():
-            raise FileNotFoundError(
-                f"project.yaml not found in {self.project_dir}. "
-                "Use from_current() for a live project without project.yaml."
-            )
+        if self._live:
+            return MSNoiseResult.list(self._db, category)
+        doc = load_project_yaml(self.project_dir)
+        root = output_root(self.project_dir, doc)
 
-        matches = scan_lineages(project_dir, category)
-        results = []
+        def factory(names):
+            return build_params_from_project_yaml(doc, names, root)
 
-        for lineage_names, step_dir in matches:
-            params_path = step_dir / "params.yaml"
-
-            if not params_path.exists():
-                params = build_params_from_project_yaml(yaml_path, lineage_names)
-                # Embed project root as output_folder so _branches_from_folders
-                # resolves child paths correctly via lineage_names.
-                layers = object.__getattribute__(params, "_layers")
-                if "global" in layers:
-                    global_dict = dict(layers["global"])
-                    global_dict["output_folder"] = str(project_dir)
-                    layers["global"] = AttribDict(global_dict)
-                params.to_yaml(str(params_path))
-            else:
-                from .params import MSNoiseParams
-                params = MSNoiseParams.from_yaml(str(params_path))
-                # Re-anchor output_folder to the live project_dir (path may
-                # have moved since params.yaml was written).
-                layers = object.__getattribute__(params, "_layers")
-                if "global" in layers:
-                    global_dict = dict(layers["global"])
-                    global_dict["output_folder"] = str(project_dir)
-                    layers["global"] = AttribDict(global_dict)
-
-            # Back-fill CSV defaults into every layer — params.yaml may
-            # have been written with only_non_defaults=True, leaving keys
-            # like maxlag absent.  Merge order: defaults < yaml values.
-            import csv as _csv
-            from pathlib import Path as _Path
-            _cfg_dir = _Path(__file__).parent / "config"
-            _type_map = {"float": float, "int": int, "bool": bool, "str": str}
-            _layers = object.__getattribute__(params, "_layers")
-            for _cat, _layer in list(_layers.items()):
-                _csv_path = _cfg_dir / f"config_{_cat}.csv"
-                if not _csv_path.exists():
-                    continue
-                with open(_csv_path, newline="", encoding="utf-8") as _fh:
-                    _rows = list(_csv.DictReader(_fh))
-                for _row in _rows:
-                    _k = _row["name"]
-                    if not hasattr(_layer, _k):
-                        _v = _row["default"]
-                        _cast = _type_map.get(_row.get("type", "str"), str)
-                        try:
-                            _layer[_k] = _cast(_v)
-                        except (ValueError, TypeError):
-                            _layer[_k] = _v
-
-            # Construct MSNoiseResult directly — bypass from_bundle's
-            # unconditional output_folder override.
-            inst = MSNoiseResult.__new__(MSNoiseResult)
-            inst._db = None
-            inst._bundle_root = str(step_dir)
-            inst._tmpdir = None
-            # lineage_names comes from relative path parts — the archive
-            # may have been rooted under the original output_folder basename
-            # (e.g. "OUTPUT").  Strip any leading parts that aren't valid
-            # step names (<word>_<digit>) so _step_prefix never sees them.
-            import re as _re
-            _step_pat = _re.compile(r".+_\d+$")
-            clean_lineage = [n for n in lineage_names if _step_pat.match(n)]
-            # Derive the actual output root by walking up len(clean_lineage)
-            # levels from step_dir.  This handles archives that embed the
-            # original output_folder name (e.g. level_dvv/OUTPUT/preprocess_1/…).
-            actual_root = step_dir.parents[len(clean_lineage) - 1]
-            inst.lineage_names = clean_lineage
-            inst.params = params
-            inst.output_folder = str(actual_root)
-            inst.category = _step_prefix(clean_lineage[-1])
-            inst._present_categories = frozenset(
-                _step_prefix(n) for n in clean_lineage
-            )
-            results.append(inst)
-
-        return results
+        return [MSNoiseResult._from_folder(names, str(root), factory)
+                for names, _ in scan_lineages(root, category)]
 
     def get_stations(self) -> list:
         """Return station list as :class:`obspy.core.util.attribdict.AttribDict` objects.
@@ -444,7 +348,7 @@ class MSNoiseProject:
 
         if self._db is not None:
             from msnoise.api import get_stations as _get_stations
-            return _get_stations(self._db)
+            return list(_get_stations(self._db))
 
         import yaml
         yaml_path = Path(self.project_dir) / "project.yaml"

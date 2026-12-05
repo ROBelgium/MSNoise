@@ -378,8 +378,30 @@ class MSNoiseResult:
 
     @classmethod
     def list(cls, db, category: str, include_empty: bool = False) -> list:
-        """Return all done MSNoiseResult objects for a step category."""
-        from .core.workflow import get_done_lineages_for_category, get_workflow_steps
+        """Return all done MSNoiseResult objects for a step category.
+
+        ``cc`` and ``filter``: the CC outputs are stored per frequency band,
+        so one result per (cc lineage, filter_N) is returned, with the filter
+        in the lineage (ready for :meth:`get_ccf_raw`).
+        """
+        from .core.workflow import (get_done_lineages_for_category,
+                                    get_workflow_links, get_workflow_steps)
+        if category in ("cc", "filter"):
+            steps = {s.step_id: s for s in get_workflow_steps(db)}
+            children = {}
+            for lnk in get_workflow_links(db):
+                children.setdefault(lnk.from_step_id, []).append(lnk.to_step_id)
+            by_name = {s.step_name: s for s in steps.values()}
+            results = []
+            for names in get_done_lineages_for_category(db, "cc"):
+                cc = by_name.get(names[-1])
+                if cc is None:
+                    continue
+                for sid in sorted(children.get(cc.step_id, [])):
+                    st = steps.get(sid)
+                    if st is not None and st.category == "filter":
+                        results.append(cls(db, names + [st.step_name]))
+            return results
         results = []
         if include_empty:
             for step in get_workflow_steps(db):
@@ -793,7 +815,10 @@ class MSNoiseResult:
             child._bundle_root = getattr(self, "_bundle_root", self.output_folder)
             child._tmpdir = getattr(self, "_tmpdir", None)
             child.lineage_names = child_names
-            child.params = self.params          # shared MSNoiseParams (immutable)
+            factory = getattr(self, "_params_factory", None)
+            child._params_factory = factory
+            # project folders: the child's own layer; bundles: shared params
+            child.params = factory(child_names) if factory else self.params
             child.output_folder = self.output_folder
             child.category = child_cat
             child._present_categories = frozenset(
@@ -1232,18 +1257,22 @@ class MSNoiseResult:
                                               pair, components, mov_stack)
 
     @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
-    def get_dvv(self, pair_type="ALL", components=None, mov_stack=None):
+    def get_dvv(self, pair_type=None, components=None, mov_stack=None):
         """Load DVV aggregate results. Requires a DVV step in lineage.
 
-        :returns: :class:`xarray.Dataset` or dict of Datasets keyed by
-            ``(pair_type, comp, mov_stack)``.
+        :param pair_type: ``"CC"``, ``"SC"``, ``"AC"`` (``dvv_split_pair_type
+            = Y``, the default) or ``"ALL"`` (not split); ``None``: every
+            pair type present.
+        :returns: :class:`xarray.Dataset` when *pair_type*, *components* and
+            *mov_stack* are all given; else a dict of Datasets keyed by
+            ``(pair_type, comp, mov_stack)`` minus the arguments given.
         """
         from .core.io import xr_get_dvv_agg
         dvv_cat   = self.category
         lineage   = self._lineage_upstream_of(dvv_cat)
         step_name = self._step_name_for(dvv_cat)
         root      = self.output_folder
-        if components is not None and mov_stack is not None:
+        if pair_type is not None and components is not None and mov_stack is not None:
             return xr_get_dvv_agg(root, lineage, step_name, mov_stack,
                                    pair_type, components)
         base = os.path.join(root, *lineage, step_name, "_output")
@@ -1256,10 +1285,11 @@ class MSNoiseResult:
         for ms_dir in ms_dirs:
             ms_str   = os.path.basename(ms_dir)
             ms_tuple = tuple(ms_str.split("_", 1))
-            pattern  = (f"dvv_{pair_type}_*.nc" if components is None
-                        else f"dvv_{pair_type}_{components}.nc")
+            pattern  = f"dvv_{pair_type or '*'}_{components or '*'}.nc"
             for nc_file in self._discover(os.path.join(ms_dir, pattern)):
                 fname = os.path.splitext(os.path.basename(nc_file))[0]
+                if fname.startswith("dvv_pairs_"):
+                    continue
                 parts = fname.split("_", 2)
                 if len(parts) < 3:
                     continue
@@ -1278,7 +1308,7 @@ class MSNoiseResult:
         return results
 
     @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
-    def get_dvv_pairs(self, pair_type="ALL", components=None, mov_stack=None):
+    def get_dvv_pairs(self, pair_type=None, components=None, mov_stack=None):
         """Load per-pair dv/v time series. Requires a DVV step in lineage.
 
         Returns a Dataset with dims ``(pair, times)`` and variables ``dvv``
@@ -1308,7 +1338,7 @@ class MSNoiseResult:
         lineage   = self._lineage_upstream_of(dvv_cat)
         step_name = self._step_name_for(dvv_cat)
         root      = self.output_folder
-        if components is not None and mov_stack is not None:
+        if pair_type is not None and components is not None and mov_stack is not None:
             try:
                 return xr_get_dvv_pairs(root, lineage, step_name, mov_stack,
                                         pair_type, components)
@@ -1324,8 +1354,7 @@ class MSNoiseResult:
         for ms_dir in ms_dirs:
             ms_str   = os.path.basename(ms_dir)
             ms_tuple = tuple(ms_str.split("_", 1))
-            pattern  = (f"dvv_pairs_{pair_type}_*.nc" if components is None
-                        else f"dvv_pairs_{pair_type}_{components}.nc")
+            pattern  = f"dvv_pairs_{pair_type or '*'}_{components or '*'}.nc"
             for nc_file in self._discover(os.path.join(ms_dir, pattern)):
                 fname = os.path.splitext(os.path.basename(nc_file))[0]
                 # filename: dvv_pairs_<pt>_<comp>
@@ -1436,6 +1465,26 @@ class MSNoiseResult:
         return results
 
     # ── helpers ───────────────────────────────────────────────────────────────
+
+    @classmethod
+    def _from_folder(cls, lineage_names, output_folder, params_factory):
+        """Result read from an output folder, no database.
+
+        :param params_factory: ``f(lineage_names) -> MSNoiseParams``, also
+            used for the :meth:`branches` children.
+        """
+        inst = cls.__new__(cls)
+        inst._db = None
+        inst._bundle_root = output_folder
+        inst._tmpdir = None
+        inst._params_factory = params_factory
+        inst.lineage_names = list(lineage_names)
+        inst.params = params_factory(inst.lineage_names)
+        inst.output_folder = output_folder
+        inst.category = _step_prefix(inst.lineage_names[-1])
+        inst._present_categories = frozenset(
+            _step_prefix(n) for n in inst.lineage_names)
+        return inst
 
     def export_bundle(
         self,
