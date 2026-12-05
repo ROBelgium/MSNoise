@@ -1006,7 +1006,8 @@ def db_export_yaml(output, all_values):
 
 
 @db.command(name="dump")
-@click.option("--format", default="csv")
+@click.option("--format", default="csv", show_default=True,
+              help="File format (pandas writer name, e.g. csv).")
 def db_dump(format):
     """Dump the complete database to files (CSV by default).
     """
@@ -1032,8 +1033,10 @@ def db_dump(format):
 
 @db.command(name="import")
 @click.argument("table")
-@click.option("--format", default="csv")
-@click.option("--force", is_flag=True, default=False)
+@click.option("--format", default="csv", show_default=True,
+              help="File format (pandas writer name, e.g. csv).")
+@click.option("--force", is_flag=True, default=False,
+              help="Replace the existing table (default: fail if it exists).")
 def db_import(table, format, force):
     """
     Import MSNoise tables from files (CSV).
@@ -2449,7 +2452,10 @@ def cc_plot_interferogram(ctx, sta1, sta2,  preprocessid, ccid, filterid, stacki
 @click.option('-r', '--refilter', default=None,
               help='Refilter CCFs before plotting (e.g. 4:8 for filtering CCFs '
                    'between 4.0 and 8.0 Hz. This will update the plot title.')
-@click.option("--normalize", default="individual")
+@click.option("--normalize", default="individual", show_default=True,
+              type=click.Choice(["individual", "common", "none"]),
+              help="individual: each CCF by its max; common: all by the overall "
+                   "max; none.")
 @click.argument('extra_args', nargs=-1, type=click.UNPROCESSED,
                 callback=parse_extra_args)
 @click.pass_context
@@ -3100,20 +3106,21 @@ def utils_export_params(ctx, lineage, preprocessid, ccid, filterid, stackid,
 @utils.command(name="export-dvv")
 @click.option("-l", "--lineage", default=None, type=str,
               help="Slash-separated lineage string ending at a DVV step")
-@click.option("-p",   "--preprocessid",    default=1,    type=int)
-@click.option("-cc",  "--ccid",            default=1,    type=int)
-@click.option("-f",   "--filterid",        default=1,    type=int)
-@click.option("-s",   "--stackid",         default=1,    type=int)
-@click.option("-r",   "--refstackid",      default=1,    type=int)
-@click.option("-m",   "--mwcsid",          default=None, type=int)
-@click.option("-md",  "--mwcsdttid",       default=None, type=int)
-@click.option("-mdd", "--mwcsdvvid",       default=None, type=int)
-@click.option("-S",   "--stretchingid",    default=None, type=int)
-@click.option("-sd",  "--stretchingdvvid", default=None, type=int)
-@click.option("-W",   "--wctid",           default=None, type=int)
-@click.option("-wd",  "--wctdttid",        default=None, type=int)
-@click.option("-wdv", "--waveletdvvid",    default=None, type=int)
-@click.option("--pair-type",  default="CC", show_default=True)
+@click.option("-p",   "--preprocessid",    default=1,    type=int, help="preprocess_N set number.")
+@click.option("-cc",  "--ccid",            default=1,    type=int, help="cc_N set number.")
+@click.option("-f",   "--filterid",        default=1,    type=int, help="filter_N set number.")
+@click.option("-s",   "--stackid",         default=1,    type=int, help="stack_N set number.")
+@click.option("-r",   "--refstackid",      default=1,    type=int, help="refstack_N set number.")
+@click.option("-m",   "--mwcsid",          default=None, type=int, help="mwcs_N (MWCS branch).")
+@click.option("-md",  "--mwcsdttid",       default=None, type=int, help="mwcs_dtt_N.")
+@click.option("-mdd", "--mwcsdvvid",       default=None, type=int, help="mwcs_dtt_dvv_N.")
+@click.option("-S",   "--stretchingid",    default=None, type=int, help="stretching_N (stretching branch).")
+@click.option("-sd",  "--stretchingdvvid", default=None, type=int, help="stretching_dvv_N.")
+@click.option("-W",   "--wctid",           default=None, type=int, help="wavelet_N (wavelet branch).")
+@click.option("-wd",  "--wctdttid",        default=None, type=int, help="wavelet_dtt_N.")
+@click.option("-wdv", "--waveletdvvid",    default=None, type=int, help="wavelet_dtt_dvv_N.")
+@click.option("--pair-type",  default="CC", show_default=True,
+              help="CC (between stations), SC, AC or ALL.")
 @click.option("--components", default=None, type=str,
               help="Component to export (e.g. ZZ). Default: all.")
 @click.option("--mov-stack",  default=None, type=str,
