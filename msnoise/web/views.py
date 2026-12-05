@@ -1,0 +1,747 @@
+"""MSNoise web interface: task-oriented pages on top of the core functions.
+
+Every action here calls the same core function as the CLI
+(``core.config.set_config_values``, ``core.checks.check_project``,
+``core.actions.add_frequency_band``, ``core.workflow.reset_jobs`` …).
+"""
+import datetime
+import glob
+import json
+import os
+from collections import OrderedDict
+
+from flask import (Blueprint, abort, flash, g, jsonify, redirect,
+                   render_template, request, url_for)
+
+from . import meta
+from . import previews as pv
+
+bp = Blueprint("web", __name__, template_folder="templates",
+               static_folder="static", static_url_path="/ui-static")
+
+
+# ── per-request database session ─────────────────────────────────────────
+
+def db():
+    if "msn_db" not in g:
+        from ..core.db import connect
+        g.msn_db = connect()
+    return g.msn_db
+
+
+@bp.teardown_app_request
+def _close_db(exc=None):
+    s = g.pop("msn_db", None)
+    if s is not None:
+        try:
+            s.rollback()
+        finally:
+            s.close()
+
+
+# ── helpers ──────────────────────────────────────────────────────────────
+
+def _steps():
+    from ..msnoise_table_def import WorkflowStep
+    return db().query(WorkflowStep).all()
+
+
+def _step(step_name):
+    from ..msnoise_table_def import WorkflowStep
+    s = db().query(WorkflowStep).filter(WorkflowStep.step_name == step_name).first()
+    if s is None:
+        abort(404)
+    return s
+
+
+def _sidebar(counts=None):
+    """Sidebar groups -> one row per step category, with its sets."""
+    counts = counts or {}
+    groups = OrderedDict((k, {"title": t, "cats": OrderedDict()}) for k, t in meta.GROUPS)
+    for s in sorted(_steps(), key=lambda s: (meta.step_info(s.category)["order"],
+                                              s.set_number or 0)):
+        info = meta.step_info(s.category)
+        grp = groups.setdefault(info["group"], {"title": info["group"], "cats": OrderedDict()})
+        c = counts.get(s.step_name, {})
+        state = ("fail" if c.get("F") else "todo" if (c.get("T") or c.get("I"))
+                 else "done" if c.get("D") else "")
+        cat = grp["cats"].setdefault(s.category, {"title": info["title"], "sets": []})
+        cat["sets"].append({"name": s.step_name, "n": s.set_number,
+                            "active": s.is_active, "state": state})
+    out = []
+    for k, v in groups.items():
+        if not v["cats"]:
+            continue
+        cats = []
+        for cat, d in v["cats"].items():
+            states = {x["state"] for x in d["sets"]}
+            d["state"] = ("fail" if "fail" in states else "todo" if "todo" in states
+                          else "done" if "done" in states else "")
+            d["names"] = [x["name"] for x in d["sets"]]
+            cats.append(d)
+        out.append((k, {"title": v["title"], "cats": cats}))
+    return out
+
+
+@bp.app_context_processor
+def _inject():
+    if not request.blueprint == "web":
+        return {}
+    try:
+        from ..core.workflow import get_workflow_job_counts
+        counts = get_workflow_job_counts(db(), by_step=True)
+    except Exception:
+        counts = {}
+    failed = sum(v.get("F", 0) for v in counts.values()) if isinstance(counts, dict) else 0
+    return {"sidebar": _sidebar(counts if isinstance(counts, dict) else {}),
+            "n_failed": failed,
+            "project_dir": os.path.basename(os.getcwd()),
+            "msnoise_version": _version()}
+
+
+def _version():
+    try:
+        from .. import __version__
+        return __version__
+    except Exception:
+        return ""
+
+
+def _params_for(step, overrides=None):
+    """MSNoiseParams of one representative lineage ending at *step*
+    (with unsaved *overrides* applied, see core.checks.check_project)."""
+    from ..core.config import (get_params, get_merged_params_for_lineage,
+                               cast_config_value)
+    from ..core.workflow import get_lineages_to_step_id
+    gp = get_params(db())
+    for name, (raw, ptype) in (overrides or {}).get(("global", 1), {}).items():
+        try:
+            gp.global_[name] = cast_config_value(raw, ptype)
+        except (ValueError, SyntaxError, TypeError):
+            pass
+    if step.category == "global":
+        return gp, [step.step_name]
+    paths = get_lineages_to_step_id(db(), step.step_id, include_self=True, max_paths=50)
+    if not paths:
+        return gp, [step.step_name]
+    paths = sorted(paths, key=lambda pth: -sum(1 for x in pth if x.category == "stack"))
+    _, names, p = get_merged_params_for_lineage(db(), gp, None, paths[0],
+                                                overrides=overrides)
+    return p, names
+
+
+def band_label(step):
+    """'0.1–1 Hz' for steps under a single filter, '' otherwise."""
+    from ..core.workflow import get_lineages_to_step_id
+    if step.category in ("global", "preprocess", "cc", "psd", "psd_rms"):
+        return ""
+    cache = g.setdefault("msn_band", {})
+    if step.step_id in cache:
+        return cache[step.step_id]
+    try:
+        if step.category == "filter":
+            filters = {step.set_number}
+        else:
+            paths = get_lineages_to_step_id(db(), step.step_id, include_self=True,
+                                            max_paths=50)
+            filters = {x.set_number for pth in paths for x in pth if x.category == "filter"}
+        lbl = ""
+        if len(filters) == 1:
+            n = filters.pop()
+            rows = {r.name: r.value for r in _config_rows("filter", n)}
+            lbl = f"{float(rows['freqmin']):g}–{float(rows['freqmax']):g} Hz"
+        elif len(filters) > 1:
+            lbl = f"{len(filters)} bands"
+    except Exception:
+        lbl = ""
+    cache[step.step_id] = lbl
+    return lbl
+
+
+def _config_rows(category, set_number):
+    from ..msnoise_table_def import Config
+    return (db().query(Config).filter(Config.category == category,
+                                      Config.set_number == set_number)
+            .order_by(Config.ref).all())
+
+
+def _field(row):
+    ess = meta.step_info(row.category).get("essential", [])
+    pv_ = [v.strip() for v in (row.possible_values or "").split("/") if v.strip()]
+    kind = "text"
+    if (row.param_type or "") == "bool":
+        kind = "bool"
+    elif pv_:
+        kind = "select"
+    elif row.param_type in ("float", "int"):
+        kind = "number"
+    elif row.name in meta.DATE_PARAMS:
+        kind = "date"
+    elif row.param_type == "eval":
+        kind = "code"
+    val = row.value if row.value is not None else ""
+    return {"name": row.name, "value": val, "default": row.default_value or "",
+            "changed": (row.value or "") != (row.default_value or ""),
+            "help": meta.definition(row.category, row.name) or row.description or "",
+            "unit": meta.UNITS.get(row.name, ""),
+            "kind": kind, "choices": pv_, "type": row.param_type,
+            "essential": row.name in ess or not ess,
+            "order": ess.index(row.name) if row.name in ess else 999}
+
+
+def _context(step, p, names):
+    """Project data used by the previews of *step*."""
+    from ..core.checks import _distances
+    from ..msnoise_table_def import WorkflowStep, DataAvailability
+    from ..core.actions import _downstream
+    ctx = {}
+    s = db()
+    cat = step.category
+    filters = []
+    for f in s.query(WorkflowStep).filter(WorkflowStep.category == "filter").all():
+        rows = {r.name: r.value for r in _config_rows("filter", f.set_number)}
+        try:
+            filters.append((f.step_name, float(rows["freqmin"]), float(rows["freqmax"])))
+        except (KeyError, TypeError, ValueError):
+            pass
+    ctx["filters"] = filters
+    if cat in ("mwcs_dtt", "stretching", "wavelet_dtt"):
+        ctx["distances"] = _distances(s)
+    if cat == "filter":
+        down, _ = _downstream(s, step.step_id)
+        bands = []
+        for st in s.query(WorkflowStep).filter(WorkflowStep.step_id.in_(down)).all():
+            from ..core.actions import BAND_PARAMS
+            bp_ = BAND_PARAMS.get(st.category)
+            if not bp_ or st.category == "filter":
+                continue
+            rows = {r.name: r.value for r in _config_rows(st.category, st.set_number)}
+            try:
+                a, b = float(rows[bp_[0]]), float(rows[bp_[1]])
+            except (KeyError, TypeError, ValueError):
+                continue
+            col = pv.C["band2"]
+            try:
+                fa, fb = float(p.filter.freqmin), float(p.filter.freqmax)
+                if a < fa * 0.999 or b > fb * 1.001:
+                    col = pv.C["band3"]
+            except Exception:
+                pass
+            bands.append((st.step_name, a, b, col))
+        ctx["downstream_bands"] = bands
+    if cat in ("global", "refstack", "preprocess", "psd", "psd_rms"):
+        try:
+            from sqlalchemy import func
+            rows = (s.query(func.date(DataAvailability.starttime),
+                            func.count(func.distinct(DataAvailability.sta)),
+                            func.max(DataAvailability.samplerate))
+                    .group_by(func.date(DataAvailability.starttime)).all())
+            rows = sorted(r for r in rows if r[0] is not None)
+            if rows:
+                ctx["availability"] = ([str(r[0]) for r in rows], [int(r[1]) for r in rows])
+                ctx["raw_sampling_rate"] = max(float(r[2] or 0) for r in rows)
+        except Exception:
+            pass
+    if cat in ("mwcs", "mwcs_dtt", "stretching", "wavelet_dtt"):
+        try:
+            ctx["ref"] = pv.find_reference(p.global_.output_folder, names)
+        except Exception:
+            pass
+    if cat.endswith("_dvv"):
+        ctx["dvv"] = _load_dvv(p, names)
+    return ctx
+
+
+def _load_dvv(p, names):
+    try:
+        import xarray as xr
+        root = p.global_.output_folder
+        files = sorted(glob.glob(os.path.join(root, *names, "_output", "*", "dvv_*.nc")))
+        files = [f for f in files if not os.path.basename(f).startswith("dvv_pairs")]
+        if not files:
+            return None
+        series, unit = {}, "%"
+        for fpath in files[:6]:
+            with xr.open_dataset(fpath) as ds:
+                var = "weighted_mean" if "weighted_mean" in ds else "mean"
+                x = [str(t)[:19] for t in ds["times"].values]
+                y = [None if v != v else float(v) for v in ds[var].values]
+                unit = "%" if ds.attrs.get("dvv_unit", "percent") == "percent" else "fraction"
+                ms = os.path.basename(os.path.dirname(fpath))
+                lbl = os.path.basename(fpath)[4:-3].replace("_", " ")
+                series[f"{lbl} · {ms} · {var}"] = (x, y)
+        return {"series": series, "unit": unit,
+                "note": f"{len(files)} curve(s) on disk; first {len(series)} shown."}
+    except Exception:
+        return None
+
+
+def _issues_for(step, issues, param_names=None):
+    out = []
+    for i in issues:
+        if step.step_name in i.steps or (param_names and any(
+                pp.split(".", 1)[-1] in param_names and pp.split(".", 1)[0] == step.category
+                for pp in i.params)):
+            out.append(i)
+    return out
+
+
+# ── pages ────────────────────────────────────────────────────────────────
+
+@bp.route("/")
+def overview():
+    from ..core.checks import check_project
+    from ..core.workflow import get_workflow_job_counts
+    from ..msnoise_table_def import Station, DataSource, DataAvailability
+    from sqlalchemy import func
+    s = db()
+    try:
+        issues = check_project(s)
+    except Exception as e:
+        issues = []
+        flash(f"Checks failed: {e}", "danger")
+    counts = get_workflow_job_counts(s, by_step=True) or {}
+    steps = sorted(_steps(), key=lambda x: (meta.step_info(x.category)["order"], x.set_number or 0))
+    progress = []
+    for st in steps:
+        c = counts.get(st.step_name, {}) if isinstance(counts, dict) else {}
+        tot = sum(c.get(k, 0) for k in "TIDF")
+        if st.category in ("global", "filter") and not tot:
+            continue  # settings / pass-through steps have no jobs
+        progress.append({"name": st.step_name, "band": band_label(st),
+                         "title": meta.step_info(st.category)["title"],
+                         "icon": meta.step_info(st.category)["icon"],
+                         "T": c.get("T", 0), "I": c.get("I", 0), "D": c.get("D", 0),
+                         "F": c.get("F", 0), "total": tot})
+    da = s.query(func.min(DataAvailability.starttime), func.max(DataAvailability.endtime),
+                 func.count(DataAvailability.ref)).first()
+    summary = {
+        "stations": s.query(Station).filter(Station.used == True).count(),  # noqa: E712
+        "stations_all": s.query(Station).count(),
+        "sources": s.query(DataSource).count(),
+        "files": da[2] if da else 0,
+        "data_start": str(da[0])[:10] if da and da[0] else None,
+        "data_end": str(da[1])[:10] if da and da[1] else None,
+    }
+    from ..core.config import get_params
+    gp = get_params(s).global_
+    summary["startdate"], summary["enddate"] = gp.startdate, gp.enddate
+    summary["output"] = gp.output_folder
+    from ..msnoise_table_def import Job
+    n_jobs = s.query(Job).count()
+    n_done = sum(p_["D"] for p_ in progress)
+    n_todo = sum(p_["T"] + p_["I"] for p_ in progress)
+    srcs = s.query(DataSource).all()
+    default_dates = str(gp.startdate).startswith("1970") or str(gp.enddate).startswith("2100")
+    start = [
+        ("Tell MSNoise where the waveforms are",
+         bool(srcs) and all((x.uri or "").strip() for x in srcs),
+         "msnoise datasource set local --uri /path/to/SDS --structure SDS"),
+        ("Import the stations", summary["stations"] > 0,
+         "msnoise utils import-stationxml /path/to/stationxml/"),
+        ("Choose the processing period", not default_dates,
+         url_for("web.step_page", step_name="global_1")),
+        ("Scan the archive", summary["files"] > 0, "msnoise scan_archive --init"),
+        ("Create the jobs", n_jobs > 0, "msnoise new_jobs --init"),
+        ("Fix the parameter problems", not any(i.level == "error" for i in issues),
+         "see Checks below"),
+        ("Run the workflow", n_jobs > 0 and n_todo == 0 and n_done > 0,
+         "msnoise utils run_workflow"),
+    ]
+    return render_template("web/overview.html", issues=issues, progress=progress,
+                           summary=summary, page="overview", start=start)
+
+
+@bp.route("/step/<step_name>")
+def step_page(step_name, posted=None, errors=None):
+    from ..core.checks import check_project
+    step = _step(step_name)
+    info = meta.step_info(step.category)
+    fields = sorted((_field(r) for r in _config_rows(step.category, step.set_number)),
+                    key=lambda f: (not f["essential"], f["order"]))
+    overrides, n_changed = None, 0
+    if posted is not None:  # failed save: keep what the user typed
+        values, errors2 = _apply_form(step, posted)
+        errors = errors or errors2
+        overrides = _overrides(step, values)
+        n_changed = len(values)
+        for f in fields:
+            if f["kind"] == "bool":
+                f["value"] = "Y" if posted.get(f["name"]) in ("on", "Y", "true", "1") else "N"
+            elif f["name"] in posted:
+                f["value"] = posted.get(f["name"])
+    p, names = _params_for(step, overrides)
+    try:
+        issues = _issues_for(step, check_project(db(), overrides=overrides))
+    except Exception:
+        issues = []
+    figs = pv.previews_for(step.category, p, _context(step, p, names))
+    siblings = [(x.step_name, band_label(x)) for x in sorted(
+        (x for x in _steps() if x.category == step.category), key=lambda x: x.set_number)]
+    return render_template("web/step.html", step=step, info=info, fields=fields,
+                           issues=issues, figs=figs, lineage=names, page="step:" + step_name,
+                           siblings=siblings, errors=errors or {}, n_changed=n_changed,
+                           band=band_label(step))
+
+
+def _overrides(step, values):
+    rows = {r.name: r for r in _config_rows(step.category, step.set_number)}
+    return {(step.category, step.set_number):
+            {k: (v, rows[k].param_type) for k, v in values.items() if k in rows}}
+
+
+def _apply_form(step, form):
+    """Validate the posted values; returns (values, field_errors)."""
+    from ..core.config import _validate_config_row
+    rows = {r.name: r for r in _config_rows(step.category, step.set_number)}
+    values, errors = {}, {}
+    for name, row in rows.items():
+        if (row.param_type or "") == "bool":
+            raw = "Y" if form.get(name) in ("on", "Y", "true", "1") else "N"
+        elif name in form:
+            raw = form.get(name)
+        else:
+            continue
+        try:
+            stored = _validate_config_row(row, raw)
+        except ValueError as e:
+            errors[name] = str(e)
+            continue
+        if stored != (row.value or ""):
+            values[name] = raw
+    return values, errors
+
+
+@bp.route("/step/<step_name>/live", methods=["POST"])
+def step_live(step_name):
+    """Validate unsaved values and redraw checks + previews (nothing is saved)."""
+    from ..core.checks import check_project
+    step = _step(step_name)
+    values, errors = _apply_form(step, request.form)
+    ov = _overrides(step, values)
+    p, names = _params_for(step, ov)
+    issues = _issues_for(step, check_project(db(), overrides=ov), set(values) | set(errors))
+    figs = pv.previews_for(step.category, p, _context(step, p, names))
+    fields = [r.name for r in _config_rows(step.category, step.set_number)]
+    return render_template("web/_live.html", issues=issues, figs=figs, errors=errors,
+                           n_changed=len(values), step=step, oob=True,
+                           all_fields=fields)
+
+
+@bp.route("/step/<step_name>/save", methods=["POST"])
+def step_save(step_name):
+    from ..core.config import set_config_values
+    step = _step(step_name)
+    values, errors = _apply_form(step, request.form)
+    if errors:
+        flash(f"Nothing saved: {len(errors)} value(s) are not valid (in red below). "
+              f"Your other edits are kept.", "danger")
+        return step_page(step_name, posted=request.form, errors=errors), 400
+    if not values:
+        flash("Nothing changed.", "secondary")
+        return redirect(url_for("web.step_page", step_name=step_name))
+    try:
+        changed = set_config_values(db(), step.category, step.set_number, values)
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("web.step_page", step_name=step_name))
+    flash(f"Saved {len(changed)} parameter(s): {', '.join(changed)}. Results "
+          f"already computed are not updated: reset this step to recompute.",
+          "success")
+    return redirect(url_for("web.step_page", step_name=step_name))
+
+
+
+# ── parameters: every config set, indented like the workflow ─────────────
+
+@bp.route("/parameters")
+def parameters():
+    from ..core.checks import check_project
+    from ..core.workflow import get_workflow_job_counts
+    from ..msnoise_table_def import Config
+    s = db()
+    try:
+        issues = check_project(s)
+    except Exception:
+        issues = []
+    counts = get_workflow_job_counts(s, by_step=True) or {}
+    steps = {x.step_name: x for x in _steps()}
+    sets = {}
+    for c in s.query(Config).filter(Config.set_number.isnot(None)).all():
+        d = sets.setdefault((c.category, c.set_number), {"n": 0, "changed": 0})
+        d["n"] += 1
+        if (c.value or "") != (c.default_value or ""):
+            d["changed"] += 1
+    rows = []
+    for (cat, n), d in sorted(sets.items(), key=lambda kv: (
+            meta.step_info(kv[0][0])["order"], kv[0][1] or 0)):
+        name = f"{cat}_{n}"
+        info = meta.step_info(cat)
+        st = steps.get(name)
+        c = counts.get(name, {}) if isinstance(counts, dict) else {}
+        mine = [i for i in issues if name in i.steps]
+        rows.append({"cat": cat, "n": n, "name": name, "title": info["title"],
+                     "band": band_label(st) if st is not None else "",
+                     "depth": meta.DEPTH.get(cat, 1), "group": info["group"],
+                     "params": d["n"], "changed": d["changed"],
+                     "has_step": st is not None, "active": bool(st and st.is_active),
+                     "err": sum(1 for i in mine if i.level == "error"),
+                     "warn": sum(1 for i in mine if i.level == "warning"),
+                     "D": c.get("D", 0), "F": c.get("F", 0),
+                     "T": c.get("T", 0) + c.get("I", 0),
+                     "what": info.get("what", "")})
+    return render_template("web/parameters.html", rows=rows, page="parameters")
+
+
+@bp.route("/parameters/<category>/new", methods=["POST"])
+def param_new(category):
+    from ..core.config import create_config_set
+    from ..core.workflow import add_step_like
+    if category == "global":
+        abort(400)
+    n = create_config_set(db(), category)
+    if n is None:
+        flash(f"Unknown step type {category!r}.", "danger")
+        return redirect(url_for("web.parameters"))
+    add_step_like(db(), category, n)
+    flash(f"Created {category}_{n} with the default values, next to "
+          f"{category}_1 in the workflow (same inputs and outputs).", "success")
+    return redirect(url_for("web.step_page", step_name=f"{category}_{n}"))
+
+
+@bp.route("/parameters/<category>/<int:n>/copy", methods=["POST"])
+def param_copy(category, n):
+    from ..core.config import copy_config_set
+    from ..core.workflow import add_step_like
+    if category == "global":
+        abort(400)
+    try:
+        m = copy_config_set(db(), category, n)
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("web.parameters"))
+    add_step_like(db(), category, m, like=f"{category}_{n}")
+    flash(f"Copied {category}_{n} to {category}_{m}, next to it in the workflow "
+          f"(same inputs and outputs). To process a new frequency band, use "
+          f"Add a frequency band on the Workflow page instead.", "success")
+    return redirect(url_for("web.step_page", step_name=f"{category}_{m}"))
+
+
+@bp.route("/parameters/<category>/<int:n>/delete", methods=["POST"])
+def param_delete(category, n):
+    from ..core.config import delete_config_set
+    if category == "global":
+        abort(400)
+    try:
+        delete_config_set(db(), category, n,
+                          cascade=request.form.get("cascade") == "1")
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for("web.parameters"))
+    flash(f"Deleted {category}_{n}.", "success")
+    return redirect(url_for("web.parameters"))
+
+
+@bp.route("/workflow")
+def workflow():
+    from ..msnoise_table_def import WorkflowLink
+    steps = _steps()
+    links = db().query(WorkflowLink).all()
+    graph = _layout(steps, links)
+    return render_template("web/workflow.html", graph=graph, page="workflow")
+
+
+def _layout(steps, links):
+    """Layered layout (column = depth in the DAG) for an SVG drawing."""
+    byid = {s.step_id: s for s in steps}
+    parents = {s.step_id: [] for s in steps}
+    for l in links:
+        if l.to_step_id in parents and l.from_step_id in byid:
+            parents[l.to_step_id].append(l.from_step_id)
+    depth = {}
+
+    def d(i, seen=()):
+        if i in depth:
+            return depth[i]
+        if i in seen:
+            return 0
+        ps = parents.get(i, [])
+        depth[i] = 0 if not ps else 1 + max(d(p, seen + (i,)) for p in ps)
+        return depth[i]
+    for s in steps:
+        d(s.step_id)
+    bands = {s.step_id: band_label(s) for s in steps}
+    # one lane per frequency band: sort each column by the band of its filter
+    fset = {}
+    for s in steps:
+        if s.category == "filter":
+            fset[bands[s.step_id]] = s.set_number
+
+    def lane(s):
+        b = bands[s.step_id]
+        if s.category in ("psd", "psd_rms"):
+            return (2, 0)
+        return (1, fset.get(b, 0)) if b else (0, 0)
+    cols = {}
+    for s in sorted(steps, key=lambda s: (lane(s), meta.step_info(s.category)["order"],
+                                          s.set_number or 0)):
+        cols.setdefault(depth[s.step_id], []).append(s)
+    W, H, dx, dy = 158, 54, 186, 68
+    nodes, pos = [], {}
+    for c, col in sorted(cols.items()):
+        for r, s in enumerate(col):
+            x, y = 20 + c * dx, 20 + r * dy
+            pos[s.step_id] = (x, y)
+            info = meta.step_info(s.category)
+            nodes.append({"x": x, "y": y, "w": W, "h": H, "name": s.step_name,
+                          "title": info["title"], "group": info["group"],
+                          "active": s.is_active, "band": bands[s.step_id]})
+    edges = []
+    for l in links:
+        if l.from_step_id in pos and l.to_step_id in pos:
+            (x1, y1), (x2, y2) = pos[l.from_step_id], pos[l.to_step_id]
+            edges.append({"x1": x1 + W, "y1": y1 + H / 2, "x2": x2, "y2": y2 + H / 2})
+    width = 40 + (max(cols) + 1) * dx if cols else 400
+    height = 40 + max(len(c) for c in cols.values()) * dy if cols else 200
+    return {"nodes": nodes, "edges": edges, "width": width, "height": height}
+
+
+@bp.route("/workflow/add-band", methods=["POST"])
+def add_band():
+    from ..core.actions import add_frequency_band
+    try:
+        names = add_frequency_band(db(), request.form["freqmin"], request.form["freqmax"],
+                                   int(request.form.get("from_filter", 1)))
+    except (ValueError, KeyError) as e:
+        flash(f"Could not add the band: {e}", "danger")
+        return redirect(url_for("web.workflow"))
+    flash(f"New band {request.form['freqmin']}–{request.form['freqmax']} Hz: "
+          f"{', '.join(names.values())}. The cross-correlation step applies the "
+          f"filters, so it must run again to fill the new band: Jobs → "
+          f"Cross-correlation → Recompute (the existing bands are recomputed too).",
+          "success")
+    return redirect(url_for("web.workflow"))
+
+
+@bp.route("/jobs")
+def jobs():
+    from ..core.workflow import get_workflow_job_counts
+    from ..msnoise_table_def import Job, WorkflowStep, Lineage
+    s = db()
+    counts = get_workflow_job_counts(s, by_step=True) or {}
+    steps = sorted(_steps(), key=lambda x: (meta.step_info(x.category)["order"], x.set_number or 0))
+    flag = request.args.get("flag", "F")
+    step_name = request.args.get("step")
+    q = (s.query(Job, WorkflowStep.step_name, Lineage.lineage_str)
+         .join(WorkflowStep, Job.step_id == WorkflowStep.step_id)
+         .outerjoin(Lineage, Job.lineage_id == Lineage.lineage_id))
+    if flag in ("T", "I", "D", "F"):
+        q = q.filter(Job.flag == flag)
+    if step_name:
+        q = q.filter(WorkflowStep.step_name == step_name)
+    rows = q.order_by(Job.lastmod.desc()).limit(200).all()
+    from ..core.actions import _downstream
+    down = {}
+    for st in steps:
+        ids, _ = _downstream(s, st.step_id)
+        down[st.step_name] = (len(ids), sum(sum(counts.get(x.step_name, {}).values())
+                                            for x in steps if x.step_id in ids))
+    steps = [st for st in steps if sum(counts.get(st.step_name, {}).values())
+             or st.category not in ("global", "filter")]
+    return render_template("web/jobs.html", counts=counts, steps=steps, rows=rows, down=down,
+                           flag=flag, step_name=step_name, page="jobs")
+
+
+@bp.route("/jobs/reset/<step_name>", methods=["POST"])
+def jobs_reset(step_name):
+    """Same as 'msnoise reset <step> [-a] [-d]'."""
+    from ..core.workflow import reset_jobs
+    step = _step(step_name)
+    which = request.form.get("which", "failed")
+    down = request.form.get("downstream") == "1"
+    try:
+        reset_jobs(db(), step.step_name, alljobs=(which == "all"), downstream=down,
+                   reset_i=(which == "all"))
+        db().commit()
+        flash(f"Reset {'all' if which == 'all' else 'failed'} jobs of "
+              f"{step_name}{' and downstream' if down else ''}. Run the workflow "
+              f"to recompute.", "success")
+    except Exception as e:
+        flash(f"Reset failed: {e}", "danger")
+    return redirect(request.referrer or url_for("web.jobs"))
+
+
+@bp.route("/data")
+def data():
+    from ..msnoise_table_def import Station, DataSource
+    s = db()
+    stations = s.query(Station).order_by(Station.net, Station.sta).all()
+    sources = s.query(DataSource).all()
+    pts = [{"lon": st.X, "lat": st.Y, "name": f"{st.net}.{st.sta}", "used": bool(st.used)}
+           for st in stations if st.X is not None and st.Y is not None]
+    fig = None
+    if pts:
+        fig = {"data": [
+            {"x": [p["lon"] for p in pts if p["used"]], "y": [p["lat"] for p in pts if p["used"]],
+             "text": [p["name"] for p in pts if p["used"]], "mode": "markers+text",
+             "textposition": "top center", "name": "used",
+             "marker": {"symbol": "triangle-up", "size": 13, "color": pv.C["main"]}},
+            {"x": [p["lon"] for p in pts if not p["used"]], "y": [p["lat"] for p in pts if not p["used"]],
+             "text": [p["name"] for p in pts if not p["used"]], "mode": "markers+text",
+             "textposition": "top center", "name": "not used",
+             "marker": {"symbol": "triangle-up", "size": 11, "color": pv.C["muted"]}}],
+            "layout": {"height": 420, "margin": {"l": 50, "r": 10, "t": 10, "b": 40},
+                       "xaxis": {"title": {"text": "Longitude (°)"}},
+                       "yaxis": {"title": {"text": "Latitude (°)"}, "scaleanchor": "x",
+                                 "scaleratio": 1.0 / max(0.2, __import__("math").cos(
+                                     __import__("math").radians(sum(p["lat"] for p in pts) / len(pts))))},
+                       "hovermode": "closest", "legend": {"orientation": "h"}}}
+    ctx = {}
+    gstep = next((x for x in _steps() if x.category == "global"), None)
+    avail = None
+    if gstep is not None:
+        p, names = _params_for(gstep)
+        avail = pv.previews_for("global", p, _context(gstep, p, names))
+    return render_template("web/data.html", stations=stations, sources=sources,
+                           fig=fig, avail=avail, page="data")
+
+
+@bp.route("/results")
+def results():
+    out = []
+    for st in sorted(_steps(), key=lambda x: (meta.step_info(x.category)["order"], x.set_number or 0)):
+        if not st.category.endswith("_dvv"):
+            continue
+        p, names = _params_for(st)
+        figs = pv.previews_for(st.category, p, {"dvv": _load_dvv(p, names)})
+        out.append((st, figs))
+    return render_template("web/results.html", blocks=out, page="results")
+
+
+@bp.route("/api/check")
+def api_check():
+    from ..core.checks import check_project
+    return jsonify([i.as_dict() for i in check_project(db())])
+
+
+def _compact(o):
+    """Round floats to 5 significant digits: previews stay small."""
+    if isinstance(o, float):
+        return float(f"{o:.5g}") if o == o else None
+    if isinstance(o, dict):
+        return {k: _compact(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_compact(v) for v in o]
+    return o
+
+
+@bp.app_template_filter("tojson_fig")
+def tojson_fig(fig):
+    return json.dumps(_compact({"data": fig.get("data", []),
+                                "layout": fig.get("layout", {})}),
+                      default=str, separators=(",", ":"))
+
+
+def register(app):
+    """Attach the web interface to *app* (the msnoise admin Flask app)."""
+    app.register_blueprint(bp)

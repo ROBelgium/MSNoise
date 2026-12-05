@@ -7,6 +7,7 @@ __all__ = [
     "create_workflow_link",
     "create_workflow_links_from_steps",
     "wire_new_config_sets",
+    "add_step_like",
     "create_workflow_step",
     "create_workflow_steps_from_config_sets",
     "extend_days",
@@ -987,6 +988,41 @@ def wire_new_config_sets(session):
         return 0, 0, None
     n_links, _, err = create_workflow_links_from_steps(session, step_ids=new)
     return n_steps, n_links, err
+
+
+def add_step_like(session, category, set_number, like=None):
+    """Create the workflow step of config set *category*_*set_number* as a
+    sibling of an existing step: same upstream and downstream links.
+
+    *like* is a step name; default: the lowest-numbered step of the same
+    category. Without any step of that category, falls back to
+    :func:`wire_new_config_sets`. Unlike the all-to-all wiring, a copied MWCS
+    set stays in the band of the set it was copied from.
+
+    :returns: ``(step_name, n_links)``
+    """
+    name = f"{category}_{set_number}"
+    if session.query(WorkflowStep).filter(WorkflowStep.step_name == name).first():
+        return name, 0
+    q = session.query(WorkflowStep).filter(WorkflowStep.category == category)
+    ref = (q.filter(WorkflowStep.step_name == like).first() if like
+           else q.order_by(WorkflowStep.set_number).first())
+    if ref is None:
+        _, n, err = wire_new_config_sets(session)
+        if err:
+            raise ValueError(err)
+        return name, n
+    new = create_workflow_step(session, name, category, set_number,
+                               description=f"variant of {ref.step_name}", validate=False)
+    n = 0
+    for l in session.query(WorkflowLink).filter(WorkflowLink.to_step_id == ref.step_id).all():
+        create_workflow_link(session, l.from_step_id, new.step_id, validate=False)
+        n += 1
+    for l in session.query(WorkflowLink).filter(WorkflowLink.from_step_id == ref.step_id).all():
+        create_workflow_link(session, new.step_id, l.to_step_id, validate=False)
+        n += 1
+    session.commit()
+    return name, n
 
 
 def _get_or_create_lineage_id(session, lineage_str):
