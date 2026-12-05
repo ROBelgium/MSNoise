@@ -756,6 +756,15 @@ def db_upgrade():
             "then copy your settings and stations (see the 'Coming from "
             "MSNoise 1.x' page of the documentation).")
 
+    # tables added by newer versions (e.g. workflow_link_scopes)
+    from ..msnoise_table_def import declare_tables as _dt
+    from sqlalchemy import inspect as _insp
+    _before = set(_insp(db.get_bind()).get_table_names())
+    _dt(dbini.prefix).Base.metadata.create_all(db.get_bind(), checkfirst=True)
+    _new = sorted(set(_insp(db.get_bind()).get_table_names()) - _before)
+    if _new:
+        click.echo(f"✓ New table(s): {', '.join(_new)}")
+
     config_dir = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         "config"
@@ -1109,6 +1118,66 @@ def config_explain(ctx, name):
             _print_issues(issues)
     finally:
         db.close()
+
+
+@config.command(name='links')
+def config_links():
+    """List the workflow links and the lineages they are limited to."""
+    from ..core.db import connect
+    from ..core.workflow import get_link_scopes
+    from ..msnoise_table_def import WorkflowLink, WorkflowStep
+    db = connect()
+    names = {s.step_id: s.step_name for s in db.query(WorkflowStep).all()}
+    scopes = get_link_scopes(db)
+    for l in sorted(db.query(WorkflowLink).all(),
+                    key=lambda l: (names.get(l.from_step_id, ""), names.get(l.to_step_id, ""))):
+        a, b = names.get(l.from_step_id), names.get(l.to_step_id)
+        via = scopes.get((a, b))
+        click.echo(f"{a:>20s} → {b:<20s}" + (f" only after {' or '.join(sorted(via))}"
+                                                if via else ""))
+    db.close()
+
+
+@config.command(name='link')
+@click.argument('from_step', required=False)
+@click.argument('to_step', required=False)
+@click.option('--via', multiple=True, metavar='STEP',
+              help='Use the link only for lineages through STEP (repeat for '
+                   'several: any of them).')
+@click.option('--all', 'all_lineages', is_flag=True,
+              help='Remove the restriction: the link is used by every lineage.')
+@click.option('--prune', 'prune_only', is_flag=True,
+              help='Only delete jobs on lineages excluded by the current scopes.')
+def config_link(from_step, to_step, via, all_lineages, prune_only):
+    """Limit the link FROM_STEP → TO_STEP to some lineages.
+
+    \b
+    Example: two moving stacks share mwcs_1; mwcs_dtt_1 for stack_1 only,
+    mwcs_dtt_2 for stack_2 only:
+      msnoise config link mwcs_1 mwcs_dtt_1 --via stack_1
+      msnoise config link mwcs_1 mwcs_dtt_2 --via stack_2
+    Jobs already created on excluded lineages are deleted (files are kept).
+    """
+    from ..core.db import connect
+    from ..core.workflow import set_link_scope, prune_disallowed_jobs
+    db = connect()
+    try:
+        if prune_only:
+            n = prune_disallowed_jobs(db)
+            click.echo(f"✓ {n} job(s) deleted.")
+            return
+        if not (from_step and to_step):
+            raise click.UsageError("FROM_STEP and TO_STEP are required.")
+        if not via and not all_lineages:
+            raise click.UsageError("Give --via STEP (one or more), or --all.")
+        n = set_link_scope(db, from_step, to_step, () if all_lineages else via)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    finally:
+        db.close()
+    click.echo(f"✓ {from_step} → {to_step}: "
+               + ("every lineage." if all_lineages else f"only after {' or '.join(via)}.")
+               + (f" {n} job(s) on excluded lineages deleted." if n else ""))
 
 
 @config.command(name='check')
@@ -1709,14 +1778,20 @@ def show_workflow_graph(ctx):
     click.echo('Workflow graph (step → next steps):')
     seen = set()
 
-    def _walk(nid, depth):
+    from ..core.workflow import get_link_scopes
+    scopes = get_link_scopes(session)
+
+    def _walk(nid, depth, parent=None):
         mark = " (see above)" if nid in seen else ""
-        click.echo("  " + "    " * depth + ("└─ " if depth else "") + names.get(nid, str(nid)) + mark)
+        via = scopes.get((names.get(parent), names.get(nid))) if parent else None
+        via_txt = f"  [only after {' or '.join(sorted(via))}]" if via else ""
+        click.echo("  " + "    " * depth + ("└─ " if depth else "")
+                   + names.get(nid, str(nid)) + via_txt + mark)
         if nid in seen:
             return
         seen.add(nid)
         for c in sorted(children.get(nid, []), key=lambda i: names.get(i, "")):
-            _walk(c, depth + 1)
+            _walk(c, depth + 1, nid)
 
     for n in graph['nodes']:
         if n["id"] not in has_parent:
