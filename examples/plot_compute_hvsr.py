@@ -63,8 +63,11 @@ from msnoise.results import MSNoiseResult
 # connect to the database
 db = connect()
 
-# Build a result object at the stack step (filter 2 for HVSR)
-result = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=2, stack=1)
+# Result object at the stack step: the first stack computed from filter 2
+# (the HVSR band), else from filter 1
+stacks = MSNoiseResult.list(db, "stack")
+result = next((r for r in stacks if "filter_2" in r.lineage_names), stacks[0])
+print("Using", "/".join(result.lineage_names))
 params = result.params
 
 # warn when the configuration does not preserve relative amplitudes

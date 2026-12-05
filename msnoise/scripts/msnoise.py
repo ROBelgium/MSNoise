@@ -83,6 +83,7 @@ _TOP_ALIASES = {
 
 
 class OrderedGroup(TolerantGroup):
+    """Click group listing sub-commands in definition order."""
     def list_commands(self, ctx):
         return self.commands.keys()
 
@@ -130,6 +131,7 @@ def run_threaded(main_func, ctx, *args, **kwargs):
 
 
 def parse_extra_args(ctx, param, extra_args):
+    """Click callback: turn ``key=value`` extra arguments into a dict."""
     # extra_args = extra_args.split(" ")
     kwargs = {}
     for e in extra_args:
@@ -329,12 +331,23 @@ def info_plugins(db):
                     'the next thread. Defaults to [1] second ')
 @click.option('-c', '--custom', default=False, is_flag=True, help='Use custom \
  file for plots. To use this, copy the plot script here and edit it.')
-@click.option('-v', '--verbose', is_flag=True, callback=validate_verbosity)
+@click.option('-v', '--verbose', is_flag=True, callback=validate_verbosity,
+              help='Log DEBUG messages.')
 @click.option('-q', '--quiet', is_flag=True, default=False,
-              callback=validate_verbosity)
+              callback=validate_verbosity, help='Log warnings and errors only.')
 @click.version_option(__version__)
 @click.pass_context
 def cli(ctx, threads, delay, custom, verbose, quiet):
+    """MSNoise: ambient seismic noise monitoring (dv/v) and PSD analysis.
+
+    Run commands from the project folder (where db.ini is).
+
+    \b
+      msnoise db init              new project
+      msnoise info                 status, jobs, next step
+      msnoise utils run_workflow   process everything to do
+      msnoise admin                web interface
+    """
     ctx.obj['MSNOISE_threads'] = threads
     ctx.obj['MSNOISE_threadsdelay'] = delay
     ctx.obj['MSNOISE_custom'] = custom
@@ -4152,6 +4165,7 @@ def project_import(pointer, levels, project_dir, with_jobs):
 
 
 def run():
+    """Console entry point: run the CLI, log MSNoiseError without a traceback."""
     try:
         cli(obj={})
     except MSNoiseError as e:

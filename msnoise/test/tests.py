@@ -1819,12 +1819,11 @@ def test_120011_msnoise_result_get_ref():
                                 stack=1, refstack=1)
     all_refs = r.get_ref()
     assert isinstance(all_refs, dict)
-    if all_refs:
-        first_key = next(iter(all_refs))
-        pair_k, comp_k = first_key
-        ds = r.get_ref(pair_k, comp_k)
-        import xarray as xr
-        assert isinstance(ds, xr.DataArray)
+    assert all_refs, "REF files exist under filter_1/refstack_1 (no stack_N)"
+    pair_k, comp_k = next(iter(all_refs))
+    ds = r.get_ref(pair_k, comp_k)
+    import xarray as xr
+    assert isinstance(ds, xr.DataArray)
     db.close()
 
 

@@ -1147,7 +1147,10 @@ class MSNoiseResult:
         from .core.io import xr_get_ref
         from .core.workflow import get_t_axis
 
-        lineage = self._lineage_through("refstack")
+        from .core.workflow import _strip_stack_from_lineage
+        # the REF is written under …/filter_N/refstack_M (no stack_N),
+        # even when the lineage reads …/stack_N/refstack_M
+        lineage = _strip_stack_from_lineage(self._lineage_through("refstack"))
         taxis = get_t_axis(self.params)
         root = self.output_folder
 
