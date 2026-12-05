@@ -1,0 +1,63 @@
+name: Future Python (pip)
+
+# "Testing the future": the next Python release, installed with pip only.
+# conda-forge has no obspy build for it yet, so everything comes from PyPI
+# (obspy is built from its sdist when no wheel exists). Informational: these
+# jobs never block a merge. Keep this PR open and rebase it on master to
+# re-run.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  future:
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    if: |
+      !contains(github.event.head_commit.message, '+ONLYDOCS')
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.15']
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
+          cache: pip
+
+      - name: Install MSNoise and dependencies (pip)
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[test]" pytest-cov
+
+      - name: Versions
+        shell: bash
+        run: |
+          python -c "import sys, numpy, scipy, pandas, obspy, xarray; print(sys.version); print('numpy', numpy.__version__, 'scipy', scipy.__version__, 'pandas', pandas.__version__, 'obspy', obspy.__version__, 'xarray', xarray.__version__)"
+
+      - name: Smoke test suite
+        shell: bash
+        env:
+          MPLBACKEND: Agg
+        run: pytest -q msnoise/test/test_smoke.py
+
+      - name: Full test suite
+        if: always()
+        shell: bash
+        env:
+          MPLBACKEND: Agg
+        run: pytest -q msnoise/test/tests.py msnoise/test/test_fdsn.py msnoise/test/test_core_units.py tests
