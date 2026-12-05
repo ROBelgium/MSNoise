@@ -975,6 +975,13 @@ def xr_get_dvv_pairs(root, lineage, step_name, mov_stack,
 
 
 
+def _is_yes(value):
+    """True for config booleans, whether parsed (``True``) or raw ("Y")."""
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().upper() in ("Y", "YES", "TRUE", "1")
+
+
 def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                         parent_category: str, mov_stack, component: str,
                         pair_type: str, pairs, params,
@@ -1016,10 +1023,10 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     dtt_lineage = list(parent_lineage)
 
     quality_min    = params.category_layer.dvv_quality_min
-    do_weighted    = str(params.category_layer.dvv_weighted_mean).upper() == "Y"
-    do_trimmed     = str(params.category_layer.dvv_trimmed_mean).upper() == "Y"
+    do_weighted    = _is_yes(params.category_layer.dvv_weighted_mean)
+    do_trimmed     = _is_yes(params.category_layer.dvv_trimmed_mean)
     trim_sigma     = params.category_layer.dvv_trim_limit
-    out_percent    = str(params.category_layer.dvv_output_percent).upper() == "Y"
+    out_percent    = _is_yes(params.category_layer.dvv_output_percent)
     percentile_str = params.category_layer.dvv_percentiles
     percentiles    = [float(p) for p in str(percentile_str).split(",") if p.strip()]
 

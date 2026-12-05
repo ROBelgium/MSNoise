@@ -781,7 +781,6 @@ def db_upgrade():
                         param_type=param_type,
                         description=definition,
                         possible_values=possible_values,
-                        used=True,
                     ))
                     added += 1
 
@@ -790,11 +789,9 @@ def db_upgrade():
     click.echo(f"✓ DB upgrade complete: {added} new parameter(s) added across "
                f"{len(csv_files)} categories.")
     try:
-        from ..core.workflow import (create_workflow_steps_from_config_sets,
-                                     create_workflow_links_from_steps)
+        from ..core.workflow import wire_new_config_sets
         _db = connect()
-        n_steps, _, _ = create_workflow_steps_from_config_sets(_db)
-        n_links, _, _ = create_workflow_links_from_steps(_db)
+        n_steps, n_links, _ = wire_new_config_sets(_db)
         _db.close()
         if n_steps or n_links:
             click.echo(f"✓ Workflow: {n_steps} step(s) and {n_links} link(s) "
@@ -1226,8 +1223,7 @@ def create_set(ctx, set_name, wire):
     """
     from ..core.config import create_config_set
     from ..core.db import connect
-    from ..core.workflow import (create_workflow_steps_from_config_sets,
-                                 create_workflow_links_from_steps)
+    from ..core.workflow import wire_new_config_sets
 
     db = connect()
     try:
@@ -1238,10 +1234,9 @@ def create_set(ctx, set_name, wire):
         click.echo(f"✓ Config set {set_name}_{set_number} created "
                    f"(edit with 'msnoise config set {set_name}.{set_number}.<name> VALUE').")
         if wire:
-            n_steps, _, err1 = create_workflow_steps_from_config_sets(db)
-            n_links, _, err2 = create_workflow_links_from_steps(db)
-            if err1 or err2:
-                click.echo(f"⚠ Workflow wiring: {err1 or err2}", err=True)
+            n_steps, n_links, err = wire_new_config_sets(db)
+            if err:
+                click.echo(f"⚠ Workflow wiring: {err}", err=True)
             else:
                 click.echo(f"✓ Workflow: {n_steps} step(s), {n_links} link(s) added. "
                            f"Check with 'msnoise config show-workflow-graph'.")

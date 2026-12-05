@@ -6,6 +6,7 @@ __all__ = [
     "compute_rolling_ref",
     "create_workflow_link",
     "create_workflow_links_from_steps",
+    "wire_new_config_sets",
     "create_workflow_step",
     "create_workflow_steps_from_config_sets",
     "extend_days",
@@ -908,7 +909,7 @@ def create_workflow_steps_from_config_sets(session):
 
 
 
-def create_workflow_links_from_steps(session):
+def create_workflow_links_from_steps(session, step_ids=None):
     """
     Create workflow links automatically between existing workflow steps,
     following the DAG defined by :func:`get_workflow_chains`.
@@ -919,10 +920,15 @@ def create_workflow_links_from_steps(session):
     unwanted links via the admin UI.  The DAG is determined entirely by
     ``WorkflowLink`` rows.
 
+    If *step_ids* is given, only links that start or end at one of these
+    steps are created, so links the user removed between existing steps are
+    not re-added (see :func:`wire_new_config_sets`).
+
     Returns:
         tuple: (created_count, existing_count, error_message)
     """
     try:
+        only = None if step_ids is None else set(step_ids)
         steps = session.query(WorkflowStep).all()
         steps_by_category: dict[str, list] = {}
         for step in steps:
@@ -940,6 +946,10 @@ def create_workflow_links_from_steps(session):
                     if target_category not in steps_by_category:
                         continue
                     for target_step in steps_by_category[target_category]:
+                        if only is not None and not (
+                                source_step.step_id in only
+                                or target_step.step_id in only):
+                            continue
                         existing_link = session.query(WorkflowLink).filter(
                             WorkflowLink.from_step_id == source_step.step_id,
                             WorkflowLink.to_step_id == target_step.step_id,
@@ -955,6 +965,26 @@ def create_workflow_links_from_steps(session):
 
     except Exception as e:
         return 0, 0, str(e)
+
+def wire_new_config_sets(session):
+    """Create workflow steps for config sets that have none, and link only
+    those new steps (to every step of the neighbouring categories).
+
+    Existing steps keep their links as the user left them.
+
+    Returns:
+        tuple: (n_steps, n_links, error_message)
+    """
+    before = {s.step_id for s in session.query(WorkflowStep).all()}
+    n_steps, _, err = create_workflow_steps_from_config_sets(session)
+    if err:
+        return 0, 0, err
+    new = {s.step_id for s in session.query(WorkflowStep).all()} - before
+    if not new:
+        return 0, 0, None
+    n_links, _, err = create_workflow_links_from_steps(session, step_ids=new)
+    return n_steps, n_links, err
+
 
 def _get_or_create_lineage_id(session, lineage_str):
     """Return the lineage_id for *lineage_str*, creating a Lineage row if needed.
