@@ -382,11 +382,13 @@ def main(loglevel="INFO"):
                         missing_ref = True
                         continue
 
-                # Zero data outside the lag window on the fixed reference
-                apply_coda_mask(ref, mid, minlag, maxlag2, goal_sampling_rate, sides=sides)
-
-                # Pre-build the full stretched-reference matrix (nstr x n_samples)
+                # Stretch the FULL reference, then keep the lag window on
+                # every stretched row (as on the current CCFs).  Masking
+                # first stretched the window edges too and pulled dv/v
+                # towards 0 (about 40 % of the true value recovered).
                 ref_stretched, deltas = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
+                apply_coda_mask(ref_stretched, mid, minlag, maxlag2,
+                                goal_sampling_rate, sides=sides)
 
             for mov_stack in mov_stacks:
                 try:
@@ -431,10 +433,6 @@ def main(loglevel="INFO"):
 
                     # ── Mode B: vectorise masking + normalisation, keep
                     # per-row stretch call (each row has a different rolling ref)
-                    # Batch coda masking on all rolling refs at once
-                    refs_masked = apply_coda_mask(
-                        ref_rolling.copy(), mid, minlag, maxlag2,
-                        goal_sampling_rate, sides=sides)
 
                     # Normalise current data (all rows at once)
                     cur_mean = data_values.mean(axis=1, keepdims=True)
@@ -447,9 +445,12 @@ def main(loglevel="INFO"):
                     allerrs_list   = []
 
                     for i_row in range(num_days):
+                        # stretch the full rolling reference, then mask
                         ref_str_row, deltas_row = stretch_mat_creation(
-                            refs_masked[i_row], str_range=str_range, nstr=nstr
+                            ref_rolling[i_row], str_range=str_range, nstr=nstr
                         )
+                        apply_coda_mask(ref_str_row, mid, minlag, maxlag2,
+                                        goal_sampling_rate, sides=sides)
                         ref_std = ref_str_row.std(axis=1, keepdims=True)
                         ref_std = np.where(ref_std != 0, ref_std, 1.0)
                         ref_str_norm = (ref_str_row - ref_str_row.mean(axis=1, keepdims=True)) / ref_std
