@@ -10,7 +10,7 @@ Example:
 
 ``msnoise cc dtt plot mwcs_dtt_timing`` will plot all defaults:
 
-.. image:: .static/dvv.png
+.. image:: ../.static/dvv.png
 """
 
 import matplotlib.pyplot as plt

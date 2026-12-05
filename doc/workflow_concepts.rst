@@ -324,6 +324,8 @@ Two filter frequency bands
     msnoise config add-band 1.0 5.0
     msnoise reset cc -a -d && msnoise utils run_workflow
 
+    msnoise config remove-band 2          # delete it again (filter_2 and its own steps)
+
 Two MWCS window lengths
 -----------------------
 

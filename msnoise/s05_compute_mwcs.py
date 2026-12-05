@@ -89,11 +89,12 @@ import scipy.optimize
 import scipy.signal
 
 from .core.db import connect, get_logger
-from .core.workflow import (compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
+from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.signal import get_window, nextpow2
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs
 from .core.rotation import components_with_rotated
 
+@resilient_worker
 def main(loglevel="INFO"):
     logger = get_logger('msnoise.mwcs', loglevel, with_pid=True)
     logger.info('*** Starting: Compute MWCS ***')

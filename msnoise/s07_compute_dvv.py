@@ -78,7 +78,7 @@ import numpy as np
 
 from .core.db import connect, get_logger
 from .core.stations import get_station_pairs
-from .core.workflow import get_next_lineage_batch, is_next_job_for_step, massive_update_job
+from .core.workflow import resilient_worker, get_next_lineage_batch, is_next_job_for_step, massive_update_job
 from .core.io import aggregate_dvv_pairs, xr_save_dvv_agg, xr_save_dvv_pairs
 from .core.rotation import components_with_rotated
 
@@ -90,6 +90,7 @@ PARENT_CATEGORY = {
 }
 
 
+@resilient_worker
 def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
     """Aggregate per-pair dv/v into network-level statistics.
 

@@ -9,7 +9,7 @@ Morlet wavelet following :footcite:t:`TorrenceCompo1998`. When ``wct_compute_dtt
 is enabled, traveltime delays are measured following :footcite:t:`Mao2020`. The script supports parallel processing and interacts with a database to manage job statuses.
 
 Filter Configuration Parameters
-~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * |wavelet.wct_freqmin|
 * |wavelet.wct_freqmax|
@@ -57,7 +57,7 @@ import time
 import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
-from .core.workflow import (compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch,
+from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch,
                              get_step_successors, get_t_axis, is_next_job_for_step,
                              massive_update_job, propagate_downstream,
                              refstack_is_rolling, resolve_lineage_params)
@@ -65,6 +65,7 @@ from .core.signal import xwt, prepare_ref_wct, apply_wct, get_wavelet_type
 from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_wct, xr_save_wct_dtt
 
+@resilient_worker
 def main(loglevel="INFO"):
     """Compute Wavelet Coherence Transform (WCT) and optionally dt/t inline.
 

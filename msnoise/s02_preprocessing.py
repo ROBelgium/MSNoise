@@ -24,7 +24,7 @@ import time
 import traceback
 import numpy as np
 from .core.db import connect, get_logger
-from .core.workflow import get_next_lineage_batch, is_next_job_for_step, massive_update_job
+from .core.workflow import resilient_worker, get_next_lineage_batch, is_next_job_for_step, massive_update_job
 from .core.signal import preload_instrument_responses, save_preprocessed_streams
 from .core.stations import resolve_data_source, get_station
 from .core.fdsn import is_remote_source, fetch_and_preprocess, build_client, FDSNConnectionError
@@ -33,6 +33,7 @@ from .core.preprocessing import preprocess
 CATEGORY = "preprocess"
 
 
+@resilient_worker
 def main(loglevel="INFO"):
     """
     Main preprocessing workflow function.

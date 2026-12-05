@@ -112,3 +112,136 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
         session.rollback()
         raise
     return names
+
+
+def outdated_after_change(session, category, set_number):
+    """What a parameter change of *category*_*set_number* makes stale.
+
+    :returns: ``(n_done, n_steps, command)``: Done jobs of the step and its
+        downstream steps, number of such steps, and the reset command to
+        recompute them (``None`` when nothing is computed yet, or for
+        ``global``).
+    """
+    from sqlalchemy import func
+    from ..msnoise_table_def import Job, WorkflowStep
+    if category == "global":
+        return 0, 0, None
+    step = session.query(WorkflowStep).filter_by(
+        category=category, set_number=set_number).first()
+    if step is None:
+        return 0, 0, None
+    seed = step
+    if category == "filter":
+        # filters are applied inside the CC step
+        from ..msnoise_table_def import WorkflowLink
+        up = [l.from_step_id for l in session.query(WorkflowLink)
+              .filter(WorkflowLink.to_step_id == step.step_id)]
+        cc = session.query(WorkflowStep).filter(WorkflowStep.step_id.in_(up),
+                                                WorkflowStep.category == "cc").first()
+        if cc is None:
+            return 0, 0, None
+        seed = cc
+    ids, _ = _downstream(session, seed.step_id)
+    ids = set(ids) | {seed.step_id}
+    n = session.query(func.count(Job.ref)).filter(Job.step_id.in_(ids),
+                                                  Job.flag == "D").scalar() or 0
+    if not n:
+        return 0, len(ids), None
+    return n, len(ids), f"msnoise reset {seed.step_name} -a -d"
+
+
+def getting_started(session, issues=None):
+    """The getting-started checklist of a project (shared by ``msnoise info``
+    and the web overview).
+
+    :returns: list of ``(label, done, command)``; *issues* (from
+        :func:`~msnoise.core.checks.check_project`) adds the "fix the
+        parameter problems" item.
+    """
+    from sqlalchemy import func
+    from ..msnoise_table_def import DataAvailability, DataSource, Job, Station
+    from .config import get_params
+    gp = get_params(session).global_
+    srcs = session.query(DataSource).all()
+    n_sta = session.query(Station).filter(Station.used == True).count()  # noqa: E712
+    n_files = session.query(func.count(DataAvailability.ref)).scalar() or 0
+    flags = dict(session.query(Job.flag, func.count(Job.ref)).group_by(Job.flag).all())
+    n_jobs = sum(flags.values())
+    default_dates = (str(gp.startdate).startswith("1970")
+                     or str(gp.enddate).startswith("2100"))
+    out = [
+        ("Tell MSNoise where the waveforms are",
+         bool(srcs) and all((x.uri or "").strip() for x in srcs),
+         "msnoise datasource set local --uri /path/to/SDS --structure SDS"),
+        ("Import the stations", n_sta > 0,
+         "msnoise utils import-stationxml /path/to/stationxml/"),
+        ("Choose the processing period", not default_dates,
+         "msnoise config set global.startdate YYYY-MM-DD (and global.enddate)"),
+        ("Scan the archive", n_files > 0, "msnoise scan_archive --init"),
+        ("Create the jobs", n_jobs > 0, "msnoise new_jobs --init"),
+    ]
+    if issues is not None:
+        out.append(("Fix the parameter problems",
+                    not any(i.level == "error" for i in issues),
+                    "msnoise config check"))
+    out.append(("Run the workflow",
+                n_jobs > 0 and not flags.get("T") and not flags.get("I")
+                and flags.get("D", 0) > 0,
+                "msnoise utils run_workflow"))
+    return out
+
+
+def band_steps(session, filter_number):
+    """Steps that belong only to the band of ``filter_<filter_number>``: the
+    filter and every step after it that no other path reaches.
+
+    :returns: list of :class:`~msnoise.msnoise_table_def.WorkflowStep`
+        (filter first), empty when the filter step does not exist.
+    """
+    from ..msnoise_table_def import WorkflowLink, WorkflowStep
+    base = (session.query(WorkflowStep)
+            .filter(WorkflowStep.category == "filter",
+                    WorkflowStep.set_number == int(filter_number)).first())
+    if base is None:
+        return []
+    down, _ = _downstream(session, base.step_id)
+    # steps reachable from the roots without going through this filter
+    nxt, has_parent = {}, set()
+    for l in session.query(WorkflowLink).all():
+        nxt.setdefault(l.from_step_id, []).append(l.to_step_id)
+        has_parent.add(l.to_step_id)
+    steps = {s.step_id: s for s in session.query(WorkflowStep).all()}
+    roots = [i for i in steps if i not in has_parent and i != base.step_id]
+    seen, todo = set(roots), list(roots)
+    while todo:
+        for t in nxt.get(todo.pop(), []):
+            if t != base.step_id and t not in seen:
+                seen.add(t)
+                todo.append(t)
+    own = [i for i in sorted(down) if i not in seen]
+    return [base] + [steps[i] for i in own]
+
+
+def remove_frequency_band(session, filter_number):
+    """Delete a frequency band: ``filter_<filter_number>`` and the steps that
+    only it feeds (stacks, reference, MWCS, … of that band), with their
+    config sets, links and jobs. Steps shared with other bands are kept.
+    Result files on disk are not deleted.
+
+    :returns: names of the deleted steps.
+    :raises ValueError: no such filter, or it is the only one.
+    """
+    from ..msnoise_table_def import WorkflowStep
+    from .config import delete_config_set
+    n_filters = session.query(WorkflowStep).filter(
+        WorkflowStep.category == "filter").count()
+    steps = band_steps(session, filter_number)
+    if not steps:
+        raise ValueError(f"No workflow step filter_{filter_number}.")
+    if n_filters <= 1:
+        raise ValueError("This is the only frequency band of the project.")
+    names = [s.step_name for s in steps]
+    # downstream first, so no step is left without its parent in between
+    for s in reversed(steps):
+        delete_config_set(session, s.category, s.set_number, cascade=True)
+    return names

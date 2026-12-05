@@ -43,7 +43,7 @@ MSNoise 1.6 introduces a series of **new features** :
 * The compute_cc step has been completely rewritten to be much, much faster.
 * A new ``db`` top level command, which among others include ``dump`` and
   ``import`` commands for handling the tables from the database.
-* A new :doc:`../auto_examples/index` section of the documentation in order to
+* A new Examples (gallery) section of the documentation in order to
   demonstrate how users can interact with the MSNoise API, e.g. for creating
   custom plots.
 
@@ -399,7 +399,7 @@ Plot Updates
   The command is ``msnoise plot ccftime --xlim=-10,10``. This is particularly
   useful when producing the images in routine, like in an Observatory.
 
-See :doc:`../plotting`.
+See Plotting.
 
 Documentation
 ~~~~~~~~~~~~~
@@ -409,7 +409,7 @@ Documentation
 * The description of the new steps and the HPC mode.
 * Most of the plots for the documentation have been remade using the
   Undervolc dataset provided during MSNoise Workshops. The new 
-  :doc:`../auto_examples/index` section of the Documentation provides new ways
+  Examples (gallery) section of the Documentation provides new ways
   for users to generate their own plots easily.
 
 

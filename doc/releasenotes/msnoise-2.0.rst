@@ -9,8 +9,37 @@ MSNoise 2.0 is a complete architectural overhaul.  The processing pipeline
 is now driven by a **workflow DAG** of config sets, steps, and lineages,
 replacing the 1.x single-branch flat-file approach.
 
+1.x projects are not upgraded in place: create a 2.x project and follow
+:doc:`../migration_1x` (command map, pitfalls) and :doc:`../getting_started`.
+
 .. contents::
     :local:
+
+
+Highlights
+----------
+
+- **Config sets and a workflow graph**: several bands, moving stacks,
+  references and dv/v methods in one project, each lineage stored
+  separately; ``msnoise config add-band``; link scopes.
+- **New steps**: preprocessing (cached per day), reference stack (fixed or
+  rolling), rotation to R/T (``cc rotate``), stretching, wavelet coherence
+  dt/t, network dv/v aggregation (mean, weighted, trimmed, percentiles, per
+  pair type and component), PSD and PSD-RMS.
+- **NetCDF/xarray results**, sub-daily CCFs and moving stacks
+  (``mov_stack`` as ``(window, step)`` pairs), read with
+  :class:`~msnoise.results.MSNoiseResult`.
+- **Location codes** everywhere; **data sources** (local archives,
+  FDSN/EIDA) per station; SQLite, MySQL/MariaDB, PostgreSQL and MSNoiseDB.
+- **One command for the whole workflow**: ``msnoise utils run_workflow``
+  (dry run, partial runs, HPC mode, shell-script export). Failed batches
+  are marked Failed and the run goes on; new or modified data re-queue
+  exactly the results that depend on them (cron).
+- **Checks and a web interface**: ``msnoise config check`` / ``explain``,
+  and ``msnoise admin`` with live checks and previews.
+- **Projects as files**: project YAML (``db init --from-yaml``,
+  ``db export-yaml``), project archives, reproducible-paper bundles.
+- Python >= 3.10.
 
 
 Config Sets and Workflow Lineages
@@ -50,14 +79,18 @@ Config management:
 
 .. code-block:: sh
 
-    msnoise config list_sets
-    msnoise config create_set mwcs
-    msnoise config copy_set mwcs 1 mwcs 2
-    msnoise config delete_set mwcs 2
-    msnoise config show_set mwcs 1
+    msnoise config list-sets
+    msnoise config create-set stack
+    msnoise config copy-set mwcs 1 mwcs 2
+    msnoise config delete-set mwcs 2 --cascade
+    msnoise config show-set mwcs 1
     msnoise config get cc.cc_sampling_rate
     msnoise config set mwcs.2.freqmin 1.0
     msnoise config reset mwcs.2.freqmin
+    msnoise config add-band 1.0 5.0
+    msnoise config check
+    msnoise config explain mwcs_wlen
+    msnoise config link mwcs_1 mwcs_dtt_2 --via stack_2
 
 Station management:
 

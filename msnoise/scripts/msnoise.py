@@ -47,6 +47,41 @@ class TolerantGroup(click.Group):
         return cmd
 
 
+    def resolve_command(self, ctx, args):
+        # Unknown command: suggest visible commands only (not the hidden 1.x
+        # stubs) and a few common 2.x shortcuts at the top level.
+        name = args[0] if args else ""
+        if name and not name.startswith("-") and self.get_command(ctx, name) is None:
+            import difflib
+            alias = _TOP_ALIASES.get(name) if ctx.parent is None else None
+            if alias:
+                ctx.fail(f"No such command '{name}'. Use: {alias}")
+            visible = [n for n, c in self.commands.items() if not c.hidden]
+            close = difflib.get_close_matches(name.replace("-", "_"),
+                                              [v.replace("-", "_") for v in visible],
+                                              n=3, cutoff=0.6)
+            close = [v for v in visible if v.replace("-", "_") in close]
+            hint = (f" Did you mean: {', '.join(close)}?" if close else
+                    f" See '{ctx.command_path} --help'.")
+            ctx.fail(f"No such command '{name}'.{hint}")
+        return super().resolve_command(ctx, args)
+
+
+_TOP_ALIASES = {
+    "upgrade": "msnoise db upgrade",
+    "init": "msnoise db init",
+    "run": "msnoise utils run_workflow",
+    "run_workflow": "msnoise utils run_workflow",
+    "run-workflow": "msnoise utils run_workflow",
+    "check": "msnoise config check",
+    "status": "msnoise info",
+    "add-band": "msnoise config add-band",
+    "add_band": "msnoise config add-band",
+    "download": "msnoise utils download",
+    "rotate": "msnoise cc rotate",
+}
+
+
 class OrderedGroup(TolerantGroup):
     def list_commands(self, ctx):
         return self.commands.keys()
@@ -63,6 +98,16 @@ def run_threaded(main_func, ctx, *args, **kwargs):
     threads  = ctx.obj['MSNOISE_threads']
     delay    = ctx.obj['MSNOISE_threadsdelay']
     loglevel = ctx.obj['MSNOISE_verbosity']
+    if threads > 1:
+        try:
+            from ..core.db import read_db_inifile
+            if read_db_inifile().tech == 1:
+                click.echo("⚠ SQLite and several workers (-t > 1): workers will "
+                           "wait on database locks and may fail. Use MySQL or "
+                           "PostgreSQL (MSNoiseDB) for parallel processing.",
+                           err=True)
+        except Exception:
+            pass
     if threads == 1:
         main_func(*args, loglevel=loglevel, **kwargs)
     else:
@@ -405,7 +450,10 @@ def datasource_list():
 @click.option("--network", "network_code", default=None, help="Network code filter ('*' = all)")
 @click.option("--channels", default=None, help="Channel filter, e.g. 'HH?' ('*' = all)")
 @click.option("--name", "new_name", default=None, help="Rename the data source")
-def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_name):
+@click.option("--auth-env", default=None,
+              help="Prefix of the credential environment variables")
+def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_name,
+                   auth_env):
     """Change a data source (NAME_OR_ID, e.g. 'local' or 1).
 
     \b
@@ -423,11 +471,12 @@ def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_
                                      f"(see 'msnoise datasource list').")
         fields = {k: v for k, v in dict(uri=uri, data_structure=data_structure,
                                          network_code=network_code,
-                                         channels=channels, name=new_name).items()
+                                         channels=channels, name=new_name,
+                                         auth_env=auth_env).items()
                   if v is not None}
         if not fields:
             raise click.UsageError("Nothing to change: give --uri, --structure, "
-                                   "--network, --channels or --name.")
+                                   "--network, --channels, --auth-env or --name.")
         try:
             validate_data_source(uri=fields.get("uri", ds.uri),
                                  data_structure=fields.get("data_structure",
@@ -450,18 +499,53 @@ def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_
               help="Archive layout for local sources")
 @click.option("--auth-env", default="MSNOISE", show_default=True,
               help="Prefix of the credential environment variables")
-def datasource_add(name, uri, data_structure, auth_env):
+@click.option("--network", "network_code", default=None, help="Network code filter ('*' = all)")
+@click.option("--channels", default=None, help="Channel filter, e.g. 'HH?' ('*' = all)")
+def datasource_add(name, uri, data_structure, auth_env, network_code, channels):
     """Add a data source (assign it to stations in the admin or with
     'msnoise utils import-stationxml -d ID')."""
-    from ..core.stations import add_data_source
+    from ..core.stations import add_data_source, update_data_source
     db = connect()
     try:
         try:
             ds = add_data_source(db, name, uri=uri, data_structure=data_structure,
                                  auth_env=auth_env)
+            extra = {k: v for k, v in dict(network_code=network_code,
+                                           channels=channels).items() if v is not None}
+            if extra:
+                ds = update_data_source(db, ds.ref, **extra)
         except ValueError as e:
             raise click.BadParameter(str(e))
         _print_ds(ds)
+    finally:
+        db.close()
+
+
+@datasource.command(name="remove")
+@click.argument("name_or_id")
+def datasource_remove(name_or_id):
+    """Remove a data source that no station uses (not the default, id 1)."""
+    from ..core.stations import get_data_source
+    from ..msnoise_table_def import DataSource, Station
+    db = connect()
+    try:
+        ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
+              else get_data_source(db, name=name_or_id))
+        if ds is None:
+            raise click.BadParameter(f"No data source {name_or_id!r} "
+                                     f"(see 'msnoise datasource list').")
+        if ds.ref == 1:
+            raise click.ClickException("data source 1 is the project default and "
+                                       "cannot be removed (change it with "
+                                       "'msnoise datasource set').")
+        n = db.query(Station).filter(Station.data_source_id == ds.ref).count()
+        if n:
+            raise click.ClickException(f"{n} station(s) use data source "
+                                       f"{ds.name!r}: assign them to another "
+                                       f"source first.")
+        db.query(DataSource).filter(DataSource.ref == ds.ref).delete()
+        db.commit()
+        click.echo(f"✓ Data source {ds.name!r} removed.")
     finally:
         db.close()
 
@@ -483,8 +567,9 @@ def db():
 @click.option('--yes', '-y', is_flag=True, default=False,
               help='Skip interactive prompts, accepting all defaults (e.g. auto-create jobs).')
 def db_init(tech, auto_workflow, from_yaml, yes):
-    """This command initializes the current folder to be a MSNoise Project
-    by creating a database and a db.ini file."""
+    """Create an MSNoise project in the current folder (database + db.ini).
+
+    Refuses to run in a folder that is already a project."""
     import os
     if os.path.isfile("db.ini"):
         raise click.ClickException(
@@ -579,7 +664,7 @@ def db_init(tech, auto_workflow, from_yaml, yes):
                             dates.append(cur.isoformat())
                             cur += datetime.timedelta(days=1)
                         from ..core.workflow import massive_insert_job
-                        now = datetime.datetime.utcnow()
+                        now = datetime.datetime.now(datetime.timezone.utc)
                         jobs = [
                             {"day": day, "pair": f"{sta.net}.{sta.sta}.{loc}",
                              "jobtype": pre_step.step_name, "flag": "T",
@@ -666,7 +751,7 @@ def _create_default_workflow():
 @db.command(name="update_loc_chan")
 @click.pass_context
 def db_da_stations_update_loc_chan(ctx):
-    """Populates the Location & Channel from the Data Availability
+    """Fill station location & channel codes from the data availability
     table. Warning: rewrites automatically, no confirmation."""
     from msnoise.core.db import connect
     from msnoise.core.stations import get_stations
@@ -882,7 +967,7 @@ def db_upgrade():
 
 @db.command(name='clean_duplicates')
 def db_clean_duplicates():
-    """Checks the Jobs table and deletes duplicate entries"""
+    """Delete duplicate entries in the jobs table"""
     from msnoise.core.db import connect, read_db_inifile
 
     dbini = read_db_inifile()
@@ -921,9 +1006,10 @@ def db_export_yaml(output, all_values):
 
 
 @db.command(name="dump")
-@click.option("--format", default="csv")
+@click.option("--format", default="csv", show_default=True,
+              help="File format (pandas writer name, e.g. csv).")
 def db_dump(format):
-    """Dumps the complete database in formatted files, defaults to CSV.
+    """Dump the complete database to files (CSV by default).
     """
     from ..core.db import get_engine
     from sqlalchemy import MetaData
@@ -947,11 +1033,13 @@ def db_dump(format):
 
 @db.command(name="import")
 @click.argument("table")
-@click.option("--format", default="csv")
-@click.option("--force", is_flag=True, default=False)
+@click.option("--format", default="csv", show_default=True,
+              help="File format (pandas writer name, e.g. csv).")
+@click.option("--force", is_flag=True, default=False,
+              help="Replace the existing table (default: fail if it exists).")
 def db_import(table, format, force):
     """
-    Imports msnoise tables from formatted files (CSV).
+    Import MSNoise tables from files (CSV).
     """
     from ..core.db import get_engine, read_db_inifile
     import pandas as pd
@@ -988,9 +1076,9 @@ def info(jobs):
     from ..core.db import connect
 
     if not os.path.isfile('db.ini'):
-        click.secho(' - db.ini is not present, is MSNoise installed here ?',
-                    fg='red')
-        return
+        raise click.ClickException(
+            "db.ini not found: this is not an MSNoise project folder (create "
+            "one with 'msnoise db init').")
 
     db = connect()
     if not jobs:
@@ -999,6 +1087,14 @@ def info(jobs):
         info_stations(db)
     info_jobs(db)
     info_plugins(db)
+    try:
+        from ..core.actions import getting_started
+        todo = [(label, cmd) for label, done, cmd in getting_started(db) if not done]
+        if todo:
+            lab = todo[0][0]
+            click.echo(f"\nNext: {lab[0].lower() + lab[1:]}: {todo[0][1]}")
+    except Exception:
+        pass
     db.close()
 
 
@@ -1092,7 +1188,58 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
         click.echo(f"    {old:>20s} → {new}")
     click.echo("  Check it: msnoise config check")
     click.echo("  Compute it: msnoise reset cc -a -d && msnoise utils run_workflow")
+    try:
+        from ..core.actions import outdated_after_change
+        from ..msnoise_table_def import WorkflowStep
+        f = db.query(WorkflowStep).filter_by(category="filter",
+                                             set_number=from_filter).first()
+        if f is not None:
+            n_done, n_steps, _ = outdated_after_change(db, "filter", from_filter)
+            if n_done:
+                click.echo(f"  (the CC step computes every band at once: this also "
+                           f"recomputes the {n_done} Done jobs of the existing "
+                           f"branches, {n_steps} steps)")
+    except Exception:
+        pass
     db.close()
+
+
+@config.command(name='remove-band')
+@click.argument('filter_number', type=int)
+@click.option('--yes', is_flag=True, help='Do not ask for confirmation.')
+def config_remove_band(filter_number, yes):
+    """Delete the frequency band of filter_N (the inverse of add-band).
+
+    Deletes filter_N and the steps that only it feeds (its stacks, reference,
+    MWCS, stretching, wavelet and dv/v sets), with their links and jobs.
+    Steps shared with other bands are kept; result files on disk too.
+    """
+    from ..core.actions import band_steps, remove_frequency_band
+    from ..core.db import connect
+    db = connect()
+    try:
+        steps = band_steps(db, filter_number)
+        if not steps:
+            raise click.ClickException(f"No workflow step filter_{filter_number}.")
+        click.echo("Will delete: " + ", ".join(s.step_name for s in steps))
+        from ..core.actions import _downstream
+        down, _ = _downstream(db, steps[0].step_id)
+        shared = sorted(set(down) - {s.step_id for s in steps})
+        if shared:
+            from ..msnoise_table_def import WorkflowStep
+            names = [w.step_name for w in db.query(WorkflowStep).filter(
+                WorkflowStep.step_id.in_(shared))]
+            click.echo("Kept (also used by other bands): " + ", ".join(sorted(names)))
+        if not yes and not click.confirm("Continue?"):
+            click.echo("Cancelled.")
+            return
+        try:
+            gone = remove_frequency_band(db, filter_number)
+        except ValueError as e:
+            raise click.ClickException(str(e))
+        click.echo(f"✓ Deleted {len(gone)} step(s). Result files on disk are kept.")
+    finally:
+        db.close()
 
 
 @config.command(name='explain')
@@ -1279,6 +1426,9 @@ def config_set(ctx, key, value):
 
     db = connect()
     try:
+        _prev = db.query(Config.value).filter(
+            Config.category == category, Config.set_number == set_number,
+            Config.name == name).scalar()
         try:
             stored = set_config_value(db, category, set_number, name, value)
         except ValueError as e:
@@ -1286,7 +1436,16 @@ def config_set(ctx, key, value):
             if "not found" in str(e):
                 cats = sorted({r.category for r in db.query(Config)
                                .filter(Config.name == name)})
-                if cats:
+                sets = sorted({n for (n,) in db.query(Config.set_number)
+                               .filter(Config.category == category,
+                                       Config.name == name)})
+                if sets and set_number not in sets:
+                    how = ("msnoise config add-band FMIN FMAX" if category == "filter"
+                           else f"msnoise config create-set {category}")
+                    click.echo(f"{category}_{set_number} does not exist (sets: "
+                               f"{', '.join(f'{category}_{n}' for n in sets)}). "
+                               f"Create one with '{how}'.", err=True)
+                elif cats:
                     click.echo(f"'{name}' exists in: {', '.join(cats)}. Use e.g. "
                                f"'msnoise config set {cats[0]}.{name} {value}' "
                                f"(or {cats[0]}.N.{name} for set N).", err=True)
@@ -1296,6 +1455,27 @@ def config_set(ctx, key, value):
             ctx.exit(1)
             return
         click.echo(f"✓  {category}.{set_number}.{name}  =  {stored}")
+        if name == "cc_sampling_rate":
+            other = "preprocess" if category == "cc" else "cc"
+            vals = {v for (v,) in db.query(Config.value).filter(
+                Config.category == other, Config.name == name)}
+            def _f(v):
+                try:
+                    return float(v)
+                except (TypeError, ValueError):
+                    return v
+            if vals and {_f(v) for v in vals} != {_f(stored)}:
+                click.echo(f"   ⚠ {other}.cc_sampling_rate is {', '.join(sorted(vals))}: "
+                           f"both must be equal (msnoise config set "
+                           f"{other}.cc_sampling_rate {stored}).", err=True)
+        try:
+            from ..core.actions import outdated_after_change
+            n_done, n_steps, cmd = outdated_after_change(db, category, set_number)
+            if cmd and str(_prev) != str(stored):
+                click.echo(f"   {n_done} Done job(s) in {n_steps} step(s) were computed "
+                           f"with the old value. To recompute: {cmd}")
+        except Exception:
+            pass
     finally:
         db.close()
 
@@ -1404,9 +1584,11 @@ def config_list(ctx, filter_key):
                 click.echo("─" * len(header))
                 current_header = header
 
+            from ..web.meta import UNITS as _UNITS
             marker = " *" if row.value != row.default_value else "  "
             name_col  = f"{row.name:<40}"
-            val_col   = f"{str(row.value):<20}"
+            unit = _UNITS.get(row.name, "")
+            val_col   = f"{str(row.value) + (' ' + unit if unit else ''):<20}"
             type_col  = f"[{row.param_type or 'str'}]"
             click.echo(f"  {name_col}{val_col}{marker} {type_col}")
     finally:
@@ -1800,14 +1982,19 @@ def list_workflow_steps(ctx):
         click.echo('No workflow steps found.')
         return
 
-    click.echo('Workflow steps:')
+    from ..core.workflow import get_workflow_order
+    order = {c: i for i, c in enumerate(get_workflow_order())}
+    steps = sorted(steps, key=lambda s: (order.get(s.category, 99), s.set_number or 0))
+    click.echo('Workflow steps (in run order):')
     for step in steps:
-        click.echo(f'  {step.step_id}: {step.step_name} ({step.category}:{step.set_number})')
+        off = "" if getattr(step, "is_active", True) else "  [inactive]"
+        click.echo(f'  {step.step_name:<22} {step.category}, set {step.set_number}'
+                   f'  (id {step.step_id}){off}')
 
 @config.command()
 @click.pass_context
 def show_workflow_graph(ctx):
-    """Show workflow graph"""
+    """Show the workflow graph (steps, links, scopes)"""
     from ..core.db import connect
     from ..core.workflow import get_workflow_graph
 
@@ -1826,16 +2013,32 @@ def show_workflow_graph(ctx):
     from ..core.workflow import get_link_scopes
     scopes = get_link_scopes(session)
 
+    cats = {n["id"]: n.get("category") for n in graph['nodes']}
+
     def _walk(nid, depth, parent=None):
-        mark = " (see above)" if nid in seen else ""
         via = scopes.get((names.get(parent), names.get(nid))) if parent else None
         via_txt = f"  [only after {' or '.join(sorted(via))}]" if via else ""
+        note = ""
+        descend = nid not in seen
+        if cats.get(nid) == "refstack" and cats.get(parent) == "filter":
+            # the reference is built from the filter's daily CCFs; its dv/v
+            # steps belong to the stacks it is paired with (shown there)
+            note = "  (reference; dv/v under the paired stacks)"
+            descend = False
+        elif cats.get(nid) == "refstack" and cats.get(parent) == "stack":
+            note = "  (paired reference)"
+            descend = True
+        elif nid in seen:
+            note = " (see above)"
         click.echo("  " + "    " * depth + ("└─ " if depth else "")
-                   + names.get(nid, str(nid)) + via_txt + mark)
-        if nid in seen:
+                   + names.get(nid, str(nid)) + via_txt + note)
+        if not descend:
             return
-        seen.add(nid)
-        for c in sorted(children.get(nid, []), key=lambda i: names.get(i, "")):
+        if cats.get(nid) != "refstack":
+            seen.add(nid)
+        order = {"stack": 0, "refstack": 1}
+        for c in sorted(children.get(nid, []),
+                        key=lambda i: (order.get(cats.get(i), 2), names.get(i, ""))):
             _walk(c, depth + 1, nid)
 
     for n in graph['nodes']:
@@ -1886,12 +2089,14 @@ def create_workflow_links(verbose, all_to_all):
               help='Reset all jobs regardless of flag (default: only I and F).')
 @click.option('-d', '--downstream', is_flag=True,
               help='Also reset all steps reachable downstream from JOBTYPE.')
-@click.option('-r', '--rule', help='Reset jobs matching this SQL rule (legacy).')
+@click.option('-r', '--rule', help="Only jobs matching this SQL condition, e.g. "
+                                   "\"day>='2019-01-01'\".")
 def reset(jobtype, alljobs, downstream, rule):
     """Reset jobs to "T"odo.
 
     JOBTYPE can be a step name (e.g. cc_1) or a category (e.g. cc, stack).
-    A category resets all active steps of that category.
+    A category resets all active steps of that category. ``DA`` marks all
+    data files Modified (new_jobs then re-queues their days).
     --downstream additionally resets every step reachable via WorkflowLinks.
 
     Examples:
@@ -1911,21 +2116,36 @@ def reset(jobtype, alljobs, downstream, rule):
         jobtype = jobtype.lower()   # 'CC' (1.x habit) -> 'cc'
     session = connect()
     if jobtype.upper() == "DA":
-        session.execute(text("UPDATE {0}data_availability SET flag='M'"
-                        .format(prefix)))
+        n = session.execute(text("UPDATE {0}data_availability SET flag='M'"
+                                 .format(prefix))).rowcount
         session.commit()
         session.close()
+        click.echo(f"{n} data availability row(s) marked Modified: "
+                   f"'msnoise new_jobs' re-queues their days.")
         return
+    counts = {}
     try:
         reset_steps = reset_jobs(session, jobtype, alljobs=alljobs,
-                                 downstream=downstream)
-        if downstream:
-            click.echo(f"Reset {len(reset_steps)} step(s): {', '.join(reset_steps)}")
-        else:
-            click.echo(f"Reset step(s): {', '.join(reset_steps)}")
+                                 downstream=downstream, rule=rule, counts=counts)
     except ValueError as e:
         raise click.BadParameter(str(e), param_hint="JOBTYPE")
+    except Exception as e:   # bad --rule
+        raise click.ClickException(f"reset failed: {e}")
+    from ..core.workflow import get_workflow_job_counts
+    try:
+        by_step = get_workflow_job_counts(session, by_step=True)
+    except Exception:
+        by_step = {}
     session.close()
+    total = sum(counts.values())
+    for name in reset_steps:
+        n = counts.get(name, 0)
+        done = by_step.get(name, {}).get("D", 0)
+        hint = (f" ({done} Done kept; add -a to recompute them)"
+                if not n and not alljobs and done else "")
+        click.echo(f"  {name}: {n} job(s) back to To do{hint}")
+    click.echo(f"Reset {total} job(s) in {len(reset_steps)} step(s)."
+               + (" Run 'msnoise utils run_workflow'." if total else ""))
 
 
 
@@ -2002,8 +2222,23 @@ def plot():
 
 
 # Shared plot options — reused across all plot commands
-show_option    = click.option('-s', '--show', default=True, type=bool,
-                               help='Show figure interactively?')
+def _no_show_cb(ctx, param, value):
+    if value:
+        ctx.meta["msnoise_no_show"] = True
+
+
+def _show_cb(ctx, param, value):
+    return False if ctx.meta.get("msnoise_no_show") else value
+
+
+def show_option(f):
+    """``-s/--show BOOL`` (as before) plus ``--no-show``, the spelling used by
+    the qc plots."""
+    f = click.option('-s', '--show', default=True, type=bool, callback=_show_cb,
+                     help='Show figure interactively? (or --no-show)')(f)
+    return click.option('--no-show', is_flag=True, is_eager=True,
+                        expose_value=False, callback=_no_show_cb,
+                        help='Do not open a window (same as -s False).')(f)
 outfile_option = click.option('-o', '--outfile', default=None, type=str,
                                help='Output filename (?=auto). Supports any matplotlib format, '
                                     'e.g. ?.pdf for PDF with automatic naming.')
@@ -2025,7 +2260,7 @@ for _old, _new in _LEGACY_1X_PLOT.items():
 @outfile_option
 @click.pass_context
 def plot_data_availability(ctx, chan, show, outfile):
-    """Plots the Data Availability vs time"""
+    """Plot the data availability vs time"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
         from data_availability import main # NOQA
@@ -2040,12 +2275,16 @@ def plot_data_availability(ctx, chan, show, outfile):
 @outfile_option
 @click.pass_context
 def plot_station_map(ctx, show, outfile):
-    """Plots the station map"""
+    """Plot the station map"""
     if ctx.obj['MSNOISE_custom']:
         from station_map import main # NOQA
     else:
         from ..plots.station_map import main
-    main(show, outfile)
+    try:
+        main(show, outfile)
+    except ImportError as e:
+        raise click.ClickException(f"{e} (pip install pygmt, or conda install "
+                                   f"-c conda-forge pygmt)")
 
 
 @cli.command(name='new_jobs')
@@ -2065,7 +2304,7 @@ def plot_station_map(ctx, show, outfile):
 )
 
 def new_jobs(init, nocc, after=""):
-    """Determines if new jobs are to be defined"""
+    """Create jobs for new or modified data (and the next steps)"""
 
     from ..s02_new_jobs import main
     main(init, nocc, after)
@@ -2263,7 +2502,7 @@ dtt_lineage_options = common_options(
 @click.pass_context
 def cc_plot_distance(ctx, filterid, comp, ampli, show, outfile, refilter,
                      virtual_source, extra_args):
-    """Plots the REFs of all pairs vs distance"""
+    """Plot the REFs of all pairs vs distance"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
         from distance import main # NOQA
@@ -2290,7 +2529,7 @@ def cc_plot_interferogram(ctx, sta1, sta2,  preprocessid, ccid, filterid, stacki
                     refstackid, comp, show,
                           outfile,
                           refilter, extra_args):
-    """Plots the interferogram between sta1 and sta2 (parses the CCFs)
+    """Plot the interferogram between STA1 and STA2
     STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
@@ -2318,7 +2557,10 @@ def cc_plot_interferogram(ctx, sta1, sta2,  preprocessid, ccid, filterid, stacki
 @click.option('-r', '--refilter', default=None,
               help='Refilter CCFs before plotting (e.g. 4:8 for filtering CCFs '
                    'between 4.0 and 8.0 Hz. This will update the plot title.')
-@click.option("--normalize", default="individual")
+@click.option("--normalize", default="individual", show_default=True,
+              type=click.Choice(["individual", "common", "none"]),
+              help="individual: each CCF by its max; common: all by the overall "
+                   "max; none.")
 @click.argument('extra_args', nargs=-1, type=click.UNPROCESSED,
                 callback=parse_extra_args)
 @click.pass_context
@@ -2326,7 +2568,7 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
                     refstackid, comp,
                     ampli, seismic, show, outfile, envelope, refilter,
                     normalize, extra_args):
-    """Plots the ccf vs time between sta1 and sta2
+    """Plot the CCF vs time between STA1 and STA2
     STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     # if sta1 > sta2:
@@ -2358,7 +2600,7 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
 @click.pass_context
 def cc_plot_spectime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item,
                     refstackid, comp, ampli, show, outfile, refilter, extra_args):
-    """Plots the ccf's spectrum vs time between sta1 and sta2
+    """Plot the spectrum of the CCF vs time between STA1 and STA2
     STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
@@ -2379,7 +2621,7 @@ def dtt():
 @dtt.command(name='compute_mwcs')
 @click.pass_context
 def dtt_compute_mwcs(ctx):
-    """Computes the MWCS jobs"""
+    """Compute the MWCS jobs (mwcs_N)"""
     from ..s05_compute_mwcs import main
     run_threaded(main, ctx)
 
@@ -2387,7 +2629,7 @@ def dtt_compute_mwcs(ctx):
 @dtt.command(name='compute_mwcs_dtt')
 @click.pass_context
 def dtt_compute_dtt(ctx):
-    """Computes the dt/t jobs based on the new MWCS data"""
+    """Compute dt/t from the MWCS results (mwcs_dtt_N)"""
     from ..s06_compute_mwcs_dtt import main
     run_threaded(main, ctx)
 
@@ -2395,7 +2637,7 @@ def dtt_compute_dtt(ctx):
 @dtt.command(name='compute_stretching')
 @click.pass_context
 def dtt_compute_stretching2(ctx):
-    """Computes the stretching based on the new stacked data"""
+    """Compute the stretching jobs (stretching_N)"""
     from ..s10_stretching import main
     run_threaded(main, ctx)
 
@@ -2403,24 +2645,24 @@ def dtt_compute_stretching2(ctx):
 @dtt.command(name='compute_wct')
 @click.pass_context
 def dtt_compute_wct(ctx):
-    """Computes the wavelet jobs based on the new STACK data"""
+    """Compute the wavelet coherence jobs (wavelet_N)"""
     from ..s08_compute_wct import main
     run_threaded(main, ctx)
 
 @dtt.command(name='compute_wct_dtt')
 @click.pass_context
 def dtt_compute_wct_dtt(ctx):
-    """Computes dv/v from WCT results (wavelet_dtt step, lineage-based)"""
+    """Compute dt/t from the wavelet results (wavelet_dtt_N)"""
     from ..s09_compute_wct_dtt import main
     run_threaded(main, ctx)
 
-@dtt.group(name="plot")
+@dtt.group(name="plot", cls=TolerantGroup)
 def dtt_plot():
     """Commands to trigger different plots"""
     pass
 
 
-@dtt.group(name="dvv")
+@dtt.group(name="dvv", cls=TolerantGroup)
 def dtt_dvv():
     """Commands for dv/v aggregation across station pairs."""
     pass
@@ -2450,7 +2692,7 @@ def dtt_dvv_compute_wct(ctx):
     run_threaded(main, ctx, "wavelet_dtt_dvv")
 
 
-@dtt_dvv.group(name="plot")
+@dtt_dvv.group(name="plot", cls=TolerantGroup)
 def dtt_dvv_plot():
     """Commands to plot aggregated dv/v results."""
     pass
@@ -2472,9 +2714,13 @@ def dtt_dvv_plot_mwcs(ctx, preprocessid, ccid, filterid, stackid, stackid_item,
         from dvv import main  # NOQA
     else:
         from ..plots.mwcs_dtt_dvv import main
-    main(preprocessid, ccid, filterid, stackid, stackid_item, refstackid,
-         mwcsid, mwcsdttid, dvvid=dvvid, components=comp,
-         dttname=dttname, pair_type=pair_type, show=show, outfile=outfile, loglevel=loglevel)
+    from ..plots import NothingToPlot
+    try:
+        main(preprocessid, ccid, filterid, stackid, stackid_item, refstackid,
+             mwcsid, mwcsdttid, dvvid=dvvid, components=comp,
+             dttname=dttname, pair_type=pair_type, show=show, outfile=outfile, loglevel=loglevel)
+    except NothingToPlot as e:
+        raise click.ClickException(str(e))
 
 
 @dtt_dvv_plot.command(name="stretching_dvv")
@@ -2495,9 +2741,13 @@ def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, stretchingid,
         from dvvs import main  # NOQA
     else:
         from ..plots.stretching_dvv import main
-    main(mov_stackid=mov_stack, components=comp, filterid=filterid,
-         stretchingid=stretchingid, dvvid=dvvid, pair_type=pair_type,
-         show=show, outfile=outfile, loglevel=loglevel)
+    from ..plots import NothingToPlot
+    try:
+        main(mov_stackid=mov_stack, components=comp, filterid=filterid,
+             stretchingid=stretchingid, dvvid=dvvid, pair_type=pair_type,
+             show=show, outfile=outfile, loglevel=loglevel)
+    except NothingToPlot as e:
+        raise click.ClickException(str(e))
 
 
 @dtt_dvv_plot.command(name="wavelet_dvv")
@@ -2524,9 +2774,13 @@ def dtt_dvv_plot_wct(ctx, filterid, comp, mov_stack, wctid, wctdttid, dvvid,
         from wavelet_dtt_dvv import main  # NOQA
     else:
         from ..plots.wavelet_dtt_dvv import main
-    main(mov_stackid=mov_stack, components=comp, filterid=filterid,
-         wctid=wctid, dttid=wctdttid, dvvid=dvvid, pair_type=pair_type,
-         visualize=visualize, ranges=ranges, show=show, outfile=outfile, loglevel=loglevel)
+    from ..plots import NothingToPlot
+    try:
+        main(mov_stackid=mov_stack, components=comp, filterid=filterid,
+             wctid=wctid, dttid=wctdttid, dvvid=dvvid, pair_type=pair_type,
+             visualize=visualize, ranges=ranges, show=show, outfile=outfile, loglevel=loglevel)
+    except NothingToPlot as e:
+        raise click.ClickException(str(e))
 
 
 
@@ -2540,7 +2794,7 @@ def dtt_dvv_plot_wct(ctx, filterid, comp, mov_stack, wctid, wctdttid, dvvid,
 @click.pass_context
 def dtt_plot_mwcs(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid,
                   stackid_item, refstackid, mwcsid, dttid, comp, show, outfile):
-    """Plots the MWCS dt and coherence images for a station pair.
+    """Plot the MWCS dt and coherence images for a station pair.
     STA1 and STA2 must be provided as NET.STA.LOC.
     Lineage: -p preprocess, -cc cc, -f filter, -m stack, -mi stack_item, -w mwcs."""
     loglevel = ctx.obj['MSNOISE_verbosity']
@@ -2566,7 +2820,7 @@ def dtt_plot_mwcs(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid,
 def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
                  stackid, stackid_item, refstackid, mwcsid, dttid, comp, show,
                  outfile):
-    """Plots dt against t (scatter + regression) for a single day.
+    """Plot dt against t (scatter + regression) for a single day.
     STA1, STA2: NET.STA.LOC. DAY: YYYY-MM-DD.
     Lineage: -p preprocess, -cc cc, -f filter, -m stack, -mi stack_item, -w mwcs, -d dtt."""
     loglevel = ctx.obj['MSNOISE_verbosity']
@@ -2596,7 +2850,7 @@ def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
 @click.pass_context
 def dtt_plot_mwcs_timing(ctx, mov_stack, comp, dttname, filterid, mwcsid, dttid,
                          pair, show, outfile):
-    """Plots network-mean dt/t timeseries from MWCS-DTT results.
+    """Plot the network-mean dt/t time series from MWCS-DTT results.
     Optionally highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC."""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
@@ -2625,7 +2879,7 @@ def qc():
                    'without write conflicts (recommended for >50 stations).')
 @click.pass_context
 def qc_compute_psd(ctx, chunk_size):
-    """Computes the PSD jobs, saves results as NetCDF files.
+    """Compute the PSD jobs (psd_N), saved as NetCDF files.
        Based on New or Modified files identified by the new_jobs step."""
     from ..s20_psd_compute import main
     run_threaded(main, ctx, chunk_size=chunk_size)
@@ -2640,7 +2894,8 @@ def qc_compute_psd(ctx, chunk_size):
 @click.option('--period-lim', default=None,
               help='Period range MIN:MAX in seconds (default: the data range)')
 @click.option('-o', '--outfile', default=None, help='Save the figure to this file')
-@click.option('--show/--no-show', default=True, show_default=True)
+@click.option('--show/--no-show', default=True, show_default=True,
+              help='Open the figure in a window.')
 @click.pass_context
 def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
     """Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN)
@@ -2659,7 +2914,7 @@ def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
 @qc.command(name='compute_psd_rms')
 @click.pass_context
 def qc_compute_rms(ctx):
-    """Computes the RMS from PSD NetCDF files."""
+    """Compute the RMS in frequency bands from the PSDs (psd_rms_N)."""
     from ..s21_psd_compute_rms import main
     run_threaded(main, ctx)
 
@@ -2760,9 +3015,9 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
 
 
 # @with_plugins(iter_entry_points('msnoise.plugins'))
-@cli.group()
+@cli.group(cls=TolerantGroup)
 def plugin():
-    """Runs a command in a named plugin"""
+    """Commands added by the plugins listed in global.plugins."""
     pass
 
 try:
@@ -2805,7 +3060,7 @@ def utils():
 @click.option('-a', '--all', is_flag=True, help='All Info')
 @click.pass_context
 def utils_bugreport(ctx, sys, modules, env, all):
-    """This command launches the Bug Report script."""
+    """Print system and package information for bug reports."""
     click.echo('Let\'s Bug Report MSNoise !')
     # click.echo('Working on %i threads' % ctx.obj['MSNOISE_threads'])
     from ..bugreport import main
@@ -2820,7 +3075,7 @@ def utils_bugreport(ctx, sys, modules, env, all):
 @click.option('--fast', default=False, is_flag=True,
               help='Run the fast smoke test suite (no real data needed)')
 def utils_test(prefix, tech, content, fast):
-    """Runs the test suite in a temporary folder.
+    """Run the test suite in a temporary folder.
 
     Use --fast for a quick smoke test that exercises the full workflow
     lifecycle using stub compute functions (no seismic data required,
@@ -2851,7 +3106,7 @@ def utils_test(prefix, tech, content, fast):
 
 @utils.command(name="jupyter")
 def utils_jupyter():
-    """Launches an jupyter notebook in the current folder"""
+    """Launch a Jupyter notebook in the current folder"""
     os.system("jupyter notebook --ip 0.0.0.0 --no-browser")
 
 
@@ -2957,20 +3212,21 @@ def utils_export_params(ctx, lineage, preprocessid, ccid, filterid, stackid,
 @utils.command(name="export-dvv")
 @click.option("-l", "--lineage", default=None, type=str,
               help="Slash-separated lineage string ending at a DVV step")
-@click.option("-p",   "--preprocessid",    default=1,    type=int)
-@click.option("-cc",  "--ccid",            default=1,    type=int)
-@click.option("-f",   "--filterid",        default=1,    type=int)
-@click.option("-s",   "--stackid",         default=1,    type=int)
-@click.option("-r",   "--refstackid",      default=1,    type=int)
-@click.option("-m",   "--mwcsid",          default=None, type=int)
-@click.option("-md",  "--mwcsdttid",       default=None, type=int)
-@click.option("-mdd", "--mwcsdvvid",       default=None, type=int)
-@click.option("-S",   "--stretchingid",    default=None, type=int)
-@click.option("-sd",  "--stretchingdvvid", default=None, type=int)
-@click.option("-W",   "--wctid",           default=None, type=int)
-@click.option("-wd",  "--wctdttid",        default=None, type=int)
-@click.option("-wdv", "--waveletdvvid",    default=None, type=int)
-@click.option("--pair-type",  default="CC", show_default=True)
+@click.option("-p",   "--preprocessid",    default=1,    type=int, help="preprocess_N set number.")
+@click.option("-cc",  "--ccid",            default=1,    type=int, help="cc_N set number.")
+@click.option("-f",   "--filterid",        default=1,    type=int, help="filter_N set number.")
+@click.option("-s",   "--stackid",         default=1,    type=int, help="stack_N set number.")
+@click.option("-r",   "--refstackid",      default=1,    type=int, help="refstack_N set number.")
+@click.option("-m",   "--mwcsid",          default=None, type=int, help="mwcs_N (MWCS branch).")
+@click.option("-md",  "--mwcsdttid",       default=None, type=int, help="mwcs_dtt_N.")
+@click.option("-mdd", "--mwcsdvvid",       default=None, type=int, help="mwcs_dtt_dvv_N.")
+@click.option("-S",   "--stretchingid",    default=None, type=int, help="stretching_N (stretching branch).")
+@click.option("-sd",  "--stretchingdvvid", default=None, type=int, help="stretching_dvv_N.")
+@click.option("-W",   "--wctid",           default=None, type=int, help="wavelet_N (wavelet branch).")
+@click.option("-wd",  "--wctdttid",        default=None, type=int, help="wavelet_dtt_N.")
+@click.option("-wdv", "--waveletdvvid",    default=None, type=int, help="wavelet_dtt_dvv_N.")
+@click.option("--pair-type",  default="CC", show_default=True,
+              help="CC (between stations), SC, AC or ALL.")
 @click.option("--components", default=None, type=str,
               help="Component to export (e.g. ZZ). Default: all.")
 @click.option("--mov-stack",  default=None, type=str,
@@ -3071,7 +3327,7 @@ def utils_export_dvv(ctx, lineage, preprocessid, ccid, filterid, stackid,
 @utils.command(name="create_preprocess_jobs")
 @click.option("--date", default=None, type=str,
               help="Single date to create jobs for (YYYY-MM-DD).")
-@click.option("--date_range", nargs=2, default=(None, None), type=str,
+@click.option("--date-range", "--date_range", "date_range", nargs=2, default=(None, None), type=str,
               metavar="START END",
               help="Date range: START END (inclusive, YYYY-MM-DD).")
 @click.option("--set-number", default=1, type=int,
@@ -3182,7 +3438,7 @@ def create_preprocess_jobs_cmd(date, date_range, set_number):
 @utils.command(name="create_psd_jobs")
 @click.option("--date", default=None, type=str,
               help="Single date to create jobs for (YYYY-MM-DD).")
-@click.option("--date_range", nargs=2, default=(None, None), type=str,
+@click.option("--date-range", "--date_range", "date_range", nargs=2, default=(None, None), type=str,
               metavar="START END",
               help="Date range: START END (inclusive, YYYY-MM-DD).")
 @click.option("--set-number", default=1, type=int,
@@ -3370,9 +3626,11 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save):
               help="Force HPC mode: insert 'new_jobs --after' between steps "
                    "(overrides db config).")
 @click.option("--from", "from_category", default=None, metavar="CATEGORY",
-              help="Start from this category (skip earlier steps).")
+              help="Run this category and the steps that come after it in "
+                   "the workflow graph.")
 @click.option("--until", "until_category", default=None, metavar="CATEGORY",
-              help="Stop after this category.")
+              help="Run this category and the steps it needs (e.g. --until "
+                   "psd_rms runs psd and psd_rms only).")
 @click.option("--on-failure", "on_failure",
               type=click.Choice(["stop", "continue"]), default="stop",
               show_default=True,
@@ -3516,7 +3774,6 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         """Human-readable command: replace the full msnoise path with 'msnoise'."""
         tokens = argv[1:]   # strip the msnoise binary path
         return "msnoise " + " ".join(tokens)
-        return "msnoise " + " ".join(tokens)
 
     if dry_run or export_script:
         lines = []
@@ -3558,14 +3815,28 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
             click.echo(f"✓ Script written to: {export_script}")
         return
 
+    if not hpc_mode and not any(step.job_count for step in plan):
+        # workers only create jobs from the batches they process: with no
+        # job To do anywhere, every step would start and stop
+        click.echo("Nothing to do: no job is To do. New data: msnoise "
+                   "scan_archive && msnoise new_jobs; after a parameter change: "
+                   "msnoise reset <step> -a -d; failed or stuck jobs: msnoise "
+                   "reset <step>.")
+        return
+
     # ── Execute ──────────────────────────────────────────────────────────
+    from ..core.workflow import get_workflow_chains
+    _entry = {c for c, m in get_workflow_chains().items()
+              if m.get("is_entry_point")} | {"psd"}
     results = []   # (category, status, elapsed, detail)
     t_total_start = time.time()
     failed_cats = []
 
     for i, step in enumerate(plan, 1):
         n = len(plan)
-        jobs_hint = f" ({step.job_count} T jobs)" if step.job_count else " (0 T jobs — may be a no-op)"
+        jobs_hint = (f" ({step.job_count} jobs to do)" if step.job_count
+                     else " (nothing to do)" if i == 1 or step.category in _entry
+                     else " (jobs come from the previous steps)")
         click.echo(f"\n[{i:02d}/{n:02d}] {step.category}{jobs_hint}")
 
         argv = _step_argv(step)

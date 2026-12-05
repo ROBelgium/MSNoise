@@ -82,11 +82,12 @@ import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
-from .core.workflow import (extend_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, extend_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.io import xr_get_mwcs, xr_save_dtt
 from .core.rotation import components_with_rotated
 
 
+@resilient_worker
 def main(loglevel="INFO"):
     logger = get_logger('msnoise.mwcs_dtt', loglevel, with_pid=True)
     logger.info('*** Starting: Compute DT/T ***')

@@ -137,52 +137,43 @@ from msnoise.scripts import msnoise as M
 if not os.path.isdir("clickhelp"):
     os.makedirs("clickhelp")
 
-def write_click_help(fullcommand='', command='', data=''):
-    out = ".. code-block:: sh\n"
-    out += "\n"
-    # fullcommand = fullcommand.replace("msnoise ", "").replace(" %s"%command, "")
+def write_click_help(fullcommand, help_text):
     fn = "-".join(fullcommand.split(" "))
-    f = open(os.path.join('clickhelp', fn+".rst"), "w", encoding='utf-8')
-    out += space + "%s --help" % fullcommand
-    out += "\n"
-    out += "\n"
-    for line in data.split('\n'):
-        line = line.replace('\r','').replace('\n','')
-        out += space+line+"\n"
-    f.write(out)
-    f.close()
+    out = ".. code-block:: text\n\n"
+    out += space + "%s --help\n\n" % fullcommand
+    for line in help_text.split('\n'):
+        out += space + line.replace('\r', '') + "\n"
+    with open(os.path.join('clickhelp', fn + ".rst"), "w", encoding='utf-8') as f:
+        f.write(out)
     return out
 
-def process_command_or_group(out, commands, chain=[]):
-    for command_name, command in commands.items():
-        try:
-            group = command.group
-        except AttributeError:
-            group = ''
-        if group:
-            chain.append(command_name)
-            chain = process_command_or_group(out, command.commands, chain=chain)
-        else:
-            fullcommand = "msnoise %s %s" % (" ".join(chain), command_name)
-            fullcommand = fullcommand.replace("  ", " ")
-            out.write('%s\n' % fullcommand)
-            out.write('-' * len(fullcommand) + '\n')
-            help_text = click.Context(command=command).get_help()
-            out.write(write_click_help(fullcommand, command_name, help_text))
-            out.write("\n\n")
-    if len(chain):
-        chain.pop()
-    return chain
+
+def process_command_or_group(out, group, chain):
+    """Document every visible command (hidden 1.x stubs and aliases are
+    skipped), with its full path in the usage line."""
+    for name in sorted(group.commands):
+        command = group.commands[name]
+        if getattr(command, "hidden", False):
+            continue
+        path = chain + [name]
+        if isinstance(command, click.Group):
+            process_command_or_group(out, command, path)
+            continue
+        fullcommand = "msnoise " + " ".join(path)
+        out.write('%s\n' % fullcommand)
+        out.write('-' * len(fullcommand) + '\n')
+        ctx = click.Context(command, info_name=fullcommand)
+        out.write(write_click_help(fullcommand, command.get_help(ctx)))
+        out.write("\n\n")
 
 
 out = open('clickhelp/msnoise.rst', 'w', encoding='utf-8')
 out.write('Help on the msnoise commands\n')
 out.write('============================\n\n')
 out.write('This page shows all the commands accessible from the command '
-          'line.\n\n')
-out.write('Commands with an _old suffix are only visible in the console if a .old file is present in the folder. '
-          '\n\n')
-process_command_or_group(out, M.cli.commands)
+          'line, as printed by ``--help``. Typing a 1.x command name '
+          '(``compute_cc``, ``plot dvv``...) prints its 2.x equivalent.\n\n')
+process_command_or_group(out, M.cli, [])
 out.close()
 
 out = open('contributors.rst', 'w', encoding='utf-8')
@@ -314,7 +305,7 @@ release = 'master'
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 
-exclude_patterns = ['.build', 'clickhelp/msnoise-*.rst']
+exclude_patterns = ['.build', 'clickhelp/msnoise-*.rst', 'plotting.rst']
 
 
 if tags.has('latexmode'):

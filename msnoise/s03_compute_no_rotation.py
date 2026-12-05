@@ -1,8 +1,9 @@
 r"""Computation of inter-station and single-station cross-correlation functions.
 
 This module implements the ``msnoise cc compute_cc`` worker.  It groups *jobs*
-marked **T**odo in the database by day, marks them **I**n-progress, processes
-all sliding windows and filters for that day, then marks them **D**one.
+marked To do (``T``) in the database by day, marks them In progress (``I``),
+processes all sliding windows and filters for that day, then marks them Done
+(``D``).
 Multiple instances can run in parallel because each worker atomically claims
 its own batch of jobs.
 
@@ -584,7 +585,7 @@ import numpy as np
 
 from .core.db import connect, get_logger
 from .core.config import get_config_set_details
-from .core.workflow import (get_filter_steps_for_cc_step, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, get_filter_steps_for_cc_step, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.signal import stack, winsorizing, get_preprocessed_stream
 from .core.io import save_daily_ccf, xr_save_ccf_all
 from .core.compute import myCorr2
@@ -600,6 +601,7 @@ from obspy.signal.filter import bandpass
 from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfilt as _sosfilt
 
 
+@resilient_worker
 def main(loglevel="INFO", chunk_size=0):
     global logger
     logger = get_logger('msnoise.cc', loglevel, with_pid=True)

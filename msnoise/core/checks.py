@@ -280,6 +280,14 @@ def _rule_components(p, names, ctx):
                                  (_step_of(names, "cc"),), ("cc.rotation_components",)))
         except Exception:  # pragma: no cover - partial params
             pass
+        out.append(Issue("info", "cc.rotation_run",
+                         f"Rotated components ({', '.join(rot)}) are made by "
+                         f"'msnoise cc rotate', which run_workflow does not run: "
+                         f"run it after the stacks, before MWCS/stretching/WCT.",
+                         "msnoise utils run_workflow --until refstack; then for "
+                         "each filter F and stack M: msnoise cc rotate -f F -m M; "
+                         "then msnoise utils run_workflow --from mwcs",
+                         (_step_of(names, "cc"),), ("cc.rotation_components",)))
     return out
 
 
@@ -508,6 +516,14 @@ def _rule_reference(p, names, ctx):
                              "Move ref_begin/ref_end inside startdate/enddate.",
                              st, ("refstack.ref_begin", "refstack.ref_end",
                                   "global.startdate", "global.enddate")))
+    dr = ctx.get("data_range")
+    if dr and (e < dr[0] or b > dr[1]) and str(b) != "1970-01-01":
+        out.append(Issue("warning", "refstack.data",
+                         f"No data in the reference period {b}–{e} yet: the "
+                         f"scanned data cover {dr[0]}–{dr[1]}, so the "
+                         f"reference jobs will fail.",
+                         "Move ref_begin/ref_end to a period with data.",
+                         st, ("refstack.ref_begin", "refstack.ref_end")))
     return out
 
 
@@ -615,6 +631,7 @@ def _rule_psd(p, names, ctx):
             rngs = ast.literal_eval(str(_s(lay, "psd_rms_frequency_ranges", "[]")))
         except (ValueError, SyntaxError):
             rngs = []
+        above = []
         for r in rngs:
             try:
                 a, b = float(r[0]), float(r[1])
@@ -625,11 +642,17 @@ def _rule_psd(p, names, ctx):
                                  "Use (fmin, fmax).", (_step_of(names, "psd_rms"),),
                                  ("psd_rms.psd_rms_frequency_ranges",)))
             elif sr and b > sr / 2:
-                out.append(Issue("warning", "psd_rms.band",
-                                 f"RMS band {a:g}–{b:g} Hz goes above the Nyquist frequency "
-                                 f"of the raw data ({sr / 2:g} Hz).",
-                                 f"Keep fmax ≤ {sr / 2:g} Hz.", (_step_of(names, "psd_rms"),),
-                                 ("psd_rms.psd_rms_frequency_ranges",)))
+                above.append(f"{a:g}–{b:g}")
+        if above:
+            # one issue for all bands: the defaults (up to 40 Hz) are made for
+            # 100 Hz data and would otherwise give one warning per band
+            out.append(Issue("warning", "psd_rms.band",
+                             f"RMS band{'s' if len(above) > 1 else ''} "
+                             f"{', '.join(above)} Hz go{'es' if len(above) == 1 else ''} "
+                             f"above the Nyquist frequency of the raw data "
+                             f"({sr / 2:g} Hz): the part above is empty.",
+                             f"Keep fmax ≤ {sr / 2:g} Hz.", (_step_of(names, "psd_rms"),),
+                             ("psd_rms.psd_rms_frequency_ranges",)))
     return out
 
 
@@ -670,6 +693,14 @@ def _project_rules(session, gparams, ctx):
         out.append(Issue("info", "global.dates",
                          f"Processing period {sd}–{ed}: the whole archive is used.",
                          "Set global.startdate/enddate to limit the processing.",
+                         ("global_1",), ("global.startdate", "global.enddate")))
+    dr = ctx.get("data_range")
+    if sd and ed and dr and (ed < dr[0] or sd > dr[1]):
+        out.append(Issue("warning", "global.data",
+                         f"No scanned data in the processing period {sd}–{ed}: "
+                         f"the data cover {dr[0]}–{dr[1]}.",
+                         "Change global.startdate/enddate, or scan the archive "
+                         "(msnoise scan_archive --init).",
                          ("global_1",), ("global.startdate", "global.enddate")))
     srcs = session.query(DataSource).all()
     if not srcs:
@@ -828,6 +859,10 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
         from sqlalchemy import func
         from ..msnoise_table_def import DataAvailability
         ctx["raw_sr"] = session.query(func.max(DataAvailability.samplerate)).scalar()
+        lo, hi = session.query(func.min(DataAvailability.starttime),
+                               func.max(DataAvailability.endtime)).first()
+        if lo and hi:
+            ctx["data_range"] = (lo.date(), hi.date())
     except Exception:
         ctx["raw_sr"] = None
     issues = []

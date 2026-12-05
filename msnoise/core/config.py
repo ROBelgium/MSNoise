@@ -265,7 +265,7 @@ def create_config_set(session, set_name, set_number_hint=None):
     next_set_number = (max_set_number + 1) if max_set_number is not None else 1
 
     # Read the CSV file and add config entries
-    with open(config_file, 'r', newline='') as csvfile:
+    with open(config_file, 'r', newline='', encoding='utf-8') as csvfile:
         reader = csv.DictReader(csvfile)
         for row in reader:
             name = row['name']
@@ -606,8 +606,8 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
     # ── build YAML document (ordered dict preserves insertion order) ──────
     doc = {
         "msnoise_project_version": 1,
-        "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(
-            timespec="seconds") + "Z",
+        "generated": datetime.datetime.now(datetime.timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"),
     }
 
     for step in steps_sorted:
@@ -799,6 +799,36 @@ def _check_mov_stack(value):
         raise ValueError(f"mov_stack {hint}. Got {value!r}.")
 
 
+_PAIR_COMPONENTS = ("components_to_compute", "components_to_compute_single_station",
+                    "rotation_components")
+_SINGLE_COMPONENTS = ("preprocess_components", "psd_components")
+
+
+def _check_components_and_rates(name, value):
+    """Reject component lists with unknown letters and non-positive rates
+    (they used to be stored and only failed at run time)."""
+    v = str(value).strip()
+    if not v:
+        return
+    if name in _PAIR_COMPONENTS or name in _SINGLE_COMPONENTS:
+        size = 2 if name in _PAIR_COMPONENTS else 1
+        letters = "ZRT" if name == "rotation_components" else "ZENRT123"
+        bad = [t for t in (x.strip() for x in v.split(","))
+               if len(t) != size or any(c not in letters for c in t.upper())]
+        if bad:
+            what = "two letters (e.g. ZZ,ZE)" if size == 2 else "one letter (e.g. Z,E,N)"
+            raise ValueError(
+                f"'{name}': {', '.join(repr(b) for b in bad)} is not valid; expected "
+                f"a comma-separated list of {what} from {', '.join(letters)}.")
+    if name.endswith("sampling_rate"):
+        try:
+            ok = float(v) > 0
+        except ValueError:
+            ok = False
+        if not ok:
+            raise ValueError(f"'{name}' must be a positive number (Hz). Got {v!r}.")
+
+
 def _validate_config_row(row, raw):
     """Return the string to store for config *row* given user input *raw*.
 
@@ -828,6 +858,7 @@ def _validate_config_row(row, raw):
                 raise ValueError(f"'{row.name}' expects {allowed}. Got {v!r}.")
     if row.name == "mov_stack" and value.strip():
         _check_mov_stack(value)
+    _check_components_and_rates(row.name, value)
     if ptype != "bool" and row.possible_values:
         valid = [v.strip() for v in str(row.possible_values).split("/")
                  if v.strip()]
