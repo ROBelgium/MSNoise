@@ -79,6 +79,9 @@ Robustness and CLI (red teams 2-3, 2026-12-05):
   when Done jobs are kept. config set reports how many Done jobs used the
   old value and the reset command; validates component lists and sampling
   rates; names a missing set N.
+* Performance: after each CC batch, stack and REF jobs are created from
+  the CC jobs of that batch's days only (it used to scan every Done CC job
+  of the project after every batch: quadratic in the project length).
 * run_workflow --from/--until follow the workflow graph (--until psd_rms
   runs only psd and psd_rms).
 * dv/v plots with nothing to plot and station_map without PyGMT exit 1 with
