@@ -312,9 +312,11 @@ def cli(ctx, threads, delay, custom, verbose, quiet):
               help='Enable the Flask/Werkzeug debugger (allows code execution; '
                    'never on a shared host).')
 def admin(port, host, debug):
-    """Start the web admin (http://127.0.0.1:5000 by default).
+    """Start the web interface (http://127.0.0.1:5000 by default).
 
-    Run it from the project folder (where db.ini is).
+    Step pages with live checks and previews of the parameters, workflow,
+    jobs, stations and results; raw tables under /admin/. Run it from the
+    project folder (where db.ini is).
     """
     from ..msnoise_admin import main
     main(port=port, host=host, debug=debug)
