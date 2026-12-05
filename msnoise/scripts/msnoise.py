@@ -3684,7 +3684,6 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         """Human-readable command: replace the full msnoise path with 'msnoise'."""
         tokens = argv[1:]   # strip the msnoise binary path
         return "msnoise " + " ".join(tokens)
-        return "msnoise " + " ".join(tokens)
 
     if dry_run or export_script:
         lines = []
@@ -3726,7 +3725,19 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
             click.echo(f"✓ Script written to: {export_script}")
         return
 
+    if not hpc_mode and not any(step.job_count for step in plan):
+        # workers only create jobs from the batches they process: with no
+        # job To do anywhere, every step would start and stop
+        click.echo("Nothing to do: no job is To do. New data: msnoise "
+                   "scan_archive && msnoise new_jobs; after a parameter change: "
+                   "msnoise reset <step> -a -d; failed or stuck jobs: msnoise "
+                   "reset <step>.")
+        return
+
     # ── Execute ──────────────────────────────────────────────────────────
+    from ..core.workflow import get_workflow_chains
+    _entry = {c for c, m in get_workflow_chains().items()
+              if m.get("is_entry_point")} | {"psd"}
     results = []   # (category, status, elapsed, detail)
     t_total_start = time.time()
     failed_cats = []
@@ -3734,8 +3745,8 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     for i, step in enumerate(plan, 1):
         n = len(plan)
         jobs_hint = (f" ({step.job_count} jobs to do)" if step.job_count
-                     else " (jobs come from the previous steps)" if i > 1
-                     else " (nothing to do)")
+                     else " (nothing to do)" if i == 1 or step.category in _entry
+                     else " (jobs come from the previous steps)")
         click.echo(f"\n[{i:02d}/{n:02d}] {step.category}{jobs_hint}")
 
         argv = _step_argv(step)
