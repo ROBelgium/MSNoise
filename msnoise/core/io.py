@@ -218,7 +218,34 @@ def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
 
 
 
+def _grid_changed(dataset, new):
+    """True if a numeric axis other than ``times`` (``taxis``,
+    ``frequency``, ...) differs between *dataset* and *new*."""
+    for dim in new.dims:
+        if dim == "times" or dim not in dataset.dims:
+            continue
+        a, b = dataset[dim].values, new[dim].values
+        if not (np.issubdtype(a.dtype, np.number)
+                and np.issubdtype(b.dtype, np.number)):
+            continue          # labels (pairs, keys): merged, not a grid
+        if a.shape != b.shape or not np.allclose(a, b, rtol=1e-9, atol=0):
+            return True
+    return False
+
+
 def _xr_insert_or_update(dataset, new):
+    """Insert or update the *new* times in the stored *dataset*.
+
+    When a numeric axis changed (other lag axis or frequency grid after a
+    parameter change), the stored values are on another grid: they are
+    dropped, not merged (an outer join kept them at the old lags or
+    frequencies, interleaved with the new ones).
+    """
+    if _grid_changed(dataset, new):
+        logger.warning("Stored output on another lag/frequency grid "
+                       "(parameter change): replaced, not merged. Recompute "
+                       "every day of this step (msnoise reset <step> -a).")
+        return new
     tt = new.merge(dataset, compat='override', combine_attrs="drop_conflicts", join='outer')
     return tt.combine_first(dataset)
 
