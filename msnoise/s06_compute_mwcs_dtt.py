@@ -4,7 +4,10 @@ Reads the per-pair MWCS NetCDF files written by :mod:`msnoise.s05_compute_mwcs`
 and, for each time step, fits a weighted linear regression of the measured delay
 ``delta_t`` against lag time ``t``, following :footcite:t:`Clarke2011` (which
 extends :footcite:t:`Poupinet1984`; applied to ambient noise by
-:footcite:t:`Brenguier2008`):
+:footcite:t:`Brenguier2008`). For a homogeneous velocity change the delay
+grows linearly with lag time, :math:`\delta t / t = -dv/v`
+(coda-wave interferometry, :footcite:t:`Snieder2002`,
+:footcite:t:`Snieder2006`):
 
 .. math::
 
@@ -18,10 +21,13 @@ Two fits are produced at each time step:
   .. math::
 
       \frac{dv}{v} = -\frac{
-          \sum_j w_j\, t_j\, \delta t_j
+          \sum_j w_j^2\, t_j\, \delta t_j
       }{
-          \sum_j w_j\, t_j^2
+          \sum_j w_j^2\, t_j^2
       }
+
+  with :math:`w_j = 1/e_j` (the MWCS error of window *j*), i.e. the usual
+  inverse-variance weights :math:`1/e_j^2`.
 
 - **With intercept** (``m / em / a / ea``): free :math:`a` accounts for a
   constant clock drift or instrumental offset.

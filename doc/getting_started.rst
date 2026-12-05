@@ -72,7 +72,10 @@ the responses in the ``response_path`` folder for the preprocessing.
     msnoise config list filter            # check
 
 Parameter names are ``category.name`` (set 1) or ``category.N.name``.
-Keep ``preprocess.remove_response N`` if you have no responses.
+To use the responses imported at step 4, also set
+``msnoise config set preprocess.remove_response Y`` (the default ``N`` keeps
+counts). Check the dv/v band of the MWCS step too
+(``mwcs.freqmin``/``mwcs.freqmax``): it must lie inside the filter band.
 
 6. Scan the archive and create the jobs
 ---------------------------------------
@@ -103,6 +106,9 @@ Failed jobs: the worker log says why; fix the cause, then
 
 8. Where the outputs are
 ------------------------
+
+Moving stacks and dv/v are stamped at the **end** of their window (the
+stack of 2014-06-20 is labelled 2014-06-21 00:00).
 
 Everything is written under ``OUTPUT/`` (``global.output_folder``), in one
 folder per workflow step, nested by lineage, e.g.
@@ -146,7 +152,15 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
       msnoise reset cc -a -d
       msnoise utils run_workflow
 
+  The cross-correlation step applies the filters, so a new band means
+  recomputing the cross-correlations (the existing band is recomputed too).
+  The new band reuses the MWCS/stretching/wavelet sets of the first one:
+  their frequency band (``mwcs.freqmin``/``freqmax``,
+  ``wavelet_dtt.wct_dtt_freqmin``…) must also fit 1–2 Hz, or create new
+  sets for them too (``msnoise config create-set mwcs``).
+
 * Keep the project as a file: ``msnoise db export-yaml project.yaml``;
-  rebuild it elsewhere with ``msnoise db init --from-yaml project.yaml``
+  rebuild it elsewhere with
+  ``msnoise db init --tech 1 -y --from-yaml project.yaml``
   (see :doc:`workflow_000/005_configsets`).
 * Edit everything in a browser: ``msnoise admin`` (http://127.0.0.1:5000).
