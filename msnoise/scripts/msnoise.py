@@ -1452,6 +1452,14 @@ def config_set(ctx, key, value):
             ctx.exit(1)
             return
         click.echo(f"✓  {category}.{set_number}.{name}  =  {stored}")
+        if name == "cc_sampling_rate":
+            other = "preprocess" if category == "cc" else "cc"
+            vals = {v for (v,) in db.query(Config.value).filter(
+                Config.category == other, Config.name == name)}
+            if vals and vals != {stored}:
+                click.echo(f"   ⚠ {other}.cc_sampling_rate is {', '.join(sorted(vals))}: "
+                           f"both must be equal (msnoise config set "
+                           f"{other}.cc_sampling_rate {stored}).", err=True)
         try:
             from ..core.actions import outdated_after_change
             n_done, n_steps, cmd = outdated_after_change(db, category, set_number)
