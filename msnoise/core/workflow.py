@@ -1787,7 +1787,7 @@ def massive_update_job(session, jobs, flag="D"):
 
 
 def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
-               downstream=False):
+               downstream=False, rule=None, counts=None):
     """Reset jobs back to ``"T"``odo.
 
     *jobtype* can be:
@@ -1814,6 +1814,9 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
     :type downstream: bool
     :param downstream: Also reset every step reachable downstream via active
         ``WorkflowLink`` rows (default False).
+    :param rule: Optional SQL condition on the jobs table, e.g.
+        ``"day >= '2019-01-01'"``, restricting the reset.
+    :param counts: Optional dict, filled with ``{step_name: n_reset}``.
     """
     from sqlalchemy import update as sa_update
 
@@ -1866,14 +1869,21 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
         if reset_e:
             flags.append('F')
 
+    from sqlalchemy import text as _text
     now = datetime.datetime.now(datetime.timezone.utc)
     for step in target_steps:
         q = sa_update(Job).where(Job.jobtype == step.step_name)
+        if rule:
+            q = q.where(_text(rule))
+        n = 0
         if alljobs:
-            session.execute(q.values(flag='T', lastmod=now))
+            n = session.execute(q.where(Job.flag != 'T').values(
+                flag='T', lastmod=now)).rowcount
         elif flags:
-            session.execute(q.where(Job.flag.in_(flags)).values(flag='T',
-                                                                 lastmod=now))
+            n = session.execute(q.where(Job.flag.in_(flags)).values(
+                flag='T', lastmod=now)).rowcount
+        if counts is not None:
+            counts[step.step_name] = n or 0
 
     session.commit()
     return [s.step_name for s in target_steps]

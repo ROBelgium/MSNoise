@@ -184,3 +184,11 @@ def test_table_prefix_schema():
     names = set(inspect(eng).get_table_names())
     assert {"abc_jobs", "abc_lineages", "abc_workflow_steps",
             "abc_workflow_links", "abc_workflow_link_scopes"} <= names
+
+
+def test_reset_counts_and_rule(proj):
+    res = run("reset", "cc", "-a", "--rule", "day>='2100-01-01'")
+    assert "0 job(s)" in res.output
+    run("reset", "cc", "--rule", "not valid sql", ok=False)
+    res = run("reset", "DA")
+    assert "marked Modified" in res.output

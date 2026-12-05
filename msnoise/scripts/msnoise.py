@@ -1887,12 +1887,14 @@ def create_workflow_links(verbose, all_to_all):
               help='Reset all jobs regardless of flag (default: only I and F).')
 @click.option('-d', '--downstream', is_flag=True,
               help='Also reset all steps reachable downstream from JOBTYPE.')
-@click.option('-r', '--rule', help='Reset jobs matching this SQL rule (legacy).')
+@click.option('-r', '--rule', help="Only jobs matching this SQL condition, e.g. "
+                                   "\"day>='2019-01-01'\".")
 def reset(jobtype, alljobs, downstream, rule):
     """Reset jobs to "T"odo.
 
     JOBTYPE can be a step name (e.g. cc_1) or a category (e.g. cc, stack).
-    A category resets all active steps of that category.
+    A category resets all active steps of that category. ``DA`` marks all
+    data files Modified (new_jobs then re-queues their days).
     --downstream additionally resets every step reachable via WorkflowLinks.
 
     Examples:
@@ -1912,21 +1914,36 @@ def reset(jobtype, alljobs, downstream, rule):
         jobtype = jobtype.lower()   # 'CC' (1.x habit) -> 'cc'
     session = connect()
     if jobtype.upper() == "DA":
-        session.execute(text("UPDATE {0}data_availability SET flag='M'"
-                        .format(prefix)))
+        n = session.execute(text("UPDATE {0}data_availability SET flag='M'"
+                                 .format(prefix))).rowcount
         session.commit()
         session.close()
+        click.echo(f"{n} data availability row(s) marked Modified: "
+                   f"'msnoise new_jobs' re-queues their days.")
         return
+    counts = {}
     try:
         reset_steps = reset_jobs(session, jobtype, alljobs=alljobs,
-                                 downstream=downstream)
-        if downstream:
-            click.echo(f"Reset {len(reset_steps)} step(s): {', '.join(reset_steps)}")
-        else:
-            click.echo(f"Reset step(s): {', '.join(reset_steps)}")
+                                 downstream=downstream, rule=rule, counts=counts)
     except ValueError as e:
         raise click.BadParameter(str(e), param_hint="JOBTYPE")
+    except Exception as e:   # bad --rule
+        raise click.ClickException(f"reset failed: {e}")
+    from ..core.workflow import get_workflow_job_counts
+    try:
+        by_step = get_workflow_job_counts(session, by_step=True)
+    except Exception:
+        by_step = {}
     session.close()
+    total = sum(counts.values())
+    for name in reset_steps:
+        n = counts.get(name, 0)
+        done = by_step.get(name, {}).get("D", 0)
+        hint = (f" ({done} Done kept; add -a to recompute them)"
+                if not n and not alljobs and done else "")
+        click.echo(f"  {name}: {n} job(s) back to To do{hint}")
+    click.echo(f"Reset {total} job(s) in {len(reset_steps)} step(s)."
+               + (" Run 'msnoise utils run_workflow'." if total else ""))
 
 
 
