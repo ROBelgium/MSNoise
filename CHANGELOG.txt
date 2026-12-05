@@ -73,7 +73,8 @@ Robustness and CLI (red teams 2-3, 2026-12-05):
 * Cron: a Done REF is redone only when a CC inside its period changed
   (rolling: never); moving stacks longer than one day are redone when a CC
   inside their window changed. Job lastmod is the time of the last state
-  change on every database (MySQL used to differ).
+  change on every database (MySQL used to differ). Same in HPC mode
+  (new_jobs --after preprocess) and for psd_rms.
 * msnoise reset: --rule is applied (it was ignored), counts per step, hint
   when Done jobs are kept. config set reports how many Done jobs used the
   old value and the reset command; validates component lists and sampling
