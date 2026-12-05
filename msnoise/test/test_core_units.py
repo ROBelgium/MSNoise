@@ -127,17 +127,21 @@ class TestResolveWctLagMin:
         p = self._make_params(lag_type="static", minlag=8.0)
         assert resolve_wct_lag_min(p, dist=100.0) == pytest.approx(8.0)
 
-    def test_dynamic_returns_dist_over_v(self):
+    def test_dynamic_returns_dist_over_v_plus_minlag(self):
         from ..core.compute import resolve_wct_lag_min
         p = self._make_params(lag_type="dynamic", v=2.0, minlag=5.0)
-        assert resolve_wct_lag_min(p, dist=100.0) == pytest.approx(50.0)
+        # minlag is the margin after the direct wave: 100/2 + 5
+        assert resolve_wct_lag_min(p, dist=100.0) == pytest.approx(55.0)
+
+    def test_dynamic_autocorrelation_starts_at_minlag(self):
+        from ..core.compute import resolve_wct_lag_min
+        p = self._make_params(lag_type="dynamic", v=2.0, minlag=5.0)
+        assert resolve_wct_lag_min(p, dist=0.0) == pytest.approx(5.0)
 
     def test_dynamic_none_v_falls_back_to_static(self):
         from ..core.compute import resolve_wct_lag_min
-        # wct_v=None → `None or 1.0` → 1.0, so dynamic gives dist/1.0
         p = self._make_params(lag_type="dynamic", v=None, minlag=7.0)
-        # v resolves to 1.0 via `or`, so result = dist/1.0 = 100.0
-        assert resolve_wct_lag_min(p, dist=100.0) == pytest.approx(100.0)
+        assert resolve_wct_lag_min(p, dist=100.0) == pytest.approx(7.0)
 
 
 class TestBuildWctDttDataset:
