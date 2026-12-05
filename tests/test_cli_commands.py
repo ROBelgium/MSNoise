@@ -82,13 +82,20 @@ def test_config_set_validation(proj):
 
 
 def test_config_sets_create_delete(proj):
-    res = run("config", "create-set", "filter")
-    assert "filter_2" in res.output
+    res = run("config", "create-set", "filter", ok=False)   # → add-band
+    assert "add-band" in res.output
+    run("config", "create-set", "global", ok=False)
+    res = run("config", "create-set", "stack")
+    assert "stack_2" in res.output
     res = run("config", "show-workflow-graph")
-    assert "filter_2" in res.output
+    assert "stack_2" in res.output
     run("config", "list-sets")
-    run("config", "delete-set", "filter", "2", "--confirm", ok=False)  # used by a step
-    run("config", "delete-set", "filter", "2", "--confirm", "--cascade")
+    run("config", "show-set", "stack", "99", ok=False)
+    run("config", "delete-set", "stack", "2", "--confirm", ok=False)  # used by a step
+    run("config", "delete-set", "stack", "2", "--confirm", "--cascade")
+    res = run("config", "copy-set", "stack", "1", "stack", "3")
+    assert "stack_3" in res.output                                   # wired
+    run("config", "copy-set", "stack", "1", "mwcs", "3", ok=False)
     run("config", "delete-set", "global", "1", "--confirm", "--cascade", ok=False)
     run("config", "create-set", "nope", ok=False)
 

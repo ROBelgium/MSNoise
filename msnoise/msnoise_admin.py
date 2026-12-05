@@ -880,6 +880,12 @@ class WorkflowStepView(BaseModelView):
             raise ValueError(f"Step {model.step_name} has {n} job(s). Delete its "
                              f"config set with cascade (Configuration Sets) to "
                              f"remove the step and its jobs together.")
+        from .core.workflow import delete_link_scopes
+        _links = self.session.query(schema.WorkflowLink.link_id).filter(
+            (schema.WorkflowLink.from_step_id == model.step_id) |
+            (schema.WorkflowLink.to_step_id == model.step_id))
+        delete_link_scopes(self.session, link_ids=[l for (l,) in _links],
+                           step_ids=[model.step_id])
         self.session.query(schema.WorkflowLink).filter(
             (schema.WorkflowLink.from_step_id == model.step_id) |
             (schema.WorkflowLink.to_step_id == model.step_id)).delete(

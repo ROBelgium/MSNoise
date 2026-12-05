@@ -20,17 +20,19 @@ Pages
   parameter checks (see below) and the progress of every step.
 * **Stations & data** — data sources, a station map and the number of
   stations with data per day.
-* **Processing steps** (left column, in run order) — one page per step:
-  what the step does, its main parameters (the others are under
-  *Advanced*), units, defaults and help. Several parameter sets of the same
-  step (``mwcs_1``, ``mwcs_2``…) are reached with the numbers next to it.
-  The dot shows the state of its jobs: green done, blue to do, red failed.
+* **Parameters** — every step and its parameter sets, indented as they
+  follow each other in the workflow, with the number of changed values,
+  check results and job counts. *New set*, *Copy* (added next to the
+  original in the workflow) and *Delete*. Open a set to edit it: what the
+  step does, its main parameters (the others are under *Advanced*), units,
+  defaults and help, with live checks and previews.
 * **Workflow** — the graph of steps; *Add a frequency band* creates a
   complete branch for a new band (same as ``msnoise config add-band``).
-* **Jobs** — job counts per step, *Retry failed* (``msnoise reset STEP``)
+* **Jobs** — job counts per step, *Retry failed/stuck* (``msnoise reset STEP``)
   and *Recompute* (``msnoise reset STEP -a -d``), and the list of jobs.
 * **Results** — the network dv/v curves of every dv/v step.
-* **Tables** — the raw database tables, for expert edits.
+* **Tables** (link at the bottom, ``/admin/``) — the raw database tables,
+  for expert edits (stations used/unused, single links, steps on/off).
 
 Checks and previews while you type
 ----------------------------------

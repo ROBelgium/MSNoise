@@ -102,7 +102,7 @@ could occur with SQLite.
 
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
-from .core.workflow import (compute_rolling_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
+from .core.workflow import (compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
 from .core.rotation import components_with_rotated
 
@@ -393,6 +393,9 @@ def main(loglevel="INFO"):
                     data, int(params.refstack.ref_begin), int(params.refstack.ref_end))[_keep]
                     if rolling_mode else None)
                 data = data.isel(times=_keep)
+                if rolling_mode:
+                    data, ref_rolling_full = drop_rows_without_ref(
+                        data, ref_rolling_full, f"{station1}:{station2} {components}")
 
                 if not data.sizes['times']:
                     continue

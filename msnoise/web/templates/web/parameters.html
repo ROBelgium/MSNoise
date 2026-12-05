@@ -13,7 +13,9 @@
   <div class="ptree-cat g-{{ r.group }}" style="--d: {{ r.depth }}">
     <span class="t">{{ r.title }}</span>
     <span class="muted small what">{{ r.what|truncate(110) }}</span>
-    {% if r.cat != 'global' %}
+    {% if r.cat == 'filter' %}
+    <a class="btn btn-sm btn-link p-0 ms-auto" href="{{ url_for('web.workflow') }}#add-band" title="A new band copies the filter and every step after it"><i class="bi bi-plus-lg"></i> Add a frequency band</a>
+    {% elif r.cat != 'global' %}
     <form method="post" action="{{ url_for('web.param_new', category=r.cat) }}" class="ms-auto">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="btn btn-sm btn-link p-0" title="New {{ r.cat }} set with default values"><i class="bi bi-plus-lg"></i> New set</button>

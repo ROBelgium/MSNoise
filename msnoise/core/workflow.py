@@ -2698,6 +2698,26 @@ def refstack_needs_recompute(session, pair, cc_lineage_prefix, params):
 
 
 
+def drop_rows_without_ref(data, ref_rolling, label=""):
+    """Keep the rows of *data* whose rolling reference is complete.
+
+    The first rows of a series have no previous windows: their rolling
+    reference is NaN and would crash the dv/v computation.  They are dropped
+    (with a warning) instead.
+
+    :returns: ``(data, ref_rolling)`` restricted to the valid rows.
+    """
+    ok = np.isfinite(ref_rolling).all(axis=1)
+    if not ok.all():
+        logger.warning(
+            "%s: %d of %d windows have no rolling reference yet "
+            "(ref_begin windows before them are missing) and are skipped."
+            % (label or "rolling reference", int((~ok).sum()), len(ok)))
+        data = data.isel(times=ok)
+        ref_rolling = ref_rolling[ok]
+    return data, ref_rolling
+
+
 def compute_rolling_ref(data, ref_begin, ref_end):
     """Compute a per-index rolling reference from CCF data.
 

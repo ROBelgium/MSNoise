@@ -499,6 +499,10 @@ def param_new(category):
     from ..core.workflow import add_step_like
     if category == "global":
         abort(400)
+    if category == "filter":
+        flash("A new frequency band copies the filter and every step after it: "
+              "add it here.", "info")
+        return redirect(url_for("web.workflow") + "#add-band")
     n = create_config_set(db(), category)
     if n is None:
         flash(f"Unknown step type {category!r}.", "danger")
@@ -705,9 +709,9 @@ def jobs_reset(step_name):
     down = request.form.get("downstream") == "1"
     try:
         reset_jobs(db(), step.step_name, alljobs=(which == "all"), downstream=down,
-                   reset_i=(which == "all"))
+                   reset_i=True)
         db().commit()
-        flash(f"Reset {'all' if which == 'all' else 'failed'} jobs of "
+        flash(f"Reset {'all' if which == 'all' else 'failed and stuck'} jobs of "
               f"{step_name}{' and downstream' if down else ''}. Run the workflow "
               f"to recompute.", "success")
     except Exception as e:
