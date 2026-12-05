@@ -36,6 +36,10 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   (--dry-run, --from/--until, HPC mode, export as a shell script).
 * Projects as files: msnoise db init --from-yaml / db export-yaml (project
   YAML), project export/import archives, reproducible-paper bundles.
+* Every parameter is documented in one place (msnoise/config/*.csv):
+  description, unit, level, and when it is used (dependencies on other
+  parameters), shared by the web forms, msnoise config list/explain/check
+  and the parameter reference.
 * msnoise admin is a new web interface (parameters as the workflow tree,
   checks while typing, interactive previews, workflow, jobs, results);
   msnoise config check/explain/add-band/link and msnoise station from
@@ -51,7 +55,10 @@ affect results of 1.6).
 
 Defaults and checks (2026-12-05):
 
-* mwcs.mwcs_wlen default 12 s (was 10 s): more than one period of the
+New defaults apply to new projects and new config sets; existing projects
+keep their stored values (msnoise config explain NAME shows both).
+
+* IMPACT: mwcs.mwcs_wlen default 12 s (was 10 s): more than one period of the
   default freqmin 0.1 Hz. config check warns only below one period (it
   asked for two).
 * IMPACT: MWCS dt/t defaults back to the 1.6 values, which were changed
@@ -94,6 +101,14 @@ Parameter documentation, one source (2026-12-05):
   mark them "no effect", config set reports what a change turns on or off,
   config check --all lists changed values without effect, and the
   parameter reference says "Used when ...".
+* Units checked against the code that reads every parameter (seconds x
+  sampling rate, km / (km/s), dt / lag, fractions): all consistent.
+  Labels and types fixed: wct_min_nonzero is a fraction (was labelled %),
+  wct_ns and wct_vpo are integers (the code truncated 5.5 to 5); the PSD
+  smoothing/step descriptions quoted ObsPy's coarser defaults (MSNoise's
+  are finer on purpose); stretching resolution is 2*max/(nsteps-1).
+* filter.used and wavelet_dtt.wct_width are marked deprecated (no code
+  reads them) and hidden in the web forms unless changed.
 
 Stations from the command line (2026-12-05):
 

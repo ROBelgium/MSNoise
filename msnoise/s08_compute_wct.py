@@ -8,6 +8,26 @@ two time series in the time-frequency domain. The underlying CWT uses the
 Morlet wavelet following :footcite:t:`TorrenceCompo1998`. When ``wct_compute_dtt``
 is enabled, traveltime delays are measured following :footcite:t:`Mao2020`. The script supports parallel processing and interacts with a database to manage job statuses.
 
+Frequency grid and smoothing
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The wavelet dv/v is an average over the WCT frequencies, so the grid sets
+how each frequency counts (``wct_freq_grid``):
+
+* ``linear`` (default): ``wct_nptsfreq`` evenly spaced frequencies. Most
+  points are at high frequency, which has more cycles in the coda window and
+  scatters less: the averaged dv/v is smoother.
+* ``log``: ``wct_vpo`` frequencies per octave, as MATLAB ``wcoherence`` and
+  :footcite:t:`Mao2020`. Every octave counts the same, so the noisier low
+  frequencies count more (``dvv_freq_agg = median`` helps).
+
+The coherence is smoothed over ``wct_ns`` neighbouring frequencies and along
+time by a Gaussian of standard deviation √(2·``wct_nt``) × scale. ``wct_nt``
+0.25 is the MATLAB value. On synthetic CCFs with a known dv/v (0.1–1 Hz),
+the earlier default ``wct_nt`` = 5 underestimated dv/v by about 20 % at every
+noise level, because the time smoothing mixes neighbouring lags; ``wct_ns``
+(3 to 12) changed little.
+
 Filter Configuration Parameters
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

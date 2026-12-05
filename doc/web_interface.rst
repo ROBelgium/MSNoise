@@ -25,7 +25,10 @@ Pages
   check results and job counts. *New set*, *Copy* (added next to the
   original in the workflow) and *Delete* (on a filter: the whole band). Open a set to edit it: what the
   step does, its main parameters (the others are under *Advanced*), units,
-  defaults and help, with live checks and previews.
+  defaults and help, with live checks and previews. A parameter with no
+  effect for the current values (e.g. ``pws_power`` with
+  ``stack_method`` = linear) is greyed out with the reason, updated while
+  typing; its help says when it is used.
 * **Workflow** — the graph of steps; *Add a frequency band* creates a
   complete branch for a new band (same as ``msnoise config add-band``).
 * **Jobs** — job counts per step, *Retry failed/stuck* (``msnoise reset STEP``)

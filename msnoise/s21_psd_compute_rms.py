@@ -17,6 +17,12 @@ Frequency bands are configured via ``psd_rms.psd_rms_frequency_ranges``
 as a list of ``(f_min, f_max)`` tuples, e.g.
 ``[(1.0, 10.0), (4.0, 14.0)]``.
 
+The PSD stops at the Nyquist frequency of the raw data. A band reaching
+above it is integrated up to Nyquist and keeps its label (the default bands
+are made for 100 Hz data: with 20 Hz data, 4–14 and 4–40 Hz give the same
+RMS); a band entirely above it gives no RMS. ``msnoise config check`` and
+the worker log say so.
+
 Output is written as a NetCDF file per station-channel under the lineage
 output path::
 

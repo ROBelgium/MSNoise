@@ -37,6 +37,17 @@ Highlights
   exactly the results that depend on them (cron).
 - **Checks and a web interface**: ``msnoise config check`` / ``explain``,
   and ``msnoise admin`` with live checks and previews.
+- **Parameters documented in one place** (the config CSVs): description,
+  unit, level and when each parameter is used; parameters without effect
+  for the current values are greyed out in the web forms and flagged by
+  the CLI (see :ref:`config_reference`).
+- **Stations from the command line**: ``msnoise station list|add|set|remove``
+  (scan only a few stations of a large archive) and filters for
+  ``msnoise utils import-stationxml``.
+- **Revised defaults and methods** (IMPACT on results): MWCS dt/t limits
+  back to their 1.6 values, WCT time smoothing (``wct_nt`` 0.25) and a
+  choice of linear or log WCT frequency grid, RAMN window, sub-sample
+  alignment without taper. Details in the changelog.
 - **Projects as files**: project YAML (``db init --from-yaml``,
   ``db export-yaml``), project archives, reproducible-paper bundles.
 - Python >= 3.10.
