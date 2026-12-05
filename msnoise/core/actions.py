@@ -112,3 +112,39 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
         session.rollback()
         raise
     return names
+
+
+def outdated_after_change(session, category, set_number):
+    """What a parameter change of *category*_*set_number* makes stale.
+
+    :returns: ``(n_done, n_steps, command)``: Done jobs of the step and its
+        downstream steps, number of such steps, and the reset command to
+        recompute them (``None`` when nothing is computed yet, or for
+        ``global``).
+    """
+    from sqlalchemy import func
+    from ..msnoise_table_def import Job, WorkflowStep
+    if category == "global":
+        return 0, 0, None
+    step = session.query(WorkflowStep).filter_by(
+        category=category, set_number=set_number).first()
+    if step is None:
+        return 0, 0, None
+    seed = step
+    if category == "filter":
+        # filters are applied inside the CC step
+        from ..msnoise_table_def import WorkflowLink
+        up = [l.from_step_id for l in session.query(WorkflowLink)
+              .filter(WorkflowLink.to_step_id == step.step_id)]
+        cc = session.query(WorkflowStep).filter(WorkflowStep.step_id.in_(up),
+                                                WorkflowStep.category == "cc").first()
+        if cc is None:
+            return 0, 0, None
+        seed = cc
+    ids, _ = _downstream(session, seed.step_id)
+    ids = set(ids) | {seed.step_id}
+    n = session.query(func.count(Job.ref)).filter(Job.step_id.in_(ids),
+                                                  Job.flag == "D").scalar() or 0
+    if not n:
+        return 0, len(ids), None
+    return n, len(ids), f"msnoise reset {seed.step_name} -a -d"
