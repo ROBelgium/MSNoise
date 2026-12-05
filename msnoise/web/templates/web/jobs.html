@@ -14,10 +14,11 @@
     <td>{% if c.get('F', 0) %}<a href="{{ url_for('web.jobs', step=st.step_name, flag='F') }}" style="color:var(--err)">{{ c.get('F') }}</a>{% else %}0{% endif %}</td>
     <td class="text-end">
       <div class="d-inline-flex gap-1 acts-j">
-      {% if c.get('F', 0) %}
+      {% set nfi = c.get('F', 0) + c.get('I', 0) %}
+      {% if nfi %}
       <form method="post" action="{{ url_for('web.jobs_reset', step_name=st.step_name) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="btn btn-sm btn-outline-primary" name="which" value="failed" title="The {{ c.get('F') }} failed jobs back to To do">Retry {{ c.get('F') }} failed</button>
+        <button class="btn btn-sm btn-outline-primary" name="which" value="failed" title="Failed jobs{% if c.get('I', 0) %} and jobs left In progress (do this only when no worker is running){% endif %} back to To do">Retry {{ nfi }} {{ 'failed' if not c.get('I', 0) else 'failed/stuck' }}</button>
       </form>{% endif %}
       {% if c.get('D', 0) %}{% set dn = down.get(st.step_name, (0, 0)) %}
       <details class="del">

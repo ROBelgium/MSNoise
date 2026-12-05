@@ -84,3 +84,18 @@ def test_cascade_delete_removes_downstream_jobs(project):
     delete_config_set(project, "filter", 2, cascade=True)
     left = project.query(Job).filter_by(step_id=stack.step_id).all()
     assert len(left) == 1
+
+
+def test_drop_rows_without_rolling_ref():
+    """The first windows of a series have no rolling reference: dropped, not NaN."""
+    import numpy as np
+    import pandas as pd
+    import xarray as xr
+    from msnoise.core.workflow import compute_rolling_ref, drop_rows_without_ref
+    t = pd.date_range("2020-01-01", periods=6, freq="D")
+    data = xr.DataArray(np.random.rand(6, 11), dims=("times", "taxis"),
+                        coords={"times": t})
+    ref = compute_rolling_ref(data, -5, -2)
+    d2, r2 = drop_rows_without_ref(data, ref)
+    assert d2.sizes["times"] == 4 and r2.shape[0] == 4
+    assert np.isfinite(r2).all()

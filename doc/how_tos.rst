@@ -87,7 +87,7 @@ executes each category's worker in sequence. Failed steps are reported in a
 summary. ``--export-script`` writes an executable ``.sh`` file suitable for
 submission to an HPC scheduler or sharing with collaborators.
 
-In HPC mode (``|global.hpc|`` = Y), pass ``--hpc`` to insert
+In HPC mode (``global.hpc`` = Y), pass ``--hpc`` to insert
 ``msnoise new_jobs --after <category>`` calls automatically between steps:
 
 .. code-block:: sh
@@ -169,13 +169,8 @@ we requested 16 cores, we can ``msnoise -t 16 scan_archive --init``.
 Depending on the server configuration, you can maybe run the ``msnoise admin``
 on the login node, and access it via its hostname:5000 in your browser. If not,
 the easiest way to set up the config is running
-``msnoise config set <parameter>=<value>`` from the console. To add filters,
-do it either:
-
-* in the Admin 
-* using MySQL workbench connected to your MySQL server
-* using such commands ``msnoise db execute "insert into filters (ref, low, mwcs_low, high, mwcs_high, mwcs_wlen, mwcs_step, used) values (1, 0.1, 0.1, 1.0, 1.0, 12.0, 4.0, 1)"``
-* using ``msnoise db dump``, edit the filter table in CSV format, then ``msnoise db import filters --force``
+``msnoise config set <parameter> <value>`` from the console, and
+``msnoise config add-band FMIN FMAX`` to add a frequency band.
 
 Once done, the project is set up and should run. Again, test if all goes OK in
 an interactive node.
@@ -224,96 +219,72 @@ In Progress and Done jobs.
 Reprocess data
 --------------
 
-When starting to use MSNoise, one will most probably need to re-run different
-parts of the Workflow more than one time. By default, MSNoise is designed to
-only process "what's new", which is antagonistic to what is wanted. Hereafter,
-we present cases that will cover most of the re-run techniques:
-
-
-When adding a new filter
-~~~~~~~~~~~~~~~~~~~~~~~~
-
-If new filter are added to the filters list in the Configurator, one has to
-reprocess all CC jobs, but not for filters already existing. The recipe is:
-
-* Add a new filter, be sure to mark 'used'=1
-* Set all other filters 'used' value to 0
-* Redefine the flag of the CC jobs, from 'D'one to 'T'odo with the following:
-* Run ``msnoise reset cc --all`` (resets all cc_N steps)
-* Run ``msnoise cc compute_cc``
-* Run next commands if needed (stack, mwcs, dtt), or ``msnoise utils run_workflow --from stack``
-* Set back the other filters 'used' value to 1
-
-The compute_cc will only compute the CC's for the new filter(s) and
-output the results in the STACKS/ folder, in a sub-folder named by a formatted
-integer from the filter ID. For example: STACKS/01 for 'filter id'=1, STACKS/02
-for 'filter id'=2, etc.
-
-
-When changing the REF
-~~~~~~~~~~~~~~~~~~~~~
-
-When changing the REF (``ref_begin`` and ``ref_end``), the REF stack has to be
-re-computed:
+MSNoise processes "what's new": changing a parameter does not recompute the
+results already Done. Reset the step whose parameters changed, **with its
+downstream steps** (``-a`` = also the Done jobs, ``-d`` = and every step after
+it), then run the workflow:
 
 .. code-block:: sh
 
-    msnoise reset refstack --all  # resets all refstack_N steps
-    msnoise cc stack_refstack
+    msnoise reset <step> -a -d
+    msnoise utils run_workflow
 
-The REF will then be re-output, and you probably should reset the MWCS jobs to
-recompute daily correlations against this new ref:
+``<step>`` is a category (``mwcs``: all ``mwcs_N``) or one step (``mwcs_2``).
+The web Jobs page does the same ("Recompute", with "+ downstream").
 
-.. code-block:: sh
+What to reset after a change:
 
-    msnoise reset mwcs --all  # resets all mwcs_N steps
-    msnoise cc dtt compute_mwcs
+.. list-table::
+   :header-rows: 1
+   :widths: 45 25
 
+   * - Changed
+     - Reset
+   * - ``preprocess.*``, ``cc.*``, a new filter (``config add-band``)
+     - ``cc`` (CC jobs compute all filters at once)
+   * - ``filter.*`` (band, lags), ``stack.*`` (``mov_stack``, Wiener, …)
+     - ``cc`` for the band and lags; ``stack`` for stacking only
+   * - ``refstack.*`` (``ref_begin``/``ref_end``, …)
+     - ``refstack``
+   * - ``mwcs.*`` / ``stretching.*`` / ``wavelet.*``
+     - ``mwcs`` / ``stretching`` / ``wavelet``
+   * - ``mwcs_dtt.*`` / ``wavelet_dtt.*``
+     - ``mwcs_dtt`` / ``wavelet_dtt``
+   * - ``*_dvv.*``
+     - ``mwcs_dtt_dvv`` / ``stretching_dvv`` / ``wavelet_dtt_dvv``
 
-When changing the MWCS parameters
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Always add ``-a -d``. ``msnoise config check`` tells you when parameters
+disagree before you spend time recomputing.
 
-If the MWCS parameters are changed in the database, all MWCS jobs need to be
-reprocessed:
-
-.. code-block:: sh
-
-    msnoise reset mwcs --all  # resets all mwcs_N steps
-    msnoise cc dtt compute_mwcs
-
-shoud do the trick.
-
-
-When changing the dt/t parameters
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: sh
-
-    msnoise reset mwcs_dtt --all  # resets all mwcs_dtt_N steps
-    msnoise cc dtt compute_mwcs_dtt
-
-
-Recompute only the specific days
+New or modified data (cron mode)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You want to recompute CC jobs after a certain date only, for whatever reason:
+``msnoise scan_archive --crondays 2`` flags new and modified files;
+``msnoise new_jobs`` then puts their days back to *To do* (also when they
+were Done), and the workflow recomputes the CCs, stacks, references and dv/v
+that depend on them:
 
 .. code-block:: sh
 
-    msnoise reset cc --rule="day>='2019-01-01'"
+    msnoise scan_archive --crondays 2
+    msnoise new_jobs
+    msnoise utils run_workflow
 
-SQL experts can also use the ``msnoise db execute`` command (with caution!):
-
-.. code-block:: sh
-
-    msnoise db execute "update jobs set flag='T' where jobtype='CC' and day>='2019-01-01'"
-
-If you want to only reprocess one day:
+Recompute only some days
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: sh
 
-    msnoise reset cc --rule="day='2019-01-15'"
+    msnoise reset cc --rule="day>='2019-01-01'"   # from a date
+    msnoise reset cc --rule="day='2019-01-15'"    # one day
 
+Failed or stuck jobs
+~~~~~~~~~~~~~~~~~~~~
+
+``msnoise info -j`` lists jobs per step and flag (T to do, I in progress,
+D done, F failed). After fixing the cause, ``msnoise reset <step>`` (without
+``-a``) puts the Failed and In progress jobs back to To do. Do this only when
+no worker is running.
 
 
 Define one's own data structure of the waveform archive
@@ -329,22 +300,16 @@ in the current project folder:
 How to have MSNoise work with 2+ data structures at the same time
 -----------------------------------------------------------------
 
-In this case, the easiest solution is to scan the archive(s) with the "Lazy
-Mode":
+Declare one data source per archive, and assign stations to them:
 
 .. code-block:: sh
 
-    msnoise scan_archive --path /path/to/archive1/ --recursively
-    msnoise scan_archive --path /path/to/archive2/ --recursively
+    msnoise datasource add archive2 --uri /path/to/archive2 --structure SDS
+    msnoise datasource list
+    msnoise scan_archive --init
 
-etc.
-
-Remember to either manually fill in the station table, or
-
-.. code-block:: sh
-
-    msnoise populate --fromDA
-
+Stations use the default data source (``local``) unless their
+``data_source_id`` is set (web admin, Stations table).
 
 
 How to duplicate/dump the MSNoise configuration
@@ -366,7 +331,6 @@ one by one:
     msnoise db init
     msnoise db import config --force
     msnoise db import stations --force
-    msnoise db import filters --force
     msnoise db import data_availability --force
     msnoise db import jobs --force
 
@@ -405,102 +369,13 @@ alternatively, if you have configured the path to the response files
 Testing the Dependencies
 ------------------------
 
-Once installed, you should be able to import the python packages in a python console. 
-MSNoise comes with a little script called `bugreport.py` that can be useful
-to check if you have all the required packages (+ some extras).
-
-The usage is such:
+``msnoise utils bugreport`` checks that the required packages are installed
+and prints their versions, with system information:
 
 .. code-block:: sh
 
-    $ msnoise bugreport -h
+    msnoise utils bugreport -s -m     # system + modules
+    msnoise utils bugreport -a        # everything, incl. environment variables
 
-    usage: msnoise bugreport [-h] [-s] [-m] [-e] [-a]
-    
-    Helps determining what didn\'t work
-    
-    optional arguments:
-      -h, --help     show this help message and exit
-      -s, --sys      Outputs System info
-      -m, --modules  Outputs Python Modules Presence/Version
-      -e, --env      Outputs System Environment Variables
-      -a, --all      Outputs all of the above
-
-
-On my Windows machine, the execution of 
-
-.. code-block:: sh
-
-    $ msnoise bugreport -s -m
-
-results in:
-
-.. code-block:: sh
-
-    ************* Computer Report *************
-    
-    ----------------+SYSTEM+-------------------
-    Windows
-    PC1577-as
-    10
-    10.0.17134
-    AMD64
-    Intel64 Family 6 Model 158 Stepping 9, GenuineIntel
-    
-    ----------------+PYTHON+-------------------
-    Python:3.7.3 | packaged by conda-forge | (default, Jul  1 2019, 22:01:29) [MSC v.1900 64 bit (AMD64)]
-    
-    This script is at d:\pythonforsource\msnoise_stack\msnoise\msnoise\bugreport.py
-    
-    ---------------+MODULES+-------------------
-    
-    Required:
-    [X] setuptools: 41.2.0
-    [X] numpy: 1.15.4
-    [X] scipy: 1.3.0
-    [X] pandas: 0.25.0
-    [X] matplotlib: 3.1.1
-    [X] sqlalchemy: 1.3.8
-    [X] obspy: 1.1.0
-    [X] click: 7.0
-    [X] pymysql: 0.9.3
-    [X] flask: 1.1.1
-    [X] flask_admin: 1.5.3
-    [X] markdown: 3.1.1
-    [X] wtforms: 2.2.1
-    [X] folium: 0.10.0
-    [X] jinja2: 2.10.1
-    
-    Only necessary if you plan to build the doc locally:
-    [X] sphinx: 2.2.0
-    [X] sphinx_bootstrap_theme: 0.7.1
-    
-    Graphical Backends: (at least one is required)
-    [ ] wx: not found
-    [ ] pyqt: not found
-    [ ] PyQt4: not found
-    [X] PyQt5: present (no version)
-    [ ] PySide: not found
-    
-    Not required, just checking:
-    [X] json: 2.0.9
-    [X] psutil: 5.6.3
-    [ ] reportlab: not found
-    [ ] configobj: not found
-    [X] pkg_resources: present (no version)
-    [ ] paramiko: not found
-    [X] ctypes: 1.1.0
-    [X] pyparsing: 2.4.2
-    [X] distutils: 3.7.3
-    [X] IPython: 7.7.0
-    [ ] vtk: not found
-    [ ] enable: not found
-    [ ] traitsui: not found
-    [ ] traits: not found
-    [ ] scikits.samplerate: not found
-
-
-The [X] marks the presence of the module. In the case above, PyQt4 is missing, but that's not a problem because
-`PyQt5` is present. The "not-required" packages are checked for information, those packages can be useful for reporting / hacking / rendering the data.
-
+Paste its output when you report an issue.
 

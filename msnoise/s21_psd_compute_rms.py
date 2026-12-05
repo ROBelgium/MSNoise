@@ -5,7 +5,7 @@ Reads the PPSD-based (:footcite:t:`McNamara2004`) per-day PSD NetCDF
 files written by :mod:`msnoise.s20_psd_compute`,
 concatenates all requested days for each station-channel, and for each
 configured frequency band computes the **RMS amplitude in displacement,
-velocity, or acceleration** (controlled by ``|psd_rms.psd_rms_type|``).
+velocity, or acceleration** (controlled by ``psd_rms.psd_rms_type``).
 
 The RMS is derived by integrating the PSD over the frequency band::
 
@@ -13,7 +13,7 @@ The RMS is derived by integrating the PSD over the frequency band::
 
 converted to the requested physical unit.
 
-Frequency bands are configured via ``|psd_rms.psd_rms_frequency_ranges|``
+Frequency bands are configured via ``psd_rms.psd_rms_frequency_ranges``
 as a list of ``(f_min, f_max)`` tuples, e.g.
 ``[(1.0, 10.0), (4.0, 14.0)]``.
 

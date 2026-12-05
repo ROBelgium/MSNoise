@@ -455,11 +455,29 @@ def _rule_reference(p, names, ctx):
         stk = _layer(p, "stack")
         if stk is not None:
             import pandas as pd
+            sd = _date(_s(g, "startdate")) if g is not None else None
+            ed = _date(_s(g, "enddate")) if g is not None else None
             for ms in (_s(stk, "mov_stack", []) or []):
                 try:
                     k = pd.to_timedelta(ms[0]) / pd.to_timedelta(ms[1])
+                    n_win = ((ed - sd).days + 1) * pd.Timedelta("1D") / pd.to_timedelta(ms[1]) \
+                        if sd and ed else None
                 except Exception:
                     continue
+                first = max(1, -e)
+                if n_win is not None and n_win <= first:
+                    out.append(Issue("warning", "refstack.rolling_short",
+                                     f"Moving stack {ms[0]}/{ms[1]}: the project has "
+                                     f"{int(n_win)} windows, the rolling reference "
+                                     f"needs {first} before the first dv/v: no dv/v "
+                                     f"will be computed.",
+                                     "Use ref_end closer to -1 or a fixed reference "
+                                     "(dates).", st, ("refstack.ref_end",)))
+                elif n_win is not None:
+                    out.append(Issue("info", "refstack.rolling_start",
+                                     f"Rolling reference: the first {first} window(s) of "
+                                     f"each series have no reference and get no dv/v.",
+                                     "", st, ("refstack.ref_end",)))
                 if k > 1 and e > -k:
                     out.append(Issue("warning", "refstack.rolling_overlap",
                                      f"Moving stack {ms[0]}/{ms[1]}: the "

@@ -89,7 +89,7 @@ import scipy.optimize
 import scipy.signal
 
 from .core.db import connect, get_logger
-from .core.workflow import (compute_rolling_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
+from .core.workflow import (compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.signal import get_window, nextpow2
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs
 from .core.rotation import components_with_rotated
@@ -203,6 +203,11 @@ def main(loglevel="INFO"):
                     )[_keep]
                     # ref_rolling shape: (n_times, n_lag_samples)
                 data = data.isel(times=_keep)
+                if rolling_mode:
+                    data, ref_rolling = drop_rows_without_ref(
+                        data, ref_rolling, f"{station1}:{station2} {components}")
+                if not data.sizes['times']:
+                    continue
 
                 # print("Whitening %s" % fn)
                 # data = pd.DataFrame(data)

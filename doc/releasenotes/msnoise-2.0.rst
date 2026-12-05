@@ -24,10 +24,20 @@ becomes the folder hierarchy under ``OUTPUT/``.
 
 See :ref:`workflow_concepts` for a full explanation.
 
+A new **web interface** (``msnoise admin``, see :ref:`web_interface`) shows
+the parameters as the workflow tree, checks them while you type and previews
+their effect with interactive plots. ``msnoise config check`` runs the same
+checks from the command line (and before ``run_workflow``);
+``msnoise config explain NAME`` documents one parameter.
+
 Key consequences:
 
-- **Multiple filter bands** in one project: create a second ``filter`` config
-  set.  Both branches are processed and stored independently.
+- **Multiple filter bands** in one project: ``msnoise config add-band FMIN
+  FMAX`` adds a filter and the steps after it.  Both branches are processed
+  and stored independently.
+- **Link scopes**: a link can be limited to some lineages
+  (``msnoise config link mwcs_1 mwcs_dtt_2 --via stack_2``, YAML ``via:``),
+  so reusing a set does not multiply every combination.
 - **Multiple MWCS parameters**: create a second ``mwcs`` config set.
 - **Output paths**: ``OUTPUT/preprocess_1/cc_1/filter_1/stack_1/mwcs_1/_output/…``
   — the lineage IS the path.
@@ -78,7 +88,7 @@ WCT fused mode
 ---------------
 
 The Wavelet Coherence Transform step (:mod:`msnoise.s08_compute_wct`) now
-supports a **fused mode** (``|wavelet.wct_compute_dtt|`` = ``True``, default):
+supports a **fused mode** (``wavelet.wct_compute_dtt`` = ``True``, default):
 dt/t results are computed and written directly inline, skipping intermediate
 WCT file storage (~2000× storage reduction per pair/year).  The standalone
 ``msnoise.s09_compute_wct_dtt`` step remains available for reprocessing
