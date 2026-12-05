@@ -606,8 +606,8 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
     # ── build YAML document (ordered dict preserves insertion order) ──────
     doc = {
         "msnoise_project_version": 1,
-        "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(
-            timespec="seconds") + "Z",
+        "generated": datetime.datetime.now(datetime.timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"),
     }
 
     for step in steps_sorted:
