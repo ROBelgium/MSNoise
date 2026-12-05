@@ -4466,19 +4466,16 @@ def project_import(pointer, levels, project_dir, with_jobs):
     click.echo(f"Extracted to {root}")
 
     proj = MSNoiseProject.from_project_dir(root)
-    # Record imported levels for init_db with_jobs reconstruction
-    proj._imported_levels = (
-        None if level_arg == "all" else level_arg  # None → reads meta.yaml per archive
-    )
     proj.init_db(with_jobs=with_jobs)
     click.echo("Database initialised.")
 
     if with_jobs:
-        effective = level_arg if isinstance(level_arg, list) else list(levels)
-        click.echo(
-            f"\nReady.  Resume the pipeline with:\n"
-            + "\n".join(f"  msnoise new_jobs --after {lv}" for lv in effective)
-        )
+        from ..core.project_io import LEVEL_NEXT, imported_levels
+        nxt = [LEVEL_NEXT[lv] for lv in imported_levels(root) if LEVEL_NEXT[lv]]
+        if nxt:
+            click.echo("\nReady.  Resume the pipeline with:\n"
+                       + "\n".join(f"  msnoise new_jobs --after {c}"
+                                    for c in nxt))
 
 
 def run():

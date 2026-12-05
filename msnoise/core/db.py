@@ -76,7 +76,11 @@ def get_engine(inifile=None):
     from sqlalchemy.pool import NullPool
     dbini = read_db_inifile(inifile)
     if dbini.tech == 1:
-        engine = create_engine('sqlite:///%s' % dbini.hostname, echo=False,
+        path = dbini.hostname
+        if inifile and not os.path.isabs(path):
+            # relative to the project folder (db.ini), not the cwd
+            path = os.path.join(os.path.dirname(os.path.abspath(inifile)), path)
+        engine = create_engine('sqlite:///%s' % path, echo=False,
                                connect_args={'check_same_thread': False})
     elif dbini.tech == 2:
         engine = create_engine('mysql+pymysql://%s:%s@%s/%s'

@@ -52,7 +52,7 @@ METHOD_LABEL = {
 }
 
 PAIR_TYPE = "CC"          # cross-correlation pairs (use "SC"/"AC" for single-station)
-MAX_ERR = 0.05            # mask pairs whose |err| exceeds this (fraction, i.e. 5 %)
+MAX_ERR = 5.0             # mask pairs whose |err| exceeds this (in %)
 BY_STATION = None         # None = all pairs; "mean" or "median" = collapse per station
 SHOW = False
 OUTDIR = "figures"
@@ -83,8 +83,10 @@ def pair_to_station(pair: str) -> str:
 
 def aurelogram(dvv_pairs: xr.Dataset, title: str, outfile: str = None):
     """Draw one aurelogram from a per-pair dv/v Dataset (dims pair x times)."""
-    dvv = dvv_pairs["dvv"] * 100.0          # fraction -> %
-    err = dvv_pairs["err"]
+    # in % (dvv_output_percent = Y, the default) or as a fraction
+    to_pct = 1.0 if dvv_pairs.attrs.get("dvv_unit") == "percent" else 100.0
+    dvv = dvv_pairs["dvv"] * to_pct
+    err = abs(dvv_pairs["err"] * to_pct)
     dvv = dvv.where(err <= MAX_ERR)         # mask noisy pairs
 
     pairs = [str(p) for p in dvv.coords["pair"].values]
