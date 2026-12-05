@@ -5,4 +5,4 @@ stretching_lag,static,static: window starts at ``stretching_minlag``; dynamic: a
 stretching_v,1.0,What velocity to use to avoid ballistic waves,float,,km/s,essential,stretching_lag=dynamic
 stretching_sides,both,"Lags compared: both, left (negative lags) or right (positive lags).",str,both/left/right,,essential,
 stretching_max,0.02,"Largest stretching tested, ± fraction (0.01 = ±1 %). A dv/v beyond it is not found.",float,,fraction,essential,
-stretching_nsteps,1000,Number of stretching values tested between −max and +max (resolution 2·max/nsteps).,int,,,essential,
+stretching_nsteps,1000,Number of stretching values tested between −max and +max (resolution 2·max/(nsteps−1)).,int,,,essential,
