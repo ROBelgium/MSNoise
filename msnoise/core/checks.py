@@ -671,7 +671,7 @@ def _project_rules(session, gparams, ctx):
     n_used = session.query(Station).filter(Station.used == True).count()  # noqa: E712
     if n_used == 0:
         out.append(Issue("error", "data.stations", "No station is used.",
-                         "msnoise utils import-stationxml FILES (or populate).", (), ()))
+                         "msnoise utils import-stationxml FILES", (), ()))
     elif n_used == 1 and ctx.get("any_cc"):
         out.append(Issue("warning", "data.stations",
                          "Only one station is used: no inter-station pair (CC).",

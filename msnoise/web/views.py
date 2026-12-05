@@ -107,19 +107,55 @@ def _version():
         return ""
 
 
-def _params_for(step):
-    """MSNoiseParams of one representative lineage ending at *step*."""
-    from ..core.config import get_params, get_merged_params_for_lineage
+def _params_for(step, overrides=None):
+    """MSNoiseParams of one representative lineage ending at *step*
+    (with unsaved *overrides* applied, see core.checks.check_project)."""
+    from ..core.config import (get_params, get_merged_params_for_lineage,
+                               cast_config_value)
     from ..core.workflow import get_lineages_to_step_id
     gp = get_params(db())
+    for name, (raw, ptype) in (overrides or {}).get(("global", 1), {}).items():
+        try:
+            gp.global_[name] = cast_config_value(raw, ptype)
+        except (ValueError, SyntaxError, TypeError):
+            pass
     if step.category == "global":
         return gp, [step.step_name]
     paths = get_lineages_to_step_id(db(), step.step_id, include_self=True, max_paths=50)
     if not paths:
         return gp, [step.step_name]
     paths = sorted(paths, key=lambda pth: -sum(1 for x in pth if x.category == "stack"))
-    _, names, p = get_merged_params_for_lineage(db(), gp, None, paths[0])
+    _, names, p = get_merged_params_for_lineage(db(), gp, None, paths[0],
+                                                overrides=overrides)
     return p, names
+
+
+def band_label(step):
+    """'0.1–1 Hz' for steps under a single filter, '' otherwise."""
+    from ..core.workflow import get_lineages_to_step_id
+    if step.category in ("global", "preprocess", "cc", "psd", "psd_rms"):
+        return ""
+    cache = g.setdefault("msn_band", {})
+    if step.step_id in cache:
+        return cache[step.step_id]
+    try:
+        if step.category == "filter":
+            filters = {step.set_number}
+        else:
+            paths = get_lineages_to_step_id(db(), step.step_id, include_self=True,
+                                            max_paths=50)
+            filters = {x.set_number for pth in paths for x in pth if x.category == "filter"}
+        lbl = ""
+        if len(filters) == 1:
+            n = filters.pop()
+            rows = {r.name: r.value for r in _config_rows("filter", n)}
+            lbl = f"{float(rows['freqmin']):g}–{float(rows['freqmax']):g} Hz"
+        elif len(filters) > 1:
+            lbl = f"{len(filters)} bands"
+    except Exception:
+        lbl = ""
+    cache[step.step_id] = lbl
+    return lbl
 
 
 def _config_rows(category, set_number):
@@ -272,7 +308,8 @@ def overview():
         tot = sum(c.get(k, 0) for k in "TIDF")
         if st.category in ("global", "filter") and not tot:
             continue  # settings / pass-through steps have no jobs
-        progress.append({"name": st.step_name, "title": meta.step_info(st.category)["title"],
+        progress.append({"name": st.step_name, "band": band_label(st),
+                         "title": meta.step_info(st.category)["title"],
                          "icon": meta.step_info(st.category)["icon"],
                          "T": c.get("T", 0), "I": c.get("I", 0), "D": c.get("D", 0),
                          "F": c.get("F", 0), "total": tot})
@@ -303,7 +340,7 @@ def overview():
         ("Import the stations", summary["stations"] > 0,
          "msnoise utils import-stationxml /path/to/stationxml/"),
         ("Choose the processing period", not default_dates,
-         "Project settings: startdate / enddate"),
+         url_for("web.step_page", step_name="global_1")),
         ("Scan the archive", summary["files"] > 0, "msnoise scan_archive --init"),
         ("Create the jobs", n_jobs > 0, "msnoise new_jobs --init"),
         ("Fix the parameter problems", not any(i.level == "error" for i in issues),
@@ -316,22 +353,41 @@ def overview():
 
 
 @bp.route("/step/<step_name>")
-def step_page(step_name):
+def step_page(step_name, posted=None, errors=None):
     from ..core.checks import check_project
     step = _step(step_name)
     info = meta.step_info(step.category)
     fields = sorted((_field(r) for r in _config_rows(step.category, step.set_number)),
                     key=lambda f: (not f["essential"], f["order"]))
-    p, names = _params_for(step)
+    overrides, n_changed = None, 0
+    if posted is not None:  # failed save: keep what the user typed
+        values, errors2 = _apply_form(step, posted)
+        errors = errors or errors2
+        overrides = _overrides(step, values)
+        n_changed = len(values)
+        for f in fields:
+            if f["kind"] == "bool":
+                f["value"] = "Y" if posted.get(f["name"]) in ("on", "Y", "true", "1") else "N"
+            elif f["name"] in posted:
+                f["value"] = posted.get(f["name"])
+    p, names = _params_for(step, overrides)
     try:
-        issues = _issues_for(step, check_project(db()))
+        issues = _issues_for(step, check_project(db(), overrides=overrides))
     except Exception:
         issues = []
     figs = pv.previews_for(step.category, p, _context(step, p, names))
-    siblings = [x.step_name for x in _steps() if x.category == step.category]
+    siblings = [(x.step_name, band_label(x)) for x in sorted(
+        (x for x in _steps() if x.category == step.category), key=lambda x: x.set_number)]
     return render_template("web/step.html", step=step, info=info, fields=fields,
                            issues=issues, figs=figs, lineage=names, page="step:" + step_name,
-                           siblings=siblings)
+                           siblings=siblings, errors=errors or {}, n_changed=n_changed,
+                           band=band_label(step))
+
+
+def _overrides(step, values):
+    rows = {r.name: r for r in _config_rows(step.category, step.set_number)}
+    return {(step.category, step.set_number):
+            {k: (v, rows[k].param_type) for k, v in values.items() if k in rows}}
 
 
 def _apply_form(step, form):
@@ -360,19 +416,12 @@ def _apply_form(step, form):
 def step_live(step_name):
     """Validate unsaved values and redraw checks + previews (nothing is saved)."""
     from ..core.checks import check_project
-    from ..core.config import set_config_value
     step = _step(step_name)
     values, errors = _apply_form(step, request.form)
-    s = db()
-    try:
-        for k, v in values.items():
-            set_config_value(s, step.category, step.set_number, k, v, commit=False)
-        s.flush()
-        p, names = _params_for(step)
-        issues = _issues_for(step, check_project(s), set(values) | set(errors))
-        figs = pv.previews_for(step.category, p, _context(step, p, names))
-    finally:
-        s.rollback()
+    ov = _overrides(step, values)
+    p, names = _params_for(step, ov)
+    issues = _issues_for(step, check_project(db(), overrides=ov), set(values) | set(errors))
+    figs = pv.previews_for(step.category, p, _context(step, p, names))
     fields = [r.name for r in _config_rows(step.category, step.set_number)]
     return render_template("web/_live.html", issues=issues, figs=figs, errors=errors,
                            n_changed=len(values), step=step, oob=True,
@@ -385,9 +434,9 @@ def step_save(step_name):
     step = _step(step_name)
     values, errors = _apply_form(step, request.form)
     if errors:
-        for k, v in errors.items():
-            flash(f"{k}: {v}", "danger")
-        return redirect(url_for("web.step_page", step_name=step_name))
+        flash(f"Nothing saved: {len(errors)} value(s) are not valid (in red below). "
+              f"Your other edits are kept.", "danger")
+        return step_page(step_name, posted=request.form, errors=errors), 400
     if not values:
         flash("Nothing changed.", "secondary")
         return redirect(url_for("web.step_page", step_name=step_name))
@@ -432,6 +481,7 @@ def parameters():
         c = counts.get(name, {}) if isinstance(counts, dict) else {}
         mine = [i for i in issues if name in i.steps]
         rows.append({"cat": cat, "n": n, "name": name, "title": info["title"],
+                     "band": band_label(st) if st is not None else "",
                      "depth": meta.DEPTH.get(cat, 1), "group": info["group"],
                      "params": d["n"], "changed": d["changed"],
                      "has_step": st is not None, "active": bool(st and st.is_active),
@@ -520,10 +570,23 @@ def _layout(steps, links):
         return depth[i]
     for s in steps:
         d(s.step_id)
+    bands = {s.step_id: band_label(s) for s in steps}
+    # one lane per frequency band: sort each column by the band of its filter
+    fset = {}
+    for s in steps:
+        if s.category == "filter":
+            fset[bands[s.step_id]] = s.set_number
+
+    def lane(s):
+        b = bands[s.step_id]
+        if s.category in ("psd", "psd_rms"):
+            return (2, 0)
+        return (1, fset.get(b, 0)) if b else (0, 0)
     cols = {}
-    for s in sorted(steps, key=lambda s: (meta.step_info(s.category)["order"], s.set_number or 0)):
+    for s in sorted(steps, key=lambda s: (lane(s), meta.step_info(s.category)["order"],
+                                          s.set_number or 0)):
         cols.setdefault(depth[s.step_id], []).append(s)
-    W, H, dx, dy = 136, 40, 162, 54
+    W, H, dx, dy = 158, 54, 186, 68
     nodes, pos = [], {}
     for c, col in sorted(cols.items()):
         for r, s in enumerate(col):
@@ -532,7 +595,7 @@ def _layout(steps, links):
             info = meta.step_info(s.category)
             nodes.append({"x": x, "y": y, "w": W, "h": H, "name": s.step_name,
                           "title": info["title"], "group": info["group"],
-                          "active": s.is_active})
+                          "active": s.is_active, "band": bands[s.step_id]})
     edges = []
     for l in links:
         if l.from_step_id in pos and l.to_step_id in pos:
@@ -553,8 +616,10 @@ def add_band():
         flash(f"Could not add the band: {e}", "danger")
         return redirect(url_for("web.workflow"))
     flash(f"New band {request.form['freqmin']}–{request.form['freqmax']} Hz: "
-          f"{', '.join(names.values())}. Recompute the cross-correlations "
-          f"(Jobs → reset cc) to fill it.", "success")
+          f"{', '.join(names.values())}. The cross-correlation step applies the "
+          f"filters, so it must run again to fill the new band: Jobs → "
+          f"Cross-correlation → Recompute (the existing bands are recomputed too).",
+          "success")
     return redirect(url_for("web.workflow"))
 
 
@@ -575,7 +640,15 @@ def jobs():
     if step_name:
         q = q.filter(WorkflowStep.step_name == step_name)
     rows = q.order_by(Job.lastmod.desc()).limit(200).all()
-    return render_template("web/jobs.html", counts=counts, steps=steps, rows=rows,
+    from ..core.actions import _downstream
+    down = {}
+    for st in steps:
+        ids, _ = _downstream(s, st.step_id)
+        down[st.step_name] = (len(ids), sum(sum(counts.get(x.step_name, {}).values())
+                                            for x in steps if x.step_id in ids))
+    steps = [st for st in steps if sum(counts.get(st.step_name, {}).values())
+             or st.category not in ("global", "filter")]
+    return render_template("web/jobs.html", counts=counts, steps=steps, rows=rows, down=down,
                            flag=flag, step_name=step_name, page="jobs")
 
 
@@ -587,9 +660,10 @@ def jobs_reset(step_name):
     which = request.form.get("which", "failed")
     down = request.form.get("downstream") == "1"
     try:
-        reset_jobs(db(), step.step_name, alljobs=(which == "all"), downstream=down)
+        reset_jobs(db(), step.step_name, alljobs=(which == "all"), downstream=down,
+                   reset_i=(which == "all"))
         db().commit()
-        flash(f"Reset {'all' if which == 'all' else 'failed / in-progress'} jobs of "
+        flash(f"Reset {'all' if which == 'all' else 'failed'} jobs of "
               f"{step_name}{' and downstream' if down else ''}. Run the workflow "
               f"to recompute.", "success")
     except Exception as e:

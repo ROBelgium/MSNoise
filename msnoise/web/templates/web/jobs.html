@@ -2,7 +2,7 @@
 {% block title %}Jobs{% endblock %}
 {% block content %}
 <div class="page-head"><h1>Jobs</h1></div>
-<p class="lead-what">One job = one step for one day and one station pair. Reset a step to recompute it after changing its parameters (and its downstream steps, which depend on it).</p>
+<p class="lead-what">Each step works through jobs (a day, a station pair, a reference…). After changing parameters, recompute the step: the steps after it are recomputed too, since they use its results.</p>
 <div class="panel">
 <table class="tbl">
   <thead><tr><th>Step</th><th>To do</th><th>Running</th><th>Done</th><th>Failed</th><th></th></tr></thead>
@@ -13,12 +13,23 @@
     <td>{{ c.get('T', 0) }}</td><td>{{ c.get('I', 0) }}</td><td>{{ c.get('D', 0) }}</td>
     <td>{% if c.get('F', 0) %}<a href="{{ url_for('web.jobs', step=st.step_name, flag='F') }}" style="color:var(--err)">{{ c.get('F') }}</a>{% else %}0{% endif %}</td>
     <td class="text-end">
-      <form method="post" action="{{ url_for('web.jobs_reset', step_name=st.step_name) }}" class="d-inline-flex gap-1">
+      <div class="d-inline-flex gap-1 acts-j">
+      {% if c.get('F', 0) %}
+      <form method="post" action="{{ url_for('web.jobs_reset', step_name=st.step_name) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        {% if c.get('F', 0) or c.get('I', 0) %}<button class="btn btn-sm btn-outline-primary" name="which" value="failed" title="Failed and running jobs back to To do">Retry failed</button>{% endif %}
-        {% if c.get('D', 0) %}<button class="btn btn-sm btn-outline-secondary" name="which" value="all" onclick="this.form.downstream.value='1'" title="All jobs of this step and of the steps after it back to To do">Recompute</button>{% endif %}
-        <input type="hidden" name="downstream" value="0">
-      </form>
+        <button class="btn btn-sm btn-outline-primary" name="which" value="failed" title="The {{ c.get('F') }} failed jobs back to To do">Retry {{ c.get('F') }} failed</button>
+      </form>{% endif %}
+      {% if c.get('D', 0) %}{% set dn = down.get(st.step_name, (0, 0)) %}
+      <details class="del">
+        <summary class="btn btn-sm btn-outline-secondary">Recompute</summary>
+        <form method="post" action="{{ url_for('web.jobs_reset', step_name=st.step_name) }}" class="del-pop panel text-start">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="downstream" value="1">
+          <p class="small mb-2">Set the {{ c.get('D') + c.get('F', 0) + c.get('I', 0) }} jobs of <b class="mono">{{ st.step_name }}</b>{% if dn[0] %} and the {{ dn[1] }} jobs of the {{ dn[0] }} step{{ 's' if dn[0] > 1 }} after it{% endif %} back to To do. They run again with the next <code>run_workflow</code>; files are overwritten.</p>
+          <button class="btn btn-sm btn-primary" name="which" value="all">Recompute</button>
+        </form>
+      </details>{% endif %}
+      </div>
     </td>
   </tr>
   {% endfor %}

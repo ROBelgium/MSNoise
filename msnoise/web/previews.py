@@ -100,11 +100,14 @@ def preview_preprocess(p, ctx):
     pp = _layer(p, "preprocess")
     sr = _f(pp, "cc_sampling_rate", 20.0)
     hp, lp = _f(pp, "preprocess_highpass", 0.01), _f(pp, "preprocess_lowpass", 8.0)
-    raw_sr = max(ctx.get("raw_sampling_rate") or 0, sr * 2, 100.0)
+    known = ctx.get("raw_sampling_rate")
+    raw_sr = known or max(sr * 2, 100.0)
     f = np.logspace(np.log10(max(hp / 20, 1e-4)), np.log10(raw_sr / 2 * 0.99), 600)
     data, shapes, ann = [], [], []
     rh = _response(4, hp, "highpass", raw_sr, f, True)
-    rl = _response(8, lp, "lowpass", raw_sr, f, True)
+    # the low-pass is only applied when the data are resampled
+    resampled = (known is None) or abs(known - sr) > 1e-9
+    rl = _response(8, lp, "lowpass", raw_sr, f, True) if resampled else None
     tot = np.ones_like(f)
     if rh is not None:
         data.append({"x": f.tolist(), "y": rh.tolist(), "name": f"high-pass {hp:g} Hz",
@@ -121,10 +124,13 @@ def preview_preprocess(p, ctx):
     for name, a, b in ctx.get("filters", []):
         shapes.append(_vband(a, b, C["band2"]))
         ann.append(_label(np.sqrt(a * b), name, C["ok"], y=0.92, log=True))
-    note = ("Butterworth responses as applied (zero-phase high-pass order 4; "
-            "low-pass order 8 before resampling). Green: the frequency bands "
-            "computed downstream; they must sit inside the blue curve and below "
-            "the red Nyquist line.")
+    note = (("Raw data at %g Hz (from the archive scan). " % known if known else
+             "Raw sampling rate unknown (scan the archive): %g Hz assumed. " % raw_sr)
+            + "Zero-phase Butterworth high-pass (order 4)"
+            + (", and low-pass (order 8) before resampling to %g Hz" % sr if rl is not None
+               else "; no low-pass: the data are already at %g Hz" % sr)
+            + ". Green: the frequency bands computed downstream; they must sit inside "
+              "the blue curve and below the red Nyquist line.")
     return [_fig(data, "What survives the preprocessing", _logx(f),
                  {"title": {"text": "Gain"}, "range": [0, 1.08]}, note, shapes,
                  annotations=ann)]
@@ -137,7 +143,8 @@ def preview_filter(p, ctx):
     f = np.logspace(np.log10(max(a / 10, 1e-4)), np.log10(fs / 2 * 0.999), 600)
     data, shapes, ann = [], [], []
     whit = str(_s(cc, "whitening", "N")).upper()
-    r = _response(4, [a, b], "bandpass", fs, f, False) if a < b < fs / 2 else None
+    # iirfilter(8, [a, b], btype='band') as in s03: order 8 per edge
+    r = _response(8, [a, b], "bandpass", fs, f, False) if 0 < a < b < fs / 2 else None
     if r is not None:
         data.append({"x": f.tolist(), "y": r.tolist(), "name": f"band-pass {a:g}–{b:g} Hz",
                      "line": {"color": C["main"], "width": 3}})
@@ -165,11 +172,17 @@ def preview_filter(p, ctx):
                     "text": f"No valid band-pass: {a:g}–{b:g} Hz must satisfy "
                             f"0 < freqmin < freqmax < {fs / 2:g} Hz",
                     "showarrow": False, "font": {"color": C["alt"], "size": 13}})
-    note = (f"Causal Butterworth band-pass (order 8) of the cross-correlation step. "
-            + ("Whitening is on: the spectrum is flattened between freqmin and "
-               "freqmax and set to 0 outside, the band-pass is not used. "
-               if whit != "N" else "")
-            + "Coloured: the dv/v bands that use this filter.")
+    ctype = str(_s(cc, "cc_type", "CC")).upper()
+    wtxt = {"A": "all pairs except autocorrelations",
+            "C": "cross-component pairs only"}.get(whit, "")
+    note = ("Causal Butterworth band-pass (order 8 per edge) of the cross-correlation "
+            "step, applied to the pairs that are not whitened. "
+            + (f"Whitening={whit}: for {wtxt}, the spectrum is flattened between "
+               f"freqmin and freqmax instead (autocorrelations always use the "
+               f"band-pass). " if wtxt and ctype == "CC" else "")
+            + ("cc_type PCC: the band-pass is applied before the phase "
+               "cross-correlation. " if ctype == "PCC" else "")
+            + "Coloured: the dv/v bands that use this filter (orange if outside it).")
     return [_fig(data, "Frequency band", _logx(f),
                  {"title": {"text": "Gain"}, "range": [0, 1.08]}, note, shapes,
                  annotations=ann)]
@@ -418,15 +431,18 @@ def _lag_preview(p, ctx, cat, prefix, title, extra=None):
     shapes, ann = [], []
     for x0, x1 in _windows(minlag, width, _s(lay, f"{prefix}_sides", "both")):
         shapes.append(_vband(x0, x1, C["band2"]))
-        ann.append(_label((x0 + x1) / 2, "coda window", C["ok"]))
+        a_ = _label((x0 + x1) / 2, "coda window", C["ok"], y=0.98)
+        a_["yanchor"] = "top"
+        ann.append(a_)
     for s_ in (-maxlag, maxlag):
         shapes.append(_vline(s_, C["alt"]))
     data = [{"x": np.asarray(t).tolist(), "y": np.asarray(y).tolist(), "name": lbl,
              "line": {"color": C["main"], "width": 1}}]
     if extra:
         data += extra(t, y, minlag, width, shapes)
-    note += (f"Curve: {lbl}. Green: the lag window used for dt/t (ballistic "
-             f"waves excluded, before the noise floor). Red: ±maxlag.")
+    note += (f"Curve: {lbl}. Green: the lag window used for dt/t; it should "
+             f"start after the direct (ballistic) arrivals and end before the "
+             f"correlation fades into noise. Red: ±maxlag.")
     return [_fig(data, title, {"title": {"text": "Lag time (s)"}},
                  {"title": {"text": "Amplitude"}}, note, shapes, annotations=ann)]
 
@@ -441,13 +457,13 @@ def preview_stretching(p, ctx):
 
     def extra(t, y, minlag, width, shapes):
         t = np.asarray(t)
-        ys = np.interp(t * (1 + mx), t, y)
-        return [{"x": t.tolist(), "y": ys.tolist(), "name": f"stretched by +{mx * 100:g} %",
+        ys = np.interp(t / (1 + mx), t, y)   # arrivals delayed by (1+mx): stretched
+        return [{"x": t.tolist(), "y": ys.tolist(), "name": f"stretched by {mx * 100:g} % (dv/v = −{mx * 100:g} %)",
                  "line": {"color": C["warn"], "width": 1, "dash": "dot"}}]
     figs = _lag_preview(p, ctx, "stretching", "stretching", "Stretching lag window", extra)
     figs[0]["note"] += (f" Orange: the reference stretched by the largest tested "
-                        f"value ({mx * 100:g} %): dv/v beyond ±{mx * 100:g} % cannot "
-                        f"be measured.")
+                        f"value ({mx * 100:g} %, i.e. a velocity drop of {mx * 100:g} %): "
+                        f"dv/v beyond ±{mx * 100:g} % cannot be measured.")
     return figs
 
 
@@ -460,14 +476,16 @@ def preview_mwcs(p, ctx):
     a, b = _f(m, "freqmin", 0.1), _f(m, "freqmax", 1.0)
     fa, fb = _f(flt, "freqmin", 0.1), _f(flt, "freqmax", 1.0)
     n = int(wlen * fs)
-    seg = y[len(y) // 2: len(y) // 2 + n] if n < len(y) // 2 else y
+    i0 = len(y) // 2 + int(10 * fs)        # first window after 10 s of lag (coda)
+    seg = y[i0: i0 + n] if i0 + n <= len(y) else y[-n:]
     fr = np.fft.rfftfreq(len(seg), 1 / fs)[1:]
     sp = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))[1:]
     shapes = [_vband(a, b, C["band"]), _vband(fa, fb, C["band2"])]
     ann = [_label(np.sqrt(a * b), "MWCS band", C["main"], log=True),
            _label(np.sqrt(fa * fb), "filter", C["ok"], y=0.9, log=True)]
-    f1 = _fig([{"x": fr.tolist(), "y": (sp / sp.max()).tolist(), "name": f"spectrum of one {wlen:g} s window",
-                "line": {"color": C["main"]}}],
+    f1 = _fig([{"x": fr.tolist(), "y": (sp / max(sp.max(), 1e-30)).tolist(),
+                "name": f"spectrum of one {wlen:g} s window", "mode": "lines+markers",
+                "line": {"color": C["main"]}, "marker": {"size": 5}}],
               "MWCS frequency band", {"type": "log", "title": {"text": "Frequency (Hz)"}},
               {"title": {"text": "Amplitude"}},
               f"A {wlen:g} s window resolves {1 / wlen:.3g} Hz: the band "
@@ -580,7 +598,12 @@ def preview_psd_rms(p, ctx):
                      "line": {"width": 10, "color": C["main"] if b < sr / 2 else C["alt"]},
                      "name": f"{a:g}–{b:g} Hz", "showlegend": False,
                      "hovertemplate": f"{a:g}–{b:g} Hz<extra></extra>"})
-    f = np.array([min([r[0] for r in rngs] + [0.1]) / 2, max(sr / 2 * 1.5, 1)])
+    f = np.array([min([r[0] for r in rngs] + [0.1]) / 2,
+                  max([r[1] for r in rngs] + [sr / 2 * 1.5, 1]) * 1.3])
+    for k, d in enumerate(data):
+        d["mode"] = "lines+markers+text"
+        d["text"] = ["", d["name"]]
+        d["textposition"] = "middle right"
     return [_fig(data, "RMS frequency bands", _logx(f),
                  {"visible": False, "range": [-1, max(len(rngs), 1)]},
                  f"Each bar is one band. Bands above the Nyquist frequency of the raw "

@@ -18,7 +18,7 @@
   <ol class="startlist">
   {% for label, ok, how in start %}
     <li class="{{ 'ok' if ok }}"><i class="bi bi-{{ 'check-circle-fill' if ok else 'circle' }}"></i>
-      <span>{{ label }}</span>{% if not ok %}<code>{{ how }}</code>{% endif %}</li>
+      <span>{{ label }}</span>{% if not ok %}{% if how.startswith('/') %}<a href="{{ how }}">Set startdate and enddate</a>{% else %}<code>{{ how }}</code>{% endif %}{% endif %}</li>
   {% endfor %}
   </ol>
 </div>
@@ -50,7 +50,7 @@
       <h2>Progress</h2>
       <div class="prog">
       {% for p in progress %}
-        <a href="{{ url_for('web.step_page', step_name=p.name) }}">{{ p.title }} <span class="mono muted">{{ p.name.rsplit('_',1)[1] }}</span></a>
+        <a href="{{ url_for('web.step_page', step_name=p.name) }}">{{ p.title }} <span class="mono muted">{{ p.name.rsplit('_',1)[1] }}</span>{% if p.band %} <span class="muted small">{{ p.band }}</span>{% endif %}</a>
         <div class="bar" title="done {{ p.D }} · failed {{ p.F }} · running {{ p.I }} · to do {{ p.T }}">
           {% if p.total %}{% for k in ['D','F','I','T'] %}{% if p[k] %}<span class="{{ k }}" style="width: {{ 100 * p[k] / p.total }}%"></span>{% endif %}{% endfor %}{% endif %}
         </div>

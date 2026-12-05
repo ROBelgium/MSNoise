@@ -27,17 +27,17 @@
     <input class="form-control form-control-sm {{ 'mono' if f.kind == 'code' }}" type="text" id="f-{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}">
   {% endif %}
   </div>
-  <div class="err" id="err-{{ f.name }}"></div>
+  <div class="err" id="err-{{ f.name }}">{{ errors.get(f.name, '') }}</div>
   {% if f.help %}<div class="help">{{ f.help|striptags }}</div>{% endif %}
 </div>
 {% endmacro %}
 {% block content %}
 <div class="crumb"><a href="{{ url_for('web.parameters') }}">Parameters</a> › {{ info.title }}</div>
 <div class="page-head">
-  <h1>{{ info.title }}</h1><span class="chip">{{ step.step_name }}</span>
+  <h1>{{ info.title }}</h1><span class="chip">{{ step.step_name }}</span>{% if band %}<span class="muted">{{ band }}</span>{% endif %}
   {% if siblings|length > 1 %}
   <div class="btn-group btn-group-sm ms-2" role="group" aria-label="Other sets">
-    {% for sname in siblings %}<a class="btn btn-outline-primary {{ 'active' if sname == step.step_name }}" href="{{ url_for('web.step_page', step_name=sname) }}">{{ sname.rsplit('_', 1)[1] }}</a>{% endfor %}
+    {% for sname, sb in siblings %}<a class="btn btn-outline-primary {{ 'active' if sname == step.step_name }}" href="{{ url_for('web.step_page', step_name=sname) }}" title="{{ sname }}">{{ sname.rsplit('_', 1)[1] }}{% if sb %} · {{ sb }}{% endif %}</a>{% endfor %}
   </div>
   {% endif %}
 </div>
@@ -62,13 +62,13 @@
       <div class="savebar">
         <button class="btn btn-primary btn-sm" type="submit">Save changes</button>
         <a class="btn btn-sm btn-link" href="{{ url_for('web.step_page', step_name=step.step_name) }}">Discard</a>
-        <span id="unsaved" class="muted small ms-auto"></span>
+        <span id="unsaved" class="muted small ms-auto">{% if n_changed %}{{ n_changed }} unsaved change{{ 's' if n_changed != 1 }}{% endif %}</span>
       </div>
     </form>
   </div>
   <div class="col-lg-7">
     <div class="sticky-col" id="live">
-      {% with n_changed=0, errors={}, oob=false %}{% include "web/_live.html" %}{% endwith %}
+      {% with oob=false %}{% include "web/_live.html" %}{% endwith %}
     </div>
   </div>
 </div>

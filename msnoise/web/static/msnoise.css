@@ -161,8 +161,8 @@ details.advanced[open] > summary::before { content: "▾ "; }
 /* ── workflow graph ── */
 .graph { overflow-x: auto; }
 .graph svg a { text-decoration: none; }
-.graph svg text { font-family: "Plex Sans", sans-serif; font-size: 12px; fill: var(--ink); }
-.graph svg .nm { font-family: "Plex Mono", monospace; font-size: 10.5px; fill: var(--ink-2); }
+.graph svg text { font-family: "Plex Sans", sans-serif; font-size: 13px; fill: var(--ink); }
+.graph svg .nm { font-family: "Plex Mono", monospace; font-size: 11px; fill: var(--ink-2); }
 .graph svg rect { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
 .graph svg a:hover rect { stroke: var(--accent); }
 .graph svg path { fill: none; stroke: var(--todo); stroke-width: 1.4; }
@@ -222,3 +222,14 @@ details.del > summary::-webkit-details-marker { display: none; }
   .ptree-row > .acts { grid-column: 2; grid-row: 1 / span 4; }
   .ptree-cat .what { display: none; }
 }
+.acts-j { position: relative; }
+@media (max-width: 900px) {
+  .brand { flex-wrap: wrap; }
+  .menu-btn { margin-left: auto; }
+  .prog { grid-template-columns: 1fr 90px; }
+  .prog .bar { grid-column: 1 / -1; order: 0; }
+  .graph svg { min-width: 0 !important; }
+  table.tbl { display: block; overflow-x: auto; }
+  .page-head .btn-group { flex-wrap: wrap; }
+}
+.graph svg .bd { font-size: 11px; fill: var(--accent); }

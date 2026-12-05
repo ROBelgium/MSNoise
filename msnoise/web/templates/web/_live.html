@@ -3,7 +3,11 @@
     <h2>Checks</h2>
     <span class="live-state">{% if n_changed %}{{ n_changed }} unsaved change{{ 's' if n_changed > 1 }}{% else %}saved values{% endif %}</span>
   </div>
-  {% with show_where=true %}{% include "web/_checks.html" %}{% endwith %}
+  {% if errors %}
+  <ul class="checks"><li class="error"><i class="bi bi-x-octagon-fill"></i>
+    <div>{{ errors|length }} value{{ 's are' if errors|length > 1 else ' is' }} not valid: {{ errors.keys()|join(', ') }}. The checks and previews below use the saved value{{ 's' if errors|length > 1 }} instead.</div></li></ul>
+  {% endif %}
+  {% if issues or not errors %}{% with show_where=true %}{% include "web/_checks.html" %}{% endwith %}{% endif %}
 </div>
 <div class="panel">
   <h2>What these values do</h2>
