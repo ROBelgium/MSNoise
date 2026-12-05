@@ -6,4 +6,4 @@ dtt_v,1.0,What velocity to use to avoid ballistic waves,float,
 dtt_sides,both,"Lags used for the fit: both, left (negative lags) or right (positive lags).",str,both/left/right
 dtt_mincoh,0.5,MWCS windows with a lower coherence are left out of the dt/t fit (0–1).,float,
 dtt_maxerr,1.0,MWCS windows with a larger delay error are left out of the dt/t fit (s).,float,
-dtt_maxdtt,1.0,MWCS windows with |dt/t| above this are left out of the fit (fraction; 0.1 = 10 %).,float,
+dtt_maxdtt,1.0,MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.1 = 10 %).,float,

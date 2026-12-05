@@ -1034,7 +1034,9 @@ class MSNoiseResult:
         ValueError
             If no ``cc_*`` or filter step is found in the lineage.
 
-        Example::
+        Examples
+        --------
+        ::
 
             r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)
 
@@ -1775,7 +1777,9 @@ class MSNoiseResult:
         list of str
             Paths of files written.
 
-        Example::
+        Examples
+        --------
+        ::
 
             db = connect()
             r = MSNoiseResult.list(db, "mwcs_dtt_dvv")[0]
