@@ -1,0 +1,17 @@
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-baseline">
+    <h2>Checks</h2>
+    <span class="live-state">{% if n_changed %}{{ n_changed }} unsaved change{{ 's' if n_changed > 1 }}{% else %}saved values{% endif %}</span>
+  </div>
+  {% with show_where=true %}{% include "web/_checks.html" %}{% endwith %}
+</div>
+<div class="panel">
+  <h2>What these values do</h2>
+  {% include "web/_figs.html" %}
+</div>
+{% if oob %}
+{% for name in all_fields %}
+<div class="err" id="err-{{ name }}" hx-swap-oob="true">{{ errors.get(name, '') }}</div>
+{% endfor %}
+<span id="unsaved" hx-swap-oob="true">{% if n_changed or errors %}{{ n_changed }} unsaved change{{ 's' if n_changed != 1 }}{% if errors %} · {{ errors|length }} invalid{% endif %}{% endif %}</span>
+{% endif %}

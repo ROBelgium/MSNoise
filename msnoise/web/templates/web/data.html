@@ -1,0 +1,34 @@
+{% extends "web/base.html" %}
+{% block title %}Stations & data{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Stations &amp; data</h1></div>
+<p class="lead-what">Where the waveforms come from, which stations are used, and which days have data.</p>
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="panel">
+      <h2>Stations</h2>
+      {% if fig %}<div class="fig" data-fig='{{ fig|tojson_fig }}'></div>{% else %}
+      <p class="muted">No station yet. Import them with <code>msnoise utils import-stationxml FILES</code>.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="panel">
+      <h2>Data sources</h2>
+      {% for s in sources %}
+      <div class="mb-2"><b>{{ s.name }}</b> <span class="muted small">{{ s.data_structure }}</span><br><code>{{ s.uri or '(no location)' }}</code></div>
+      {% else %}<p class="muted">No data source. Add one with <code>msnoise datasource set local --uri /path/to/SDS --structure SDS</code>.</p>{% endfor %}
+      <a class="small" href="/admin/data_sources/">Edit data sources</a>
+    </div>
+    <div class="panel">
+      <h2>Station list</h2>
+      <table class="tbl"><thead><tr><th>Station</th><th>Location</th><th>Lon / lat</th><th>Used</th></tr></thead><tbody>
+      {% for st in stations %}<tr><td class="mono">{{ st.net }}.{{ st.sta }}</td><td class="mono small">{{ st.used_location_codes or '' }}</td>
+        <td class="small">{{ '%.4f'|format(st.X) if st.X is not none }} / {{ '%.4f'|format(st.Y) if st.Y is not none }}</td>
+        <td>{{ 'yes' if st.used else 'no' }}</td></tr>{% endfor %}
+      </tbody></table>
+      <a class="small" href="/admin/station/">Edit stations</a>
+    </div>
+  </div>
+</div>
+{% if avail %}<div class="panel mt-3">{% with figs=avail %}{% include "web/_figs.html" %}{% endwith %}</div>{% endif %}
+{% endblock %}

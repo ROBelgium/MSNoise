@@ -51,6 +51,8 @@ def get_app():
     global _ADMIN
     if _ADMIN is None:
         _ADMIN = create_admin_app()
+        from .web import register
+        register(app)
     return app
 
 
@@ -68,10 +70,6 @@ schema = declare_tables()
 # Logger
 logger = get_logger('msnoise.admin', loglevel="INFO")
 
-@app.route("/")
-def root_redirect_to_admin():
-    # Flask-Admin index lives at /admin/ (note trailing slash)
-    return redirect("/admin/", code=302)
 
 @app.route('/admin/job-stats')
 def job_stats():
@@ -1094,7 +1092,7 @@ def create_admin_app():
 
     # Initialize Flask-Admin. flask-admin 2.x removed template_mode/base_template
     # in favour of theme objects; support both generations.
-    admin_kwargs = dict(name='MSNoise Admin', index_view=MSNoiseAdminIndexView())
+    admin_kwargs = dict(name='MSNoise · tables', index_view=MSNoiseAdminIndexView())
     try:
         from flask_admin.theme import Bootstrap4Theme  # flask-admin >= 2
         admin_kwargs["theme"] = Bootstrap4Theme(swatch='cerulean')

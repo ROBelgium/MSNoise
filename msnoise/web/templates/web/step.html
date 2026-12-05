@@ -1,0 +1,74 @@
+{% extends "web/base.html" %}
+{% block title %}{{ info.title }}{% endblock %}
+{% macro field(f) %}
+<div class="param">
+  <div class="d-flex align-items-baseline flex-wrap">
+    <label for="f-{{ f.name }}">{{ f.name }}</label>{% if f.unit %}<span class="unit">{{ f.unit }}</span>{% endif %}
+    {% if f.changed %}<span class="changed-mark" title="differs from the default">changed</span>{% endif %}
+    {% if f.default != '' and f.changed %}
+      <button type="button" class="reset-default ms-auto" data-default-for="{{ f.name }}" data-value="{{ f.default }}">default: {{ f.default }}</button>
+    {% endif %}
+  </div>
+  <div class="mt-1">
+  {% if f.kind == 'bool' %}
+    <div class="form-check form-switch">
+      <input class="form-check-input" type="checkbox" role="switch" id="f-{{ f.name }}" name="{{ f.name }}"
+             {{ 'checked' if f.value in ['Y', 'True', 'true', '1'] }}>
+    </div>
+  {% elif f.kind == 'select' %}
+    <select class="form-select form-select-sm" id="f-{{ f.name }}" name="{{ f.name }}">
+      {% for c in f.choices %}<option value="{{ c }}" {{ 'selected' if c == f.value }}>{{ c }}</option>{% endfor %}
+    </select>
+  {% elif f.kind == 'number' %}
+    <input class="form-control form-control-sm" type="number" step="any" id="f-{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}">
+  {% elif f.kind == 'date' %}
+    <input class="form-control form-control-sm" type="date" id="f-{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}">
+  {% else %}
+    <input class="form-control form-control-sm {{ 'mono' if f.kind == 'code' }}" type="text" id="f-{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}">
+  {% endif %}
+  </div>
+  <div class="err" id="err-{{ f.name }}"></div>
+  {% if f.help %}<div class="help">{{ f.help|striptags }}</div>{% endif %}
+</div>
+{% endmacro %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ info.title }}</h1><span class="chip">{{ step.step_name }}</span>
+  {% if siblings|length > 1 %}
+  <div class="btn-group btn-group-sm ms-2" role="group" aria-label="Other sets">
+    {% for sname in siblings %}<a class="btn btn-outline-primary {{ 'active' if sname == step.step_name }}" href="{{ url_for('web.step_page', step_name=sname) }}">{{ sname.rsplit('_', 1)[1] }}</a>{% endfor %}
+  </div>
+  {% endif %}
+</div>
+<p class="lead-what">{{ info.what }}</p>
+{% if lineage|length > 1 %}<div class="lineage mb-3">Path shown: {% for n in lineage %}{% if n == step.step_name %}<b>{{ n }}</b>{% else %}{{ n }}{% endif %}{{ ' › ' if not loop.last }}{% endfor %}</div>{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <form class="panel" method="post" action="{{ url_for('web.step_save', step_name=step.step_name) }}"
+          hx-post="{{ url_for('web.step_live', step_name=step.step_name) }}" hx-target="#live"
+          hx-trigger="input changed delay:450ms, change" hx-indicator="#live">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2>Parameters</h2>
+      {% set ess = fields|selectattr('essential')|list %}
+      {% set adv = fields|rejectattr('essential')|list %}
+      {% for f in ess %}{{ field(f) }}{% endfor %}
+      {% if adv %}
+      <details class="advanced"><summary>Advanced ({{ adv|length }})</summary>
+        {% for f in adv %}{{ field(f) }}{% endfor %}
+      </details>
+      {% endif %}
+      <div class="savebar">
+        <button class="btn btn-primary btn-sm" type="submit">Save changes</button>
+        <a class="btn btn-sm btn-link" href="{{ url_for('web.step_page', step_name=step.step_name) }}">Discard</a>
+        <span id="unsaved" class="muted small ms-auto"></span>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    <div class="sticky-col" id="live">
+      {% with n_changed=0, errors={}, oob=false %}{% include "web/_live.html" %}{% endwith %}
+    </div>
+  </div>
+</div>
+{% endblock %}
