@@ -163,6 +163,7 @@ dv/v amplitude checks on synthetic CCFs (2026-12-05):
   wct_nt > 2 (time smoothing over several scales, pulls dv/v to 0).
 * tests/test_dvv_synthetic.py: sign and amplitude of MWCS and WCT on
   stretched synthetic coda; grid-change replacement.
+
 Stretching amplitude (2026-12-05):
 
 * Stretching stretched the reference AFTER cutting it to the lag window,
