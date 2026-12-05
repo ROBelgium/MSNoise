@@ -1966,9 +1966,14 @@ def list_workflow_steps(ctx):
         click.echo('No workflow steps found.')
         return
 
-    click.echo('Workflow steps:')
+    from ..core.workflow import get_workflow_order
+    order = {c: i for i, c in enumerate(get_workflow_order())}
+    steps = sorted(steps, key=lambda s: (order.get(s.category, 99), s.set_number or 0))
+    click.echo('Workflow steps (in run order):')
     for step in steps:
-        click.echo(f'  {step.step_id}: {step.step_name} ({step.category}:{step.set_number})')
+        off = "" if getattr(step, "is_active", True) else "  [inactive]"
+        click.echo(f'  {step.step_name:<22} {step.category}, set {step.set_number}'
+                   f'  (id {step.step_id}){off}')
 
 @config.command()
 @click.pass_context
