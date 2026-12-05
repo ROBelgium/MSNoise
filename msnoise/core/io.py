@@ -271,6 +271,15 @@ def _pair_output_path(root, lineage, step_name, mov_stack, components,
     return os.path.join(*parts)
 
 def xr_save_ccf(root, lineage, step_name, station1, station2, components, mov_stack, taxis, new, overwrite=False):
+    """Write (or merge into) the moving-stack CCFs of one pair and component.
+
+    File: ``<root>/<lineage>/<step_name>/_output/<win>_<step>/<comp>/<sta1>_<sta2>.nc``.
+    New times replace existing ones unless ``overwrite`` (whole file
+    replaced).
+
+    :param new: :class:`xarray.DataArray` ``(times, taxis)`` named ``CCF``.
+    :returns: the merged DataArray (``None`` with ``overwrite``).
+    """
     path = os.path.join(root, *lineage, step_name, "_output",
                         "%s_%s" % (mov_stack[0], mov_stack[1]), "%s" % components)
     fn = "%s_%s.nc" % (station1, station2)
@@ -353,6 +362,10 @@ def xr_get_ccf_daily(root, lineage, step_name, station1, station2, components, d
 
 
 def xr_save_ref(root, lineage, step_name, station1, station2, components, taxis, new, overwrite=False):
+    """Write (or merge into) the reference CCF of one pair and component.
+
+    File: ``<root>/<lineage>/<step_name>/_output/REF/<comp>/<sta1>_<sta2>.nc``.
+    """
     path = os.path.join(root, *lineage, step_name, "_output",
                         "REF", "%s" % components)
     fn = "%s_%s.nc" % (station1, station2)
@@ -369,6 +382,15 @@ def xr_save_ref(root, lineage, step_name, station1, station2, components, taxis,
 
 
 def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_network=False):
+    """Load the reference CCF of one pair and component.
+
+    :param ignore_network: match the file by station and location only (the
+        wavelet step uses it for references written under another network
+        code).
+    :returns: :class:`xarray.DataArray` ``(taxis,)``.
+    :raises FileNotFoundError: no reference file (run ``msnoise cc
+        stack_refstack`` first, or ``cc rotate`` for R/T components).
+    """
     path = os.path.join(root, *lineage, "_output",
                         "REF", "%s" % components)
     # If ignore_network is True, strip the network code from the station names
@@ -1300,6 +1322,10 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
 
 
 def psd_read_results(net, sta, loc, chan, datelist, format='PPSD', use_cache=True):
+    """Legacy (1.x) reader: merge daily PPSD ``.npz`` files from
+    ``PSD/NPZ/``. 2.x stores PSDs as NetCDF: use :func:`xr_load_psd`.
+    Kept for old projects; not used by the workflow.
+    """
     from obspy.signal import PPSD
     if loc == "--":
         loc = ""
@@ -1343,6 +1369,9 @@ def psd_read_results(net, sta, loc, chan, datelist, format='PPSD', use_cache=Tru
 
 
 def psd_ppsd_to_dataframe(ppsd):
+    """ObsPy PPSD → :class:`pandas.DataFrame` (rows: times, columns: period
+    bin centres, values: dB). See :func:`psd_ppsd_to_dataset` for xarray.
+    """
     from obspy import UTCDateTime
     ind_times = np.array(
         [UTCDateTime(t).datetime for t in ppsd.current_times_used])

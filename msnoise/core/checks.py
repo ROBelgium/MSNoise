@@ -20,6 +20,12 @@ LEVELS = ("error", "warning", "info")
 
 @dataclass(frozen=True)
 class Issue:
+    """One finding of :func:`check_project`.
+
+    ``level`` is ``error`` (the run would fail or give wrong results),
+    ``warning`` (probably not what you want) or ``info``. ``code`` is stable
+    (for tests and ``--json``); ``steps`` and ``params`` say where to look.
+    """
     level: str        # error / warning / info
     code: str         # stable identifier, e.g. "filter.band"
     message: str      # what is wrong
@@ -284,9 +290,8 @@ def _rule_components(p, names, ctx):
                          f"Rotated components ({', '.join(rot)}) are made by "
                          f"'msnoise cc rotate', which run_workflow does not run: "
                          f"run it after the stacks, before MWCS/stretching/WCT.",
-                         "msnoise utils run_workflow --until refstack; then for "
-                         "each filter F and stack M: msnoise cc rotate -f F -m M; "
-                         "then msnoise utils run_workflow --from mwcs",
+                         "msnoise utils run_workflow --until refstack; msnoise cc "
+                         "rotate; msnoise utils run_workflow --from mwcs",
                          (_step_of(names, "cc"),), ("cc.rotation_components",)))
     return out
 

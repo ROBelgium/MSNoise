@@ -83,6 +83,14 @@ CATEGORY = "psd"
 
 @resilient_worker
 def main(loglevel="INFO", chunk_size=0):
+    """Worker of ``msnoise qc compute_psd``: probabilistic PSDs (ObsPy PPSD) per station, channel and day, written as NetCDF.
+
+    :param chunk_size: split a day's stations into batches of this size (0: no split).
+
+    Runs until no job of the category is To do. Wrapped by
+    :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is
+    marked Failed and the worker continues.
+    """
     logger = get_logger(f"msnoise.{CATEGORY}", loglevel, with_pid=True)
     logger.info("*** Starting: Compute PSD ***")
 

@@ -282,6 +282,12 @@ def stretch_mat_creation(refcc, str_range=0.01, nstr=1001):
 
 @resilient_worker
 def main(loglevel="INFO"):
+    """Worker of ``msnoise cc dtt compute_stretching``: finds, for each moving stack, the stretching factor that best matches the reference in the coda windows; writes dv/v, its error and the correlation coefficient.
+
+    Runs until no job of the category is To do. Wrapped by
+    :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is
+    marked Failed and the worker continues.
+    """
     logger = get_logger('msnoise.stretching', loglevel, with_pid=True)
     logger.info('*** Starting: Compute Stretching ***')
 

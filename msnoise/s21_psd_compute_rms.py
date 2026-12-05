@@ -65,6 +65,12 @@ CATEGORY = "psd_rms"
 
 @resilient_worker
 def main(loglevel="INFO"):
+    """Worker of ``msnoise qc compute_psd_rms``: RMS ground motion in the frequency bands of ``psd_rms_frequency_ranges`` from the PSDs, per station.
+
+    Runs until no job of the category is To do. Wrapped by
+    :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is
+    marked Failed and the worker continues.
+    """
     logger = get_logger(f"msnoise.{CATEGORY}", loglevel, with_pid=True)
     logger.info("*** Starting: Compute PSD RMS ***")
 
