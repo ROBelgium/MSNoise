@@ -1060,6 +1060,7 @@ def propagate_psd_rms_jobs_from_psd_done(session):
 
     # desired: (psd_rms_step_id, day, pair, lineage_id) -> (jobtype, priority)
     desired: dict = {}
+    up_time: dict = {}
 
     for psd_step in psd_steps:
         psd_rms_steps = (
@@ -1075,7 +1076,7 @@ def propagate_psd_rms_jobs_from_psd_done(session):
 
         # Fetch only the columns we need (one query per psd_step)
         done_psd_rows = (
-            session.query(Job.day, Job.pair)
+            session.query(Job.day, Job.pair, Job.lastmod)
             .filter(Job.step_id == psd_step.step_id)
             .filter(Job.flag == "D")
             .all()
@@ -1094,6 +1095,8 @@ def propagate_psd_rms_jobs_from_psd_done(session):
                 key = (psd_rms_step.step_id, row.day, row.pair, lineage_id)
                 if key not in desired:
                     desired[key] = (psd_rms_step.step_name, 0)
+                if _naive(row.lastmod):
+                    up_time[key] = _naive(row.lastmod)
 
     if not desired:
         session.commit()
@@ -1105,13 +1108,14 @@ def propagate_psd_rms_jobs_from_psd_done(session):
     desired_days = list({k[1] for k in desired})
     existing_keys: set = set()
     existing_rows = (
-        session.query(Job.step_id, Job.day, Job.pair, Job.lineage_id)
+        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
+                      Job.flag, Job.lastmod)
         .filter(Job.step_id.in_(psd_rms_step_ids))
         .filter(Job.day.in_(desired_days))
         .all()
     )
-    for r in existing_rows:
-        existing_keys.add((r.step_id, r.day, r.pair, r.lineage_id))
+    # Done psd_rms jobs whose PSD was recomputed after them are queued again
+    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
 
     to_insert = [
         {"day": day, "pair": pair, "jobtype": jobtype,
@@ -1122,10 +1126,10 @@ def propagate_psd_rms_jobs_from_psd_done(session):
         for step_id, day, pair, lid in [key]
     ]
 
-    created, _ = bulk_upsert_jobs(session, to_insert, [], now)
+    created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
     session.commit()
-    logger.info(f"[--after psd] PSD_RMS jobs created: {created}")
-    return created
+    logger.info(f"[--after psd] PSD_RMS jobs created: {created}, queued again: {bumped}")
+    return created + bumped
 def propagate_first_runnable_from_category(session, source_category, skip_categories=None):
     """
     For each WorkflowStep in `source_category`:
