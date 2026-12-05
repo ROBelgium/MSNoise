@@ -167,7 +167,7 @@ def _config_rows(category, set_number):
 
 
 def _field(row):
-    ess = meta.step_info(row.category).get("essential", [])
+    from ..core.param_docs import level as _level, depends_text as _depends_text
     pv_ = [v.strip() for v in (row.possible_values or "").split("/") if v.strip()]
     kind = "text"
     if (row.param_type or "") == "bool":
@@ -184,10 +184,13 @@ def _field(row):
     return {"name": row.name, "value": val, "default": row.default_value or "",
             "changed": (row.value or "") != (row.default_value or ""),
             "help": meta.definition(row.category, row.name) or row.description or "",
-            "unit": meta.UNITS.get(row.name, ""),
+            "unit": meta.unit(row.category, row.name),
             "kind": kind, "choices": pv_, "type": row.param_type,
-            "essential": row.name in ess or not ess,
-            "order": ess.index(row.name) if row.name in ess else 999}
+            "essential": _level(row.category, row.name) == "essential",
+            "deprecated": _level(row.category, row.name) == "deprecated",
+            "used_when": _depends_text(row.category, row.name),
+            "unused": None,
+            "order": row.ref}
 
 
 def _context(step, p, names):
@@ -353,7 +356,9 @@ def step_page(step_name, posted=None, errors=None):
     from ..core.checks import check_project
     step = _step(step_name)
     info = meta.step_info(step.category)
-    fields = sorted((_field(r) for r in _config_rows(step.category, step.set_number)),
+    fields = sorted((f for f in (_field(r) for r in _config_rows(step.category,
+                                                                  step.set_number))
+                     if not f["deprecated"] or f["changed"]),
                     key=lambda f: (not f["essential"], f["order"]))
     overrides, n_changed = None, 0
     if posted is not None:  # failed save: keep what the user typed
@@ -366,6 +371,14 @@ def step_page(step_name, posted=None, errors=None):
                 f["value"] = "Y" if posted.get(f["name"]) in ("on", "Y", "true", "1") else "N"
             elif f["name"] in posted:
                 f["value"] = posted.get(f["name"])
+    # parameters with no effect for the current values (greyed; the page
+    # script updates this while typing, from the same CSV rules)
+    from ..core.param_docs import params as _pdocs, unused_params
+    unused = unused_params(step.category, {f["name"]: f["value"] for f in fields})
+    for f in fields:
+        f["unused"] = unused.get(f["name"])
+    rules = {n: {"type": d["type"], "default": d["default"], "depends": d["depends"]}
+             for n, d in _pdocs(step.category).items()}
     p, names = _params_for(step, overrides)
     try:
         issues = _issues_for(step, check_project(db(), overrides=overrides))
@@ -377,7 +390,7 @@ def step_page(step_name, posted=None, errors=None):
     return render_template("web/step.html", step=step, info=info, fields=fields,
                            issues=issues, figs=figs, lineage=names, page="step:" + step_name,
                            siblings=siblings, errors=errors or {}, n_changed=n_changed,
-                           band=band_label(step))
+                           band=band_label(step), param_rules=rules)
 
 
 def _overrides(step, values):

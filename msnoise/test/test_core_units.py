@@ -684,7 +684,7 @@ mwcs_dtt_1:
   dtt_minlag: 5.0
   dtt_width: 30.0
   dtt_mincoh: 0.6
-  dtt_maxerr: 0.1
+  dtt_maxerr: 0.2
 """
 
     def _import(self, tmp_path):
@@ -867,7 +867,7 @@ mwcs_dtt_1:
         assert doc["filter_1"].get("freqmin") == "1.0"
         assert doc["filter_2"].get("freqmin") == "0.5"
         assert doc["mwcs_dtt_1"].get("dtt_mincoh") == "0.6"
-        assert doc["mwcs_dtt_1"].get("dtt_maxerr") == "0.1"
+        assert doc["mwcs_dtt_1"].get("dtt_maxerr") == "0.2"
 
         # after links preserved
         stack_after = doc["stack_1"].get("after", [])
@@ -1805,3 +1805,45 @@ class TestRedTeamNumerics:
         from ..core.signal import rolling_mean_nan
         a = np.random.default_rng(0).standard_normal((50, 4))
         assert rolling_mean_nan(a, 5).dtype == np.float64
+
+
+class TestPhaseShift:
+    """check_and_phase_shift: sub-sample alignment without notches at joins."""
+
+    @staticmethod
+    def _chunks(offset=0.3, sr=20.0):
+        from obspy import Stream, Trace, UTCDateTime
+        t0 = UTCDateTime(2020, 1, 1) + offset / sr        # misaligned start
+        f = 0.37
+        st = Stream()
+        for i0, n in ((0, 3000), (3000, 3000), (6000, 400)):   # last one short
+            t = (np.arange(n) + i0) / sr + offset / sr
+            data = 1000.0 + np.sin(2 * np.pi * f * t) + 0.001 * t
+            tr = Trace(data=data, header={"sampling_rate": sr,
+                                          "starttime": t0 + i0 / sr})
+            st.append(tr)
+        return st, f, sr
+
+    def test_merge_has_no_notch_offset_or_zeros(self):
+        from msnoise.core.signal import check_and_phase_shift
+        st, f, sr = self._chunks()
+        for tr in st:
+            check_and_phase_shift(tr)
+            assert tr.stats.starttime.microsecond % int(1e6 / sr) == 0
+        st.merge(method=1, fill_value="interpolate")
+        tr = st[0]
+        t_abs = (tr.stats.starttime.timestamp - 1577836800.0) + tr.times()
+        truth = 1000.0 + np.sin(2 * np.pi * f * t_abs) + 0.001 * t_abs
+        err = np.abs(tr.data - truth)
+        inner = slice(int(2 * sr), -int(2 * sr))   # edges of the whole day
+        assert err[inner].max() < 0.002            # joins included
+        assert tr.data.min() > 990                 # no zeroed chunk, no offset step
+
+    def test_aligned_trace_untouched(self):
+        from obspy import Trace, UTCDateTime
+        from msnoise.core.signal import check_and_phase_shift
+        tr = Trace(data=np.arange(100.0), header={"sampling_rate": 10.0,
+                                                  "starttime": UTCDateTime(2020, 1, 1)})
+        before = tr.data.copy()
+        check_and_phase_shift(tr)
+        assert np.array_equal(tr.data, before)

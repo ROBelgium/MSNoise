@@ -1,7 +1,7 @@
 {% extends "web/base.html" %}
 {% block title %}{{ info.title }}{% endblock %}
 {% macro field(f) %}
-<div class="param">
+<div class="param{{ ' unused' if f.unused }}" data-param="{{ f.name }}">
   <div class="d-flex align-items-baseline flex-wrap">
     <label for="f-{{ f.name }}">{{ f.name }}</label>{% if f.unit %}<span class="unit">{{ f.unit }}</span>{% endif %}
     {% if f.changed %}<span class="changed-mark" title="differs from the default">changed</span>{% endif %}
@@ -28,7 +28,8 @@
   {% endif %}
   </div>
   <div class="err" id="err-{{ f.name }}">{{ errors.get(f.name, '') }}</div>
-  {% if f.help %}<div class="help">{{ f.help|striptags }}</div>{% endif %}
+  <div class="unused-why"{% if not f.unused %} hidden{% endif %}>No effect: <span>{{ f.unused or '' }}</span>.</div>
+  {% if f.help %}<div class="help">{{ f.help|striptags }}{% if f.used_when %} <span class="used-when">{{ f.used_when }}</span>{% endif %}</div>{% endif %}
 </div>
 {% endmacro %}
 {% block content %}
@@ -50,6 +51,7 @@
           hx-post="{{ url_for('web.step_live', step_name=step.step_name) }}" hx-target="#live"
           hx-trigger="input changed delay:450ms, change" hx-indicator="#live">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <script type="application/json" id="param-rules">{{ param_rules|tojson }}</script>
       <h2>Parameters</h2>
       {% set ess = fields|selectattr('essential')|list %}
       {% set adv = fields|rejectattr('essential')|list %}

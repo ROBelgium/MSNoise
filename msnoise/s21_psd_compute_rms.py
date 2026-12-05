@@ -17,6 +17,12 @@ Frequency bands are configured via ``psd_rms.psd_rms_frequency_ranges``
 as a list of ``(f_min, f_max)`` tuples, e.g.
 ``[(1.0, 10.0), (4.0, 14.0)]``.
 
+The PSD stops at the Nyquist frequency of the raw data. A band reaching
+above it is integrated up to Nyquist and keeps its label (the default bands
+are made for 100 Hz data: with 20 Hz data, 4–14 and 4–40 Hz give the same
+RMS); a band entirely above it gives no RMS. ``msnoise config check`` and
+the worker log say so.
+
 Output is written as a NetCDF file per station-channel under the lineage
 output path::
 
@@ -72,6 +78,7 @@ def main(loglevel="INFO"):
     marked Failed and the worker continues.
     """
     logger = get_logger(f"msnoise.{CATEGORY}", loglevel, with_pid=True)
+    _band_notes = set()   # bands already reported as cut at Nyquist
     logger.info("*** Starting: Compute PSD RMS ***")
 
     db = connect()
@@ -152,6 +159,22 @@ def main(loglevel="INFO"):
             # 1.5 PSD windows early): keep each window once, in time order
             data = data.sortby("times")
             data = data.isel(times=~data.get_index("times").duplicated())
+
+            # the PSD stops at the Nyquist frequency of the raw data: say once
+            # which bands are cut there or empty
+            f_top = 1.0 / float(data.periods.min())
+            for fmin, fmax in rms_freq_ranges:
+                key = (fmin, fmax, round(f_top, 3))
+                if key in _band_notes or fmax <= f_top:
+                    continue
+                _band_notes.add(key)
+                if fmin >= f_top:
+                    logger.warning(f"RMS band {fmin:g}-{fmax:g} Hz is above the PSD "
+                                   f"(up to {f_top:.3g} Hz): no RMS for it")
+                else:
+                    logger.info(f"RMS band {fmin:g}-{fmax:g} Hz integrated up to "
+                                f"the top of the PSD, {f_top:.3g} Hz (about the "
+                                f"Nyquist frequency of the raw data)")
 
             try:
                 rms = psd_df_rms(data, freqs=rms_freq_ranges, output=rms_type)

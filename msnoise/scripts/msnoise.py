@@ -1513,6 +1513,12 @@ def config_remove_band(filter_number, yes):
         db.close()
 
 
+def _set_values(db, category, set_number):
+    """``{name: value}`` of one config set (for the "no effect" rules)."""
+    return {r.name: r.value for r in db.query(Config).filter(
+        Config.category == category, Config.set_number == set_number)}
+
+
 @config.command(name='explain')
 @click.argument('name')
 @click.pass_context
@@ -1539,17 +1545,27 @@ def config_explain(ctx, name):
                                        f"'msnoise config list' shows them all.")
         for c in sorted({r.category for r in rows}):
             r0 = next(r for r in rows if r.category == c)
-            unit = meta.UNITS.get(name, "")
-            click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else ""), bold=True)
+            from ..core.param_docs import level as _level
+            unit = meta.unit(c, name)
+            lev = _level(c, name)
+            click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else "")
+                        + ("  [deprecated: not used]" if lev == "deprecated" else ""),
+                        bold=True)
             click.echo(f"  {meta.definition(c, name) or r0.description or ''}")
             click.echo(f"  type {r0.param_type}, default {r0.default_value!r}"
                        + (f", one of {r0.possible_values}" if r0.possible_values else ""))
+            from ..core.param_docs import depends_text, inactive_reason
+            if depends_text(c, name):
+                click.echo(f"  {depends_text(c, name)}")
             step_txt = meta.step_info(c).get("what", "")
             if step_txt:
                 click.echo(f"  Step: {meta.step_info(c)['title']} — {step_txt}")
             for r in rows:
                 if r.category == c:
                     mark = "" if (r.value or "") == (r0.default_value or "") else "   (changed)"
+                    why = inactive_reason(c, name, _set_values(db, c, r.set_number))
+                    if why:
+                        mark += f"   (no effect: {why})"
                     click.echo(f"    {c}_{r.set_number}: {r.value!r}{mark}")
         issues = [i for i in check_project(db)
                   if any(pp.split(".", 1)[-1] == name and (cat is None or pp.startswith(cat + "."))
@@ -1726,6 +1742,22 @@ def config_set(ctx, key, value):
             ctx.exit(1)
             return
         click.echo(f"✓  {category}.{set_number}.{name}  =  {stored}")
+        try:  # parameters that this value makes used / unused
+            from ..core.param_docs import inactive_reason, unused_params
+            now = _set_values(db, category, set_number)
+            why = inactive_reason(category, name, now)
+            if why:
+                click.echo(f"   Note: {name} has no effect while {why}.")
+            before = unused_params(category, {**now, name: _prev})
+            after = unused_params(category, now)
+            on = [n for n in before if n not in after and n != name]
+            off = [n for n in after if n not in before and n != name]
+            if on:
+                click.echo(f"   Now used: {', '.join(on)}.")
+            if off:
+                click.echo(f"   Now without effect: {', '.join(off)}.")
+        except Exception:
+            pass
         if name == "cc_sampling_rate":
             other = "preprocess" if category == "cc" else "cc"
             vals = {v for (v,) in db.query(Config.value).filter(
@@ -1813,9 +1845,12 @@ def config_list(ctx, filter_key):
       msnoise config list cc           # all cc sets
       msnoise config list mwcs.2       # mwcs set 2 only
 
-    Non-default values are marked with *.
+    Non-default values are marked with *. Parameters without effect for the
+    current values of their set (e.g. pws_power with stack_method=linear)
+    say so.
     """
     from ..core.db import connect
+    from ..core.param_docs import unused_params
 
     # Parse the optional filter
     filter_category = None
@@ -1846,7 +1881,13 @@ def config_list(ctx, filter_key):
             return
 
         current_header = None
+        unused = {}
         for row in rows:
+            k = (row.category, row.set_number)
+            if k not in unused:
+                unused[k] = unused_params(row.category, {
+                    r.name: r.value for r in rows
+                    if (r.category, r.set_number) == k})
             header = f"{row.category}  (set {row.set_number})"
             if header != current_header:
                 if current_header is not None:
@@ -1855,13 +1896,18 @@ def config_list(ctx, filter_key):
                 click.echo("─" * len(header))
                 current_header = header
 
-            from ..web.meta import UNITS as _UNITS
+            from ..core.param_docs import unit as _unit
             marker = " *" if row.value != row.default_value else "  "
             name_col  = f"{row.name:<40}"
-            unit = _UNITS.get(row.name, "")
+            unit = _unit(row.category, row.name)
             val_col   = f"{str(row.value) + (' ' + unit if unit else ''):<20}"
             type_col  = f"[{row.param_type or 'str'}]"
-            click.echo(f"  {name_col}{val_col}{marker} {type_col}")
+            why = unused[k].get(row.name)
+            line = f"  {name_col}{val_col}{marker} {type_col}"
+            if why:
+                click.echo(line + click.style(f"  no effect: {why}", dim=True))
+            else:
+                click.echo(line)
     finally:
         db.close()
 

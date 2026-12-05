@@ -1,12 +1,12 @@
-name,default,definition,type,possible_values
-wct_dtt_freqmin,0.1,The lower frequency bound to compute the dv/v from the WCT,float,
-wct_dtt_freqmax,1.0,The upper frequency bound to compute the dv/v from the WCT,float,
-wct_minlag,5.0,Start of the lag window (s) when ``wct_lag`` = static. In dynamic mode the window starts at distance / ``wct_v``.,float,
-wct_width,30.0,"Not used: the lag window is wct_codacycles periods long, starting at the minimum lag (kept for compatibility).",float,
-wct_lag,static,static: window starts at ``wct_minlag``; dynamic: at the interstation distance / ``wct_v``.,str,static/dynamic
-wct_v,1.0,Velocity parameter used for dynamic lag calculation,float,
-wct_sides,both,"Which lags to use: both, left (negative lags) or right (positive lags)",str,both/left/right
-wct_mincoh,0.0,Points with a lower wavelet coherence are left out of the dt/t fit (0–1).,float,
-wct_maxdt,1.0,Points with abs(dt) above this are left out of the dt/t fit (s).,float,
-wct_codacycles,5,Width of the lag window in periods of each frequency: lag_min … lag_min + N·period.,int,
-wct_min_nonzero,0.1,Percentage of data points with non-zero weighting,float,
+name,default,definition,type,possible_values,unit,level,depends
+wct_dtt_freqmin,0.1,The lower frequency bound to compute the dv/v from the WCT,float,,Hz,essential,
+wct_dtt_freqmax,1.0,The upper frequency bound to compute the dv/v from the WCT,float,,Hz,essential,
+wct_minlag,5.0,Start of the lag window (s) when ``wct_lag`` = static. In dynamic mode the window starts at distance / ``wct_v``.,float,,s,essential,wct_lag=static
+wct_width,30.0,"Not used: the lag window is wct_codacycles periods long, starting at the minimum lag (kept for compatibility).",float,,s,deprecated,
+wct_lag,static,static: window starts at ``wct_minlag``; dynamic: at the interstation distance / ``wct_v``.,str,static/dynamic,,essential,
+wct_v,1.0,Velocity parameter used for dynamic lag calculation,float,,km/s,advanced,wct_lag=dynamic
+wct_sides,both,"Which lags to use: both, left (negative lags) or right (positive lags)",str,both/left/right,,essential,
+wct_mincoh,0.0,Points with a lower wavelet coherence are left out of the dt/t fit (0–1).,float,,0–1,essential,
+wct_maxdt,1.0,Points with abs(dt) above this are left out of the dt/t fit (s).,float,,s,essential,
+wct_codacycles,5,Width of the lag window in periods of each frequency: lag_min … lag_min + N·period.,int,,periods,essential,
+wct_min_nonzero,0.1,Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %).,float,,fraction,advanced,

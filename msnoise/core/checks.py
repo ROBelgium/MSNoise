@@ -349,11 +349,12 @@ def _rule_mwcs(p, names, ctx):
                        f"filter band ({_step_of(names, 'filter')})",
                        st, ("mwcs.freqmin", "mwcs.freqmax"))
     wlen, step = _f(m, "mwcs_wlen"), _f(m, "mwcs_step")
-    if wlen and fmin and wlen * fmin < 2:
-        out.append(Issue("warning" if wlen * fmin < 1 else "info", "mwcs.wlen",
-                         f"mwcs_wlen {wlen:g} s holds {wlen * fmin:.1f} periods of "
-                         f"freqmin {fmin:g} Hz: unstable phase at low frequencies.",
-                         f"Use mwcs_wlen ≥ {2 / fmin:g} s.",
+    if wlen and fmin and wlen * fmin < 1:
+        out.append(Issue("warning", "mwcs.wlen",
+                         f"mwcs_wlen {wlen:g} s is shorter than one period of "
+                         f"freqmin {fmin:g} Hz ({1 / fmin:g} s): unstable phase at "
+                         f"low frequencies.",
+                         f"Use mwcs_wlen ≥ {1 / fmin:g} s.",
                          st[:1], ("mwcs.mwcs_wlen", "mwcs.freqmin")))
     if wlen and step and step > wlen:
         out.append(Issue("warning", "mwcs.step",
@@ -636,7 +637,7 @@ def _rule_psd(p, names, ctx):
             rngs = ast.literal_eval(str(_s(lay, "psd_rms_frequency_ranges", "[]")))
         except (ValueError, SyntaxError):
             rngs = []
-        above = []
+        above, empty = [], []
         for r in rngs:
             try:
                 a, b = float(r[0]), float(r[1])
@@ -646,17 +647,29 @@ def _rule_psd(p, names, ctx):
                 out.append(Issue("error", "psd_rms.band", f"RMS band ({a:g}, {b:g}) Hz is inverted.",
                                  "Use (fmin, fmax).", (_step_of(names, "psd_rms"),),
                                  ("psd_rms.psd_rms_frequency_ranges",)))
+            elif sr and a >= sr / 2:
+                empty.append(f"{a:g}–{b:g}")
             elif sr and b > sr / 2:
                 above.append(f"{a:g}–{b:g}")
-        if above:
-            # one issue for all bands: the defaults (up to 40 Hz) are made for
-            # 100 Hz data and would otherwise give one warning per band
+        # one issue per kind: the defaults (up to 40 Hz) are made for 100 Hz
+        # data. The PSD stops at Nyquist, so a band reaching above it is
+        # integrated up to Nyquist (label unchanged); a band above it is empty.
+        if empty:
             out.append(Issue("warning", "psd_rms.band",
-                             f"RMS band{'s' if len(above) > 1 else ''} "
-                             f"{', '.join(above)} Hz go{'es' if len(above) == 1 else ''} "
-                             f"above the Nyquist frequency of the raw data "
-                             f"({sr / 2:g} Hz): the part above is empty.",
-                             f"Keep fmax ≤ {sr / 2:g} Hz.", (_step_of(names, "psd_rms"),),
+                             f"RMS band{'s' if len(empty) > 1 else ''} {', '.join(empty)} Hz "
+                             f"{'are' if len(empty) > 1 else 'is'} above the Nyquist "
+                             f"frequency of the raw data ({sr / 2:g} Hz): no RMS.",
+                             f"Remove {'them' if len(empty) > 1 else 'it'} or use bands "
+                             f"below {sr / 2:g} Hz.", (_step_of(names, "psd_rms"),),
+                             ("psd_rms.psd_rms_frequency_ranges",)))
+        if above:
+            out.append(Issue("info", "psd_rms.band",
+                             f"RMS band{'s' if len(above) > 1 else ''} {', '.join(above)} Hz "
+                             f"{'are' if len(above) > 1 else 'is'} integrated up to the "
+                             f"Nyquist frequency of the raw data ({sr / 2:g} Hz) only; "
+                             f"the band labels are kept.",
+                             f"For exact bands, keep fmax ≤ {sr / 2:g} Hz.",
+                             (_step_of(names, "psd_rms"),),
                              ("psd_rms.psd_rms_frequency_ranges",)))
     return out
 
@@ -913,6 +926,8 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
                     if k not in seen:
                         seen.add(k)
                         issues.append(iss)
+    for iss in _unused_value_issues(session, steps, overrides):
+        issues.append(iss)
     for iss in _project_rules(session, gparams, ctx):
         k = (iss.code, iss.message, iss.steps)
         if k not in seen:
@@ -921,6 +936,33 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
     order = {l: i for i, l in enumerate(LEVELS)}
     issues.sort(key=lambda i: order.get(i.level, 9))
     return issues
+
+
+def _unused_value_issues(session, steps, overrides=None):
+    """Info: a parameter changed from its default has no effect with the
+    other values of its set (``depends`` column of the config CSVs)."""
+    from ..core.param_docs import unused_params
+    from ..msnoise_table_def import Config
+    out = []
+    for s in steps:
+        rows = session.query(Config).filter(Config.category == s.category,
+                                            Config.set_number == s.set_number).all()
+        values = {r.name: r.value for r in rows}
+        for name, (raw, _t) in (overrides or {}).get(
+                (s.category, s.set_number), {}).items():
+            values[name] = raw
+        defaults = {r.name: r.default_value for r in rows}
+        for name, why in unused_params(s.category, values).items():
+            v = values.get(name)
+            if (v or "") == (defaults.get(name) or ""):
+                continue
+            out.append(Issue(
+                "info", "param.unused",
+                f"{s.category}.{name} = {v} has no effect: {why}.",
+                fix=f"Reset it (msnoise config reset {s.category}."
+                    f"{s.set_number}.{name}) or change what it depends on.",
+                steps=(s.step_name,), params=(f"{s.category}.{name}",)))
+    return out
 
 
 def _load_layer(session, step):

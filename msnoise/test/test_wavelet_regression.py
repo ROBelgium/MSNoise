@@ -485,3 +485,28 @@ class TestWaveletTypeWarnings:
         with caplog.at_level("WARNING"):
             get_wavelet_type(("Morlet", 8))
         assert "deltaj0" in caplog.text
+
+
+class TestWctFrequencyGrid:
+    """wct_freq_grid: linear (nptsfreq points) or log (vpo per octave)."""
+
+    def test_linear_and_log_grids(self):
+        from ..core.signal import wct_frequencies
+        lin = wct_frequencies(0.1, 1.0, vpo=12, grid="linear", nptsfreq=100)
+        log = wct_frequencies(0.1, 1.0, vpo=12, grid="log", nptsfreq=100)
+        assert lin.size == 100 and np.allclose(np.diff(lin), np.diff(lin)[0])
+        assert log.size == int(round(np.log2(10) * 12)) + 1
+        assert np.allclose(np.diff(np.log2(log)), -1 / 12, atol=1e-3)
+        for g in (lin, log):
+            assert g[0] == pytest.approx(1.0) and g[-1] == pytest.approx(0.1)
+
+    def test_xwt_log_grid(self):
+        from ..core.signal import xwt
+        rng = np.random.default_rng(0)
+        a, b = rng.standard_normal(1024), rng.standard_normal(1024)
+        out = xwt(a, b, 20., ns=3, nt=0.25, vpo=12, freqmin=0.5, freqmax=4.,
+                  nptsfreq=30, grid="log")
+        assert len(out[5]) == 37 and out[0].shape == (37, 1024)
+        out = xwt(a, b, 20., ns=3, nt=0.25, vpo=12, freqmin=0.5, freqmax=4.,
+                  nptsfreq=30)
+        assert len(out[5]) == 30
