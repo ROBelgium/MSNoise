@@ -880,6 +880,12 @@ class WorkflowStepView(BaseModelView):
             raise ValueError(f"Step {model.step_name} has {n} job(s). Delete its "
                              f"config set with cascade (Configuration Sets) to "
                              f"remove the step and its jobs together.")
+        from .core.workflow import delete_link_scopes
+        _links = self.session.query(schema.WorkflowLink.link_id).filter(
+            (schema.WorkflowLink.from_step_id == model.step_id) |
+            (schema.WorkflowLink.to_step_id == model.step_id))
+        delete_link_scopes(self.session, link_ids=[l for (l,) in _links],
+                           step_ids=[model.step_id])
         self.session.query(schema.WorkflowLink).filter(
             (schema.WorkflowLink.from_step_id == model.step_id) |
             (schema.WorkflowLink.to_step_id == model.step_id)).delete(
@@ -1068,9 +1074,14 @@ class WorkflowBuilderView(BaseView):
         """Create workflow links automatically from existing workflow steps"""
         from .core.workflow import create_workflow_links_from_steps
 
+        from .msnoise_table_def import WorkflowLink as _WL
+        _linked = ({l.from_step_id for l in self.session.query(_WL)}
+                   | {l.to_step_id for l in self.session.query(_WL)})
+        _ids = [s.step_id for s in self.session.query(schema.WorkflowStep)
+                if s.step_id not in _linked]
         created_count, existing_count, error_message = create_workflow_links_from_steps(
-            self.session
-        )
+            self.session, step_ids=_ids
+        ) if _ids else (0, 0, None)
 
         if error_message:
             flash(f'Error creating workflow links: {error_message}', 'error')

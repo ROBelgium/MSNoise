@@ -59,7 +59,7 @@
 
 <div class="row g-3 mt-1">
   <div class="col-lg-6">
-    <form class="panel" method="post" action="{{ url_for('web.add_band') }}">
+    <form id="add-band" class="panel" method="post" action="{{ url_for('web.add_band') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <h2>Add a frequency band</h2>
       <p class="muted small">Copies the branch of an existing band (filter, stacks, reference, MWCS, stretching, wavelet, dv/v) with every band parameter set to the new values. The existing branch is not changed.</p>

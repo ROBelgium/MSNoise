@@ -37,6 +37,8 @@ def declare_tables(prefix=None):
     # If no prefix is given, read it from the db.ini file
     if prefix is None:
         prefix = ""
+    # table-name prefix as used by PrefixerBase: "abc" -> "abc_"
+    tp = f"{prefix}_" if prefix else ""
 
     # Define the namedtuple to return
     sqlschema = namedtuple('SQLSchema', ['Base', 'PrefixerBase',
@@ -251,11 +253,11 @@ def declare_tables(prefix=None):
                          server_default=text("CURRENT_TIMESTAMP"))
 
         # New workflow-aware fields
-        step_id = Column(Integer, ForeignKey(f"{prefix}workflow_steps.step_id"), nullable=False)
+        step_id = Column(Integer, ForeignKey(f"{tp}workflow_steps.step_id"), nullable=False)
 
         # Normalised lineage FK (String column replaced by integer reference)
         lineage_id  = Column(Integer,
-                             ForeignKey(f"{prefix}lineages.lineage_id"),
+                             ForeignKey(f"{tp}lineages.lineage_id"),
                              nullable=True, index=True)
         jobtype = Column(String(50))  # = step_name; used as join key to WorkflowStep
         priority = Column(Integer, default=0)  # Job priority
@@ -456,7 +458,7 @@ def declare_tables(prefix=None):
         altitude = Column(Float)
         coordinates = Column(Enum('DEG', 'UTM', name="coordinate_type"))
         used = Column(Boolean, default=True)
-        data_source_id = Column(Integer, ForeignKey(f"{prefix}data_sources.ref"), nullable=True)
+        data_source_id = Column(Integer, ForeignKey(f"{tp}data_sources.ref"), nullable=True)
         # NULL → use project default DataSource (id=1)
 
         __table_args__ = (
@@ -536,7 +538,7 @@ def declare_tables(prefix=None):
         path = Column(String(512))
         # Path RELATIVE to DataSource.uri — reconstruct full path at runtime
         file = Column(String(255))
-        data_source_id = Column(Integer, ForeignKey(f"{prefix}data_sources.ref"), nullable=True)
+        data_source_id = Column(Integer, ForeignKey(f"{tp}data_sources.ref"), nullable=True)
         starttime = Column(DateTime)
         endtime = Column(DateTime)
         data_duration = Column(Float)
@@ -581,7 +583,7 @@ def declare_tables(prefix=None):
         """
         Simple workflow step container - just wraps a config category+set_number
         """
-        __tablename__ = f"{prefix}workflow_steps"
+        __tablename__ = f"{tp}workflow_steps"
 
         # Primary key
         step_id = Column(Integer, primary_key=True, autoincrement=True)
@@ -619,14 +621,14 @@ def declare_tables(prefix=None):
         """
         Links between workflow steps - supports all relationship types
         """
-        __tablename__ = f"{prefix}workflow_links"
+        __tablename__ = f"{tp}workflow_links"
 
         # Primary key
         link_id = Column(Integer, primary_key=True, autoincrement=True)
 
         # Relationship definition
-        from_step_id = Column(Integer, ForeignKey(f"{prefix}workflow_steps.step_id"), nullable=False)
-        to_step_id = Column(Integer, ForeignKey(f"{prefix}workflow_steps.step_id"), nullable=False)
+        from_step_id = Column(Integer, ForeignKey(f"{tp}workflow_steps.step_id"), nullable=False)
+        to_step_id = Column(Integer, ForeignKey(f"{tp}workflow_steps.step_id"), nullable=False)
 
         # Metadata
         link_type = Column(String(20), default="default")  # For different types of connections
@@ -660,12 +662,12 @@ def declare_tables(prefix=None):
         ``stack_1``: ``mwcs_dtt_1`` only runs on ``…/stack_1/…/mwcs_1``.
         A link without scope rows is used by every lineage (the default).
         """
-        __tablename__ = f"{prefix}workflow_link_scopes"
+        __tablename__ = f"{tp}workflow_link_scopes"
 
         scope_id = Column(Integer, primary_key=True, autoincrement=True)
-        link_id = Column(Integer, ForeignKey(f"{prefix}workflow_links.link_id",
+        link_id = Column(Integer, ForeignKey(f"{tp}workflow_links.link_id",
                                              ondelete="CASCADE"), nullable=False)
-        step_id = Column(Integer, ForeignKey(f"{prefix}workflow_steps.step_id",
+        step_id = Column(Integer, ForeignKey(f"{tp}workflow_steps.step_id",
                                              ondelete="CASCADE"), nullable=False)
 
         link = relationship("WorkflowLink", back_populates="scopes")
@@ -691,7 +693,7 @@ def declare_tables(prefix=None):
             return
         # Determine lineages table name (handles prefix)
         lin_table = mapper.persist_selectable.metadata.tables.get(
-            f"{prefix}lineages" if prefix else "lineages")
+            f"{tp}lineages")
         if lin_table is None:
             return
         tname = lin_table.name

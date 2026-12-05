@@ -32,19 +32,21 @@ Creating and inspecting config sets
 .. code-block:: sh
 
     # List all config sets
-    msnoise config list_sets
+    msnoise config list-sets
 
-    # Create a second mwcs config set (inherits defaults)
-    msnoise config create_set mwcs
+    # A second stretching set with default values, added to the workflow
+    # next to stretching_1 (same inputs and outputs)
+    msnoise config create-set stretching
+
+    # Or a copy of an existing set (also added next to it)
+    msnoise config copy-set mwcs 1 mwcs 3
 
     # Inspect and edit
     msnoise config list mwcs          # all mwcs sets
-    msnoise config list mwcs.2        # mwcs set 2 only
-    msnoise config set mwcs.2.freqmin 1.0
-    msnoise config set mwcs.2.freqmax 5.0
-
-    # Copy an existing set as a starting point
-    msnoise config copy_set mwcs 1 mwcs 2
+    msnoise config list mwcs.3        # mwcs set 3 only
+    msnoise config set mwcs.3.mwcs_wlen 20
+    msnoise config explain mwcs_wlen  # meaning, unit, values per set, checks
+    msnoise config check              # validate the whole project
 
 Parameter notation uses dots: ``category.set_number.param_name``.
 For set 1 (the default), the set number can be omitted: ``mwcs.freqmin``.
@@ -52,18 +54,19 @@ For set 1 (the default), the set number can be omitted: ``mwcs.freqmin``.
 Practical example: two filter bands
 -------------------------------------
 
-Create a second ``filter`` config set for a higher frequency band:
+A frequency band is more than a filter: the MWCS and wavelet sets after it
+have their own band too. ``add-band`` copies the filter **and every step after
+it**, sets the new band on the copies and wires them as a new branch:
 
 .. code-block:: sh
 
-    msnoise config create_set filter
-    msnoise config set filter.2.freqmin 1.0
-    msnoise config set filter.2.freqmax 5.0
+    msnoise config add-band 1.0 5.0          # filter_2, mwcs_2, wavelet_2, …
+    msnoise config check
 
-After running ``msnoise db upgrade`` (or project initialisation), MSNoise creates
-a second CC branch through ``filter_2``.  Both filter branches share the same
-preprocessed data and CC results, but produce independent stacked CCFs,
-MWCS results, and dv/v curves — all written to separate folders under ``OUTPUT/``.
+Both bands share the preprocessed data and the CC computation (CC jobs compute
+all filters at once), but produce independent stacked CCFs, MWCS results and
+dv/v curves, written to separate folders under ``OUTPUT/``. The web
+interface does the same from its Workflow page ("Add a frequency band").
 
 
 .. _concepts_steps_links:
@@ -80,15 +83,43 @@ The topology follows the canonical order:
 .. code-block:: text
 
     global_1
-    ├── preprocess_1  →  cc_1  →  filter_1  →  stack_1    ─────────────────────────────┐
-    │                              filter_2  →  stack_2    (siblings of refstack)        │
-    │                                        └─ refstack_1  →  mwcs_1     →  mwcs_dtt_1  →  mwcs_dtt_dvv_1
-    │                                                         stretching_1               →  stretching_dvv_1
-    │                                                         wavelet_1   →  wavelet_dtt_1  →  wavelet_dtt_dvv_1
-    └── psd_1  →  psd_rms_1
+    ├── preprocess_1 → cc_1 → filter_1 ─┬─ stack_1 ┄┄ paired with ┄┄┐
+    │                                   └─ refstack_1 ──────────────┴─→ mwcs_1       → mwcs_dtt_1    → mwcs_dtt_dvv_1
+    │                                                                   stretching_1 → stretching_dvv_1
+    │                                                                   wavelet_1    → wavelet_dtt_1 → wavelet_dtt_dvv_1
+    └── psd_1 → psd_rms_1
 
-    stack_N and refstack_M are **siblings** (both children of filter).
-    mwcs jobs encode both parents: …/stack_N/refstack_M/mwcs_1
+``stack_N`` and ``refstack_M`` are both computed from the daily CCFs of the
+filter: the reference is built **once** per filter and shared. The
+``stack_N → refstack_M`` link is a *pairing*: it says "compare the moving
+stacks of stack_N with the reference of refstack_M". The dv/v steps then
+work on that pair, and their results are stored under
+``…/filter_1/stack_1/refstack_1/mwcs_1/…``.
+
+Lineages and link scopes
+------------------------
+
+A **lineage** is one path through the graph, e.g.
+``preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1``. Results
+are stored per lineage, so branches never overwrite each other.
+
+By default every link is used by every lineage that reaches it, so the number
+of results is the product of the branches: 2 stacks × 2 ``mwcs_dtt`` sets
+give 4 dv/v. When only some combinations make sense, give the link a
+**scope**: it is then used only by lineages that go through one of the scope
+steps.
+
+.. code-block:: sh
+
+    # mwcs_dtt_1 only after stack_1, mwcs_dtt_2 only after stack_2: 2 dv/v
+    msnoise config link mwcs_1 mwcs_dtt_1 --via stack_1
+    msnoise config link mwcs_1 mwcs_dtt_2 --via stack_2
+    msnoise config links                     # list links and their scopes
+    msnoise config link mwcs_1 mwcs_dtt_1 --all   # remove the scope
+
+The same is available on the web Workflow page (click an arrow) and in the
+project YAML (``via: [stack_1]`` next to ``after:``). Jobs of lineages a
+scope excludes are deleted when the scope is set; result files stay on disk.
 
 Steps are created automatically from config sets.  The admin web UI
 (``msnoise admin``) lets you view and edit the workflow graph.
@@ -203,7 +234,7 @@ See :ref:`run_workflow` in the how-to guide for the full option reference.
 HPC mode
 ---------
 
-When ``|global.hpc|`` is ``Y``, ``propagate_downstream`` is **not** called
+When ``global.hpc`` is ``Y``, ``propagate_downstream`` is **not** called
 inline by workers.  Instead, the operator runs ``msnoise new_jobs --after X``
 manually between steps to trigger downstream job creation.
 ``msnoise utils run_workflow --hpc`` handles this automatically.
@@ -290,22 +321,17 @@ Two filter frequency bands
 
 .. code-block:: sh
 
-    msnoise config create_set filter
-    msnoise config set filter.1.freqmin 0.1
-    msnoise config set filter.1.freqmax 1.0
-    msnoise config set filter.2.freqmin 1.0
-    msnoise config set filter.2.freqmax 5.0
-    msnoise db upgrade
+    msnoise config add-band 1.0 5.0
+    msnoise reset cc -a -d && msnoise utils run_workflow
 
 Two MWCS window lengths
 -----------------------
 
 .. code-block:: sh
 
-    msnoise config create_set mwcs
-    msnoise config set mwcs.1.mwcs_wlen 10
-    msnoise config set mwcs.2.mwcs_wlen 20
-    msnoise db upgrade
+    msnoise config copy-set mwcs 1 mwcs 3    # mwcs_3, next to mwcs_1
+    msnoise config set mwcs.3.mwcs_wlen 20
+    msnoise reset refstack -a -d && msnoise utils run_workflow
 
 Multiple moving stack windows
 ------------------------------

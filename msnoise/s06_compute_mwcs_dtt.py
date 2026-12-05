@@ -33,13 +33,13 @@ Two fits are produced at each time step:
   constant clock drift or instrumental offset.
 
 Before fitting, lag windows outside ``[minlag, minlag + width]`` are masked,
-values with coherence below ``|mwcs_dtt.dtt_mincoh|`` or error above
-``|mwcs_dtt.dtt_maxerr|`` are excluded, and values where
-``|delta_t / t| > |mwcs_dtt.dtt_maxdtt|`` are removed.
+values with coherence below ``mwcs_dtt.dtt_mincoh`` or error above
+``mwcs_dtt.dtt_maxerr`` are excluded, and values where
+``|delta_t / t| > mwcs_dtt.dtt_maxdtt`` are removed.
 
-The lag window is either static (``|mwcs_dtt.dtt_lag|`` = ``"static"``,
-using ``|mwcs_dtt.dtt_minlag|``) or dynamic (lag derived from interstation
-distance and a surface-wave velocity ``|mwcs_dtt.dtt_v|``).
+The lag window is either static (``mwcs_dtt.dtt_lag`` = ``"static"``,
+using ``mwcs_dtt.dtt_minlag``) or dynamic (lag derived from interstation
+distance and a surface-wave velocity ``mwcs_dtt.dtt_v``).
 
 Output columns in the DTT NetCDF file:
 ``m, em, a, ea, m0, em0, mcoh`` (slope, error, intercept, intercept error,

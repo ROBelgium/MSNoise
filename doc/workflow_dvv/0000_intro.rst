@@ -47,7 +47,7 @@ Method 3 — Wavelet Coherence Transform (2 or 3 steps)
 -------------------------------------------------------
 
 WCT → dt/t → dv/v aggregate
-(:footcite:t:`Mao2020`; WCT: :footcite:t:`Grinsted2004`; :footcite:t:`TorrenceCompo1998`).  When ``|wavelet.wct_compute_dtt|`` is
+(:footcite:t:`Mao2020`; WCT: :footcite:t:`Grinsted2004`; :footcite:t:`TorrenceCompo1998`).  When ``wavelet.wct_compute_dtt`` is
 ``True`` (default), the dt/t step runs inline inside the WCT step (fused,
 2 steps total).  Set it to ``False`` to run the dt/t step separately
 (3 steps total).

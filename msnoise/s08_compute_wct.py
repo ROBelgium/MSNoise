@@ -57,7 +57,7 @@ import time
 import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
-from .core.workflow import (compute_rolling_ref, extend_days, get_next_lineage_batch,
+from .core.workflow import (compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch,
                              get_step_successors, get_t_axis, is_next_job_for_step,
                              massive_update_job, propagate_downstream,
                              refstack_is_rolling, resolve_lineage_params)
@@ -313,6 +313,11 @@ def main(loglevel="INFO"):
                         data, int(params.refstack.ref_begin), int(params.refstack.ref_end)
                     )[mask]
                 data = data.isel(times=mask)
+                if rolling_mode:
+                    data, ref_rolling = drop_rows_without_ref(
+                        data, ref_rolling, f"{station1}:{station2} {component}")
+                if not data.sizes["times"]:
+                    continue
 
                 # Materialise the full CCF array once before the time loop —
                 # avoids a disk read per iteration now that data is lazy.

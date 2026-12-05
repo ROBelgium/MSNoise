@@ -259,6 +259,9 @@ def create_config_set(session, set_name, set_number_hint=None):
     max_set_number = session.query(func.max(Config.set_number)).filter(
         Config.category == set_name
     ).scalar()
+    if set_name == "global" and max_set_number is not None:
+        # one project, one global set: never create global_2
+        return max_set_number
     next_set_number = (max_set_number + 1) if max_set_number is not None else 1
 
     # Read the CSV file and add config entries
@@ -719,7 +722,9 @@ def delete_config_set(session, set_name, set_number, cascade=False):
         raise ValueError(
             f"Config set {set_name}_{set_number} is used by workflow step(s) "
             f"{', '.join(s.step_name for s in steps)} ({n_jobs} jobs). "
-            f"Delete with cascade to remove the step(s), links and jobs too.")
+            f"To remove the step(s), their links and jobs too: "
+            f"msnoise config delete-set {set_name} {set_number} --cascade "
+            f"(result files on disk are kept).")
     try:
         if steps:
             ids = [s.step_id for s in steps]

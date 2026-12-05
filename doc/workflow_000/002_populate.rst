@@ -22,7 +22,7 @@ query an FDSN station web service:
     # From an FDSN URL
     msnoise utils import-stationxml https://eida.ethz.ch/fdsnws/station/1/query?...
 
-The inventory is saved to the project's ``|global.response_path|`` directory
+The inventory is saved to the project's ``global.response_path`` directory
 automatically, making instrument responses available to the preprocessing step.
 
 Assigning data sources
