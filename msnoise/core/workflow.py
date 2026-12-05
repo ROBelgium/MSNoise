@@ -1381,12 +1381,15 @@ def propagate_downstream(session, batch: dict) -> int:
         # Fan-out: one station → many station-pairs
         from ..s02_new_jobs import create_cc_jobs_from_preprocess
         cc_jobs, n_cc = create_cc_jobs_from_preprocess(session)
+        # days this batch just (re)processed: their CC must run again even
+        # if it was Done (the preprocessed data changed)
+        _redo = set(batch.get("days") or [])
         for _j in cc_jobs:
             update_job(session, _j["day"], _j["pair"],
                        _j["jobtype"], _j["flag"],
                        step_id=_j.get("step_id"),
                        lineage=_j.get("lineage"),
-                       commit=False)
+                       commit=False, force=_j["day"] in _redo)
         if cc_jobs:
             session.commit()
         return n_cc
@@ -1512,7 +1515,7 @@ def propagate_downstream(session, batch: dict) -> int:
 
 def update_job(session, day, pair, jobtype, flag,
                step_id=None, priority=0, lineage=None,
-               commit=True, returnjob=True, ref=None):
+               commit=True, returnjob=True, ref=None, force=False):
     """
     Updates or Inserts a :class:`~msnoise.msnoise_table_def.declare_tables.Job`
     in the database.  Workflow-aware: handles ``step_id`` and ``lineage`` fields.
@@ -1573,12 +1576,15 @@ def update_job(session, day, pair, jobtype, flag,
         job.lineage_id = _lineage_id
         session.add(job)
     else:
-        # Never demote a Done job back to Todo
-        if not (job.flag == "D" and flag == "T"):
+        # Never demote a Done job back to Todo, unless forced (new_jobs:
+        # the data of that day changed and must be processed again)
+        if (force or not (job.flag == "D" and flag == "T")) and job.flag != flag:
             job.flag = flag
+            # lastmod = time of the last state change: propagation compares
+            # it with the upstream jobs to decide what to recompute
+            job.lastmod = datetime.datetime.now(datetime.timezone.utc)
         job.step_id = step_id
         job.priority = priority
-        job.lastmod = datetime.datetime.now(datetime.timezone.utc)
         job.lineage_id = _lineage_id
 
     if commit:
@@ -1646,7 +1652,8 @@ def massive_update_job(session, jobs, flag="D"):
     from sqlalchemy.exc import OperationalError, InvalidRequestError
 
     updated = False
-    mappings = [{'ref': job.ref, 'flag': flag} for job in jobs]
+    _now = datetime.datetime.now(datetime.timezone.utc)
+    mappings = [{'ref': job.ref, 'flag': flag, 'lastmod': _now} for job in jobs]
     max_retries = 10
     retry_count = 0
     session_reconnected = False
@@ -2692,6 +2699,26 @@ def refstack_needs_recompute(session, pair, cc_lineage_prefix, params):
 
     return False
 
+
+
+def drop_rows_without_ref(data, ref_rolling, label=""):
+    """Keep the rows of *data* whose rolling reference is complete.
+
+    The first rows of a series have no previous windows: their rolling
+    reference is NaN and would crash the dv/v computation.  They are dropped
+    (with a warning) instead.
+
+    :returns: ``(data, ref_rolling)`` restricted to the valid rows.
+    """
+    ok = np.isfinite(ref_rolling).all(axis=1)
+    if not ok.all():
+        logger.warning(
+            "%s: %d of %d windows have no rolling reference yet "
+            "(ref_begin windows before them are missing) and are skipped."
+            % (label or "rolling reference", int((~ok).sum()), len(ok)))
+        data = data.isel(times=ok)
+        ref_rolling = ref_rolling[ok]
+    return data, ref_rolling
 
 
 def compute_rolling_ref(data, ref_begin, ref_end):

@@ -4,14 +4,14 @@ Reads per-day or per-window CCF NetCDF files written by the CC step and
 produces **moving-window stacked CCFs** for every ``(pair, component,
 mov_stack)`` combination.
 
-The stacking window is defined by ``|stack.mov_stack|`` as a list of
+The stacking window is defined by ``stack.mov_stack`` as a list of
 ``(window, step)`` tuples.  For example ``('7D', '1D')`` produces a
 rolling 7-day mean, sampled daily.  Each output is written as a NetCDF file
 under the lineage output path::
 
     OUTPUT/.../stack_N/_output/<mov_stack>/<component>/<sta1>_<sta2>.nc
 
-When ``|stack.wienerfilt|`` is ``Y``, a Wiener filter is applied to the
+When ``stack.wienerfilt`` is ``Y``, a Wiener filter is applied to the
 CCF time series before the rolling mean, attenuating isolated spikes
 and filling short gaps.
 

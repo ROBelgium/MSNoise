@@ -26,33 +26,23 @@ The whole pipeline runs as a single linear chain.
 Adding a second filter band
 -----------------------------
 
-1. Create the second config set and edit its parameters:
+1. Add the band. This copies ``filter_1`` and every step after it (stack,
+   refstack, MWCS, …), sets the band on the copies (filter, MWCS and wavelet
+   frequencies) and wires them as a new branch:
 
    .. code-block:: sh
 
-       msnoise config create_set filter
-       msnoise config list_sets                 # should show filter_1 and filter_2
-       msnoise config set filter.2.freqmin 1.0
-       msnoise config set filter.2.freqmax 5.0
+       msnoise config add-band 1.0 5.0
+       msnoise config check
+       msnoise config show-workflow-graph
 
-2. Apply the new topology to the database:
-
-   .. code-block:: sh
-
-       msnoise db upgrade
-
-   This creates ``filter_2`` as a new WorkflowStep and wires it:
-   ``cc_1 → filter_2 → stack_1`` and ``cc_1 → filter_2 → refstack_1`` (siblings)
-
-3. Run the CC step as usual.  Both filter branches are processed:
+2. Create the jobs and run. CC jobs compute every filter at once, so the
+   existing days are recomputed:
 
    .. code-block:: sh
 
-       msnoise cc compute_cc
-       msnoise cc stack
-       msnoise cc stack_refstack
-       msnoise cc dtt compute_mwcs
-       …
+       msnoise reset cc -a -d
+       msnoise utils run_workflow
 
    Output files for ``filter_1`` land under::
 
@@ -60,7 +50,7 @@ Adding a second filter band
 
    Output files for ``filter_2`` land under::
 
-       OUTPUT/preprocess_1/cc_1/filter_2/stack_1/…
+       OUTPUT/preprocess_1/cc_1/filter_2/stack_2/…
 
 
 Adding a second MWCS parameterisation
@@ -68,14 +58,13 @@ Adding a second MWCS parameterisation
 
 .. code-block:: sh
 
-    msnoise config create_set mwcs
-    msnoise config copy_set mwcs 1 mwcs 2    # start from set 1's values
-    msnoise config set mwcs.2.freqmin 1.0
-    msnoise config set mwcs.2.freqmax 5.0
-    msnoise config set mwcs.2.mwcs_wlen 5
-    msnoise db upgrade
+    msnoise config copy-set mwcs 1 mwcs 3    # mwcs_3 next to mwcs_1, same values
+    msnoise config set mwcs.3.mwcs_wlen 20
+    msnoise reset refstack -a -d && msnoise utils run_workflow
 
-Both ``mwcs_1`` and ``mwcs_2`` will run on every refstack branch.
+``mwcs_3`` runs on every stack/refstack pair that ``mwcs_1`` runs on. To use
+a set only after some steps (e.g. ``mwcs_dtt_2`` only after ``stack_2``), see
+:ref:`link scopes <concepts_steps_links>` (``msnoise config link … --via``).
 
 
 Checking what was created
@@ -83,8 +72,8 @@ Checking what was created
 
 .. code-block:: sh
 
-    msnoise config list_sets          # all categories and set numbers
-    msnoise admin                     # web UI → Workflow → Steps
+    msnoise config list-sets          # all categories and set numbers
+    msnoise admin                     # web UI → Parameters and Workflow pages
 
 From Python:
 
@@ -174,6 +163,14 @@ Minimal example::
 Only overrides need to be listed — all other parameters keep their CSV defaults.
 Unknown keys produce a warning (typo guard).
 
+A link can be limited to some lineages with ``via:`` (see
+:ref:`link scopes <concepts_steps_links>`)::
+
+    mwcs_dtt_2:
+      after: mwcs_1
+      via:
+        mwcs_1: [stack_2]   # the link mwcs_1 → mwcs_dtt_2 is used only after stack_2
+
 Stations and data sources can be declared in the same file::
 
     data_sources:
@@ -246,15 +243,3 @@ and to rebuild it in an empty folder:
    on-the-fly streaming, or skip.  If dates are still at their default values
    (``1970-01-01`` / ``2100-01-01``), the prompt is skipped with a warning.
    See :ref:`fdsn_download` for the full description of both workflows.
-
-    msnoise db export-yaml project.yaml
-
-Only non-default values are written by default, keeping the file minimal and
-readable.  To write every key explicitly::
-
-    msnoise db export-yaml project.yaml --all-values
-
-The output is directly re-importable::
-
-    cd new_project/
-    msnoise db init --from-yaml ../old_project/project.yaml

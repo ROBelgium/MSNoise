@@ -74,6 +74,28 @@ _Job = _schema.Job
 _WorkflowStep = _schema.WorkflowStep
 _WorkflowLink = _schema.WorkflowLink
 
+
+def _naive(t):
+    """lastmod as a naive UTC datetime (SQLite returns naive, others aware)."""
+    if t is None:
+        return None
+    if getattr(t, "tzinfo", None) is not None:
+        t = t.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    return t
+
+def _newer_upstream(existing_rows, up_time, existing_keys):
+    """Fill *existing_keys* and return refs of Done jobs whose upstream
+    (time in *up_time*, by (step_id, day, pair, lineage_id)) is newer."""
+    refs = []
+    for r in existing_rows:
+        k = (r.step_id, r.day, r.pair, r.lineage_id)
+        existing_keys.add(k)
+        t = _naive(r.lastmod)
+        if r.flag == "D" and t and up_time.get(k) and up_time[k] > t:
+            refs.append(r.ref)
+    return refs
+
+
 def propagate_stack_jobs_from_cc_done(session):
     """
     From DONE CC jobs, create/update TODO MOV STACK jobs only:
@@ -182,11 +204,12 @@ def propagate_stack_jobs_from_cc_done(session):
     # desired: dict keyed by (step_id, day, pair, lineage_id) ->
     #          (lineage_to_stack, stack_step, priority)
     desired: dict = {}
+    cc_time: dict = {}   # key -> latest lastmod of the Done CC job(s) behind it
 
     for cc_step in cc_steps:
         # Single query: fetch only the columns we need (avoid loading full ORM objects)
         done_cc_rows = (
-            session.query(Job.day, Job.pair, Job.lineage_id)
+            session.query(Job.day, Job.pair, Job.lineage_id, Job.lastmod)
             .filter(Job.step_id == cc_step.step_id)
             .filter(Job.flag == "D")
             .all()
@@ -220,6 +243,9 @@ def propagate_stack_jobs_from_cc_done(session):
                 key = (stack_step.step_id, row.day, row.pair, lineage_id)
                 if key not in desired:
                     desired[key] = (lineage_to_stack, stack_step, priority, lineage_id)
+                _t = _naive(row.lastmod)
+                if _t and (key not in cc_time or _t > cc_time[key]):
+                    cc_time[key] = _t
 
     logger.info(f"[--after cc] desired STACK jobs: {len(desired)}")
     if not desired:
@@ -234,14 +260,16 @@ def propagate_stack_jobs_from_cc_done(session):
     # desired_days is, by construction, absent from desired too.
     desired_days = list({k[1] for k in desired})
     existing_rows = (
-        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id, Job.flag)
+        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id, Job.flag,
+                      Job.lastmod)
         .filter(Job.step_id.in_(stack_step_ids))
         .filter(Job.day.in_(desired_days))
         .all()
     )
-    existing_map: dict = {}   # (step_id, day, pair, lineage_id) -> (ref, flag)
+    existing_map: dict = {}   # (step_id, day, pair, lineage_id) -> (ref, flag, lastmod)
     for r in existing_rows:
-        existing_map[(r.step_id, r.day, r.pair, r.lineage_id)] = (r.ref, r.flag)
+        existing_map[(r.step_id, r.day, r.pair, r.lineage_id)] = (r.ref, r.flag,
+                                                                   _naive(r.lastmod))
 
     # --- Split desired into insert / bump / skip ------------------------------
     to_insert = []
@@ -262,11 +290,13 @@ def propagate_stack_jobs_from_cc_done(session):
                 "lineage_id": lineage_id,
             })
         else:
-            ref, flag = existing
-            # Only bump F (failed) jobs — D (done) jobs are intentionally left
-            # alone. Re-bumping Done stack jobs on every new cc day would cause
-            # cascading recomputation of all days, breaking idempotency.
+            ref, flag, t_stack = existing
+            # Bump F (failed) jobs, and D (done) jobs whose CC was recomputed
+            # after them (new or modified data). Done jobs with older CC are
+            # left alone: no cascade, idempotent.
             if flag == "F":
+                to_bump_refs.append(ref)
+            elif flag == "D" and t_stack and cc_time.get(key) and cc_time[key] > t_stack:
                 to_bump_refs.append(ref)
 
     logger.info(f"[--after cc] to_insert={len(to_insert)}, to_bump={len(to_bump_refs)}")
@@ -275,6 +305,42 @@ def propagate_stack_jobs_from_cc_done(session):
     session.commit()
     logger.info(f"[--after cc] MOV STACK jobs: created={created}, bumped_to_T={bumped}")
     return created + bumped
+
+
+def _ref_window(session, ref_step):
+    """(start, end, rolling) of a refstack step; start/end are ISO date
+    strings or None (open)."""
+    try:
+        b = str(get_config(session, "ref_begin", category="refstack",
+                           set_number=ref_step.set_number))
+        e = str(get_config(session, "ref_end", category="refstack",
+                           set_number=ref_step.set_number))
+    except Exception:
+        return None, None, False
+    if b.strip().startswith("-"):
+        return None, None, True
+    return (None if b.startswith("1970-01-01") else b[:10]), e[:10], False
+
+
+def _ref_inputs_changed(window, t_ref, cc_day_times):
+    """Is a Done REF older than a CC inside its period?
+
+    A rolling reference has no REF file: nothing to redo (new days get their
+    own jobs). Without a lastmod, assume it changed.
+    """
+    if window is None:
+        return True
+    start, end, rolling = window
+    if rolling:
+        return False
+    for day, t in cc_day_times:
+        if start and day < start:
+            continue
+        if end and day > end:
+            continue
+        if t_ref is None or t is None or t > t_ref:
+            return True
+    return False
 
 
 def propagate_refstack_jobs_from_cc_done(session):
@@ -308,17 +374,24 @@ def propagate_refstack_jobs_from_cc_done(session):
         logger.warning("[--after cc] No active CC steps found.")
         return 0
 
-    # One query per cc_step for Done jobs
+    # One query per cc_step for Done jobs; keep the days and times so a
+    # Done REF is recomputed only when a CC inside its period changed
     done_cc_rows = []
+    cc_days: dict = {}   # (pair, cc_lineage_id) -> [(day, lastmod)]
     for cc_step in cc_steps:
         rows = (
-            session.query(Job.pair, Job.lineage_id)
+            session.query(Job.pair, Job.lineage_id, Job.day, Job.lastmod)
             .filter(Job.step_id == cc_step.step_id)
             .filter(Job.flag == "D")
-            .distinct()
             .all()
         )
-        done_cc_rows.extend(rows)
+        seen = set()
+        for r in rows:
+            cc_days.setdefault((r.pair, r.lineage_id), []).append(
+                (r.day, _naive(r.lastmod)))
+            if (r.pair, r.lineage_id) not in seen:
+                seen.add((r.pair, r.lineage_id))
+                done_cc_rows.append(r)
 
     if not done_cc_rows:
         session.commit()
@@ -337,6 +410,7 @@ def propagate_refstack_jobs_from_cc_done(session):
 
     # desired: (ref_step_id, "REF", pair, lineage_id) -> (jobtype, lineage_str)
     desired: dict = {}
+    triggers: dict = {}   # desired key -> {(pair, cc_lineage_id)}
 
     for ref_step in refstack_steps:
         # All DAG paths from root to this refstack step
@@ -367,6 +441,7 @@ def propagate_refstack_jobs_from_cc_done(session):
                 key = (ref_step.step_id, "REF", pair, lid)
                 if key not in desired:
                     desired[key] = (ref_step.step_name, refstack_lineage)
+                triggers.setdefault(key, set()).add((pair, row.lineage_id))
                 # no break: several filters (filter_1, filter_2, ...) lead
                 # from the same cc lineage to this refstack step, each is a
                 # separate lineage and needs its own REF job
@@ -380,14 +455,17 @@ def propagate_refstack_jobs_from_cc_done(session):
     # Bulk fetch existing refstack REF jobs
     ref_step_ids = list({k[0] for k in desired})
     existing_rows = (
-        session.query(Job.ref, Job.step_id, Job.pair, Job.lineage_id, Job.flag)
+        session.query(Job.ref, Job.step_id, Job.pair, Job.lineage_id, Job.flag,
+                      Job.lastmod)
         .filter(Job.step_id.in_(ref_step_ids))
         .filter(Job.day == "REF")
         .all()
     )
     existing_map: dict = {}
     for r in existing_rows:
-        existing_map[(r.step_id, "REF", r.pair, r.lineage_id)] = (r.ref, r.flag)
+        existing_map[(r.step_id, "REF", r.pair, r.lineage_id)] = (
+            r.ref, r.flag, _naive(r.lastmod))
+    windows = {st.step_id: _ref_window(session, st) for st in refstack_steps}
 
     to_insert = []
     to_bump_refs = []
@@ -406,8 +484,10 @@ def propagate_refstack_jobs_from_cc_done(session):
                 "lineage_id": lid,
             })
         else:
-            ref_pk, flag = existing
-            if flag != "T":
+            ref_pk, flag, t_ref = existing
+            if flag == "F" or (flag == "D" and _ref_inputs_changed(
+                    windows.get(step_id), t_ref,
+                    (d for k in triggers.get(key, ()) for d in cc_days.get(k, ())))):
                 to_bump_refs.append(ref_pk)
 
     created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
@@ -445,6 +525,7 @@ def propagate_mwcs_jobs_from_stack_done(session):
         return 0
 
     desired: dict = {}
+    up_time: dict = {}
 
     # Pre-build: for each stack step, find refstack steps linked from it.
     # Used to exclude dvv steps already reachable via refstack (those are
@@ -490,7 +571,7 @@ def propagate_mwcs_jobs_from_stack_done(session):
 
         # Fetch Done stack jobs: (pair, day, lineage_id)
         done_rows = (
-            session.query(Job.pair, Job.day, Job.lineage_id)
+            session.query(Job.pair, Job.day, Job.lineage_id, Job.lastmod)
             .filter(Job.step_id == stack_step.step_id)
             .filter(Job.flag == "D")
             .filter(Job.day != "REF")
@@ -511,6 +592,9 @@ def propagate_mwcs_jobs_from_stack_done(session):
                 key = (dvv_step.step_id, row.day, row.pair, lid)
                 if key not in desired:
                     desired[key] = (dvv_step.step_name, 0)
+                if _naive(row.lastmod):
+                    up_time[key] = max(up_time.get(key) or _naive(row.lastmod),
+                                       _naive(row.lastmod))
 
     if not desired:
         session.commit()
@@ -520,13 +604,13 @@ def propagate_mwcs_jobs_from_stack_done(session):
     desired_days = list({k[1] for k in desired})
     existing_keys: set = set()
     existing_rows = (
-        session.query(Job.step_id, Job.day, Job.pair, Job.lineage_id)
+        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
+                      Job.flag, Job.lastmod)
         .filter(Job.step_id.in_(dvv_step_ids))
         .filter(Job.day.in_(desired_days))
         .all()
     )
-    for r in existing_rows:
-        existing_keys.add((r.step_id, r.day, r.pair, r.lineage_id))
+    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
 
     to_insert = [
         {"day": day, "pair": pair, "jobtype": jobtype,
@@ -537,10 +621,11 @@ def propagate_mwcs_jobs_from_stack_done(session):
         for step_id, day, pair, lid in [key]
     ]
 
-    created, _ = bulk_upsert_jobs(session, to_insert, [], now)
+    created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
     session.commit()
-    logger.info(f"[stack->mwcs direct] MWCS/stretching/wavelet jobs created: {created}")
-    return created
+    logger.info(f"[stack->mwcs direct] MWCS/stretching/wavelet jobs created: {created}, "
+                f"queued again (newer stack): {bumped}")
+    return created + bumped
 
 
 def propagate_mwcs_jobs_from_refstack_done(session):
@@ -588,7 +673,7 @@ def propagate_mwcs_jobs_from_refstack_done(session):
     done_ref_by_step: dict = {}
     for ref_step in refstack_steps:
         rows = (
-            session.query(Job.pair, Job.lineage_id)
+            session.query(Job.pair, Job.lineage_id, Job.lastmod)
             .filter(Job.step_id == ref_step.step_id)
             .filter(Job.flag == "D")
             .filter(Job.day == "REF")
@@ -607,9 +692,11 @@ def propagate_mwcs_jobs_from_refstack_done(session):
 
     stack_days_by_step_pair: dict = {}
     stack_lin_ids_all: set = set()
+    stack_time: dict = {}   # (stack step, pair, lineage, day) -> lastmod
+    up_time: dict = {}      # desired key -> latest upstream (stack or REF) lastmod
     for stack_step in stack_steps:
         rows = (
-            session.query(Job.pair, Job.day, Job.lineage_id)
+            session.query(Job.pair, Job.day, Job.lineage_id, Job.lastmod)
             .filter(Job.step_id == stack_step.step_id)
             .filter(Job.flag == "D")
             .filter(Job.day != "REF")
@@ -619,6 +706,7 @@ def propagate_mwcs_jobs_from_refstack_done(session):
         for r in rows:
             by_pair.setdefault(r.pair, {}).setdefault(r.lineage_id, set()).add(r.day)
             stack_lin_ids_all.add(r.lineage_id)
+            stack_time[(stack_step.step_id, r.pair, r.lineage_id, r.day)] = _naive(r.lastmod)
         if by_pair:
             stack_days_by_step_pair[stack_step.step_id] = by_pair
 
@@ -674,6 +762,11 @@ def propagate_mwcs_jobs_from_refstack_done(session):
                             key = (dvv_step.step_id, day, pair, lid)
                             if key not in desired:
                                 desired[key] = (dvv_step.step_name, 0)
+                            _ts = [t for t in (stack_time.get((stack_step.step_id, pair,
+                                                               stack_lid, day)),
+                                               _naive(ref_row.lastmod)) if t]
+                            if _ts:
+                                up_time[key] = max(_ts + ([up_time[key]] if key in up_time else []))
 
     logger.info(f"[--after refstack] desired MWCS/stretching/wavelet jobs: {len(desired)}")
     if not desired:
@@ -684,13 +777,13 @@ def propagate_mwcs_jobs_from_refstack_done(session):
     desired_days = list({k[1] for k in desired})
     existing_keys: set = set()
     existing_rows = (
-        session.query(Job.step_id, Job.day, Job.pair, Job.lineage_id)
+        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
+                      Job.flag, Job.lastmod)
         .filter(Job.step_id.in_(dvv_step_ids))
         .filter(Job.day.in_(desired_days))
         .all()
     )
-    for r in existing_rows:
-        existing_keys.add((r.step_id, r.day, r.pair, r.lineage_id))
+    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
 
     to_insert = [
         {"day": day, "pair": pair, "jobtype": jobtype,
@@ -701,10 +794,11 @@ def propagate_mwcs_jobs_from_refstack_done(session):
         for step_id, day, pair, lid in [key]
     ]
 
-    created, _ = bulk_upsert_jobs(session, to_insert, [], now)
+    created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
     session.commit()
-    logger.info(f"[--after refstack] MWCS/stretching/wavelet jobs created: {created}")
-    return created
+    logger.info(f"[--after refstack] MWCS/stretching/wavelet jobs created: {created}, "
+                f"queued again (newer stack/REF): {bumped}")
+    return created + bumped
 
 
 def propagate_dvv_jobs_from_dtt_done(session, source_category: str) -> int:
@@ -838,7 +932,7 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
     created = 0
 
     done_parent_rows = (
-        session.query(Job.day, Job.pair, Job.lineage_id)
+        session.query(Job.day, Job.pair, Job.lineage_id, Job.lastmod)
         .filter(Job.step_id == parent_step.step_id)
         .filter(Job.flag == "D")
         .filter(Job.day != "REF")
@@ -859,6 +953,7 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
     # broke when mwcs job lineages contain stack_N/refstack_M prefixes that
     # don't exist as WorkflowLink paths (convention A1 diverges from graph).
     desired: dict = {}  # (step_id, day, pair, lineage_id) -> child_lid
+    up_time: dict = {}
 
     for row in done_parent_rows:
         parent_lineage_str = lid_to_str.get(row.lineage_id, "")
@@ -870,6 +965,8 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
         key = (child_step.step_id, row.day, row.pair, child_lid)
         if key not in desired:
             desired[key] = child_lid
+        if _naive(row.lastmod):
+            up_time[key] = _naive(row.lastmod)
 
     if not desired:
         return 0
@@ -878,13 +975,13 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
     desired_days = list({k[1] for k in desired})
     existing_keys: set = set()
     existing_rows = (
-        session.query(Job.step_id, Job.day, Job.pair, Job.lineage_id)
+        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
+                      Job.flag, Job.lastmod)
         .filter(Job.step_id == child_step.step_id)
         .filter(Job.day.in_(desired_days))
         .all()
     )
-    for r in existing_rows:
-        existing_keys.add((r.step_id, r.day, r.pair, r.lineage_id))
+    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
 
     to_insert = [
         {"day": day, "pair": pair, "jobtype": child_step.step_name,
@@ -895,8 +992,10 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
         for step_id, day, pair, lid in [key]
     ]
 
-    created, _ = bulk_upsert_jobs(session, to_insert, [], now)
-    return created
+    created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
+    return created + bumped
+
+
 def propagate_psd_rms_jobs_from_psd_done(session):
     """Create TODO psd_rms jobs from DONE psd jobs.
 
@@ -1408,19 +1507,21 @@ def main(init=False, nocc=False, after=False):
             massive_insert_job(db, all_jobs)
         else:
             for job in all_jobs:
+                # new or modified data: Done days are processed again
                 update_job(db, job['day'], job['pair'],
                                     job['jobtype'], job['flag'],
                                     step_id=job.get('step_id'),
                                     priority=job.get('priority', 0),
                                     lineage=job.get('lineage'),  # <-- NEW
-                                    commit=False)
+                                    commit=False, force=True)
     db.commit()
 
     for sta in get_stations(db, all=True):
         mark_data_availability(db, sta.net, sta.sta, flag='A')
 
     db.commit()
-    logger.info("Inserted %i jobs" % count)
+    logger.info("%i preprocess/PSD job(s) created or queued again for new or "
+                "modified data" % count)
     logger.info('*** Finished: New Jobs (Workflow-aware) ***')
 
     # In hpc=True mode: propagate preprocess→cc explicitly.

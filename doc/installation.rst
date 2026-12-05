@@ -67,17 +67,16 @@ Then create and activate it:
 Install MSNoise
 ---------------
 
-The latest stable release from conda-forge:
-
-.. code-block:: sh
-
-    conda install -c conda-forge msnoise
-
-Or directly from GitHub (development version, not recommended for production):
+MSNoise 2.x is not on conda-forge yet: ``conda install -c conda-forge
+msnoise`` installs **1.6**, which does not match this documentation. Until the
+2.0 release, install 2.x from GitHub (in the environment created above):
 
 .. code-block:: sh
 
     pip install git+https://github.com/ROBelgium/MSNoise.git
+
+``msnoise --version`` shows a ``1.6.2.devN`` number until 2.0 is tagged;
+``msnoise utils run_workflow --help`` working means you have 2.x.
 
 Verify the installation:
 
