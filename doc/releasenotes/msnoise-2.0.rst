@@ -50,14 +50,18 @@ Config management:
 
 .. code-block:: sh
 
-    msnoise config list_sets
-    msnoise config create_set mwcs
-    msnoise config copy_set mwcs 1 mwcs 2
-    msnoise config delete_set mwcs 2
-    msnoise config show_set mwcs 1
+    msnoise config list-sets
+    msnoise config create-set stack
+    msnoise config copy-set mwcs 1 mwcs 2
+    msnoise config delete-set mwcs 2 --cascade
+    msnoise config show-set mwcs 1
     msnoise config get cc.cc_sampling_rate
     msnoise config set mwcs.2.freqmin 1.0
     msnoise config reset mwcs.2.freqmin
+    msnoise config add-band 1.0 5.0
+    msnoise config check
+    msnoise config explain mwcs_wlen
+    msnoise config link mwcs_1 mwcs_dtt_2 --via stack_2
 
 Station management:
 
