@@ -42,7 +42,12 @@ h2 { font-size: 1.08rem; font-weight: 600; margin: 0 0 .6rem; }
 .rail { background: var(--surface); border-right: 1px solid var(--rule); position: sticky;
   top: 0; height: 100vh; overflow-y: auto; padding: 18px 0 24px; }
 main { padding: 28px 36px 80px; max-width: 1500px; width: 100%; }
+.menu-btn { display: none; margin-left: auto; }
 @media (max-width: 900px) {
+  .menu-btn { display: inline-block; }
+  .rail:not(.open) .nav-main, .rail:not(.open) .pipe, .rail:not(.open) .rail-foot { display: none; }
+  .rail { padding-bottom: 6px; }
+  .brand { padding-bottom: 8px; }
   .app { grid-template-columns: 1fr; }
   .rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); }
   main { padding: 20px 16px 80px; }
@@ -170,3 +175,11 @@ table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ── getting started ── */
+.startlist { list-style: none; padding: 0; margin: 0; counter-reset: st; }
+.startlist li { display: grid; grid-template-columns: 22px 1fr; gap: .1rem .6rem; padding: 6px 0; }
+.startlist li i { color: var(--todo); }
+.startlist li.ok i { color: var(--ok); }
+.startlist li.ok span { color: var(--ink-2); }
+.startlist li code { grid-column: 2; font-size: .82rem; color: var(--accent); }

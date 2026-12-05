@@ -193,7 +193,7 @@ def _context(step, p, names):
                 pass
             bands.append((st.step_name, a, b, col))
         ctx["downstream_bands"] = bands
-    if cat in ("global", "refstack", "preprocess"):
+    if cat in ("global", "refstack", "preprocess", "psd", "psd_rms"):
         try:
             from sqlalchemy import func
             rows = (s.query(func.date(DataAvailability.starttime),
@@ -290,8 +290,29 @@ def overview():
     gp = get_params(s).global_
     summary["startdate"], summary["enddate"] = gp.startdate, gp.enddate
     summary["output"] = gp.output_folder
+    from ..msnoise_table_def import Job
+    n_jobs = s.query(Job).count()
+    n_done = sum(p_["D"] for p_ in progress)
+    n_todo = sum(p_["T"] + p_["I"] for p_ in progress)
+    srcs = s.query(DataSource).all()
+    default_dates = str(gp.startdate).startswith("1970") or str(gp.enddate).startswith("2100")
+    start = [
+        ("Tell MSNoise where the waveforms are",
+         bool(srcs) and all((x.uri or "").strip() for x in srcs),
+         "msnoise datasource set local --uri /path/to/SDS --structure SDS"),
+        ("Import the stations", summary["stations"] > 0,
+         "msnoise utils import-stationxml /path/to/stationxml/"),
+        ("Choose the processing period", not default_dates,
+         "Project settings: startdate / enddate"),
+        ("Scan the archive", summary["files"] > 0, "msnoise scan_archive --init"),
+        ("Create the jobs", n_jobs > 0, "msnoise new_jobs --init"),
+        ("Fix the parameter problems", not any(i.level == "error" for i in issues),
+         "see Checks below"),
+        ("Run the workflow", n_jobs > 0 and n_todo == 0 and n_done > 0,
+         "msnoise utils run_workflow"),
+    ]
     return render_template("web/overview.html", issues=issues, progress=progress,
-                           summary=summary, page="overview")
+                           summary=summary, page="overview", start=start)
 
 
 @bp.route("/step/<step_name>")
