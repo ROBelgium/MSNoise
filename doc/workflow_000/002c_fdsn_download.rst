@@ -37,7 +37,8 @@ Bulk download workflow
 
     # 2. Populate station metadata (sets used_location_codes / used_channel_names)
     msnoise utils import-stationxml https://...
-    # or: msnoise admin → Stations → mark used=True
+    # only some stations: add -s "BE.UCC,BE.M*" -c "HH?"
+    # enable/disable later: msnoise station set "BE.*" used=Y
 
     # 3. Download all raw waveforms into the local SDS archive
     msnoise utils download
