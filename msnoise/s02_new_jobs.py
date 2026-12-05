@@ -1462,7 +1462,8 @@ def main(init=False, nocc=False, after=False):
     workflow_steps = get_workflow_steps(db)
     preprocess_steps = [step for step in workflow_steps if step.category in ["preprocess", "psd"]]
 
-    logger.info(f'Found {len(preprocess_steps)} preprocess workflow steps')
+    logger.info('Entry steps (jobs from the data): '
+                + (', '.join(s.step_name for s in preprocess_steps) or 'none'))
     for step in preprocess_steps:
         logger.debug(f'  - {step.step_name} (ID: {step.step_id})')
 
