@@ -1,28 +1,67 @@
 master
 ======
 
+What to recompute (results change, 2026-12-05 audit):
+
+* WCT dv/v (wavelet_dtt_dvv): the sign was wrong in every earlier 2.x
+  aggregate. Recompute wavelet_dtt_dvv.
+* All dv/v aggregates: dvv_output_percent / dvv_weighted_mean /
+  dvv_trimmed_mean were ignored (always fraction, no weighted or trimmed
+  mean). Now percent by default, weighted and trimmed means present.
+* Rolling reference (negative ref_begin/ref_end): (-5,-1) now averages 5
+  windows (was 4); ref_end=0 is read as -1. Recompute MWCS / stretching /
+  WCT.
+* Moving stacks with a window longer than the step and keep_all=Y, or
+  downsampled mov_stack: windows are labelled and sampled at their end
+  (was a bin mean). Recompute stack and downstream.
+* whitening=C: same-component pairs between stations are no longer
+  whitened; cross-component pairs (ZE, ...) are. Recompute cc.
+* Wiener filter: the time window counts real row spacing (keep_all=N with
+  daily rows: wiener_mlen=24h is now 1 row, was 48). Recompute stack /
+  refstack if wienerfilt=Y.
+* RAMN (winsorizing=-2) earthquake filter is zero-phase.
+* MWCS dt/t fit: zero-weight samples (EM flagged) excluded, 2-point
+  intercept fits give NaN; stretching_sides is now honoured (was always
+  both).
+
 Science and references (audit A, 2026-12-05):
 
 * dv/v aggregation: WCT sign no longer flipped twice; errors scaled to %
-  with the values; components pooled with "ALL" keep per-pair-type
-  columns; MAD sigma clipping.
-* rolling REF computed on the full series then masked (inclusive end);
-  moving stacks sampled at the window end (was bin mean on downsampling).
-* whitening=C whitens the SC pairs too; RMS/PSD duplicates removed;
-  per-sampling-rate SOS filters; float sampling-rate coda masks; MWCS fit
-  only on weighted samples, EM=0 weight fixed; WCT sides use the lag axis;
-  rolling mean in float64.
-* Wiener filter uses the real time spacing and is applied per continuous
-  segment (also for refstack).
-* cc rotate refuses configurations that do not preserve Z/E/N relative
-  amplitudes unless --force.
-* references: missing papers added to refs.bib and cited in the docstrings
-  (Lin 2008, Hadziioannou 2009/2011, Weaver 2011, Brenguier 2008,
-  Moreau 2017, Sánchez-Sesma 2011, Torrence & Webster 1999); docstring
-  corrections (resampler, scale-averaged PWS, smoothing widths,
-  ramn_window rule of thumb).
+  with the values; "ALL" component pooling uses Z/E/N only (rotated R/T
+  are combinations of the same data), per-pair labels sta1:sta2:comp;
+  trimmed mean with a small-sample-corrected MAD (no rejection below 5
+  pairs).
+* rolling REF computed on the full series then masked (inclusive end).
+* refstack: one REF job per filter (a second filter got no REF and no
+  dv/v); Failed, not Done, when no REF can be written.
+* whitening=C behaviour above; RMS/PSD duplicates removed in psd_rms;
+  per-sampling-rate SOS filters; float sampling-rate coda masks; WCT dt/t
+  fit only on weighted samples and skipped frequencies are NaN (were 0);
+  WCT sides honoured (wct_sides); rolling mean in float64; RAMN zero guard
+  relative to the trace level.
+* cc rotate refuses configurations that do not keep Z/E/N relative
+  amplitudes (whitening, winsorizing, normalisation, non-linear stacks,
+  Wiener filter...) unless --force.
+* references: Lin 2008, Hadziioannou 2009/2011, Weaver 2011, Brenguier
+  2008, Moreau 2017, Torrence & Webster 1999, Lobkis & Weaver 2003,
+  Snieder 2002/2006, Ratdomopurbo & Poupinet 1995, Yuan 2021, Rousseeuw &
+  Croux 1993, Sánchez-Sesma 2011 (H/V example) added and cited; docstring
+  corrections (resampler, scale-averaged PWS, smoothing widths, CC/PCC
+  amplitude, ramn_window rule of thumb).
 
 CLI and getting started (audit B, 2026-12-05):
+
+* a 1.x database is detected and explained (2.x cannot upgrade it in
+  place); old 1.x command names (incl. plot dvv, config gui) print the
+  2.x equivalent and exit 2; config set accepts negative values and the
+  1.x name=value form; mov_stack validated.
+* run_workflow: jobs ending Failed are reported and the run goes on (stop
+  only when a step crashes); exit code 1 at the end.
+* msnoise admin binds 127.0.0.1 by default: use --host 0.0.0.0 to reach it
+  from another machine.
+* config create-set / db upgrade wire only the new steps (links removed by
+  hand are no longer re-added); copy-set works; cascade delete also
+  removes downstream jobs of the deleted step.
 
 * db init: -y works non-interactively; --from-yaml checked before anything
   is created; next steps printed. New `msnoise datasource list|set|add`.

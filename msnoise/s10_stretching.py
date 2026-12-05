@@ -1,8 +1,9 @@
 r"""Compute seismic velocity changes via the stretching method.
 
-The stretching technique (:footcite:t:`SensSchoenfelder2006`; see
-:footcite:t:`Hadziioannou2009` for its stability compared with the doublet
-method) measures
+The stretching technique (:footcite:t:`LobkisWeaver2003`;
+:footcite:t:`SensSchoenfelder2006`; see :footcite:t:`Hadziioannou2009` for
+its stability compared with the doublet method, and :footcite:t:`Yuan2021`
+for a comparison of the stretching, MWCS and wavelet methods) measures
 :math:`dv/v` by finding the uniform dilation factor :math:`\varepsilon`
 that maximises the normalised cross-correlation between a time-stretched
 copy of the reference CCF and the current daily CCF:

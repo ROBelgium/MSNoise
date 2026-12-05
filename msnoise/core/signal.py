@@ -1414,7 +1414,7 @@ def find_segments(data, gap_threshold):
 
     :param data: 2-D xarray DataArray (times × lags).
     :param gap_threshold: Maximum index gap before treating as a new segment.
-        A run of ``> gap_threshold`` consecutive all-NaN rows starts a new
+        A run of ``>= gap_threshold`` consecutive all-NaN rows starts a new
         segment; shorter runs are bridged.
     :returns: List of lists of row indices forming each continuous segment.
     """

@@ -191,6 +191,7 @@ def main(loglevel="INFO"):
         else:
             components_to_compute = params.cc.components_to_compute
 
+        n_invalid = 0
         for components in components_to_compute:
             logger.info(
                 f"Processing {pair}-{components} REF stack (Mode A, "
@@ -220,6 +221,7 @@ def main(loglevel="INFO"):
                     f"Invalid reference data for {sta1}:{sta2}-{components}: "
                     f"{message}"
                 )
+                n_invalid += 1
                 continue
             if "Warning" in message:
                 logger.warning(f"{sta1}:{sta2}-{components}: {message}")
@@ -271,6 +273,15 @@ def main(loglevel="INFO"):
                 f"{components}/{sta1}_{sta2}.nc"
             )
 
+        if n_invalid and n_invalid == len(components_to_compute):
+            # no component had data in the REF period: no REF was written
+            logger.error(
+                f"No REF written for {pair}: no daily CCF in the REF period "
+                f"for this lineage ({lineage_str}). If this filter was added "
+                f"after the cross-correlation, recompute it: 'msnoise reset "
+                f"cc -a -d'. Jobs marked Failed.")
+            massive_update_job(db, jobs, "F")
+            continue
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
