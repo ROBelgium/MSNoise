@@ -16,7 +16,6 @@ Filter Configuration Parameters
 * |wavelet.wct_ns|
 * |wavelet.wct_nt|
 * |wavelet.wct_vpo|
-* |wavelet.wct_nptsfreq|
 * |wavelet.wct_norm|
 * |wavelet.wavelet_type|
 * |wavelet.wct_compute_dtt|
@@ -70,16 +69,16 @@ from .core.io import xr_get_ccf, xr_get_ref, xr_save_wct, xr_save_wct_dtt
 def main(loglevel="INFO"):
     """Compute Wavelet Coherence Transform (WCT) and optionally dt/t inline.
 
-    **Frequency sampling** (``wct_nptsfreq`` and ``wct_vpo`` config parameters)
+    **Frequency sampling** (``wct_vpo``)
 
-    The CWT samples ``nptsfreq`` scales linearly between ``wct_freqmin`` and
-    ``wct_freqmax``.  Because the Morlet wavelet only resolves ~1/vpo octaves
-    per scale, adjacent bins are correlated — the number of *independent* scales
-    is approximately ``vpo × log2(freqmax / freqmin)``.  For the default 0.1–1.0
-    Hz band at ``vpo=12`` that is ~40 independent scales; the previous default
-    of ``nptsfreq=300`` at ``vpo=20`` computed >7× more scales than the wavelet
-    can independently resolve, tripling CWT cost with no scientific benefit.
-    Default values have been revised: ``nptsfreq=100``, ``vpo=12``.
+    The CWT frequencies are log-spaced, ``wct_vpo`` per octave, between
+    ``wct_freqmin`` and ``wct_freqmax`` (:func:`~msnoise.core.signal.wct_frequencies`):
+    41 frequencies for 0.1–1 Hz at 12 voices per octave. The coherence is
+    smoothed over ``wct_ns`` neighbouring scales (3 = 1/4 octave at 12 voices)
+    and in time by a Gaussian of σ = √(2·``wct_nt``) × scale (``wct_nt`` 0.25,
+    as MATLAB ``wcoherence``; Mao et al. 2020). ``wct_nptsfreq`` is no longer
+    used: the linear grid of earlier 2.0 versions made the scale smoothing
+    ~10× wider (in octaves) at the low end of the band than at the high end.
 
     **Fused mode** (``wct_compute_dtt=True``, the default)
 
