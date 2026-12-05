@@ -195,9 +195,23 @@ def output_root(project_dir: str | Path, doc: dict | None = None) -> Path:
     return (Path(project_dir) / folder).resolve()
 
 
+def yaml_scopes(doc: dict) -> dict:
+    """Link scopes of a ``project.yaml`` (its ``via:`` keys), in the
+    :func:`~msnoise.core.workflow.get_link_scopes` format:
+    ``{(parent, child): {scope steps}}``."""
+    scopes = {}
+    for child, body in doc.items():
+        via = body.get("via") if isinstance(body, dict) else None
+        for parent, steps in (via or {}).items():
+            scopes[(parent, child)] = set(
+                [steps] if isinstance(steps, str) else steps)
+    return scopes
+
+
 def scan_lineages(
     root: str | Path,
     category: str,
+    scopes: dict | None = None,
 ) -> list[tuple[list[str], Path]]:
     """Locate the computed lineages of *category* under the output *root*.
 
@@ -209,6 +223,8 @@ def scan_lineages(
     :param root: Output folder (``global.output_folder``).
     :param category: Step category, e.g. ``"stack"`` (exact match:
         ``mwcs`` does not match ``mwcs_dtt``).
+    :param scopes: Link scopes (:func:`yaml_scopes`): folders of lineages
+        they exclude (left over from before a scope) are skipped.
     :returns: Sorted ``(lineage_names, step_dir)`` tuples, e.g.
         ``(["preprocess_1", "cc_1", "filter_1", "stack_1"], Path(...))``.
     """
@@ -232,6 +248,9 @@ def scan_lineages(
                   and _category(parts[-2]) == "cc")
         else:
             ok = cat == category
+        if ok and scopes:
+            from .workflow import lineage_allowed
+            ok = lineage_allowed(list(parts), scopes)
         if ok:
             results.append((list(parts), here))
     results.sort(key=lambda t: t[0])
@@ -333,17 +352,19 @@ def _live_project_doc(project_dir: Path):
     return doc, output_root(project_dir, doc)
 
 
-def _level_steps(root: Path, level: str) -> list[tuple[list[str], Path]]:
+def _level_steps(root: Path, level: str,
+                 scopes: dict | None = None) -> list[tuple[list[str], Path]]:
     out = []
     for cat in LEVEL_CATEGORIES[level]:
-        out.extend(scan_lineages(root, cat))
+        out.extend(scan_lineages(root, cat, scopes))
     return out
 
 
-def _level_has_content(root: Path, level: str) -> bool:
+def _level_has_content(root: Path, level: str,
+                       scopes: dict | None = None) -> bool:
     """True if *level* has at least one non-empty ``_output/`` folder."""
     return any(any(f.is_file() for f in (d / "_output").rglob("*"))
-               for _, d in _level_steps(root, level))
+               for _, d in _level_steps(root, level, scopes))
 
 
 def export_project(
@@ -382,7 +403,7 @@ def export_project(
     doc["global_1"]["output_folder"] = ARCHIVE_OUTPUT
 
     files: list[tuple[Path, str]] = []           # (source, arcname)
-    for _, step_dir in _level_steps(root, level):
+    for _, step_dir in _level_steps(root, level, yaml_scopes(doc)):
         for f in sorted((step_dir / "_output").rglob("*")):
             if f.is_file():
                 rel = f.relative_to(root).as_posix()
@@ -532,7 +553,8 @@ def reconstruct_jobs_from_filesystem(session, schema, level: str,
     now = datetime.datetime.now(datetime.timezone.utc)
     total = 0
     for category in LEVEL_CATEGORIES[level]:
-        for names, step_dir in scan_lineages(out_root, category):
+        for names, step_dir in scan_lineages(out_root, category,
+                                             yaml_scopes(doc)):
             # cc outputs are found in the filter folder: the job is the cc's
             lineage = names[:-1] if category == "cc" else names
             step = steps.get(lineage[-1])
@@ -566,8 +588,10 @@ LEVEL_NEXT: dict[str, "str | None"] = {
 
 def imported_levels(project_dir: str | Path) -> list[str]:
     """Entry levels with outputs in the project folder."""
-    root = output_root(project_dir)
-    return [lv for lv in LEVEL_CATEGORIES if _level_has_content(root, lv)]
+    doc = load_project_yaml(project_dir)
+    root, scopes = output_root(project_dir, doc), yaml_scopes(doc)
+    return [lv for lv in LEVEL_CATEGORIES
+            if _level_has_content(root, lv, scopes)]
 
 
 def export_project_levels(
@@ -605,11 +629,12 @@ def export_project_levels(
         raise ValueError(
             f"Unknown level(s): {unknown}. Choose from {list(LEVEL_CATEGORIES)}")
 
-    _, root = _live_project_doc(project_dir)
+    doc, root = _live_project_doc(project_dir)
+    scopes = yaml_scopes(doc)
     exported: dict[str, dict] = {}
     skipped: list[str] = []
     for level in candidates:
-        if not _level_has_content(root, level):
+        if not _level_has_content(root, level, scopes):
             skipped.append(level)
             continue
         archive_path = out_dir / f"level_{level}.tar.zst"

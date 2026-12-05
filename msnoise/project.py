@@ -319,7 +319,7 @@ class MSNoiseProject:
         """
         from .core.project_io import (build_params_from_project_yaml,
                                       load_project_yaml, output_root,
-                                      scan_lineages)
+                                      scan_lineages, yaml_scopes)
         from .results import MSNoiseResult
 
         if self._live:
@@ -331,7 +331,8 @@ class MSNoiseProject:
             return build_params_from_project_yaml(doc, names, root)
 
         return [MSNoiseResult._from_folder(names, str(root), factory)
-                for names, _ in scan_lineages(root, category)]
+                for names, _ in scan_lineages(root, category,
+                                              yaml_scopes(doc))]
 
     def get_stations(self) -> list:
         """Return station list as :class:`obspy.core.util.attribdict.AttribDict` objects.
