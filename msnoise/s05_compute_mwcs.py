@@ -92,7 +92,7 @@ from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.signal import get_window, nextpow2
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs
-from .core.rotation import components_with_rotated
+from .core.rotation import components_with_rotated, is_rotated_only
 
 @resilient_worker
 def main(loglevel="INFO"):
@@ -170,6 +170,12 @@ def main(loglevel="INFO"):
                                      station1, station2, components, taxis)
                     ref = ref.values
                 except FileNotFoundError as fullpath:
+                    if is_rotated_only(params, components):
+                        logger.warning("%s:%s %s: no rotated reference (run 'msnoise "
+                                       "cc rotate'; it needs the full Z/E/N tensor "
+                                       "of the pair); skipped." % (station1, station2,
+                                                                  components))
+                        continue
                     logger.error("No reference stack %s: run 'msnoise cc "
                                  "stack_refstack' (after 'msnoise cc stack') "
                                  "before MWCS; these jobs are marked Failed."

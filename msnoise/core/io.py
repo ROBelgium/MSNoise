@@ -1,4 +1,27 @@
-"""MSNoise xarray I/O for all result types (CCF, MWCS, DTT, STR, WCT, DVV, PSD)."""
+"""Reading and writing results (NetCDF via xarray).
+
+Every result is a NetCDF file under ``OUTPUT/<lineage>/_output/``, named
+by moving stack, component and pair::
+
+    <lineage>/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc   (stacks, MWCS, dt/t...)
+    <lineage>/_output/REF/<comp>/<sta1>_<sta2>.nc           (references)
+    <lineage>/_output/daily/<comp>/<sta1>_<sta2>/<day>.nc   (daily CCFs)
+
+Each ``xr_save_*`` has an ``xr_get_*`` / ``xr_load_*`` counterpart that takes
+the same (root, lineage, pair, component, mov_stack) arguments and raises
+``FileNotFoundError`` when the result does not exist. Writers merge with an
+existing file (new times replace old ones), so recomputing a day updates it
+in place.
+
+- CCFs: :func:`xr_save_ccf`, :func:`xr_get_ccf`, daily: :func:`xr_save_ccf_daily`,
+  references: :func:`xr_save_ref`, :func:`xr_get_ref`
+- dv/v methods: MWCS (:func:`xr_save_mwcs`), dt/t (:func:`xr_save_dtt`),
+  stretching (:func:`xr_save_stretching`), wavelet (:func:`xr_save_wct`,
+  :func:`xr_save_wct_dtt`)
+- network dv/v: :func:`aggregate_dvv_pairs` (statistics over pairs, used
+  by the ``*_dvv`` steps), :func:`xr_save_dvv_agg`, :func:`xr_get_dvv_agg`
+- PSD: :func:`xr_save_psd`, :func:`xr_load_psd`, :func:`xr_save_rms`
+"""
 
 __all__ = [
     "aggregate_dvv_pairs",
@@ -1058,6 +1081,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     pair_dvv    = []   # list of (times_array, dv_array, err_array)
     pair_labels = []   # list of "sta1:sta2" strings
 
+    _missing = []   # (pair/comp) without a dt/t file: reported once below
     for comp, sta1, sta2 in [(c, s1, s2) for c in comps for s1, s2 in pairs]:
         # Filter by pair_type (classified with the actual component)
         pt = _classify_pair_type(sta1, sta2, comp)
@@ -1110,9 +1134,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                 ds.close()
 
         except FileNotFoundError as e:
-            logging.getLogger("msnoise").warning(
-                f"DTT file not found for {sta1}:{sta2}/{comp} "
-                f"(lineage={dtt_lineage}, mov_stack={mov_stack}): {e}")
+            logging.getLogger("msnoise").debug(f"DTT file not found: {e}")
+            _missing.append(f"{sta1}:{sta2}/{comp}")
             continue
         except Exception as e:
             import traceback
@@ -1132,6 +1155,12 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         pair_dvv.append((times, dv, err))
         pair_labels.append(f"{sta1}:{sta2}" if len(comps) == 1
                            else f"{sta1}:{sta2}:{comp}")
+
+    if _missing:
+        logging.getLogger("msnoise").info(
+            f"dv/v {parent_step_name} {mov_stack} {component} {pair_type}: "
+            f"{len(_missing)} pair/component(s) without dt/t results, skipped "
+            f"(e.g. {', '.join(_missing[:3])}).")
 
     if not pair_dvv:
         raise ValueError(
