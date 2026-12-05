@@ -1223,14 +1223,14 @@ Configuration set category: ``psd``
 ``psd_ppsd_period_smoothing_width_octaves``
    octaves · float · default ``0.125``
 
-   Width of the smoothing around each central period, in octaves (1 = one full octave).
+   Width of the smoothing around each central period, in octaves (1 = one full octave). Finer than ObsPy's default (1) on purpose.
 
 .. _param-psd-psd_ppsd_period_step_octaves:
 
 ``psd_ppsd_period_step_octaves``
    octaves · float · default ``0.0125``
 
-   Step between central periods, in octaves (0.125 = one value every 1/8 octave).
+   Step between central periods, in octaves (0.125 = one value every 1/8 octave). Finer than ObsPy's default (0.125) on purpose.
 
 .. _param-psd-psd_ppsd_period_limits:
 
