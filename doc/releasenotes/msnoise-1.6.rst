@@ -183,7 +183,7 @@ Cross-Correlation
   each window, if one trace contains a gap, it is eliminated from the
   computation. This corrects previous errors linked with gaps synchronised in
   time that lead to perfect sinc autocorrelation functions. The windows should
-  have a duration of at least "2 times the `maxlag`+1" to be computable.
+  have a duration of at least "2 times ``maxlag`` + 1" to be computable.
 
 * The whitening procedure can be skipped by setting the ``whitening``
   configuration to `None`. The two other ``whitening`` modes are "[A]ll except

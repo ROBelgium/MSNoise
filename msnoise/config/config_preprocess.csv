@@ -1,10 +1,10 @@
 name,default,definition,type,possible_values,unit,level
 cc_sampling_rate,20.0,Sampling Rate for the CrossCorrelation (in Hz),float,,Hz,essential
-resampling_method,Decimate,Resampling method,str,Lanczos/Decimate,,essential
-preprocess_lowpass,8.0,Preprocessing Low-pass value (in Hz),float,,Hz,essential
-preprocess_highpass,0.01,Preprocessing High-pass value (in Hz),float,,Hz,essential
+resampling_method,Decimate,"How the data are brought to ``cc_sampling_rate``: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio).",str,Lanczos/Decimate,,essential
+preprocess_lowpass,8.0,Anti-alias low-pass before resampling (Hz); below ``cc_sampling_rate``/2.,float,,Hz,essential
+preprocess_highpass,0.01,High-pass applied in preprocessing (Hz); removes long-period drift before correlating.,float,,Hz,essential
 preprocess_max_gap,10.0,Preprocessing maximum gap length that will be filled by interpolation (in seconds),float,,s,advanced
 preprocess_taper_length,20.0,"Duration of the taper applied at the beginning and end of trace during the preprocessing, to allow highpass filtering (in seconds)",float,,s,advanced
-remove_response,N,Remove instrument response,bool,Y/N,,essential
+remove_response,N,"Y: remove the instrument response (files in ``global.response_path``, or the stations' StationXML).",bool,Y/N,,essential
 response_prefilt,"(0.005, 0.006, 30.0, 35.0)","Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target=""_blank"">ObsPy Doc</a> for what it means.)",eval,,Hz,advanced
 preprocess_components,"E,N,Z","Components to preprocess: ``Z`` only is enough for ZZ Cross-Correlation (CC) jobs, while ``E,N,Z`` is needed if e.g. SC jobs are desired.",str,,,essential

@@ -23,6 +23,7 @@ bp = Blueprint("web", __name__, template_folder="templates",
 # ── per-request database session ─────────────────────────────────────────
 
 def db():
+    """Request-scoped database session (closed after the request)."""
     if "msn_db" not in g:
         from ..core.db import connect
         g.msn_db = connect()
@@ -261,6 +262,15 @@ def _load_dvv(p, names):
         files = [f for f in files if not os.path.basename(f).startswith("dvv_pairs")]
         if not files:
             return None
+        # show the most useful curves first: CC before SC/AC, ZZ then
+        # rotated (R/T) components, then the rest
+        def _rank(f):
+            parts = os.path.basename(f)[4:-3].split("_")
+            ptype, comp = (parts + ["", ""])[:2]
+            return ({"CC": 0, "SC": 1, "AC": 2}.get(ptype, 3),
+                    0 if comp == "ZZ" else 1 if ("R" in comp or "T" in comp) else 2,
+                    f)
+        files.sort(key=_rank)
         series, unit = {}, "%"
         for fpath in files[:6]:
             with xr.open_dataset(fpath) as ds:
@@ -291,6 +301,7 @@ def _issues_for(step, issues, param_names=None):
 
 @bp.route("/")
 def overview():
+    """Home: getting-started checklist, project checks, job progress per step."""
     from ..core.checks import check_project
     from ..core.workflow import get_workflow_job_counts
     from ..msnoise_table_def import Station, DataSource, DataAvailability
@@ -339,6 +350,7 @@ def overview():
 
 @bp.route("/step/<step_name>")
 def step_page(step_name, posted=None, errors=None):
+    """One step: what it does, its parameters (essential first), checks and previews. ``posted``/``errors`` re-render a rejected form with the user's values."""
     from ..core.checks import check_project
     step = _step(step_name)
     info = meta.step_info(step.category)
@@ -417,6 +429,7 @@ def step_live(step_name):
 
 @bp.route("/step/<step_name>/save", methods=["POST"])
 def step_save(step_name):
+    """Validate and save a step's parameters; 400 with the form kept on errors."""
     from ..core.config import set_config_values
     step = _step(step_name)
     values, errors = _apply_form(step, request.form)
@@ -443,6 +456,7 @@ def step_save(step_name):
 
 @bp.route("/parameters")
 def parameters():
+    """Every config set, indented as in the workflow, with changed values, checks and job counts."""
     from ..core.checks import check_project
     from ..core.workflow import get_workflow_job_counts
     from ..msnoise_table_def import Config
@@ -482,6 +496,7 @@ def parameters():
 
 @bp.route("/parameters/<category>/new", methods=["POST"])
 def param_new(category):
+    """New set with default values, wired next to set 1 (a filter goes to Add band)."""
     from ..core.config import create_config_set
     from ..core.workflow import add_step_like
     if category == "global":
@@ -502,6 +517,7 @@ def param_new(category):
 
 @bp.route("/parameters/<category>/<int:n>/copy", methods=["POST"])
 def param_copy(category, n):
+    """Copy a set and wire the copy next to the original."""
     from ..core.config import copy_config_set
     from ..core.workflow import add_step_like
     if category == "global":
@@ -520,6 +536,7 @@ def param_copy(category, n):
 
 @bp.route("/parameters/<category>/<int:n>/delete", methods=["POST"])
 def param_delete(category, n):
+    """Delete a set; with cascade its step, links, scopes and jobs (a filter: its whole band)."""
     from ..core.config import delete_config_set
     if category == "global":
         abort(400)
@@ -542,6 +559,7 @@ def param_delete(category, n):
 
 @bp.route("/workflow")
 def workflow():
+    """Workflow graph by lanes (bands), with link scopes and the Add band form."""
     from ..msnoise_table_def import WorkflowLink
     from ..core.workflow import get_link_scopes, get_lineages_to_step_id
     steps = _steps()
@@ -650,6 +668,7 @@ def _layout(steps, links, scopes=None):
 
 @bp.route("/workflow/add-band", methods=["POST"])
 def add_band():
+    """Add a frequency band (filter and the steps after it)."""
     from ..core.actions import add_frequency_band
     try:
         names = add_frequency_band(db(), request.form["freqmin"], request.form["freqmax"],
@@ -667,6 +686,7 @@ def add_band():
 
 @bp.route("/jobs")
 def jobs():
+    """Job counts per step, retry failed/stuck, recompute (+ downstream)."""
     from ..core.workflow import get_workflow_job_counts
     from ..msnoise_table_def import Job, WorkflowStep, Lineage
     s = db()
@@ -715,6 +735,7 @@ def jobs_reset(step_name):
 
 @bp.route("/data")
 def data():
+    """Data sources, stations and data availability."""
     from ..msnoise_table_def import Station, DataSource
     s = db()
     stations = s.query(Station).order_by(Station.net, Station.sta).all()
@@ -750,6 +771,7 @@ def data():
 
 @bp.route("/results")
 def results():
+    """Network dv/v of every dv/v step, marked when not up to date."""
     out = []
     for st in sorted(_steps(), key=lambda x: (meta.step_info(x.category)["order"], x.set_number or 0)):
         if not st.category.endswith("_dvv"):
@@ -782,6 +804,7 @@ def _pending_upstream(step):
 
 @bp.route("/api/check")
 def api_check():
+    """Project checks as JSON (same as ``msnoise config check --json``)."""
     from ..core.checks import check_project
     return jsonify([i.as_dict() for i in check_project(db())])
 
@@ -799,6 +822,7 @@ def _compact(o):
 
 @bp.app_template_filter("tojson_fig")
 def tojson_fig(fig):
+    """Jinja filter: Plotly figure dict → compact JSON."""
     return json.dumps(_compact({"data": fig.get("data", []),
                                 "layout": fig.get("layout", {})}),
                       default=str, separators=(",", ":"))

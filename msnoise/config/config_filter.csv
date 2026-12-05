@@ -1,7 +1,7 @@
 name,default,definition,type,possible_values,unit,level
-freqmin,0.1,Lower frequency bound (Hz),float,,Hz,essential
-freqmax,1.0,Upper frequency bound (Hz),float,,Hz,essential
+freqmin,0.1,Low corner of the band (Hz). The CCFs are whitened and filtered in this band; MWCS / wavelet bands must lie inside it.,float,,Hz,essential
+freqmax,1.0,High corner of the band (Hz); below ``cc_sampling_rate``/2.,float,,Hz,essential
 CC,Y,Compute cross-correlation between different stations,bool,Y/N,,essential
 SC,N,Compute cross-correlation between different components of same station,bool,Y/N,,essential
 AC,N,Compute auto-correlation from single station components,bool,Y/N,,essential
-used,Y,Whether this filter is active,bool,Y/N,,deprecated
+used,Y,Not used in 2.x (a filter is active when its workflow step is). Kept for old projects.,bool,Y/N,,deprecated

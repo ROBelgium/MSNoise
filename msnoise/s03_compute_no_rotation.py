@@ -603,6 +603,14 @@ from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfilt a
 
 @resilient_worker
 def main(loglevel="INFO", chunk_size=0):
+    """Worker of ``msnoise cc compute_cc``: claims CC batches (one day, all pairs), correlates every window for every filter of the CC step, writes daily (and, with ``keep_all``, per-window) CCFs, then creates the stack and reference jobs of that day.
+
+    :param chunk_size: split a day's pairs into batches of this size (0: no split).
+
+    Runs until no job of the category is To do. Wrapped by
+    :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is
+    marked Failed and the worker continues.
+    """
     global logger
     logger = get_logger('msnoise.cc', loglevel, with_pid=True)
     logger.info('*** Starting: Compute CC ***')

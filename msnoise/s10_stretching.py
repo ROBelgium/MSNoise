@@ -104,7 +104,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
-from .core.rotation import components_with_rotated
+from .core.rotation import components_with_rotated, is_rotated_only
 
 import time
 
@@ -282,6 +282,12 @@ def stretch_mat_creation(refcc, str_range=0.01, nstr=1001):
 
 @resilient_worker
 def main(loglevel="INFO"):
+    """Worker of ``msnoise cc dtt compute_stretching``: finds, for each moving stack, the stretching factor that best matches the reference in the coda windows; writes dv/v, its error and the correlation coefficient.
+
+    Runs until no job of the category is To do. Wrapped by
+    :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is
+    marked Failed and the worker continues.
+    """
     logger = get_logger('msnoise.stretching', loglevel, with_pid=True)
     logger.info('*** Starting: Compute Stretching ***')
 
@@ -363,6 +369,12 @@ def main(loglevel="INFO"):
                                          station1, station2, components, taxis)
                         ref = ref.values.copy()
                     except FileNotFoundError as fullpath:
+                        if is_rotated_only(params, components):
+                            logger.warning("%s:%s %s: no rotated reference (run "
+                                           "'msnoise cc rotate'; it needs the full "
+                                           "Z/E/N tensor of the pair); skipped."
+                                           % (station1, station2, components))
+                            continue
                         logger.error("No reference stack %s: run 'msnoise cc "
                                      "stack_refstack' (after 'msnoise cc stack') "
                                      "before stretching; these jobs are marked "

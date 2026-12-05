@@ -47,6 +47,10 @@ from ..results import MSNoiseResult
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=1,
          components="ZZ", ampli=5, show=True, outfile=None,  refilter=None,
          loglevel="INFO", **kwargs):
+    """Plot the amplitude spectrum of the moving-stack CCFs of one pair
+    against time. Same lineage selection as
+    :func:`msnoise.plots.ccftime.main`.
+    """
     logger = get_logger('msnoise.cc_plot_spectime', loglevel,
                         with_pid=True)
 
