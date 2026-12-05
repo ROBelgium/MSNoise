@@ -590,6 +590,20 @@ def get_wavelet_type(wavelet_type):
 
 
 
+def wct_frequencies(freqmin, freqmax, vpo=12):
+    """WCT frequency grid: log-spaced, *vpo* per octave, from *freqmax*
+    down to *freqmin* (both included).
+
+    Log spacing keeps the scale smoothing (``ns`` neighbouring scales) the
+    same width in octaves at every frequency, as in MATLAB ``wcoherence``
+    and :footcite:t:`Mao2020`. (2.0 development versions used a linear grid
+    of ``nptsfreq`` points: the smoothing was ~10× wider in octaves at the
+    low end of a 0.1–1 Hz band than at the high end.)
+    """
+    n = max(2, int(round(np.log2(float(freqmax) / float(freqmin)) * float(vpo))) + 1)
+    return np.geomspace(float(freqmax), float(freqmin), num=n)
+
+
 def prepare_ref_wct(trace_ref, fs, ns=3, nt=0.25, vpo=12,
                     freqmin=0.1, freqmax=8.0, nptsfreq=100, mother=None):
     """Pre-compute the CWT and smoothed power of the **reference** trace.
@@ -601,12 +615,16 @@ def prepare_ref_wct(trace_ref, fs, ns=3, nt=0.25, vpo=12,
 
     :param trace_ref: Reference signal (1-D numpy array).
     :param fs: Sampling frequency in Hz.
-    :param ns: Scale-axis smoothing parameter.
-    :param nt: Time-axis smoothing parameter.
-    :param vpo: Voices-per-octave.
+    :param ns: Number of scales averaged in the scale smoothing (each
+        1/*vpo* octave apart).
+    :param nt: Time smoothing: Gaussian of standard deviation
+        √(2·nt) × scale (0.25, as MATLAB ``wcoherence``).
+    :param vpo: Voices per octave: the frequencies are log-spaced, *vpo*
+        per octave, from *freqmax* down to *freqmin*.
     :param freqmin: Lowest frequency of interest (Hz).
     :param freqmax: Highest frequency of interest (Hz).
-    :param nptsfreq: Number of frequency points.
+    :param nptsfreq: Ignored (kept for compatibility): the frequency grid
+        is set by *vpo*.
     :param mother: Wavelet instance from :func:`get_wavelet_type`.
         If ``None``, defaults to ``_Morlet(6)``.
     :returns: ``(cwt_ref, cfs1, scales, freqs, coi, invscales, dt, freqlim,
@@ -621,7 +639,7 @@ def prepare_ref_wct(trace_ref, fs, ns=3, nt=0.25, vpo=12,
     dt = 1.0 / fs
     dj = 1.0 / vpo
     s0 = 2 * dt
-    freqlim = np.linspace(freqmax, freqmin, num=nptsfreq, endpoint=True)
+    freqlim = wct_frequencies(freqmin, freqmax, vpo)
     cwt_ref, scales, freqs, coi, _, _ = _cwt(
         x_ref, dt, dj, s0, -1, mother, freqs=freqlim)
     scales_col = np.array([[kk] for kk in scales])
@@ -690,12 +708,13 @@ def xwt(trace_ref, trace_current, fs, ns=3, nt=0.25, vpo=12,
     :param trace_ref: Reference signal (1-D array).
     :param trace_current: Current signal (1-D array, same length).
     :param fs: Sampling frequency in Hz.
-    :param ns: Scale-axis smoothing parameter.
-    :param nt: Time-axis smoothing parameter.
-    :param vpo: Voices-per-octave; higher = finer scale resolution.
+    :param ns: Number of scales averaged in the scale smoothing.
+    :param nt: Time smoothing (Gaussian σ = √(2·nt) × scale).
+    :param vpo: Voices per octave of the log-spaced frequency grid
+        (:func:`wct_frequencies`).
     :param freqmin: Lowest frequency of interest (Hz).
     :param freqmax: Highest frequency of interest (Hz).
-    :param nptsfreq: Number of frequency points between *freqmin* and *freqmax*.
+    :param nptsfreq: Ignored (kept for compatibility).
     :param wavelet_type: ``(name, param)`` tuple passed to :func:`get_wavelet_type`.
     :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``
     """

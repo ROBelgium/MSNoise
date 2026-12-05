@@ -224,8 +224,9 @@ class TestWCTPipeline:
         ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20.,
                                    nptsfreq=30, mother=mother)
         WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = apply_wct(ref_data, cur_sig)
-        assert WXamp.shape == (30, 512)
-        assert len(freqs)  == 30
+        n = int(round(np.log2(20.) * 12)) + 1     # log grid, 12 voices/octave
+        assert WXamp.shape == (n, 512)
+        assert len(freqs)  == n
         assert len(coi)    == 512
 
     def test_output_finite(self, signals):
