@@ -73,6 +73,7 @@ only: rotated components (R/T) are combinations of the same data.
 
 .. footbibliography::
 """
+import warnings
 import time
 import numpy as np
 
@@ -188,18 +189,22 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
             for pt in pair_types:
                 for comp in comp_groups:
                     try:
-                        ds_out, ds_pairs = aggregate_dvv_pairs(
-                            root=root,
-                            parent_lineage=parent_lineage,
-                            parent_step_name=parent_step_name,
-                            parent_category=parent_category,
-                            mov_stack=mov_stack,
-                            component=comp,
-                            pair_type=pt,
-                            pairs=all_pairs,
-                            components=all_components,
-                            params=params,
-                        )
+                        # time steps with no (or one) pair give NaN statistics:
+                        # expected, not worth a RuntimeWarning per step
+                        with warnings.catch_warnings():
+                            warnings.simplefilter("ignore", RuntimeWarning)
+                            ds_out, ds_pairs = aggregate_dvv_pairs(
+                                root=root,
+                                parent_lineage=parent_lineage,
+                                parent_step_name=parent_step_name,
+                                parent_category=parent_category,
+                                mov_stack=mov_stack,
+                                component=comp,
+                                pair_type=pt,
+                                pairs=all_pairs,
+                                components=all_components,
+                                params=params,
+                            )
                     except ValueError:
                         logger.debug(
                             f"No data for mov_stack={mov_stack} "
