@@ -113,6 +113,20 @@ def components_with_rotated(params, base):
     return base + [c for c in extra if c not in base]
 
 
+def is_rotated_only(params, component):
+    """True for a component that only exists after ``msnoise cc rotate``
+    (listed in ``cc.rotation_components``, not computed by the CC step).
+
+    Workers skip such a component with a warning when its files are missing
+    (rotation not run yet, or the base Z/E/N tensor of that pair is
+    incomplete) instead of failing the whole job.
+    """
+    base = set(_as_comp_list(params.cc.components_to_compute)) | set(
+        _as_comp_list(params.cc.components_to_compute_single_station))
+    return component in _as_comp_list(getattr(params.cc, "rotation_components", "")) \
+        and component not in base
+
+
 def rotation_config_issues(params):
     """Settings that break the relative amplitudes of the Z/E/N components.
 
