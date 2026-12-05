@@ -38,7 +38,7 @@ Configuration set category: ``global``
 ``enddate``
    str · default ``2100-01-01`` · essential
 
-   End Date to process: [2100-01-01]='No end'
+   Last day to process (YYYY-MM-DD). 2100-01-01 = no end.
 
 .. _param-global-crondays:
 
@@ -59,7 +59,7 @@ Configuration set category: ``global``
 ``hpc``
    bool · default ``N`` · one of ``Y/N``
 
-   Is MSNoise going to run on an HPC?
+   Y: workers do not create the jobs of the next step; run ``msnoise new_jobs --after <category>`` between steps (``run_workflow --hpc`` does it). For schedulers that run each step as a separate job.
 
 .. _param-global-output_folder:
 
@@ -109,21 +109,21 @@ Configuration set category: ``preprocess``
 ``resampling_method``
    str · default ``Decimate`` · one of ``Lanczos/Decimate`` · essential
 
-   Resampling method
+   How the data are brought to ``cc_sampling_rate``: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio).
 
 .. _param-preprocess-preprocess_lowpass:
 
 ``preprocess_lowpass``
    Hz · float · default ``8.0`` · essential
 
-   Preprocessing Low-pass value (in Hz)
+   Anti-alias low-pass before resampling (Hz); below ``cc_sampling_rate``/2.
 
 .. _param-preprocess-preprocess_highpass:
 
 ``preprocess_highpass``
    Hz · float · default ``0.01`` · essential
 
-   Preprocessing High-pass value (in Hz)
+   High-pass applied in preprocessing (Hz); removes long-period drift before correlating.
 
 .. _param-preprocess-preprocess_max_gap:
 
@@ -144,7 +144,7 @@ Configuration set category: ``preprocess``
 ``remove_response``
    bool · default ``N`` · one of ``Y/N`` · essential
 
-   Remove instrument response
+   Y: remove the instrument response (files in ``global.response_path``, or the stations' StationXML).
 
 .. _param-preprocess-response_prefilt:
 
@@ -187,21 +187,21 @@ Configuration set category: ``cc``
 ``maxlag``
    s · float · default ``120.0`` · essential
 
-   Maximum lag (in seconds)
+   Lags kept in the CCFs: −maxlag…+maxlag (s). Must cover the coda windows used by the dv/v steps.
 
 .. _param-cc-corr_duration:
 
 ``corr_duration``
    s · float · default ``1800.0`` · essential
 
-   Data windows to correlate (in seconds)
+   Length of the windows a day is cut into before correlating (s); 1800 gives 48 windows per day, stacked into the daily CCF.
 
 .. _param-cc-overlap:
 
 ``overlap``
    fraction · float · default ``0.0`` · essential
 
-   Amount of overlap between data windows [0:1]
+   Overlap between consecutive windows, as a fraction of ``corr_duration`` (0 = none, 0.5 = half).
 
 .. _param-cc-winsorizing:
 
@@ -278,28 +278,28 @@ Configuration set category: ``cc``
 ``components_to_compute``
    str · default ``ZZ`` · essential
 
-   List (comma separated) of components to compute between two different stations
+   Components correlated between two stations, comma separated (ZZ, ZE, …, NN). For R/T, compute all 9 Z/E/N pairs and set ``rotation_components``.
 
 .. _param-cc-cc_type:
 
 ``cc_type``
    str · default ``CC`` · one of ``CC/PCC``
 
-   Cross-Correlation type: CC for classical FFT-based correlation ; PCC for Phase Crosse Correlation (FastPCC's PCC2, Ventosa et al)
+   Correlation type: CC, classical FFT correlation; PCC, phase cross-correlation (FastPCC PCC2, Ventosa et al.), amplitude-independent.
 
 .. _param-cc-components_to_compute_single_station:
 
 ``components_to_compute_single_station``
    str · essential
 
-   List (comma separated) of components within a single station. ZZ would be the autocorrelation of Z component, while ZE or ZN are the cross-components. Defaults to [], no single-station computations are done.
+   Components correlated within one station: ZZ, EE, NN are autocorrelations, ZE, ZN, EN… cross-components. Empty: no single-station correlation.
 
 .. _param-cc-cc_type_single_station_AC:
 
 ``cc_type_single_station_AC``
    str · default ``CC`` · one of ``CC/PCC``
 
-   Auto-Correlation type (same as for cc_type)
+   Correlation type for auto-correlations (same choices as ``cc_type``).
 
 .. _param-cc-cc_type_single_station_SC:
 
@@ -320,7 +320,7 @@ Configuration set category: ``cc``
 ``keep_days``
    bool · default ``Y`` · one of ``Y/N`` · essential
 
-   Keep all daily cross-corr
+   Write the daily CCFs (all windows of a day stacked). The stack and reference steps read them: keep Y.
 
 .. _param-cc-cc_taper_fraction:
 
@@ -363,14 +363,14 @@ Configuration set category: ``filter``
 ``freqmin``
    Hz · float · default ``0.1`` · essential
 
-   Lower frequency bound (Hz)
+   Low corner of the band (Hz). The CCFs are whitened and filtered in this band; MWCS / wavelet bands must lie inside it.
 
 .. _param-filter-freqmax:
 
 ``freqmax``
    Hz · float · default ``1.0`` · essential
 
-   Upper frequency bound (Hz)
+   High corner of the band (Hz); below ``cc_sampling_rate``/2.
 
 .. _param-filter-CC:
 
@@ -398,7 +398,7 @@ Configuration set category: ``filter``
 ``used``
    bool · default ``Y`` · one of ``Y/N`` · **deprecated (not used)**
 
-   Whether this filter is active
+   Not used in 2.x (a filter is active when its workflow step is). Kept for old projects.
 
 
 .. _stack_params:
@@ -441,21 +441,21 @@ Configuration set category: ``stack``
 ``wienerfilt``
    bool · default ``N`` · one of ``Y/N``
 
-   Apply wiener filter before stacking? Y[N]
+   Y: 2-D Wiener filter on the CCF image (date × lag) before stacking, to reduce incoherent noise.
 
 .. _param-stack-wiener_mlen:
 
 ``wiener_mlen``
    timedelta · str · default ``24h``
 
-   Smoothing along date axis (time delta)
+   Wiener smoothing length along the dates (time delta, e.g. 24h).
 
 .. _param-stack-wiener_nlen:
 
 ``wiener_nlen``
    timedelta · str · default ``0.5s``
 
-   Smoothing along lag time axis (time delta)
+   Wiener smoothing length along the lags (time delta, e.g. 0.5s).
 
 .. _param-stack-tfpws_nscales:
 
@@ -562,28 +562,28 @@ Configuration set category: ``mwcs``
 ``freqmin``
    Hz · float · default ``0.1`` · essential
 
-   The lower frequency bound to apply MWCS
+   Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.
 
 .. _param-mwcs-freqmax:
 
 ``freqmax``
    Hz · float · default ``1.0`` · essential
 
-   The upper frequency bound to apply MWCS
+   High end of the MWCS band (Hz). Inside the filter band.
 
 .. _param-mwcs-mwcs_wlen:
 
 ``mwcs_wlen``
    s · float · default ``10.0`` · essential
 
-   Window length to perform MWCS
+   Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points; hold a few periods of ``freqmin``.
 
 .. _param-mwcs-mwcs_step:
 
 ``mwcs_step``
    s · float · default ``2.0`` · essential
 
-   Step of the windowing procedure in MWCS
+   Step between MWCS windows (s). Smaller than ``mwcs_wlen`` for overlapping windows.
 
 
 .. _mwcs_dtt_params:
@@ -598,21 +598,21 @@ Configuration set category: ``mwcs_dtt``
 ``dtt_minlag``
    s · float · default ``5.0`` · essential
 
-   Minimum lag time
+   Start of the lag window (s) when ``dtt_lag`` = static. In dynamic mode the window starts at distance / ``dtt_v``.
 
 .. _param-mwcs_dtt-dtt_width:
 
 ``dtt_width``
    s · float · default ``30.0`` · essential
 
-   Width of the time lag window
+   Length of the lag window (s), from its start.
 
 .. _param-mwcs_dtt-dtt_lag:
 
 ``dtt_lag``
    str · default ``static`` · one of ``static/dynamic`` · essential
 
-   How is the lag window defined for MWCS
+   static: window starts at ``dtt_minlag``; dynamic: at the interstation distance / ``dtt_v`` (skips the ballistic waves).
 
 .. _param-mwcs_dtt-dtt_v:
 
@@ -626,28 +626,28 @@ Configuration set category: ``mwcs_dtt``
 ``dtt_sides``
    str · default ``both`` · one of ``both/left/right`` · essential
 
-   Which sides to use
+   Lags used for the fit: both, left (negative lags) or right (positive lags).
 
 .. _param-mwcs_dtt-dtt_mincoh:
 
 ``dtt_mincoh``
    0–1 · float · default ``0.5`` · essential
 
-   Minimum coherence on dt measurement
+   MWCS windows with a lower coherence are left out of the dt/t fit (0–1).
 
 .. _param-mwcs_dtt-dtt_maxerr:
 
 ``dtt_maxerr``
    s · float · default ``1.0`` · essential
 
-   Maximum error on dt measurement
+   MWCS windows with a larger delay error are left out of the dt/t fit (s).
 
 .. _param-mwcs_dtt-dtt_maxdtt:
 
 ``dtt_maxdtt``
    fraction · float · default ``1.0`` · essential
 
-   Maximum dt/t value
+   MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.1 = 10 %).
 
 
 .. _mwcs_dtt_dvv_params:
@@ -697,7 +697,7 @@ Configuration set category: ``mwcs_dtt_dvv``
 ``dvv_sc_error``
    str · default ``em0`` · one of ``em/em0``
 
-   Error column for SC pairs.
+   Error column for SC (cross-component, same station) pairs: em for m, em0 for m0.
 
 .. _param-mwcs_dtt_dvv-dvv_ac_value:
 
@@ -711,7 +711,7 @@ Configuration set category: ``mwcs_dtt_dvv``
 ``dvv_ac_error``
    str · default ``em0`` · one of ``em/em0``
 
-   Error column for AC pairs.
+   Error column for AC (autocorrelation) pairs: em for m, em0 for m0.
 
 .. _param-mwcs_dtt_dvv-dvv_quality_min:
 
@@ -768,21 +768,21 @@ Configuration set category: ``stretching``
 ``stretching_minlag``
    s · float · default ``5.0`` · essential
 
-   Minimum lag time
+   Start of the lag window (s) when ``stretching_lag`` = static. In dynamic mode the window starts at distance / ``stretching_v``.
 
 .. _param-stretching-stretching_width:
 
 ``stretching_width``
    s · float · default ``30.0`` · essential
 
-   Width of the time lag window
+   Length of the lag window (s), from its start.
 
 .. _param-stretching-stretching_lag:
 
 ``stretching_lag``
    str · default ``static`` · one of ``static/dynamic`` · essential
 
-   How the lag window is defined for stretching
+   static: window starts at ``stretching_minlag``; dynamic: at the interstation distance / ``stretching_v``.
 
 .. _param-stretching-stretching_v:
 
@@ -796,21 +796,21 @@ Configuration set category: ``stretching``
 ``stretching_sides``
    str · default ``both`` · one of ``both/left/right`` · essential
 
-   Which sides to use
+   Lags compared: both, left (negative lags) or right (positive lags).
 
 .. _param-stretching-stretching_max:
 
 ``stretching_max``
    fraction · float · default ``0.02`` · essential
 
-   Maximum stretching coefficient
+   Largest stretching tested, ± fraction (0.01 = ±1 %). A dv/v beyond it is not found.
 
 .. _param-stretching-stretching_nsteps:
 
 ``stretching_nsteps``
    int · default ``1000`` · essential
 
-   Number of stretching steps
+   Number of stretching values tested between −max and +max (resolution 2·max/nsteps).
 
 
 .. _stretching_dvv_params:
@@ -889,28 +889,28 @@ Configuration set category: ``wavelet``
 ``wct_freqmin``
    Hz · float · default ``0.1`` · essential
 
-   The lower frequency bound to apply WCT
+   Low end of the wavelet band (Hz). Inside the filter band.
 
 .. _param-wavelet-wct_freqmax:
 
 ``wct_freqmax``
    Hz · float · default ``1.0`` · essential
 
-   The upper frequency bound to apply WCT
+   High end of the wavelet band (Hz). Inside the filter band.
 
 .. _param-wavelet-wct_ns:
 
 ``wct_ns``
    float · default ``5`` · essential
 
-   Smoothing parameter in frequency
+   Smoothing of the coherence across scales (frequency); larger is smoother.
 
 .. _param-wavelet-wct_nt:
 
 ``wct_nt``
    float · default ``5`` · essential
 
-   Smoothing parameter in time
+   Smoothing of the coherence along time; larger is smoother.
 
 .. _param-wavelet-wct_vpo:
 
@@ -938,7 +938,7 @@ Configuration set category: ``wavelet``
 ``wavelet_type``
    str · default ``('Morlet',6.)``
 
-   Type of wavelet function used
+   Mother wavelet and its parameter, e.g. ('Morlet', 6.) (6 = number of oscillations).
 
 .. _param-wavelet-wct_compute_dtt:
 
@@ -974,7 +974,7 @@ Configuration set category: ``wavelet_dtt``
 ``wct_minlag``
    s · float · default ``5.0`` · essential
 
-   Minimum lag time
+   Start of the lag window (s) when ``wct_lag`` = static. In dynamic mode the window starts at distance / ``wct_v``.
 
 .. _param-wavelet_dtt-wct_width:
 
@@ -988,7 +988,7 @@ Configuration set category: ``wavelet_dtt``
 ``wct_lag``
    str · default ``static`` · one of ``static/dynamic`` · essential
 
-   How is the lag window defined for WCT
+   static: window starts at ``wct_minlag``; dynamic: at the interstation distance / ``wct_v``.
 
 .. _param-wavelet_dtt-wct_v:
 
@@ -1009,21 +1009,21 @@ Configuration set category: ``wavelet_dtt``
 ``wct_mincoh``
    0–1 · float · default ``0.0`` · essential
 
-   Minimum coherence on dt measurement
+   Points with a lower wavelet coherence are left out of the dt/t fit (0–1).
 
 .. _param-wavelet_dtt-wct_maxdt:
 
 ``wct_maxdt``
    s · float · default ``1.0`` · essential
 
-   Maximum dt values
+   Points with abs(dt) above this are left out of the dt/t fit (s).
 
 .. _param-wavelet_dtt-wct_codacycles:
 
 ``wct_codacycles``
    periods · int · default ``5`` · essential
 
-   Number of cycles of period
+   Width of the lag window in periods of each frequency: lag_min … lag_min + N·period.
 
 .. _param-wavelet_dtt-wct_min_nonzero:
 
@@ -1115,7 +1115,7 @@ Configuration set category: ``wavelet_dtt_dvv``
 ``dvv_output_percent``
    bool · default ``Y`` · one of ``Y/N`` · essential
 
-   Output dv/v in percent.
+   Y: dv/v in percent; N: as a fraction.
 
 
 .. _psd_params:
@@ -1194,5 +1194,5 @@ Configuration set category: ``psd_rms``
 ``psd_rms_type``
    str · default ``DISP`` · one of ``DISP/VEL/ACC`` · essential
 
-   What units do you want for the exported RMS
+   Ground-motion unit of the RMS: DISP (displacement), VEL (velocity) or ACC (acceleration).
 

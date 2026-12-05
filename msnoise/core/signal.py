@@ -1,4 +1,19 @@
-"""MSNoise signal processing, preprocessing helpers, and stacking utilities."""
+"""Signal processing used by the workers: stacking, gaps, wavelets, PSD.
+
+- stacking: :func:`stack` (linear, phase-weighted ``pws``, time-frequency
+  ``tfpws``), :func:`rolling_stack` (moving stacks), :func:`wiener_filt`
+  (2-D Wiener denoising of the CCF image)
+- preprocessing helpers: :func:`winsorizing`, :func:`getGaps`,
+  :func:`check_and_phase_shift`, :func:`make_same_length`,
+  :func:`preload_instrument_responses`
+- wavelet coherence (WCT): :func:`xwt`, :func:`apply_wct`,
+  :func:`compute_wct_dtt`, :func:`get_wct_avgcoh`
+- coherence and windows: :func:`getCoherence`, :func:`get_window`,
+  :func:`nextpow2`
+- PSD RMS: :func:`psd_rms`, :func:`psd_df_rms`
+
+The cross-correlation itself and MWCS are in :mod:`msnoise.core.compute`.
+"""
 
 __all__ = [
     "check_and_phase_shift",
@@ -95,6 +110,12 @@ def nextpow2(x):
 
 
 def check_and_phase_shift(trace, taper_length=20.0):
+    """Shift a trace by a fraction of a sample so its samples fall on
+    whole multiples of ``delta`` (needed before merging and decimating).
+
+    Traces shorter than ``4 * taper_length`` seconds are zeroed (too short to
+    taper safely). Works in place and returns the trace.
+    """
     # TODO replace this hard coded taper length
 
     import scipy.fft as sf
@@ -138,6 +159,14 @@ def check_and_phase_shift(trace, taper_length=20.0):
 
 
 def getGaps(stream, min_gap=None, max_gap=None):
+    """Gaps and overlaps between consecutive traces of the same id, like
+    :meth:`obspy.core.stream.Stream.get_gaps` but without printing.
+
+    :returns: list of ``[i, i+1, net, sta, loc, cha, t_end, t_start_next,
+        duration, n_samples]`` (``i``: trace index in the sorted stream;
+        negative duration for overlaps), filtered by ``min_gap`` /
+        ``max_gap`` (seconds) when given. The stream order is restored.
+    """
     # Create shallow copy of the traces to be able to sort them later on.
     copied_traces = copy.copy(stream.traces)
     stream.sort()

@@ -1355,6 +1355,12 @@ def create_station_pairs(stations):
 
 
 def main(init=False, nocc=False, after=False):
+    """Create jobs from the DataAvailability table (``msnoise new_jobs``).
+
+    New or modified data files make preprocess/CC jobs (or PSD jobs) for
+    their days; ``init`` treats every file as new. Downstream jobs are
+    created later, when upstream jobs finish (see :mod:`msnoise.core.workflow`).
+    """
     logger.info('*** Starting: New Jobs (Workflow-aware) ***')
 
     db = connect()

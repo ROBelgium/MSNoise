@@ -57,6 +57,7 @@ import time
 import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
+from .core.rotation import components_with_rotated, is_rotated_only
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch,
                              get_step_successors, get_t_axis, is_next_job_for_step,
                              massive_update_job, propagate_downstream,
@@ -149,11 +150,13 @@ def main(loglevel="INFO"):
         if station1 == station2:
             if not (params.filter.SC or params.filter.AC):
                 continue
-            components_to_compute = params.cc.components_to_compute_single_station
+            components_to_compute = components_with_rotated(
+                params, params.cc.components_to_compute_single_station)
         else:
             if not params.filter.CC:
                 continue
-            components_to_compute = params.cc.components_to_compute
+            components_to_compute = components_with_rotated(
+                params, params.cc.components_to_compute)
 
         mov_stacks = params.stack.mov_stack
         goal_sampling_rate = params.cc.cc_sampling_rate
@@ -254,6 +257,12 @@ def main(loglevel="INFO"):
                         else:
                             ori_waveform = ref
                     except FileNotFoundError as fp:
+                        if is_rotated_only(params, component):
+                            logger.warning(f"{station1}:{station2} {component}: no "
+                                           f"rotated reference (run 'msnoise cc "
+                                           f"rotate'; it needs the full Z/E/N tensor "
+                                           f"of the pair); skipped.")
+                            continue
                         logger.error(f"No reference stack {fp}: run 'msnoise cc "
                                      f"stack_refstack' (after 'msnoise cc stack') "
                                      f"before the wavelet step; these jobs are "

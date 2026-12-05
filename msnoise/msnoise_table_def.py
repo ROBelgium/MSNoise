@@ -479,6 +479,7 @@ def declare_tables(prefix=None):
             self.coordinates = coordinates
             self.used = used
             self.data_source_id = data_source_id
+            self.data_source_id = data_source_id
             for key, val in kwargs.items():
                 setattr(self, key, val)
 

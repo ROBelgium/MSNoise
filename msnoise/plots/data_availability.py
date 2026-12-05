@@ -35,6 +35,11 @@ register_matplotlib_converters()
 
 
 def main(chan, show=False, outfile=None, loglevel="INFO"):
+    """Plot which station/channel has data on which day.
+
+    :param chan: channel code (``HHZ``); ``?`` matches any character
+        (``HH?``: all HH channels).
+    """
     logger = get_logger('msnoise.plot_da', loglevel,
                         with_pid=True)
     db = connect()

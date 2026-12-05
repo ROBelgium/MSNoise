@@ -52,6 +52,12 @@ def _align_common_times(ccfs):
 
 
 def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
+    """Rotate the ZEN moving stacks and REFs of one filter→stack branch
+    into ``cc.rotation_components`` (``msnoise cc rotate``).
+
+    Needs all 9 ZEN components for each pair. Stops when the CC settings
+    break amplitudes (whitening, winsorizing) unless *force*.
+    """
     logger = get_logger("msnoise.cc_rotate", loglevel, with_pid=True)
     db = connect()
     result = MSNoiseResult.from_ids(db, preprocess=preprocess, cc=cc,

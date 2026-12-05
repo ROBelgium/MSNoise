@@ -1,10 +1,10 @@
 name,default,definition,type,possible_values,unit,level
 response_path,inventory,"Instrument correction file(s) location (path relative to db.ini), defaults to './inventory', i.e. a subfolder in the current project folder. All files in that folder will be parsed.",str,,,essential
 startdate,1970-01-01,Start Date to process: [1970-01-01]='since beginning of the archive',str,,,essential
-enddate,2100-01-01,End Date to process: [2100-01-01]='No end',str,,,essential
+enddate,2100-01-01,Last day to process (YYYY-MM-DD). 2100-01-01 = no end.,str,,,essential
 crondays,1,"Number of days to monitor with scan_archive, typically used in cron (should be a float representing a number of days, or a string designating weeks, days, and/or hours using the format 'Xw Xd Xh')",str,,days,advanced
 plugins,,Comma separated list of plugin names. Plugins names should be importable Python modules.,str,,,advanced
-hpc,N,Is MSNoise going to run on an HPC?,bool,Y/N,,advanced
+hpc,N,Y: workers do not create the jobs of the next step; run ``msnoise new_jobs --after <category>`` between steps (``run_workflow --hpc`` does it). For schedulers that run each step as a separate job.,bool,Y/N,,advanced
 output_folder,OUTPUT,Folder in which all the results will be output (base of the folder structure),str,,,essential
 fdsn_retries,3,Number of retry attempts for transient FDSN/EIDA network errors (timeout etc),int,,,advanced
 fdsn_min_coverage,0.5,Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0),float,,fraction,advanced
