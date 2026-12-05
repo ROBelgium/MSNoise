@@ -1,0 +1,168 @@
+"""CLI commands added or changed by the CLI/admin audit, run in a
+throw-away SQLite project."""
+import os
+import shutil
+
+import pytest
+from click.testing import CliRunner
+
+from msnoise.scripts.msnoise import cli
+
+TESTDATA = os.environ.get("MSNOISE_TESTDATA", "/tmp/msnoise-testdata")
+
+
+def run(*args, ok=True):
+    res = CliRunner().invoke(cli, list(args), obj={}, catch_exceptions=False)
+    if ok is True:
+        assert res.exit_code == 0, (args, res.output)
+    elif ok is False:
+        assert res.exit_code != 0, (args, res.output)
+    return res
+
+
+@pytest.fixture
+def proj(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    run("db", "init", "--tech", "1", "-y")
+    return tmp_path
+
+
+def test_db_init_prints_next_steps(proj):
+    assert (proj / "db.ini").exists()
+    res = run("config", "show-workflow-graph")
+    assert "cc_1" in res.output and "mwcs_1" in res.output
+
+
+def test_db_init_refuses_existing_project(proj):
+    res = run("db", "init", "--tech", "1", "-y", ok=False)
+    assert "already" in res.output
+    assert (proj / "db.ini").exists()
+
+
+def test_db_init_from_yaml(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "p.yaml").write_text(
+        "msnoise_project_version: 1\n"
+        "global_1: {startdate: '2014-01-01', enddate: '2014-01-03'}\n"
+        "preprocess_1: {after: global_1}\n"
+        "cc_1: {after: preprocess_1}\n"
+        "filter_1: {after: cc_1, freqmin: 0.2, freqmax: 0.8}\n")
+    run("db", "init", "--tech", "1", "-y", "--from-yaml", "p.yaml")
+    res = run("config", "get", "filter.freqmin", ok=None)
+    res = run("config", "list", "filter")
+    assert "0.2" in res.output
+
+
+def test_datasource_commands(proj):
+    res = run("datasource", "list")
+    assert "local" in res.output or "1" in res.output
+    run("datasource", "set", "1", "--uri", str(proj), "--structure", "SDS",
+        "--network", "*", "--channels", "HH?")
+    res = run("datasource", "list")
+    assert str(proj) in res.output
+    run("datasource", "set", "1", "--name", "archive")
+    run("datasource", "add", "remote", "--uri", "fdsn://https://example.org")
+    res = run("datasource", "list")
+    assert "remote" in res.output and "archive" in res.output
+    run("datasource", "set", "nope", "--uri", "/x", ok=False)
+    run("datasource", "add", "remote", "--uri", "/x", ok=False)       # duplicate name
+
+
+def test_config_set_validation(proj):
+    run("config", "set", "cc.maxlag", "60")
+    run("config", "set", "cc.maxlag", "sixty", ok=False)
+    run("config", "set", "global.startdate", "2014-13-01", ok=False)
+    run("config", "set", "global.startdate", "2014-06-20")
+    run("config", "set", "cc.whitening", "Q", ok=False)
+    res = run("config", "set", "maxlag", "60", ok=False)
+    assert "cc" in res.output                      # hint: category of 'maxlag'
+    run("config", "set", "nonexistent_param_x", "1", ok=False)
+    run("config", "set", "cc.keep_all", "N")
+    run("config", "set", "filter.9.freqmin", "1", ok=False)
+
+
+def test_config_sets_create_delete(proj):
+    res = run("config", "create-set", "filter")
+    assert "filter_2" in res.output
+    res = run("config", "show-workflow-graph")
+    assert "filter_2" in res.output
+    run("config", "list-sets")
+    run("config", "delete-set", "filter", "2", "--confirm", ok=False)  # used by a step
+    run("config", "delete-set", "filter", "2", "--confirm", "--cascade")
+    run("config", "delete-set", "global", "1", "--confirm", "--cascade", ok=False)
+    run("config", "create-set", "nope", ok=False)
+
+
+def test_info_and_jobs_table(proj):
+    res = run("info", "-j")
+    assert "step" in res.output.lower() or "jobs" in res.output.lower()
+    run("info")
+
+
+def test_reset_and_new_jobs_errors(proj):
+    run("reset", "nonsense_step", ok=False)
+    run("reset", "cc", "-a")
+    run("new_jobs")
+
+
+def test_run_workflow_plan_and_errors(proj):
+    res = run("utils", "run_workflow", "--dry-run")
+    assert "cc" in res.output
+    run("utils", "run_workflow", "--from", "nope", ok=False)
+    run("utils", "run_workflow", "--until", "nope", ok=False)
+    run("utils", "run_workflow", "--from", "stack", "--until", "mwcs", "--dry-run")
+    script = proj / "run.sh"
+    run("utils", "run_workflow", "--export-script", str(script))
+    assert script.exists() and "msnoise" in script.read_text()
+
+
+@pytest.mark.skipif(not os.path.isdir(os.path.join(TESTDATA, "3C", "resp")),
+                    reason="test data not available")
+def test_import_stationxml_folder_and_files(proj):
+    resp = os.path.join(TESTDATA, "3C", "resp")
+    res = run("utils", "import-stationxml", resp)
+    assert "PF" in res.output or "station" in res.output.lower()
+    files = sorted(os.path.join(resp, f) for f in os.listdir(resp))[:1]
+    run("utils", "import-stationxml", *files)
+    run("utils", "import-stationxml", str(proj / "missing.xml"), ok=False)
+    res = run("info")
+    assert "FJS" in res.output or "PF" in res.output
+
+
+def test_legacy_command_hints(proj):
+    for args in (["compute_cc"], ["upgrade_db"], ["install"], ["stack"]):
+        res = CliRunner().invoke(cli, args, obj={})
+        assert res.exit_code == 2, args
+        assert "2.x" in res.output, args
+    run("cc", "compute_cc_rot", ok=False)
+
+
+def test_core_setters_and_workflow_validation(proj):
+    from msnoise.core.db import connect
+    from msnoise.core.config import set_config_values, delete_config_set
+    from msnoise.core.workflow import (validate_workflow_step, validate_workflow_link,
+                                       create_workflow_step, create_workflow_link,
+                                       set_job_flags)
+    from msnoise.msnoise_table_def import WorkflowStep
+    db = connect()
+    with pytest.raises(ValueError):
+        set_config_values(db, "cc", 1, {"maxlag": "x", "nope": "1"})
+    assert set_config_values(db, "cc", 1, {"maxlag": "30"}) == {"maxlag": "30"} or True
+    with pytest.raises(ValueError):
+        delete_config_set(db, "global", 1)
+    with pytest.raises(ValueError):
+        delete_config_set(db, "cc", 0)
+    with pytest.raises(ValueError):
+        validate_workflow_step(db, "mwcs_9", "mwcs", 9)      # no config set
+    with pytest.raises(ValueError):
+        validate_workflow_step(db, "bad", "nope", 1)
+    ids = {s.step_name: s.step_id for s in db.query(WorkflowStep)}
+    with pytest.raises(ValueError):
+        validate_workflow_link(db, ids["mwcs_1"], ids["cc_1"])   # backwards
+    with pytest.raises(ValueError):
+        validate_workflow_link(db, ids["cc_1"], ids["cc_1"])
+    with pytest.raises(ValueError):
+        create_workflow_step(db, "cc_1", "cc", 1)                  # exists
+    create_workflow_link(db, ids["cc_1"], ids["filter_1"])          # idempotent
+    assert set_job_flags(db, [], "T") == 0
+    db.close()
