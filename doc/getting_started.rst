@@ -153,6 +153,7 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
 
   ``add-band`` copies the whole branch of ``filter_1`` and sets every band
   parameter (MWCS, wavelet, dv/v) of the copy to 1–2 Hz.
+  ``msnoise config remove-band 2`` deletes it again.
 * Check the parameters at any time with ``msnoise config check``: it
   reports bands outside their filter, lag windows longer than ``maxlag``,
   missing components, reference periods outside the data, etc.
