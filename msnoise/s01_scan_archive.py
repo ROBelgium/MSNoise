@@ -503,9 +503,10 @@ def parse_crondays(crondays):
         delta_days = 7 * int(match.group(1) or 0) + int(match.group(2) or 0)
         delta_seconds = 3600 * int(match.group(3) or 0)
     else:
-        # Use abs() to accept negative values for
-        # backward compatibility with MSNoise < 1.6.
-        delta_days = abs(crondays)
+        if crondays < 0:
+            raise FatalError("crondays must be positive (days, or e.g. "
+                             "'1w 2d 3h')")
+        delta_days = crondays
         delta_seconds = 0
     return datetime.timedelta(days=delta_days, seconds=delta_seconds)
 

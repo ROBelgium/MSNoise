@@ -1429,9 +1429,9 @@ def test_99210_crondays_positive_float():
     parsed_crondays = parse_crondays('2.5')
     assert parsed_crondays == datetime.timedelta(days=2.5)
 
-def test_99211_crondays_negative_float():
-    parsed_crondays = parse_crondays('-3')
-    assert parsed_crondays == datetime.timedelta(days=3)
+def test_99211_crondays_negative_rejected():
+    with pytest.raises(FatalError):
+        parse_crondays('-3')
 
 def test_99212_crondays_weeks():
     parsed_crondays = parse_crondays('2w')

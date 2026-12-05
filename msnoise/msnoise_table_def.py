@@ -13,15 +13,8 @@ from sqlalchemy.sql import text
 
 # Workflow topology lives in core/workflow.py.
 # Use get_workflow_chains() / get_workflow_order() / get_step_abbrevs() /
-# get_category_display_info() from msnoise.core.workflow.
-#
-# The WORKFLOW_CHAINS and WORKFLOW_ORDER names are kept here only as aliases
-# pointing to the authoritative objects in workflow.py, available via the
-# msnoise.api namespace.  Do not duplicate the data here.
-#
-# Note: we cannot import from core.workflow here (circular import — workflow.py
-# imports from msnoise_table_def.py).  Consumers that need WORKFLOW_CHAINS /
-# WORKFLOW_ORDER should import from msnoise.core.workflow directly.
+# get_category_display_info() from msnoise.core.workflow (not importable
+# here: workflow.py imports this module).
 
 
 def declare_tables(prefix=None):
