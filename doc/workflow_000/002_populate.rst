@@ -5,8 +5,46 @@
 Managing Stations
 =================
 
-In MSNoise 2.x, stations and their metadata are managed via the
-:ref:`webadmin` and the ``msnoise utils import-stationxml`` command.
+Stations are managed with ``msnoise station``, ``msnoise utils
+import-stationxml`` or the :ref:`webadmin` (Stations table). Only stations with
+``used=Y`` are scanned and processed.
+
+A few stations of a large archive
+---------------------------------
+
+Add the stations by hand before scanning: ``scan_archive`` then reads only
+their folders, not the whole archive.
+
+.. code-block:: sh
+
+    msnoise station add BE.UCC BE.MEM BE.RCHB --chan HHZ,HHE,HHN --loc 00
+    msnoise scan_archive --init
+    msnoise station list                 # files found per station
+
+Coordinates are needed for distances and rotation. Import StationXML later
+(it fills coordinates and keeps your channel and location choice), or set them:
+
+.. code-block:: sh
+
+    msnoise station set BE.UCC x=4.36 y=50.80 altitude=105
+
+Change or remove stations
+-------------------------
+
+``station set`` takes a NET.STA pattern and ``key=value`` pairs. Keys:
+``used``, ``loc``, ``chan``, ``x``, ``y``, ``altitude``, ``coordinates``,
+``source``. An empty value (``chan=``) means all.
+
+.. code-block:: sh
+
+    msnoise station set "*" used=N          # stop all stations…
+    msnoise station set "BE.U*" used=Y      # …then pick some
+    msnoise station set BE.UCC source=fdsn_be
+    msnoise station remove XX.TEST          # stations without scanned data
+
+A station with scanned data is removed only with ``--force``; ``used=N`` is
+usually what you want. Unused stations get no new jobs; existing results are
+kept.
 
 Importing station metadata
 --------------------------
@@ -34,7 +72,8 @@ remote FDSN/EIDA service).  See :ref:`workflow_concepts` for the full
 
 .. code-block:: sh
 
-    msnoise admin   # → Data Sources → Stations
+    msnoise datasource add fdsn_be --uri fdsn://https://eida.orfeus-eu.org
+    msnoise station set "BE.*" source=fdsn_be
 
 .. _populate-expert:
 
@@ -43,7 +82,7 @@ Stations from the scanned files
 
 Without StationXML, the station table can be filled from the files already
 scanned into the data availability table (coordinates are then 0, 0: set them
-in the web admin, Stations table, or import StationXML later):
+with ``msnoise station set``, or import StationXML later):
 
 .. code-block:: sh
 

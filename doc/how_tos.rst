@@ -316,8 +316,8 @@ Declare one data source per archive, and assign stations to them:
     msnoise datasource list
     msnoise scan_archive --init
 
-Stations use the default data source (``local``) unless their
-``data_source_id`` is set (web admin, Stations table).
+Stations use the default data source (``local``) unless set otherwise:
+``msnoise station set "XX.*" source=archive2``.
 
 
 How to duplicate/dump the MSNoise configuration
