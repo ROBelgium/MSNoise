@@ -233,3 +233,10 @@ details.del > summary::-webkit-details-marker { display: none; }
   .page-head .btn-group { flex-wrap: wrap; }
 }
 .graph svg .bd { font-size: 11px; fill: var(--accent); }
+.graph svg path.scoped { stroke: var(--accent); stroke-dasharray: 6 4; stroke-width: 1.8; }
+.graph svg path.pair { stroke-dasharray: 2 3; }
+.graph svg text.via { font-family: "Plex Mono", monospace; font-size: 10px; fill: var(--accent);
+  paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.links-tbl td { vertical-align: middle; }
+.via-list { max-height: 220px; overflow-y: auto; margin-bottom: .5rem; }
+details.del { position: relative; display: inline-block; }

@@ -15,6 +15,13 @@ Friendly interface and checks (2026-12-05):
   (bands, Nyquist, lag windows vs maxlag, components, reference period,
   rolling reference overlap, workflow wiring, data sources...).
   run_workflow runs it first (--no-check to skip).
+* Lineage-scoped links (new table workflow_link_scopes, created by
+  msnoise db upgrade): a link can be limited to lineages through given
+  steps, e.g. mwcs_1 shared by two stacks but mwcs_dtt_1 only after
+  stack_1; or two bands sharing stack_1 / refstack_1 with one MWCS set per
+  band. msnoise config link FROM TO --via STEP / --all, msnoise config
+  links, YAML 'via:', Workflow page. Paths refstack → mwcs without a
+  moving stack are no longer listed as lineages.
 * msnoise config add-band FMIN FMAX: a new frequency band as a complete,
   independent branch (filter, stacks, reference, MWCS, stretching,
   wavelet, dv/v with the band parameters set).
