@@ -166,6 +166,9 @@ Archives made with earlier 2.0 versions must be exported again.
   back from the window-end labels and clipped to the project dates. A
   multi-level import rebuilds every level present; the command prints
   the matching "new_jobs --after" step.
+* Link scopes (via) are honoured: outputs of lineages a scope excludes
+  (left on disk from before the scope) are not exported, listed or given
+  jobs.
 * MSNoiseProject.list: typed parameters from project.yaml (strings before,
   get_ccf/get_ref crashed), with the global layer; lineages without the
   output folder name; cc and filter return the filter_N folders;
