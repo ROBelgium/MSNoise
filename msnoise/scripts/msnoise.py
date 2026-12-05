@@ -328,15 +328,32 @@ _LEGACY_1X = {
     "compute_dtt": "msnoise cc dtt compute_mwcs_dtt  (then: msnoise cc dtt dvv compute_mwcs_dtt_dvv)",
     "compute_stretching": "msnoise cc dtt compute_stretching",
     "bugreport": "msnoise utils bugreport",
+    "upgrade-db": "msnoise db upgrade",
+    "compute_cc_rot": "msnoise cc compute_cc, then msnoise cc stack, then msnoise cc rotate",
+    "test": "msnoise utils test",
+    "jupyter": "msnoise utils jupyter",
+}
+
+# 1.x "msnoise plot X" -> 2.x location; registered on the plot group below
+_LEGACY_1X_PLOT = {
+    "dvv": "msnoise cc dtt dvv plot mwcs_dvv  (also stretching_dvv, wavelet_dvv)",
+    "ccftime": "msnoise cc plot ccftime NET.STA.LOC NET.STA.LOC",
+    "interferogram": "msnoise cc plot interferogram NET.STA.LOC NET.STA.LOC",
+    "distance": "msnoise cc plot distance",
+    "mwcs": "msnoise cc dtt plot mwcs NET.STA.LOC NET.STA.LOC",
+    "dtt": "msnoise cc dtt plot mwcs_dtt_day NET.STA.LOC NET.STA.LOC DAY",
+    "timing": "msnoise cc dtt plot mwcs_dtt_timing",
+    "spectime": "msnoise cc plot spectime NET.STA.LOC NET.STA.LOC",
 }
 
 
-def _make_legacy(old, new):
-    @cli.command(name=old, hidden=True,
+def _make_legacy(old, new, group=None, prefix=""):
+    group = group or cli
+    @group.command(name=old, hidden=True,
                  context_settings=dict(ignore_unknown_options=True,
                                        allow_extra_args=True))
     def _legacy():
-        click.secho(f"'msnoise {old}' is a MSNoise 1.x command. In 2.x use: {new}\n"
+        click.secho(f"'msnoise {prefix}{old}' is a MSNoise 1.x command. In 2.x use: {new}\n"
                     f"Or run the whole workflow with 'msnoise utils run_workflow'.",
                     fg='yellow', err=True)
         sys.exit(2)
@@ -725,6 +742,18 @@ def db_upgrade():
     dbini = read_db_inifile()
     prefix = (dbini.prefix + '_') if dbini.prefix != '' else ''
 
+    from sqlalchemy import inspect as _sa_inspect
+    _cols = {c["name"] for c in _sa_inspect(db.get_bind()).get_columns(
+        f"{prefix}config")} if _sa_inspect(db.get_bind()).has_table(
+        f"{prefix}config") else set()
+    if _cols and "category" not in _cols:
+        db.close()
+        raise click.ClickException(
+            "This is a MSNoise 1.x database: 2.x cannot upgrade it in place. "
+            "Create a new 2.x project in another folder ('msnoise db init'), "
+            "then copy your settings and stations (see the 'Coming from "
+            "MSNoise 1.x' page of the documentation).")
+
     config_dir = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         "config"
@@ -949,6 +978,10 @@ def config():
     pass
 
 
+
+_make_legacy("gui", "msnoise admin  (web interface on http://127.0.0.1:5000)",
+             group=config, prefix="config ")
+
 @config.command(name='sync')
 def config_sync():
     """
@@ -988,9 +1021,10 @@ def config_sync():
     db.close()
 
 
-@config.command(name='set')
+@config.command(name='set',
+                context_settings={"ignore_unknown_options": True})
 @click.argument('key')
-@click.argument('value')
+@click.argument('value', required=False)
 @click.pass_context
 def config_set(ctx, key, value):
     """Set a configuration parameter using dot notation.
@@ -1008,10 +1042,16 @@ def config_set(ctx, key, value):
       msnoise config set cc.2.cc_sampling_rate 25
       msnoise config set mwcs.2.mwcs_wlen 10
       msnoise config set global.hpc Y
+      msnoise config set refstack.ref_begin -5    (negative values work)
     """
     from ..core.config import parse_config_key, set_config_value
     from ..core.db import connect
 
+    if value is None:
+        if "=" in key:  # 1.x form: msnoise config set name=value
+            key, value = key.split("=", 1)
+        else:
+            raise click.UsageError("Missing VALUE: msnoise config set KEY VALUE")
     try:
         category, set_number, name = parse_config_key(key)
     except ValueError as e:
@@ -1731,6 +1771,10 @@ dvvid_option   = click.option('-D', '--dvvid', default=1,
                                help='DVV aggregate config set number')
 
 
+
+for _old, _new in _LEGACY_1X_PLOT.items():
+    _make_legacy(_old, _new, group=plot, prefix="plot ")
+
 @plot.command(name='data_availability')
 @click.option('-c', '--chan', default="?HZ", help="Channel, you can use the ? wildcard, e.g. '?HZ' (default) or "
                                                   "'HH?', etc.")
@@ -1791,13 +1835,21 @@ def cc():
 
 
 @cc.command()
+@click.option("-t", "--threads", "old_threads", default=None, type=int,
+              hidden=True)
+@click.option("-v", "old_verbose", count=True, hidden=True)
 @click.pass_context
-def preprocess(ctx):
+def preprocess(ctx, old_threads, old_verbose):
     """Run the preprocessing jobs (preprocess_N).
 
     Parallel workers and verbosity are top-level options:
     'msnoise -t 4 -v cc preprocess'.
     """
+    if old_threads is not None or old_verbose:
+        click.echo("⚠ 'cc preprocess -t/--threads/-v' is deprecated: use "
+                   "'msnoise -t N -v cc preprocess'.", err=True)
+        if old_threads is not None:
+            ctx.obj["MSNOISE_threads"] = old_threads
     from ..s02_preprocessing import main
     run_threaded(main, ctx)
 
@@ -2477,7 +2529,16 @@ try:
 except DBConfigNotFoundError:
     plugins = None
 except sqlalchemy.exc.OperationalError as e:
-    logging.critical('Unable to read project configuration: error connecting to the database:{}'.format(str(e)))
+    if "no such column: config." in str(e) or "Unknown column 'config." in str(e) \
+            or ("column" in str(e) and "config.ref" in str(e)):
+        sys.stderr.write(
+            "This folder holds a MSNoise 1.x database: MSNoise 2.x cannot read "
+            "or upgrade it in place.\nCreate a new 2.x project in another "
+            "folder ('msnoise db init') and copy your settings and stations "
+            "(see 'Coming from MSNoise 1.x' in the documentation).\n")
+    else:
+        logging.critical('Unable to read project configuration: error '
+                         'connecting to the database: {}'.format(str(e)))
     sys.exit(1)
 
 if plugins:
@@ -3239,15 +3300,14 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         new_failed = _failed_jobs(step.category) - failed_before
 
         if result.returncode == 0 and new_failed > 0:
+            # some jobs failed (e.g. a pair without REF), the step itself
+            # ran: keep going for the other pairs, report at the end
             detail = f"{new_failed} job(s) Failed"
             click.echo(f"      ⚠ done in {elapsed:.1f}s — {detail} "
                        f"(inspect with 'msnoise info -j', retry with "
                        f"'msnoise reset {step.category}')", err=True)
             results.append((step.category, "fail", elapsed, detail))
             failed_cats.append(step.category)
-            if on_failure == "stop":
-                click.echo("      Stopping (--on-failure=stop).", err=True)
-                break
         elif result.returncode == 0:
             click.echo(f"      ✓ done in {elapsed:.1f}s")
             results.append((step.category, "ok", elapsed, None))

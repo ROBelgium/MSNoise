@@ -732,6 +732,39 @@ def delete_config_set(session, set_name, set_number, cascade=False):
 _DATE_PARAMS = ("startdate", "enddate", "ref_begin", "ref_end")
 
 
+def _check_mov_stack(value):
+    """Raise ValueError unless *value* is a list of (window, step) pairs."""
+    import ast
+    import pandas as pd
+    hint = ("expects (window, step) pairs, e.g. \"(('1D','1D'),('5D','1D'))\"")
+    try:
+        ms = ast.literal_eval(value)
+    except (ValueError, SyntaxError):
+        ms = None
+    if isinstance(ms, (int, float)) or (isinstance(ms, tuple) and ms
+                                        and all(isinstance(m, (int, float)) for m in ms)):
+        days = ms if isinstance(ms, tuple) else (ms,)
+        sug = ",".join(f"('{int(d)}D','1D')" for d in days)
+        raise ValueError(f"mov_stack {hint}. The 1.x value {value!r} is "
+                         f"\"({sug},)\" in 2.x.")
+    if isinstance(ms, (list, tuple)) and ms and not isinstance(ms[0], (list, tuple)):
+        ms = [ms]
+    ok = isinstance(ms, (list, tuple)) and len(ms) > 0
+    if ok:
+        for m in ms:
+            if not (isinstance(m, (list, tuple)) and len(m) == 2
+                    and all(isinstance(x, str) for x in m)):
+                ok = False
+                break
+            try:
+                if any(pd.to_timedelta(x) <= pd.Timedelta(0) for x in m):
+                    ok = False
+            except (ValueError, TypeError):
+                ok = False
+    if not ok:
+        raise ValueError(f"mov_stack {hint}. Got {value!r}.")
+
+
 def _validate_config_row(row, raw):
     """Return the string to store for config *row* given user input *raw*.
 
@@ -758,6 +791,8 @@ def _validate_config_row(row, raw):
                 allowed = ("YYYY-MM-DD or a negative integer (rolling)"
                            if row.name in ("ref_begin", "ref_end") else "YYYY-MM-DD")
                 raise ValueError(f"'{row.name}' expects {allowed}. Got {v!r}.")
+    if row.name == "mov_stack" and value.strip():
+        _check_mov_stack(value)
     if ptype != "bool" and row.possible_values:
         valid = [v.strip() for v in str(row.possible_values).split("/")
                  if v.strip()]
