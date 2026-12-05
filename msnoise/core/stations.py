@@ -858,16 +858,12 @@ def import_stationxml(session, path_or_url, data_source_id=None,
             )
 
     return created, updated, saved_path
-    session.commit()
-    logger.info(f"StationXML import done: {created} created, {updated} updated")
-    return created, updated
 
 def get_waveform_path(session, da):
     """Reconstruct the full absolute path for a DataAvailability record.
 
-    Joins ``DataSource.uri`` with ``da.path`` and ``da.file``.  If the DA
-    record has no ``data_source_id`` (legacy or NULL), falls back to treating
-    ``da.path`` as an absolute path (backward-compatible behaviour).
+    Joins ``DataSource.uri`` with ``da.path`` and ``da.file``. A record
+    without ``data_source_id`` uses the project default data source.
 
     :param session: SQLAlchemy session.
     :param da: :class:`~msnoise.msnoise_table_def.DataAvailability` ORM object.
@@ -878,8 +874,7 @@ def get_waveform_path(session, da):
         ds = get_data_source(session, id=da.data_source_id)
     else:
         ds = get_default_data_source(session)
-    root = ds.uri if ds and ds.uri else ""
-    return os.path.join(root, da.path, da.file) if root else os.path.join(da.path, da.file)
+    return os.path.join(ds.uri if ds and ds.uri else "", da.path, da.file)
 
 
 def read_waveforms_from_availability(session, da_records, t_start, t_end, logger=None):

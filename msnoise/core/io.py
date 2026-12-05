@@ -27,7 +27,6 @@ __all__ = [
     "aggregate_dvv_pairs",
     "psd_ppsd_to_dataframe",
     "psd_ppsd_to_dataset",
-    "psd_read_results",
     "save_daily_ccf",
     "xr_get_ccf",
     "xr_get_ccf_all",
@@ -1321,53 +1320,6 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
 # ============================================================
 
 
-def psd_read_results(net, sta, loc, chan, datelist, format='PPSD', use_cache=True):
-    """Legacy (1.x) reader: merge daily PPSD ``.npz`` files from
-    ``PSD/NPZ/``. 2.x stores PSDs as NetCDF: use :func:`xr_load_psd`.
-    Kept for old projects; not used by the workflow.
-    """
-    from obspy.signal import PPSD
-    if loc == "--":
-        loc = ""
-    fn = "%s.%s.%s.%s-%s_%s.npz" % (net, sta, loc, chan, datelist[0], datelist[-1])
-    import tempfile
-    fn = os.path.join(tempfile.gettempdir(), "MSNOISE-PSD", fn)
-    if use_cache and os.path.isfile(fn):
-        logging.debug("I found this cool file: %s" % fn)
-        ppsd = PPSD.load_npz(fn)
-    else:
-        first = True
-        ppsd = None
-        for day in datelist:
-            jday = int(day.strftime("%j"))
-            toglob = os.path.join('PSD', 'NPZ', "%s" % day.year, net, sta,
-                                  chan + ".D", "%s.%s.%s.%s.D.%s.%03i.npz" % (
-                                  net, sta, loc, chan, day.year, jday))
-            files = glob.glob(toglob)
-            if not len(files):
-                logging.error("No files found for %s.%s.%s.%s: %s" % (
-                net, sta, loc, chan, day))
-                continue
-            file = files[0]
-            if os.path.isfile(file):
-                if first:
-                    ppsd = PPSD.load_npz(file)
-                    first = False
-                else:
-                    try:
-                        ppsd.add_npz(file)
-                    except Exception:
-                        pass
-    if not ppsd:
-        return None
-    if use_cache:
-        if not os.path.isdir(os.path.split(fn)[0]):
-            os.makedirs(os.path.split(fn)[0], exist_ok=True)
-        ppsd.save_npz(fn[:-4])
-    return ppsd
-
-
-
 def psd_ppsd_to_dataframe(ppsd):
     """ObsPy PPSD → :class:`pandas.DataFrame` (rows: times, columns: period
     bin centres, values: dB). See :func:`psd_ppsd_to_dataset` for xarray.
@@ -1443,53 +1395,21 @@ def xr_load_psd(root, lineage, step_name, seed_id, day):
     return xr.open_dataset(fn)
 
 
-def xr_save_rms(root, lineage, step_name, seed_id, dataframe):
+def xr_save_rms(root, lineage, step_name, seed_id, ds):
     """Save per-station PSD RMS results to a NetCDF file.
 
-    Accepts either a :class:`~pandas.DataFrame` (legacy, index = DatetimeIndex,
-    columns = band labels) or an :class:`xarray.Dataset` with a ``RMS``
-    variable and dims ``(times, bands)``.
+    :param ds: :class:`xarray.Dataset` with a ``RMS`` variable and dims
+        ``(times, bands)`` (from :func:`~msnoise.core.signal.psd_df_rms`);
+        times already in the file are replaced, new ones added.
     """
     fn = os.path.join(root, *lineage, step_name, "_output", seed_id, "RMS.nc")
     os.makedirs(os.path.dirname(fn), exist_ok=True)
-
-    # ── Dataset path (new, xarray-native) ──────────────────────────────
-    if isinstance(dataframe, xr.Dataset):
-        if os.path.isfile(fn):
-            existing_ds = xr.load_dataset(fn)
-            merged = _xr_insert_or_update(existing_ds, dataframe)
-            _xr_save_and_close(merged, fn)
-        else:
-            _xr_save_and_close(dataframe, fn)
-        return
-
-    # ── DataFrame path (legacy compat) ─────────────────────────────────
-    bands = list(dataframe.columns.astype(str))
-    times = pd.DatetimeIndex(dataframe.index)
-
     if os.path.isfile(fn):
-        existing_ds = xr_load_rms(root, lineage, step_name, seed_id)
-        if existing_ds is not None:
-            existing_ds.load()  # materialise before converting
-            existing = pd.DataFrame(
-                existing_ds.RMS.values,
-                index=pd.DatetimeIndex(existing_ds.RMS.coords["times"].values),
-                columns=list(existing_ds.RMS.coords["bands"].values),
-            )
-            existing_ds.close()
-            existing = existing[~existing.index.isin(times)]
-            dataframe = pd.concat([existing, dataframe]).sort_index()
-            bands = list(dataframe.columns.astype(str))
-            times = pd.DatetimeIndex(dataframe.index)
-
-    da = xr.DataArray(
-        dataframe.values.astype(float),
-        coords=[times, bands],
-        dims=["times", "bands"],
-        name="RMS",
-    )
-    _xr_save_and_close(da.to_dataset(name=da.name or "data"), fn)
-
+        existing_ds = xr.load_dataset(fn)
+        merged = _xr_insert_or_update(existing_ds, ds)
+        _xr_save_and_close(merged, fn)
+    else:
+        _xr_save_and_close(ds, fn)
 
 
 def xr_load_rms(root, lineage, step_name, seed_id):
