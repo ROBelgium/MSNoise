@@ -96,6 +96,12 @@ from .core.rotation import components_with_rotated, is_rotated_only
 
 @resilient_worker
 def main(loglevel="INFO"):
+    """Worker of ``msnoise cc dtt compute_mwcs``: claims MWCS batches (one pair, a set of days), compares each moving stack with the reference window by window, writes delay, error and coherence per lag window.
+
+    Runs until no job of the category is To do. Wrapped by
+    :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is
+    marked Failed and the worker continues.
+    """
     logger = get_logger('msnoise.mwcs', loglevel, with_pid=True)
     logger.info('*** Starting: Compute MWCS ***')
 

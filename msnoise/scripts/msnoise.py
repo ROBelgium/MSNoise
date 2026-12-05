@@ -2438,21 +2438,46 @@ comp_option = click.option('-c', '--comp', default="ZZ", help='Components (ZZ, Z
 @click.pass_context
 @preprocessid_option
 @ccid_option
-@filterid_option
-@stackid_option
+@click.option('-f', '--filterid', default=None, type=int,
+              help='Filter set (default: every filter/stack pair of the workflow)')
+@click.option('-m', '--stackid', default=None, type=int,
+              help='Stack set (default: every filter/stack pair of the workflow)')
 @click.option('--force', is_flag=True,
               help='Rotate even if the configuration does not preserve the '
                    'relative amplitudes of Z, E and N')
 def cc_rotate(ctx, preprocessid, ccid, filterid, stackid, force):
     """Rotate stacked CCF tensors into R/T components (ZR, ZT, RR, RT, TT).
 
-    Requires the full base tensor (ZZ..NN) to be computed: set
-    cc.components_to_compute (inter-station) and/or
-    cc.components_to_compute_single_station accordingly.
+    Run it after the stacks and references, before MWCS / stretching /
+    wavelet. Without -f/-m it rotates every filter → stack branch of the
+    workflow. Needs the full Z/E/N tensor: all 9 combinations in
+    cc.components_to_compute (and components_to_compute_single_station for
+    SC/AC pairs).
     """
+    from ..core.db import connect
+    from ..msnoise_table_def import WorkflowLink, WorkflowStep
     from ..s04_rotate import main
-    if main(preprocess=preprocessid, cc=ccid, filter=filterid, stack=stackid,
-            force=force) is False:
+    db = connect()
+    steps = {s.step_id: s for s in db.query(WorkflowStep)}
+    branches = sorted(
+        (steps[l.from_step_id].set_number, steps[l.to_step_id].set_number)
+        for l in db.query(WorkflowLink)
+        if steps[l.from_step_id].category == "filter"
+        and steps[l.to_step_id].category == "stack")
+    db.close()
+    todo = [(f, m) for f, m in branches
+            if (filterid is None or f == filterid) and (stackid is None or m == stackid)]
+    if not todo:
+        raise click.ClickException(
+            "No filter → stack branch matches -f/-m. Branches: "
+            + (", ".join(f"-f {f} -m {m}" for f, m in branches) or "none"))
+    ok = True
+    for f, m in todo:
+        click.echo(f"filter_{f} → stack_{m}")
+        if main(preprocess=preprocessid, cc=ccid, filter=f, stack=m,
+                force=force) is False:
+            ok = False
+    if not ok:
         ctx.exit(1)
 
 

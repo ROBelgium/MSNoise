@@ -6,6 +6,7 @@ import sys
 import importlib
 
 def ispresent(module, how=None):
+    """``[X] module: version`` when installed, ``[ ] module`` otherwise."""
     try:
         ver = importlib.metadata.version(module)
         if ver:
@@ -17,6 +18,10 @@ def ispresent(module, how=None):
 
 
 def main(system=False, modules=False, env=False, all=False, show=True):
+    """Text report for bug reports (``msnoise utils bugreport``): system,
+    Python packages, environment variables (values of variables whose name
+    contains PASS, TOKEN, SECRET or KEY are hidden). Printed when ``show``,
+    else returned as a list of lines."""
     output = []
     output += "\n" + "************* Computer Report *************"
     
@@ -100,6 +105,9 @@ def main(system=False, modules=False, env=False, all=False, show=True):
 
         for key in os.environ.keys():
             output += "\n" + key
+            if any(w in key.upper() for w in ("PASS", "TOKEN", "SECRET", "KEY")):
+                output += "\n  (hidden)"
+                continue
             for value in os.environ[key].split(';'):
                 if os.path.isdir(value) or os.path.isfile(value) :
                     dir = "[X]"
