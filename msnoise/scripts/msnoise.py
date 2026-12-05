@@ -1297,7 +1297,16 @@ def config_set(ctx, key, value):
             if "not found" in str(e):
                 cats = sorted({r.category for r in db.query(Config)
                                .filter(Config.name == name)})
-                if cats:
+                sets = sorted({n for (n,) in db.query(Config.set_number)
+                               .filter(Config.category == category,
+                                       Config.name == name)})
+                if sets and set_number not in sets:
+                    how = ("msnoise config add-band FMIN FMAX" if category == "filter"
+                           else f"msnoise config create-set {category}")
+                    click.echo(f"{category}_{set_number} does not exist (sets: "
+                               f"{', '.join(f'{category}_{n}' for n in sets)}). "
+                               f"Create one with '{how}'.", err=True)
+                elif cats:
                     click.echo(f"'{name}' exists in: {', '.join(cats)}. Use e.g. "
                                f"'msnoise config set {cats[0]}.{name} {value}' "
                                f"(or {cats[0]}.N.{name} for set N).", err=True)
