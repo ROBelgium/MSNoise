@@ -1031,6 +1031,36 @@ def _print_issues(issues):
             click.echo(f"    → {i.fix}", err=i.level != "info")
 
 
+@config.command(name='add-band')
+@click.argument('freqmin', type=float)
+@click.argument('freqmax', type=float)
+@click.option('--from-filter', 'from_filter', default=1, show_default=True,
+              help='Filter set whose branch is copied.')
+@click.pass_context
+def config_add_band(ctx, freqmin, freqmax, from_filter):
+    """Add a frequency band FREQMIN–FREQMAX (Hz) as a new processing branch.
+
+    Copies filter_N and everything downstream of it (stack, reference,
+    MWCS, stretching, wavelet, dv/v) with the band set to FREQMIN–FREQMAX,
+    so each band has its own dv/v parameters. Then recompute the
+    cross-correlations: msnoise reset cc -a -d && msnoise utils run_workflow
+    """
+    from ..core.actions import add_frequency_band
+    from ..core.db import connect
+    db = connect()
+    try:
+        names = add_frequency_band(db, freqmin, freqmax, from_filter)
+    except ValueError as e:
+        db.close()
+        raise click.ClickException(str(e))
+    click.echo(f"✓ New {freqmin:g}–{freqmax:g} Hz branch:")
+    for old, new in names.items():
+        click.echo(f"    {old:>20s} → {new}")
+    click.echo("  Check it: msnoise config check")
+    click.echo("  Compute it: msnoise reset cc -a -d && msnoise utils run_workflow")
+    db.close()
+
+
 @config.command(name='check')
 @click.option('--json', 'as_json', is_flag=True, help='Print the issues as JSON.')
 @click.option('--all', 'show_info', is_flag=True, help='Also show remarks (info).')

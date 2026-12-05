@@ -122,3 +122,22 @@ def test_cli_check_exit_code(project):
     _set(project, "filter.freqmax", "12")
     res = CliRunner().invoke(cli, ["config", "check", "--json"], obj={})
     assert res.exit_code == 1 and "filter.nyquist" in res.output
+
+
+def test_add_frequency_band_is_independent_and_clean(project):
+    from msnoise.core.actions import add_frequency_band
+    from msnoise.core.checks import check_project
+    from msnoise.msnoise_table_def import WorkflowLink, WorkflowStep
+    names = add_frequency_band(project, 1.0, 2.0)
+    assert names["filter_1"] == "filter_2" and names["mwcs_1"] == "mwcs_2"
+    assert [i for i in check_project(project) if i.level == "error"] == []
+    ids = {s.step_name: s.step_id for s in project.query(WorkflowStep).all()}
+    links = {(l.from_step_id, l.to_step_id) for l in project.query(WorkflowLink).all()}
+    assert (ids["cc_1"], ids["filter_2"]) in links
+    assert (ids["filter_2"], ids["stack_2"]) in links
+    assert (ids["refstack_2"], ids["mwcs_2"]) in links
+    assert (ids["refstack_1"], ids["mwcs_2"]) not in links   # independent
+    from msnoise.core.config import get_config
+    assert float(get_config(project, "freqmin", category="mwcs", set_number=2)) == 1.0
+    assert float(get_config(project, "wct_dtt_freqmax", category="wavelet_dtt",
+                            set_number=2)) == 2.0
