@@ -1,6 +1,24 @@
 master
 ======
 
+Friendly interface and checks (2026-12-05):
+
+* msnoise admin opens a new web interface: one page per processing step
+  with plain-language help, essential / advanced parameters, checks of the
+  values while typing and interactive previews of their effect (filter
+  responses, normalisation, whitening, lag windows on the project's own
+  reference, MWCS windows, stretching range, wavelet windows, moving-stack
+  and reference timelines, dv/v); overview with a getting-started
+  checklist and progress; workflow graph; jobs; stations; results. The
+  raw tables stay under /admin/. Works offline (assets bundled).
+* msnoise config check: parameters that are valid alone but wrong together
+  (bands, Nyquist, lag windows vs maxlag, components, reference period,
+  rolling reference overlap, workflow wiring, data sources...).
+  run_workflow runs it first (--no-check to skip).
+* msnoise config add-band FMIN FMAX: a new frequency band as a complete,
+  independent branch (filter, stacks, reference, MWCS, stretching,
+  wavelet, dv/v with the band parameters set).
+
 What to recompute (results change, 2026-12-05 audit):
 
 * WCT dv/v (wavelet_dtt_dvv): the sign was wrong in every earlier 2.x

@@ -161,4 +161,5 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
   rebuild it elsewhere with
   ``msnoise db init --tech 1 -y --from-yaml project.yaml``
   (see :doc:`workflow_000/005_configsets`).
-* Edit everything in a browser: ``msnoise admin`` (http://127.0.0.1:5000).
+* Set up, check and follow the project in a browser: ``msnoise admin``
+  (http://127.0.0.1:5000, see :doc:`web_interface`).

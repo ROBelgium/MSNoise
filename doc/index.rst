@@ -23,6 +23,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     installation
     getting_started
     migration_1x
+    web_interface
     workflow_concepts
     config_reference
 
