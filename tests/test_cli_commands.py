@@ -248,3 +248,10 @@ def test_add_then_remove_band(proj):
 def test_cc_rotate_branch_selection(proj):
     res = run("cc", "rotate", "-f", "9", ok=False)
     assert "-f 1 -m 1" in res.output        # lists the valid branches
+
+
+def test_export_dvv_needs_dvv_step(proj):
+    # stops at mwcs_dtt: clear error instead of a traceback
+    res = run("utils", "export-dvv", "-m", "1", "-md", "1", ok=False)
+    assert "does not end at a dv/v step" in res.output
+    assert "Traceback" not in res.output

@@ -3325,10 +3325,11 @@ def utils_export_dvv(ctx, lineage, preprocessid, ccid, filterid, stackid,
 
     steps      = lineage_str_to_steps(db, lin_str, sep="/", strict=False)
     step_names = [s.step_name for s in steps]
-    if not step_names or not step_names[-1].endswith("_dvv"):
+    if not steps or not steps[-1].category.endswith("_dvv"):
         from ..msnoise_table_def import Job, Lineage, WorkflowStep
         avail = sorted({l for (l,) in db.query(Lineage.lineage_str)
-                        .join(Job, Job.lineage_id == Lineage.lineage_id)
+                        .select_from(Job)
+                        .join(Lineage, Job.lineage_id == Lineage.lineage_id)
                         .join(WorkflowStep, Job.step_id == WorkflowStep.step_id)
                         .filter(WorkflowStep.category.like("%_dvv"),
                                 Job.flag == "D")})
