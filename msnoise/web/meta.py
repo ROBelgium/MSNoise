@@ -157,7 +157,7 @@ def definition(category, name):
         path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config",
                             f"config_{category}.csv")
         try:
-            with open(path, newline="") as f:
+            with open(path, newline="", encoding="utf-8") as f:
                 for r in csv.DictReader(f):
                     d[r["name"]] = r.get("definition", "") or ""
         except OSError:
