@@ -34,6 +34,10 @@ from ..results import MSNoiseResult
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=1,
          components="ZZ", show=True,
          outfile=None, refilter=None, loglevel="INFO", **kwargs):
+    """Plot the moving-stack CCFs of one pair as an image (lag × time).
+
+    Same lineage selection as :func:`msnoise.plots.ccftime.main`.
+    """
     logger = get_logger('msnoise.cc_plot_interferogram', loglevel,
                         with_pid=True)
     db = connect()
