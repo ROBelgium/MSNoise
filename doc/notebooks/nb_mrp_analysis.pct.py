@@ -226,9 +226,10 @@ else:
             continue
 
         t = ds_dvv.coords["times"].values
-        ax3.plot(t, ds_dvv["mean"], label=dvv_result.lineage_names[-1], lw=1.2)
-        ax3.fill_between(t, ds_dvv["mean"] - ds_dvv["std"],
-                         ds_dvv["mean"] + ds_dvv["std"], alpha=0.2)
+        k = 1.0 if ds_dvv.attrs.get("dvv_unit") == "percent" else 100.0
+        m, sd = ds_dvv["mean"] * k, ds_dvv["std"] * k
+        ax3.plot(t, m, label=dvv_result.lineage_names[-1], lw=1.2)
+        ax3.fill_between(t, m - sd, m + sd, alpha=0.2)
         ds_dvv.close()
 
     ax3.axhline(0, color="k", lw=0.6, ls="--")

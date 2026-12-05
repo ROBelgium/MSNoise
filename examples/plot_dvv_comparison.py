@@ -100,8 +100,10 @@ for comp, ms in sorted(all_keys):
         mean_da = ds["mean"]
         std_da  = ds.get("std", ds.get("weighted_std", None))
         times   = pd.DatetimeIndex(mean_da.coords["times"].values)
-        mean_s  = pd.Series(mean_da.values * 100.0, index=times, name=category)
-        std_s   = (pd.Series(std_da.values * 100.0, index=times)
+        # in % (dvv_output_percent = Y, the default) or as a fraction
+        to_pct  = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+        mean_s  = pd.Series(mean_da.values * to_pct, index=times, name=category)
+        std_s   = (pd.Series(std_da.values * to_pct, index=times)
                    if std_da is not None else None)
         series[category] = (mean_s, std_s)
 
