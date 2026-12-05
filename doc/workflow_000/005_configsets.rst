@@ -48,7 +48,7 @@ Adding a second filter band
 
    .. code-block:: sh
 
-       msnoise cc compute
+       msnoise cc compute_cc
        msnoise cc stack
        msnoise cc stack_refstack
        msnoise cc dtt compute_mwcs
@@ -225,7 +225,18 @@ Exporting an existing project
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The round-trip is symmetric.  To snapshot a configured project back to a
-project YAML::
+project YAML:
+
+.. code-block:: sh
+
+    msnoise db export-yaml project.yaml               # only non-default values
+    msnoise db export-yaml project_full.yaml --all-values
+
+and to rebuild it in an empty folder:
+
+.. code-block:: sh
+
+    msnoise db init --tech 1 --from-yaml project.yaml
 
 .. note::
 

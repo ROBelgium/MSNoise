@@ -14,9 +14,9 @@ Two plot styles are available via the ``--visualize`` option:
 
 Example:
 
-``msnoise cc dtt dvv plot wavelet_dtt_dvv`` will plot all defaults (timeseries).
+``msnoise cc dtt dvv plot wavelet_dvv`` will plot all defaults (timeseries).
 
-``msnoise cc dtt dvv plot wavelet_dtt_dvv -v heatmap -f 1 -w 1 -d 1`` plots a
+``msnoise cc dtt dvv plot wavelet_dvv -v heatmap -f 1 -w 1 -d 1`` plots a
 heatmap for filter 1, WCT set 1, DTT set 1.
 """
 
@@ -48,6 +48,7 @@ def _plot_timeseries(result, mov_stacks, comp_list,
     plt.subplots_adjust(bottom=0.06, hspace=0.3)
     left = right = None
 
+    n_plotted = 0
     for i, mov_stack in enumerate(mov_stacks):
         ax = axes[i] if len(mov_stacks) > 1 else axes
         plt.sca(ax)
@@ -59,15 +60,18 @@ def _plot_timeseries(result, mov_stacks, comp_list,
             except (FileNotFoundError, ValueError):
                 logger.warning(
                     f"No wavelet_dtt_dvv data for mov_stack={mov_stack} comp={comp}. "
-                    "Run 'msnoise dtt compute_wavelet_dtt_dvv' first."
+                    "Run 'msnoise cc dtt dvv compute_wavelet_dtt_dvv' first."
                 )
                 continue
 
             t = ds.coords["times"].values
+            # stored as a fraction unless dvv_output_percent=Y: plot in %
+            _scale = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+            n_plotted += 1
             for stat_name, alpha in [("weighted_mean", 1.0), ("mean", 0.6),
                                       ("median", 0.6), ("trimmed_mean", 0.6)]:
                 if stat_name in ds:
-                    ax.plot(t, ds[stat_name].values,
+                    ax.plot(t, ds[stat_name].values * _scale,
                             label=f"{comp}: {stat_name}", alpha=alpha)
 
             if left is None and len(t):
@@ -93,6 +97,9 @@ def _plot_timeseries(result, mov_stacks, comp_list,
         "%s  |  Filter %d (%.2f–%.2f Hz)  |  WCT%s"
         % (",".join(comp_list), filterid, low, high, freq_label)
     )
+    if n_plotted == 0:
+        logger.error("Nothing to plot: no dv/v data found for the requested "
+                     "components / mov_stacks.")
     return fig
 
 
@@ -204,7 +211,7 @@ def main(mov_stackid=0, components="ZZ", pair_type="CC", filterid=1, wctid=1, dt
     if not all_results:
         logger.error(
             f"No completed {target_cat} results found. "
-            + ("Run 'msnoise dtt compute_wavelet_dtt_dvv' first."
+            + ("Run 'msnoise cc dtt dvv compute_wavelet_dtt_dvv' first."
                if target_cat == "wavelet_dtt_dvv" else "")
         )
         return
@@ -263,6 +270,7 @@ def main(mov_stackid=0, components="ZZ", pair_type="CC", filterid=1, wctid=1, dt
 
     if fig is None:
         return
+
 
     if outfile:
         outfile = build_plot_outfile(

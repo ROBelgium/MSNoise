@@ -8,7 +8,7 @@ lineage-aware NetCDF store.
 
 Example:
 
-``msnoise cc dtt plot timing`` will plot all defaults:
+``msnoise cc dtt plot mwcs_dtt_timing`` will plot all defaults:
 
 .. image:: .static/dvv.png
 """

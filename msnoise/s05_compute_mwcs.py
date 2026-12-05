@@ -120,6 +120,7 @@ def main(loglevel="INFO"):
         lineage_names_ref = batch["lineage_names_ref"]
         lineage_str = batch["lineage_str"]
         step = batch["step"]
+        missing_ref = False
 
         taxis = get_t_axis(params)
 
@@ -167,7 +168,11 @@ def main(loglevel="INFO"):
                                      station1, station2, components, taxis)
                     ref = ref.values
                 except FileNotFoundError as fullpath:
-                    logger.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
+                    logger.error("No reference stack %s: run 'msnoise cc "
+                                 "stack_refstack' (after 'msnoise cc stack') "
+                                 "before MWCS; these jobs are marked Failed."
+                                 % fullpath)
+                    missing_ref = True
                     continue
                 if not len(ref):
                     continue
@@ -365,6 +370,9 @@ def main(loglevel="INFO"):
                               station1, station2, components, mov_stack, taxis, ds_out)
                 del data, output, ds_out
 
+        if missing_ref:
+            massive_update_job(db, jobs, "F")
+            continue
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

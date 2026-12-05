@@ -1074,6 +1074,8 @@ def main(
     outfile: Optional[str] = None,
     show: bool = True,
     loglevel: str = "INFO",
+    resample_freq: str = "30min",
+    agg_func: str = "mean",
 ) -> None:
     """CLI/script entry point: load RMS data and dispatch to plot function(s).
 
@@ -1146,27 +1148,32 @@ def main(
         "timeseries": lambda: plot_timeseries(
             data, band=band, scale=scale, unit=unit,
             annotations=annotations, time_zone=time_zone,
-            day_night=dnw, show=show, outfile=_outfile("timeseries"),
+            day_night=dnw, resample_freq=resample_freq, agg_func=agg_func,
+            show=show, outfile=_outfile("timeseries"),
         ),
         "clockplot": lambda: plot_clockplot(
             data, band=band, scale=scale, unit=unit,
             split_date=split_date, time_zone=time_zone,
-            day_night=dnw, show=show, outfile=_outfile("clockplot"),
+            day_night=dnw, resample_freq=resample_freq, agg_func=agg_func,
+            show=show, outfile=_outfile("clockplot"),
         ),
         "hourmap": lambda: plot_hourmap(
             data, band=band, scale=scale, unit=unit,
             annotations=annotations, time_zone=time_zone,
-            day_night=dnw, show=show, outfile=_outfile("hourmap"),
+            day_night=dnw, resample_freq=resample_freq, agg_func=agg_func,
+            show=show, outfile=_outfile("hourmap"),
         ),
         "gridmap": lambda: plot_gridmap(
             data, band=band, scale=scale, unit=unit,
             annotations=annotations, time_zone=time_zone,
-            day_night=dnw, show=show, outfile=_outfile("gridmap"),
+            day_night=dnw, resample_freq=resample_freq, agg_func=agg_func,
+            show=show, outfile=_outfile("gridmap"),
         ),
         "dailyplot": lambda: plot_dailyplot(
             data, band=band, scale=scale, unit=unit,
             split_date=split_date, time_zone=time_zone,
-            day_night=dnw, show=show, outfile=_outfile("dailyplot"),
+            day_night=dnw, resample_freq=resample_freq, agg_func=agg_func,
+            show=show, outfile=_outfile("dailyplot"),
         ),
     }
 

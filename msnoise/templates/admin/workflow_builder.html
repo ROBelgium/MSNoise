@@ -204,6 +204,7 @@
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('.create_step') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="form-row">
                             <div class="form-group col-md-3">
                                 <label for="step_name">Step Name</label>
@@ -213,22 +214,8 @@
                                 <label for="category">Category</label>
                                 <select class="form-control" id="category" name="category" required>
                                     <option value="">Select...</option>
-                                    <option value="global">Global</option>
-                                    <option value="preprocess">Preprocess</option>
-                                    <option value="cc">Cross-Correlation</option>
-                                    <option value="psd">PSD</option>
-                                    <option value="psd_rms">PSD RMS</option>
-                                    <option value="filter">Filter</option>
-                                    <option value="stack">Stack</option>
-                                    <option value="refstack">REF Stack</option>
-                                    <option value="mwcs">MWCS</option>
-                                    <option value="mwcs_dtt">MWCS DTT</option>
-                                    <option value="mwcs_dtt_dvv">MWCS dv/v Aggregate</option>
-                                    <option value="stretching">Stretching</option>
-                                    <option value="stretching_dvv">Stretching dv/v Aggregate</option>
-                                    <option value="wavelet">Wavelet</option>
-                                    <option value="wavelet_dtt">Wavelet DTT</option>
-                                    <option value="wavelet_dtt_dvv">Wavelet dv/v Aggregate</option>
+                                    {% for cat in category_menu %}<option value="{{ cat.category }}">{{ cat.display_name }}</option>
+                                    {% endfor %}
                                 </select>
                             </div>
                             <div class="form-group col-md-2">
@@ -257,6 +244,7 @@
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('.create_link') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="form-row">
                             <div class="form-group col-md-4">
                                 <label for="from_step_select">From Step</label>
@@ -301,6 +289,7 @@
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('.create_steps_from_configs') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="form-row">
                             <div class="form-group col-md-10">
                                 <p class="text-muted">
@@ -322,11 +311,12 @@
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('.create_links_from_steps') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="form-row">
                             <div class="form-group col-md-10">
                                 <p class="text-muted">
                                     This will automatically create workflow links between existing steps following the natural workflow progression:
-                                    <strong>preprocess → cc → filter → stack → refstack → mwcs/stretching/wavelet → mwcs_dtt/wavelet_dtt → mwcs_dtt_dvv/stretching_dvv/wavelet_dtt_dvv</strong>
+                                    <strong>preprocess → cc → filter → (stack, refstack) → mwcs/stretching/wavelet → mwcs_dtt/wavelet_dtt → mwcs_dtt_dvv/stretching_dvv/wavelet_dtt_dvv</strong>
                                 </p>
                             </div>
                             <div class="form-group col-md-2">

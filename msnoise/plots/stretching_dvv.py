@@ -6,9 +6,9 @@ written by :mod:`msnoise.s07_compute_dvv`.
 
 Example:
 
-``msnoise cc dtt plot dvvs`` will plot all defaults.
+``msnoise cc dtt dvv plot stretching_dvv`` will plot all defaults.
 
-``msnoise cc dtt plot dvvs -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
+``msnoise cc dtt dvv plot stretching_dvv -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
 component ZZ.
 """
 
@@ -25,7 +25,7 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
     """Plot network-level dv/v from the stretching aggregate.
 
     Requires the ``stretching_dvv`` step to have been run first
-    (``msnoise dtt compute_stretching_dvv``).
+    (``msnoise cc dtt dvv compute_stretching_dvv``).
 
     :param mov_stackid: 1-based index into ``params.stack.mov_stack``.
         ``None`` or ``0`` plots all moving-stack windows.
@@ -49,7 +49,7 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
     if not all_results:
         logger.error(
             "No completed stretching_dvv results found. "
-            "Run 'msnoise dtt compute_stretching_dvv' first."
+            "Run 'msnoise cc dtt dvv compute_stretching_dvv' first."
         )
         return
 
@@ -89,6 +89,7 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
     plt.subplots_adjust(bottom=0.06, hspace=0.3)
     left = right = None
 
+    n_plotted = 0
     for i, mov_stack in enumerate(mov_stacks):
         ax = axes[i] if len(mov_stacks) > 1 else axes
         plt.sca(ax)
@@ -100,15 +101,18 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
             except (FileNotFoundError, ValueError):
                 logger.warning(
                     f"No stretching_dvv data for mov_stack={mov_stack} comp={comp}. "
-                    "Run 'msnoise dtt compute_stretching_dvv' first."
+                    "Run 'msnoise cc dtt dvv compute_stretching_dvv' first."
                 )
                 continue
 
             t = ds.coords["times"].values
+            # stored as a fraction unless dvv_output_percent=Y: plot in %
+            _scale = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+            n_plotted += 1
             for stat_name, alpha in [("weighted_mean", 1.0), ("mean", 0.6),
                                       ("median", 0.6), ("trimmed_mean", 0.6)]:
                 if stat_name in ds:
-                    ax.plot(t, ds[stat_name].values,
+                    ax.plot(t, ds[stat_name].values * _scale,
                             label=f"{comp}: {stat_name}", alpha=alpha)
 
             if left is None and len(t):
@@ -133,6 +137,12 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
         % (",".join(comp_list), filterid, low, high)
     )
 
+    if n_plotted == 0:
+        logger.error("Nothing to plot: no dv/v data for pair_type=%s, "
+                     "components=%s. Check the lineage ids and that the dv/v "
+                     "step has run." % (pair_type, components))
+        plt.close(fig)
+        return
     if outfile:
         outfile = build_plot_outfile(
             outfile, "dvv_stretching", result.lineage_names,

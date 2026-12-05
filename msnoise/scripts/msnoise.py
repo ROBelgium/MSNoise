@@ -8,6 +8,7 @@ import sqlalchemy
 from sqlalchemy import text
 import time
 
+import ast
 import click
 # from click_plugins import with_plugins
 # import importlib.metadata
@@ -28,7 +29,25 @@ from ..msnoise_table_def import DataAvailability
 from ..msnoise_table_def import Config
 
 
-class OrderedGroup(click.Group):
+class TolerantGroup(click.Group):
+    """Accept ``snake_case`` and ``kebab-case`` spellings of subcommands.
+
+    Click derives ``create-set`` from a function named ``create_set`` while
+    most MSNoise commands are registered with underscores (``scan_archive``),
+    so either spelling is resolved here.
+    """
+    def get_command(self, ctx, cmd_name):
+        cmd = super().get_command(ctx, cmd_name)
+        if cmd is None:
+            for alt in (cmd_name.replace("_", "-"), cmd_name.replace("-", "_")):
+                if alt != cmd_name:
+                    cmd = super().get_command(ctx, alt)
+                    if cmd is not None:
+                        break
+        return cmd
+
+
+class OrderedGroup(TolerantGroup):
     def list_commands(self, ctx):
         return self.commands.keys()
 
@@ -64,7 +83,10 @@ def parse_extra_args(ctx, param, extra_args):
     kwargs = {}
     for e in extra_args:
         kw, value = e.split("=")
-        kwargs[kw.replace("--", "")] = eval(value)
+        try:
+            kwargs[kw.replace("--", "")] = ast.literal_eval(value)
+        except (ValueError, SyntaxError):
+            kwargs[kw.replace("--", "")] = value
     return kwargs
 
 
@@ -154,29 +176,22 @@ def info_folders(db):
         elif data_folder:
             click.secho(" - DataSource '%s': %s does not exist !" % (_ds.name, data_folder), fg='red')
         else:
-            click.secho(" - DataSource '%s': no URI configured" % _ds.name, fg='yellow')
+            click.secho(" - DataSource '%s': no URI configured → set it with "
+                        "'msnoise datasource set %s --uri /path/to/SDS'"
+                        % (_ds.name, _ds.name), fg='yellow')
 
     output_folder = get_config(db, "output_folder")
     if os.path.isdir(output_folder):
         click.echo(" - %s exists" % output_folder)
     else:
-        if get_config(db, 'keep_all') in ['Y', 'y']:
-            from ..core.workflow import get_workflow_job_counts
-            counts = get_workflow_job_counts(db)
-            done_count = counts.get('D', 0)
-            if done_count > 0:
-                click.secho(
-                    " - %s does not exists and that is not normal"
-                    " (%i jobs done)" % (output_folder, done_count),
-                    fg='red')
-            else:
-                click.secho(
-                    " - %s does not exists and that is normal"
-                    " (%i jobs done)" % (output_folder, done_count))
+        from ..core.workflow import get_workflow_job_counts
+        done_count = get_workflow_job_counts(db).get('D', 0)
+        if done_count > 0:
+            click.secho(" - %s does not exist although %i jobs are Done: check "
+                        "global.output_folder" % (output_folder, done_count),
+                        fg='red')
         else:
-            click.secho(
-                " - %s does not exists (and that is normal because"
-                " keep_all=False)" % output_folder)
+            click.echo(" - %s not created yet (no step has run)" % output_folder)
 
 
 def info_parameters(db):
@@ -219,6 +234,16 @@ def info_jobs(db):
     click.echo("Jobs:")
     for flag, label in [('T', 'Todo'), ('I', 'In Progress'), ('D', 'Done'), ('F', 'Failed')]:
         click.echo('  %s: %i' % (label, counts.get(flag, 0)))
+    by_step = get_workflow_job_counts(db, by_step=True)
+    if by_step:
+        click.echo("")
+        click.echo("  %-22s %7s %7s %7s %7s" % ("step", "Todo", "InProg", "Done", "Failed"))
+        for step, c in by_step.items():
+            line = "  %-22s %7i %7i %7i %7i" % (step, c["T"], c["I"], c["D"], c["F"])
+            click.secho(line, fg='red' if c["F"] else None)
+        if any(c["F"] for c in by_step.values()):
+            click.echo("  Failed jobs: see the worker log, then "
+                       "'msnoise reset <step>' to retry them.")
 
 
 def info_plugins(db):
@@ -249,7 +274,7 @@ def info_plugins(db):
 @click.option('-t', '--threads', default=1, help='Number of threads to use \
 (only affects modules that are designed to do parallel processing)')
 @click.option('-d', '--delay', default=1,  help='In the case of multi-threading'
-                    ', defines the number of seconds to wait before lauching '
+                    ', defines the number of seconds to wait before launching '
                     'the next thread. Defaults to [1] second ')
 @click.option('-c', '--custom', default=False, is_flag=True, help='Use custom \
  file for plots. To use this, copy the plot script here and edit it.')
@@ -279,11 +304,142 @@ def cli(ctx, threads, delay, custom, verbose, quiet):
 
 
 @cli.command()
-@click.option('-p', '--port', default=5000, help='Port to open')
-def admin(port):
-    """Starts the Web Admin on http://localhost:5000 by default"""
+@click.option('-p', '--port', default=5000, show_default=True, help='Port to open')
+@click.option('--host', default='127.0.0.1', show_default=True,
+              help='Interface to bind. The admin has no authentication: only '
+                   'use 0.0.0.0 on a trusted network.')
+@click.option('--debug', is_flag=True, default=False,
+              help='Enable the Flask/Werkzeug debugger (allows code execution; '
+                   'never on a shared host).')
+def admin(port, host, debug):
+    """Start the web admin (http://127.0.0.1:5000 by default).
+
+    Run it from the project folder (where db.ini is).
+    """
     from ..msnoise_admin import main
-    main(port)
+    main(port=port, host=host, debug=debug)
+
+_LEGACY_1X = {
+    "install": "msnoise db init",
+    "upgrade_db": "msnoise db upgrade",
+    "compute_cc": "msnoise cc compute_cc",
+    "stack": "msnoise cc stack  (then: msnoise cc stack_refstack)",
+    "compute_mwcs": "msnoise cc dtt compute_mwcs",
+    "compute_dtt": "msnoise cc dtt compute_mwcs_dtt  (then: msnoise cc dtt dvv compute_mwcs_dtt_dvv)",
+    "compute_stretching": "msnoise cc dtt compute_stretching",
+    "bugreport": "msnoise utils bugreport",
+}
+
+
+def _make_legacy(old, new):
+    @cli.command(name=old, hidden=True,
+                 context_settings=dict(ignore_unknown_options=True,
+                                       allow_extra_args=True))
+    def _legacy():
+        click.secho(f"'msnoise {old}' is a MSNoise 1.x command. In 2.x use: {new}\n"
+                    f"Or run the whole workflow with 'msnoise utils run_workflow'.",
+                    fg='yellow', err=True)
+        sys.exit(2)
+    return _legacy
+
+
+for _old, _new in _LEGACY_1X.items():
+    _make_legacy(_old, _new)
+
+
+@cli.group(cls=OrderedGroup)
+def datasource():
+    """Where the waveforms are read from (local archive, FDSN, EIDA)."""
+    pass
+
+
+def _print_ds(ds):
+    click.echo(f"  {ds.ref:>3}  {ds.name:<16} {ds.uri or '(no URI: current folder)':<45} "
+               f"{ds.data_structure or '':<6} net={ds.network_code or '*'} "
+               f"chan={ds.channels or '*'}")
+
+
+@datasource.command(name="list")
+def datasource_list():
+    """List the data sources (id 1 is the project default)."""
+    from ..core.stations import list_data_sources
+    db = connect()
+    try:
+        for ds in list_data_sources(db):
+            _print_ds(ds)
+    finally:
+        db.close()
+
+
+@datasource.command(name="set")
+@click.argument("name_or_id")
+@click.option("--uri", default=None,
+              help="Archive path, sds:///path, fdsn://https://… or eida://https://…")
+@click.option("--structure", "data_structure", default=None,
+              help="Archive layout for local sources: SDS, BUD, IDDS, PDF or a custom pattern")
+@click.option("--network", "network_code", default=None, help="Network code filter ('*' = all)")
+@click.option("--channels", default=None, help="Channel filter, e.g. 'HH?' ('*' = all)")
+@click.option("--name", "new_name", default=None, help="Rename the data source")
+def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_name):
+    """Change a data source (NAME_OR_ID, e.g. 'local' or 1).
+
+    \b
+    Example:
+      msnoise datasource set local --uri /data/SDS --structure SDS
+    """
+    from ..core.stations import (get_data_source, update_data_source,
+                                 validate_data_source)
+    db = connect()
+    try:
+        ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
+              else get_data_source(db, name=name_or_id))
+        if ds is None:
+            raise click.BadParameter(f"No data source {name_or_id!r} "
+                                     f"(see 'msnoise datasource list').")
+        fields = {k: v for k, v in dict(uri=uri, data_structure=data_structure,
+                                         network_code=network_code,
+                                         channels=channels, name=new_name).items()
+                  if v is not None}
+        if not fields:
+            raise click.UsageError("Nothing to change: give --uri, --structure, "
+                                   "--network, --channels or --name.")
+        try:
+            validate_data_source(uri=fields.get("uri", ds.uri),
+                                 data_structure=fields.get("data_structure",
+                                                           ds.data_structure))
+        except ValueError as e:
+            raise click.BadParameter(str(e))
+        if "uri" in fields and "://" not in fields["uri"] and not os.path.isdir(fields["uri"]):
+            click.echo(f"⚠ {fields['uri']} is not an existing folder.", err=True)
+        ds = update_data_source(db, ds.ref, **fields)
+        _print_ds(ds)
+    finally:
+        db.close()
+
+
+@datasource.command(name="add")
+@click.argument("name")
+@click.option("--uri", required=True,
+              help="Archive path, sds:///path, fdsn://https://… or eida://https://…")
+@click.option("--structure", "data_structure", default="SDS", show_default=True,
+              help="Archive layout for local sources")
+@click.option("--auth-env", default="MSNOISE", show_default=True,
+              help="Prefix of the credential environment variables")
+def datasource_add(name, uri, data_structure, auth_env):
+    """Add a data source (assign it to stations in the admin or with
+    'msnoise utils import-stationxml -d ID')."""
+    from ..core.stations import add_data_source
+    db = connect()
+    try:
+        try:
+            ds = add_data_source(db, name, uri=uri, data_structure=data_structure,
+                                 auth_env=auth_env)
+        except ValueError as e:
+            raise click.BadParameter(str(e))
+        _print_ds(ds)
+    finally:
+        db.close()
+
 
 @cli.group(cls=OrderedGroup)
 def db():
@@ -304,18 +460,35 @@ def db():
 def db_init(tech, auto_workflow, from_yaml, yes):
     """This command initializes the current folder to be a MSNoise Project
     by creating a database and a db.ini file."""
+    import os
+    if os.path.isfile("db.ini"):
+        raise click.ClickException(
+            "This folder is already an MSNoise project (db.ini exists). Use "
+            "'msnoise db upgrade' to update it, or start in an empty folder.")
+    if from_yaml:
+        # validate the YAML before anything is created on disk
+        if not os.path.isfile(from_yaml):
+            raise click.ClickException(f"{from_yaml!r} not found.")
+        try:
+            import yaml
+            with open(from_yaml) as fh:
+                _doc = yaml.safe_load(fh)
+        except Exception as e:
+            raise click.ClickException(f"{from_yaml!r} is not valid YAML: {e}")
+        if not isinstance(_doc, dict) or _doc.get("msnoise_project_version") != 1:
+            raise click.ClickException(
+                f"{from_yaml!r} is not an MSNoise project file "
+                f"(expected 'msnoise_project_version: 1' at the top).")
+    if yes and tech is None:
+        tech = 1  # non-interactive: SQLite with default file name
     click.echo('Launching the init')
     from ..s00_installer import main
-    result = main(tech)
+    result = main(int(tech) if tech is not None else None)
     if result != 0:
-        return
+        raise click.ClickException("Database initialisation failed.")
 
     if from_yaml:
-        import os
         import datetime
-        if not os.path.isfile(from_yaml):
-            click.echo(f"Error: {from_yaml!r} not found.", err=True)
-            return
         click.echo(f'\nSeeding project config from {from_yaml!r}...')
         from ..core.db import connect
         from ..core.config import create_project_from_yaml, get_config
@@ -328,9 +501,8 @@ def db_init(tech, auto_workflow, from_yaml, yes):
         try:
             created, warnings = create_project_from_yaml(db, from_yaml)
         except ValueError as e:
-            click.echo(f"Error: {e}", err=True)
             db.close()
-            return
+            raise click.ClickException(str(e))
         click.echo(f'Created: {", ".join(created)}')
         for w in warnings:
             click.echo(f'Warning: {w}', err=True)
@@ -358,8 +530,9 @@ def db_init(tech, auto_workflow, from_yaml, yes):
                 click.echo("  [1] Bulk download first  — fetch all raw waveforms into SDS, then run pipeline")
                 click.echo("  [2] Stream from FDSN     — preprocess fetches on-the-fly (creates jobs now)")
                 click.echo("  [3] Skip                 — I'll handle it manually")
-                choice = click.prompt("Choice", type=click.Choice(["1", "2", "3"]),
-                                      default="1", show_default=True)
+                choice = "1" if yes else click.prompt(
+                    "Choice", type=click.Choice(["1", "2", "3"]),
+                    default="1", show_default=True)
 
                 if choice == "1":
                     click.echo("\n  Next steps:")
@@ -400,12 +573,18 @@ def db_init(tech, auto_workflow, from_yaml, yes):
         db.close()
         return
 
-    if auto_workflow or click.confirm(
+    if auto_workflow or yes or click.confirm(
         '\nWould you like to automatically create all default config sets, '
         'workflow steps and links?',
         default=True
     ):
         _create_default_workflow()
+    click.echo("\nNext steps:\n"
+               "  msnoise datasource set local --uri /path/to/your/SDS   # where the waveforms are\n"
+               "  msnoise utils import-stationxml /path/to/*.xml          # stations + responses\n"
+               "  msnoise config set global.startdate YYYY-MM-DD          # and enddate\n"
+               "  msnoise scan_archive --init && msnoise new_jobs --init\n"
+               "  msnoise utils run_workflow --dry-run                    # then without --dry-run")
 
 
 def _create_default_workflow():
@@ -610,6 +789,18 @@ def db_upgrade():
 
     click.echo(f"✓ DB upgrade complete: {added} new parameter(s) added across "
                f"{len(csv_files)} categories.")
+    try:
+        from ..core.workflow import (create_workflow_steps_from_config_sets,
+                                     create_workflow_links_from_steps)
+        _db = connect()
+        n_steps, _, _ = create_workflow_steps_from_config_sets(_db)
+        n_links, _, _ = create_workflow_links_from_steps(_db)
+        _db.close()
+        if n_steps or n_links:
+            click.echo(f"✓ Workflow: {n_steps} step(s) and {n_links} link(s) "
+                       f"added for config sets that had none.")
+    except Exception as e:
+        click.echo(f"⚠ Could not sync workflow steps/links: {e}", err=True)
 
     # Legacy index creation (idempotent — errors are expected on up-to-date DBs)
     for stmt, label in [
@@ -751,7 +942,7 @@ def info(jobs):
     db.close()
 
 
-@cli.group()
+@cli.group(cls=TolerantGroup)
 def config():
     """
     This command allows to set a parameter value in the database, show
@@ -821,7 +1012,7 @@ def config_set(ctx, key, value):
       msnoise config set mwcs.2.mwcs_wlen 10
       msnoise config set global.hpc Y
     """
-    from ..core.config import parse_config_key, _cast_config_value, update_config
+    from ..core.config import parse_config_key, set_config_value
     from ..core.db import connect
 
     try:
@@ -833,31 +1024,23 @@ def config_set(ctx, key, value):
 
     db = connect()
     try:
-        # Look up the param_type from the DB for validation
-        row = (db.query(Config)
-               .filter(Config.name == name)
-               .filter(Config.category == category)
-               .filter(Config.set_number == set_number)
-               .first())
-        if row is None:
-            click.echo(
-                f"Error: parameter '{name}' not found in {category} set {set_number}.\n"
-                f"Use 'msnoise config list {category}' to see available parameters.",
-                err=True
-            )
-            ctx.exit(1)
-            return
-
         try:
-            validated = _cast_config_value(name, value, row.param_type or "str")
+            stored = set_config_value(db, category, set_number, name, value)
         except ValueError as e:
             click.echo(f"Error: {e}", err=True)
+            if "not found" in str(e):
+                cats = sorted({r.category for r in db.query(Config)
+                               .filter(Config.name == name)})
+                if cats:
+                    click.echo(f"'{name}' exists in: {', '.join(cats)}. Use e.g. "
+                               f"'msnoise config set {cats[0]}.{name} {value}' "
+                               f"(or {cats[0]}.N.{name} for set N).", err=True)
+                else:
+                    click.echo(f"Use 'msnoise config list {category}' to see "
+                               f"available parameters.", err=True)
             ctx.exit(1)
             return
-
-        update_config(db, name, validated, category=category, set_number=set_number)
-        db.commit()
-        click.echo(f"✓  {category}.{set_number}.{name}  =  {validated}")
+        click.echo(f"✓  {category}.{set_number}.{name}  =  {stored}")
     finally:
         db.close()
 
@@ -1024,24 +1207,49 @@ def config_reset(ctx, key):
 
 @config.command()
 @click.argument('set_name')
+@click.option('--wire/--no-wire', default=True, show_default=True,
+              help='Also create the workflow step and its links')
 @click.pass_context
-def create_set(ctx, set_name):
-    """Create a configuration set for a workflow step.
+def create_set(ctx, set_name, wire):
+    """Create a configuration set for a workflow category.
 
-    SET_NAME: Name of the workflow step (e.g., mwcs, mwcs_dtt, etc.)
+    SET_NAME: workflow category (e.g. filter, stack, mwcs, mwcs_dtt).
+
+    By default the matching workflow step (e.g. filter_2) and its links are
+    created too, so the new set is used by the next run.
+
+    \b
+    Example (second frequency band):
+      msnoise config create-set filter
+      msnoise config set filter.2.freqmin 1.0
+      msnoise config set filter.2.freqmax 2.0
     """
     from ..core.config import create_config_set
     from ..core.db import connect
+    from ..core.workflow import (create_workflow_steps_from_config_sets,
+                                 create_workflow_links_from_steps)
 
     db = connect()
-
-    set_number = create_config_set(db, set_name)
-    if set_number is not None:
-        click.echo(f"Configuration set '{set_name}' created successfully with set_number: {set_number}")
-    else:
-        click.echo(f"Error: Configuration file for '{set_name}' not found.")
-
-    db.close()
+    try:
+        set_number = create_config_set(db, set_name)
+        if set_number is None:
+            raise click.BadParameter(f"Unknown category {set_name!r} (no "
+                                     f"config_{set_name}.csv).")
+        click.echo(f"✓ Config set {set_name}_{set_number} created "
+                   f"(edit with 'msnoise config set {set_name}.{set_number}.<name> VALUE').")
+        if wire:
+            n_steps, _, err1 = create_workflow_steps_from_config_sets(db)
+            n_links, _, err2 = create_workflow_links_from_steps(db)
+            if err1 or err2:
+                click.echo(f"⚠ Workflow wiring: {err1 or err2}", err=True)
+            else:
+                click.echo(f"✓ Workflow: {n_steps} step(s), {n_links} link(s) added. "
+                           f"Check with 'msnoise config show-workflow-graph'.")
+            click.echo("  Existing results are not recomputed: create jobs for "
+                       "the new branch with 'msnoise reset <upstream step> -a -d' "
+                       "or 'msnoise new_jobs'.")
+    finally:
+        db.close()
 
 
 @config.command()
@@ -1049,11 +1257,16 @@ def create_set(ctx, set_name):
 @click.argument('set_number', type=int)
 @click.option('--confirm', is_flag=True,
               help='Skip confirmation prompt')
-def delete_set(set_name, set_number, confirm):
+@click.option('--cascade', is_flag=True,
+              help='Also delete the workflow step(s), links and jobs using this set')
+def delete_set(set_name, set_number, confirm, cascade):
     """Delete a configuration set.
 
     SET_NAME: The category name (e.g., mwcs, mwcs_dtt)
     SET_NUMBER: The set number to delete
+
+    The global set cannot be deleted. A set used by a workflow step is only
+    deleted with --cascade (which removes that step, its links and jobs).
     """
     session = connect()
 
@@ -1062,8 +1275,8 @@ def delete_set(set_name, set_number, confirm):
         details = get_config_set_details(session, set_name, set_number)
 
         if not details:
-            click.echo(f"Config set '{set_name}' set_number {set_number} not found.")
-            return
+            raise click.ClickException(
+                f"Config set '{set_name}' set_number {set_number} not found.")
 
         click.echo(f"Config set '{set_name}' set_number {set_number} contains {len(details)} entries:")
         for detail in details:
@@ -1075,13 +1288,16 @@ def delete_set(set_name, set_number, confirm):
                 return
 
         # Perform deletion
-        if delete_config_set(session, set_name, set_number):
+        if delete_config_set(session, set_name, set_number, cascade=cascade):
             click.echo(f"✓ Successfully deleted config set '{set_name}' set_number {set_number}")
         else:
-            click.echo(f"✗ Failed to delete config set '{set_name}' set_number {set_number}")
+            raise click.ClickException(
+                f"Failed to delete config set '{set_name}' set_number {set_number}")
 
+    except click.ClickException:
+        raise
     except Exception as e:
-        click.echo(f"Error: {str(e)}")
+        raise click.ClickException(str(e))
     finally:
         session.close()
 
@@ -1156,63 +1372,36 @@ def show_set(set_name, set_number):
 @click.argument('new_set_name')
 @click.argument('new_set_number', type=int)
 def copy_set(old_set_name, old_set_number, new_set_name, new_set_number):
-    """Copy a configuration set to a new set.
+    """Copy a configuration set to a new set number of the same category.
 
-    Useful for creating variations of existing configurations.
+    \b
+    Example:
+      msnoise config copy-set cc 1 cc 2
     """
+    from ..core.config import copy_config_set
+    if new_set_name != old_set_name:
+        click.echo("Error: a config set can only be copied within its own "
+                   "category (parameters differ between categories).", err=True)
+        return
     session = connect()
-
     try:
-        from .msnoise_table_def import Config
-
-        # Get source config set
-        source_configs = session.query(Config).filter(
-            Config.category == old_set_name,
-            Config.set_number == old_set_number
-        ).all()
-
-        if not source_configs:
-            click.echo(f"Source config set '{old_set_name}' set_number {old_set_number} not found.")
-            return
-
-        # Check if destination already exists
-        existing = session.query(Config).filter(
+        exists = session.query(Config).filter(
             Config.category == new_set_name,
-            Config.set_number == new_set_number
-        ).first()
-
-        if existing:
-            if not click.confirm(f"Config set '{new_set_name}' set_number {new_set_number} already exists. Overwrite?"):
+            Config.set_number == new_set_number).first()
+        overwrite = False
+        if exists:
+            if not click.confirm(f"Config set '{new_set_name}' set_number "
+                                 f"{new_set_number} already exists. Overwrite?"):
                 click.echo("Copy cancelled.")
                 return
-
-            # Delete existing entries
-            delete_config_set(session, new_set_name, new_set_number)
-
-        # Copy configs
-        for config in source_configs:
-            new_config = Config(
-                name=config.name,
-                category=new_set_name,
-                set_number=new_set_number,
-                value=config.value,
-                param_type=config.param_type,
-                default_value=config.default_value,
-                description=config.description,
-                units=config.units,
-                possible_values=config.possible_values,
-                used_in=config.used_in,
-                used=config.used
-            )
-            session.add(new_config)
-
-        session.commit()
-        click.echo(f"✓ Successfully copied {len(source_configs)} config entries from "
-                   f"'{old_set_name}' #{old_set_number} to '{new_set_name}' #{new_set_number}")
-
-    except Exception as e:
-        session.rollback()
-        click.echo(f"Error: {str(e)}")
+            overwrite = True
+        dst = copy_config_set(session, old_set_name, old_set_number,
+                              new_set_number, overwrite=overwrite)
+        click.echo(f"✓ Copied '{old_set_name}' #{old_set_number} to "
+                   f"'{new_set_name}' #{dst}. Run 'msnoise config "
+                   f"create_workflow_steps_from_configs' to add its workflow step.")
+    except ValueError as e:
+        click.echo(f"Error: {e}", err=True)
     finally:
         session.close()
 
@@ -1261,7 +1450,7 @@ def create_workflow_step(ctx):
     """Create a new workflow step interactively"""
     from ..core.workflow import create_workflow_step
 
-    session = ctx.obj['session']
+    session = connect()
 
     step_name = click.prompt('Step name')
     category = click.prompt('Category (preprocess, cc, filter, stack, etc.)')
@@ -1345,14 +1534,28 @@ def show_workflow_graph(ctx):
     session = connect()
     graph = get_workflow_graph(session)
 
-    click.echo('Workflow graph:')
-    click.echo('\nNodes:')
-    for node in graph['nodes']:
-        click.echo(f'  {node["id"]}: {node["name"]} ({node["category"]}:{node["set_number"]})')
+    names = {n["id"]: n["name"] for n in graph['nodes']}
+    children, has_parent = {}, set()
+    for e in graph['edges']:
+        children.setdefault(e["from"], []).append(e["to"])
+        has_parent.add(e["to"])
 
-    click.echo('\nEdges:')
-    for edge in graph['edges']:
-        click.echo(f'  {edge["from"]} -> {edge["to"]} ({edge["type"]})')
+    click.echo('Workflow graph (step → next steps):')
+    seen = set()
+
+    def _walk(nid, depth):
+        mark = " (see above)" if nid in seen else ""
+        click.echo("  " + "    " * depth + ("└─ " if depth else "") + names.get(nid, str(nid)) + mark)
+        if nid in seen:
+            return
+        seen.add(nid)
+        for c in sorted(children.get(nid, []), key=lambda i: names.get(i, "")):
+            _walk(c, depth + 1)
+
+    for n in graph['nodes']:
+        if n["id"] not in has_parent:
+            _walk(n["id"], 0)
+    session.close()
 
 @config.command()
 @click.option('--verbose', '-v', is_flag=True, help='Show detailed output')
@@ -1416,7 +1619,7 @@ def reset(jobtype, alljobs, downstream, rule):
     Examples:
 
     \b
-      msnoise reset cc_1          # reset in-progress cc_1 jobs
+      msnoise reset cc_1          # reset in-progress and failed cc_1 jobs
       msnoise reset cc            # reset all cc_N steps
       msnoise reset cc_1 -a       # reset all cc_1 jobs (any flag)
       msnoise reset cc_1 -a -d    # reset cc_1 and everything downstream
@@ -1426,8 +1629,10 @@ def reset(jobtype, alljobs, downstream, rule):
     from ..core.workflow import reset_jobs
     dbini = read_db_inifile()
     prefix = (dbini.prefix + '_') if dbini.prefix != '' else ''
+    if jobtype.upper() != "DA":
+        jobtype = jobtype.lower()   # 'CC' (1.x habit) -> 'cc'
     session = connect()
-    if jobtype == "DA":
+    if jobtype.upper() == "DA":
         session.execute(text("UPDATE {0}data_availability SET flag='M'"
                         .format(prefix)))
         session.commit()
@@ -1441,7 +1646,7 @@ def reset(jobtype, alljobs, downstream, rule):
         else:
             click.echo(f"Reset step(s): {', '.join(reset_steps)}")
     except ValueError as e:
-        click.echo(f"Error: {e}", err=True)
+        raise click.BadParameter(str(e), param_hint="JOBTYPE")
     session.close()
 
 
@@ -1512,7 +1717,7 @@ def scan_archive(ctx, init, crondays, path, recursively):
         s01scan_archive.main(init, nthreads, crondays)
 
 
-@cli.group(name="plot")
+@cli.group(name="plot", cls=TolerantGroup)
 def plot():
     """Commands to trigger plots (data availability, station map)"""
     pass
@@ -1524,7 +1729,7 @@ show_option    = click.option('-s', '--show', default=True, type=bool,
 outfile_option = click.option('-o', '--outfile', default=None, type=str,
                                help='Output filename (?=auto). Supports any matplotlib format, '
                                     'e.g. ?.pdf for PDF with automatic naming.')
-pair_type_option = click.option('-p', '--pair_type', default="CC",
+pair_type_option = click.option('-P', '--pair_type', '--pair-type', default="CC",
                                  type=click.Choice(["CC", "SC", "AC"]),
                                  help='Pair type to plot (CC/SC/AC). Default: CC')
 dvvid_option   = click.option('-D', '--dvvid', default=1,
@@ -1591,11 +1796,13 @@ def cc():
 
 
 @cc.command()
-@click.option('--threads', default=1, help='Number of threads to use for processing')
-@click.option('-v', '--verbose', count=True, help='Increase verbosity')
 @click.pass_context
-def preprocess(ctx, threads, verbose):
-    """Run preprocessing computations on workflow jobs"""
+def preprocess(ctx):
+    """Run the preprocessing jobs (preprocess_N).
+
+    Parallel workers and verbosity are top-level options:
+    'msnoise -t 4 -v cc preprocess'.
+    """
     from ..s02_preprocessing import main
     run_threaded(main, ctx)
 
@@ -1607,55 +1814,54 @@ def preprocess(ctx, threads, verbose):
                    'without write conflicts (recommended for >50 stations).')
 @click.pass_context
 def cc_compute_cc(ctx, chunk_size):
-    """Computes the CC jobs (based on the "New Jobs" identified)"""
+    """Compute the cross-correlation jobs (cc_N)."""
     from ..s03_compute_no_rotation import main
     run_threaded(main, ctx, chunk_size=chunk_size)
 
 
-@cc.command(name='compute_cc_rot')
+@cc.command(name='compute_cc_rot', hidden=True)
 @click.pass_context
 def cc_compute_cc_rot(ctx):
-    """Deprecated: rotation (R/T components) is not supported by the 2.0
-    pipeline. Use ``msnoise cc compute_cc`` with the components you need
-    configured in ``cc.components_to_compute`` /
-    ``cc.components_to_compute_single_station``."""
+    """Removed in 2.0: rotation is done on stacked CCFs by 'cc rotate'."""
     import sys
     click.secho(
-        "ERROR: 'msnoise cc compute_cc_rot' is deprecated and no longer "
-        "supported.\nUse 'msnoise cc compute_cc' instead; configure the "
-        "component pairs in the cc config set.",
+        "ERROR: 'msnoise cc compute_cc_rot' was removed in 2.0. Rotation is no "
+        "longer done during the cross-correlation:\n"
+        "  1. compute the full tensor (cc.components_to_compute = "
+        "ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN) with 'msnoise cc compute_cc',\n"
+        "  2. stack ('msnoise cc stack', 'msnoise cc stack_refstack'),\n"
+        "  3. rotate the stacked tensors with 'msnoise cc rotate'.",
         fg='red', err=True)
     sys.exit(1)
 
 
 @cc.command(name="stack")
 @click.pass_context
-@click.option('-r', '--ref', is_flag=True, help='Compute the REF Stack')
-@click.option('-m', '--mov', is_flag=True, help='Compute the MOV Stacks')
-@click.option('-s', '--step', is_flag=True, help='Compute the STEP Stacks')
+@click.option('-m', '--mov', is_flag=True,
+              help='Compute the moving stacks (default when no flag is given)')
+@click.option('-r', '--ref', is_flag=True, hidden=True,
+              help='Removed: use "msnoise cc stack_refstack"')
+@click.option('-s', '--step', is_flag=True, hidden=True,
+              help='Compute STEP stacks (experimental)')
 def cc_stack(ctx, ref, mov, step):
-    """Stacks the [REF] or [MOV] windows.
-    Computes the STACK jobs.
-    """
-    click.secho('Lets STACK !', fg='green')
+    """Compute the moving stacks (stack_N jobs).
 
+    Reference stacks are computed by 'msnoise cc stack_refstack', which
+    must run AFTER this command (it reads the Done stack days).
+    """
     if ref:
         click.secho(
-            "ERROR: 'msnoise cc stack -r' is no longer supported.\n"
-            "Use 'msnoise cc stack_refstack' instead.",
+            "ERROR: 'msnoise cc stack -r' was removed in 2.0.\n"
+            "Run 'msnoise cc stack' (moving stacks) first, then "
+            "'msnoise cc stack_refstack' (reference stacks).",
             fg='red', err=True)
         sys.exit(1)
 
-    if ref and mov:
-        click.secho("With MSNoise 1.6, you can't run REF & MOV stacks"
-                    "simultaneously, please run them one after the other.")
-        sys.exit()
-
     from ..s04_stack_mov import main
-    if mov:
-        run_threaded(main, ctx, 'mov')
     if step:
         run_threaded(main, ctx, 'step')
+    if mov or not step:
+        run_threaded(main, ctx, 'mov')
 
 
 @cc.command(name="stack_refstack")
@@ -1674,7 +1880,7 @@ def cc_stack_refstack(ctx):
     run_threaded(main, ctx)
 
 
-@cc.group(name="plot")
+@cc.group(name="plot", cls=TolerantGroup)
 def cc_plot():
     """Commands to trigger different plots"""
     pass
@@ -1747,8 +1953,8 @@ dtt_lineage_options = common_options(
                  context_settings=dict(ignore_unknown_options=True, ))
 @click.option('-f', '--filterid', default=1, help='Filter ID')
 @click.option('-c', '--comp', default="ZZ", help='Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ')
-@click.option('-a', '--ampli', default=1.0, help='Amplification of the individual lines on the vertical axis ('
-                                                 'default=1)')
+@click.option('-a', '--ampli', default=1.0, show_default=True,
+              help='Amplification of the individual lines on the vertical axis')
 @show_option
 @outfile_option
 @click.option('-r', '--refilter', default=None,
@@ -1806,8 +2012,8 @@ def cc_plot_interferogram(ctx, sta1, sta2,  preprocessid, ccid, filterid, stacki
 @click.argument('sta1')
 @click.argument('sta2')
 @full_options
-@click.option('-a', '--ampli', default=5.0, help='Amplification of the individual lines on the vertical axis ('
-                                                 'default=1)')
+@click.option('-a', '--ampli', default=5.0, show_default=True,
+              help='Amplification of the individual lines on the vertical axis')
 @click.option('-S', '--seismic', is_flag=True, help='Seismic style: fill the space between the zero and the positive '
                                                     'wiggles')
 @show_option
@@ -1845,8 +2051,8 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
 @click.argument('sta1')
 @click.argument('sta2')
 @full_options
-@click.option('-a', '--ampli', default=5.0, help='Amplification of the individual lines on the vertical axis ('
-                                                 'default=1)')
+@click.option('-a', '--ampli', default=5.0, show_default=True,
+              help='Amplification of the individual lines on the vertical axis')
 @show_option
 @outfile_option
 @click.option('-r', '--refilter', default=None,
@@ -2063,7 +2269,8 @@ def dtt_plot_mwcs(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid,
 @outfile_option
 @click.pass_context
 def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
-                 stackid, stackid_item, mwcsid, dttid, comp, show, outfile):
+                 stackid, stackid_item, refstackid, mwcsid, dttid, comp, show,
+                 outfile):
     """Plots dt against t (scatter + regression) for a single day.
     STA1, STA2: NET.STA.LOC. DAY: YYYY-MM-DD.
     Lineage: -p preprocess, -cc cc, -f filter, -m stack, -mi stack_item, -w mwcs, -d dtt."""
@@ -2074,7 +2281,8 @@ def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
         from ..plots.dtt import main
     main(sta1, sta2, filterid=filterid, components=comp, day=day,
          preprocessid=preprocessid, ccid=ccid, stackid=stackid,
-         stackid_item=stackid_item, mwcsid=mwcsid, mwcsdttid=dttid,
+         stackid_item=stackid_item or 1, refstackid=refstackid,
+         mwcsid=mwcsid, mwcsdttid=dttid,
          show=show, outfile=outfile, loglevel=loglevel)
 
 
@@ -2132,14 +2340,25 @@ def qc_compute_psd(ctx, chunk_size):
 
 @qc.command(name='plot_psd')
 @click.argument('seed_id')
+@click.option('--psd-id', default=1, show_default=True, type=int,
+              help='psd config set number')
+@click.option('--period-lim', default=None,
+              help='Period range MIN:MAX in seconds (default: the data range)')
+@click.option('-o', '--outfile', default=None, help='Save the figure to this file')
+@click.option('--show/--no-show', default=True, show_default=True)
 @click.pass_context
-def qc_plot_psd(ctx, seed_id):
-    """Plots the PSD and spectrogram based on NPZ files"""
+def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
+    """Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN)
+    from the psd_N NetCDF outputs."""
     from ..plots.ppsd import main
-    net,sta,loc,chan = seed_id.split(".")
-    main(net, sta, loc, chan, time_of_weekday=None,
-         period_lim=(0.02, 50.0), cmap="viridis",
-         color_lim=None, show=True)
+    lim = None
+    if period_lim:
+        try:
+            lim = tuple(float(v) for v in period_lim.split(":"))
+        except ValueError:
+            raise click.BadParameter("use MIN:MAX, e.g. 0.1:50", param_hint="--period-lim")
+    main(seed_id, psd_id=psd_id, period_lim=lim, show=show,
+         outfile=outfile, loglevel=ctx.obj.get('MSNOISE_verbosity', 'INFO'))
 
 
 @qc.command(name='compute_psd_rms')
@@ -2770,17 +2989,17 @@ def create_psd_jobs_cmd(date, date_range, set_number):
 
 
 @utils.command(name="import-stationxml")
-@click.argument("source")
+@click.argument("sources", nargs=-1, required=True)
 @click.option("--data-source-id", "-d", default=None, type=int,
               help="DataSource ID to assign to imported stations (default: project default).")
 @click.option("--no-save", is_flag=True, default=False,
               help="Do NOT save the inventory to response_path after import.")
 @click.pass_context
-def utils_import_stationxml(ctx, source, data_source_id, no_save):
-    """Import stations from a StationXML file or FDSN URL.
+def utils_import_stationxml(ctx, sources, data_source_id, no_save):
+    """Import stations from StationXML files, folders or FDSN URLs.
 
-    SOURCE can be a local file path or a URL (e.g. an FDSN station web
-    service query with level=channel).
+    SOURCES: one or more local files, folders (all *.xml inside) or URLs
+    (e.g. an FDSN station web service query with level=response).
 
     The parsed inventory is written to the project's ``response_path``
     directory by default, making instrument responses immediately available
@@ -2789,29 +3008,51 @@ def utils_import_stationxml(ctx, source, data_source_id, no_save):
     \b
     Examples:
       msnoise utils import-stationxml inventory.xml
+      msnoise utils import-stationxml resp/*.xml
+      msnoise utils import-stationxml resp/
       msnoise utils import-stationxml https://eida.ethz.ch/fdsnws/station/1/query?...
       msnoise utils import-stationxml inventory.xml --data-source-id 2 --no-save
     """
     from ..core.db import connect
     from ..core.stations import import_stationxml
 
+    import glob as _glob
+    expanded = []
+    for src in sources:
+        if os.path.isdir(src):
+            found = sorted(_glob.glob(os.path.join(src, "*.xml")))
+            if not found:
+                click.echo(f"⚠ No *.xml file in folder {src}", err=True)
+            expanded.extend(found)
+        else:
+            expanded.append(src)
     db = connect()
+    n_fail = tot_c = tot_u = 0
     try:
-        created, updated, saved_path = import_stationxml(
-            db, source,
-            data_source_id=data_source_id,
-            save_to_response_path=not no_save,
-        )
-        click.echo(f"✓ Import complete: {created} station(s) created, {updated} updated.")
-        if saved_path:
-            click.echo(f"  Inventory saved to: {saved_path}")
-        elif not no_save:
-            click.echo("  (Inventory not saved — response_path not configured.)")
-    except Exception as exc:
-        click.echo(f"✗ Import failed: {exc}", err=True)
-        ctx.exit(1)
+        for source in expanded:
+            try:
+                created, updated, saved_path = import_stationxml(
+                    db, source,
+                    data_source_id=data_source_id,
+                    save_to_response_path=not no_save,
+                )
+                tot_c += created
+                tot_u += updated
+                click.echo(f"✓ {source}: {created} station(s) created, {updated} updated."
+                           + (f" Saved to {saved_path}." if saved_path else ""))
+            except Exception as exc:
+                db.rollback()
+                n_fail += 1
+                click.echo(f"✗ {source}: import failed: {exc}", err=True)
+        if len(expanded) > 1:
+            click.echo(f"Total: {tot_c} created, {tot_u} updated, {n_fail} failed "
+                       f"({len(expanded)} source(s)).")
+        if not no_save and tot_c + tot_u and not get_config(db, "response_path"):
+            click.echo("  (Inventories not saved — response_path not configured.)")
     finally:
         db.close()
+    if n_fail:
+        ctx.exit(1)
 
 
 
@@ -2873,19 +3114,39 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         except Exception:
             hpc_mode = False
 
-    plan = run_workflow_plan(
-        session,
-        threads=threads,
-        hpc=hpc_mode,
-        from_category=from_category,
-        until_category=until_category,
-        chunk_size=chunk_size,
-    )
+    try:
+        plan = run_workflow_plan(
+            session,
+            threads=threads,
+            hpc=hpc_mode,
+            from_category=from_category,
+            until_category=until_category,
+            chunk_size=chunk_size,
+        )
+    except ValueError as e:
+        session.close()
+        raise click.BadParameter(str(e))
     session.close()
 
     if not plan:
-        click.echo("No runnable steps found in the active workflow.")
-        return
+        raise click.ClickException(
+            "No runnable steps found in the active workflow. Create one with "
+            "'msnoise config create-workflow-steps-from-configs' and "
+            "'msnoise config create-workflow-links' (or 'msnoise db init "
+            "--auto-workflow' / '--from-yaml' for a new project).")
+
+    def _failed_jobs(category):
+        """Number of Failed jobs of the steps of *category*."""
+        from ..msnoise_table_def import Job, WorkflowStep
+        from sqlalchemy import func
+        db_ = connect()
+        try:
+            return (db_.query(func.count(Job.ref))
+                    .join(WorkflowStep, Job.step_id == WorkflowStep.step_id)
+                    .filter(WorkflowStep.category == category,
+                            Job.flag == "F").scalar() or 0)
+        finally:
+            db_.close()
 
     # ── Build the command list for each step ──────────────────────────────
     # Each entry: (display_label, [full argv list], hpc_after bool)
@@ -2971,11 +3232,23 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         argv = _step_argv(step)
         click.echo(f"      → {_fmt_cmd(argv)}")
 
+        failed_before = _failed_jobs(step.category)
         t0 = time.time()
         result = subprocess.run(argv, cwd=os.getcwd())
         elapsed = time.time() - t0
+        new_failed = _failed_jobs(step.category) - failed_before
 
-        if result.returncode == 0:
+        if result.returncode == 0 and new_failed > 0:
+            detail = f"{new_failed} job(s) Failed"
+            click.echo(f"      ⚠ done in {elapsed:.1f}s — {detail} "
+                       f"(inspect with 'msnoise info -j', retry with "
+                       f"'msnoise reset {step.category}')", err=True)
+            results.append((step.category, "fail", elapsed, detail))
+            failed_cats.append(step.category)
+            if on_failure == "stop":
+                click.echo("      Stopping (--on-failure=stop).", err=True)
+                break
+        elif result.returncode == 0:
             click.echo(f"      ✓ done in {elapsed:.1f}s")
             results.append((step.category, "ok", elapsed, None))
         else:
@@ -3231,3 +3504,4 @@ def run():
         cli(obj={})
     except MSNoiseError as e:
         logging.critical(str(e))
+        sys.exit(1)

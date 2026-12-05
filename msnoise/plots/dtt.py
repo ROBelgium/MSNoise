@@ -8,7 +8,7 @@ computed by the MWCS-DTT step.
 
 Example:
 
-``msnoise cc dtt plot dtt BE.UCC.-- BE.MEM.-- 2023-06-15 -f 1 -w 1 -d 1``
+``msnoise cc dtt plot mwcs_dtt_day BE.UCC.-- BE.MEM.-- 2023-06-15 -f 1 -w 1 -d 1``
 will plot MWCS scatter + DTT regression for that day:
 
 .. image:: .static/dtt.png
@@ -24,7 +24,7 @@ from ..core.stations import check_stations_uniqueness, get_interstation_distance
 from ..results import MSNoiseResult
 
 def main(sta1, sta2, filterid=1, components="ZZ", day=None,
-         preprocessid=1, ccid=1, stackid=1, stackid_item=1,
+         preprocessid=1, ccid=1, stackid=1, stackid_item=1, refstackid=1,
          mwcsid=1, mwcsdttid=1,
          show=True, outfile=None, loglevel="INFO"):
     """Plot dt vs t scatter and regression lines for a single day.
@@ -57,17 +57,18 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
     # MWCS result — for raw scatter points
     mwcs_result = MSNoiseResult.from_ids(db, preprocess=preprocessid, cc=ccid,
                                          filter=filterid, stack=stackid,
-                                         refstack=1, mwcs=mwcsid)
+                                         refstack=refstackid, mwcs=mwcsid)
     params = mwcs_result.params
     mov_stack = params.stack.mov_stack[stackid_item - 1]
 
     # DTT result — for regression lines
     dtt_result = MSNoiseResult.from_ids(db, preprocess=preprocessid, cc=ccid,
                                         filter=filterid, stack=stackid,
-                                        refstack=1, mwcs=mwcsid,
+                                        refstack=refstackid, mwcs=mwcsid,
                                         mwcs_dtt=mwcsdttid)
 
-    # DTT lag window params
+    # DTT lag window params (from the mwcs_dtt lineage)
+    params = dtt_result.params
     dtt_lag    = params.mwcs_dtt.dtt_lag
     dtt_v      = params.mwcs_dtt.dtt_v
     dtt_minlag = params.mwcs_dtt.dtt_minlag

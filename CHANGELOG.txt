@@ -1,6 +1,57 @@
 master
 ======
 
+CLI and getting started (audit B, 2026-12-05):
+
+* db init: -y works non-interactively; --from-yaml checked before anything
+  is created; next steps printed. New `msnoise datasource list|set|add`.
+* exit code 1 on fatal errors (no db.ini, bad reset target, unknown
+  run_workflow --from/--until); run_workflow reports steps whose jobs ended
+  Failed. `msnoise info -j` shows a per-step job table.
+* refstack before stack no longer "succeeds" silently: refstack jobs fail
+  with an explanation when there is no REF, and MWCS / stretching / WCT
+  mark jobs Failed (not Done) when the REF file is missing.
+* config: create-set wires the new set into the workflow (--no-wire to
+  skip); db upgrade creates steps/links for unwired sets; dates validated;
+  unknown bare keys suggest the categories that define them.
+* plots: ccftime / interferogram / spectime no longer need -mi;
+  mwcs_dtt_day works; mwcs_dvv pair type is -P; dv/v plots in percent;
+  no empty plot without data.
+* import-stationxml takes several files or folders; scan_archive warns on
+  an empty data-source URI or when nothing matches the layout.
+* 1.x command names print their 2.x equivalent; snake_case and kebab-case
+  subcommands both work; new_jobs job count fixed; files ending at
+  midnight no longer create a job for the next day.
+* docs: new Getting started (10 steps, verified on test data) and
+  "Coming from MSNoise 1.x" pages; CCF steps in run order; recipes and
+  command references fixed; tests check every documented command exists.
+
+Web admin and shared core functions (audit C, 2026-12-05):
+
+* security — admin binds 127.0.0.1 without the debugger by default
+  (`msnoise admin --host/--debug`), random per-process secret key, CSRF
+  protection on every POST, config-set creation is POST-only, HTML of
+  database strings is escaped, StationXML URL field only accepts http(s),
+  wavelet_type parsed with ast.literal_eval (was eval).
+* core.config — set_config_value / set_config_values (one validated setter
+  for CLI, admin and YAML), copy_config_set, delete_config_set refuses the
+  global set and sets used by a workflow step unless cascade=True.
+* core.workflow — validate_workflow_step / validate_workflow_link (DAG
+  reachability), set_job_flags, get_workflow_job_counts(by_step=True);
+  reset_jobs updates lastmod. core.stations.validate_data_source.
+* admin — new server-rendered dashboard (per-step job counts, reset
+  failed/all/downstream); edit set is atomic and validated (wavelet sets
+  can be saved again); Expert view edits values only; job list shows
+  lineage and Failed, actions via core; DataSource 1 / used sources cannot
+  be deleted; station data source is a dropdown; workflow step/link views
+  validate; job-dependencies and builder 500s fixed; creating a set also
+  creates its workflow step; category menus include plugins; Bootstrap 4
+  classes; 1.x templates/static removed.
+* CLI — config copy-set (ImportError) and create-workflow-step (KeyError)
+  fixed; delete-set --cascade; snake_case and kebab-case subcommand names
+  both accepted; wct_norm / wct_compute_dtt use Y/N.
+* CI — tests/ is now part of the full test job.
+
 Review fixes (2026-12-04):
 
 * results — MSNoiseResult.to_dataframe() now returns the documented shapes:
