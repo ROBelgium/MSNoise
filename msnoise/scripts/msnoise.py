@@ -3140,7 +3140,7 @@ def utils_export_dvv(ctx, lineage, preprocessid, ccid, filterid, stackid,
 @utils.command(name="create_preprocess_jobs")
 @click.option("--date", default=None, type=str,
               help="Single date to create jobs for (YYYY-MM-DD).")
-@click.option("--date_range", nargs=2, default=(None, None), type=str,
+@click.option("--date-range", "--date_range", "date_range", nargs=2, default=(None, None), type=str,
               metavar="START END",
               help="Date range: START END (inclusive, YYYY-MM-DD).")
 @click.option("--set-number", default=1, type=int,
@@ -3251,7 +3251,7 @@ def create_preprocess_jobs_cmd(date, date_range, set_number):
 @utils.command(name="create_psd_jobs")
 @click.option("--date", default=None, type=str,
               help="Single date to create jobs for (YYYY-MM-DD).")
-@click.option("--date_range", nargs=2, default=(None, None), type=str,
+@click.option("--date-range", "--date_range", "date_range", nargs=2, default=(None, None), type=str,
               metavar="START END",
               help="Date range: START END (inclusive, YYYY-MM-DD).")
 @click.option("--set-number", default=1, type=int,
