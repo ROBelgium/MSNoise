@@ -3431,9 +3431,11 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save):
               help="Force HPC mode: insert 'new_jobs --after' between steps "
                    "(overrides db config).")
 @click.option("--from", "from_category", default=None, metavar="CATEGORY",
-              help="Start from this category (skip earlier steps).")
+              help="Run this category and the steps that come after it in "
+                   "the workflow graph.")
 @click.option("--until", "until_category", default=None, metavar="CATEGORY",
-              help="Stop after this category.")
+              help="Run this category and the steps it needs (e.g. --until "
+                   "psd_rms runs psd and psd_rms only).")
 @click.option("--on-failure", "on_failure",
               type=click.Choice(["stop", "continue"]), default="stop",
               show_default=True,
