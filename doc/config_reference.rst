@@ -215,9 +215,9 @@ Configuration set category: ``cc``
 .. _param-cc-ramn_window:
 
 ``ramn_window``
-   s · float · default ``10.0``
+   s · float · default ``2.5``
 
-   RAMN window half-length in seconds (used when winsorizing=-2); rule of thumb: about a quarter of the maximum target period (full window about half the maximum period, Bensen et al. 2007)
+   RAMN window half-length in seconds (used when winsorizing=-2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.
 
    *Used when winsorizing = -2.*
 
@@ -689,23 +689,23 @@ Configuration set category: ``mwcs_dtt``
 .. _param-mwcs_dtt-dtt_mincoh:
 
 ``dtt_mincoh``
-   0–1 · float · default ``0.5`` · essential
+   0–1 · float · default ``0.65`` · essential
 
    MWCS windows with a lower coherence are left out of the dt/t fit (0–1).
 
 .. _param-mwcs_dtt-dtt_maxerr:
 
 ``dtt_maxerr``
-   s · float · default ``1.0`` · essential
+   s · float · default ``0.1`` · essential
 
    MWCS windows with a larger delay error are left out of the dt/t fit (s).
 
 .. _param-mwcs_dtt-dtt_maxdtt:
 
 ``dtt_maxdtt``
-   fraction · float · default ``1.0`` · essential
+   fraction · float · default ``0.02`` · essential
 
-   MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.1 = 10 %).
+   MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).
 
 
 .. _mwcs_dtt_dvv_params:
