@@ -1093,7 +1093,7 @@ def create_admin_app():
 
     # Initialize Flask-Admin. flask-admin 2.x removed template_mode/base_template
     # in favour of theme objects; support both generations.
-    admin_kwargs = dict(name='MSNoise · tables', index_view=MSNoiseAdminIndexView())
+    admin_kwargs = dict(name='MSNoise Admin · tables', index_view=MSNoiseAdminIndexView())
     try:
         from flask_admin.theme import Bootstrap4Theme  # flask-admin >= 2
         admin_kwargs["theme"] = Bootstrap4Theme(swatch='cerulean')
