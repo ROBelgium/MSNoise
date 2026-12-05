@@ -11,6 +11,18 @@
   Run it with <code>msnoise utils run_workflow</code>.
 </p>
 
+{% set n_ok = start|selectattr(1)|list|length %}
+{% if n_ok < start|length %}
+<div class="panel mt-3 start">
+  <h2>Getting started <span class="muted small">{{ n_ok }} of {{ start|length }} done</span></h2>
+  <ol class="startlist">
+  {% for label, ok, how in start %}
+    <li class="{{ 'ok' if ok }}"><i class="bi bi-{{ 'check-circle-fill' if ok else 'circle' }}"></i>
+      <span>{{ label }}</span>{% if not ok %}<code>{{ how }}</code>{% endif %}</li>
+  {% endfor %}
+  </ol>
+</div>
+{% endif %}
 <div class="row g-3 mt-1">
   <div class="col-md-3 col-6"><div class="panel h-100">
     <div class="stat">{{ summary.stations }}<span class="muted small"> / {{ summary.stations_all }}</span></div>

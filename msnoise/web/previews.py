@@ -339,7 +339,7 @@ def preview_refstack(p, ctx):
     note = ("Grey: number of stations with data per day. Green: the reference "
             "period; it should cover a quiet, well-recorded interval.")
     return [_fig(data, "Reference period and data", {"title": {"text": "Date"},
-                                                     "range": rng},
+                                                     "range": rng, "type": "date"},
                  {"title": {"text": "Stations"}}, note, shapes, height=280,
                  annotations=ann)]
 
@@ -359,7 +359,11 @@ def preview_refstack_like_global(p, ctx):
     shapes = [{"type": "rect", "xref": "x", "yref": "paper", "x0": sd, "x1": ed,
                "y0": 0, "y1": 1, "fillcolor": C["band"], "line": {"width": 0}}]
     rng = [av[0][0], av[0][-1]] if av else [sd, ed]
-    return [_fig(data, "Processing period and data", {"title": {"text": "Date"}, "range": rng},
+    if not av:
+        data.append({"x": [sd, ed], "y": [0, 0], "mode": "markers", "showlegend": False,
+                     "marker": {"color": C["main"]}, "hoverinfo": "x"})
+    return [_fig(data, "Processing period and data", {"title": {"text": "Date"}, "range": rng,
+                                                       "type": "date"},
                  {"title": {"text": "Stations"}},
                  "Blue: startdate–enddate. Grey: stations with data per day "
                  "(from scan_archive).", shapes, height=260)]
@@ -421,8 +425,8 @@ def _lag_preview(p, ctx, cat, prefix, title, extra=None):
              "line": {"color": C["main"], "width": 1}}]
     if extra:
         data += extra(t, y, minlag, width, shapes)
-    note += ("Green: the lag window used for dt/t (ballistic waves excluded, "
-             "before the noise floor). Red: ±maxlag.")
+    note += (f"Curve: {lbl}. Green: the lag window used for dt/t (ballistic "
+             f"waves excluded, before the noise floor). Red: ±maxlag.")
     return [_fig(data, title, {"title": {"text": "Lag time (s)"}},
                  {"title": {"text": "Amplitude"}}, note, shapes, annotations=ann)]
 
@@ -560,6 +564,55 @@ def preview_stretching_dvv(p, ctx):
 
 def preview_wavelet_dtt_dvv(p, ctx):
     return _dvv_preview(ctx, "Network dv/v (wavelet)")
+
+
+def preview_psd_rms(p, ctx):
+    lay = _layer(p, "psd_rms")
+    import ast
+    try:
+        rngs = ast.literal_eval(str(_s(lay, "psd_rms_frequency_ranges", "[]")))
+    except Exception:
+        rngs = []
+    sr = ctx.get("raw_sampling_rate") or 100.0
+    data = []
+    for k, (a, b) in enumerate(rngs):
+        data.append({"x": [a, b], "y": [k, k], "mode": "lines+markers",
+                     "line": {"width": 10, "color": C["main"] if b < sr / 2 else C["alt"]},
+                     "name": f"{a:g}–{b:g} Hz", "showlegend": False,
+                     "hovertemplate": f"{a:g}–{b:g} Hz<extra></extra>"})
+    f = np.array([min([r[0] for r in rngs] + [0.1]) / 2, max(sr / 2 * 1.5, 1)])
+    return [_fig(data, "RMS frequency bands", _logx(f),
+                 {"visible": False, "range": [-1, max(len(rngs), 1)]},
+                 f"Each bar is one band. Bands above the Nyquist frequency of the raw "
+                 f"data ({sr / 2:g} Hz, red line) cannot be computed.",
+                 [_vline(sr / 2, C["alt"])], height=100 + 30 * len(rngs),
+                 hovermode="closest")]
+
+
+def preview_psd(p, ctx):
+    lay = _layer(p, "psd")
+    import ast
+    try:
+        pl = ast.literal_eval(str(_s(lay, "psd_ppsd_period_limits", "(0.01,100)")))
+    except Exception:
+        pl = (0.01, 100)
+    L = _f(lay, "psd_ppsd_length", 3600.0)
+    sr = ctx.get("raw_sampling_rate") or 100.0
+    per = np.logspace(-3, 4, 300)
+    shapes = [{"type": "rect", "xref": "x", "yref": "paper", "x0": pl[0], "x1": pl[1],
+               "y0": 0, "y1": 1, "fillcolor": C["band"], "line": {"width": 0}},
+              _vline(2.0 / sr, C["alt"]), _vline(L / 10.0, C["warn"])]
+    ann = [_label(np.sqrt(pl[0] * pl[1]), "period range", C["main"], log=True),
+           _label(2.0 / sr, "Nyquist", C["alt"], y=0.1, log=True),
+           _label(L / 10.0, "segment/10", C["warn"], y=0.2, log=True)]
+    return [_fig([{"x": per.tolist(), "y": [0] * len(per), "showlegend": False,
+                   "line": {"width": 0}, "hoverinfo": "skip"}],
+                 "PSD period range", {"type": "log", "title": {"text": "Period (s)"},
+                                      "dtick": "D2"}, {"visible": False},
+                 f"Blue: periods kept. Below the red line ({2 / sr:g} s, Nyquist of "
+                 f"the raw data) there is no signal; above the orange line "
+                 f"({L / 10:g} s, a tenth of the {L:g} s segments) the estimate "
+                 f"has few cycles.", shapes, height=200, annotations=ann)]
 
 
 PREVIEWS = {k[len("preview_"):]: v for k, v in list(globals().items())

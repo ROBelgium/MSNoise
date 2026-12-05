@@ -15,7 +15,9 @@
 <body>
 <div class="app">
   <aside class="rail" aria-label="Navigation">
-    <div class="brand"><b>MSNoise</b><span title="{{ project_dir }}">{{ project_dir }}</span></div>
+    <div class="brand"><b>MSNoise</b><span title="{{ project_dir }}">{{ project_dir }}</span>
+      <button class="btn btn-sm btn-outline-secondary menu-btn" type="button" aria-expanded="false"
+              onclick="const r=this.closest('.rail');r.classList.toggle('open');this.setAttribute('aria-expanded', r.classList.contains('open'))"><i class="bi bi-list"></i> Menu</button></div>
     <nav class="nav-main">
       <a href="{{ url_for('web.overview') }}" class="{{ 'on' if page == 'overview' }}"><i class="bi bi-house"></i>Overview</a>
       <a href="{{ url_for('web.data') }}" class="{{ 'on' if page == 'data' }}"><i class="bi bi-broadcast-pin"></i>Stations &amp; data</a>
