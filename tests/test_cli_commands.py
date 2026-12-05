@@ -217,3 +217,12 @@ def test_datasource_add_remove(proj):
     run("datasource", "remove", "1", ok=False)
     run("datasource", "remove", "extra")
     run("datasource", "remove", "extra", ok=False)
+
+
+def test_unknown_command_suggestions():
+    from click.testing import CliRunner
+    from msnoise.scripts.msnoise import cli
+    r = CliRunner().invoke(cli, ["upgrade"], obj={})
+    assert r.exit_code == 2 and "msnoise db upgrade" in r.output
+    r = CliRunner().invoke(cli, ["confg"], obj={})
+    assert "config" in r.output and "upgrade_db" not in r.output

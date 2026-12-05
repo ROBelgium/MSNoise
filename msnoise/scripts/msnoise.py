@@ -47,6 +47,41 @@ class TolerantGroup(click.Group):
         return cmd
 
 
+    def resolve_command(self, ctx, args):
+        # Unknown command: suggest visible commands only (not the hidden 1.x
+        # stubs) and a few common 2.x shortcuts at the top level.
+        name = args[0] if args else ""
+        if name and not name.startswith("-") and self.get_command(ctx, name) is None:
+            import difflib
+            alias = _TOP_ALIASES.get(name) if ctx.parent is None else None
+            if alias:
+                ctx.fail(f"No such command '{name}'. Use: {alias}")
+            visible = [n for n, c in self.commands.items() if not c.hidden]
+            close = difflib.get_close_matches(name.replace("-", "_"),
+                                              [v.replace("-", "_") for v in visible],
+                                              n=3, cutoff=0.6)
+            close = [v for v in visible if v.replace("-", "_") in close]
+            hint = (f" Did you mean: {', '.join(close)}?" if close else
+                    f" See '{ctx.command_path} --help'.")
+            ctx.fail(f"No such command '{name}'.{hint}")
+        return super().resolve_command(ctx, args)
+
+
+_TOP_ALIASES = {
+    "upgrade": "msnoise db upgrade",
+    "init": "msnoise db init",
+    "run": "msnoise utils run_workflow",
+    "run_workflow": "msnoise utils run_workflow",
+    "run-workflow": "msnoise utils run_workflow",
+    "check": "msnoise config check",
+    "status": "msnoise info",
+    "add-band": "msnoise config add-band",
+    "add_band": "msnoise config add-band",
+    "download": "msnoise utils download",
+    "rotate": "msnoise cc rotate",
+}
+
+
 class OrderedGroup(TolerantGroup):
     def list_commands(self, ctx):
         return self.commands.keys()
