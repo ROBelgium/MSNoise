@@ -1400,7 +1400,12 @@ def create_set(ctx, set_name, wire):
         click.echo(f"✓ Config set {set_name}_{set_number} created "
                    f"(edit with 'msnoise config set {set_name}.{set_number}.<name> VALUE').")
         if wire:
-            n_steps, n_links, err = wire_new_config_sets(db)
+            from ..core.workflow import add_step_like
+            try:
+                _, n_links = add_step_like(db, set_name, set_number)
+                n_steps, err = 1, None
+            except ValueError as e:
+                n_steps, n_links, err = 0, 0, str(e)
             if err:
                 click.echo(f"⚠ Workflow wiring: {err}", err=True)
             else:

@@ -446,35 +446,42 @@ def parameters():
 @bp.route("/parameters/<category>/new", methods=["POST"])
 def param_new(category):
     from ..core.config import create_config_set
-    from ..core.workflow import wire_new_config_sets
+    from ..core.workflow import add_step_like
+    if category == "global":
+        abort(400)
     n = create_config_set(db(), category)
     if n is None:
         flash(f"Unknown step type {category!r}.", "danger")
         return redirect(url_for("web.parameters"))
-    wire_new_config_sets(db())
-    flash(f"Created {category}_{n} with the default values and linked it in the "
-          f"workflow. Check its links on the Workflow page.", "success")
+    add_step_like(db(), category, n)
+    flash(f"Created {category}_{n} with the default values, next to "
+          f"{category}_1 in the workflow (same inputs and outputs).", "success")
     return redirect(url_for("web.step_page", step_name=f"{category}_{n}"))
 
 
 @bp.route("/parameters/<category>/<int:n>/copy", methods=["POST"])
 def param_copy(category, n):
     from ..core.config import copy_config_set
-    from ..core.workflow import wire_new_config_sets
+    from ..core.workflow import add_step_like
+    if category == "global":
+        abort(400)
     try:
         m = copy_config_set(db(), category, n)
     except ValueError as e:
         flash(str(e), "danger")
         return redirect(url_for("web.parameters"))
-    wire_new_config_sets(db())
-    flash(f"Copied {category}_{n} to {category}_{m} and linked it in the workflow.",
-          "success")
+    add_step_like(db(), category, m, like=f"{category}_{n}")
+    flash(f"Copied {category}_{n} to {category}_{m}, next to it in the workflow "
+          f"(same inputs and outputs). To process a new frequency band, use "
+          f"Add a frequency band on the Workflow page instead.", "success")
     return redirect(url_for("web.step_page", step_name=f"{category}_{m}"))
 
 
 @bp.route("/parameters/<category>/<int:n>/delete", methods=["POST"])
 def param_delete(category, n):
     from ..core.config import delete_config_set
+    if category == "global":
+        abort(400)
     try:
         delete_config_set(db(), category, n,
                           cascade=request.form.get("cascade") == "1")

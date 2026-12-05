@@ -23,7 +23,8 @@ def chk_project(tmp_path, monkeypatch):
     db.commit()
     for cat in ["global", "preprocess", "cc", "filter", "stack", "refstack",
                 "mwcs", "mwcs_dtt", "mwcs_dtt_dvv", "stretching",
-                "stretching_dvv", "wavelet", "wavelet_dtt", "wavelet_dtt_dvv"]:
+                "stretching_dvv", "wavelet", "wavelet_dtt", "wavelet_dtt_dvv",
+                "psd", "psd_rms"]:
         create_config_set(db, cat)
     create_workflow_steps_from_config_sets(db)
     create_workflow_links_from_steps(db)
