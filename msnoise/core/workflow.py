@@ -1452,7 +1452,9 @@ def propagate_downstream(session, batch: dict) -> int:
     if category in ("mwcs_dtt", "stretching", "wavelet_dtt"):
         # DVV sentinel: day="DVV", pair="ALL"
         from ..s02_new_jobs import propagate_dvv_jobs_from_dtt_done
-        return propagate_dvv_jobs_from_dtt_done(session, category)
+        _lin = batch.get("lineage_str")
+        return propagate_dvv_jobs_from_dtt_done(session, category,
+                                                lineages=[_lin] if _lin else None)
 
     if category == "psd":
         # Single-station → single-station, simple pass-through
