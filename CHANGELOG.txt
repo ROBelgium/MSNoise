@@ -149,6 +149,45 @@ Stations from the command line (2026-12-05):
   --only-existing``: import part of a large inventory; the saved inventory
   is filtered the same way. ``-d`` was ignored for new stations (fixed).
 
+Project archives, MSNoiseProject, MSNoiseResult (2026-12-05):
+
+Archives made with earlier 2.0 versions must be exported again.
+
+* project export: project.yaml is exported from the database at each
+  export (was written once and never updated); outputs are stored under
+  OUTPUT/, with the global output_folder wherever it is; nothing is
+  written into the project (params.yaml files were); new "psd" level
+  (psd + psd_rms); an empty level is an error.
+* Archive levels match the real folders: cc outputs live under filter_N;
+  "mwcs" no longer matches mwcs_dtt, nor "wavelet" wavelet_dtt.
+* project import --with-jobs rebuilds the jobs as the steps create them:
+  one ALL/DVV job per dv/v lineage (was one per pair), cc jobs (were
+  none), station jobs for preprocess/psd/psd_rms, stack/mwcs days taken
+  back from the window-end labels and clipped to the project dates. A
+  multi-level import rebuilds every level present; the command prints
+  the matching "new_jobs --after" step.
+* Link scopes (via) are honoured: outputs of lineages a scope excludes
+  (left on disk from before the scope) are not exported, listed or given
+  jobs.
+* MSNoiseProject.list: typed parameters from project.yaml (strings before,
+  get_ccf/get_ref crashed), with the global layer; lineages without the
+  output folder name; cc and filter return the filter_N folders;
+  branches() carry their own step parameters. A from_current() project
+  lists the database lineages.
+* MSNoiseResult.list(db, ...): preprocess and psd (single-step lineages)
+  and cc/filter (one result per filter) were empty or unusable.
+* get_dvv / get_dvv_pairs: pair_type defaults to every pair type present
+  (default "ALL" found nothing when dv/v is split by pair type).
+* MSNoiseProject.get_stations returned a query, not a list.
+* SQLite: a relative database path in db.ini is relative to the db.ini
+  folder (was the current folder).
+* MRP notebooks and the aurelogram / dv/v comparison examples: dv/v in %
+  or fraction per the file's dvv_unit (was multiplied by 100 again: 100x
+  too large, and the aurelogram error mask removed nearly every pair);
+  notebook dv/v variables (mean, std) and get_dvv arguments.
+* PSD-RMS examples use every computed channel by default (hard-coded
+  BE stations).
+
 3-component multistation run (2026-12-05):
 
 * MSNoiseResult.get_ref read REF files under stack_N/refstack_M, where

@@ -209,8 +209,9 @@ for key, ds, color in zip(keys, [dvv_all[k] for k in keys], colors):
     label = f"{ms[0]}/{ms[1]}"
     times = ds["times"].values.astype("M8[ms]").astype(object)
 
-    dvv  = ds["mean"].values * 100     # → %
-    err  = ds["std"].values  * 100
+    to_pct = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+    dvv  = ds["mean"].values * to_pct
+    err  = ds["std"].values * to_pct
 
     ax_dvv.plot(times, dvv, color=color, lw=1.2, label=label)
     ax_dvv.fill_between(times, dvv - err, dvv + err,
