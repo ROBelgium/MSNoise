@@ -25,7 +25,7 @@ If configured, each 1-day long trace is corrected for its instrument response.
 Currently, only dataless seed and inventory XML are supported.
 
 
-.. image:: .static/preprocessing.png
+.. image:: /.static/preprocessing.png
     :align: center
 
 
