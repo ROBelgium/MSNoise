@@ -4,6 +4,6 @@ dtt_width,30.0,"Length of the lag window (s), from its start.",float,,s,essentia
 dtt_lag,static,static: window starts at ``dtt_minlag``; dynamic: at the interstation distance / ``dtt_v`` (skips the ballistic waves).,str,static/dynamic,,essential,
 dtt_v,1.0,What velocity to use to avoid ballistic waves,float,,km/s,essential,dtt_lag=dynamic
 dtt_sides,both,"Lags used for the fit: both, left (negative lags) or right (positive lags).",str,both/left/right,,essential,
-dtt_mincoh,0.5,MWCS windows with a lower coherence are left out of the dt/t fit (0–1).,float,,0–1,essential,
-dtt_maxerr,1.0,MWCS windows with a larger delay error are left out of the dt/t fit (s).,float,,s,essential,
-dtt_maxdtt,1.0,MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.1 = 10 %).,float,,fraction,essential,
+dtt_mincoh,0.65,MWCS windows with a lower coherence are left out of the dt/t fit (0–1).,float,,0–1,essential,
+dtt_maxerr,0.1,MWCS windows with a larger delay error are left out of the dt/t fit (s).,float,,s,essential,
+dtt_maxdtt,0.02,"MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).",float,,fraction,essential,

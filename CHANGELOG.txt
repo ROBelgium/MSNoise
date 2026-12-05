@@ -54,6 +54,13 @@ Defaults and checks (2026-12-05):
 * mwcs.mwcs_wlen default 12 s (was 10 s): more than one period of the
   default freqmin 0.1 Hz. config check warns only below one period (it
   asked for two).
+* IMPACT: MWCS dt/t defaults back to the 1.6 values, which were changed
+  while fixing tests during 2.0 development: dtt_mincoh 0.65 (was 0.5),
+  dtt_maxerr 0.1 s (was 1.0 s); dtt_maxdtt 0.02 (was 1.0, i.e. no limit;
+  1.6 limited dt to 0.1 s, about 2 % at 5 s lag).
+* IMPACT: cc.ramn_window default 2.5 s (was 10 s): a quarter of the
+  longest period of the default band, so the full RAMN window is about
+  half of it (Bensen et al. 2007), as its description said.
 * PSD RMS bands reaching above the Nyquist frequency of the raw data are
   integrated up to it (the PSD stops there; labels kept): config check
   says so as info (was a warning), the worker logs it once per band. A
