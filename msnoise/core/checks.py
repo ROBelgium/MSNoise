@@ -615,6 +615,7 @@ def _rule_psd(p, names, ctx):
             rngs = ast.literal_eval(str(_s(lay, "psd_rms_frequency_ranges", "[]")))
         except (ValueError, SyntaxError):
             rngs = []
+        above = []
         for r in rngs:
             try:
                 a, b = float(r[0]), float(r[1])
@@ -625,11 +626,17 @@ def _rule_psd(p, names, ctx):
                                  "Use (fmin, fmax).", (_step_of(names, "psd_rms"),),
                                  ("psd_rms.psd_rms_frequency_ranges",)))
             elif sr and b > sr / 2:
-                out.append(Issue("warning", "psd_rms.band",
-                                 f"RMS band {a:g}–{b:g} Hz goes above the Nyquist frequency "
-                                 f"of the raw data ({sr / 2:g} Hz).",
-                                 f"Keep fmax ≤ {sr / 2:g} Hz.", (_step_of(names, "psd_rms"),),
-                                 ("psd_rms.psd_rms_frequency_ranges",)))
+                above.append(f"{a:g}–{b:g}")
+        if above:
+            # one issue for all bands: the defaults (up to 40 Hz) are made for
+            # 100 Hz data and would otherwise give one warning per band
+            out.append(Issue("warning", "psd_rms.band",
+                             f"RMS band{'s' if len(above) > 1 else ''} "
+                             f"{', '.join(above)} Hz go{'es' if len(above) == 1 else ''} "
+                             f"above the Nyquist frequency of the raw data "
+                             f"({sr / 2:g} Hz): the part above is empty.",
+                             f"Keep fmax ≤ {sr / 2:g} Hz.", (_step_of(names, "psd_rms"),),
+                             ("psd_rms.psd_rms_frequency_ranges",)))
     return out
 
 
