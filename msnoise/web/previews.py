@@ -40,8 +40,11 @@ def _layer(p, cat):
 
 def _fig(data, title, xaxis=None, yaxis=None, note="", shapes=None, height=320,
          annotations=None, **layout):
-    lay = {"title": {"text": title, "font": {"size": 14}, "x": 0.01},
-           "margin": {"l": 56, "r": 16, "t": 40, "b": 44}, "height": height,
+    # title on top, legend on its own row just above the plot area
+    lay = {"title": {"text": title, "font": {"size": 14}, "x": 0.01,
+                     "y": 1, "yref": "container", "yanchor": "top",
+                     "pad": {"t": 8}},
+           "margin": {"l": 56, "r": 16, "t": 60, "b": 44}, "height": height,
            "xaxis": xaxis or {}, "yaxis": yaxis or {}, "shapes": shapes or [],
            "annotations": annotations or [],
            "legend": {"orientation": "h", "y": 1.0, "x": 1, "xanchor": "right",
@@ -322,7 +325,7 @@ def preview_stack(p, ctx):
     note = ("Each bar is one moving-stack window; the result is labelled at the "
             "END of the window (▲). Successive windows overlap when the window "
             "is longer than the step.")
-    return [_fig(data, "Moving-stack windows", {"title": {"text": "Date"}},
+    return [_fig(data, "Moving-stack windows", {"title": {"text": ""}},
                  {"visible": False}, note, height=60 + 28 * max(y, 4),
                  hovermode="closest")]
 
@@ -370,7 +373,7 @@ def preview_refstack(p, ctx):
                      "line": {"color": C["main"], "width": 8}})
     note = ("Grey: number of stations with data per day. Green: the reference "
             "period; it should cover a quiet, well-recorded interval.")
-    return [_fig(data, "Reference period and data", {"title": {"text": "Date"},
+    return [_fig(data, "Reference period and data", {"title": {"text": ""},
                                                      "range": rng, "type": "date"},
                  {"title": {"text": "Stations"}}, note, shapes, height=280,
                  annotations=ann)]
@@ -396,7 +399,7 @@ def preview_refstack_like_global(p, ctx):
     if not av:
         data.append({"x": [sd, ed], "y": [0, 0], "mode": "markers", "showlegend": False,
                      "marker": {"color": C["main"]}, "hoverinfo": "x"})
-    return [_fig(data, "Processing period and data", {"title": {"text": "Date"}, "range": rng,
+    return [_fig(data, "Processing period and data", {"title": {"text": ""}, "range": rng,
                                                        "type": "date"},
                  {"title": {"text": "Stations"}},
                  "Blue: startdate–enddate. Grey: stations with data per day "
@@ -593,7 +596,7 @@ def _dvv_preview(ctx, title):
     for name, (x, y) in d["series"].items():
         data.append({"x": x, "y": y, "name": name, "mode": "lines+markers",
                      "line": {"width": 1.5}})
-    return [_fig(data, title, {"title": {"text": "Date"}},
+    return [_fig(data, title, {"title": {"text": ""}},
                  {"title": {"text": f"dv/v ({d.get('unit', '%')})"}},
                  d.get("note", ""), height=300)]
 
@@ -674,6 +677,7 @@ PREVIEWS = {k[len("preview_"):]: v for k, v in list(globals().items())
 
 
 def previews_for(category, p, ctx):
+    """Plotly figures for the step page of *category*; never raises."""
     fn = PREVIEWS.get(category)
     if fn is None:
         return []

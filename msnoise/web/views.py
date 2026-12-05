@@ -261,6 +261,15 @@ def _load_dvv(p, names):
         files = [f for f in files if not os.path.basename(f).startswith("dvv_pairs")]
         if not files:
             return None
+        # show the most useful curves first: CC before SC/AC, ZZ then
+        # rotated (R/T) components, then the rest
+        def _rank(f):
+            parts = os.path.basename(f)[4:-3].split("_")
+            ptype, comp = (parts + ["", ""])[:2]
+            return ({"CC": 0, "SC": 1, "AC": 2}.get(ptype, 3),
+                    0 if comp == "ZZ" else 1 if ("R" in comp or "T" in comp) else 2,
+                    f)
+        files.sort(key=_rank)
         series, unit = {}, "%"
         for fpath in files[:6]:
             with xr.open_dataset(fpath) as ds:

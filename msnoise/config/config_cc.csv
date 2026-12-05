@@ -14,9 +14,9 @@ stack_method,linear,Stack Method: Linear Mean or Phase Weighted Stack or Time-Fr
 pws_timegate,10.0,"If ``stack_method`` ='pws', width of the smoothing (in seconds)",float,
 pws_power,2.0,"If ``stack_method`` is ``pws`` or ``tfpws``, power of the coherence weight",float,
 tfpws_nscales,20,Number of log-spaced CWT scales for tf-PWS daily stacking (``stack_method`` = tfpws only),int,
-components_to_compute,ZZ,List (comma separated) of components to compute between two different stations,str,
-cc_type,CC,"Cross-Correlation type: CC for classical FFT-based correlation ; PCC for Phase Crosse Correlation (FastPCC's PCC2, Ventosa et al)",str,CC/PCC
-components_to_compute_single_station,,"List (comma separated) of components within a single station. ZZ would be the autocorrelation of Z component, while ZE or ZN are the cross-components. Defaults to [], no single-station computations are done.",str,
+components_to_compute,ZZ,"Components correlated between two stations, comma separated (ZZ, ZE, …, NN). For R/T, compute all 9 Z/E/N pairs and set ``rotation_components``.",str,
+cc_type,CC,"Correlation type: CC, classical FFT correlation; PCC, phase cross-correlation (FastPCC PCC2, Ventosa et al.), amplitude-independent.",str,CC/PCC
+components_to_compute_single_station,,"Components correlated within one station: ZZ, EE, NN are autocorrelations, ZE, ZN, EN… cross-components. Empty: no single-station correlation.",str,
 cc_type_single_station_AC,CC,Correlation type for auto-correlations (same choices as ``cc_type``).,str,CC/PCC
 cc_type_single_station_SC,CC,Cross-Correlation type for Cross-Components (same as for cc_type: CC or PCC),str,CC/PCC
 keep_all,Y,Keep all cross-corr (length: ``corr_duration``),bool,Y/N

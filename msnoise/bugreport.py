@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-#
+"""``msnoise utils bugreport``: system, Python modules and MSNoise info for issues."""
 import os
 import platform
 import sys

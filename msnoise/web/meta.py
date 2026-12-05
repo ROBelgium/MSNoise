@@ -146,6 +146,7 @@ DATE_PARAMS = {"startdate", "enddate"}
 
 
 def step_info(category):
+    """Display info (title, group, icon, text) of a step category."""
     return STEPS.get(category, dict(group="setup", order=99, icon="puzzle",
                                     title=category, what=""))
 
