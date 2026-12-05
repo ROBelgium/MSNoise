@@ -1375,13 +1375,36 @@ def main(init=False, nocc=False, after=False):
                 # Build desired key set for dedup check
                 cc_step_ids = list({j['step_id'] for j in cc_jobs})
                 desired_days = list({j['day'] for j in cc_jobs})
-                existing = {
-                    (r.step_id, r.day, r.pair, r.lineage_id)
-                    for r in db.query(Job.step_id, Job.day, Job.pair, Job.lineage_id)
+                existing = set()
+                existing_rows = (
+                    db.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
+                             Job.flag, Job.lastmod)
                     .filter(Job.step_id.in_(cc_step_ids))
                     .filter(Job.day.in_(desired_days))
                     .all()
-                }
+                )
+                # Done CC jobs whose station data were preprocessed again
+                # after them (cron: modified data) are queued again
+                pre_time = {}
+                for r in (db.query(Job.day, Job.pair, Job.lastmod)
+                          .join(_WorkflowStep, Job.step_id == _WorkflowStep.step_id)
+                          .filter(_WorkflowStep.category == "preprocess")
+                          .filter(Job.flag == "D")
+                          .filter(Job.day.in_(desired_days))):
+                    t = _naive(r.lastmod)
+                    k = (r.day, r.pair)
+                    if t and (k not in pre_time or t > pre_time[k]):
+                        pre_time[k] = t
+                to_bump = []
+                for r in existing_rows:
+                    existing.add((r.step_id, r.day, r.pair, r.lineage_id))
+                    t_cc = _naive(r.lastmod)
+                    if r.flag == "D" and t_cc and ":" in r.pair:
+                        s1, s2 = r.pair.split(":", 1)
+                        ts = [t for t in (pre_time.get((r.day, s1)),
+                                          pre_time.get((r.day, s2))) if t]
+                        if ts and max(ts) > t_cc:
+                            to_bump.append(r.ref)
 
                 to_insert = []
                 for j in cc_jobs:
@@ -1399,9 +1422,11 @@ def main(init=False, nocc=False, after=False):
                             'lineage_id': lid,
                         })
 
-                created, _ = bulk_upsert_jobs(db, to_insert, [], now)
+                created, bumped = bulk_upsert_jobs(db, to_insert, to_bump, now)
                 db.commit()
-            logger.info(f'Propagation from category "preprocess" created {created} CC job(s)')
+                created += bumped
+            logger.info(f'Propagation from category "preprocess" created or '
+                        f'queued again {created} CC job(s)')
             return
 
         if source_category == "psd":
