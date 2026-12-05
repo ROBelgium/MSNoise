@@ -243,3 +243,84 @@ def test_add_then_remove_band(proj):
     assert "filter_1" not in names and "filter_2" in names and n1 == n0
     run("config", "remove-band", "2", "--yes", ok=False)  # the only band left
     run("config", "remove-band", "9", "--yes", ok=False)
+
+
+def test_cc_rotate_branch_selection(proj):
+    res = run("cc", "rotate", "-f", "9", ok=False)
+    assert "-f 1 -m 1" in res.output        # lists the valid branches
+
+
+def test_export_dvv_needs_dvv_step(proj):
+    # stops at mwcs_dtt: clear error instead of a traceback
+    res = run("utils", "export-dvv", "-m", "1", "-md", "1", ok=False)
+    assert "does not end at a dv/v step" in res.output
+    assert "Traceback" not in res.output
+
+
+def test_station_commands(proj):
+    run("datasource", "add", "fdsn_x", "--uri", "fdsn://https://example.org")
+    out = run("station", "add", "pf.css", "PF.FJS", "--chan", "HHZ,HHE,HHN",
+              "--loc", "00").output
+    assert "Added PF.CSS, PF.FJS" in out and "No coordinates" in out
+    assert "exists" in run("station", "add", "PF.CSS", ok=False).output
+    assert "no wildcard" in run("station", "add", "PF.*", ok=False).output
+
+    assert "2 station(s) updated: used=N" in run(
+        "station", "set", "pf.*", "used=N").output
+    run("station", "set", "PF.CSS", "used=Y", "x=55.7", "y=-21.2",
+        "source=fdsn_x", "chan=")
+    out = run("station", "list", "PF.CSS").output
+    assert "55.7000" in out and "*" in out and "1 used" in out
+    assert "valid longitude" in run("station", "set", "PF.CSS", "x=500",
+                                    ok=False).output
+    assert "Unknown key" in run("station", "set", "PF.CSS", "foo=1",
+                                ok=False).output
+    assert "No station matches" in run("station", "set", "XX.*", "used=N",
+                                       ok=False).output
+
+    # used=N survives a metadata update (populate, scan, YAML)
+    from msnoise.core.db import connect
+    from msnoise.core.stations import get_station, update_station
+    db = connect()
+    update_station(db, "PF", "FJS", 1.0, 2.0, 0.0, "DEG")
+    assert get_station(db, "PF", "FJS").used in (False, 0)
+    db.close()
+
+    assert "Removed PF.CSS, PF.FJS" in run("station", "remove", "PF.*").output
+    assert "No station yet" in run("station", "list").output
+
+
+def _toy_inventory(path):
+    from obspy.core.inventory import Channel, Inventory, Network, Station
+    stas = []
+    for code, x in (("CSS", 55.68), ("FJS", 55.72), ("FOR", 55.71)):
+        chans = [Channel(c, "00", -21.2, x, 2000.0, 0.0)
+                 for c in ("HHZ", "HHE", "HHN", "LHZ")]
+        stas.append(Station(code, -21.2, x, 2000.0, channels=chans))
+    Inventory([Network("PF", stations=stas)], source="test").write(
+        str(path), format="STATIONXML")
+
+
+def test_import_stationxml_filters(proj, tmp_path):
+    xml = tmp_path / "pf.xml"
+    _toy_inventory(xml)
+    run("datasource", "add", "fd", "--uri", "fdsn://https://example.org")
+    run("utils", "import-stationxml", str(xml), "-s", "PF.F*", "-c", "HH?",
+        "-d", "2", "--no-save")
+    out = run("station", "list").output
+    assert "PF.CSS" not in out and "PF.FJS" in out and "PF.FOR" in out
+    assert "HHE,HHN,HHZ" in out and "LHZ" not in out
+    from msnoise.core.db import connect
+    from msnoise.core.stations import get_station
+    db = connect()
+    assert get_station(db, "PF", "FJS").data_source_id == 2
+    db.close()
+
+    # --only-existing: CSS added by hand gets coordinates, keeps its channels
+    run("station", "remove", "PF.FOR")
+    run("station", "add", "PF.CSS", "--chan", "HHZ")
+    run("utils", "import-stationxml", str(xml), "--only-existing", "--no-save")
+    out = run("station", "list").output
+    assert "PF.FOR" not in out and "55.6800" in out
+    assert "no station matches" in run(
+        "utils", "import-stationxml", str(xml), "-s", "XX.*", "--no-save").output

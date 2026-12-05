@@ -48,6 +48,43 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
+Stations from the command line (2026-12-05):
+
+* New ``msnoise station list|add|set|remove``. Add a few stations by hand
+  and ``scan_archive`` reads only their folders of a large archive.
+  ``set`` takes NET.STA wildcards and key=value (used, loc, chan, x, y,
+  altitude, coordinates, source).
+* ``used=N`` is kept when station metadata is updated (populate, project
+  YAML); it was reset to Y.
+* ``import-stationxml`` fills coordinates but keeps a channel/location
+  selection made by hand (it replaced it with every inventory channel).
+* ``import-stationxml --stations 'BE.UCC,BE.M*' --channels 'HH?'
+  --only-existing``: import part of a large inventory; the saved inventory
+  is filtered the same way. ``-d`` was ignored for new stations (fixed).
+
+3-component multistation run (2026-12-05):
+
+* MSNoiseResult.get_ref read REF files under stack_N/refstack_M, where
+  none exist (REFs live under filter_N/refstack_M): it returned nothing.
+* Rotated components (RR, TT, ZR, ...) without a rotated REF are skipped
+  with a warning by MWCS, stretching and WCT (the jobs failed). WCT
+  computes the rotation_components too.
+* cc rotate without -f/-m rotates every filter -> stack branch; an
+  invalid -f/-m lists the valid ones (it silently did nothing).
+* utils export-dvv: clear error listing the computed dv/v lineages when the
+  selection stops before a dv/v step (was a traceback).
+* dv/v aggregation: one summary line for missing dt/t files instead of one
+  warning per pair; no All-NaN RuntimeWarnings.
+* Plots: interferogram date ticks no longer repeat the day; ccftime margin
+  follows -a and the project length (was +-10 days).
+* Gallery examples run on any project (hard-coded day, stack id and
+  corr_duration in samples fixed; PSD example joins daily files).
+* Web: preview legends no longer cover titles; Results shows CC ZZ and
+  R/T curves first.
+* Docs: docstrings for every worker main(), core modules, io/signal
+  helpers, web views and previews; msnoise --help summary; 52 parameter
+  descriptions rewritten (units, effect, typical values).
+
 Robustness and CLI (red teams 2-3, 2026-12-05):
 
 * Cron mode: new or modified data (scan_archive --crondays, new_jobs) put

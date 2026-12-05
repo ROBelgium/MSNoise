@@ -34,7 +34,9 @@ STEPS = {
                     "normalises them (clipping, 1-bit, whitening) and "
                     "cross-correlates every station pair, up to ±maxlag "
                     "seconds. The daily correlations are the raw material of "
-                    "every dv/v method.",
+                    "every dv/v method. For R/T components compute all 9 Z/E/N "
+                    "combinations and list the rotated ones in "
+                    "rotation_components (then run msnoise cc rotate).",
                essential=["components_to_compute", "components_to_compute_single_station",
                           "maxlag", "corr_duration", "overlap", "winsorizing",
                           "whitening", "whitening_type", "cc_normalisation",
@@ -44,18 +46,22 @@ STEPS = {
                         "computed (bandpass, or whitening band). Each band is a "
                         "separate branch of the workflow. CC / SC / AC choose "
                         "inter-station, same-station cross-component and "
-                        "autocorrelation pairs.",
+                        "autocorrelation pairs. A new band copies the filter and "
+                        "every step after it: Workflow page, Add a frequency band.",
                    essential=["freqmin", "freqmax", "CC", "SC", "AC"]),
     "stack": dict(group="stack", order=30, icon="layers", title="Moving stacks",
                   what="Averages the daily (or per-window) correlations over "
                        "moving windows: ('5D','1D') = 5-day average every day. "
-                       "Longer windows are smoother but blur fast changes.",
+                       "Longer windows are smoother but blur fast changes. Each "
+                       "entry of mov_stack gives its own dv/v curve.",
                   essential=["mov_stack", "stack_method"]),
     "refstack": dict(group="stack", order=35, icon="bullseye", title="Reference",
                      what="The reference correlation every moving stack is "
                           "compared with: the average over a fixed period "
                           "(dates), or a rolling average of the previous windows "
-                          "(negative integers).",
+                          "(negative integers). It is built from the daily "
+                          "correlations of the band and shared by the stacks "
+                          "linked to it.",
                      essential=["ref_begin", "ref_end", "stack_method"]),
     "mwcs": dict(group="mwcs", order=40, icon="grid-3x2-gap", title="MWCS",
                  what="Moving-window cross-spectral analysis: in short windows "
@@ -91,7 +97,8 @@ STEPS = {
     "wavelet": dict(group="wavelet", order=60, icon="water", title="Wavelet coherence",
                     what="Wavelet cross-spectrum of the current and the reference "
                          "correlation: time delay and coherence as a function of "
-                         "lag and frequency.",
+                         "lag and frequency. The slowest dv/v method: narrow the "
+                         "band or the number of voices per octave to speed it up.",
                     essential=["wct_freqmin", "wct_freqmax", "wct_ns", "wct_nt",
                                "wct_vpo", "wct_compute_dtt"]),
     "wavelet_dtt": dict(group="wavelet", order=61, icon="graph-up", title="Wavelet dt/t",
@@ -139,6 +146,7 @@ DATE_PARAMS = {"startdate", "enddate"}
 
 
 def step_info(category):
+    """Display info (title, group, icon, text) of a step category."""
     return STEPS.get(category, dict(group="setup", order=99, icon="puzzle",
                                     title=category, what=""))
 

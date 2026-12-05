@@ -46,11 +46,13 @@ params = MSNoiseResult.from_ids(db, preprocess=1, cc=1).params
 
 fs = params.cc.cc_sampling_rate
 maxlag = int(params.cc.maxlag * fs)          # output half-length, samples
-corr_duration = int(params.cc.corr_duration)  # sub-daily window, samples
+corr_duration = int(params.cc.corr_duration * fs)  # sub-daily window, samples
 
 # the two stations of the first configured pair
 stations = ["PF.FJS.00", "PF.FOR.00"]
-day = "2010-02-01"  # any processed day works
+# first preprocessed day (any processed day works)
+_pre = os.path.join(params.global_.output_folder, params.lineage_names[0], "_output")
+day = sorted(os.listdir(_pre))[0]
 
 stream = get_preprocessed_stream(params.global_.output_folder,
                                  params.lineage_names[0], day, stations)

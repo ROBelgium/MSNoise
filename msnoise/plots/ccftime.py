@@ -56,6 +56,19 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
          components="ZZ", ampli=5, seismic=False,
          show=False, outfile=None, envelope=False, refilter=None,
          normalize=None, loglevel="INFO", **kwargs):
+    """Plot the moving-stack CCFs of one pair against time (wiggles or image).
+
+    The lineage is selected by the set numbers (``preprocessid`` …
+    ``stackid``); ``stackid_item`` picks the ``mov_stack`` entry (1-based).
+
+    :param ampli: wiggle amplitude scaling.
+    :param seismic: fill the positive lobes (seismic display).
+    :param envelope: plot the envelope instead of the waveform.
+    :param refilter: ``"fmin:fmax"`` band-pass before plotting.
+    :param normalize: ``individual``, ``common`` or ``None``.
+    :param outfile: file to save to; a leading ``?`` (e.g. ``?.png``) is
+        replaced by a name built from the lineage, pair and component.
+    """
     logger = get_logger('msnoise.cc_plot_ccftime', loglevel,
                         with_pid=True)
     db = connect()
@@ -142,7 +155,10 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     plt.title(title)
     plt.scatter(0, [start, ], alpha=0)
     plt.xlabel("Time Lag (s)")
-    plt.ylim(_times_num[0]-10, _times_num[-1]+10)
+    # margin for the first/last wiggles (they reach ±ampli days)
+    _pad = max(float(ampli),
+               min(10., 0.1 * (_times_num[-1] - _times_num[0])))
+    plt.ylim(_times_num[0] - _pad, _times_num[-1] + _pad)
     if "xlim" in kwargs:
         plt.xlim(kwargs["xlim"][0],kwargs["xlim"][1])
     else:

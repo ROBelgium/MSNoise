@@ -1,3 +1,4 @@
+"""Plot functions behind the ``msnoise ... plot`` commands (one module each)."""
 
 
 class NothingToPlot(ValueError):

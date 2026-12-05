@@ -416,6 +416,7 @@ def get_data_structure(config_data_st):
 
 
 def worker(queue, scan_func, scan_args):
+    """Process: scan folder slices from *queue* until a ``None`` sentinel."""
     while True:
         folder_slice = queue.get()
         if folder_slice is None:  # Sentinel value to signal the worker to exit
@@ -424,6 +425,7 @@ def worker(queue, scan_func, scan_args):
 
 
 def spawn_processes(queue, nproc, scan_func, scan_args):
+    """Start *nproc* :func:`worker` processes; return them."""
     children = []
     for _ in range(nproc):
         p = multiprocessing.Process(target=worker, args=(queue, scan_func, scan_args))
@@ -433,6 +435,7 @@ def spawn_processes(queue, nproc, scan_func, scan_args):
 
 
 def await_children(children):
+    """Wait for every worker process to finish."""
     for child in children:
         child.join()
 
