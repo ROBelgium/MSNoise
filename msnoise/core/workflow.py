@@ -1421,8 +1421,10 @@ def propagate_downstream(session, batch: dict) -> int:
         # Stack: one per (pair, day). Refstack: one REF sentinel per pair.
         from ..s02_new_jobs import (propagate_stack_jobs_from_cc_done,
                                      propagate_refstack_jobs_from_cc_done)
-        total  = propagate_stack_jobs_from_cc_done(session)
-        total += propagate_refstack_jobs_from_cc_done(session)
+        # only the days of this batch: O(batch), not O(project) per batch
+        _days = [str(d)[:10] for d in (batch.get("days") or [])] or None
+        total  = propagate_stack_jobs_from_cc_done(session, days=_days)
+        total += propagate_refstack_jobs_from_cc_done(session, days=_days)
         return total
 
     if category == "stack":
