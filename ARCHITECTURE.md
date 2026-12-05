@@ -170,6 +170,23 @@ T (Todo) → I (In Progress, claimed by worker) → D (Done)
 D → T  only allowed explicitly (reset) or by propagate_downstream (upstream changed)
 ```
 
+`lastmod` = time of the **last flag change** (set by `massive_update_job`,
+`bulk_upsert_jobs`, `update_job` only when the flag changes, `reset_jobs`).
+Re-queue gates compare it with the upstream jobs (2026-12):
+
+| Done job | queued again when |
+|---|---|
+| preprocess / psd | `new_jobs` finds new or modified files for its day (`update_job(force=True)`) |
+| cc | its day was preprocessed in this batch (inline), or a station's preprocess is newer (`--after preprocess`, HPC) |
+| stack | a CC of its day — or of an earlier day inside its longest `mov_stack` window — is newer |
+| refstack (fixed) | a CC **inside `[ref_begin, ref_end]`** is newer; rolling: never |
+| mwcs / stretching / wavelet | its stack day or its REF is newer |
+| *_dtt, psd_rms | their parent job is newer |
+| *_dvv (DVV sentinel) | any parent Done (aggregates are cheap) |
+
+Workers are wrapped by `@resilient_worker`: an exception in a batch marks
+that batch's claimed jobs `F` and the worker continues with the next jobs.
+
 ### Special job types
 - **Preprocess/PSD jobs**: `pair` = single station `"YA.UV05.00"`, `day` = date string
 - **CC/stack/mwcs jobs**: `pair` = station pair `"YA.UV05.00:YA.UV06.00"`, `day` = date string

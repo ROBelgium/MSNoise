@@ -280,11 +280,25 @@ def preview_cc(p, ctx):
 
 # ── stacking & reference timelines ───────────────────────────────────────
 
+def _project_start(p):
+    """global.startdate, or the data start, or a fixed day for the drawings."""
+    import pandas as pd
+    g = _layer(p, "global")
+    sd = str(_s(g, "startdate")) if g is not None else ""
+    try:
+        t = pd.Timestamp(sd)
+        if t.year > 1970:
+            return t
+    except Exception:
+        pass
+    return pd.Timestamp("2024-01-01")
+
+
 def preview_stack(p, ctx):
     import pandas as pd
     stk = _layer(p, "stack")
     ms = _s(stk, "mov_stack", []) or []
-    t0 = pd.Timestamp("2024-01-01")
+    t0 = _project_start(p) - pd.Timedelta(days=10)
     data, y = [], 0
     for m in ms:
         try:
@@ -326,7 +340,7 @@ def preview_refstack(p, ctx):
         stk = _layer(p, "stack")
         ms = (_s(stk, "mov_stack", []) or [("1D", "1D")])[0] if stk is not None else ("1D", "1D")
         S = pd.to_timedelta(ms[1])
-        cur = pd.Timestamp("2024-01-20")
+        cur = _project_start(p) + 20 * S
         xs = [cur + k * S for k in range(b, 1)]
         data = [{"x": [str(x) for x in xs], "y": [1] * len(xs), "type": "bar",
                  "marker": {"color": [C["ok"] if b <= k <= min(e, -1) else

@@ -153,6 +153,7 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
 
   ``add-band`` copies the whole branch of ``filter_1`` and sets every band
   parameter (MWCS, wavelet, dv/v) of the copy to 1–2 Hz.
+  ``msnoise config remove-band 2`` deletes it again.
 * Check the parameters at any time with ``msnoise config check``: it
   reports bands outside their filter, lag windows longer than ``maxlag``,
   missing components, reference periods outside the data, etc.
@@ -163,3 +164,17 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
   (see :doc:`workflow_000/005_configsets`).
 * Set up, check and follow the project in a browser: ``msnoise admin``
   (http://127.0.0.1:5000, see :doc:`web_interface`).
+* Radial / transverse components (R, T): compute the 9 Z/E/N combinations
+  (``cc.components_to_compute ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN``), list the
+  rotated ones in ``cc.rotation_components`` (e.g. ``RR,TT``), and rotate
+  the stacked CCFs between the stack and dv/v steps (``cc rotate`` is not
+  run by ``run_workflow``):
+
+  .. code-block:: sh
+
+      msnoise utils run_workflow --until refstack
+      msnoise cc rotate -f 1 -m 1          # for each filter / stack set
+      msnoise utils run_workflow --from mwcs
+
+  See the rotation pitfalls in :doc:`migration_1x` (amplitude-changing
+  options such as whitening are refused).

@@ -175,7 +175,7 @@ The description of each step has been updated in the documentation.
 ---------------------------------------
 As explained above, ``msnoise`` is a top level command available in your
 command prompt. MSNoise 1.3 includes several plots which are available using the
-``msnoise plot`` command. See :doc:`../plotting` to view all plots!
+``msnoise plot`` command. See Plotting to view all plots!
 
 All the available plots are listed using the ``--help`` argument:
 

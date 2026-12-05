@@ -49,11 +49,12 @@ import numpy as np
 
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
-from .core.workflow import (extend_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, extend_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
 from .core.io import xr_load_wct, xr_save_wct_dtt
 
 
+@resilient_worker
 def main(loglevel="INFO"):
     """
     Main function to compute dv/v from WCT results using a lineage-based approach.

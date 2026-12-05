@@ -23,7 +23,7 @@ Pages
 * **Parameters** — every step and its parameter sets, indented as they
   follow each other in the workflow, with the number of changed values,
   check results and job counts. *New set*, *Copy* (added next to the
-  original in the workflow) and *Delete*. Open a set to edit it: what the
+  original in the workflow) and *Delete* (on a filter: the whole band). Open a set to edit it: what the
   step does, its main parameters (the others are under *Advanced*), units,
   defaults and help, with live checks and previews.
 * **Workflow** — the graph of steps; *Add a frequency band* creates a

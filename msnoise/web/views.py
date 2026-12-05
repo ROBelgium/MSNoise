@@ -327,27 +327,11 @@ def overview():
     gp = get_params(s).global_
     summary["startdate"], summary["enddate"] = gp.startdate, gp.enddate
     summary["output"] = gp.output_folder
-    from ..msnoise_table_def import Job
-    n_jobs = s.query(Job).count()
-    n_done = sum(p_["D"] for p_ in progress)
-    n_todo = sum(p_["T"] + p_["I"] for p_ in progress)
-    srcs = s.query(DataSource).all()
-    default_dates = str(gp.startdate).startswith("1970") or str(gp.enddate).startswith("2100")
-    start = [
-        ("Tell MSNoise where the waveforms are",
-         bool(srcs) and all((x.uri or "").strip() for x in srcs),
-         "msnoise datasource set local --uri /path/to/SDS --structure SDS"),
-        ("Import the stations", summary["stations"] > 0,
-         "msnoise utils import-stationxml /path/to/stationxml/"),
-        ("Choose the processing period", not default_dates,
-         url_for("web.step_page", step_name="global_1")),
-        ("Scan the archive", summary["files"] > 0, "msnoise scan_archive --init"),
-        ("Create the jobs", n_jobs > 0, "msnoise new_jobs --init"),
-        ("Fix the parameter problems", not any(i.level == "error" for i in issues),
-         "see Checks below"),
-        ("Run the workflow", n_jobs > 0 and n_todo == 0 and n_done > 0,
-         "msnoise utils run_workflow"),
-    ]
+    from ..core.actions import getting_started
+    start = [(label, done, url_for("web.step_page", step_name="global_1")
+              if label == "Choose the processing period" else
+              "see Checks below" if label == "Fix the parameter problems" else cmd)
+             for label, done, cmd in getting_started(s, issues)]
     return render_template("web/overview.html", issues=issues, progress=progress,
                            summary=summary, page="overview", start=start)
 
@@ -537,6 +521,13 @@ def param_delete(category, n):
     if category == "global":
         abort(400)
     try:
+        if category == "filter" and request.form.get("cascade") == "1":
+            # a band: the filter and the steps only it feeds
+            from ..core.actions import remove_frequency_band
+            gone = remove_frequency_band(db(), n)
+            flash(f"Deleted the band of filter_{n}: {', '.join(gone)}. Result "
+                  f"files on disk are kept.", "success")
+            return redirect(url_for("web.parameters"))
         delete_config_set(db(), category, n,
                           cascade=request.form.get("cascade") == "1")
     except ValueError as e:
@@ -762,8 +753,28 @@ def results():
             continue
         p, names = _params_for(st)
         figs = pv.previews_for(st.category, p, {"dvv": _load_dvv(p, names)})
-        out.append((st, figs))
+        out.append((st, figs, _pending_upstream(st)))
     return render_template("web/results.html", blocks=out, page="results")
+
+
+def _pending_upstream(step):
+    """Jobs still to do / failed in *step* and every step before it: the
+    curves shown are then from an earlier run."""
+    from sqlalchemy import func
+    from ..msnoise_table_def import Job, WorkflowLink
+    prev = {}
+    for l in db().query(WorkflowLink).all():
+        prev.setdefault(l.to_step_id, []).append(l.from_step_id)
+    seen, todo = {step.step_id}, [step.step_id]
+    while todo:
+        for f in prev.get(todo.pop(), []):
+            if f not in seen:
+                seen.add(f)
+                todo.append(f)
+    rows = dict(db().query(Job.flag, func.count(Job.ref))
+                .filter(Job.step_id.in_(seen), Job.flag.in_(("T", "I", "F")))
+                .group_by(Job.flag).all())
+    return {"todo": rows.get("T", 0) + rows.get("I", 0), "failed": rows.get("F", 0)}
 
 
 @bp.route("/api/check")

@@ -99,3 +99,49 @@ def test_drop_rows_without_rolling_ref():
     d2, r2 = drop_rows_without_ref(data, ref)
     assert d2.sizes["times"] == 4 and r2.shape[0] == 4
     assert np.isfinite(r2).all()
+
+
+def test_resilient_worker_marks_crashed_batch_failed(project):
+    """A batch that raises is marked F (not left I) and the worker goes on."""
+    import datetime
+    from msnoise.core import workflow as wf
+    from msnoise.msnoise_table_def import Job, WorkflowStep
+    db = project
+    step = db.query(WorkflowStep).filter_by(category="mwcs").first()
+    now = datetime.datetime.now()
+    for d in ("2020-01-01", "2020-01-02"):
+        db.add(Job(day=d, pair="A.B.00:A.C.00", jobtype=step.step_name, flag="T",
+                   step_id=step.step_id, priority=0, lastmod=now))
+    db.commit()
+    calls = []
+
+    @wf.resilient_worker
+    def fake_main():
+        while True:
+            j = db.query(Job).filter_by(step_id=step.step_id, flag="T").first()
+            if j is None:
+                return "done"
+            j.flag = "I"
+            db.commit()
+            wf._CLAIMED_REFS.add(j.ref)
+            calls.append(j.day)
+            if len(calls) == 1:
+                raise ValueError("boom")
+            wf.massive_update_job(db, [j], "D")
+
+    assert fake_main() == "done"
+    db.expire_all()
+    flags = sorted(f for (f,) in db.query(Job.flag).filter_by(step_id=step.step_id))
+    assert flags == ["D", "F"]
+
+
+def test_resilient_worker_reraises_outside_batch():
+    import pytest
+    from msnoise.core import workflow as wf
+
+    @wf.resilient_worker
+    def setup_error():
+        raise RuntimeError("no config")
+
+    with pytest.raises(RuntimeError):
+        setup_error()

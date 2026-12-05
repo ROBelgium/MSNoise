@@ -1,6 +1,7 @@
 """MSNoise workflow topology, job management, lineage resolution and scheduling."""
 
 __all__ = [
+    "resilient_worker",
     "build_movstack_datelist",
     "build_ref_datelist",
     "compute_rolling_ref",
@@ -131,7 +132,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
         "next_steps": ["refstack"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "stk", "display_name": "Moving Stacks", "level": 4,
-        "cli": ["cc", "stack", "-m"],
+        "cli": ["cc", "stack"],
     },
     "refstack": {
         # Sibling of stack AND optional intermediate between stack and mwcs.
@@ -419,12 +420,33 @@ def run_workflow_plan(
         return c
     from_category = _check(from_category, "--from")
     until_category = _check(until_category, "--until")
+    # --from = that category and everything after it in the graph;
+    # --until = that category and everything it needs (not a slice of the
+    # list: --until psd_rms runs psd and psd_rms, not cc)
+    def _closure(start, edges):
+        seen, todo = {start}, [start]
+        while todo:
+            c = todo.pop()
+            for n in edges.get(c, ()):
+                if n not in seen:
+                    seen.add(n)
+                    todo.append(n)
+        return seen
+    parents = {c: set(d) for c, d in cat_deps.items()}
+    children: dict = {}
+    for c, deps in parents.items():
+        for d in deps:
+            children.setdefault(d, set()).add(c)
+    keep = set(runnable_order)
     if from_category:
-        idx = runnable_order.index(from_category)
-        runnable_order = runnable_order[idx:]
+        keep &= _closure(from_category, children)
     if until_category:
-        idx = runnable_order.index(until_category)
-        runnable_order = runnable_order[:idx + 1]
+        keep &= _closure(until_category, parents)
+    if (from_category or until_category) and not keep:
+        raise ValueError(f"Nothing to run between --from {from_category} and "
+                         f"--until {until_category}: {until_category} does not "
+                         f"come after {from_category} in the workflow.")
+    runnable_order = [c for c in runnable_order if c in keep]
 
     # -- Build per-category step lists and job counts -------------------------
     schema = _declare_tables()
@@ -1380,10 +1402,12 @@ def propagate_downstream(session, batch: dict) -> int:
     if category == "preprocess":
         # Fan-out: one station → many station-pairs
         from ..s02_new_jobs import create_cc_jobs_from_preprocess
-        cc_jobs, n_cc = create_cc_jobs_from_preprocess(session)
         # days this batch just (re)processed: their CC must run again even
-        # if it was Done (the preprocessed data changed)
+        # if it was Done (the preprocessed data changed). Only these days:
+        # scanning every Done preprocess job after each batch is quadratic.
         _redo = set(batch.get("days") or [])
+        cc_jobs, n_cc = create_cc_jobs_from_preprocess(session,
+                                                       days=sorted(_redo) or None)
         for _j in cc_jobs:
             update_job(session, _j["day"], _j["pair"],
                        _j["jobtype"], _j["flag"],
@@ -1399,8 +1423,10 @@ def propagate_downstream(session, batch: dict) -> int:
         # Stack: one per (pair, day). Refstack: one REF sentinel per pair.
         from ..s02_new_jobs import (propagate_stack_jobs_from_cc_done,
                                      propagate_refstack_jobs_from_cc_done)
-        total  = propagate_stack_jobs_from_cc_done(session)
-        total += propagate_refstack_jobs_from_cc_done(session)
+        # only the days of this batch: O(batch), not O(project) per batch
+        _days = [str(d)[:10] for d in (batch.get("days") or [])] or None
+        total  = propagate_stack_jobs_from_cc_done(session, days=_days)
+        total += propagate_refstack_jobs_from_cc_done(session, days=_days)
         return total
 
     if category == "stack":
@@ -1411,25 +1437,30 @@ def propagate_downstream(session, batch: dict) -> int:
         # which paths apply.
         from ..s02_new_jobs import (propagate_mwcs_jobs_from_refstack_done,
                                      propagate_mwcs_jobs_from_stack_done)
-        total  = propagate_mwcs_jobs_from_refstack_done(session)
-        total += propagate_mwcs_jobs_from_stack_done(session)
+        _pairs = list({j.pair for j in batch["jobs"]}) or None
+        total  = propagate_mwcs_jobs_from_refstack_done(session, pairs=_pairs)
+        total += propagate_mwcs_jobs_from_stack_done(session, pairs=_pairs)
         return total
 
     if category == "refstack":
         # REF Done — create mwcs/stretching/wavelet for all (pair, day) combos
         # where Done stack jobs also exist (join logic inside the function).
         from ..s02_new_jobs import propagate_mwcs_jobs_from_refstack_done
-        return propagate_mwcs_jobs_from_refstack_done(session)
+        _pairs = list({j.pair for j in batch["jobs"]}) or None
+        return propagate_mwcs_jobs_from_refstack_done(session, pairs=_pairs)
 
     if category in ("mwcs_dtt", "stretching", "wavelet_dtt"):
         # DVV sentinel: day="DVV", pair="ALL"
         from ..s02_new_jobs import propagate_dvv_jobs_from_dtt_done
-        return propagate_dvv_jobs_from_dtt_done(session, category)
+        _lin = batch.get("lineage_str")
+        return propagate_dvv_jobs_from_dtt_done(session, category,
+                                                lineages=[_lin] if _lin else None)
 
     if category == "psd":
         # Single-station → single-station, simple pass-through
         from ..s02_new_jobs import propagate_psd_rms_jobs_from_psd_done
-        return propagate_psd_rms_jobs_from_psd_done(session)
+        return propagate_psd_rms_jobs_from_psd_done(
+            session, days=sorted(set(batch.get("days") or [])) or None)
 
     # ── Generic pair-preserving transition ────────────────────────────────────
     # For cc→filter(→stack), mwcs→dtt, wavelet→wct_dtt, etc.
@@ -1634,6 +1665,54 @@ def massive_insert_job(session, jobs):
     session.commit()
 
 
+# Refs of the jobs this process claimed (flag I) and has not finished yet;
+# used by resilient_worker to mark them Failed when the batch crashes.
+_CLAIMED_REFS: set = set()
+
+
+def resilient_worker(fn):
+    """Decorator for a worker ``main()``: when processing a batch raises,
+    mark that batch's jobs Failed (they would otherwise stay In progress)
+    and start again with the next jobs, instead of stopping the whole step.
+
+    An exception raised outside a batch (setup, configuration) is re-raised.
+    """
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        n_failed_batches = 0
+        while True:
+            _CLAIMED_REFS.clear()
+            try:
+                out = fn(*args, **kwargs)
+            except Exception:
+                refs = sorted(_CLAIMED_REFS)
+                if not refs or n_failed_batches >= 10000:
+                    raise
+                logger.exception(
+                    "Batch of %d job(s) failed; they are marked Failed "
+                    "('msnoise info -j' to list them, 'msnoise reset <step>' to "
+                    "retry). Continuing with the next jobs." % len(refs))
+                try:
+                    from .db import connect
+                    _s = connect()
+                    _s.query(Job).filter(Job.ref.in_(refs)).update(
+                        {"flag": "F"}, synchronize_session=False)
+                    _s.commit()
+                    _s.close()
+                except Exception:
+                    logger.error("Could not mark the failed jobs; stopping.")
+                    raise
+                n_failed_batches += 1
+                continue
+            if n_failed_batches:
+                logger.error("%d batch(es) failed in this run (jobs marked "
+                             "Failed)." % n_failed_batches)
+            return out
+    return wrapper
+
+
 def massive_update_job(session, jobs, flag="D"):
     """
     Routine to use a low level function to update much faster a list of
@@ -1654,6 +1733,8 @@ def massive_update_job(session, jobs, flag="D"):
     updated = False
     _now = datetime.datetime.now(datetime.timezone.utc)
     mappings = [{'ref': job.ref, 'flag': flag, 'lastmod': _now} for job in jobs]
+    if flag != "I":
+        _CLAIMED_REFS.difference_update(m['ref'] for m in mappings)
     max_retries = 10
     retry_count = 0
     session_reconnected = False
@@ -1736,8 +1817,8 @@ def massive_update_job(session, jobs, flag="D"):
 
 
 def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
-               downstream=False):
-    """Reset jobs back to ``"T"``odo.
+               downstream=False, rule=None, counts=None):
+    """Reset jobs back to To do (flag ``T``).
 
     *jobtype* can be:
 
@@ -1755,14 +1836,17 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
     :param jobtype: Step name **or** category name to reset.
     :type alljobs: bool
     :param alljobs: If True reset all jobs regardless of current flag;
-        otherwise only resets ``"I"`` and/or ``"F"`` flagged jobs.
+        otherwise only resets In progress (``I``) and/or Failed (``F``) jobs.
     :type reset_i: bool
-    :param reset_i: Reset ``"I"``n-progress jobs (default True).
+    :param reset_i: Reset In progress (``I``) jobs (default True).
     :type reset_e: bool
-    :param reset_e: Reset ``"E"``rror/failed jobs (default True).
+    :param reset_e: Reset Failed (``F``) jobs (default True).
     :type downstream: bool
     :param downstream: Also reset every step reachable downstream via active
         ``WorkflowLink`` rows (default False).
+    :param rule: Optional SQL condition on the jobs table, e.g.
+        ``"day >= '2019-01-01'"``, restricting the reset.
+    :param counts: Optional dict, filled with ``{step_name: n_reset}``.
     """
     from sqlalchemy import update as sa_update
 
@@ -1815,14 +1899,21 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
         if reset_e:
             flags.append('F')
 
+    from sqlalchemy import text as _text
     now = datetime.datetime.now(datetime.timezone.utc)
     for step in target_steps:
         q = sa_update(Job).where(Job.jobtype == step.step_name)
+        if rule:
+            q = q.where(_text(rule))
+        n = 0
         if alljobs:
-            session.execute(q.values(flag='T', lastmod=now))
+            n = session.execute(q.where(Job.flag != 'T').values(
+                flag='T', lastmod=now)).rowcount
         elif flags:
-            session.execute(q.where(Job.flag.in_(flags)).values(flag='T',
-                                                                 lastmod=now))
+            n = session.execute(q.where(Job.flag.in_(flags)).values(
+                flag='T', lastmod=now)).rowcount
+        if counts is not None:
+            counts[step.step_name] = n or 0
 
     session.commit()
     return [s.step_name for s in target_steps]
@@ -1952,6 +2043,8 @@ def get_next_job_for_step(
     )
     session.execute(upd)
     session.commit()
+    _CLAIMED_REFS.clear()
+    _CLAIMED_REFS.update(claimed_refs)
 
     return jobs, step
 
@@ -2753,6 +2846,7 @@ def compute_rolling_ref(data, ref_begin, ref_end):
        the previous rows share days with the current one: use
        ``ref_end <= -5`` there to keep the current days out of the
        reference.
+
     :rtype: :class:`numpy.ndarray`
         Shape ``(n_times, n_lag_samples)``.  Row ``i`` is the reference for
         time step ``i``.

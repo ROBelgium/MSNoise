@@ -3,10 +3,15 @@
 {% block content %}
 <div class="page-head"><h1>Results</h1></div>
 <p class="lead-what">Network dv/v of every dv/v step. Zoom with the mouse, double-click to reset. For per-pair results use <code>MSNoiseResult</code> in Python.</p>
-{% for st, figs in blocks %}
+{% for st, figs, pend in blocks %}
 <div class="panel">
   <div class="d-flex align-items-baseline gap-2"><h2>{{ st.step_name }}</h2>
     <a class="small" href="{{ url_for('web.step_page', step_name=st.step_name) }}">parameters</a></div>
+  {% if pend.todo or pend.failed %}
+  <p class="small mb-1" style="color:var(--warn)"><i class="bi bi-hourglass-split"></i>
+    Not up to date: {% if pend.todo %}{{ pend.todo }} job(s) to do{% endif %}{% if pend.todo and pend.failed %}, {% endif %}{% if pend.failed %}{{ pend.failed }} failed{% endif %}
+    in this step or the steps before it. The curves are from the last run (<a href="{{ url_for('web.jobs') }}">Jobs</a>).</p>
+  {% endif %}
   {% include "web/_figs.html" %}
 </div>
 {% else %}

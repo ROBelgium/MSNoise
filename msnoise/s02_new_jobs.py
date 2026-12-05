@@ -96,7 +96,7 @@ def _newer_upstream(existing_rows, up_time, existing_keys):
     return refs
 
 
-def propagate_stack_jobs_from_cc_done(session):
+def propagate_stack_jobs_from_cc_done(session, days=None):
     """
     From DONE CC jobs, create/update TODO MOV STACK jobs only:
       - day=<cc job day>  (normal per-day MOV stack recompute)
@@ -111,6 +111,11 @@ def propagate_stack_jobs_from_cc_done(session):
     Performance: fully batched — one SELECT to load all DONE CC jobs, one
     bulk SELECT to find existing STACK jobs, then bulk_insert_mappings +
     a single UPDATE … WHERE ref IN (…) for bumps.  No per-job DB round-trips.
+
+    :param days: limit to the CC jobs of these days (and of the following
+        days covered by the longest moving stack). Workers pass the days of
+        the batch they just finished, so each batch costs O(batch) instead of
+        O(project); ``None`` (``new_jobs --after cc``) scans everything.
     """
     Job = _Job
     WorkflowStep = _WorkflowStep
@@ -206,14 +211,27 @@ def propagate_stack_jobs_from_cc_done(session):
     desired: dict = {}
     cc_time: dict = {}   # key -> latest lastmod of the Done CC job(s) behind it
 
+    _day_filter = None
+    if days:
+        _span = max([_mov_stack_days(session, st) for st in stack_steps] or [1])
+        _ext = set()
+        for d in days:
+            try:
+                d0 = datetime.date.fromisoformat(str(d)[:10])
+            except ValueError:
+                continue
+            _ext.update((d0 + datetime.timedelta(days=k)).isoformat()
+                        for k in range(_span))
+        _day_filter = sorted(_ext)
+
     for cc_step in cc_steps:
         # Single query: fetch only the columns we need (avoid loading full ORM objects)
-        done_cc_rows = (
-            session.query(Job.day, Job.pair, Job.lineage_id, Job.lastmod)
-            .filter(Job.step_id == cc_step.step_id)
-            .filter(Job.flag == "D")
-            .all()
-        )
+        _q = (session.query(Job.day, Job.pair, Job.lineage_id, Job.lastmod)
+              .filter(Job.step_id == cc_step.step_id)
+              .filter(Job.flag == "D"))
+        if _day_filter is not None:
+            _q = _q.filter(Job.day.in_(_day_filter))
+        done_cc_rows = _q.all()
         logger.info(f"[--after cc] cc_step={cc_step.step_name} done_cc_jobs={len(done_cc_rows)}")
         if not done_cc_rows:
             continue
@@ -251,6 +269,19 @@ def propagate_stack_jobs_from_cc_done(session):
     if not desired:
         session.commit()
         return 0
+
+    # A moving stack longer than one day also contains the CC of the days
+    # before it: a recomputed CC of day D makes the stacks of D+1..D+k-1 stale.
+    _span = {st.step_id: _mov_stack_days(session, st) for st in stack_steps}
+    for (sid, day, pair, lid), t in list(cc_time.items()):
+        extra = _span.get(sid, 1) - 1
+        if extra <= 0:
+            continue
+        d0 = datetime.date.fromisoformat(day[:10])
+        for k in range(1, extra + 1):
+            k2 = (sid, (d0 + datetime.timedelta(days=k)).isoformat(), pair, lid)
+            if k2 in desired and t > cc_time.get(k2, t):
+                cc_time[k2] = t
 
     # --- Find already-existing STACK jobs for these step_ids ------------------
     stack_step_ids = list({k[0] for k in desired})
@@ -307,6 +338,23 @@ def propagate_stack_jobs_from_cc_done(session):
     return created + bumped
 
 
+def _mov_stack_days(session, stack_step):
+    """Longest moving-stack window of a stack step, in whole days (>= 1)."""
+    import math
+    import pandas as pd
+    try:
+        cfg = get_config_set_details(session, "stack", stack_step.set_number,
+                                     format="AttribDict")
+        ms = cfg.mov_stack
+        if isinstance(ms, str):
+            from .core.config import cast_config_value
+            ms = cast_config_value(ms, "tuple")
+        windows = [pd.to_timedelta(w[0]) for w in ms]
+        return max(1, max(math.ceil(w / pd.Timedelta("1D")) for w in windows))
+    except Exception:
+        return 1
+
+
 def _ref_window(session, ref_step):
     """(start, end, rolling) of a refstack step; start/end are ISO date
     strings or None (open)."""
@@ -343,7 +391,7 @@ def _ref_inputs_changed(window, t_ref, cc_day_times):
     return False
 
 
-def propagate_refstack_jobs_from_cc_done(session):
+def propagate_refstack_jobs_from_cc_done(session, days=None):
     """
     From DONE CC jobs, create TODO refstack jobs with day="REF".
 
@@ -357,6 +405,9 @@ def propagate_refstack_jobs_from_cc_done(session):
     (same cc-prefix as stack jobs, diverging at the filter level).
 
     Called via msnoise new_jobs --after cc (and propagate_downstream on cc).
+
+    :param days: limit to the CC jobs of these days (the batch a worker just
+        finished); ``None`` scans every Done CC job.
     """
     Job = _Job
 
@@ -379,12 +430,12 @@ def propagate_refstack_jobs_from_cc_done(session):
     done_cc_rows = []
     cc_days: dict = {}   # (pair, cc_lineage_id) -> [(day, lastmod)]
     for cc_step in cc_steps:
-        rows = (
-            session.query(Job.pair, Job.lineage_id, Job.day, Job.lastmod)
-            .filter(Job.step_id == cc_step.step_id)
-            .filter(Job.flag == "D")
-            .all()
-        )
+        _q = (session.query(Job.pair, Job.lineage_id, Job.day, Job.lastmod)
+              .filter(Job.step_id == cc_step.step_id)
+              .filter(Job.flag == "D"))
+        if days:
+            _q = _q.filter(Job.day.in_([str(d)[:10] for d in days]))
+        rows = _q.all()
         seen = set()
         for r in rows:
             cc_days.setdefault((r.pair, r.lineage_id), []).append(
@@ -496,7 +547,7 @@ def propagate_refstack_jobs_from_cc_done(session):
     return created + bumped
 
 
-def propagate_mwcs_jobs_from_stack_done(session):
+def propagate_mwcs_jobs_from_stack_done(session, pairs=None):
     """
     Create TODO mwcs/stretching/wavelet jobs directly from Done stack jobs,
     for the case where stack is linked directly to a dv/v step (no refstack).
@@ -575,6 +626,7 @@ def propagate_mwcs_jobs_from_stack_done(session):
             .filter(Job.step_id == stack_step.step_id)
             .filter(Job.flag == "D")
             .filter(Job.day != "REF")
+            .filter(Job.pair.in_(pairs) if pairs else True)
             .all()
         )
         if not done_rows:
@@ -628,7 +680,7 @@ def propagate_mwcs_jobs_from_stack_done(session):
     return created + bumped
 
 
-def propagate_mwcs_jobs_from_refstack_done(session):
+def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
     """
     Create TODO mwcs/stretching/wavelet jobs when both sides of the join are Done.
 
@@ -650,7 +702,8 @@ def propagate_mwcs_jobs_from_refstack_done(session):
     Called by propagate_downstream for both stack and refstack completion, and
     via msnoise new_jobs --after refstack (or --after stack).
 
-    Performance: fully batched — no per-job DB round-trips.
+    Performance: fully batched — no per-job DB round-trips. *pairs* limits
+    the work to the station pairs of the batch a worker just finished.
     """
     Job = _Job
     WorkflowStep = _WorkflowStep
@@ -677,6 +730,7 @@ def propagate_mwcs_jobs_from_refstack_done(session):
             .filter(Job.step_id == ref_step.step_id)
             .filter(Job.flag == "D")
             .filter(Job.day == "REF")
+            .filter(Job.pair.in_(pairs) if pairs else True)
             .all()
         )
         if rows:
@@ -700,6 +754,7 @@ def propagate_mwcs_jobs_from_refstack_done(session):
             .filter(Job.step_id == stack_step.step_id)
             .filter(Job.flag == "D")
             .filter(Job.day != "REF")
+            .filter(Job.pair.in_(pairs) if pairs else True)
             .all()
         )
         by_pair: dict = {}
@@ -801,7 +856,7 @@ def propagate_mwcs_jobs_from_refstack_done(session):
     return created + bumped
 
 
-def propagate_dvv_jobs_from_dtt_done(session, source_category: str) -> int:
+def propagate_dvv_jobs_from_dtt_done(session, source_category: str, lineages=None) -> int:
     """Insert one ``day="DVV"`` job per unique lineage into each downstream
     DVV step when the parent DTT step has at least one DONE job.
 
@@ -811,6 +866,8 @@ def propagate_dvv_jobs_from_dtt_done(session, source_category: str) -> int:
 
     :param source_category: ``"mwcs_dtt"``, ``"stretching"``, or
         ``"wct_dtt"`` — the parent DTT step category.
+    :param lineages: only these parent lineage strings (the batch a worker
+        just finished); ``None`` scans every Done parent job.
     :returns: Number of new DVV jobs created or reset to ``"T"``.
 
     Performance: fully batched — no per-job DB round-trips.
@@ -852,15 +909,19 @@ def propagate_dvv_jobs_from_dtt_done(session, source_category: str) -> int:
         if not dvv_steps:
             continue
 
-        done_lineages = (
-            session.query(Lineage.lineage_str)
-            .join(Job, Job.lineage_id == Lineage.lineage_id)
-            .filter(Job.step_id == parent_step.step_id)
-            .filter(Job.flag == "D")
-            .distinct()
-            .all()
-        )
-        done_lineages = [row[0] for row in done_lineages if row[0]]
+        if lineages is not None:
+            done_lineages = [l for l in lineages
+                             if l.rstrip("/").split("/")[-1] == parent_step.step_name]
+        else:
+            done_lineages = (
+                session.query(Lineage.lineage_str)
+                .join(Job, Job.lineage_id == Lineage.lineage_id)
+                .filter(Job.step_id == parent_step.step_id)
+                .filter(Job.flag == "D")
+                .distinct()
+                .all()
+            )
+            done_lineages = [row[0] for row in done_lineages if row[0]]
         if not done_lineages:
             continue
 
@@ -996,7 +1057,7 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
     return created + bumped
 
 
-def propagate_psd_rms_jobs_from_psd_done(session):
+def propagate_psd_rms_jobs_from_psd_done(session, days=None):
     """Create TODO psd_rms jobs from DONE psd jobs.
 
     For each DONE ``psd_N`` job (station, day), find all active ``psd_rms``
@@ -1030,6 +1091,7 @@ def propagate_psd_rms_jobs_from_psd_done(session):
 
     # desired: (psd_rms_step_id, day, pair, lineage_id) -> (jobtype, priority)
     desired: dict = {}
+    up_time: dict = {}
 
     for psd_step in psd_steps:
         psd_rms_steps = (
@@ -1044,12 +1106,12 @@ def propagate_psd_rms_jobs_from_psd_done(session):
             continue
 
         # Fetch only the columns we need (one query per psd_step)
-        done_psd_rows = (
-            session.query(Job.day, Job.pair)
-            .filter(Job.step_id == psd_step.step_id)
-            .filter(Job.flag == "D")
-            .all()
-        )
+        _q = (session.query(Job.day, Job.pair, Job.lastmod)
+              .filter(Job.step_id == psd_step.step_id)
+              .filter(Job.flag == "D"))
+        if days:   # the batch a worker just finished
+            _q = _q.filter(Job.day.in_([str(d)[:10] for d in days]))
+        done_psd_rows = _q.all()
         if not done_psd_rows:
             continue
 
@@ -1064,6 +1126,8 @@ def propagate_psd_rms_jobs_from_psd_done(session):
                 key = (psd_rms_step.step_id, row.day, row.pair, lineage_id)
                 if key not in desired:
                     desired[key] = (psd_rms_step.step_name, 0)
+                if _naive(row.lastmod):
+                    up_time[key] = _naive(row.lastmod)
 
     if not desired:
         session.commit()
@@ -1075,13 +1139,14 @@ def propagate_psd_rms_jobs_from_psd_done(session):
     desired_days = list({k[1] for k in desired})
     existing_keys: set = set()
     existing_rows = (
-        session.query(Job.step_id, Job.day, Job.pair, Job.lineage_id)
+        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
+                      Job.flag, Job.lastmod)
         .filter(Job.step_id.in_(psd_rms_step_ids))
         .filter(Job.day.in_(desired_days))
         .all()
     )
-    for r in existing_rows:
-        existing_keys.add((r.step_id, r.day, r.pair, r.lineage_id))
+    # Done psd_rms jobs whose PSD was recomputed after them are queued again
+    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
 
     to_insert = [
         {"day": day, "pair": pair, "jobtype": jobtype,
@@ -1092,10 +1157,10 @@ def propagate_psd_rms_jobs_from_psd_done(session):
         for step_id, day, pair, lid in [key]
     ]
 
-    created, _ = bulk_upsert_jobs(session, to_insert, [], now)
+    created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
     session.commit()
-    logger.info(f"[--after psd] PSD_RMS jobs created: {created}")
-    return created
+    logger.info(f"[--after psd] PSD_RMS jobs created: {created}, queued again: {bumped}")
+    return created + bumped
 def propagate_first_runnable_from_category(session, source_category, skip_categories=None):
     """
     For each WorkflowStep in `source_category`:
@@ -1135,12 +1200,16 @@ def propagate_first_runnable_from_category(session, source_category, skip_catego
     return total_created
 
 
-def create_cc_jobs_from_preprocess(session):
+def create_cc_jobs_from_preprocess(session, days=None):
     """
     Create CC jobs based on completed preprocess jobs.
 
     This function looks for preprocess jobs marked as 'D'one and creates
     corresponding CC jobs based on workflow links and CC step configurations.
+
+    :param days: only these days (the batch a worker just finished; a
+        preprocess batch holds every station of its day). ``None`` scans
+        every Done preprocess job.
     """
     from .core.config import get_config_set_details
     from .core.workflow import get_step_successors
@@ -1173,11 +1242,13 @@ def create_cc_jobs_from_preprocess(session):
             continue
 
         # Get all completed preprocess jobs for this step
-        completed_jobs = session.query(Job) \
+        _q = session.query(Job) \
             .filter(Job.jobtype == preprocess_step.step_name) \
             .filter(Job.step_id == preprocess_step.step_id) \
-            .filter(Job.flag == 'D') \
-            .all()
+            .filter(Job.flag == 'D')
+        if days:
+            _q = _q.filter(Job.day.in_([str(d)[:10] for d in days]))
+        completed_jobs = _q.all()
 
         if not completed_jobs:
             logger.debug(f'No completed jobs found for {preprocess_step.step_name}')
@@ -1345,13 +1416,36 @@ def main(init=False, nocc=False, after=False):
                 # Build desired key set for dedup check
                 cc_step_ids = list({j['step_id'] for j in cc_jobs})
                 desired_days = list({j['day'] for j in cc_jobs})
-                existing = {
-                    (r.step_id, r.day, r.pair, r.lineage_id)
-                    for r in db.query(Job.step_id, Job.day, Job.pair, Job.lineage_id)
+                existing = set()
+                existing_rows = (
+                    db.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
+                             Job.flag, Job.lastmod)
                     .filter(Job.step_id.in_(cc_step_ids))
                     .filter(Job.day.in_(desired_days))
                     .all()
-                }
+                )
+                # Done CC jobs whose station data were preprocessed again
+                # after them (cron: modified data) are queued again
+                pre_time = {}
+                for r in (db.query(Job.day, Job.pair, Job.lastmod)
+                          .join(_WorkflowStep, Job.step_id == _WorkflowStep.step_id)
+                          .filter(_WorkflowStep.category == "preprocess")
+                          .filter(Job.flag == "D")
+                          .filter(Job.day.in_(desired_days))):
+                    t = _naive(r.lastmod)
+                    k = (r.day, r.pair)
+                    if t and (k not in pre_time or t > pre_time[k]):
+                        pre_time[k] = t
+                to_bump = []
+                for r in existing_rows:
+                    existing.add((r.step_id, r.day, r.pair, r.lineage_id))
+                    t_cc = _naive(r.lastmod)
+                    if r.flag == "D" and t_cc and ":" in r.pair:
+                        s1, s2 = r.pair.split(":", 1)
+                        ts = [t for t in (pre_time.get((r.day, s1)),
+                                          pre_time.get((r.day, s2))) if t]
+                        if ts and max(ts) > t_cc:
+                            to_bump.append(r.ref)
 
                 to_insert = []
                 for j in cc_jobs:
@@ -1369,9 +1463,11 @@ def main(init=False, nocc=False, after=False):
                             'lineage_id': lid,
                         })
 
-                created, _ = bulk_upsert_jobs(db, to_insert, [], now)
+                created, bumped = bulk_upsert_jobs(db, to_insert, to_bump, now)
                 db.commit()
-            logger.info(f'Propagation from category "preprocess" created {created} CC job(s)')
+                created += bumped
+            logger.info(f'Propagation from category "preprocess" created or '
+                        f'queued again {created} CC job(s)')
             return
 
         if source_category == "psd":
@@ -1432,7 +1528,8 @@ def main(init=False, nocc=False, after=False):
     workflow_steps = get_workflow_steps(db)
     preprocess_steps = [step for step in workflow_steps if step.category in ["preprocess", "psd"]]
 
-    logger.info(f'Found {len(preprocess_steps)} preprocess workflow steps')
+    logger.info('Entry steps (jobs from the data): '
+                + (', '.join(s.step_name for s in preprocess_steps) or 'none'))
     for step in preprocess_steps:
         logger.debug(f'  - {step.step_name} (ID: {step.step_id})')
 

@@ -68,13 +68,14 @@ import numpy as np
 import pandas as pd
 
 from .core.db import connect, get_logger
-from .core.workflow import (build_ref_datelist, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling, refstack_needs_recompute)
+from .core.workflow import (resilient_worker, build_ref_datelist, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling, refstack_needs_recompute)
 import xarray as xr
 from .core.signal import validate_stack_data, stack as _stack
 from .core.io import xr_load_ccf_for_stack, xr_save_ref
 from .core.signal import wiener_filt
 
 
+@resilient_worker
 def main(loglevel="INFO"):
     """Compute REF stacks for all pending ``refstack`` jobs."""
 
