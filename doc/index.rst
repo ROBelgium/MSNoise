@@ -53,6 +53,7 @@ with the exact commands at each stage.
     project
     papers
     how_tos
+    troubleshooting
     notebooks/index
 
 How to read and work with computed results in notebooks and scripts, plus
