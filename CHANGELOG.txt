@@ -149,6 +149,15 @@ Stations from the command line (2026-12-05):
   --only-existing``: import part of a large inventory; the saved inventory
   is filtered the same way. ``-d`` was ignored for new stations (fixed).
 
+Stretching amplitude (2026-12-05):
+
+* Stretching stretched the reference AFTER cutting it to the lag window,
+  so the window edges moved with the stretch and pulled the best match
+  towards no stretch: dv/v was about 40 % of its true value (synthetic,
+  +-0.5 %; the sign was right). The full reference is now stretched, then
+  cut like the current CCFs (fixed and rolling references). Present since
+  1.x: rerun stretching to compare amplitudes with MWCS or WCT.
+
 3-component multistation run (2026-12-05):
 
 * MSNoiseResult.get_ref read REF files under stack_N/refstack_M, where
