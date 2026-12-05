@@ -2147,8 +2147,23 @@ def plot():
 
 
 # Shared plot options — reused across all plot commands
-show_option    = click.option('-s', '--show', default=True, type=bool,
-                               help='Show figure interactively?')
+def _no_show_cb(ctx, param, value):
+    if value:
+        ctx.meta["msnoise_no_show"] = True
+
+
+def _show_cb(ctx, param, value):
+    return False if ctx.meta.get("msnoise_no_show") else value
+
+
+def show_option(f):
+    """``-s/--show BOOL`` (as before) plus ``--no-show``, the spelling used by
+    the qc plots."""
+    f = click.option('-s', '--show', default=True, type=bool, callback=_show_cb,
+                     help='Show figure interactively? (or --no-show)')(f)
+    return click.option('--no-show', is_flag=True, is_eager=True,
+                        expose_value=False, callback=_no_show_cb,
+                        help='Do not open a window (same as -s False).')(f)
 outfile_option = click.option('-o', '--outfile', default=None, type=str,
                                help='Output filename (?=auto). Supports any matplotlib format, '
                                     'e.g. ?.pdf for PDF with automatic naming.')
