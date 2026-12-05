@@ -1021,6 +1021,52 @@ def config_sync():
     db.close()
 
 
+def _print_issues(issues):
+    icon = {"error": ("✗", "red"), "warning": ("⚠", "yellow"), "info": ("ℹ", "cyan")}
+    for i in issues:
+        sym, col = icon.get(i.level, ("-", None))
+        where = f" [{', '.join(i.steps)}]" if i.steps else ""
+        click.secho(f"{sym} {i.message}{where}", fg=col, err=i.level != "info")
+        if i.fix:
+            click.echo(f"    → {i.fix}", err=i.level != "info")
+
+
+@config.command(name='check')
+@click.option('--json', 'as_json', is_flag=True, help='Print the issues as JSON.')
+@click.option('--all', 'show_info', is_flag=True, help='Also show remarks (info).')
+@click.pass_context
+def config_check(ctx, as_json, show_info):
+    """Check that the parameters work together.
+
+    Filter bands vs sampling rate and preprocessing, dv/v bands vs filters,
+    lag windows vs maxlag, components, reference period, workflow wiring,
+    data sources. Exit code 1 when errors are found.
+    """
+    from ..core.checks import check_project
+    from ..core.db import connect
+    db = connect()
+    try:
+        issues = check_project(db)
+    finally:
+        db.close()
+    shown = [i for i in issues if show_info or i.level != "info"]
+    if as_json:
+        import json
+        click.echo(json.dumps([i.as_dict() for i in shown], indent=1,
+                              ensure_ascii=False))
+    elif not shown:
+        click.secho("✓ No problem found.", fg="green")
+    else:
+        _print_issues(shown)
+        n = {l: sum(1 for i in issues if i.level == l)
+             for l in ("error", "warning", "info")}
+        click.echo(f"\n{n['error']} error(s), {n['warning']} warning(s), "
+                   f"{n['info']} remark(s)"
+                   + ("" if show_info else " (--all to show remarks)"))
+    if any(i.level == "error" for i in issues):
+        ctx.exit(1)
+
+
 @config.command(name='set',
                 context_settings={"ignore_unknown_options": True})
 @click.argument('key')
@@ -3140,9 +3186,11 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save):
 @click.option("--export-script", "export_script", default=None,
               metavar="PATH",
               help="Write a shell script to PATH instead of executing.")
+@click.option("--no-check", "no_check", is_flag=True,
+              help="Skip the project checks (msnoise config check) run first.")
 @click.pass_context
 def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
-                       on_failure, chunk_size, dry_run, export_script):
+                       on_failure, chunk_size, dry_run, export_script, no_check):
     """Run all workflow steps in topological order.
 
     Discovers active steps from the database, sorts them by dependency order,
@@ -3165,6 +3213,24 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     from ..core.workflow import run_workflow_plan, get_params
 
     session = connect()
+
+    if not no_check:
+        from ..core.checks import check_project
+        try:
+            _issues = check_project(session)
+        except Exception as e:  # never block the run on a checker bug
+            click.echo(f"⚠ project checks could not run: {e}", err=True)
+            _issues = []
+        _err = [i for i in _issues if i.level == "error"]
+        _warn = [i for i in _issues if i.level == "warning"]
+        if _err or _warn:
+            _print_issues(_err + _warn)
+        if _err:
+            click.echo(f"\n{len(_err)} error(s): fix them, or run with "
+                       f"--no-check.", err=True)
+            session.close()
+            ctx.exit(1)
+            return
 
     # Resolve HPC: CLI flag wins; otherwise read from config
     hpc_mode = hpc
