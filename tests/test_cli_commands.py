@@ -106,13 +106,14 @@ def test_reset_and_new_jobs_errors(proj):
 
 
 def test_run_workflow_plan_and_errors(proj):
-    res = run("utils", "run_workflow", "--dry-run")
+    res = run("utils", "run_workflow", "--dry-run", "--no-check")
     assert "cc" in res.output
     run("utils", "run_workflow", "--from", "nope", ok=False)
     run("utils", "run_workflow", "--until", "nope", ok=False)
-    run("utils", "run_workflow", "--from", "stack", "--until", "mwcs", "--dry-run")
+    run("utils", "run_workflow", "--from", "stack", "--until", "mwcs", "--dry-run",
+        "--no-check")
     script = proj / "run.sh"
-    run("utils", "run_workflow", "--export-script", str(script))
+    run("utils", "run_workflow", "--export-script", str(script), "--no-check")
     assert script.exists() and "msnoise" in script.read_text()
 
 
