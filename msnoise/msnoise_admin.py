@@ -1068,9 +1068,14 @@ class WorkflowBuilderView(BaseView):
         """Create workflow links automatically from existing workflow steps"""
         from .core.workflow import create_workflow_links_from_steps
 
+        from .msnoise_table_def import WorkflowLink as _WL
+        _linked = ({l.from_step_id for l in self.session.query(_WL)}
+                   | {l.to_step_id for l in self.session.query(_WL)})
+        _ids = [s.step_id for s in self.session.query(schema.WorkflowStep)
+                if s.step_id not in _linked]
         created_count, existing_count, error_message = create_workflow_links_from_steps(
-            self.session
-        )
+            self.session, step_ids=_ids
+        ) if _ids else (0, 0, None)
 
         if error_message:
             flash(f'Error creating workflow links: {error_message}', 'error')

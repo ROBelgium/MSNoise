@@ -167,3 +167,13 @@ def test_core_setters_and_workflow_validation(proj):
     create_workflow_link(db, ids["cc_1"], ids["filter_1"])          # idempotent
     assert set_job_flags(db, [], "T") == 0
     db.close()
+
+
+def test_table_prefix_schema():
+    from sqlalchemy import create_engine, inspect
+    from msnoise.msnoise_table_def import declare_tables
+    eng = create_engine("sqlite://")
+    declare_tables("abc").Base.metadata.create_all(eng)
+    names = set(inspect(eng).get_table_names())
+    assert {"abc_jobs", "abc_lineages", "abc_workflow_steps",
+            "abc_workflow_links", "abc_workflow_link_scopes"} <= names

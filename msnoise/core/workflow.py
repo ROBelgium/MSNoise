@@ -1381,12 +1381,15 @@ def propagate_downstream(session, batch: dict) -> int:
         # Fan-out: one station → many station-pairs
         from ..s02_new_jobs import create_cc_jobs_from_preprocess
         cc_jobs, n_cc = create_cc_jobs_from_preprocess(session)
+        # days this batch just (re)processed: their CC must run again even
+        # if it was Done (the preprocessed data changed)
+        _redo = set(batch.get("days") or [])
         for _j in cc_jobs:
             update_job(session, _j["day"], _j["pair"],
                        _j["jobtype"], _j["flag"],
                        step_id=_j.get("step_id"),
                        lineage=_j.get("lineage"),
-                       commit=False)
+                       commit=False, force=_j["day"] in _redo)
         if cc_jobs:
             session.commit()
         return n_cc
@@ -1512,7 +1515,7 @@ def propagate_downstream(session, batch: dict) -> int:
 
 def update_job(session, day, pair, jobtype, flag,
                step_id=None, priority=0, lineage=None,
-               commit=True, returnjob=True, ref=None):
+               commit=True, returnjob=True, ref=None, force=False):
     """
     Updates or Inserts a :class:`~msnoise.msnoise_table_def.declare_tables.Job`
     in the database.  Workflow-aware: handles ``step_id`` and ``lineage`` fields.
@@ -1573,8 +1576,9 @@ def update_job(session, day, pair, jobtype, flag,
         job.lineage_id = _lineage_id
         session.add(job)
     else:
-        # Never demote a Done job back to Todo
-        if not (job.flag == "D" and flag == "T"):
+        # Never demote a Done job back to Todo, unless forced (new_jobs:
+        # the data of that day changed and must be processed again)
+        if force or not (job.flag == "D" and flag == "T"):
             job.flag = flag
         job.step_id = step_id
         job.priority = priority
