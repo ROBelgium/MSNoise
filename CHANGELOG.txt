@@ -53,6 +53,17 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
+No compatibility layer (2026-12-05):
+
+* Removed: cc preprocess -t/-v (use msnoise -t N -v cc preprocess);
+  config set name=value (use config set name value); reset with an
+  upper-case step (use the step name, e.g. reset cc); negative crondays
+  (now an error); io.psd_read_results (1.x PSD .npz files); DataFrame
+  input of io.xr_save_rms (an xarray Dataset); the WORKFLOW_CHAINS /
+  WORKFLOW_ORDER aliases (use get_workflow_chains / get_workflow_order).
+* Kept on purpose: the 1.x command names, which print the 2.x command to
+  use, and make_same_length() (with its DeprecationWarning).
+
 WCT users, read this (2026-12-05):
 
 * IMPACT, PARAMETER REPLACED: the wavelet dt/t limits each point by

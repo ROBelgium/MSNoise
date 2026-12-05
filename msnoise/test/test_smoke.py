@@ -492,10 +492,10 @@ def _stub_psd_rms(db, params, root):
         lin   = batch["lineage_names"][:-1]
         sname = batch["lineage_names"][-1]
         for seed_id in ["YA.UV05.00.HHZ", "YA.UV06.00.HHZ", "YA.UV07.00.HHZ"]:
-            df = pd.DataFrame(
-                {"low": [-150.0] * 2, "mid": [-150.0] * 2, "high": [-150.0] * 2},
-                index=pd.DatetimeIndex(DAYS))
-            xr_save_rms(root, lin, sname, seed_id, df)
+            da = xr.DataArray(np.full((2, 3), -150.0),
+                              coords=[pd.DatetimeIndex(DAYS), ["low", "mid", "high"]],
+                              dims=["times", "bands"], name="RMS")
+            xr_save_rms(root, lin, sname, seed_id, da.to_dataset())
 
     _run_step("psd_rms", "day_lineage", _write)
 
