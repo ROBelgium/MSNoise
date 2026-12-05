@@ -378,6 +378,20 @@ def _rule_mwcs_dtt(p, names, ctx):
                              f"Use dtt_width ≥ {3 * wlen:g} s.",
                              (_step_of(names, "mwcs_dtt"),),
                              ("mwcs_dtt.dtt_width", "mwcs.mwcs_wlen")))
+        minlag = _f(d, "dtt_minlag")
+        if wlen and minlag is not None and \
+                str(_s(d, "dtt_lag", "static")).lower() == "static" and \
+                minlag < wlen / 2:
+            out.append(Issue("warning", "mwcs_dtt.minlag",
+                             f"dtt_minlag {minlag:g} s < mwcs_wlen/2 "
+                             f"({wlen / 2:g} s): the first MWCS windows reach "
+                             f"across zero lag, where dt has the opposite sign "
+                             f"and the direct wave dominates: dv/v is "
+                             f"underestimated.",
+                             f"Use dtt_minlag ≥ {wlen / 2:g} s (plus the direct "
+                             f"arrival).",
+                             (_step_of(names, "mwcs_dtt"),),
+                             ("mwcs_dtt.dtt_minlag", "mwcs.mwcs_wlen")))
     return out
 
 
@@ -430,6 +444,30 @@ def _rule_wavelet(p, names, ctx):
                              f"or lower wct_codacycles.",
                              (_step_of(names, "wavelet_dtt"),),
                              ("wavelet_dtt.wct_dtt_freqmin", "wavelet_dtt.wct_codacycles")))
+    if wd is not None:
+        fmin, minlag = _f(wd, "wct_dtt_freqmin"), _f(wd, "wct_minlag")
+        if fmin and minlag is not None and \
+                str(_s(wd, "wct_lag", "static")).lower() == "static" and \
+                minlag < 1 / fmin:
+            out.append(Issue("warning", "wavelet_dtt.minlag",
+                             f"wct_minlag {minlag:g} s < one period at "
+                             f"wct_dtt_freqmin ({1 / fmin:g} s): the wavelets "
+                             f"reach across zero lag, where dt has the opposite "
+                             f"sign: dv/v is underestimated at low frequencies.",
+                             f"Use wct_minlag ≥ {1 / fmin:g} s or raise "
+                             f"wct_dtt_freqmin.",
+                             (_step_of(names, "wavelet_dtt"),),
+                             ("wavelet_dtt.wct_minlag", "wavelet_dtt.wct_dtt_freqmin")))
+    if w is not None:
+        nt = _f(w, "wct_nt")
+        if nt is not None and nt > 2:
+            out.append(Issue("warning", "wavelet.nt",
+                             f"wct_nt {nt:g}: time smoothing of σ = √(2·nt) = "
+                             f"{(2 * nt) ** 0.5:.1f} wavelet scales mixes lags "
+                             f"with different dt and pulls dv/v towards 0 "
+                             f"(values from before the 0.25 default?).",
+                             "Use wct_nt = 0.25.",
+                             (_step_of(names, "wavelet"),), ("wavelet.wct_nt",)))
     wv = _layer(p, "wavelet_dtt_dvv")
     if wv is not None and wd is not None:
         out += _band_issue("wavelet_dtt_dvv.band",
