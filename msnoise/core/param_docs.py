@@ -5,8 +5,7 @@ documentation. Columns: ``name, default, definition, type, possible_values``
 (seeded into the database) and ``unit, level, depends`` (documentation
 only).
 
-``level`` is ``essential`` (shown first), ``advanced`` (folded) or
-``deprecated`` (hidden; not read by the processing).
+``level`` is ``essential`` (shown first) or ``advanced`` (folded).
 
 ``depends`` says when a parameter is used, from other parameters of the same
 category: ``cond[;cond…]`` (all must hold), each ``[!]name OP a|b|…`` with OP
@@ -24,7 +23,7 @@ import os
 import re
 from functools import lru_cache
 
-LEVELS = ("essential", "advanced", "deprecated")
+LEVELS = ("essential", "advanced")
 _DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config")
 
 

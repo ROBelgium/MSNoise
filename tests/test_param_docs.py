@@ -58,7 +58,6 @@ def test_depends_rules_are_valid():
                 where = f"{cat}.{name}: {d['depends']}"
                 assert ctrl in ps and ctrl != name, where
                 c = ps[ctrl]
-                assert c["level"] != "deprecated", where
                 if op in ("<", ">"):
                     assert len(vals) == 1 and float(vals[0]) is not None, where
                 elif c["type"] == "bool":

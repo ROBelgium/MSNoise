@@ -174,3 +174,4 @@ def test_psd_rms_bands_above_nyquist():
     assert "1–20, 4–14 Hz are integrated up to the Nyquist" in iss["info"]
     assert "12–40 Hz is above the Nyquist" in iss["warning"]
     assert " 2–4" not in iss["info"] + iss["warning"]
+

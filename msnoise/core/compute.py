@@ -814,7 +814,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         lag_min=lag_min,
         coda_cycles=coda_cycles,
         mincoh=fp.wct_mincoh,
-        maxdt=fp.wct_maxdt,
+        maxdtt=float(getattr(fp, "wct_maxdtt", 0.02) or 0) or None,
         min_nonzero=fp.wct_min_nonzero,
         freqmin=freqmin,
         freqmax=freqmax,

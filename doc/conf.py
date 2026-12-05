@@ -128,9 +128,7 @@ for _cat in _REF_CATEGORY_ORDER:
         _poss = (_r.get("possible_values") or "").strip()
         if _poss:
             _line += f" · one of ``{_poss}``"
-        if _lvl == "deprecated":
-            _line += " · **deprecated (not used)**"
-        elif _lvl == "essential":
+        if _lvl == "essential":
             _line += " · essential"
         _defn = (_r.get("definition") or "").replace("<br>", " ").strip()
         _ref_lines += [f".. _param-{_cat}-{_name}:", "", f"``{_name}``",
