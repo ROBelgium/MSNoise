@@ -1457,7 +1457,8 @@ def propagate_downstream(session, batch: dict) -> int:
     if category == "psd":
         # Single-station → single-station, simple pass-through
         from ..s02_new_jobs import propagate_psd_rms_jobs_from_psd_done
-        return propagate_psd_rms_jobs_from_psd_done(session)
+        return propagate_psd_rms_jobs_from_psd_done(
+            session, days=sorted(set(batch.get("days") or [])) or None)
 
     # ── Generic pair-preserving transition ────────────────────────────────────
     # For cc→filter(→stack), mwcs→dtt, wavelet→wct_dtt, etc.

@@ -1051,7 +1051,7 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
     return created + bumped
 
 
-def propagate_psd_rms_jobs_from_psd_done(session):
+def propagate_psd_rms_jobs_from_psd_done(session, days=None):
     """Create TODO psd_rms jobs from DONE psd jobs.
 
     For each DONE ``psd_N`` job (station, day), find all active ``psd_rms``
@@ -1100,12 +1100,12 @@ def propagate_psd_rms_jobs_from_psd_done(session):
             continue
 
         # Fetch only the columns we need (one query per psd_step)
-        done_psd_rows = (
-            session.query(Job.day, Job.pair, Job.lastmod)
-            .filter(Job.step_id == psd_step.step_id)
-            .filter(Job.flag == "D")
-            .all()
-        )
+        _q = (session.query(Job.day, Job.pair, Job.lastmod)
+              .filter(Job.step_id == psd_step.step_id)
+              .filter(Job.flag == "D"))
+        if days:   # the batch a worker just finished
+            _q = _q.filter(Job.day.in_([str(d)[:10] for d in days]))
+        done_psd_rows = _q.all()
         if not done_psd_rows:
             continue
 
