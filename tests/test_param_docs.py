@@ -104,8 +104,9 @@ def test_depends_evaluation():
         == "stack_method is unused (ref_begin is -5)"
     # defaults: a fresh set
     u = unused_params("mwcs_dtt", {})
-    assert set(u) == {"dtt_v"}           # dtt_lag=static by default
-    assert "dtt_minlag" in unused_params("mwcs_dtt", {"dtt_lag": "dynamic"})
+    assert set(u) == set()               # dtt_lag=dynamic by default
+    assert set(unused_params("mwcs_dtt", {"dtt_lag": "static"})) == {"dtt_v"}
+    assert "dtt_minlag" not in unused_params("mwcs_dtt", {"dtt_lag": "dynamic"})  # margin
 
 
 def test_depends_text():

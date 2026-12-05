@@ -160,8 +160,9 @@ def test_mwcs_wlen_one_period_rule():
                                  "mwcs_wlen": wlen, "mwcs_step": 2.0})
         return [(i.level, i.code) for i in _rule_mwcs(p, ["filter_1", "mwcs_1"], {})
                 if i.code == "mwcs.wlen"]
-    assert codes(12.0) == []                    # default: 1.2 periods of 0.1 Hz
-    assert codes(10.0) == []                    # exactly one period
+    assert codes(30.0) == []                    # 3 periods of 0.1 Hz
+    assert codes(12.0) == [("info", "mwcs.wlen")]   # default: 1.2 periods
+    assert codes(10.0) == [("info", "mwcs.wlen")]   # exactly one period
     assert codes(8.0) == [("warning", "mwcs.wlen")]
 
 

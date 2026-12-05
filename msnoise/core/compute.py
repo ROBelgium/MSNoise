@@ -12,6 +12,7 @@ __all__ = [
     "whiten2",
     "compute_wct_dtt_batch",
     "resolve_wct_lag_min",
+    "coda_lag_start",
     "build_wct_dtt_dataset",
 ]
 
@@ -768,6 +769,26 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
 # ── WCT-DTT helpers (shared between s08 fused mode and s09) ─────────────────
 
 
+def coda_lag_start(mode, minlag, v=None, dist=0.0) -> float:
+    """Start of the coda (lag) window, in s, shared by MWCS, stretching
+    and WCT.
+
+    * ``static``: *minlag*.
+    * ``dynamic``: *minlag* after the direct wave, ``dist / v + minlag``
+      (*minlag* is then a margin; autocorrelations, distance 0, start at
+      *minlag*).
+
+    :param mode: ``"static"`` or ``"dynamic"`` (``*_lag``).
+    :param minlag: ``*_minlag`` (s).
+    :param v: ``*_v`` (km/s); without it, dynamic falls back to static.
+    :param dist: Interstation distance (km).
+    """
+    minlag = float(minlag)
+    if str(mode or "static").lower() == "dynamic" and v and float(v) > 0:
+        return float(dist or 0.0) / float(v) + minlag
+    return minlag
+
+
 def resolve_wct_lag_min(dtt_params, dist: float) -> float:
     """Resolve the coda lag minimum for WCT dt/t computation.
 
@@ -775,12 +796,10 @@ def resolve_wct_lag_min(dtt_params, dist: float) -> float:
     :param dist: Interstation distance in km (used for dynamic lag).
     :returns: Lag minimum in seconds.
     """
-    lag_type = str(getattr(dtt_params.wavelet_dtt, "wct_lag", None) or "static")
-    v = float(getattr(dtt_params.wavelet_dtt, "wct_v", 1.0) or 1.0)
-    minlag = float(getattr(dtt_params.wavelet_dtt, "wct_minlag", 5.0))
-    if lag_type == "dynamic" and v > 0:
-        return dist / v
-    return minlag
+    fp = dtt_params.wavelet_dtt
+    return coda_lag_start(getattr(fp, "wct_lag", None),
+                          getattr(fp, "wct_minlag", 5.0),
+                          getattr(fp, "wct_v", 1.0), dist)
 
 
 def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: float = 0.0):

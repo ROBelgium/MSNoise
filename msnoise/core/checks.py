@@ -309,7 +309,9 @@ def _lag_window_rule(p, names, ctx, cat, prefix, label):
     st = (_step_of(names, cat), _step_of(names, "cc"))
     if maxlag is None or minlag is None or width is None:
         return out
-    if mode == "static":
+    # minlag is the start (static) or the earliest start (dynamic, at
+    # distance 0): the same limits apply in both modes
+    if True:
         if minlag >= maxlag:
             out.append(Issue("error", f"{cat}.lag",
                              f"{label}: {prefix}_minlag {minlag:g} s ≥ maxlag "
@@ -322,16 +324,17 @@ def _lag_window_rule(p, names, ctx, cat, prefix, label):
                              f"is cut at maxlag {maxlag:g} s.",
                              f"Use {prefix}_width ≤ {maxlag - minlag:g} s.",
                              st, (f"{cat}.{prefix}_width", "cc.maxlag")))
-    elif mode == "dynamic" and v and ctx.get("distances"):
+    if mode == "dynamic" and v and ctx.get("distances") and minlag < maxlag:
         dmax = max(ctx["distances"])
-        n_out = sum(1 for d in ctx["distances"] if d / v >= maxlag)
+        n_out = sum(1 for d in ctx["distances"] if d / v + minlag >= maxlag)
         if n_out:
             out.append(Issue("warning", f"{cat}.lag",
-                             f"{label}: dynamic lag (distance / {v:g} km/s) "
+                             f"{label}: dynamic lag (distance / {v:g} km/s + "
+                             f"{minlag:g} s) "
                              f"starts after maxlag {maxlag:g} s for {n_out} of "
                              f"{len(ctx['distances'])} pairs (max distance "
                              f"{dmax:.0f} km): no measurement for them.",
-                             f"Raise maxlag above {dmax / v + (width or 0):.0f} s or "
+                             f"Raise maxlag above {dmax / v + minlag + (width or 0):.0f} s or "
                              f"{prefix}_v.", st, (f"{cat}.{prefix}_v", "cc.maxlag")))
     return out
 
@@ -354,12 +357,23 @@ def _rule_mwcs(p, names, ctx):
                          f"mwcs_wlen {wlen:g} s is shorter than one period of "
                          f"freqmin {fmin:g} Hz ({1 / fmin:g} s): unstable phase at "
                          f"low frequencies.",
-                         f"Use mwcs_wlen ≥ {1 / fmin:g} s.",
+                         f"Use mwcs_wlen ≥ {3 / fmin:g} s.",
                          st[:1], ("mwcs.mwcs_wlen", "mwcs.freqmin")))
-    if wlen and step and step > wlen:
+    elif wlen and fmin and wlen * fmin < 3:
+        out.append(Issue("info", "mwcs.wlen",
+                         f"mwcs_wlen {wlen:g} s holds {wlen * fmin:.1f} periods "
+                         f"at freqmin {fmin:g} Hz: if the CCF energy sits near "
+                         f"freqmin, dt is underestimated (about 15 % at 2 "
+                         f"periods on synthetics).",
+                         f"Use mwcs_wlen ≥ {3 / fmin:g} s (and dtt_width ≥ 3 "
+                         f"windows), or a higher band.",
+                         st[:1], ("mwcs.mwcs_wlen", "mwcs.freqmin")))
+    if wlen and step and step > wlen / 2:
         out.append(Issue("warning", "mwcs.step",
-                         f"mwcs_step {step:g} s > mwcs_wlen {wlen:g} s: parts of "
-                         f"the coda are skipped.", "Use mwcs_step ≤ mwcs_wlen.",
+                         f"mwcs_step {step:g} s > mwcs_wlen/2 ({wlen / 2:g} s): "
+                         f"windows barely overlap, parts of the coda weigh "
+                         f"little in the fit.",
+                         f"Use mwcs_step ≤ {wlen / 2:g} s (wlen/4–wlen/6 usual).",
                          st[:1], ("mwcs.mwcs_step",)))
     return out
 
@@ -378,20 +392,13 @@ def _rule_mwcs_dtt(p, names, ctx):
                              f"Use dtt_width ≥ {3 * wlen:g} s.",
                              (_step_of(names, "mwcs_dtt"),),
                              ("mwcs_dtt.dtt_width", "mwcs.mwcs_wlen")))
-        minlag = _f(d, "dtt_minlag")
-        if wlen and minlag is not None and \
-                str(_s(d, "dtt_lag", "static")).lower() == "static" and \
-                minlag < wlen / 2:
-            out.append(Issue("warning", "mwcs_dtt.minlag",
-                             f"dtt_minlag {minlag:g} s < mwcs_wlen/2 "
-                             f"({wlen / 2:g} s): the first MWCS windows reach "
-                             f"across zero lag, where dt has the opposite sign "
-                             f"and the direct wave dominates: dv/v is "
-                             f"underestimated.",
-                             f"Use dtt_minlag ≥ {wlen / 2:g} s (plus the direct "
-                             f"arrival).",
+        if wlen and width and width < wlen:
+            out.append(Issue("error", "mwcs_dtt.width",
+                             f"dtt_width {width:g} s < mwcs_wlen {wlen:g} s: no "
+                             f"MWCS window fits in the lag window.",
+                             f"Use dtt_width ≥ {3 * wlen:g} s.",
                              (_step_of(names, "mwcs_dtt"),),
-                             ("mwcs_dtt.dtt_minlag", "mwcs.mwcs_wlen")))
+                             ("mwcs_dtt.dtt_width", "mwcs.mwcs_wlen")))
     return out
 
 
@@ -434,30 +441,16 @@ def _rule_wavelet(p, names, ctx):
         maxlag = _f(cc, "maxlag") if cc is not None else None
         if fmin and cyc and minlag is not None and maxlag and \
                 str(_s(wd, "wct_lag", "static")).lower() == "static" and \
-                minlag + cyc / fmin > maxlag:
+                minlag + (1 + cyc) / fmin > maxlag:
             out.append(Issue("warning", "wavelet_dtt.lag",
                              f"At {fmin:g} Hz the WCT lag window "
-                             f"({minlag:g} s + {cyc:g} periods = "
-                             f"{minlag + cyc / fmin:g} s) exceeds maxlag "
+                             f"({minlag:g} s + 1 + {cyc:g} periods = "
+                             f"{minlag + (1 + cyc) / fmin:g} s) exceeds maxlag "
                              f"{maxlag:g} s: low frequencies get few samples.",
-                             f"Raise wct_dtt_freqmin to ≥ {cyc / max(maxlag - minlag, 1e-9):.3g} Hz "
+                             f"Raise wct_dtt_freqmin to ≥ {(1 + cyc) / max(maxlag - minlag, 1e-9):.3g} Hz "
                              f"or lower wct_codacycles.",
                              (_step_of(names, "wavelet_dtt"),),
                              ("wavelet_dtt.wct_dtt_freqmin", "wavelet_dtt.wct_codacycles")))
-    if wd is not None:
-        fmin, minlag = _f(wd, "wct_dtt_freqmin"), _f(wd, "wct_minlag")
-        if fmin and minlag is not None and \
-                str(_s(wd, "wct_lag", "static")).lower() == "static" and \
-                minlag < 1 / fmin:
-            out.append(Issue("warning", "wavelet_dtt.minlag",
-                             f"wct_minlag {minlag:g} s < one period at "
-                             f"wct_dtt_freqmin ({1 / fmin:g} s): the wavelets "
-                             f"reach across zero lag, where dt has the opposite "
-                             f"sign: dv/v is underestimated at low frequencies.",
-                             f"Use wct_minlag ≥ {1 / fmin:g} s or raise "
-                             f"wct_dtt_freqmin.",
-                             (_step_of(names, "wavelet_dtt"),),
-                             ("wavelet_dtt.wct_minlag", "wavelet_dtt.wct_dtt_freqmin")))
     if w is not None:
         nt = _f(w, "wct_nt")
         if nt is not None and nt > 2:

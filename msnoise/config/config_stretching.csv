@@ -1,8 +1,8 @@
 name,default,definition,type,possible_values,unit,level,depends
-stretching_minlag,5.0,Start of the lag window (s) when ``stretching_lag`` = static. In dynamic mode the window starts at distance / ``stretching_v``.,float,,s,essential,stretching_lag=static
+stretching_minlag,5.0,"Start of the lag window (s): with ``stretching_lag`` = dynamic (default), the margin after the direct wave (distance / ``stretching_v`` + this; autocorrelations start here); with static, the start itself.",float,,s,essential,
 stretching_width,30.0,"Length of the lag window (s), from its start.",float,,s,essential,
-stretching_lag,static,static: window starts at ``stretching_minlag``; dynamic: at the interstation distance / ``stretching_v``.,str,static/dynamic,,essential,
-stretching_v,1.0,What velocity to use to avoid ballistic waves,float,,km/s,essential,stretching_lag=dynamic
+stretching_lag,dynamic,"dynamic (default): window starts ``stretching_minlag`` after the direct wave, at interstation distance / ``stretching_v`` + ``stretching_minlag``; static: at ``stretching_minlag`` for every pair.",str,static/dynamic,,essential,
+stretching_v,1.0,Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.,float,,km/s,essential,stretching_lag=dynamic
 stretching_sides,both,"Lags compared: both, left (negative lags) or right (positive lags).",str,both/left/right,,essential,
 stretching_max,0.02,"Largest stretching tested, ± fraction (0.01 = ±1 %). A dv/v beyond it is not found.",float,,fraction,essential,
 stretching_nsteps,1000,Number of stretching values tested between −max and +max (resolution 2·max/(nsteps−1)).,int,,,essential,
