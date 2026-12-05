@@ -6,6 +6,7 @@ __all__ = [
     "compute_rolling_ref",
     "create_workflow_link",
     "create_workflow_links_from_steps",
+    "wire_new_config_sets",
     "create_workflow_step",
     "create_workflow_steps_from_config_sets",
     "extend_days",
@@ -59,6 +60,9 @@ import numpy as np
 import pandas as pd
 
 from .db import connect, get_logger
+import logging
+
+logger = logging.getLogger("msnoise")
 from .config import (get_config, get_config_set_details,
                      get_merged_params_for_lineage, get_params)
 from ..msnoise_table_def import Job, WorkflowStep, DataAvailability, Lineage
@@ -908,7 +912,7 @@ def create_workflow_steps_from_config_sets(session):
 
 
 
-def create_workflow_links_from_steps(session):
+def create_workflow_links_from_steps(session, step_ids=None):
     """
     Create workflow links automatically between existing workflow steps,
     following the DAG defined by :func:`get_workflow_chains`.
@@ -919,10 +923,15 @@ def create_workflow_links_from_steps(session):
     unwanted links via the admin UI.  The DAG is determined entirely by
     ``WorkflowLink`` rows.
 
+    If *step_ids* is given, only links that start or end at one of these
+    steps are created, so links the user removed between existing steps are
+    not re-added (see :func:`wire_new_config_sets`).
+
     Returns:
         tuple: (created_count, existing_count, error_message)
     """
     try:
+        only = None if step_ids is None else set(step_ids)
         steps = session.query(WorkflowStep).all()
         steps_by_category: dict[str, list] = {}
         for step in steps:
@@ -940,6 +949,10 @@ def create_workflow_links_from_steps(session):
                     if target_category not in steps_by_category:
                         continue
                     for target_step in steps_by_category[target_category]:
+                        if only is not None and not (
+                                source_step.step_id in only
+                                or target_step.step_id in only):
+                            continue
                         existing_link = session.query(WorkflowLink).filter(
                             WorkflowLink.from_step_id == source_step.step_id,
                             WorkflowLink.to_step_id == target_step.step_id,
@@ -955,6 +968,26 @@ def create_workflow_links_from_steps(session):
 
     except Exception as e:
         return 0, 0, str(e)
+
+def wire_new_config_sets(session):
+    """Create workflow steps for config sets that have none, and link only
+    those new steps (to every step of the neighbouring categories).
+
+    Existing steps keep their links as the user left them.
+
+    Returns:
+        tuple: (n_steps, n_links, error_message)
+    """
+    before = {s.step_id for s in session.query(WorkflowStep).all()}
+    n_steps, _, err = create_workflow_steps_from_config_sets(session)
+    if err:
+        return 0, 0, err
+    new = {s.step_id for s in session.query(WorkflowStep).all()} - before
+    if not new:
+        return 0, 0, None
+    n_links, _, err = create_workflow_links_from_steps(session, step_ids=new)
+    return n_steps, n_links, err
+
 
 def _get_or_create_lineage_id(session, lineage_str):
     """Return the lineage_id for *lineage_str*, creating a Lineage row if needed.
@@ -2450,13 +2483,14 @@ def refstack_needs_recompute(session, pair, cc_lineage_prefix, params):
 def compute_rolling_ref(data, ref_begin, ref_end):
     """Compute a per-index rolling reference from CCF data.
 
-    For each time index ``i``, the reference is::
+    For each time index ``i``, the reference is the mean of rows
+    ``i + ref_begin`` … ``i + ref_end`` **inclusive**::
 
-        mean(data[i + ref_begin : i + ref_end])
+        mean(data[i + ref_begin : i + ref_end + 1])
 
-    Both ``ref_begin`` and ``ref_end`` must be negative integers with
-    ``ref_begin < ref_end <= -1``.  Use ``ref_end=-1`` to exclude the current
-    window (compare to the previous N windows).
+    Both ``ref_begin`` and ``ref_end`` are negative integers with
+    ``ref_begin <= ref_end <= -1``: ``(-5, -1)`` averages the 5 windows
+    before the current one (the current window is excluded).
 
     Uses ``min_periods=1`` semantics: the first few steps receive whatever
     partial window is available rather than NaN.
@@ -2467,22 +2501,37 @@ def compute_rolling_ref(data, ref_begin, ref_end):
         Negative offset for the start of the rolling window (e.g. ``-5``).
     :type ref_end: int
         Negative offset for the end of the rolling window (e.g. ``-1``).
-        Must satisfy ``ref_begin < ref_end <= 0``.
+        Must satisfy ``ref_begin <= ref_end <= -1``; ``0`` is replaced by
+        ``-1`` with a warning.
+
+    .. note::
+
+       Offsets count rows (moving-stack samples), not days, and rows are
+       taken after removing empty ones, so the window can reach across data
+       gaps. With a moving stack longer than its step (e.g. ``('5D','1D')``)
+       the previous rows share days with the current one: use
+       ``ref_end <= -5`` there to keep the current days out of the
+       reference.
     :rtype: :class:`numpy.ndarray`
         Shape ``(n_times, n_lag_samples)``.  Row ``i`` is the reference for
         time step ``i``.
     """
-    import xarray as xr_mod
-    if isinstance(data, xr_mod.DataArray):
-        arr = data.values
-    else:
-        arr = data.values  # DataFrame.values
+    if ref_end >= 0:
+        # 0 would put the current window into its own reference (dv/v
+        # biased to 0); before 2.x-audit it meant "up to the previous row"
+        logger.warning("Rolling reference: ref_end=%s includes the current "
+                       "window; using -1." % ref_end)
+        ref_end = -1
+    if ref_begin > ref_end:
+        raise ValueError(f"Rolling reference: ref_begin={ref_begin} must be "
+                         f"<= ref_end={ref_end}.")
+    arr = data.values if hasattr(data, "values") else np.asarray(data)
     n = arr.shape[0]
     refs = np.full_like(arr, np.nan, dtype=float)
 
     for i in range(n):
         start_idx = i + ref_begin   # e.g. i - 5
-        end_idx   = i + ref_end     # e.g. i - 1  (exclusive in slice)
+        end_idx   = i + ref_end + 1  # e.g. i (exclusive) -> rows up to i-1
         if end_idx <= 0:
             continue                # not enough history yet
         start_idx = max(0, start_idx)

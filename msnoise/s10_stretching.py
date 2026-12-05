@@ -1,6 +1,9 @@
 r"""Compute seismic velocity changes via the stretching method.
 
-The stretching technique (:footcite:t:`SensSchoenfelder2006`) measures
+The stretching technique (:footcite:t:`LobkisWeaver2003`;
+:footcite:t:`SensSchoenfelder2006`; see :footcite:t:`Hadziioannou2009` for
+its stability compared with the doublet method, and :footcite:t:`Yuan2021`
+for a comparison of the stretching, MWCS and wavelet methods) measures
 :math:`dv/v` by finding the uniform dilation factor :math:`\varepsilon`
 that maximises the normalised cross-correlation between a time-stretched
 copy of the reference CCF and the current daily CCF:
@@ -86,7 +89,13 @@ will start 4 instances of the code (after 1 second delay to avoid database
 conflicts). This works both with SQLite and MySQL but be aware problems
 could occur with SQLite.
 
-    Parallel Processing
+.. note::
+
+   The error reported with each dv/v is the half-width at half-maximum of
+   the correlation-vs-stretch curve (a width of the peak, in dv/v units),
+   not a statistical standard deviation. For the theoretical rms error of
+   the stretching estimate, which depends on bandwidth, lag window and
+   decorrelation, see :footcite:t:`Weaver2011`.
 
 .. footbibliography::
 """
@@ -161,7 +170,7 @@ def _hwhm_errors(corr_coeffs):
     return allerrs
 
 
-def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate):
+def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate, sides="both"):
     """Zero everything outside the two-sided coda window, in place.
 
     Keeps only ``minlag <= |lag| <= maxlag2`` on both sides of zero lag.
@@ -176,13 +185,15 @@ def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate):
     :param minlag: Inner edge of the coda window, in seconds.
     :param maxlag2: Outer edge of the coda window, in seconds.
     :param sampling_rate: CCF sampling rate in Hz.
+    :param sides: ``"both"``, ``"left"`` (negative lags only) or ``"right"``
+        (positive lags only), from ``stretching_sides``.
     :returns: *data*, masked.
     """
-    sr   = int(sampling_rate)
-    lo   = mid - int(minlag * sr)
-    hi   = mid + int(minlag * sr)
-    lo2  = mid - int(maxlag2 * sr)
-    hi2  = mid + int(maxlag2 * sr)
+    sr   = float(sampling_rate)   # not int(): 12.5 Hz -> 12 shifted the window
+    lo   = mid - int(round(minlag * sr))
+    hi   = mid + int(round(minlag * sr))
+    lo2  = mid - int(round(maxlag2 * sr))
+    hi2  = mid + int(round(maxlag2 * sr))
     if data.ndim == 1:
         data[lo:hi] = 0.0
         data[:lo2]  = 0.0
@@ -191,6 +202,13 @@ def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate):
         data[:, lo:hi] = 0.0
         data[:, :lo2]  = 0.0
         data[:, hi2:]  = 0.0
+    sides = str(sides).lower()
+    if sides == "left":
+        data[..., mid:] = 0.0
+    elif sides == "right":
+        data[..., :mid + 1] = 0.0
+    elif sides != "both":
+        raise ValueError(f"stretching_sides must be both/left/right, not {sides!r}")
     return data
 
 
@@ -331,6 +349,7 @@ def main(loglevel="INFO"):
             maxlag2 = minlag + params.stretching.stretching_width
             mid = int(params.cc.cc_sampling_rate * params.cc.maxlag)
             str_range = params.stretching.stretching_max
+            sides = params.stretching.stretching_sides
             nstr = params.stretching.stretching_nsteps
 
             if not rolling_mode:
@@ -351,7 +370,7 @@ def main(loglevel="INFO"):
                         continue
 
                 # Zero data outside the lag window on the fixed reference
-                apply_coda_mask(ref, mid, minlag, maxlag2, goal_sampling_rate)
+                apply_coda_mask(ref, mid, minlag, maxlag2, goal_sampling_rate, sides=sides)
 
                 # Pre-build the full stretched-reference matrix (nstr x n_samples)
                 ref_stretched, deltas = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
@@ -366,9 +385,14 @@ def main(loglevel="INFO"):
                 logger.debug("Processing %s:%s m%s %s" % (station1, station2, mov_stack, components))
 
                 to_search = extend_days(days)
-                # Filter to relevant days and drop all-NaN time steps
-                data = data.sel(times=data.times.dt.floor('D').isin(to_search))
+                # Drop all-NaN time steps; the rolling reference (Mode B) is
+                # computed on the FULL series before keeping this batch's days
                 data = data.dropna('times', how='all')
+                _keep = data.times.dt.floor('D').isin(to_search).values
+                ref_rolling_full = (compute_rolling_ref(
+                    data, int(params.refstack.ref_begin), int(params.refstack.ref_end))[_keep]
+                    if rolling_mode else None)
+                data = data.isel(times=_keep)
 
                 if not data.sizes['times']:
                     continue
@@ -381,22 +405,20 @@ def main(loglevel="INFO"):
                 # between -maxlag and -maxlag2 while the reference had zeros
                 # there — an asymmetric coda window.
                 apply_coda_mask(data_values, mid, minlag, maxlag2,
-                                params.cc.cc_sampling_rate)
+                                params.cc.cc_sampling_rate, sides=sides)
                 num_days = data_values.shape[0]
 
                 if rolling_mode:
                     # ── Mode B: per-row rolling reference ────────────────────
                     # compute_rolling_ref returns shape (n_times, n_samples)
-                    ref_rolling = compute_rolling_ref(
-                        data_values, int(params.refstack.ref_begin), int(params.refstack.ref_end)
-                    )
+                    ref_rolling = ref_rolling_full
 
                     # ── Mode B: vectorise masking + normalisation, keep
                     # per-row stretch call (each row has a different rolling ref)
                     # Batch coda masking on all rolling refs at once
                     refs_masked = apply_coda_mask(
                         ref_rolling.copy(), mid, minlag, maxlag2,
-                        goal_sampling_rate)
+                        goal_sampling_rate, sides=sides)
 
                     # Normalise current data (all rows at once)
                     cur_mean = data_values.mean(axis=1, keepdims=True)

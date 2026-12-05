@@ -2,7 +2,8 @@
 .. warning:: if using only ``mov_stack`` = 1, no MWCS jobs is inserted in the
     database and consequently, no MWCS calculation will be done! FIX!
 
-Following :footcite:t:`Clarke2011`, we apply the MWCS
+Following :footcite:t:`RatdomopurboPoupinet1995` and
+:footcite:t:`Clarke2011`, we apply the MWCS
 to study the relative dephasing between Moving-Window stacks ("Current") and a
 Reference using Moving-Window Cross-Spectral analysis. The *jobs* "T"o do have
 been inserted in the datavase during the stack procedure.
@@ -191,16 +192,17 @@ def main(loglevel="INFO"):
                 # data = data.loc[todo]
 
                 to_search = extend_days(days)
-                # Filter to relevant days and drop all-NaN time steps
-                data = data.sel(times=data.times.dt.floor('D').isin(to_search))
+                # Drop all-NaN time steps, then keep the days of this batch.
+                # The rolling reference (Mode B) is computed on the FULL
+                # series first, so it does not depend on how jobs are batched.
                 data = data.dropna('times', how='all')
-
+                _keep = data.times.dt.floor('D').isin(to_search).values
                 if rolling_mode:
-                    # Mode B: compute per-index rolling reference from MOV data
                     ref_rolling = compute_rolling_ref(
                         data, int(params.refstack.ref_begin), int(params.refstack.ref_end)
-                    )
+                    )[_keep]
                     # ref_rolling shape: (n_times, n_lag_samples)
+                data = data.isel(times=_keep)
 
                 # print("Whitening %s" % fn)
                 # data = pd.DataFrame(data)

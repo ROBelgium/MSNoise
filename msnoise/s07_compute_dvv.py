@@ -63,6 +63,15 @@ Configuration Parameters
 * |stack.mov_stack|
 * |cc.components_to_compute|
 * |cc.components_to_compute_single_station|
+
+The trimmed mean rejects pairs further than ``dvv_trim_limit`` robust
+sigmas from the median, the robust sigma being the scaled median absolute
+deviation (:footcite:t:`RousseeuwCroux1993`) with the small-sample factors
+of Croux & Rousseeuw (1992); with fewer than 5 pairs nothing is rejected.
+When ``dvv_split_components=N``, the pooled components are the Z/E/N ones
+only: rotated components (R/T) are combinations of the same data.
+
+.. footbibliography::
 """
 import time
 import numpy as np
@@ -187,6 +196,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                             component=comp,
                             pair_type=pt,
                             pairs=all_pairs,
+                            components=all_components,
                             params=params,
                         )
                     except ValueError:

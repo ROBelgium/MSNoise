@@ -191,6 +191,7 @@ def main(loglevel="INFO"):
         else:
             components_to_compute = params.cc.components_to_compute
 
+        n_invalid = 0
         for components in components_to_compute:
             logger.info(
                 f"Processing {pair}-{components} REF stack (Mode A, "
@@ -220,6 +221,7 @@ def main(loglevel="INFO"):
                     f"Invalid reference data for {sta1}:{sta2}-{components}: "
                     f"{message}"
                 )
+                n_invalid += 1
                 continue
             if "Warning" in message:
                 logger.warning(f"{sta1}:{sta2}-{components}: {message}")
@@ -229,11 +231,16 @@ def main(loglevel="INFO"):
                 continue
 
             if wienerfilt:
-                c = wiener_filt(c, wiener_M, wiener_N,
-                                gap_threshold if wiener_mode == "scipy"
-                                else pd.to_timedelta(params.refstack.wiener_mlen),
+                # raw CCF rows: missing windows are absent (not NaN), so
+                # segments are split on the timestamps in both modes
+                _row_s = params.cc.corr_duration if params.cc.keep_all else 86400.0
+                _M = max(1, int(round(pd.to_timedelta(
+                    params.refstack.wiener_mlen).total_seconds() / _row_s)))
+                c = wiener_filt(c, _M, wiener_N,
+                                pd.to_timedelta(params.refstack.wiener_mlen),
                                 mode=wiener_mode,
-                                row_spacing=pd.to_timedelta(params.cc.corr_duration))
+                                row_spacing=pd.to_timedelta(_row_s, unit="s"),
+                                segment_by_time=(wiener_mode == "scipy"))
 
             # Dispatch to stack() — handles linear / pws / tfpws.
             # freqmin/freqmax from the parent filter configset (params.filter)
@@ -266,6 +273,15 @@ def main(loglevel="INFO"):
                 f"{components}/{sta1}_{sta2}.nc"
             )
 
+        if n_invalid and n_invalid == len(components_to_compute):
+            # no component had data in the REF period: no REF was written
+            logger.error(
+                f"No REF written for {pair}: no daily CCF in the REF period "
+                f"for this lineage ({lineage_str}). If this filter was added "
+                f"after the cross-correlation, recompute it: 'msnoise reset "
+                f"cc -a -d'. Jobs marked Failed.")
+            massive_update_job(db, jobs, "F")
+            continue
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

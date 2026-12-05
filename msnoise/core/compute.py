@@ -62,10 +62,13 @@ def myCorr2(data, maxlag, energy, index, plot=False, nfft=None,
     .. note::
 
         **Amplitude scale.** ``sf.ifft`` already applies its own ``1/nfft``,
-        and the result is divided by ``Nt == nfft`` a second time, so the CCF
-        amplitude scales as ``1/nfft**2``.  This is the historical MSNoise
-        convention and is kept for backward compatibility, but it means the
-        absolute CCF amplitude depends on the FFT length.  Since ``nfft =
+        and the result is divided by ``Nt == nfft`` a second time: a fixed
+        ``1/nfft**2`` factor on the spectral product.  How the CCF amplitude
+        then depends on the FFT length depends on the spectra: for whitened
+        spectra (unit modulus) it scales as ``1/nfft``; for raw spectra,
+        whose energy grows with the window length, it is nearly independent
+        of ``nfft``.  This is the historical MSNoise convention and is kept
+        for backward compatibility.  Since ``nfft =
         next_fast_len(npts)`` is recomputed per window in
         :mod:`~msnoise.s03_compute_no_rotation`, two windows of a day with
         different ``npts`` enter the daily stack at slightly different
@@ -214,9 +217,10 @@ def pcc_xcorr(data, maxlag, energy, index, plot=False, nfft=None,
         **Biased estimator.** The sum is divided by the fixed ``N`` rather
         than by the ``N - |lag|`` samples that actually overlap, so PCC2
         carries a triangular taper of ``(N - |lag|) / N`` across the lag
-        window (≈3 % at ``maxlag = 0.03 N``).  This matches the fixed
-        ``1/nfft`` used by :func:`myCorr2`, so CC and PCC remain directly
-        comparable.
+        window (≈3 % at ``maxlag = 0.03 N``).  Like :func:`myCorr2` it
+        uses a fixed normalisation, but PCC amplitudes are bounded by 1 and
+        are not on the same scale as CC amplitudes: compare shapes and
+        arrival times, not absolute values.
 
     .. rubric:: References
 
@@ -814,6 +818,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         min_nonzero=fp.wct_min_nonzero,
         freqmin=freqmin,
         freqmax=freqmax,
+        sides=str(getattr(fp, "wct_sides", "both") or "both").lower(),
     )
     coh_row = get_wct_avgcoh(
         freqs, taxis, Wcoh,
@@ -821,6 +826,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         freqmax=freqmax,
         lag_min=lag_min,
         coda_cycles=coda_cycles,
+        sides=str(getattr(fp, "wct_sides", "both") or "both").lower(),
     )
     mask = (freqs >= freqmin) & (freqs <= freqmax)
     freqs_subset = freqs[mask]

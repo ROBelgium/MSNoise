@@ -60,6 +60,24 @@ from .core.signal import wiener_filt
 
 
 
+
+def sample_rolled_stack(xx, mov_sample):
+    """Sample a rolled (moving-window) stack every *mov_sample*.
+
+    *xx* holds one row per CC window (or day), each row being the stack of
+    the ``mov_rolling`` period that **ends** with that window. The output at
+    label ``L`` is the last row of the bin ``[L - mov_sample, L)``, i.e. the
+    stack of the ``mov_rolling`` period ending at ``L`` — the same labelling
+    as the ``mov_rolling == mov_sample`` branch.
+
+    (``resample(...).asfreq()`` must not be used here: when downsampling,
+    xarray returns the *mean* of each bin, which widens the effective window
+    to ``mov_rolling + mov_sample`` and shifts it earlier.)
+    """
+    return (xx.resample(times=mov_sample, label="right")
+              .last(skipna=False)
+              .dropna("times", how="all"))
+
 def main(stype, loglevel="INFO"):
     """Computes the REF/MOV stacks.
 
@@ -231,11 +249,15 @@ def main(stype, loglevel="INFO"):
 
             if wienerfilt:
                 _t0 = time.time()
-                dr = wiener_filt(dr, wiener_M, wiener_N,
+                # rows are corr_duration windows (keep_all) or days: the
+                # time window M is counted in rows of that spacing
+                _row_s = params.cc.corr_duration if params.cc.keep_all else 86400.0
+                _M = max(1, int(round(pd.to_timedelta(wiener_mlen).total_seconds() / _row_s)))
+                dr = wiener_filt(dr, _M, wiener_N,
                                  wiener_gap_threshold if wiener_mode == "scipy"
                                  else pd.to_timedelta(wiener_mlen),
                                  mode=wiener_mode,
-                                 row_spacing=pd.to_timedelta(params.cc.corr_duration))
+                                 row_spacing=pd.to_timedelta(_row_s, unit="s"))
                 logger.debug(f"  [timing] wiener_filt: {time.time()-_t0:.2f}s")
 
             # Validate the resampled stack (dr), not the raw windowed data (c).
@@ -283,7 +305,7 @@ def main(stype, loglevel="INFO"):
                         {"CCF": (dr["CCF"].dims, rolled)},
                         coords=dr["CCF"].coords,
                     )
-                    xx = xx.resample(times=mov_sample, label="right", skipna=True).asfreq().dropna("times", how="all")
+                    xx = sample_rolled_stack(xx, mov_sample)
 
                 logger.debug(f"  [timing] rolling/resample {mov_stack}: {time.time()-_t0:.2f}s  shape={xx['CCF'].shape}")
                 mask = xx.times.dt.floor('D').isin(excess_dates)

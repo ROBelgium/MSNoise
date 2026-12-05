@@ -17,8 +17,9 @@ if needed, low-passed (at ``preprocess_lowpass`` Hz) and decimated/downsampled.
 Decimation/Downsampling are configurable (``resampling_method``) and users are
 advised testing Decimate. One advantage of Downsampling over Decimation is that
 it is able to downsample the data by any factor, not only integer factors.
-Downsampling is achieved with the ObsPy Lanczos resampler which we tested
-against the old scikits.samplerate.
+``Resample`` uses libsamplerate's ``sinc_fastest`` converter
+(:footcite:t:`DeCastroLopo2013`, through ``scikits.samplerate``); ``Decimate``
+low-passes and keeps every n-th sample (integer factors only).
 
 If configured, each 1-day long trace is corrected for its instrument response.
 Currently, only dataless seed and inventory XML are supported.
@@ -31,6 +32,8 @@ Currently, only dataless seed and inventory XML are supported.
 As from MSNoise 1.5, the preprocessing routine is separated from the compute_cc
 and can be used by plugins with their own parameters. The routine returns a
 Stream object containing all the traces for all the stations/components.
+
+.. footbibliography::
 """
 
 __all__ = [
@@ -154,20 +157,26 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     # 4. Filter and downsample
     # Pre-compute SOS once per call — constant for all traces at the same
     # native sampling rate.  Avoids iirfilter+zpk2sos inside the trace loop.
-    if stream:
-        native_sr = stream[0].stats.sampling_rate
-        _nyq = 0.5 * native_sr
-        _z, _p, _k = _iirfilter(4, highpass / _nyq, btype='highpass',
-                                 ftype='butter', output='zpk')
-        _sos_hp = _zpk2sos(_z, _p, _k)
-        _needs_lp = native_sr != cc_sr
-        if _needs_lp:
-            _z, _p, _k = _iirfilter(8, lowpass / _nyq, btype='lowpass',
+    # SOS designed once per native sampling rate (traces may differ).
+    _sos_cache = {}
+
+    def _sos_for(sr):
+        if sr not in _sos_cache:
+            _nyq = 0.5 * sr
+            _z, _p, _k = _iirfilter(4, highpass / _nyq, btype='highpass',
                                      ftype='butter', output='zpk')
-            _sos_lp = _zpk2sos(_z, _p, _k)
+            hp = _zpk2sos(_z, _p, _k)
+            lp = None
+            if sr != cc_sr:
+                _z, _p, _k = _iirfilter(8, lowpass / _nyq, btype='lowpass',
+                                         ftype='butter', output='zpk')
+                lp = _zpk2sos(_z, _p, _k)
+            _sos_cache[sr] = (hp, lp)
+        return _sos_cache[sr]
 
     bad_traces = []
     for trace in stream:
+        _sos_hp, _sos_lp = _sos_for(trace.stats.sampling_rate)
         trace.data = _sosfiltfilt(_sos_hp, trace.data)
         if trace.stats.sampling_rate != cc_sr:
             trace.data = _sosfiltfilt(_sos_lp, trace.data)

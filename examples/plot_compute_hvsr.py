@@ -3,8 +3,7 @@ r"""
 Compute the H/V spectral ratio from the autocorrelations (diffuse field)
 =========================================================================
 
-Under the diffuse field assumption (DFA; Sanchez-Sesma et al., 2011,
-GJI 186, 221-225), the average energy density of each component at a point
+Under the diffuse field assumption (DFA; :footcite:t:`SanchezSesma2011`), the average energy density of each component at a point
 ``x`` is proportional to the imaginary part of the Green's function with
 source and receiver at that same point, and the H/V ratio is::
 
@@ -36,6 +35,8 @@ amplitudes of Z, E and N are preserved:
 * ``preprocess.remove_response = Y``, or identical gains on Z/E/N
 * whitening is irrelevant: the AC branch never whitens
 
+
+.. footbibliography::
 """
 
 ###########################################################################

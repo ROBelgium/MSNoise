@@ -141,6 +141,10 @@ def main(loglevel="INFO"):
 
             data = xr.concat(daily_datasets, dim="times")
             del daily_datasets  # release N lazy PSD file handles after concat
+            # consecutive daily files overlap around midnight (each day starts
+            # 1.5 PSD windows early): keep each window once, in time order
+            data = data.sortby("times")
+            data = data.isel(times=~data.get_index("times").duplicated())
 
             try:
                 rms = psd_df_rms(data, freqs=rms_freq_ranges, output=rms_type)

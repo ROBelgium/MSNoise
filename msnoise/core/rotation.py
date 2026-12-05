@@ -3,18 +3,25 @@
 Cross-correlation is bilinear in the two traces and stacking is linear, so
 rotating the *stacked* CCF tensor is equivalent to rotating the traces
 before correlating — provided preprocessing is linear and component-uniform
-(response removal, bandpass, N x RMS clipping are fine; one-bit/RAMN and
-brutal/Hann whitening are not amplitude-preserving).
+(response removal and bandpass are fine; clipping, one-bit/RAMN,
+per-component whitening, the Wiener filter and non-linear stacks are not).
+Rotation also assumes the same gain on E and N (response removed, or
+identical sensors) and E/N channels oriented east/north.
 
 Convention: for an inter-station pair A:B, R at both stations points
 along the great circle from A toward B (azimuth A->B at A, back-azimuth
 + 180 deg at B; identical on a flat Earth).  For a single-station pair A:A both sides use the same
 reference azimuth (config ``cc.rotation_azimuth_single_station``).
+This is the convention used for the ambient-noise correlation tensor by
+:footcite:t:`Lin2008` (Z, R, T with R along the inter-station great circle).
+
+.. footbibliography::
 """
 
 import numpy as np
 
-__all__ = ["rotation_matrix", "rotate_ccf_tensor", "components_with_rotated", "BASE_COMPS"]
+__all__ = ["rotation_matrix", "rotate_ccf_tensor", "components_with_rotated",
+           "BASE_COMPS", "rotation_config_issues"]
 
 # component order used for the 3x3 tensor: Z, E, N
 BASE_COMPS = ("Z", "E", "N")
@@ -104,3 +111,62 @@ def components_with_rotated(params, base):
     base = _as_comp_list(base)
     extra = _as_comp_list(getattr(params.cc, "rotation_components", ""))
     return base + [c for c in extra if c not in base]
+
+
+def rotation_config_issues(params):
+    """Settings that break the relative amplitudes of the Z/E/N components.
+
+    Rotating stacked CCFs is only equivalent to rotating the traces when
+    every component keeps its relative amplitude through the processing.
+
+    :returns: list of human-readable problems (empty when safe).
+    """
+    issues = []
+    cc = params.cc
+    w = str(getattr(cc, "whitening", "N")).upper()
+    wt = str(getattr(cc, "whitening_type", "B")).upper()
+    if w != "N" and wt != "PSD":
+        issues.append(f"cc.whitening={w} with whitening_type={wt} normalises "
+                      f"each component's spectrum (use whitening=N, or "
+                      f"whitening_type=PSD with whitening_psd_share=ZEN)")
+    if w != "N" and wt == "PSD":
+        if str(getattr(cc, "whitening_psd_share", "ZEN")).upper() != "ZEN":
+            issues.append("PSD whitening must share one PSD across Z, E and N "
+                          "(cc.whitening_psd_share=ZEN)")
+        else:
+            issues.append("PSD whitening (share=ZEN) still clips each "
+                          "component at its own RMS: a few % error after "
+                          "rotation (use whitening=N, or --force to accept)")
+    if str(getattr(cc, "cc_normalisation", "NO")).upper() not in ("NO", "N", ""):
+        issues.append(f"cc.cc_normalisation={cc.cc_normalisation} scales each "
+                      f"CCF separately (use NO)")
+    if str(getattr(cc, "cc_type", "CC")).upper() != "CC":
+        issues.append(f"cc.cc_type={cc.cc_type} discards amplitude (use CC)")
+    try:
+        wz = float(getattr(cc, "winsorizing", 0))
+        if wz < 0:
+            issues.append("cc.winsorizing < 0 (1-bit / RAMN) discards amplitude")
+        elif wz > 0:
+            issues.append(f"cc.winsorizing={wz:g} clips each component at its "
+                          f"own RMS (use 0)")
+    except (TypeError, ValueError):
+        pass
+    for key in ("cc_type_single_station_AC", "cc_type_single_station_SC"):
+        v = str(getattr(cc, key, "CC")).upper()
+        if v != "CC":
+            issues.append(f"cc.{key}={v} discards amplitude (use CC)")
+    csm = str(getattr(cc, "stack_method", "linear")).lower()
+    if csm != "linear":
+        issues.append(f"cc.stack_method={csm} is not linear")
+    for cat in ("stack", "refstack"):
+        layer = getattr(params, cat, None)
+        if layer is None:
+            continue
+        sm = str(getattr(layer, "stack_method", "linear")).lower()
+        if sm != "linear":
+            issues.append(f"{cat}.stack_method={sm} is not linear")
+        wf = getattr(layer, "wienerfilt", False)
+        if wf is True or str(wf).upper() in ("Y", "TRUE"):
+            issues.append(f"{cat}.wienerfilt is an adaptive filter applied "
+                          f"to each component separately (use N)")
+    return issues

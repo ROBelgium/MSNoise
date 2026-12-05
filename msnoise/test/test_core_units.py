@@ -1551,3 +1551,255 @@ class TestToDataframeShapes:
         df = MSNoiseResult.to_dataframe(ds)
         assert df.shape == (3, 10)
         assert df.columns.nlevels == 2
+
+
+class TestDvvAggregation:
+    """aggregate_dvv_pairs: sign consistency, units, pooling, robust clip."""
+
+    _times = np.array(['2020-01-01', '2020-01-02'], dtype='datetime64[ns]')
+    _dtt = -0.005  # true dv/v = +0.5 %
+
+    def _patch(self, monkeypatch, dtt_values=None):
+        import xarray as xr
+        import msnoise.core.io as io
+        t = self._times
+
+        def dtt_ds(root, lin, s1, s2, comp, ms):
+            d = (dtt_values or {}).get((s1, s2, comp), self._dtt)
+            v = np.array([[d, 1e-4, 0, 0, d, 1e-4, 0.9]] * 2)
+            return xr.Dataset({"DTT": (("times", "keys"), v)},
+                              coords={"times": t, "keys": ["m", "em", "a", "ea",
+                                                           "m0", "em0", "mcoh"]})
+
+        def str_ds(*a, **k):
+            v = np.array([[1 - self._dtt, 0.9, 1e-4]] * 2)
+            return xr.Dataset({"STR": (("times", "keys"), v)},
+                              coords={"times": t, "keys": ["Delta", "Coeff", "Error"]})
+
+        def wct_ds(*a, **k):
+            f = np.array([0.5, 1.0])
+            z = np.full((2, 2), self._dtt)
+            return xr.Dataset({"DTT": (("times", "frequency"), z),
+                               "ERR": (("times", "frequency"), np.full((2, 2), 1e-4)),
+                               "COH": (("times", "frequency"), np.full((2, 2), 0.9))},
+                              coords={"times": t, "frequency": f})
+        monkeypatch.setattr(io, "xr_get_dtt", dtt_ds)
+        monkeypatch.setattr(io, "_xr_get_stretching", str_ds)
+        monkeypatch.setattr(io, "xr_get_wct_dtt", wct_ds)
+
+    def _params(self, percent="Y", trimmed="N"):
+        from types import SimpleNamespace as NS
+        return NS(category_layer=NS(
+            dvv_quality_min=0.0, dvv_weighted_mean="Y", dvv_trimmed_mean=trimmed,
+            dvv_trim_limit=3.0, dvv_output_percent=percent, dvv_percentiles="",
+            dvv_freqmin=0.4, dvv_freqmax=1.1, dvv_freq_agg="mean"))
+
+    def test_same_sign_for_all_methods(self, monkeypatch):
+        import msnoise.core.io as io
+        self._patch(monkeypatch)
+        for cat in ["mwcs_dtt", "stretching", "wavelet_dtt"]:
+            ds, dp = io.aggregate_dvv_pairs(
+                "/x", ["a"], "a", cat, ("1D", "1D"), "ZZ", "CC",
+                [("A.B.00", "C.D.00")], self._params())
+            assert float(ds["mean"][0]) == pytest.approx(0.5), cat
+            # error converted to percent too
+            assert float(dp["err"][0, 0]) == pytest.approx(1e-2), cat
+
+    def test_all_components_pooled(self, monkeypatch):
+        import msnoise.core.io as io
+        self._patch(monkeypatch)
+        ds, dp = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "mwcs_dtt", ("1D", "1D"), "ALL", "ALL",
+            [("A.B.00", "C.D.00"), ("A.B.00", "E.F.00")], self._params(),
+            components=["ZZ", "EE"])
+        assert int(ds["n_pairs"][0]) == 4
+        assert set(dp["pair"].values) == {
+            "A.B.00:C.D.00:ZZ", "A.B.00:C.D.00:EE",
+            "A.B.00:E.F.00:ZZ", "A.B.00:E.F.00:EE"}
+
+    def test_all_components_does_not_pool_rotated_with_base(self, monkeypatch):
+        import msnoise.core.io as io
+        self._patch(monkeypatch)
+        ds, dp = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "mwcs_dtt", ("1D", "1D"), "ALL", "ALL",
+            [("A.B.00", "C.D.00")], self._params(),
+            components=["ZZ", "RR", "TT"])
+        assert set(dp["pair"].values) == {"A.B.00:C.D.00"}  # ZZ only
+
+    def test_trimmed_mean_small_n_no_false_rejection(self):
+        import msnoise.core.io as io
+        rng = np.random.default_rng(1)
+        x = rng.standard_normal((20000, 5))
+        med = np.median(x, 1, keepdims=True)
+        sig = io._MAD_BN[5] * 1.4826 * np.median(np.abs(x - med), 1, keepdims=True)
+        assert (np.abs(x - med) > 3 * sig).mean() < 0.06
+
+    def test_trimmed_mean_rejects_outlier_in_small_network(self, monkeypatch):
+        import msnoise.core.io as io
+        pairs = [("A.B.00", f"X.S{i}.00") for i in range(5)]
+        vals = {(s1, s2, "ZZ"): -0.0001 * (1 + 0.1 * i) for i, (s1, s2) in enumerate(pairs)}
+        vals[pairs[-1] + ("ZZ",)] = -0.01  # 100x outlier
+        self._patch(monkeypatch, vals)
+        ds, _ = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "mwcs_dtt", ("1D", "1D"), "ZZ", "CC",
+            pairs, self._params(percent="N", trimmed="Y"))
+        assert float(ds["trimmed_mean"][0]) < 2e-4
+        assert float(ds["mean"][0]) > 1e-3
+
+
+class TestRollingRef:
+    def test_ref_end_zero_excludes_current(self):
+        from ..core.workflow import compute_rolling_ref
+        data = np.arange(10, dtype=float)[:, None] * np.ones((1, 3))
+        np.testing.assert_array_equal(compute_rolling_ref(data, -3, 0),
+                                      compute_rolling_ref(data, -3, -1))
+
+    def test_inclusive_end(self):
+        from ..core.workflow import compute_rolling_ref
+        data = np.arange(10, dtype=float)[:, None] * np.ones((1, 3))
+        ref = compute_rolling_ref(data, -5, -1)
+        assert np.isnan(ref[0]).all()
+        assert ref[9, 0] == pytest.approx(np.mean(np.arange(4, 9)))  # rows 4..8
+        assert ref[1, 0] == pytest.approx(0.0)                        # row 0 only
+
+    def test_accepts_ndarray(self):
+        from ..core.workflow import compute_rolling_ref
+        out = compute_rolling_ref(np.ones((4, 3)), -2, -1)
+        assert out.shape == (4, 3)
+
+
+class TestCodaMaskAndWiener:
+    def test_coda_mask_non_integer_rate(self):
+        from ..s10_stretching import apply_coda_mask
+        sr, n = 12.5, 2001
+        mid = n // 2
+        d = np.ones(n)
+        apply_coda_mask(d, mid, 10.0, 40.0, sr)
+        # zeroed inner span = 2*round(10*12.5) = 250 samples
+        assert (d[mid - 125:mid + 125] == 0).all()
+        assert d[mid - 126] == 1 and d[mid + 125] == 1
+
+    def test_wiener_segments_split_on_time_gaps(self):
+        import pandas as pd
+        import xarray as xr
+        from ..core.signal import wiener_filt
+        t = list(pd.date_range("2020-01-01", periods=5, freq="1D")) + \
+            list(pd.date_range("2020-01-20", periods=5, freq="1D"))
+        rng = np.random.default_rng(0)
+        vals = rng.standard_normal((10, 21))
+        vals[5:] += 100.0   # second block very different
+        ds = xr.Dataset({"CCF": (("times", "taxis"), vals)},
+                        coords={"times": t, "taxis": np.arange(21)})
+        out = wiener_filt(ds, 3, 3, pd.Timedelta("2D"), mode="scipy",
+                          row_spacing=pd.Timedelta("1D"), segment_by_time=True)
+        # no smearing of the +100 block into the first block
+        assert np.abs(out["CCF"].values[:5]).max() < 10
+
+
+class TestWctSidesAndDof:
+    def _synth(self):
+        freqs = np.array([0.5, 1.0])
+        t = np.linspace(-50, 50, 1001)
+        amp = np.ones((2, t.size))
+        coh = np.ones((2, t.size))
+        dt = np.where(t > 0, 0.01 * t, -0.02 * t)  # dt/t: +0.01 right, +0.02 left... sign by side
+        return freqs, t, amp, coh, np.vstack([dt, dt])
+
+    def test_sides(self):
+        from ..core.signal import compute_wct_dtt
+        f, t, a, c, d = self._synth()
+        kw = dict(lag_min=5, coda_cycles=20, mincoh=0.0, maxdt=10.0,
+                  min_nonzero=0.1, freqmin=0.4, freqmax=1.1)
+        r, _, _ = compute_wct_dtt(f, t, a, c, d, sides="right", **kw)
+        l, _, _ = compute_wct_dtt(f, t, a, c, d, sides="left", **kw)
+        assert r[0] == pytest.approx(0.01, rel=1e-3)
+        assert l[0] == pytest.approx(-0.02, rel=1e-3)
+
+    def test_zero_weights_do_not_change_error(self):
+        from ..core.signal import compute_wct_dtt
+        f, t, a, c, d = self._synth()
+        rng = np.random.default_rng(1)
+        d = d + rng.normal(0, 0.05, d.shape)
+        kw = dict(lag_min=5, coda_cycles=20, mincoh=0.5, maxdt=10.0,
+                  min_nonzero=0.1, freqmin=0.4, freqmax=1.1, sides="right")
+        _, e1, _ = compute_wct_dtt(f, t, a, c, d, **kw)
+        c2 = c.copy()
+        c2[:, (t > 30)] = 0.0       # extra samples with zero weight
+        t_keep = (t <= 30)
+        _, e2, _ = compute_wct_dtt(f, t[t_keep], a[:, t_keep], c[:, t_keep],
+                                   d[:, t_keep], **kw)
+        _, e3, _ = compute_wct_dtt(f, t, a, c2, d, **kw)
+        assert e3[0] == pytest.approx(e2[0], rel=1e-6)
+
+
+class TestRollingMeanPrecision:
+    def test_long_series_precision(self):
+        import pandas as pd
+        from ..core.signal import rolling_mean_nan
+        rng = np.random.default_rng(0)
+        a = (1 + 0.01 * rng.standard_normal((40000, 3))).astype(np.float32)
+        a[100:200, 1] = np.nan
+        r = rolling_mean_nan(a, 48)
+        ref = pd.DataFrame(a.astype(float)).rolling(48, min_periods=1).mean().values
+        assert np.nanmax(np.abs(r - ref) / np.abs(ref)) < 1e-6
+        assert r.dtype == np.float32
+
+
+class TestMovingStackSampling:
+    def test_last_row_not_bin_mean(self):
+        import pandas as pd
+        import xarray as xr
+        from ..s04_stack_mov import sample_rolled_stack
+        t = pd.date_range("2020-01-01", periods=8, freq="6h")
+        xx = xr.Dataset({"CCF": (("times", "taxis"),
+                                 np.arange(8.)[:, None] * np.ones((1, 2)))},
+                        coords={"times": t, "taxis": [0, 1]})
+        out = sample_rolled_stack(xx, "1D")
+        # labels 2020-01-02 and 2020-01-03 take rows 3 and 7 (window ends)
+        assert out["CCF"].values[:, 0].tolist() == [3.0, 7.0]
+        assert list(out.times.values) == list(pd.to_datetime(["2020-01-02", "2020-01-03"]))
+
+    def test_equals_resample_mean_when_window_equals_step(self):
+        import pandas as pd
+        import xarray as xr
+        from ..s04_stack_mov import sample_rolled_stack
+        from ..core.signal import rolling_mean_nan
+        rng = np.random.default_rng(0)
+        t = pd.date_range("2020-01-01", periods=96, freq="30min")
+        v = rng.standard_normal((96, 4)).astype(np.float32)
+        dr = xr.Dataset({"CCF": (("times", "taxis"), v)},
+                        coords={"times": t, "taxis": np.arange(4)})
+        rolled = xr.Dataset({"CCF": (("times", "taxis"), rolling_mean_nan(v, 48))},
+                            coords=dr.coords)
+        a = sample_rolled_stack(rolled, "1D")["CCF"].values
+        b = dr.resample(times="1D", label="right").mean()["CCF"].values
+        np.testing.assert_allclose(a, b, rtol=1e-5)
+
+
+class TestRedTeamNumerics:
+    def test_stretching_sides(self):
+        from ..s10_stretching import apply_coda_mask
+        sr, maxlag = 10.0, 10.0
+        mid = int(sr * maxlag)
+        base = np.ones(2 * mid + 1)
+        both = apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr)
+        left = apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr, sides="left")
+        right = apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr, sides="right")
+        assert both[:mid].sum() > 0 and both[mid + 1:].sum() > 0
+        assert left[mid:].sum() == 0 and left[:mid].sum() == both[:mid].sum()
+        assert right[:mid + 1].sum() == 0 and right[mid + 1:].sum() == both[mid + 1:].sum()
+        with pytest.raises(ValueError):
+            apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr, sides="up")
+
+    def test_ramn_relative_floor(self):
+        from types import SimpleNamespace
+        from ..core.signal import _ramn
+        p = SimpleNamespace(cc=SimpleNamespace(cc_sampling_rate=20.0,
+                                               ramn_window=1.0, ramn_eqfilt=""))
+        tr = np.random.default_rng(0).standard_normal(2000) * 1e-13
+        assert np.std(_ramn(tr, p)) > 0.1  # normalised, not left at 1e-13
+
+    def test_rolling_mean_keeps_float64(self):
+        from ..core.signal import rolling_mean_nan
+        a = np.random.default_rng(0).standard_normal((50, 4))
+        assert rolling_mean_nan(a, 5).dtype == np.float64

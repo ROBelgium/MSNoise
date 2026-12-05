@@ -6,7 +6,7 @@ dvv_quality_min,0.5,"Minimum wavelet coherence (coh) to include a time-frequency
 dvv_split_pair_type,Y,"Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.",bool,Y/N
 dvv_split_components,Y,"Split dv/v by component pair (ZZ/RR/TT/etc) separately.",bool,Y/N
 dvv_weighted_mean,Y,"Compute 1/err^2 weighted mean across pairs after frequency averaging.",bool,Y/N
-dvv_trimmed_mean,Y,"Compute trimmed mean: reject pairs whose dv/v deviates more than dvv_trim_limit sigma from the mean.",bool,Y/N
-dvv_trim_limit,3.0,"Sigma cutoff for trimmed mean.",float,
+dvv_trimmed_mean,Y,"Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean.",bool,Y/N
+dvv_trim_limit,3.0,"Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.",float,
 dvv_percentiles,"5,25,75,95","Comma-separated list of percentiles to save (e.g. 5,25,75,95).",str,
 dvv_output_percent,Y,"Output dv/v in percent.",bool,Y/N
