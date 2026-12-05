@@ -628,9 +628,9 @@ Configuration set category: ``mwcs``
 .. _param-mwcs-mwcs_wlen:
 
 ``mwcs_wlen``
-   s · float · default ``10.0`` · essential
+   s · float · default ``12.0`` · essential
 
-   Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points; hold a few periods of ``freqmin``.
+   Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of ``freqmin`` (12 s for the default 0.1 Hz).
 
 .. _param-mwcs-mwcs_step:
 

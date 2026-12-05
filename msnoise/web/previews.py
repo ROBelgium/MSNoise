@@ -499,7 +499,7 @@ def preview_mwcs(p, ctx):
     t, y, lbl = _ccf(ctx, p)
     t, y = np.asarray(t), np.asarray(y)
     fs = 1.0 / (t[1] - t[0])
-    wlen, step = _f(m, "mwcs_wlen", 10.0), _f(m, "mwcs_step", 2.0)
+    wlen, step = _f(m, "mwcs_wlen", 12.0), _f(m, "mwcs_step", 2.0)
     a, b = _f(m, "freqmin", 0.1), _f(m, "freqmax", 1.0)
     fa, fb = _f(flt, "freqmin", 0.1), _f(flt, "freqmax", 1.0)
     n = int(wlen * fs)

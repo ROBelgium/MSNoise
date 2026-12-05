@@ -251,7 +251,7 @@ in ``core/io.py`` needed to change.
     # MSNoiseResult(category='stretching_dvv', lineage='...', available_methods=[...])
 
     # Inspect the exact parameters that produced the result:
-    print(r2.params.mwcs.mwcs_wlen)        # → 10.0
+    print(r2.params.mwcs.mwcs_wlen)        # → 12.0
     print(r2.params.cc.cc_sampling_rate)   # → 20.0
 
     # params.yaml is also preserved in MANIFEST.json alongside the original

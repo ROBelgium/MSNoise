@@ -145,3 +145,32 @@ def test_ref_end_zero_accepted(project):
     _set(project, "refstack.ref_begin", "-5")
     _set(project, "refstack.ref_end", "0")
     assert "refstack.rolling" in _codes(project, "warning")
+
+
+def _p(**layers):
+    from types import SimpleNamespace
+    return SimpleNamespace(_layers={k: SimpleNamespace(**v) for k, v in layers.items()})
+
+
+def test_mwcs_wlen_one_period_rule():
+    from msnoise.core.checks import _rule_mwcs
+    flt = {"freqmin": 0.1, "freqmax": 1.0}
+    def codes(wlen):
+        p = _p(filter=flt, mwcs={"freqmin": 0.1, "freqmax": 1.0,
+                                 "mwcs_wlen": wlen, "mwcs_step": 2.0})
+        return [(i.level, i.code) for i in _rule_mwcs(p, ["filter_1", "mwcs_1"], {})
+                if i.code == "mwcs.wlen"]
+    assert codes(12.0) == []                    # default: 1.2 periods of 0.1 Hz
+    assert codes(10.0) == []                    # exactly one period
+    assert codes(8.0) == [("warning", "mwcs.wlen")]
+
+
+def test_psd_rms_bands_above_nyquist():
+    from msnoise.core.checks import _rule_psd
+    p = _p(psd_rms={"psd_rms_frequency_ranges":
+                    "[(1.0, 20.0), (4.0, 14.0), (2.0, 4.0), (12.0, 40.0)]"})
+    iss = {i.level: i.message for i in _rule_psd(p, ["psd_1", "psd_rms_1"], {"raw_sr": 20.0})
+           if i.code == "psd_rms.band"}
+    assert "1–20, 4–14 Hz are integrated up to the Nyquist" in iss["info"]
+    assert "12–40 Hz is above the Nyquist" in iss["warning"]
+    assert " 2–4" not in iss["info"] + iss["warning"]

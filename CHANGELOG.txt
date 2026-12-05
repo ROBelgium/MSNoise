@@ -49,6 +49,16 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
+Defaults and checks (2026-12-05):
+
+* mwcs.mwcs_wlen default 12 s (was 10 s): more than one period of the
+  default freqmin 0.1 Hz. config check warns only below one period (it
+  asked for two).
+* PSD RMS bands reaching above the Nyquist frequency of the raw data are
+  integrated up to it (the PSD stops there; labels kept): config check
+  says so as info (was a warning), the worker logs it once per band. A
+  band entirely above Nyquist is a warning (no RMS).
+
 Parameter documentation, one source (2026-12-05):
 
 * The config CSVs carry a unit and a level (essential, advanced,
