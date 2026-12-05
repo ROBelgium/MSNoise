@@ -149,6 +149,20 @@ Stations from the command line (2026-12-05):
   --only-existing``: import part of a large inventory; the saved inventory
   is filtered the same way. ``-d`` was ignored for new stations (fixed).
 
+dv/v amplitude checks on synthetic CCFs (2026-12-05):
+
+* Outputs saved after a lag-axis or frequency-grid change (e.g.
+  wct_freq_grid linear -> log, another band or MWCS window) were merged
+  with the stored ones by an outer join: old and new frequencies or lags
+  interleaved in one file and the dv/v average mixed both (WCT dv/v near 0
+  on a synthetic +-0.5 %). The stored output is now replaced, with a
+  warning.
+* config check: dtt_minlag < mwcs_wlen/2 and wct_minlag < one period at
+  wct_dtt_freqmin (windows/wavelets reaching across zero lag, where dt
+  has the opposite sign: dv/v underestimated by 10-40 % on synthetics);
+  wct_nt > 2 (time smoothing over several scales, pulls dv/v to 0).
+* tests/test_dvv_synthetic.py: sign and amplitude of MWCS and WCT on
+  stretched synthetic coda; grid-change replacement.
 Stretching amplitude (2026-12-05):
 
 * Stretching stretched the reference AFTER cutting it to the lag window,
