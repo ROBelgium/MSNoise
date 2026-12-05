@@ -420,12 +420,33 @@ def run_workflow_plan(
         return c
     from_category = _check(from_category, "--from")
     until_category = _check(until_category, "--until")
+    # --from = that category and everything after it in the graph;
+    # --until = that category and everything it needs (not a slice of the
+    # list: --until psd_rms runs psd and psd_rms, not cc)
+    def _closure(start, edges):
+        seen, todo = {start}, [start]
+        while todo:
+            c = todo.pop()
+            for n in edges.get(c, ()):
+                if n not in seen:
+                    seen.add(n)
+                    todo.append(n)
+        return seen
+    parents = {c: set(d) for c, d in cat_deps.items()}
+    children: dict = {}
+    for c, deps in parents.items():
+        for d in deps:
+            children.setdefault(d, set()).add(c)
+    keep = set(runnable_order)
     if from_category:
-        idx = runnable_order.index(from_category)
-        runnable_order = runnable_order[idx:]
+        keep &= _closure(from_category, children)
     if until_category:
-        idx = runnable_order.index(until_category)
-        runnable_order = runnable_order[:idx + 1]
+        keep &= _closure(until_category, parents)
+    if (from_category or until_category) and not keep:
+        raise ValueError(f"Nothing to run between --from {from_category} and "
+                         f"--until {until_category}: {until_category} does not "
+                         f"come after {from_category} in the workflow.")
+    runnable_order = [c for c in runnable_order if c in keep]
 
     # -- Build per-category step lists and job counts -------------------------
     schema = _declare_tables()

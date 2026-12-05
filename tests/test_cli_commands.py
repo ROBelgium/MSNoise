@@ -200,3 +200,10 @@ def test_config_set_validates_components_and_sets(proj):
     run("config", "set", "cc.components_to_compute", "ZZ,ZE")
     res = run("config", "set", "filter.9.freqmin", "1", ok=False)
     assert "filter_9 does not exist" in res.output
+
+
+def test_run_workflow_from_until_is_graph_closure(proj):
+    res = run("utils", "run_workflow", "--dry-run", "--no-check", "--until", "psd_rms")
+    assert "compute_psd" in res.output and "compute_cc" not in res.output
+    run("utils", "run_workflow", "--dry-run", "--no-check", "--from", "mwcs",
+        "--until", "stack", ok=False)
