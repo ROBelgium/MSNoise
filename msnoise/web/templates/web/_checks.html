@@ -1,0 +1,13 @@
+{% set icons = {'error': 'x-octagon-fill', 'warning': 'exclamation-triangle-fill', 'info': 'info-circle'} %}
+{% if issues %}
+<ul class="checks">
+  {% for i in issues %}
+  <li class="{{ i.level }}"><i class="bi bi-{{ icons[i.level] }}" aria-label="{{ i.level }}"></i>
+    <div>{{ i.message }}{% if i.steps and show_where %} <span class="where">{{ i.steps|join(', ') }}</span>{% endif %}</div>
+    {% if i.fix %}<div class="fix">{{ i.fix }}</div>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="allgood"><i class="bi bi-check-circle-fill"></i>{{ ok_text or 'These parameters work together.' }}</div>
+{% endif %}

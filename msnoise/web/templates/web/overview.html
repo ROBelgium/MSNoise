@@ -1,0 +1,52 @@
+{% extends "web/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+{% set n_err = issues|selectattr('level', 'equalto', 'error')|list|length %}
+{% set n_warn = issues|selectattr('level', 'equalto', 'warning')|list|length %}
+<div class="page-head"><h1>{{ project_dir }}</h1></div>
+<p class="lead-what">
+  {% if n_err %}{{ n_err }} problem{{ 's' if n_err > 1 }} must be fixed before running the workflow.
+  {% elif n_warn %}Ready to run, with {{ n_warn }} warning{{ 's' if n_warn > 1 }} to review.
+  {% else %}The parameters work together: ready to run.{% endif %}
+  Run it with <code>msnoise utils run_workflow</code>.
+</p>
+
+<div class="row g-3 mt-1">
+  <div class="col-md-3 col-6"><div class="panel h-100">
+    <div class="stat">{{ summary.stations }}<span class="muted small"> / {{ summary.stations_all }}</span></div>
+    <div class="stat-label">stations used</div></div></div>
+  <div class="col-md-3 col-6"><div class="panel h-100">
+    <div class="stat">{{ "{:,}".format(summary.files) }}</div>
+    <div class="stat-label">waveform files{% if summary.data_start %}, {{ summary.data_start }} – {{ summary.data_end }}{% endif %}</div></div></div>
+  <div class="col-md-3 col-6"><div class="panel h-100">
+    <div class="stat small mono" style="font-size:1rem">{{ summary.startdate }}<br>{{ summary.enddate }}</div>
+    <div class="stat-label">processing period (<a href="{{ url_for('web.step_page', step_name='global_1') }}">change</a>)</div></div></div>
+  <div class="col-md-3 col-6"><div class="panel h-100">
+    <div class="stat mono" style="font-size:1rem">{{ summary.output }}</div>
+    <div class="stat-label">output folder · {{ summary.sources }} data source{{ 's' if summary.sources != 1 }}</div></div></div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-xl-6">
+    <div class="panel">
+      <h2>Checks</h2>
+      {% with show_where=true, ok_text='No problem found in the parameters.' %}{% include "web/_checks.html" %}{% endwith %}
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="panel h-100">
+      <h2>Progress</h2>
+      <div class="prog">
+      {% for p in progress %}
+        <a href="{{ url_for('web.step_page', step_name=p.name) }}">{{ p.title }} <span class="mono muted">{{ p.name.rsplit('_',1)[1] }}</span></a>
+        <div class="bar" title="done {{ p.D }} · failed {{ p.F }} · running {{ p.I }} · to do {{ p.T }}">
+          {% if p.total %}{% for k in ['D','F','I','T'] %}{% if p[k] %}<span class="{{ k }}" style="width: {{ 100 * p[k] / p.total }}%"></span>{% endif %}{% endfor %}{% endif %}
+        </div>
+        <a class="n" href="{{ url_for('web.jobs', step=p.name, flag='F' if p.F else 'all') }}">{% if p.total %}{{ p.D }}/{{ p.total }}{% if p.F %} · <span style="color:var(--err)">{{ p.F }} failed</span>{% endif %}{% else %}no jobs{% endif %}</a>
+      {% endfor %}
+      </div>
+      <p class="muted small mt-3 mb-0">Jobs are created by <code>msnoise new_jobs</code> and step by step as the processing advances.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
