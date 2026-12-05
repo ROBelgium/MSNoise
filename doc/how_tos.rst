@@ -115,9 +115,13 @@ SELECT/UPDATE/INSERT).
 
 Commands and actions with ``hpc`` = N :
 
-* ``msnoise new_jobs``: creates the CC jobs
-* ``msnoise cc compute_cc``: processes the CC jobs and creates the STACK jobs
-* ``msnoise cc stack -m``: processes the STACK jobs and creates the MWCS jobs
+* ``msnoise new_jobs``: creates the preprocess (and PSD) jobs
+* ``msnoise cc preprocess``: processes them and creates the CC jobs
+* ``msnoise cc compute_cc``: processes the CC jobs and creates the STACK and
+  REF jobs
+* ``msnoise cc stack``: processes the STACK jobs
+* ``msnoise cc stack_refstack``: computes the references (after the stacks)
+  and creates the MWCS / stretching / wavelet jobs
 * etc…
 
 .. tip::
@@ -127,14 +131,18 @@ Commands and actions with ``hpc`` = N :
 
 Commands and actions with ``hpc`` = Y :
 
-* ``msnoise new_jobs``: creates the CC jobs
-* ``msnoise cc compute_cc``: processes the CC jobs
-* ``msnoise new_jobs --after cc``: creates the STACK + REFSTACK jobs
-* ``msnoise cc stack_refstack``: computes the reference stacks
-* ``msnoise cc stack -m``: processes the STACK jobs
-* ``msnoise new_jobs --after stack``: creates the MWCS jobs
-* ``msnoise cc dtt compute_mwcs``: computes MWCS
-* … (or use ``msnoise utils run_workflow --hpc`` to handle all of this)
+* ``msnoise new_jobs``: creates the preprocess (and PSD) jobs
+* ``msnoise cc preprocess``, then ``msnoise new_jobs --after preprocess``:
+  creates the CC jobs
+* ``msnoise cc compute_cc``, then ``msnoise new_jobs --after cc``: creates
+  the STACK + REF jobs
+* ``msnoise cc stack``, then ``msnoise new_jobs --after stack``
+* ``msnoise cc stack_refstack`` (after the stacks), then
+  ``msnoise new_jobs --after refstack``: creates the MWCS / stretching /
+  wavelet jobs
+* ``msnoise cc dtt compute_mwcs``, then ``msnoise new_jobs --after mwcs``…
+* … (or ``msnoise utils run_workflow --hpc``, or ``--export-script`` to get
+  this sequence as a shell script for the scheduler)
 
 Set up the HPC
 ~~~~~~~~~~~~~~

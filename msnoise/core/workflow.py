@@ -132,7 +132,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
         "next_steps": ["refstack"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "stk", "display_name": "Moving Stacks", "level": 4,
-        "cli": ["cc", "stack", "-m"],
+        "cli": ["cc", "stack"],
     },
     "refstack": {
         # Sibling of stack AND optional intermediate between stack and mwcs.
