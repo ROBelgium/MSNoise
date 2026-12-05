@@ -243,3 +243,8 @@ def test_add_then_remove_band(proj):
     assert "filter_1" not in names and "filter_2" in names and n1 == n0
     run("config", "remove-band", "2", "--yes", ok=False)  # the only band left
     run("config", "remove-band", "9", "--yes", ok=False)
+
+
+def test_cc_rotate_branch_selection(proj):
+    res = run("cc", "rotate", "-f", "9", ok=False)
+    assert "-f 1 -m 1" in res.output        # lists the valid branches
