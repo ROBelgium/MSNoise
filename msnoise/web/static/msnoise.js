@@ -53,6 +53,83 @@
     if (m) e.detail.headers["X-CSRFToken"] = m.content;
   });
 
+  // Parameters with no effect for the current values: same rules and wording
+  // as msnoise/core/param_docs.py (the "depends" column of the config CSVs).
+  function paramRules() {
+    const el = document.getElementById("param-rules");
+    if (!el) return null;
+    try { return JSON.parse(el.textContent); } catch (e) { return null; }
+  }
+  function parseDepends(text) {
+    return (text || "").split(";").map((p) => p.trim()).filter(Boolean).map((p) => {
+      const m = p.match(/^(!?)\s*([A-Za-z_]\w*)\s*(!=|=|<|>)\s*(.*)$/);
+      return m ? { neg: m[1] === "!", name: m[2], op: m[3],
+                   vals: m[4].split("|").map((v) => v.trim()) } : null;
+    }).filter(Boolean);
+  }
+  function num(v) {
+    const t = String(v).trim();
+    return t !== "" && isFinite(Number(t)) ? Number(t) : null;
+  }
+  function norm(v, type) {
+    const t = v == null ? "" : String(v).trim();
+    if (type === "bool") return ["Y", "YES", "TRUE", "1", "ON"].includes(t.toUpperCase()) ? "Y" : "N";
+    const n = num(t);
+    return n !== null ? n : t.toLowerCase();
+  }
+  function formValue(form, name, rule) {
+    const el = form.querySelector('[name="' + name + '"]');
+    if (!el) return rule ? rule.default : "";
+    if (el.type === "checkbox") return el.checked ? "Y" : "N";
+    return el.value;
+  }
+  function holds(c, form, rules) {
+    const r = rules[c.name] || {};
+    const raw = formValue(form, c.name, r);
+    let ok;
+    if (c.op === "<" || c.op === ">") {
+      const a = num(raw), b = num(c.vals[0]);
+      ok = a !== null && b !== null && (c.op === "<" ? a < b : a > b);
+    } else {
+      const cur = norm(raw, r.type);
+      const hit = c.vals.some((v) => norm(v, r.type) === cur);
+      ok = c.op === "=" ? hit : !hit;
+    }
+    return ok !== c.neg;
+  }
+  function show(v) { return v === "" || v == null ? "empty" : String(v); }
+  function unusedReason(name, form, rules, seen) {
+    const r = rules[name];
+    if (!r || !r.depends) return null;
+    seen = new Set(seen || []); seen.add(name);
+    for (const c of parseDepends(r.depends)) {
+      if (!seen.has(c.name)) {
+        const up = unusedReason(c.name, form, rules, seen);
+        if (up) return c.name + " is unused (" + up + ")";
+      }
+      if (!holds(c, form, rules)) return c.name + " is " + show(formValue(form, c.name, rules[c.name]));
+    }
+    return null;
+  }
+  function updateUnused(form) {
+    const rules = paramRules();
+    if (!rules || !form) return;
+    form.querySelectorAll(".param[data-param]").forEach((p) => {
+      const why = unusedReason(p.dataset.param, form, rules);
+      p.classList.toggle("unused", !!why);
+      const w = p.querySelector(".unused-why");
+      if (w) { w.hidden = !why; w.querySelector("span").textContent = why || ""; }
+    });
+  }
+  ["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => {
+    if (e.target.closest && e.target.closest("form") && document.getElementById("param-rules"))
+      updateUnused(e.target.closest("form"));
+  }));
+  document.addEventListener("DOMContentLoaded", () => {
+    const r = document.getElementById("param-rules");
+    if (r) updateUnused(r.closest("form"));
+  });
+
   // "reset to default" buttons: set the value, then let htmx re-validate
   document.addEventListener("click", function (e) {
     const b = e.target.closest("[data-default-for]");

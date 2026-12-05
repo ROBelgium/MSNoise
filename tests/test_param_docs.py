@@ -45,3 +45,89 @@ def test_plugin_csv_without_new_columns(tmp_path, monkeypatch):
         assert param_docs.unit("plug", "x") == ""
     finally:
         param_docs.params.cache_clear()
+
+
+# ── depends column ──────────────────────────────────────────────────────────
+
+def test_depends_rules_are_valid():
+    from msnoise.core.param_docs import parse_depends
+    for cat in _cats():
+        ps = params(cat)
+        for name, d in ps.items():
+            for neg, ctrl, op, vals in parse_depends(d["depends"]):
+                where = f"{cat}.{name}: {d['depends']}"
+                assert ctrl in ps and ctrl != name, where
+                c = ps[ctrl]
+                assert c["level"] != "deprecated", where
+                if op in ("<", ">"):
+                    assert len(vals) == 1 and float(vals[0]) is not None, where
+                elif c["type"] == "bool":
+                    assert set(vals) <= {"Y", "N"}, where
+                elif c["choices"]:
+                    assert set(vals) <= set(c["choices"]) | {""}, where
+                elif c["type"] in ("float", "int"):
+                    for v in vals:
+                        float(v)
+
+
+def test_depends_has_no_cycle():
+    from msnoise.core.param_docs import parse_depends
+    for cat in _cats():
+        ps = params(cat)
+        graph = {n: {c[1] for c in parse_depends(d["depends"])} for n, d in ps.items()}
+
+        def visit(n, path):
+            assert n not in path, f"{cat}: cycle {' -> '.join(path + [n])}"
+            for m in graph.get(n, ()):
+                visit(m, path + [n])
+        for n in graph:
+            visit(n, [])
+
+
+def test_depends_evaluation():
+    from msnoise.core.param_docs import inactive_reason as why, unused_params
+    # enum, OR, numbers written differently, booleans written differently
+    assert why("stack", "pws_power", {"stack_method": "tfpws"}) is None
+    assert why("stack", "pws_timegate", {"stack_method": "tfpws"}) == "stack_method is tfpws"
+    assert why("cc", "ramn_window", {"winsorizing": "-2.0"}) is None
+    assert why("cc", "ramn_window", {"winsorizing": 3}) == "winsorizing is 3"
+    assert why("stack", "wiener_mode", {"wienerfilt": True}) is None
+    assert why("stack", "wiener_mode", {"wienerfilt": "N"}) == "wienerfilt is N"
+    # AND, empty value, negated numeric test
+    assert why("cc", "whitening_psd_share", {"whitening": "A", "whitening_type": "PSD"}) is None
+    assert why("cc", "whitening_psd_share", {"whitening": "N", "whitening_type": "PSD"}) == "whitening is N"
+    assert why("cc", "rotation_azimuth_single_station", {}) == "rotation_components is empty"
+    assert why("cc", "rotation_azimuth_single_station", {"rotation_components": "RR"}) is None
+    assert why("refstack", "stack_method", {"ref_begin": "2014-01-01"}) is None
+    assert why("refstack", "stack_method", {"ref_begin": "-5"}) == "ref_begin is -5"
+    # transitive: refstack pws_power needs stack_method, unused in rolling mode
+    assert why("refstack", "pws_power", {"ref_begin": "-5", "stack_method": "pws"}) \
+        == "stack_method is unused (ref_begin is -5)"
+    # defaults: a fresh set
+    u = unused_params("mwcs_dtt", {})
+    assert set(u) == {"dtt_v"}           # dtt_lag=static by default
+    assert "dtt_minlag" in unused_params("mwcs_dtt", {"dtt_lag": "dynamic"})
+
+
+def test_depends_text():
+    from msnoise.core.param_docs import depends_text
+    assert depends_text("stack", "pws_power") == "Used when stack_method = pws or tfpws."
+    assert depends_text("cc", "whitening_psd_share") == \
+        "Used when whitening ≠ N and whitening_type = PSD."
+    assert depends_text("refstack", "stack_method") == "Used when ref_begin is not negative."
+    assert depends_text("cc", "rotation_azimuth_single_station") == \
+        "Used when rotation_components is set."
+    assert depends_text("cc", "maxlag") == ""
+
+
+def test_plugin_csv_without_depends(tmp_path, monkeypatch):
+    from msnoise.core import param_docs
+    (tmp_path / "config_plug.csv").write_text(
+        "name,default,definition,type,possible_values\nx,1,An x,int,\n")
+    monkeypatch.setattr(param_docs, "_DIR", str(tmp_path))
+    param_docs.params.cache_clear()
+    try:
+        assert param_docs.inactive_reason("plug", "x", {}) is None
+        assert param_docs.unused_params("plug", {}) == {}
+    finally:
+        param_docs.params.cache_clear()
