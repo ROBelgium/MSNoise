@@ -856,7 +856,7 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
     return created + bumped
 
 
-def propagate_dvv_jobs_from_dtt_done(session, source_category: str) -> int:
+def propagate_dvv_jobs_from_dtt_done(session, source_category: str, lineages=None) -> int:
     """Insert one ``day="DVV"`` job per unique lineage into each downstream
     DVV step when the parent DTT step has at least one DONE job.
 
@@ -866,6 +866,8 @@ def propagate_dvv_jobs_from_dtt_done(session, source_category: str) -> int:
 
     :param source_category: ``"mwcs_dtt"``, ``"stretching"``, or
         ``"wct_dtt"`` — the parent DTT step category.
+    :param lineages: only these parent lineage strings (the batch a worker
+        just finished); ``None`` scans every Done parent job.
     :returns: Number of new DVV jobs created or reset to ``"T"``.
 
     Performance: fully batched — no per-job DB round-trips.
@@ -907,15 +909,19 @@ def propagate_dvv_jobs_from_dtt_done(session, source_category: str) -> int:
         if not dvv_steps:
             continue
 
-        done_lineages = (
-            session.query(Lineage.lineage_str)
-            .join(Job, Job.lineage_id == Lineage.lineage_id)
-            .filter(Job.step_id == parent_step.step_id)
-            .filter(Job.flag == "D")
-            .distinct()
-            .all()
-        )
-        done_lineages = [row[0] for row in done_lineages if row[0]]
+        if lineages is not None:
+            done_lineages = [l for l in lineages
+                             if l.rstrip("/").split("/")[-1] == parent_step.step_name]
+        else:
+            done_lineages = (
+                session.query(Lineage.lineage_str)
+                .join(Job, Job.lineage_id == Lineage.lineage_id)
+                .filter(Job.step_id == parent_step.step_id)
+                .filter(Job.flag == "D")
+                .distinct()
+                .all()
+            )
+            done_lineages = [row[0] for row in done_lineages if row[0]]
         if not done_lineages:
             continue
 
