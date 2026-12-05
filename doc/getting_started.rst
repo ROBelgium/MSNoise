@@ -58,6 +58,10 @@ services: ``--uri fdsn://https://…`` (see :ref:`workflow`).
 This creates the stations (coordinates, location codes, channels) and saves
 the responses in the ``response_path`` folder for the preprocessing.
 
+Large inventory or archive, few stations: filter the import
+(``-s "BE.UCC,BE.M*" -c "HH?"``), or add the stations by hand with
+``msnoise station add`` before scanning (see :ref:`populate`).
+
 5. Set the period and the key parameters
 ----------------------------------------
 
