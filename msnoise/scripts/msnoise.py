@@ -1426,6 +1426,9 @@ def config_set(ctx, key, value):
 
     db = connect()
     try:
+        _prev = db.query(Config.value).filter(
+            Config.category == category, Config.set_number == set_number,
+            Config.name == name).scalar()
         try:
             stored = set_config_value(db, category, set_number, name, value)
         except ValueError as e:
@@ -1468,7 +1471,7 @@ def config_set(ctx, key, value):
         try:
             from ..core.actions import outdated_after_change
             n_done, n_steps, cmd = outdated_after_change(db, category, set_number)
-            if cmd:
+            if cmd and str(_prev) != str(stored):
                 click.echo(f"   {n_done} Done job(s) in {n_steps} step(s) were computed "
                            f"with the old value. To recompute: {cmd}")
         except Exception:
