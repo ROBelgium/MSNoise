@@ -76,6 +76,12 @@ def run_threaded(main_func, ctx, *args, **kwargs):
             time.sleep(delay)
         for p in processes:
             p.join()
+        failed = [(i, p.exitcode) for i, p in enumerate(processes) if p.exitcode]
+        if failed:
+            click.echo(f"✗ {len(failed)} of {threads} workers failed (exit codes "
+                       f"{', '.join(str(c) for _, c in failed)}); jobs they held "
+                       f"may be left In progress: 'msnoise reset <step>'.", err=True)
+            sys.exit(1)
 
 
 def parse_extra_args(ctx, param, extra_args):
@@ -1640,44 +1646,45 @@ def copy_set(old_set_name, old_set_number, new_set_name, new_set_number):
     finally:
         session.close()
 
+_DEFAULT_CATEGORIES = [
+    'preprocess', 'cc', 'filter', 'stack', 'refstack',
+    'mwcs', 'mwcs_dtt', 'mwcs_dtt_dvv', 'stretching', 'stretching_dvv',
+    'wavelet', 'wavelet_dtt', 'wavelet_dtt_dvv', 'psd', 'psd_rms',
+]
+
+
 @config.command()
 @click.option('--force', is_flag=True,
-              help='Force creation even if config sets already exist')
+              help='Also add a new set to categories that already have one.')
 @click.option('--dry-run', is_flag=True,
-              help='Show what would be created without actually creating it')
+              help='Show what would be created without creating it.')
 def create_all_sets(force, dry_run):
-    """Create one configuration set for each workflow category.
-
-    This command creates a complete set of workflow configurations for each category.
-    """
-
-    categories = [
-        # 'global',
-        'psd',
-        'psd_rms',
-        'preprocess',
-        'cc',
-        'filter',
-        'stack',
-        'mwcs',
-        'mwcs_dtt',
-        'stretching',
-        'wavelet',
-        'wavelet_dtt',
-    ]
-
+    """Create a config set (and its workflow step) for every category that
+    has none (all categories with --force)."""
     from ..core.config import create_config_set
     from ..core.db import connect
-
+    from ..core.workflow import add_step_like
+    from ..msnoise_table_def import Config
     db = connect()
-    for set_name in categories:
-        set_number = create_config_set(db, set_name)
-        if set_number is not None:
-            click.echo(f"Configuration set '{set_name}' created successfully with set_number: {set_number}")
-        else:
-            click.echo(f"Error: Configuration file for '{set_name}' not found.")
-
-    db.close()
+    try:
+        have = {c for (c,) in db.query(Config.category).distinct()}
+        todo = [c for c in _DEFAULT_CATEGORIES if force or c not in have]
+        if not todo:
+            click.echo("Every category already has a config set.")
+            return
+        for cat in todo:
+            if dry_run:
+                click.echo(f"would create a {cat} set")
+                continue
+            n = create_config_set(db, cat)
+            if n is None:
+                raise click.ClickException(f"No config_{cat}.csv.")
+            add_step_like(db, cat, n)
+            click.echo(f"✓ {cat}_{n}")
+        if not dry_run:
+            click.echo("Check the result with 'msnoise config check'.")
+    finally:
+        db.close()
 
 @config.command()
 @click.pass_context
@@ -1800,48 +1807,40 @@ def show_workflow_graph(ctx):
 
 @config.command()
 @click.option('--verbose', '-v', is_flag=True, help='Show detailed output')
-def create_workflow_links(verbose):
-    """Create workflow links automatically between existing workflow steps.
+@click.option('--all', 'all_to_all', is_flag=True,
+              help='Link every step to every step of the next category (all '
+                   'bands with all bands: only for a project with one set per '
+                   'step).')
+def create_workflow_links(verbose, all_to_all):
+    """Link workflow steps that have no link yet.
 
-    This command creates links between workflow steps following the natural
-    workflow progression: preprocess -> cc -> filter -> stack -> mwcs/stretching/wavelet
-    -> mwcs_dtt/wavelet_dtt.
-
-    Links are created based on matching set numbers and workflow logic.
+    Steps that already have links are left as they are. To add a frequency
+    band use 'msnoise config add-band'; to limit a link to some lineages
+    use 'msnoise config link'.
     """
     from ..core.db import connect
     from ..core.workflow import create_workflow_links_from_steps
-
-    if verbose:
-        click.echo("Creating workflow links")
-
+    from ..msnoise_table_def import WorkflowStep, WorkflowLink
+    db = connect()
     try:
-        db = connect()
-        created_count, existing_count, error_message = create_workflow_links_from_steps(
-            db
-        )
-
-        if error_message:
-            click.echo(f"Error creating workflow links: {error_message}", err=True)
-            return 1
-
-        if created_count > 0:
-            click.echo(f"✓ Created {created_count} workflow links", color='green')
-
-        if existing_count > 0:
-            click.echo(f"ℹ {existing_count} workflow links already existed", color='yellow')
-
-        if created_count == 0 and existing_count == 0:
-            click.echo("⚠ No workflow steps found to create links between", color='yellow')
-
-        if verbose and (created_count > 0 or existing_count > 0):
-            click.echo(f"Total workflow links processed: {created_count + existing_count}")
-
-    except Exception as e:
-        click.echo(f"Error: {str(e)}", err=True)
-        return 1
-
-    return 0
+        if all_to_all:
+            ids = None
+        else:
+            linked = ({l.from_step_id for l in db.query(WorkflowLink)}
+                      | {l.to_step_id for l in db.query(WorkflowLink)})
+            ids = [s.step_id for s in db.query(WorkflowStep) if s.step_id not in linked]
+            if not ids:
+                click.echo("Every step already has links: nothing to do.")
+                return
+        created, existing, err = create_workflow_links_from_steps(db, step_ids=ids)
+        if err:
+            raise click.ClickException(f"Error creating workflow links: {err}")
+        click.echo(f"✓ Created {created} workflow link(s)."
+                   + (" Check them with 'msnoise config check'." if created else ""))
+        if verbose:
+            click.echo(f"{existing} link(s) already existed.")
+    finally:
+        db.close()
 
 @cli.command()
 @click.argument('jobtype')
@@ -3417,10 +3416,9 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
 
     if not plan:
         raise click.ClickException(
-            "No runnable steps found in the active workflow. Create one with "
-            "'msnoise config create-workflow-steps-from-configs' and "
-            "'msnoise config create-workflow-links' (or 'msnoise db init "
-            "--auto-workflow' / '--from-yaml' for a new project).")
+            "No runnable steps found in the active workflow. Create the "
+            "default ones with 'msnoise config create-all-sets', or start a "
+            "project with 'msnoise db init -y' / '--from-yaml'.")
 
     def _failed_jobs(category):
         """Number of Failed jobs of the steps of *category*."""
