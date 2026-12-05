@@ -686,6 +686,14 @@ def _project_rules(session, gparams, ctx):
                          f"Processing period {sd}–{ed}: the whole archive is used.",
                          "Set global.startdate/enddate to limit the processing.",
                          ("global_1",), ("global.startdate", "global.enddate")))
+    dr = ctx.get("data_range")
+    if sd and ed and dr and (ed < dr[0] or sd > dr[1]):
+        out.append(Issue("warning", "global.data",
+                         f"No scanned data in the processing period {sd}–{ed}: "
+                         f"the data cover {dr[0]}–{dr[1]}.",
+                         "Change global.startdate/enddate, or scan the archive "
+                         "(msnoise scan_archive --init).",
+                         ("global_1",), ("global.startdate", "global.enddate")))
     srcs = session.query(DataSource).all()
     if not srcs:
         out.append(Issue("error", "data.source", "No data source is defined.",
