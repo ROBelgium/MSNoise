@@ -1,0 +1,698 @@
+"""Project checks: parameters that are valid alone but wrong together.
+
+:func:`check_project` walks the workflow graph, builds the parameters of
+every lineage and runs a set of rules (filter bands, lag windows, dv/v
+bands, components, reference period, workflow wiring, data sources…).
+It is used by ``msnoise config check``, by ``msnoise utils run_workflow``
+before running, and by the web interface.
+
+Each rule returns :class:`Issue` objects. ``error`` means the processing
+will fail or produce wrong results, ``warning`` that it will probably not
+do what was intended, ``info`` a remark.
+"""
+import datetime
+import math
+import os
+from dataclasses import dataclass, field
+
+LEVELS = ("error", "warning", "info")
+
+
+@dataclass(frozen=True)
+class Issue:
+    level: str        # error / warning / info
+    code: str         # stable identifier, e.g. "filter.band"
+    message: str      # what is wrong
+    fix: str = ""     # how to fix it
+    steps: tuple = field(default_factory=tuple)   # step names involved
+    params: tuple = field(default_factory=tuple)  # "category.name" involved
+
+    def as_dict(self):
+        return {"level": self.level, "code": self.code, "message": self.message,
+                "fix": self.fix, "steps": list(self.steps),
+                "params": list(self.params)}
+
+
+# ── helpers ──────────────────────────────────────────────────────────────
+
+def _f(layer, name, default=None):
+    try:
+        v = getattr(layer, name)
+    except AttributeError:
+        return default
+    if v is None or v == "":
+        return default
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return default
+
+
+def _s(layer, name, default=""):
+    try:
+        v = getattr(layer, name)
+    except AttributeError:
+        return default
+    return default if v is None else v
+
+
+def _yes(v):
+    if isinstance(v, bool):
+        return v
+    return str(v).strip().upper() in ("Y", "YES", "TRUE", "1")
+
+
+def _comps(v):
+    if isinstance(v, (list, tuple)):
+        return [str(c).strip().upper() for c in v if str(c).strip()]
+    return [c.strip().upper() for c in str(v or "").split(",") if c.strip()]
+
+
+def _layer(p, cat):
+    return p._layers.get(cat) if hasattr(p, "_layers") else None
+
+
+def _date(v):
+    try:
+        return datetime.date.fromisoformat(str(v).strip())
+    except ValueError:
+        return None
+
+
+def _step_of(names, cat):
+    for n in names:
+        if n.rsplit("_", 1)[0] == cat:
+            return n
+    return cat
+
+
+def _band_issue(code, inner, outer, inner_lbl, outer_lbl, steps, params,
+                hard=True):
+    """inner=(fmin,fmax) must lie in outer=(fmin,fmax)."""
+    (a, b), (c, d) = inner, outer
+    if None in (a, b, c, d):
+        return []
+    shared = (" If this set is shared by several filters, give each filter "
+              "its own set (msnoise config create-set …)."
+              if code in ("mwcs.band", "wavelet.band") else "")
+    if b <= c or a >= d:
+        return [Issue("error" if hard else "warning", code,
+                      f"{inner_lbl} {a:g}–{b:g} Hz does not overlap "
+                      f"{outer_lbl} {c:g}–{d:g} Hz.",
+                      f"Set it inside {c:g}–{d:g} Hz.{shared}", steps, params)]
+    if a < c * 0.999 or b > d * 1.001:
+        return [Issue("warning", code,
+                      f"{inner_lbl} {a:g}–{b:g} Hz extends outside "
+                      f"{outer_lbl} {c:g}–{d:g} Hz: there is (almost) no "
+                      f"energy there.",
+                      f"Use {max(a, c):g}–{min(b, d):g} Hz.{shared}", steps, params)]
+    return []
+
+
+# ── lineage rules: each takes (params, names, ctx) ───────────────────────
+
+def _rule_sampling(p, names, ctx):
+    out = []
+    pp, cc = _layer(p, "preprocess"), _layer(p, "cc")
+    if pp is None:
+        return out
+    sr_pp = _f(pp, "cc_sampling_rate")
+    lp, hp = _f(pp, "preprocess_lowpass"), _f(pp, "preprocess_highpass")
+    st = (_step_of(names, "preprocess"),)
+    if sr_pp and lp and lp >= sr_pp / 2:
+        out.append(Issue("error", "preprocess.lowpass",
+                         f"preprocess_lowpass {lp:g} Hz is at or above the "
+                         f"Nyquist frequency ({sr_pp / 2:g} Hz) of the target "
+                         f"sampling rate {sr_pp:g} Hz: aliasing.",
+                         f"Set preprocess_lowpass below {0.8 * sr_pp / 2:g} Hz.",
+                         st, ("preprocess.preprocess_lowpass",)))
+    if lp and hp and hp >= lp:
+        out.append(Issue("error", "preprocess.band",
+                         f"preprocess_highpass {hp:g} Hz ≥ preprocess_lowpass "
+                         f"{lp:g} Hz.", "Use highpass < lowpass.", st,
+                         ("preprocess.preprocess_highpass",
+                          "preprocess.preprocess_lowpass")))
+    if cc is not None:
+        sr_cc = _f(cc, "cc_sampling_rate")
+        if sr_pp and sr_cc and abs(sr_pp - sr_cc) > 1e-9:
+            out.append(Issue("error", "cc.sampling_rate",
+                             f"cc.cc_sampling_rate ({sr_cc:g} Hz) differs from "
+                             f"preprocess.cc_sampling_rate ({sr_pp:g} Hz): the "
+                             f"lag axis would be wrong.",
+                             f"Set both to the same value.",
+                             (_step_of(names, "preprocess"), _step_of(names, "cc")),
+                             ("preprocess.cc_sampling_rate", "cc.cc_sampling_rate")))
+    return out
+
+
+def _rule_cc_windows(p, names, ctx):
+    cc = _layer(p, "cc")
+    if cc is None:
+        return []
+    out = []
+    maxlag, dur = _f(cc, "maxlag"), _f(cc, "corr_duration")
+    ov = _f(cc, "overlap", 0.0)
+    st = (_step_of(names, "cc"),)
+    if maxlag and dur and dur < 2 * maxlag:
+        out.append(Issue("warning", "cc.maxlag",
+                         f"corr_duration ({dur:g} s) is shorter than twice "
+                         f"maxlag ({maxlag:g} s): the longest lags are "
+                         f"estimated from very little overlap.",
+                         f"Use corr_duration ≥ {2 * maxlag:g} s or a smaller maxlag.",
+                         st, ("cc.corr_duration", "cc.maxlag")))
+    if ov is not None and not (0 <= ov < 1):
+        out.append(Issue("error", "cc.overlap",
+                         f"overlap {ov:g} must be in [0, 1).", "Use e.g. 0 or 0.5.",
+                         st, ("cc.overlap",)))
+    return out
+
+
+def _rule_filter(p, names, ctx):
+    flt, pp = _layer(p, "filter"), _layer(p, "preprocess")
+    if flt is None:
+        return []
+    out = []
+    fmin, fmax = _f(flt, "freqmin"), _f(flt, "freqmax")
+    st = (_step_of(names, "filter"),)
+    prm = ("filter.freqmin", "filter.freqmax")
+    if fmin is None or fmax is None:
+        return out
+    if fmin <= 0 or fmin >= fmax:
+        out.append(Issue("error", "filter.band",
+                         f"Filter band {fmin:g}–{fmax:g} Hz: freqmin must be "
+                         f"> 0 and < freqmax.", "Fix freqmin/freqmax.", st, prm))
+        return out
+    sr = _f(_layer(p, "cc"), "cc_sampling_rate") if _layer(p, "cc") else None
+    if sr and fmax >= sr / 2:
+        out.append(Issue("error", "filter.nyquist",
+                         f"Filter freqmax {fmax:g} Hz ≥ Nyquist ({sr / 2:g} Hz) "
+                         f"of cc_sampling_rate {sr:g} Hz.",
+                         f"Lower freqmax or raise cc_sampling_rate to > {2.5 * fmax:g} Hz.",
+                         st, prm + ("cc.cc_sampling_rate",)))
+    if pp is not None:
+        out += _band_issue("filter.preprocess", (fmin, fmax),
+                           (_f(pp, "preprocess_highpass"),
+                            _f(pp, "preprocess_lowpass")),
+                           "filter band", "preprocessing band",
+                           st + (_step_of(names, "preprocess"),), prm)
+    cc = _layer(p, "cc")
+    if cc is not None:
+        maxlag = _f(cc, "maxlag")
+        if maxlag and maxlag < 2.0 / fmin:
+            out.append(Issue("warning", "filter.maxlag",
+                             f"maxlag {maxlag:g} s holds less than 2 periods of "
+                             f"the lowest filter frequency ({1 / fmin:g} s).",
+                             f"Use maxlag ≥ {math.ceil(4 / fmin):g} s.",
+                             st + (_step_of(names, "cc"),), ("cc.maxlag",) + prm))
+    # pair types vs components
+    if cc is not None:
+        inter = _comps(_s(cc, "components_to_compute"))
+        single = _comps(_s(cc, "components_to_compute_single_station"))
+        if _yes(_s(flt, "CC", "Y")) and not inter:
+            out.append(Issue("error", "filter.CC",
+                             "filter.CC=Y but cc.components_to_compute is empty.",
+                             "Set components_to_compute (e.g. ZZ) or CC=N.",
+                             st, ("filter.CC", "cc.components_to_compute")))
+        if _yes(_s(flt, "AC", "N")) and not [c for c in single if c[0] == c[-1]]:
+            out.append(Issue("error", "filter.AC",
+                             "filter.AC=Y but components_to_compute_single_station "
+                             "has no autocorrelation (ZZ, EE, NN…).",
+                             "Add e.g. ZZ to components_to_compute_single_station.",
+                             st, ("filter.AC", "cc.components_to_compute_single_station")))
+        if _yes(_s(flt, "SC", "N")) and not [c for c in single if c[0] != c[-1]]:
+            out.append(Issue("error", "filter.SC",
+                             "filter.SC=Y but components_to_compute_single_station "
+                             "has no cross-component (ZE, ZN, EN…).",
+                             "Add e.g. ZE,ZN,EN or set SC=N.",
+                             st, ("filter.SC", "cc.components_to_compute_single_station")))
+        if not (_yes(_s(flt, "CC", "Y")) or _yes(_s(flt, "AC", "N"))
+                or _yes(_s(flt, "SC", "N"))):
+            out.append(Issue("warning", "filter.pairs",
+                             "CC, SC and AC are all N: this filter computes nothing.",
+                             "Set at least one of filter.CC / SC / AC to Y.",
+                             st, ("filter.CC", "filter.SC", "filter.AC")))
+    return out
+
+
+def _rule_components(p, names, ctx):
+    cc, pp = _layer(p, "cc"), _layer(p, "preprocess")
+    if cc is None or pp is None:
+        return []
+    out = []
+    used = set()
+    for c in (_comps(_s(cc, "components_to_compute"))
+              + _comps(_s(cc, "components_to_compute_single_station"))):
+        used |= set(c)
+    avail = set(_comps(_s(pp, "preprocess_components", "E,N,Z")))
+    missing = sorted(used - avail - {"R", "T"})
+    if missing:
+        out.append(Issue("error", "cc.components",
+                         f"Components {', '.join(missing)} are correlated but not "
+                         f"preprocessed (preprocess_components = "
+                         f"{','.join(sorted(avail))}).",
+                         f"Add {','.join(missing)} to preprocess.preprocess_components.",
+                         (_step_of(names, "preprocess"), _step_of(names, "cc")),
+                         ("preprocess.preprocess_components", "cc.components_to_compute")))
+    rot = _comps(_s(cc, "rotation_components"))
+    if rot:
+        need = {a + b for a in "ZEN" for b in "ZEN"}
+        have = set(_comps(_s(cc, "components_to_compute")))
+        if not need <= have:
+            out.append(Issue("error", "cc.rotation_components",
+                             f"rotation_components is set but components_to_compute "
+                             f"lacks {', '.join(sorted(need - have))} (rotation needs "
+                             f"all 9 Z/E/N combinations).",
+                             "Set components_to_compute to ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN.",
+                             (_step_of(names, "cc"),),
+                             ("cc.rotation_components", "cc.components_to_compute")))
+        try:
+            from .rotation import rotation_config_issues
+            for msg in rotation_config_issues(p):
+                out.append(Issue("warning", "cc.rotation_amplitude",
+                                 f"Rotation: {msg}.",
+                                 "Rotated components are only valid when Z/E/N "
+                                 "amplitudes are preserved.",
+                                 (_step_of(names, "cc"),), ("cc.rotation_components",)))
+        except Exception:  # pragma: no cover - partial params
+            pass
+    return out
+
+
+def _lag_window_rule(p, names, ctx, cat, prefix, label):
+    lay, cc = _layer(p, cat), _layer(p, "cc")
+    if lay is None or cc is None:
+        return []
+    out = []
+    maxlag = _f(cc, "maxlag")
+    minlag = _f(lay, f"{prefix}_minlag")
+    width = _f(lay, f"{prefix}_width")
+    mode = str(_s(lay, f"{prefix}_lag", "static")).lower()
+    v = _f(lay, f"{prefix}_v")
+    st = (_step_of(names, cat), _step_of(names, "cc"))
+    if maxlag is None or minlag is None or width is None:
+        return out
+    if mode == "static":
+        if minlag >= maxlag:
+            out.append(Issue("error", f"{cat}.lag",
+                             f"{label}: {prefix}_minlag {minlag:g} s ≥ maxlag "
+                             f"{maxlag:g} s: empty lag window.",
+                             f"Use {prefix}_minlag < {maxlag:g} s.",
+                             st, (f"{cat}.{prefix}_minlag", "cc.maxlag")))
+        elif minlag + width > maxlag:
+            out.append(Issue("warning", f"{cat}.lag",
+                             f"{label}: lag window {minlag:g}–{minlag + width:g} s "
+                             f"is cut at maxlag {maxlag:g} s.",
+                             f"Use {prefix}_width ≤ {maxlag - minlag:g} s.",
+                             st, (f"{cat}.{prefix}_width", "cc.maxlag")))
+    elif mode == "dynamic" and v and ctx.get("distances"):
+        dmax = max(ctx["distances"])
+        n_out = sum(1 for d in ctx["distances"] if d / v >= maxlag)
+        if n_out:
+            out.append(Issue("warning", f"{cat}.lag",
+                             f"{label}: dynamic lag (distance / {v:g} km/s) "
+                             f"starts after maxlag {maxlag:g} s for {n_out} of "
+                             f"{len(ctx['distances'])} pairs (max distance "
+                             f"{dmax:.0f} km): no measurement for them.",
+                             f"Raise maxlag above {dmax / v + (width or 0):.0f} s or "
+                             f"{prefix}_v.", st, (f"{cat}.{prefix}_v", "cc.maxlag")))
+    return out
+
+
+def _rule_mwcs(p, names, ctx):
+    m, flt = _layer(p, "mwcs"), _layer(p, "filter")
+    if m is None or flt is None:
+        return []
+    out = []
+    st = (_step_of(names, "mwcs"), _step_of(names, "filter"))
+    fmin, fmax = _f(m, "freqmin"), _f(m, "freqmax")
+    out += _band_issue("mwcs.band", (fmin, fmax),
+                       (_f(flt, "freqmin"), _f(flt, "freqmax")),
+                       f"MWCS band ({_step_of(names, 'mwcs')})",
+                       f"filter band ({_step_of(names, 'filter')})",
+                       st, ("mwcs.freqmin", "mwcs.freqmax"))
+    wlen, step = _f(m, "mwcs_wlen"), _f(m, "mwcs_step")
+    if wlen and fmin and wlen * fmin < 2:
+        out.append(Issue("warning" if wlen * fmin < 1 else "info", "mwcs.wlen",
+                         f"mwcs_wlen {wlen:g} s holds {wlen * fmin:.1f} periods of "
+                         f"freqmin {fmin:g} Hz: unstable phase at low frequencies.",
+                         f"Use mwcs_wlen ≥ {2 / fmin:g} s.",
+                         st[:1], ("mwcs.mwcs_wlen", "mwcs.freqmin")))
+    if wlen and step and step > wlen:
+        out.append(Issue("warning", "mwcs.step",
+                         f"mwcs_step {step:g} s > mwcs_wlen {wlen:g} s: parts of "
+                         f"the coda are skipped.", "Use mwcs_step ≤ mwcs_wlen.",
+                         st[:1], ("mwcs.mwcs_step",)))
+    return out
+
+
+def _rule_mwcs_dtt(p, names, ctx):
+    out = _lag_window_rule(p, names, ctx, "mwcs_dtt", "dtt", "MWCS dt/t")
+    d = _layer(p, "mwcs_dtt")
+    m = _layer(p, "mwcs")
+    if d is not None and m is not None:
+        wlen = _f(m, "mwcs_wlen")
+        width = _f(d, "dtt_width")
+        if wlen and width and width < 2 * wlen:
+            out.append(Issue("warning", "mwcs_dtt.width",
+                             f"dtt_width {width:g} s holds fewer than 2 MWCS windows "
+                             f"({wlen:g} s): the dt/t regression has very few points.",
+                             f"Use dtt_width ≥ {3 * wlen:g} s.",
+                             (_step_of(names, "mwcs_dtt"),),
+                             ("mwcs_dtt.dtt_width", "mwcs.mwcs_wlen")))
+    return out
+
+
+def _rule_stretching(p, names, ctx):
+    out = _lag_window_rule(p, names, ctx, "stretching", "stretching", "Stretching")
+    s = _layer(p, "stretching")
+    if s is not None:
+        mx = _f(s, "stretching_max")
+        if mx is not None and not (0 < mx <= 0.2):
+            out.append(Issue("warning", "stretching.max",
+                             f"stretching_max {mx:g} (fraction): typical values "
+                             f"are 0.005–0.05.", "Use e.g. 0.02.",
+                             (_step_of(names, "stretching"),),
+                             ("stretching.stretching_max",)))
+    return out
+
+
+def _rule_wavelet(p, names, ctx):
+    w, flt = _layer(p, "wavelet"), _layer(p, "filter")
+    out = []
+    if w is not None and flt is not None:
+        out += _band_issue("wavelet.band",
+                           (_f(w, "wct_freqmin"), _f(w, "wct_freqmax")),
+                           (_f(flt, "freqmin"), _f(flt, "freqmax")),
+                           f"WCT band ({_step_of(names, 'wavelet')})",
+                           f"filter band ({_step_of(names, 'filter')})",
+                           (_step_of(names, "wavelet"), _step_of(names, "filter")),
+                           ("wavelet.wct_freqmin", "wavelet.wct_freqmax"))
+    wd = _layer(p, "wavelet_dtt")
+    if wd is not None and w is not None:
+        out += _band_issue("wavelet_dtt.band",
+                           (_f(wd, "wct_dtt_freqmin"), _f(wd, "wct_dtt_freqmax")),
+                           (_f(w, "wct_freqmin"), _f(w, "wct_freqmax")),
+                           "WCT dt/t band", "WCT band",
+                           (_step_of(names, "wavelet_dtt"), _step_of(names, "wavelet")),
+                           ("wavelet_dtt.wct_dtt_freqmin", "wavelet_dtt.wct_dtt_freqmax"))
+        cc = _layer(p, "cc")
+        fmin = _f(wd, "wct_dtt_freqmin")
+        cyc, minlag = _f(wd, "wct_codacycles"), _f(wd, "wct_minlag")
+        maxlag = _f(cc, "maxlag") if cc is not None else None
+        if fmin and cyc and minlag is not None and maxlag and \
+                str(_s(wd, "wct_lag", "static")).lower() == "static" and \
+                minlag + cyc / fmin > maxlag:
+            out.append(Issue("warning", "wavelet_dtt.lag",
+                             f"At {fmin:g} Hz the WCT lag window "
+                             f"({minlag:g} s + {cyc:g} periods = "
+                             f"{minlag + cyc / fmin:g} s) exceeds maxlag "
+                             f"{maxlag:g} s: low frequencies get few samples.",
+                             f"Raise wct_dtt_freqmin to ≥ {cyc / max(maxlag - minlag, 1e-9):.3g} Hz "
+                             f"or lower wct_codacycles.",
+                             (_step_of(names, "wavelet_dtt"),),
+                             ("wavelet_dtt.wct_dtt_freqmin", "wavelet_dtt.wct_codacycles")))
+    wv = _layer(p, "wavelet_dtt_dvv")
+    if wv is not None and wd is not None:
+        out += _band_issue("wavelet_dtt_dvv.band",
+                           (_f(wv, "dvv_freqmin"), _f(wv, "dvv_freqmax")),
+                           (_f(wd, "wct_dtt_freqmin"), _f(wd, "wct_dtt_freqmax")),
+                           "WCT dv/v band", "WCT dt/t band",
+                           (_step_of(names, "wavelet_dtt_dvv"),),
+                           ("wavelet_dtt_dvv.dvv_freqmin", "wavelet_dtt_dvv.dvv_freqmax"))
+    return out
+
+
+def _rule_reference(p, names, ctx):
+    r, g = _layer(p, "refstack"), _layer(p, "global")
+    if r is None:
+        return []
+    out = []
+    rb, re_ = str(_s(r, "ref_begin")), str(_s(r, "ref_end"))
+    st = (_step_of(names, "refstack"),)
+    rolling = rb.strip().startswith("-")
+    if rolling:
+        try:
+            b, e = int(rb), int(re_)
+        except ValueError:
+            return [Issue("error", "refstack.rolling",
+                          f"Rolling reference needs two integers, got "
+                          f"ref_begin={rb!r}, ref_end={re_!r}.",
+                          "Use e.g. ref_begin=-5, ref_end=-1.", st,
+                          ("refstack.ref_begin", "refstack.ref_end"))]
+        if b > e:
+            out.append(Issue("error", "refstack.rolling",
+                             f"ref_begin {b} > ref_end {e}.", "Swap them.", st,
+                             ("refstack.ref_begin", "refstack.ref_end")))
+        if e >= 0:
+            out.append(Issue("warning", "refstack.rolling",
+                             f"ref_end={e} would include the current window; it is "
+                             f"read as -1.", "Use ref_end=-1.", st, ("refstack.ref_end",)))
+        stk = _layer(p, "stack")
+        if stk is not None:
+            import pandas as pd
+            for ms in (_s(stk, "mov_stack", []) or []):
+                try:
+                    k = pd.to_timedelta(ms[0]) / pd.to_timedelta(ms[1])
+                except Exception:
+                    continue
+                if k > 1 and e > -k:
+                    out.append(Issue("warning", "refstack.rolling_overlap",
+                                     f"Moving stack {ms[0]}/{ms[1]}: the "
+                                     f"{int(k) - 1} previous windows share days with "
+                                     f"the current one, so the rolling reference "
+                                     f"(ref_end={e}) contains the current data and "
+                                     f"damps dv/v.",
+                                     f"Use ref_end ≤ {-int(math.ceil(k))}.",
+                                     st + (_step_of(names, "stack"),),
+                                     ("refstack.ref_end", "stack.mov_stack")))
+        return out
+    b, e = _date(rb), _date(re_)
+    if b is None or e is None:
+        return [Issue("error", "refstack.dates",
+                      f"ref_begin/ref_end must be dates (YYYY-MM-DD) or negative "
+                      f"integers, got {rb!r}/{re_!r}.", "Fix the dates.", st,
+                      ("refstack.ref_begin", "refstack.ref_end"))]
+    if b > e:
+        out.append(Issue("error", "refstack.dates",
+                         f"ref_begin {b} is after ref_end {e}.", "Swap them.", st,
+                         ("refstack.ref_begin", "refstack.ref_end")))
+    if g is not None:
+        sd, ed = _date(_s(g, "startdate")), _date(_s(g, "enddate"))
+        if sd and ed and (e < sd or b > ed):
+            out.append(Issue("error", "refstack.period",
+                             f"Reference period {b}–{e} is outside the processing "
+                             f"period {sd}–{ed}: no reference can be built.",
+                             "Move ref_begin/ref_end inside startdate/enddate.",
+                             st, ("refstack.ref_begin", "refstack.ref_end",
+                                  "global.startdate", "global.enddate")))
+    return out
+
+
+def _rule_dvv_columns(p, names, ctx):
+    lay = _layer(p, "mwcs_dtt_dvv")
+    if lay is None:
+        return []
+    out = []
+    for t in ("cc", "sc", "ac"):
+        v, e = str(_s(lay, f"dvv_{t}_value")), str(_s(lay, f"dvv_{t}_error"))
+        if v and e and e != "e" + v:
+            out.append(Issue("warning", "mwcs_dtt_dvv.columns",
+                             f"dvv_{t}_value={v} with dvv_{t}_error={e}: the error "
+                             f"belongs to another fit.", f"Use dvv_{t}_error=e{v}.",
+                             (_step_of(names, "mwcs_dtt_dvv"),),
+                             (f"mwcs_dtt_dvv.dvv_{t}_value", f"mwcs_dtt_dvv.dvv_{t}_error")))
+    return out
+
+
+# rule -> category whose step "owns" it (it runs once per lineage ending there)
+LINEAGE_RULES = [
+    ("cc", _rule_sampling),
+    ("cc", _rule_cc_windows),
+    ("cc", _rule_components),
+    ("filter", _rule_filter),
+    ("mwcs", _rule_mwcs),
+    ("mwcs_dtt", _rule_mwcs_dtt),
+    ("stretching", _rule_stretching),
+    ("wavelet_dtt_dvv", _rule_wavelet),
+    ("wavelet_dtt", _rule_wavelet),
+    ("wavelet", _rule_wavelet),
+    ("mwcs", _rule_reference),
+    ("stretching", _rule_reference),
+    ("wavelet", _rule_reference),
+    ("mwcs_dtt_dvv", _rule_dvv_columns),
+]
+
+
+# ── project-level rules ──────────────────────────────────────────────────
+
+def _project_rules(session, gparams, ctx):
+    from ..msnoise_table_def import (DataSource, Station, WorkflowStep,
+                                     WorkflowLink, Config)
+    out = []
+    g = gparams.global_ if hasattr(gparams, "global_") else gparams
+    sd, ed = _date(_s(g, "startdate")), _date(_s(g, "enddate"))
+    if sd and ed and sd > ed:
+        out.append(Issue("error", "global.dates", f"startdate {sd} is after enddate {ed}.",
+                         "Swap them.", ("global_1",), ("global.startdate", "global.enddate")))
+    elif sd and ed and (sd.year <= 1970 or ed.year >= 2100):
+        out.append(Issue("info", "global.dates",
+                         f"Processing period {sd}–{ed}: the whole archive is used.",
+                         "Set global.startdate/enddate to limit the processing.",
+                         ("global_1",), ("global.startdate", "global.enddate")))
+    srcs = session.query(DataSource).all()
+    if not srcs:
+        out.append(Issue("error", "data.source", "No data source is defined.",
+                         "msnoise datasource set local --uri /path/to/SDS --structure SDS",
+                         (), ()))
+    for s in srcs:
+        uri = (s.uri or "").strip()
+        if not uri:
+            out.append(Issue("error", "data.source",
+                             f"Data source '{s.name}' has no URI.",
+                             f"msnoise datasource set {s.name} --uri PATH", (), ()))
+        elif "://" not in uri and not os.path.isdir(uri):
+            out.append(Issue("warning", "data.source",
+                             f"Data source '{s.name}': folder {uri} does not exist "
+                             f"(from this computer).", "Check the path.", (), ()))
+    n_used = session.query(Station).filter(Station.used == True).count()  # noqa: E712
+    if n_used == 0:
+        out.append(Issue("error", "data.stations", "No station is used.",
+                         "msnoise utils import-stationxml FILES (or populate).", (), ()))
+    elif n_used == 1 and ctx.get("any_cc"):
+        out.append(Issue("warning", "data.stations",
+                         "Only one station is used: no inter-station pair (CC).",
+                         "Add stations or use AC/SC pairs.", (), ()))
+    # responses
+    if ctx.get("remove_response"):
+        rp = str(_s(g, "response_path", "inventory"))
+        if not os.path.isdir(rp) or not os.listdir(rp):
+            out.append(Issue("error", "preprocess.response",
+                             f"remove_response=Y but the response folder '{rp}' is "
+                             f"missing or empty.",
+                             "msnoise utils import-stationxml FILES, or set "
+                             "remove_response N.", (), ("global.response_path",
+                                                         "preprocess.remove_response")))
+    # workflow wiring
+    steps = session.query(WorkflowStep).all()
+    links = session.query(WorkflowLink).all()
+    has_in = {l.to_step_id for l in links}
+    has_out = {l.from_step_id for l in links}
+    from .workflow import get_workflow_chains
+    chains = get_workflow_chains()
+    for s in steps:
+        if not s.is_active:
+            continue
+        info = chains.get(s.category, {})
+        if s.category != "global" and s.step_id not in has_in and \
+                not info.get("is_entry_point", False):
+            out.append(Issue("warning", "workflow.orphan",
+                             f"Step {s.step_name} has no upstream link: it never "
+                             f"gets jobs.", "Link it in the workflow (or delete it).",
+                             (s.step_name,), ()))
+        if s.step_id not in has_out and not info.get("is_terminal", False) and \
+                info.get("next_steps") and s.category != "global":
+            out.append(Issue("info", "workflow.dead_end",
+                             f"Step {s.step_name} has no downstream link: its "
+                             f"results are not used further.", "", (s.step_name,), ()))
+    stepset = {(s.category, s.set_number) for s in steps}
+    sets = {(c.category, c.set_number) for c in
+            session.query(Config.category, Config.set_number).distinct()}
+    for cat, n in sorted(sets - stepset, key=lambda x: (x[0], x[1] or 0)):
+        if cat in chains and cat != "global":
+            out.append(Issue("info", "workflow.unused_set",
+                             f"Config set {cat}_{n} has no workflow step: it is not used.",
+                             f"msnoise db upgrade (wires it) or delete the set.",
+                             (f"{cat}_{n}",), ()))
+    return out
+
+
+def _distances(session):
+    try:
+        from ..msnoise_table_def import Station
+        from .stations import get_interstation_distance
+        sts = [s for s in session.query(Station).filter(Station.used == True).all()  # noqa: E712
+               if s.X is not None and s.Y is not None]
+        out = []
+        for i, a in enumerate(sts):
+            for b in sts[i + 1:]:
+                try:
+                    out.append(float(get_interstation_distance(a, b, a.coordinates)))
+                except Exception:
+                    pass
+        return out
+    except Exception:
+        return []
+
+
+def check_project(session, max_paths=200):
+    """Run every check on the current project.
+
+    :returns: list of :class:`Issue`, errors first.
+    """
+    from .config import get_params, get_merged_params_for_lineage
+    from .workflow import get_lineages_to_step_id
+    from ..msnoise_table_def import WorkflowStep
+
+    gparams = get_params(session)
+    ctx = {"distances": _distances(session)}
+    issues = []
+    seen = set()
+    by_cat = {}
+    for cat, rule in LINEAGE_RULES:
+        by_cat.setdefault(cat, []).append(rule)
+
+    steps = [s for s in session.query(WorkflowStep).all() if s.is_active]
+    for s in steps:
+        if s.category == "preprocess" and _yes(
+                getattr(_load_layer(session, s), "remove_response", "N")):
+            ctx["remove_response"] = True
+        if s.category == "filter" and _yes(getattr(_load_layer(session, s), "CC", "Y")):
+            ctx["any_cc"] = True
+    ran = set()
+    for s in steps:
+        rules = by_cat.get(s.category)
+        if not rules:
+            continue
+        try:
+            paths = get_lineages_to_step_id(session, s.step_id, include_self=True,
+                                            max_paths=max_paths)
+        except Exception:
+            continue
+        # prefer lineages through a stack step (refstack has two parents)
+        paths = sorted(paths, key=lambda pth: -sum(1 for x in pth if x.category == "stack"))
+        for path in paths:
+            try:
+                _, names, p = get_merged_params_for_lineage(session, gparams, None, path)
+            except Exception:
+                continue
+            for rule in rules:
+                key = (rule.__name__, tuple(names))
+                if key in ran:
+                    continue
+                ran.add(key)
+                for iss in rule(p, names, ctx):
+                    k = (iss.code, iss.message)
+                    if k not in seen:
+                        seen.add(k)
+                        issues.append(iss)
+    for iss in _project_rules(session, gparams, ctx):
+        k = (iss.code, iss.message)
+        if k not in seen:
+            seen.add(k)
+            issues.append(iss)
+    order = {l: i for i, l in enumerate(LEVELS)}
+    issues.sort(key=lambda i: order.get(i.level, 9))
+    return issues
+
+
+def _load_layer(session, step):
+    from .config import _load_step_config
+    try:
+        return _load_step_config(session, step)
+    except Exception:
+        return None
+
+
+def issues_for_step(issues, step_name):
+    """Issues that involve *step_name* (for per-step pages)."""
+    return [i for i in issues if step_name in i.steps]
