@@ -90,7 +90,10 @@ def _band_issue(code, inner, outer, inner_lbl, outer_lbl, steps, params,
                 hard=True):
     """inner=(fmin,fmax) must lie in outer=(fmin,fmax)."""
     (a, b), (c, d) = inner, outer
-    if None in (a, b, c, d):
+    if a is not None and b is not None and a >= b:
+        return [Issue("error", code, f"{inner_lbl}: freqmin {a:g} Hz ≥ freqmax {b:g} Hz.",
+                      "Use freqmin < freqmax.", steps, params)]
+    if None in (a, b, c, d) or c >= d:
         return []
     shared = (" If this set is shared by several filters, give each filter "
               "its own set (msnoise config create-set …)."
@@ -119,6 +122,8 @@ def _rule_sampling(p, names, ctx):
     sr_pp = _f(pp, "cc_sampling_rate")
     lp, hp = _f(pp, "preprocess_lowpass"), _f(pp, "preprocess_highpass")
     st = (_step_of(names, "preprocess"),)
+    if sr_pp is not None and sr_pp <= 0:
+        return out  # reported by _rule_positive
     if sr_pp and lp and lp >= sr_pp / 2:
         out.append(Issue("error", "preprocess.lowpass",
                          f"preprocess_lowpass {lp:g} Hz is at or above the "
@@ -504,8 +509,117 @@ def _rule_dvv_columns(p, names, ctx):
     return out
 
 
+# parameters that must be > 0 (category, name, label)
+_POSITIVE = [
+    ("preprocess", "cc_sampling_rate"), ("cc", "cc_sampling_rate"), ("cc", "maxlag"),
+    ("cc", "corr_duration"), ("mwcs", "mwcs_wlen"), ("mwcs", "mwcs_step"),
+    ("mwcs_dtt", "dtt_width"), ("mwcs_dtt", "dtt_v"), ("stretching", "stretching_width"),
+    ("stretching", "stretching_v"), ("stretching", "stretching_nsteps"),
+    ("stretching", "stretching_max"), ("wavelet", "wct_vpo"), ("wavelet", "wct_nptsfreq"),
+    ("wavelet_dtt", "wct_codacycles"), ("wavelet_dtt", "wct_v"),
+    ("psd", "psd_ppsd_length"),
+]
+
+
+def _rule_positive(p, names, ctx):
+    out = []
+    for cat, name in _POSITIVE:
+        lay = _layer(p, cat)
+        if lay is None:
+            continue
+        v = _f(lay, name)
+        if v is not None and v <= 0:
+            out.append(Issue("error", f"{cat}.positive", f"{name} = {v:g} must be > 0.",
+                             f"Set {cat}.{name} to a positive value.",
+                             (_step_of(names, cat),), (f"{cat}.{name}",)))
+    for cat, name in (("mwcs_dtt", "dtt_minlag"), ("stretching", "stretching_minlag"),
+                      ("wavelet_dtt", "wct_minlag")):
+        lay = _layer(p, cat)
+        v = _f(lay, name) if lay is not None else None
+        if v is not None and v < 0:
+            out.append(Issue("error", f"{cat}.positive", f"{name} = {v:g} must be ≥ 0.",
+                             f"Set {cat}.{name} ≥ 0.", (_step_of(names, cat),),
+                             (f"{cat}.{name}",)))
+    return out
+
+
+def _rule_stack(p, names, ctx):
+    import pandas as pd
+    stk = _layer(p, "stack")
+    if stk is None:
+        return []
+    out = []
+    cc = _layer(p, "cc")
+    dur = _f(cc, "corr_duration") if cc is not None else None
+    for ms in (_s(stk, "mov_stack", []) or []):
+        try:
+            W, S = pd.to_timedelta(ms[0]), pd.to_timedelta(ms[1])
+        except Exception:
+            continue
+        if W < S:
+            out.append(Issue("warning", "stack.mov_stack",
+                             f"Moving stack {ms[0]} every {ms[1]}: the window is shorter "
+                             f"than the step, days between windows are skipped.",
+                             f"Use a window ≥ the step, e.g. ('{ms[1]}','{ms[1]}').",
+                             (_step_of(names, "stack"),), ("stack.mov_stack",)))
+        if dur and S.total_seconds() < dur and str(_s(cc, "keep_all", True)) not in ("False", "N"):
+            out.append(Issue("warning", "stack.mov_stack",
+                             f"Moving-stack step {ms[1]} is shorter than corr_duration "
+                             f"({dur:g} s): most windows are empty.",
+                             "Use a step ≥ corr_duration.", (_step_of(names, "stack"),),
+                             ("stack.mov_stack", "cc.corr_duration")))
+    return out
+
+
+def _rule_psd(p, names, ctx):
+    import ast
+    out = []
+    sr = ctx.get("raw_sr")
+    lay = _layer(p, "psd")
+    if lay is not None:
+        try:
+            a, b = ast.literal_eval(str(_s(lay, "psd_ppsd_period_limits", "(0.01,100)")))
+            if a >= b:
+                out.append(Issue("error", "psd.periods", f"psd_ppsd_period_limits ({a:g}, {b:g}): "
+                                 f"the first period must be the shortest.", "Swap them.",
+                                 (_step_of(names, "psd"),), ("psd.psd_ppsd_period_limits",)))
+            elif sr and a < 2.0 / sr:
+                out.append(Issue("info", "psd.periods",
+                                 f"Periods below {2 / sr:g} s (Nyquist of the {sr:g} Hz raw "
+                                 f"data) cannot be measured; the range starts at {a:g} s.",
+                                 f"Use a first period ≥ {2 / sr:g} s.",
+                                 (_step_of(names, "psd"),), ("psd.psd_ppsd_period_limits",)))
+        except (ValueError, SyntaxError, TypeError):
+            pass
+    lay = _layer(p, "psd_rms")
+    if lay is not None:
+        try:
+            rngs = ast.literal_eval(str(_s(lay, "psd_rms_frequency_ranges", "[]")))
+        except (ValueError, SyntaxError):
+            rngs = []
+        for r in rngs:
+            try:
+                a, b = float(r[0]), float(r[1])
+            except (TypeError, ValueError, IndexError):
+                continue
+            if a >= b:
+                out.append(Issue("error", "psd_rms.band", f"RMS band ({a:g}, {b:g}) Hz is inverted.",
+                                 "Use (fmin, fmax).", (_step_of(names, "psd_rms"),),
+                                 ("psd_rms.psd_rms_frequency_ranges",)))
+            elif sr and b > sr / 2:
+                out.append(Issue("warning", "psd_rms.band",
+                                 f"RMS band {a:g}–{b:g} Hz goes above the Nyquist frequency "
+                                 f"of the raw data ({sr / 2:g} Hz).",
+                                 f"Keep fmax ≤ {sr / 2:g} Hz.", (_step_of(names, "psd_rms"),),
+                                 ("psd_rms.psd_rms_frequency_ranges",)))
+    return out
+
+
 # rule -> category whose step "owns" it (it runs once per lineage ending there)
 LINEAGE_RULES = [
+    ("cc", _rule_positive), ("mwcs_dtt", _rule_positive), ("stretching", _rule_positive),
+    ("wavelet_dtt", _rule_positive), ("psd", _rule_positive),
+    ("stack", _rule_stack), ("psd", _rule_psd), ("psd_rms", _rule_psd),
     ("cc", _rule_sampling),
     ("cc", _rule_cc_windows),
     ("cc", _rule_components),
@@ -624,17 +738,32 @@ def _distances(session):
         return []
 
 
-def check_project(session, max_paths=200):
+def check_project(session, max_paths=200, overrides=None, only_steps=None):
     """Run every check on the current project.
 
+    :param overrides: unsaved values, ``{(category, set_number): {name:
+        (raw, param_type)}}``: checked without writing to the database.
+    :param only_steps: restrict lineage rules to lineages through these step
+        names (faster live checks).
     :returns: list of :class:`Issue`, errors first.
     """
-    from .config import get_params, get_merged_params_for_lineage
+    from .config import get_params, get_merged_params_for_lineage, cast_config_value
     from .workflow import get_lineages_to_step_id
     from ..msnoise_table_def import WorkflowStep
 
     gparams = get_params(session)
+    for name, (raw, ptype) in (overrides or {}).get(("global", 1), {}).items():
+        try:
+            gparams.global_[name] = cast_config_value(raw, ptype)
+        except (ValueError, SyntaxError, TypeError):
+            pass
     ctx = {"distances": _distances(session)}
+    try:
+        from sqlalchemy import func
+        from ..msnoise_table_def import DataAvailability
+        ctx["raw_sr"] = session.query(func.max(DataAvailability.samplerate)).scalar()
+    except Exception:
+        ctx["raw_sr"] = None
     issues = []
     seen = set()
     by_cat = {}
@@ -661,8 +790,11 @@ def check_project(session, max_paths=200):
         # prefer lineages through a stack step (refstack has two parents)
         paths = sorted(paths, key=lambda pth: -sum(1 for x in pth if x.category == "stack"))
         for path in paths:
+            if only_steps and not set(only_steps) & {x.step_name for x in path}:
+                continue
             try:
-                _, names, p = get_merged_params_for_lineage(session, gparams, None, path)
+                _, names, p = get_merged_params_for_lineage(session, gparams, None, path,
+                                                            overrides=overrides)
             except Exception:
                 continue
             for rule in rules:
@@ -671,12 +803,12 @@ def check_project(session, max_paths=200):
                     continue
                 ran.add(key)
                 for iss in rule(p, names, ctx):
-                    k = (iss.code, iss.message)
+                    k = (iss.code, iss.message, iss.steps)
                     if k not in seen:
                         seen.add(k)
                         issues.append(iss)
     for iss in _project_rules(session, gparams, ctx):
-        k = (iss.code, iss.message)
+        k = (iss.code, iss.message, iss.steps)
         if k not in seen:
             seen.add(k)
             issues.append(iss)

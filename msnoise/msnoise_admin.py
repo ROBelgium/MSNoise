@@ -599,7 +599,8 @@ class ConfigSetView(BaseView):
             flash(f'Unknown configuration category "{category}"', 'error')
             return redirect(url_for('.index'))
         # keep the workflow in sync so the new set is actually used
-        wire_new_config_sets(self.session)
+        from .core.workflow import add_step_like
+        add_step_like(self.session, category, set_number)
         flash(f'Configuration set "{category}" #{set_number} created, with its '
               f'workflow step {category}_{set_number}. Check the links in the '
               f'Workflow Builder.', 'success')

@@ -119,3 +119,29 @@ def test_cli_explain(project):
     assert res.exit_code == 0 and "mwcs_1" in res.output, res.output
     res = CliRunner().invoke(cli, ["config", "explain", "nope"], obj={})
     assert res.exit_code != 0
+
+
+def test_inverted_dvv_bands_and_positive_values(project):
+    _set(project, "mwcs.freqmin", "0.5")
+    _set(project, "mwcs.freqmax", "0.4")
+    _set(project, "cc.maxlag", "-10")
+    _set(project, "stack.mov_stack", "(('1D','5D'),)")
+    _set(project, "psd.psd_ppsd_period_limits", "(100, 0.01)")
+    errs = _codes(project, "error")
+    assert {"mwcs.band", "cc.positive", "psd.periods"} <= errs
+    assert "stack.mov_stack" in _codes(project, "warning")
+
+
+def test_overrides_do_not_touch_db(project):
+    from msnoise.core.checks import check_project
+    from msnoise.core.config import get_config
+    iss = check_project(project, overrides={("filter", 1): {"freqmax": ("12", "float")}})
+    assert "filter.nyquist" in {i.code for i in iss}
+    assert float(get_config(project, "freqmax", category="filter", set_number=1)) == 1.0
+    assert "filter.nyquist" not in _codes(project)
+
+
+def test_ref_end_zero_accepted(project):
+    _set(project, "refstack.ref_begin", "-5")
+    _set(project, "refstack.ref_end", "0")
+    assert "refstack.rolling" in _codes(project, "warning")

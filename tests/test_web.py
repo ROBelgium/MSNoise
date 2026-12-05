@@ -55,3 +55,17 @@ def test_parameters_actions(client, project):  # noqa: F811
     r = client.post("/parameters/stretching/new")
     assert r.status_code == 302
     assert client.get("/parameters/mwcs/1/delete").status_code == 405  # no GET
+
+
+def test_copy_set_stays_in_its_branch(client, project):  # noqa: F811
+    from msnoise.core.actions import add_frequency_band
+    from msnoise.msnoise_table_def import WorkflowLink, WorkflowStep
+    add_frequency_band(project, 1.0, 2.0)          # second branch: *_2
+    client.post("/parameters/mwcs/1/copy")          # -> mwcs_3 next to mwcs_1
+    ids = {s.step_name: s.step_id for s in project.query(WorkflowStep).all()}
+    links = {(l.from_step_id, l.to_step_id) for l in project.query(WorkflowLink).all()}
+    assert (ids["refstack_1"], ids["mwcs_3"]) in links
+    assert (ids["mwcs_3"], ids["mwcs_dtt_1"]) in links
+    assert (ids["refstack_2"], ids["mwcs_3"]) not in links
+    assert (ids["mwcs_3"], ids["mwcs_dtt_2"]) not in links
+    assert client.post("/parameters/global/new").status_code == 400
