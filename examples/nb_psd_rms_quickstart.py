@@ -79,7 +79,7 @@ from msnoise.plots.psd_rms import (
 db = connect()
 
 # ── Edit these to match your project ─────────────────────────────────────────
-SEED_IDS  = ["BE.UCC..HHZ"]   # one or more SEED IDs
+SEED_IDS  = None               # None: every computed channel; or e.g. ["BE.UCC..HHZ"]
 PSD_ID    = 1                  # config-set number of your psd step     (psd_1)
 PSD_RMS_ID = 1                 # config-set number of your psd_rms step (psd_rms_1)
 # ─────────────────────────────────────────────────────────────────────────────

@@ -1709,8 +1709,10 @@ def test_120003_msnoise_result_list():
     assert isinstance(results, list)
     assert len(results) >= 1
     for r in results:
-        assert r.category == 'cc'
+        # CC outputs live per band: one result per (cc, filter_N)
+        assert r.category == 'filter'
         assert 'cc_1' in r.lineage_names
+        assert r.lineage_names[-1].startswith('filter_')
     db.close()
 
 
@@ -2002,7 +2004,7 @@ def test_120024_msnoise_result_list_include_empty():
     assert len(all_steps) >= len(done), \
         "include_empty=True should return >= done results"
     for r in all_steps:
-        assert r.category == 'cc'
+        assert r.category == 'filter'
     db.close()
 
 
@@ -2021,7 +2023,7 @@ def test_120025_msnoise_result_list_psd():
 
 @pytest.mark.order(120026)
 def test_120026_msnoise_result_get_psd_formats():
-    """MSNoiseResult.get_psd returns DataFrame or xarray Dataset by format."""
+    """MSNoiseResult.get_psd returns an xarray Dataset; to_dataframe converts it."""
     db = connect()
     from ..results import MSNoiseResult
     import pandas as pd
@@ -2034,10 +2036,10 @@ def test_120026_msnoise_result_get_psd_formats():
     if not all_psd:
         pytest.skip("No PSD data files available")
     (sid_k, day_k) = next(iter(all_psd))
-    df = r.get_psd(sid_k, day_k, format="dataframe")
-    assert isinstance(df, pd.DataFrame)
-    ds = r.get_psd(sid_k, day_k, format="xarray")
+    ds = r.get_psd(sid_k, day_k)
     assert isinstance(ds, xr.Dataset)
+    df = MSNoiseResult.to_dataframe(ds)
+    assert isinstance(df, pd.DataFrame)
     db.close()
 
 
@@ -2108,7 +2110,7 @@ def test_120029_msnoise_result_get_dvv_mwcs():
 
 @pytest.mark.order(120030)
 def test_120030_msnoise_result_get_dvv_dataframe():
-    """MSNoiseResult.get_dvv returns DataFrame when format='dataframe'."""
+    """MSNoiseResult.get_dvv + to_dataframe gives a DataFrame with 'mean'."""
     db = connect()
     from ..results import MSNoiseResult
     import pandas as pd
@@ -2119,8 +2121,8 @@ def test_120030_msnoise_result_get_dvv_dataframe():
     if not all_dvv:
         pytest.skip("No mwcs_dtt_dvv aggregate data — run compute first")
     pt, comp, ms = next(iter(all_dvv))
-    df = r.get_dvv(pair_type=pt, components=comp,
-                   mov_stack=ms, format="dataframe")
+    df = MSNoiseResult.to_dataframe(
+        r.get_dvv(pair_type=pt, components=comp, mov_stack=ms))
     assert isinstance(df, pd.DataFrame), \
         f"Expected pd.DataFrame, got {type(df)}"
     assert "mean" in df.columns, "Expected 'mean' column in DataFrame"

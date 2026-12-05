@@ -25,7 +25,7 @@ project was loaded:
 | **0 — Load** | Path A (live), B (local archive), C (MRP registry) |
 | **1 — CCF matrix** | `project.list("stack")` → waveform overview per pair |
 | **2 — REF stacks** | `result.branches()` → refstack waveform comparison |
-| **3 — dv/v timeseries** | `project.list("dvv")` → network-level velocity changes |
+| **3 — dv/v timeseries** | `project.list("mwcs_dtt_dvv")` → network-level velocity changes |
 
 ## Prerequisites
 
@@ -219,25 +219,17 @@ else:
 
     for dvv_result in dvv_results:
         try:
-            ds_dvv = dvv_result.get_dvv(component=COMPONENT, mov_stack=MOV_STACK)
+            ds_dvv = dvv_result.get_dvv(pair_type="CC", components=COMPONENT,
+                                        mov_stack=MOV_STACK)
         except Exception as exc:
             print(f"  Skipped {dvv_result.lineage_names[-1]}: {exc}")
             continue
 
-        if "times" not in ds_dvv.coords or "dvv" not in ds_dvv:
-            ds_dvv.close()
-            continue
-
-        t = ds_dvv.coords["times"].values.astype("datetime64[D]")
-        dvv_mean = float(ds_dvv["dvv"].mean("pair")) if "pair" in ds_dvv.dims else ds_dvv["dvv"].values
-        err_mean = float(ds_dvv["err"].mean("pair")) if ("err" in ds_dvv and "pair" in ds_dvv.dims) else None
-
-        ax3.plot(t, dvv_mean * 100, label=dvv_result.lineage_names[-1], lw=1.2)
-        if err_mean is not None:
-            ax3.fill_between(t,
-                             (dvv_mean - err_mean) * 100,
-                             (dvv_mean + err_mean) * 100,
-                             alpha=0.2)
+        t = ds_dvv.coords["times"].values
+        k = 1.0 if ds_dvv.attrs.get("dvv_unit") == "percent" else 100.0
+        m, sd = ds_dvv["mean"] * k, ds_dvv["std"] * k
+        ax3.plot(t, m, label=dvv_result.lineage_names[-1], lw=1.2)
+        ax3.fill_between(t, m - sd, m + sd, alpha=0.2)
         ds_dvv.close()
 
     ax3.axhline(0, color="k", lw=0.6, ls="--")
