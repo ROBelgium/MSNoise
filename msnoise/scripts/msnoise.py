@@ -664,7 +664,7 @@ def db_init(tech, auto_workflow, from_yaml, yes):
                             dates.append(cur.isoformat())
                             cur += datetime.timedelta(days=1)
                         from ..core.workflow import massive_insert_job
-                        now = datetime.datetime.utcnow()
+                        now = datetime.datetime.now(datetime.timezone.utc)
                         jobs = [
                             {"day": day, "pair": f"{sta.net}.{sta.sta}.{loc}",
                              "jobtype": pre_step.step_name, "flag": "T",

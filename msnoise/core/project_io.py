@@ -465,7 +465,7 @@ def reconstruct_jobs_from_filesystem(session, schema, level: str, root: str | Pa
 
     root = Path(root).resolve()
     Job = schema.Job
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(datetime.timezone.utc)
     total_inserted = 0
 
     for category in LEVEL_CATEGORIES[level]:
