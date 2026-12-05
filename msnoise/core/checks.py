@@ -913,6 +913,8 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
                     if k not in seen:
                         seen.add(k)
                         issues.append(iss)
+    for iss in _unused_value_issues(session, steps, overrides):
+        issues.append(iss)
     for iss in _project_rules(session, gparams, ctx):
         k = (iss.code, iss.message, iss.steps)
         if k not in seen:
@@ -921,6 +923,33 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
     order = {l: i for i, l in enumerate(LEVELS)}
     issues.sort(key=lambda i: order.get(i.level, 9))
     return issues
+
+
+def _unused_value_issues(session, steps, overrides=None):
+    """Info: a parameter changed from its default has no effect with the
+    other values of its set (``depends`` column of the config CSVs)."""
+    from ..core.param_docs import unused_params
+    from ..msnoise_table_def import Config
+    out = []
+    for s in steps:
+        rows = session.query(Config).filter(Config.category == s.category,
+                                            Config.set_number == s.set_number).all()
+        values = {r.name: r.value for r in rows}
+        for name, (raw, _t) in (overrides or {}).get(
+                (s.category, s.set_number), {}).items():
+            values[name] = raw
+        defaults = {r.name: r.default_value for r in rows}
+        for name, why in unused_params(s.category, values).items():
+            v = values.get(name)
+            if (v or "") == (defaults.get(name) or ""):
+                continue
+            out.append(Issue(
+                "info", "param.unused",
+                f"{s.category}.{name} = {v} has no effect: {why}.",
+                fix=f"Reset it (msnoise config reset {s.category}."
+                    f"{s.set_number}.{name}) or change what it depends on.",
+                steps=(s.step_name,), params=(f"{s.category}.{name}",)))
+    return out
 
 
 def _load_layer(session, step):

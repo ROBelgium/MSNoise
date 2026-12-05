@@ -55,6 +55,13 @@ Parameter documentation, one source (2026-12-05):
   deprecated) per parameter; the web forms, config list/explain and the
   parameter reference page read them (msnoise.core.param_docs). The web
   essential lists and units moved out of msnoise/web/meta.py.
+* Parameters that only matter for some values of another one (pws_power
+  with stack_method=pws|tfpws, *_minlag with *_lag=static, wiener_* with
+  wienerfilt=Y, the refstack method with a fixed reference, ...): new
+  ``depends`` column. The web form greys them out live, config list/explain
+  mark them "no effect", config set reports what a change turns on or off,
+  config check --all lists changed values without effect, and the
+  parameter reference says "Used when ...".
 
 Stations from the command line (2026-12-05):
 

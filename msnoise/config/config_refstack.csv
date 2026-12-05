@@ -1,11 +1,11 @@
-name,default,definition,type,possible_values,unit,level
-ref_begin,1970-01-01,Start of REF period. Absolute date (YYYY-MM-DD) OR negative integer for rolling-index mode (e.g. -5 means 5 windows before current),str,,,essential
-ref_end,2100-01-01,"End of REF period. Absolute date (YYYY-MM-DD) OR negative integer, inclusive (-1 = previous window; 0 is treated as -1). With moving stacks longer than their step, use ref_end <= -(window/step) to keep the current days out of the reference. Must be >= ref_begin.",str,,,essential
-stack_method,linear,Stack method for REF computation (Mode A only),str,linear/pws/tfpws,,essential
-pws_timegate,10.0,If stack_method=pws: smoothing width in seconds (Mode A only),float,,s,advanced
-pws_power,2.0,If stack_method=pws: power of the weighting (Mode A only),float,,,advanced
-wienerfilt,N,Apply Wiener filter to daily CCFs before REF stacking (Mode A only). Y/N,bool,Y/N,,advanced
-wiener_mlen,24h,"Wiener smoothing along date axis (time delta, e.g. 24h)",str,,timedelta,advanced
-wiener_nlen,0.5s,"Wiener smoothing along lag-time axis (time delta, e.g. 0.5s)",str,,timedelta,advanced
-tfpws_nscales,20,Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only),int,,,advanced
-wiener_mode,scipy,"Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)",str,scipy/adaptive,,advanced
+name,default,definition,type,possible_values,unit,level,depends
+ref_begin,1970-01-01,Start of REF period. Absolute date (YYYY-MM-DD) OR negative integer for rolling-index mode (e.g. -5 means 5 windows before current),str,,,essential,
+ref_end,2100-01-01,"End of REF period. Absolute date (YYYY-MM-DD) OR negative integer, inclusive (-1 = previous window; 0 is treated as -1). With moving stacks longer than their step, use ref_end <= -(window/step) to keep the current days out of the reference. Must be >= ref_begin.",str,,,essential,
+stack_method,linear,Stack method for REF computation (Mode A only),str,linear/pws/tfpws,,essential,!ref_begin<0
+pws_timegate,10.0,If stack_method=pws: smoothing width in seconds (Mode A only),float,,s,advanced,stack_method=pws
+pws_power,2.0,If stack_method=pws: power of the weighting (Mode A only),float,,,advanced,stack_method=pws|tfpws
+wienerfilt,N,Apply Wiener filter to daily CCFs before REF stacking (Mode A only). Y/N,bool,Y/N,,advanced,!ref_begin<0
+wiener_mlen,24h,"Wiener smoothing along date axis (time delta, e.g. 24h)",str,,timedelta,advanced,wienerfilt=Y
+wiener_nlen,0.5s,"Wiener smoothing along lag-time axis (time delta, e.g. 0.5s)",str,,timedelta,advanced,wienerfilt=Y
+tfpws_nscales,20,Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only),int,,,advanced,stack_method=tfpws
+wiener_mode,scipy,"Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)",str,scipy/adaptive,,advanced,wienerfilt=Y

@@ -51,6 +51,19 @@ Creating and inspecting config sets
 Parameter notation uses dots: ``category.set_number.param_name``.
 For set 1 (the default), the set number can be omitted: ``mwcs.freqmin``.
 
+Some parameters only matter for some values of another one of the same set:
+``pws_power`` only with ``stack_method`` = pws or tfpws, ``dtt_minlag`` only
+with ``dtt_lag`` = static, the reference stack method only for a fixed
+reference. The parameter reference says "Used when …"; the web form greys
+these parameters out, ``config list`` and ``config explain`` mark them "no
+effect", ``config set`` says when a change turns others on or off, and
+``config check --all`` lists changed values that have no effect.
+
+The rules are in the ``depends`` column of ``msnoise/config/config_*.csv``
+(plugins can use it too): ``stack_method=pws|tfpws`` (equals one of),
+``whitening!=N`` (none of), ``rotation_components!=`` (is set), ``!ref_begin<0``
+(not negative); ``;`` joins conditions that must all hold.
+
 Practical example: two filter bands
 -------------------------------------
 

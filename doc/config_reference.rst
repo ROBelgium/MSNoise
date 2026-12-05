@@ -153,6 +153,8 @@ Configuration set category: ``preprocess``
 
    Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.)
 
+   *Used when remove_response = Y.*
+
 .. _param-preprocess-preprocess_components:
 
 ``preprocess_components``
@@ -217,12 +219,16 @@ Configuration set category: ``cc``
 
    RAMN window half-length in seconds (used when winsorizing=-2); rule of thumb: about a quarter of the maximum target period (full window about half the maximum period, Bensen et al. 2007)
 
+   *Used when winsorizing = -2.*
+
 .. _param-cc-ramn_eqfilt:
 
 ``ramn_eqfilt``
    Hz · str
 
    Optional earthquake-band filter 'fmin,fmax' in Hz: RAMN weights are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace
+
+   *Used when winsorizing = -2.*
 
 .. _param-cc-whitening:
 
@@ -238,12 +244,16 @@ Configuration set category: ``cc``
 
    Type of spectral whitening function to use: [B]rutal (amplitude to 1.0), divide spectrum by its [PSD] or by band-passing the white spectrum with a hanning-window [HANN]. B and HANN normalise each component separately: for rotated components (msnoise cc rotate) use whitening=N.
 
+   *Used when whitening ≠ N.*
+
 .. _param-cc-clip_after_whiten:
 
 ``clip_after_whiten``
    bool · default ``N`` · one of ``Y/N``
 
    Do the clipping (winsorizing) after whitening?
+
+   *Used when winsorizing ≠ 0.*
 
 .. _param-cc-stack_method:
 
@@ -252,12 +262,16 @@ Configuration set category: ``cc``
 
    Stack Method: Linear Mean or Phase Weighted Stack or Time-Frequency Phase Weighted Stack
 
+   *Used when keep_days = Y.*
+
 .. _param-cc-pws_timegate:
 
 ``pws_timegate``
    s · float · default ``10.0``
 
    If ``stack_method`` ='pws', width of the smoothing (in seconds)
+
+   *Used when stack_method = pws.*
 
 .. _param-cc-pws_power:
 
@@ -266,12 +280,16 @@ Configuration set category: ``cc``
 
    If ``stack_method`` is ``pws`` or ``tfpws``, power of the coherence weight
 
+   *Used when stack_method = pws or tfpws.*
+
 .. _param-cc-tfpws_nscales:
 
 ``tfpws_nscales``
    int · default ``20``
 
    Number of log-spaced CWT scales for tf-PWS daily stacking (``stack_method`` = tfpws only)
+
+   *Used when stack_method = tfpws.*
 
 .. _param-cc-components_to_compute:
 
@@ -301,12 +319,16 @@ Configuration set category: ``cc``
 
    Correlation type for auto-correlations (same choices as ``cc_type``).
 
+   *Used when components_to_compute_single_station is set.*
+
 .. _param-cc-cc_type_single_station_SC:
 
 ``cc_type_single_station_SC``
    str · default ``CC`` · one of ``CC/PCC``
 
    Cross-Correlation type for Cross-Components (same as for cc_type: CC or PCC)
+
+   *Used when components_to_compute_single_station is set.*
 
 .. _param-cc-keep_all:
 
@@ -343,12 +365,16 @@ Configuration set category: ``cc``
 
    Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation
 
+   *Used when rotation_components is set.*
+
 .. _param-cc-whitening_psd_share:
 
 ``whitening_psd_share``
    str · default ``ZEN`` · one of ``ZEN/EN``
 
    Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing)
+
+   *Used when whitening ≠ N and whitening_type = PSD.*
 
 
 .. _filter_params:
@@ -422,12 +448,16 @@ Configuration set category: ``stack``
 
    If ``stack_method`` ='pws', width of the smoothing (in seconds)
 
+   *Used when stack_method = pws.*
+
 .. _param-stack-pws_power:
 
 ``pws_power``
    float · default ``2.0``
 
    If ``stack_method`` ="pws", Power of the Weighting
+
+   *Used when stack_method = pws or tfpws.*
 
 .. _param-stack-mov_stack:
 
@@ -450,12 +480,16 @@ Configuration set category: ``stack``
 
    Wiener smoothing length along the dates (time delta, e.g. 24h).
 
+   *Used when wienerfilt = Y.*
+
 .. _param-stack-wiener_nlen:
 
 ``wiener_nlen``
    timedelta · str · default ``0.5s``
 
    Wiener smoothing length along the lags (time delta, e.g. 0.5s).
+
+   *Used when wienerfilt = Y.*
 
 .. _param-stack-tfpws_nscales:
 
@@ -464,12 +498,16 @@ Configuration set category: ``stack``
 
    Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only)
 
+   *Used when stack_method = tfpws.*
+
 .. _param-stack-wiener_mode:
 
 ``wiener_mode``
    str · default ``scipy`` · one of ``scipy/adaptive``
 
    Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)
+
+   *Used when wienerfilt = Y.*
 
 
 .. _refstack_params:
@@ -500,12 +538,16 @@ Configuration set category: ``refstack``
 
    Stack method for REF computation (Mode A only)
 
+   *Used when ref_begin is not negative.*
+
 .. _param-refstack-pws_timegate:
 
 ``pws_timegate``
    s · float · default ``10.0``
 
    If stack_method=pws: smoothing width in seconds (Mode A only)
+
+   *Used when stack_method = pws.*
 
 .. _param-refstack-pws_power:
 
@@ -514,12 +556,16 @@ Configuration set category: ``refstack``
 
    If stack_method=pws: power of the weighting (Mode A only)
 
+   *Used when stack_method = pws or tfpws.*
+
 .. _param-refstack-wienerfilt:
 
 ``wienerfilt``
    bool · default ``N`` · one of ``Y/N``
 
    Apply Wiener filter to daily CCFs before REF stacking (Mode A only). Y/N
+
+   *Used when ref_begin is not negative.*
 
 .. _param-refstack-wiener_mlen:
 
@@ -528,12 +574,16 @@ Configuration set category: ``refstack``
 
    Wiener smoothing along date axis (time delta, e.g. 24h)
 
+   *Used when wienerfilt = Y.*
+
 .. _param-refstack-wiener_nlen:
 
 ``wiener_nlen``
    timedelta · str · default ``0.5s``
 
    Wiener smoothing along lag-time axis (time delta, e.g. 0.5s)
+
+   *Used when wienerfilt = Y.*
 
 .. _param-refstack-tfpws_nscales:
 
@@ -542,12 +592,16 @@ Configuration set category: ``refstack``
 
    Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only)
 
+   *Used when stack_method = tfpws.*
+
 .. _param-refstack-wiener_mode:
 
 ``wiener_mode``
    str · default ``scipy`` · one of ``scipy/adaptive``
 
    Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)
+
+   *Used when wienerfilt = Y.*
 
 
 .. _mwcs_params:
@@ -600,6 +654,8 @@ Configuration set category: ``mwcs_dtt``
 
    Start of the lag window (s) when ``dtt_lag`` = static. In dynamic mode the window starts at distance / ``dtt_v``.
 
+   *Used when dtt_lag = static.*
+
 .. _param-mwcs_dtt-dtt_width:
 
 ``dtt_width``
@@ -620,6 +676,8 @@ Configuration set category: ``mwcs_dtt``
    km/s · float · default ``1.0`` · essential
 
    What velocity to use to avoid ballistic waves
+
+   *Used when dtt_lag = dynamic.*
 
 .. _param-mwcs_dtt-dtt_sides:
 
@@ -741,6 +799,8 @@ Configuration set category: ``mwcs_dtt_dvv``
 
    Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
 
+   *Used when dvv_trimmed_mean = Y.*
+
 .. _param-mwcs_dtt_dvv-dvv_percentiles:
 
 ``dvv_percentiles``
@@ -770,6 +830,8 @@ Configuration set category: ``stretching``
 
    Start of the lag window (s) when ``stretching_lag`` = static. In dynamic mode the window starts at distance / ``stretching_v``.
 
+   *Used when stretching_lag = static.*
+
 .. _param-stretching-stretching_width:
 
 ``stretching_width``
@@ -790,6 +852,8 @@ Configuration set category: ``stretching``
    km/s · float · default ``1.0`` · essential
 
    What velocity to use to avoid ballistic waves
+
+   *Used when stretching_lag = dynamic.*
 
 .. _param-stretching-stretching_sides:
 
@@ -861,6 +925,8 @@ Configuration set category: ``stretching_dvv``
    σ · float · default ``3.0``
 
    Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
+
+   *Used when dvv_trimmed_mean = Y.*
 
 .. _param-stretching_dvv-dvv_percentiles:
 
@@ -976,6 +1042,8 @@ Configuration set category: ``wavelet_dtt``
 
    Start of the lag window (s) when ``wct_lag`` = static. In dynamic mode the window starts at distance / ``wct_v``.
 
+   *Used when wct_lag = static.*
+
 .. _param-wavelet_dtt-wct_width:
 
 ``wct_width``
@@ -996,6 +1064,8 @@ Configuration set category: ``wavelet_dtt``
    km/s · float · default ``1.0``
 
    Velocity parameter used for dynamic lag calculation
+
+   *Used when wct_lag = dynamic.*
 
 .. _param-wavelet_dtt-wct_sides:
 
@@ -1102,6 +1172,8 @@ Configuration set category: ``wavelet_dtt_dvv``
    σ · float · default ``3.0``
 
    Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
+
+   *Used when dvv_trimmed_mean = Y.*
 
 .. _param-wavelet_dtt_dvv-dvv_percentiles:
 

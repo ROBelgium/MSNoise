@@ -91,3 +91,16 @@ def test_link_scope_from_web(client, project):  # noqa: F811
     assert b"only after" in r.data
     client.post("/workflow/link-scope", data={"from": "mwcs_1", "to": "mwcs_dtt_1"})
     assert ("mwcs_1", "mwcs_dtt_1") not in get_link_scopes(project)
+
+
+def test_unused_params_greyed(client, project):  # noqa: F811
+    r = client.get("/step/stack_1")
+    assert b'class="param unused" data-param="pws_power"' in r.data
+    assert b"No effect: <span>stack_method is linear</span>" in r.data
+    assert b'id="param-rules"' in r.data and b"stack_method=pws|tfpws" in r.data
+    assert b"Used when stack_method = pws or tfpws." in r.data
+    assert client.post("/step/stack_1/save", data={"stack_method": "pws",
+                                                    "mov_stack": "(('1D','1D'))"}
+                       ).status_code == 302
+    r = client.get("/step/stack_1")
+    assert b'class="param" data-param="pws_power"' in r.data
