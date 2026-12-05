@@ -415,7 +415,10 @@ def datasource_list():
 @click.option("--network", "network_code", default=None, help="Network code filter ('*' = all)")
 @click.option("--channels", default=None, help="Channel filter, e.g. 'HH?' ('*' = all)")
 @click.option("--name", "new_name", default=None, help="Rename the data source")
-def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_name):
+@click.option("--auth-env", default=None,
+              help="Prefix of the credential environment variables")
+def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_name,
+                   auth_env):
     """Change a data source (NAME_OR_ID, e.g. 'local' or 1).
 
     \b
@@ -433,11 +436,12 @@ def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_
                                      f"(see 'msnoise datasource list').")
         fields = {k: v for k, v in dict(uri=uri, data_structure=data_structure,
                                          network_code=network_code,
-                                         channels=channels, name=new_name).items()
+                                         channels=channels, name=new_name,
+                                         auth_env=auth_env).items()
                   if v is not None}
         if not fields:
             raise click.UsageError("Nothing to change: give --uri, --structure, "
-                                   "--network, --channels or --name.")
+                                   "--network, --channels, --auth-env or --name.")
         try:
             validate_data_source(uri=fields.get("uri", ds.uri),
                                  data_structure=fields.get("data_structure",
@@ -460,18 +464,53 @@ def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_
               help="Archive layout for local sources")
 @click.option("--auth-env", default="MSNOISE", show_default=True,
               help="Prefix of the credential environment variables")
-def datasource_add(name, uri, data_structure, auth_env):
+@click.option("--network", "network_code", default=None, help="Network code filter ('*' = all)")
+@click.option("--channels", default=None, help="Channel filter, e.g. 'HH?' ('*' = all)")
+def datasource_add(name, uri, data_structure, auth_env, network_code, channels):
     """Add a data source (assign it to stations in the admin or with
     'msnoise utils import-stationxml -d ID')."""
-    from ..core.stations import add_data_source
+    from ..core.stations import add_data_source, update_data_source
     db = connect()
     try:
         try:
             ds = add_data_source(db, name, uri=uri, data_structure=data_structure,
                                  auth_env=auth_env)
+            extra = {k: v for k, v in dict(network_code=network_code,
+                                           channels=channels).items() if v is not None}
+            if extra:
+                ds = update_data_source(db, ds.ref, **extra)
         except ValueError as e:
             raise click.BadParameter(str(e))
         _print_ds(ds)
+    finally:
+        db.close()
+
+
+@datasource.command(name="remove")
+@click.argument("name_or_id")
+def datasource_remove(name_or_id):
+    """Remove a data source that no station uses (not the default, id 1)."""
+    from ..core.stations import get_data_source
+    from ..msnoise_table_def import DataSource, Station
+    db = connect()
+    try:
+        ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
+              else get_data_source(db, name=name_or_id))
+        if ds is None:
+            raise click.BadParameter(f"No data source {name_or_id!r} "
+                                     f"(see 'msnoise datasource list').")
+        if ds.ref == 1:
+            raise click.ClickException("data source 1 is the project default and "
+                                       "cannot be removed (change it with "
+                                       "'msnoise datasource set').")
+        n = db.query(Station).filter(Station.data_source_id == ds.ref).count()
+        if n:
+            raise click.ClickException(f"{n} station(s) use data source "
+                                       f"{ds.name!r}: assign them to another "
+                                       f"source first.")
+        db.query(DataSource).filter(DataSource.ref == ds.ref).delete()
+        db.commit()
+        click.echo(f"✓ Data source {ds.name!r} removed.")
     finally:
         db.close()
 
