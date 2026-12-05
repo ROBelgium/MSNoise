@@ -309,7 +309,7 @@ Plot Updates
 * The dv/v plot now allows averaging over components by passing them as comma-
   separated values.
 
-See :doc:`../plotting`.
+See Plotting.
 
 Performance and Code improvements
 ---------------------------------

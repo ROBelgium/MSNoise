@@ -1788,7 +1788,7 @@ def massive_update_job(session, jobs, flag="D"):
 
 def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
                downstream=False, rule=None, counts=None):
-    """Reset jobs back to ``"T"``odo.
+    """Reset jobs back to To do (flag ``T``).
 
     *jobtype* can be:
 
@@ -1806,11 +1806,11 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
     :param jobtype: Step name **or** category name to reset.
     :type alljobs: bool
     :param alljobs: If True reset all jobs regardless of current flag;
-        otherwise only resets ``"I"`` and/or ``"F"`` flagged jobs.
+        otherwise only resets In progress (``I``) and/or Failed (``F``) jobs.
     :type reset_i: bool
-    :param reset_i: Reset ``"I"``n-progress jobs (default True).
+    :param reset_i: Reset In progress (``I``) jobs (default True).
     :type reset_e: bool
-    :param reset_e: Reset ``"E"``rror/failed jobs (default True).
+    :param reset_e: Reset Failed (``F``) jobs (default True).
     :type downstream: bool
     :param downstream: Also reset every step reachable downstream via active
         ``WorkflowLink`` rows (default False).
@@ -2816,6 +2816,7 @@ def compute_rolling_ref(data, ref_begin, ref_end):
        the previous rows share days with the current one: use
        ``ref_end <= -5`` there to keep the current days out of the
        reference.
+
     :rtype: :class:`numpy.ndarray`
         Shape ``(n_times, n_lag_samples)``.  Row ``i`` is the reference for
         time step ``i``.
