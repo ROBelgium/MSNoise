@@ -35,3 +35,21 @@ remote FDSN/EIDA service).  See :ref:`workflow_concepts` for the full
 .. code-block:: sh
 
     msnoise admin   # → Data Sources → Stations
+
+.. _populate-expert:
+
+Stations from the scanned files
+-------------------------------
+
+Without StationXML, the station table can be filled from the files already
+scanned into the data availability table (coordinates are then 0, 0: set them
+in the web admin, Stations table, or import StationXML later):
+
+.. code-block:: sh
+
+    msnoise scan_archive --init
+    msnoise populate --fromDA
+    msnoise db update_loc_chan
+
+``msnoise populate`` (without ``--fromDA``) instead derives station codes from
+the archive's file names, for the known archive structures.

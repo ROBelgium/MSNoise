@@ -1,8 +1,9 @@
 r"""Computation of inter-station and single-station cross-correlation functions.
 
 This module implements the ``msnoise cc compute_cc`` worker.  It groups *jobs*
-marked **T**odo in the database by day, marks them **I**n-progress, processes
-all sliding windows and filters for that day, then marks them **D**one.
+marked To do (``T``) in the database by day, marks them In progress (``I``),
+processes all sliding windows and filters for that day, then marks them Done
+(``D``).
 Multiple instances can run in parallel because each worker atomically claims
 its own batch of jobs.
 

@@ -9,7 +9,7 @@ Morlet wavelet following :footcite:t:`TorrenceCompo1998`. When ``wct_compute_dtt
 is enabled, traveltime delays are measured following :footcite:t:`Mao2020`. The script supports parallel processing and interacts with a database to manage job statuses.
 
 Filter Configuration Parameters
-~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * |wavelet.wct_freqmin|
 * |wavelet.wct_freqmax|

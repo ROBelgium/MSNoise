@@ -10,6 +10,7 @@ Release Notes
     :maxdepth: 1
 
     releasenotes/msnoise-2.0
+    releasenotes/msnoise-1.6.1
     releasenotes/msnoise-1.6
     releasenotes/msnoise-1.5
     releasenotes/msnoise-1.4
