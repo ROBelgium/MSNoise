@@ -16,6 +16,16 @@ resulting dv/v, error, and coherence DataFrames are saved under the
 
     <output_folder>/<lineage>/<wavelet_dtt_step>/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
 
+Points are left out of the fit when their coherence is below
+``wct_mincoh`` or their ``|dt/t|`` is above ``wct_maxdtt``.
+
+.. warning::
+
+   **Changed for users of earlier 2.0 versions:** ``wct_maxdtt`` (a limit
+   on ``|dt/t|``, default 0.02, as MWCS) replaces ``wct_maxdt`` (a limit on
+   ``|dt|`` in s), now removed. See
+   :mod:`msnoise.s08_compute_wct`.
+
 To run this step:
 
 .. code-block:: sh
@@ -32,7 +42,7 @@ Configuration Parameters
 * |wavelet_dtt.wct_v|
 * |wavelet_dtt.wct_sides|
 * |wavelet_dtt.wct_mincoh|
-* |wavelet_dtt.wct_maxdt|
+* |wavelet_dtt.wct_maxdtt|
 * |wavelet_dtt.wct_codacycles|
 * |wavelet_dtt.wct_min_nonzero|
 * |stack.mov_stack|

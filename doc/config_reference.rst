@@ -419,13 +419,6 @@ Configuration set category: ``filter``
 
    Compute auto-correlation from single station components
 
-.. _param-filter-used:
-
-``used``
-   bool · default ``Y`` · one of ``Y/N`` · **deprecated (not used)**
-
-   Not used in 2.x (a filter is active when its workflow step is). Kept for old projects.
-
 
 .. _stack_params:
 
@@ -1055,13 +1048,6 @@ Configuration set category: ``wavelet_dtt``
 
    *Used when wct_lag = static.*
 
-.. _param-wavelet_dtt-wct_width:
-
-``wct_width``
-   s · float · default ``30.0`` · **deprecated (not used)**
-
-   Not used: the lag window is wct_codacycles periods long, starting at the minimum lag (kept for compatibility).
-
 .. _param-wavelet_dtt-wct_lag:
 
 ``wct_lag``
@@ -1092,12 +1078,12 @@ Configuration set category: ``wavelet_dtt``
 
    Points with a lower wavelet coherence are left out of the dt/t fit (0–1).
 
-.. _param-wavelet_dtt-wct_maxdt:
+.. _param-wavelet_dtt-wct_maxdtt:
 
-``wct_maxdt``
-   s · float · default ``1.0`` · essential
+``wct_maxdtt``
+   fraction · float · default ``0.02`` · essential
 
-   Points with abs(dt) above this are left out of the dt/t fit (s).
+   WCT points with abs(dt/t) above this are left out of the dt/t fit (fraction; 0.02 = 2 %), as mwcs_dtt.dtt_maxdtt for MWCS. A larger dv/v is rejected: raise it for large changes.
 
 .. _param-wavelet_dtt-wct_codacycles:
 

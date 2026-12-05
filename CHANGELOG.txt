@@ -53,6 +53,19 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
+WCT users, read this (2026-12-05):
+
+* IMPACT, PARAMETER REPLACED: the wavelet dt/t limits each point by
+  wavelet_dtt.wct_maxdtt, |dt/t| (fraction, default 0.02), as
+  mwcs_dtt.dtt_maxdtt for MWCS. wct_maxdt (|dt| in s, default 1 s) is
+  removed: it cut late lags more than early ones for the same dv/v, and
+  never acted above 1/(2*wct_maxdt) Hz since the WCT delay is at most half
+  a period. A dv/v above wct_maxdtt is rejected: raise it for large
+  changes. msnoise db upgrade removes wct_maxdt from existing projects
+  and prints its old value.
+* IMPACT: wct_nt default 0.25 (was 5; ~20 % underestimate of dv/v) and
+  the new wct_freq_grid option, below.
+
 Defaults and checks (2026-12-05):
 
 New defaults apply to new projects and new config sets; existing projects
@@ -90,8 +103,8 @@ keep their stored values (msnoise config explain NAME shows both).
 
 Parameter documentation, one source (2026-12-05):
 
-* The config CSVs carry a unit and a level (essential, advanced,
-  deprecated) per parameter; the web forms, config list/explain and the
+* The config CSVs carry a unit and a level (essential, advanced) per
+  parameter; the web forms, config list/explain and the
   parameter reference page read them (msnoise.core.param_docs). The web
   essential lists and units moved out of msnoise/web/meta.py.
 * Parameters that only matter for some values of another one (pws_power
@@ -107,8 +120,9 @@ Parameter documentation, one source (2026-12-05):
   wct_ns and wct_vpo are integers (the code truncated 5.5 to 5); the PSD
   smoothing/step descriptions quoted ObsPy's coarser defaults (MSNoise's
   are finer on purpose); stretching resolution is 2*max/(nsteps-1).
-* filter.used and wavelet_dtt.wct_width are marked deprecated (no code
-  reads them) and hidden in the web forms unless changed.
+* Removed parameters that no code read: filter.used,
+  wavelet_dtt.wct_width. msnoise db upgrade removes parameters that no
+  longer exist from a project (and prints their values).
 
 Stations from the command line (2026-12-05):
 
