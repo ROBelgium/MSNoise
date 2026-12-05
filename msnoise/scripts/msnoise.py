@@ -483,8 +483,9 @@ def db():
 @click.option('--yes', '-y', is_flag=True, default=False,
               help='Skip interactive prompts, accepting all defaults (e.g. auto-create jobs).')
 def db_init(tech, auto_workflow, from_yaml, yes):
-    """This command initializes the current folder to be a MSNoise Project
-    by creating a database and a db.ini file."""
+    """Create an MSNoise project in the current folder (database + db.ini).
+
+    Refuses to run in a folder that is already a project."""
     import os
     if os.path.isfile("db.ini"):
         raise click.ClickException(
@@ -666,7 +667,7 @@ def _create_default_workflow():
 @db.command(name="update_loc_chan")
 @click.pass_context
 def db_da_stations_update_loc_chan(ctx):
-    """Populates the Location & Channel from the Data Availability
+    """Fill station location & channel codes from the data availability
     table. Warning: rewrites automatically, no confirmation."""
     from msnoise.core.db import connect
     from msnoise.core.stations import get_stations
@@ -882,7 +883,7 @@ def db_upgrade():
 
 @db.command(name='clean_duplicates')
 def db_clean_duplicates():
-    """Checks the Jobs table and deletes duplicate entries"""
+    """Delete duplicate entries in the jobs table"""
     from msnoise.core.db import connect, read_db_inifile
 
     dbini = read_db_inifile()
@@ -923,7 +924,7 @@ def db_export_yaml(output, all_values):
 @db.command(name="dump")
 @click.option("--format", default="csv")
 def db_dump(format):
-    """Dumps the complete database in formatted files, defaults to CSV.
+    """Dump the complete database to files (CSV by default).
     """
     from ..core.db import get_engine
     from sqlalchemy import MetaData
@@ -951,7 +952,7 @@ def db_dump(format):
 @click.option("--force", is_flag=True, default=False)
 def db_import(table, format, force):
     """
-    Imports msnoise tables from formatted files (CSV).
+    Import MSNoise tables from files (CSV).
     """
     from ..core.db import get_engine, read_db_inifile
     import pandas as pd
@@ -1807,7 +1808,7 @@ def list_workflow_steps(ctx):
 @config.command()
 @click.pass_context
 def show_workflow_graph(ctx):
-    """Show workflow graph"""
+    """Show the workflow graph (steps, links, scopes)"""
     from ..core.db import connect
     from ..core.workflow import get_workflow_graph
 
@@ -2025,7 +2026,7 @@ for _old, _new in _LEGACY_1X_PLOT.items():
 @outfile_option
 @click.pass_context
 def plot_data_availability(ctx, chan, show, outfile):
-    """Plots the Data Availability vs time"""
+    """Plot the data availability vs time"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
         from data_availability import main # NOQA
@@ -2040,7 +2041,7 @@ def plot_data_availability(ctx, chan, show, outfile):
 @outfile_option
 @click.pass_context
 def plot_station_map(ctx, show, outfile):
-    """Plots the station map"""
+    """Plot the station map"""
     if ctx.obj['MSNOISE_custom']:
         from station_map import main # NOQA
     else:
@@ -2065,7 +2066,7 @@ def plot_station_map(ctx, show, outfile):
 )
 
 def new_jobs(init, nocc, after=""):
-    """Determines if new jobs are to be defined"""
+    """Create jobs for new or modified data (and the next steps)"""
 
     from ..s02_new_jobs import main
     main(init, nocc, after)
@@ -2263,7 +2264,7 @@ dtt_lineage_options = common_options(
 @click.pass_context
 def cc_plot_distance(ctx, filterid, comp, ampli, show, outfile, refilter,
                      virtual_source, extra_args):
-    """Plots the REFs of all pairs vs distance"""
+    """Plot the REFs of all pairs vs distance"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
         from distance import main # NOQA
@@ -2290,7 +2291,7 @@ def cc_plot_interferogram(ctx, sta1, sta2,  preprocessid, ccid, filterid, stacki
                     refstackid, comp, show,
                           outfile,
                           refilter, extra_args):
-    """Plots the interferogram between sta1 and sta2 (parses the CCFs)
+    """Plot the interferogram between STA1 and STA2
     STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
@@ -2326,7 +2327,7 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
                     refstackid, comp,
                     ampli, seismic, show, outfile, envelope, refilter,
                     normalize, extra_args):
-    """Plots the ccf vs time between sta1 and sta2
+    """Plot the CCF vs time between STA1 and STA2
     STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     # if sta1 > sta2:
@@ -2358,7 +2359,7 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
 @click.pass_context
 def cc_plot_spectime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item,
                     refstackid, comp, ampli, show, outfile, refilter, extra_args):
-    """Plots the ccf's spectrum vs time between sta1 and sta2
+    """Plot the spectrum of the CCF vs time between STA1 and STA2
     STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
@@ -2379,7 +2380,7 @@ def dtt():
 @dtt.command(name='compute_mwcs')
 @click.pass_context
 def dtt_compute_mwcs(ctx):
-    """Computes the MWCS jobs"""
+    """Compute the MWCS jobs (mwcs_N)"""
     from ..s05_compute_mwcs import main
     run_threaded(main, ctx)
 
@@ -2387,7 +2388,7 @@ def dtt_compute_mwcs(ctx):
 @dtt.command(name='compute_mwcs_dtt')
 @click.pass_context
 def dtt_compute_dtt(ctx):
-    """Computes the dt/t jobs based on the new MWCS data"""
+    """Compute dt/t from the MWCS results (mwcs_dtt_N)"""
     from ..s06_compute_mwcs_dtt import main
     run_threaded(main, ctx)
 
@@ -2395,7 +2396,7 @@ def dtt_compute_dtt(ctx):
 @dtt.command(name='compute_stretching')
 @click.pass_context
 def dtt_compute_stretching2(ctx):
-    """Computes the stretching based on the new stacked data"""
+    """Compute the stretching jobs (stretching_N)"""
     from ..s10_stretching import main
     run_threaded(main, ctx)
 
@@ -2403,14 +2404,14 @@ def dtt_compute_stretching2(ctx):
 @dtt.command(name='compute_wct')
 @click.pass_context
 def dtt_compute_wct(ctx):
-    """Computes the wavelet jobs based on the new STACK data"""
+    """Compute the wavelet coherence jobs (wavelet_N)"""
     from ..s08_compute_wct import main
     run_threaded(main, ctx)
 
 @dtt.command(name='compute_wct_dtt')
 @click.pass_context
 def dtt_compute_wct_dtt(ctx):
-    """Computes dv/v from WCT results (wavelet_dtt step, lineage-based)"""
+    """Compute dt/t from the wavelet results (wavelet_dtt_N)"""
     from ..s09_compute_wct_dtt import main
     run_threaded(main, ctx)
 
@@ -2540,7 +2541,7 @@ def dtt_dvv_plot_wct(ctx, filterid, comp, mov_stack, wctid, wctdttid, dvvid,
 @click.pass_context
 def dtt_plot_mwcs(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid,
                   stackid_item, refstackid, mwcsid, dttid, comp, show, outfile):
-    """Plots the MWCS dt and coherence images for a station pair.
+    """Plot the MWCS dt and coherence images for a station pair.
     STA1 and STA2 must be provided as NET.STA.LOC.
     Lineage: -p preprocess, -cc cc, -f filter, -m stack, -mi stack_item, -w mwcs."""
     loglevel = ctx.obj['MSNOISE_verbosity']
@@ -2566,7 +2567,7 @@ def dtt_plot_mwcs(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid,
 def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
                  stackid, stackid_item, refstackid, mwcsid, dttid, comp, show,
                  outfile):
-    """Plots dt against t (scatter + regression) for a single day.
+    """Plot dt against t (scatter + regression) for a single day.
     STA1, STA2: NET.STA.LOC. DAY: YYYY-MM-DD.
     Lineage: -p preprocess, -cc cc, -f filter, -m stack, -mi stack_item, -w mwcs, -d dtt."""
     loglevel = ctx.obj['MSNOISE_verbosity']
@@ -2596,7 +2597,7 @@ def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
 @click.pass_context
 def dtt_plot_mwcs_timing(ctx, mov_stack, comp, dttname, filterid, mwcsid, dttid,
                          pair, show, outfile):
-    """Plots network-mean dt/t timeseries from MWCS-DTT results.
+    """Plot the network-mean dt/t time series from MWCS-DTT results.
     Optionally highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC."""
     loglevel = ctx.obj['MSNOISE_verbosity']
     if ctx.obj['MSNOISE_custom']:
@@ -2625,7 +2626,7 @@ def qc():
                    'without write conflicts (recommended for >50 stations).')
 @click.pass_context
 def qc_compute_psd(ctx, chunk_size):
-    """Computes the PSD jobs, saves results as NetCDF files.
+    """Compute the PSD jobs (psd_N), saved as NetCDF files.
        Based on New or Modified files identified by the new_jobs step."""
     from ..s20_psd_compute import main
     run_threaded(main, ctx, chunk_size=chunk_size)
@@ -2659,7 +2660,7 @@ def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
 @qc.command(name='compute_psd_rms')
 @click.pass_context
 def qc_compute_rms(ctx):
-    """Computes the RMS from PSD NetCDF files."""
+    """Compute the RMS in frequency bands from the PSDs (psd_rms_N)."""
     from ..s21_psd_compute_rms import main
     run_threaded(main, ctx)
 
@@ -2805,7 +2806,7 @@ def utils():
 @click.option('-a', '--all', is_flag=True, help='All Info')
 @click.pass_context
 def utils_bugreport(ctx, sys, modules, env, all):
-    """This command launches the Bug Report script."""
+    """Print system and package information for bug reports."""
     click.echo('Let\'s Bug Report MSNoise !')
     # click.echo('Working on %i threads' % ctx.obj['MSNOISE_threads'])
     from ..bugreport import main
@@ -2820,7 +2821,7 @@ def utils_bugreport(ctx, sys, modules, env, all):
 @click.option('--fast', default=False, is_flag=True,
               help='Run the fast smoke test suite (no real data needed)')
 def utils_test(prefix, tech, content, fast):
-    """Runs the test suite in a temporary folder.
+    """Run the test suite in a temporary folder.
 
     Use --fast for a quick smoke test that exercises the full workflow
     lifecycle using stub compute functions (no seismic data required,
@@ -2851,7 +2852,7 @@ def utils_test(prefix, tech, content, fast):
 
 @utils.command(name="jupyter")
 def utils_jupyter():
-    """Launches an jupyter notebook in the current folder"""
+    """Launch a Jupyter notebook in the current folder"""
     os.system("jupyter notebook --ip 0.0.0.0 --no-browser")
 
 

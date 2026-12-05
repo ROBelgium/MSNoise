@@ -411,5 +411,8 @@ def main(tech=None, hostname=None, username=None, password=None,
     create_indices(session, prefix)
 
     session.close()
-    print("Installation Done! - Go to Configuration Step!")
+    print("Project created. Next: set the data source and dates, e.g.\n"
+          "  msnoise datasource set local --uri /path/to/SDS\n"
+          "  msnoise config set global.startdate 2020-01-01\n"
+          "(see 'Getting started' in the documentation, or run 'msnoise admin').")
     return 0

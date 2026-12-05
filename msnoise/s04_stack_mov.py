@@ -53,7 +53,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from .core.db import connect, get_logger
-from .core.workflow import (get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.signal import validate_stack_data, rolling_mean_nan, rolling_stack
 from .core.io import xr_load_ccf_for_stack, xr_save_ccf
 from .core.signal import wiener_filt
@@ -78,6 +78,7 @@ def sample_rolled_stack(xx, mov_sample):
               .last(skipna=False)
               .dropna("times", how="all"))
 
+@resilient_worker
 def main(stype, loglevel="INFO"):
     """Computes the REF/MOV stacks.
 

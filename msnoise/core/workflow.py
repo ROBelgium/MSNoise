@@ -1,6 +1,7 @@
 """MSNoise workflow topology, job management, lineage resolution and scheduling."""
 
 __all__ = [
+    "resilient_worker",
     "build_movstack_datelist",
     "build_ref_datelist",
     "compute_rolling_ref",
@@ -1634,6 +1635,54 @@ def massive_insert_job(session, jobs):
     session.commit()
 
 
+# Refs of the jobs this process claimed (flag I) and has not finished yet;
+# used by resilient_worker to mark them Failed when the batch crashes.
+_CLAIMED_REFS: set = set()
+
+
+def resilient_worker(fn):
+    """Decorator for a worker ``main()``: when processing a batch raises,
+    mark that batch's jobs Failed (they would otherwise stay In progress)
+    and start again with the next jobs, instead of stopping the whole step.
+
+    An exception raised outside a batch (setup, configuration) is re-raised.
+    """
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        n_failed_batches = 0
+        while True:
+            _CLAIMED_REFS.clear()
+            try:
+                out = fn(*args, **kwargs)
+            except Exception:
+                refs = sorted(_CLAIMED_REFS)
+                if not refs or n_failed_batches >= 10000:
+                    raise
+                logger.exception(
+                    "Batch of %d job(s) failed; they are marked Failed "
+                    "('msnoise info -j' to list them, 'msnoise reset <step>' to "
+                    "retry). Continuing with the next jobs." % len(refs))
+                try:
+                    from .db import connect
+                    _s = connect()
+                    _s.query(Job).filter(Job.ref.in_(refs)).update(
+                        {"flag": "F"}, synchronize_session=False)
+                    _s.commit()
+                    _s.close()
+                except Exception:
+                    logger.error("Could not mark the failed jobs; stopping.")
+                    raise
+                n_failed_batches += 1
+                continue
+            if n_failed_batches:
+                logger.error("%d batch(es) failed in this run (jobs marked "
+                             "Failed)." % n_failed_batches)
+            return out
+    return wrapper
+
+
 def massive_update_job(session, jobs, flag="D"):
     """
     Routine to use a low level function to update much faster a list of
@@ -1654,6 +1703,8 @@ def massive_update_job(session, jobs, flag="D"):
     updated = False
     _now = datetime.datetime.now(datetime.timezone.utc)
     mappings = [{'ref': job.ref, 'flag': flag, 'lastmod': _now} for job in jobs]
+    if flag != "I":
+        _CLAIMED_REFS.difference_update(m['ref'] for m in mappings)
     max_retries = 10
     retry_count = 0
     session_reconnected = False
@@ -1952,6 +2003,8 @@ def get_next_job_for_step(
     )
     session.execute(upd)
     session.commit()
+    _CLAIMED_REFS.clear()
+    _CLAIMED_REFS.update(claimed_refs)
 
     return jobs, step
 
