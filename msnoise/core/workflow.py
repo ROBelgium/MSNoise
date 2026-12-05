@@ -1578,11 +1578,13 @@ def update_job(session, day, pair, jobtype, flag,
     else:
         # Never demote a Done job back to Todo, unless forced (new_jobs:
         # the data of that day changed and must be processed again)
-        if force or not (job.flag == "D" and flag == "T"):
+        if (force or not (job.flag == "D" and flag == "T")) and job.flag != flag:
             job.flag = flag
+            # lastmod = time of the last state change: propagation compares
+            # it with the upstream jobs to decide what to recompute
+            job.lastmod = datetime.datetime.now(datetime.timezone.utc)
         job.step_id = step_id
         job.priority = priority
-        job.lastmod = datetime.datetime.now(datetime.timezone.utc)
         job.lineage_id = _lineage_id
 
     if commit:
@@ -1650,7 +1652,8 @@ def massive_update_job(session, jobs, flag="D"):
     from sqlalchemy.exc import OperationalError, InvalidRequestError
 
     updated = False
-    mappings = [{'ref': job.ref, 'flag': flag} for job in jobs]
+    _now = datetime.datetime.now(datetime.timezone.utc)
+    mappings = [{'ref': job.ref, 'flag': flag, 'lastmod': _now} for job in jobs]
     max_retries = 10
     retry_count = 0
     session_reconnected = False

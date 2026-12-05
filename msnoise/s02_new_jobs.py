@@ -307,6 +307,42 @@ def propagate_stack_jobs_from_cc_done(session):
     return created + bumped
 
 
+def _ref_window(session, ref_step):
+    """(start, end, rolling) of a refstack step; start/end are ISO date
+    strings or None (open)."""
+    try:
+        b = str(get_config(session, "ref_begin", category="refstack",
+                           set_number=ref_step.set_number))
+        e = str(get_config(session, "ref_end", category="refstack",
+                           set_number=ref_step.set_number))
+    except Exception:
+        return None, None, False
+    if b.strip().startswith("-"):
+        return None, None, True
+    return (None if b.startswith("1970-01-01") else b[:10]), e[:10], False
+
+
+def _ref_inputs_changed(window, t_ref, cc_day_times):
+    """Is a Done REF older than a CC inside its period?
+
+    A rolling reference has no REF file: nothing to redo (new days get their
+    own jobs). Without a lastmod, assume it changed.
+    """
+    if window is None:
+        return True
+    start, end, rolling = window
+    if rolling:
+        return False
+    for day, t in cc_day_times:
+        if start and day < start:
+            continue
+        if end and day > end:
+            continue
+        if t_ref is None or t is None or t > t_ref:
+            return True
+    return False
+
+
 def propagate_refstack_jobs_from_cc_done(session):
     """
     From DONE CC jobs, create TODO refstack jobs with day="REF".
@@ -338,17 +374,24 @@ def propagate_refstack_jobs_from_cc_done(session):
         logger.warning("[--after cc] No active CC steps found.")
         return 0
 
-    # One query per cc_step for Done jobs
+    # One query per cc_step for Done jobs; keep the days and times so a
+    # Done REF is recomputed only when a CC inside its period changed
     done_cc_rows = []
+    cc_days: dict = {}   # (pair, cc_lineage_id) -> [(day, lastmod)]
     for cc_step in cc_steps:
         rows = (
-            session.query(Job.pair, Job.lineage_id)
+            session.query(Job.pair, Job.lineage_id, Job.day, Job.lastmod)
             .filter(Job.step_id == cc_step.step_id)
             .filter(Job.flag == "D")
-            .distinct()
             .all()
         )
-        done_cc_rows.extend(rows)
+        seen = set()
+        for r in rows:
+            cc_days.setdefault((r.pair, r.lineage_id), []).append(
+                (r.day, _naive(r.lastmod)))
+            if (r.pair, r.lineage_id) not in seen:
+                seen.add((r.pair, r.lineage_id))
+                done_cc_rows.append(r)
 
     if not done_cc_rows:
         session.commit()
@@ -367,6 +410,7 @@ def propagate_refstack_jobs_from_cc_done(session):
 
     # desired: (ref_step_id, "REF", pair, lineage_id) -> (jobtype, lineage_str)
     desired: dict = {}
+    triggers: dict = {}   # desired key -> {(pair, cc_lineage_id)}
 
     for ref_step in refstack_steps:
         # All DAG paths from root to this refstack step
@@ -397,6 +441,7 @@ def propagate_refstack_jobs_from_cc_done(session):
                 key = (ref_step.step_id, "REF", pair, lid)
                 if key not in desired:
                     desired[key] = (ref_step.step_name, refstack_lineage)
+                triggers.setdefault(key, set()).add((pair, row.lineage_id))
                 # no break: several filters (filter_1, filter_2, ...) lead
                 # from the same cc lineage to this refstack step, each is a
                 # separate lineage and needs its own REF job
@@ -410,14 +455,17 @@ def propagate_refstack_jobs_from_cc_done(session):
     # Bulk fetch existing refstack REF jobs
     ref_step_ids = list({k[0] for k in desired})
     existing_rows = (
-        session.query(Job.ref, Job.step_id, Job.pair, Job.lineage_id, Job.flag)
+        session.query(Job.ref, Job.step_id, Job.pair, Job.lineage_id, Job.flag,
+                      Job.lastmod)
         .filter(Job.step_id.in_(ref_step_ids))
         .filter(Job.day == "REF")
         .all()
     )
     existing_map: dict = {}
     for r in existing_rows:
-        existing_map[(r.step_id, "REF", r.pair, r.lineage_id)] = (r.ref, r.flag)
+        existing_map[(r.step_id, "REF", r.pair, r.lineage_id)] = (
+            r.ref, r.flag, _naive(r.lastmod))
+    windows = {st.step_id: _ref_window(session, st) for st in refstack_steps}
 
     to_insert = []
     to_bump_refs = []
@@ -436,8 +484,10 @@ def propagate_refstack_jobs_from_cc_done(session):
                 "lineage_id": lid,
             })
         else:
-            ref_pk, flag = existing
-            if flag != "T":
+            ref_pk, flag, t_ref = existing
+            if flag == "F" or (flag == "D" and _ref_inputs_changed(
+                    windows.get(step_id), t_ref,
+                    (d for k in triggers.get(key, ()) for d in cc_days.get(k, ())))):
                 to_bump_refs.append(ref_pk)
 
     created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
