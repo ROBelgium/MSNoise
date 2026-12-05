@@ -1,4 +1,27 @@
-"""MSNoise xarray I/O for all result types (CCF, MWCS, DTT, STR, WCT, DVV, PSD)."""
+"""Reading and writing results (NetCDF via xarray).
+
+Every result is a NetCDF file under ``OUTPUT/<lineage>/_output/``, named
+by moving stack, component and pair::
+
+    <lineage>/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc   (stacks, MWCS, dt/t...)
+    <lineage>/_output/REF/<comp>/<sta1>_<sta2>.nc           (references)
+    <lineage>/_output/daily/<comp>/<sta1>_<sta2>/<day>.nc   (daily CCFs)
+
+Each ``xr_save_*`` has an ``xr_get_*`` / ``xr_load_*`` counterpart that takes
+the same (root, lineage, pair, component, mov_stack) arguments and raises
+``FileNotFoundError`` when the result does not exist. Writers merge with an
+existing file (new times replace old ones), so recomputing a day updates it
+in place.
+
+- CCFs: :func:`xr_save_ccf`, :func:`xr_get_ccf`, daily: :func:`xr_save_ccf_daily`,
+  references: :func:`xr_save_ref`, :func:`xr_get_ref`
+- dv/v methods: MWCS (:func:`xr_save_mwcs`), dt/t (:func:`xr_save_dtt`),
+  stretching (:func:`xr_save_stretching`), wavelet (:func:`xr_save_wct`,
+  :func:`xr_save_wct_dtt`)
+- network dv/v: :func:`aggregate_dvv_pairs` (statistics over pairs, used
+  by the ``*_dvv`` steps), :func:`xr_save_dvv_agg`, :func:`xr_get_dvv_agg`
+- PSD: :func:`xr_save_psd`, :func:`xr_load_psd`, :func:`xr_save_rms`
+"""
 
 __all__ = [
     "aggregate_dvv_pairs",
@@ -248,6 +271,15 @@ def _pair_output_path(root, lineage, step_name, mov_stack, components,
     return os.path.join(*parts)
 
 def xr_save_ccf(root, lineage, step_name, station1, station2, components, mov_stack, taxis, new, overwrite=False):
+    """Write (or merge into) the moving-stack CCFs of one pair and component.
+
+    File: ``<root>/<lineage>/<step_name>/_output/<win>_<step>/<comp>/<sta1>_<sta2>.nc``.
+    New times replace existing ones unless ``overwrite`` (whole file
+    replaced).
+
+    :param new: :class:`xarray.DataArray` ``(times, taxis)`` named ``CCF``.
+    :returns: the merged DataArray (``None`` with ``overwrite``).
+    """
     path = os.path.join(root, *lineage, step_name, "_output",
                         "%s_%s" % (mov_stack[0], mov_stack[1]), "%s" % components)
     fn = "%s_%s.nc" % (station1, station2)
@@ -330,6 +362,10 @@ def xr_get_ccf_daily(root, lineage, step_name, station1, station2, components, d
 
 
 def xr_save_ref(root, lineage, step_name, station1, station2, components, taxis, new, overwrite=False):
+    """Write (or merge into) the reference CCF of one pair and component.
+
+    File: ``<root>/<lineage>/<step_name>/_output/REF/<comp>/<sta1>_<sta2>.nc``.
+    """
     path = os.path.join(root, *lineage, step_name, "_output",
                         "REF", "%s" % components)
     fn = "%s_%s.nc" % (station1, station2)
@@ -346,6 +382,15 @@ def xr_save_ref(root, lineage, step_name, station1, station2, components, taxis,
 
 
 def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_network=False):
+    """Load the reference CCF of one pair and component.
+
+    :param ignore_network: match the file by station and location only (the
+        wavelet step uses it for references written under another network
+        code).
+    :returns: :class:`xarray.DataArray` ``(taxis,)``.
+    :raises FileNotFoundError: no reference file (run ``msnoise cc
+        stack_refstack`` first, or ``cc rotate`` for R/T components).
+    """
     path = os.path.join(root, *lineage, "_output",
                         "REF", "%s" % components)
     # If ignore_network is True, strip the network code from the station names
@@ -1058,6 +1103,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     pair_dvv    = []   # list of (times_array, dv_array, err_array)
     pair_labels = []   # list of "sta1:sta2" strings
 
+    _missing = []   # (pair/comp) without a dt/t file: reported once below
     for comp, sta1, sta2 in [(c, s1, s2) for c in comps for s1, s2 in pairs]:
         # Filter by pair_type (classified with the actual component)
         pt = _classify_pair_type(sta1, sta2, comp)
@@ -1110,9 +1156,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                 ds.close()
 
         except FileNotFoundError as e:
-            logging.getLogger("msnoise").warning(
-                f"DTT file not found for {sta1}:{sta2}/{comp} "
-                f"(lineage={dtt_lineage}, mov_stack={mov_stack}): {e}")
+            logging.getLogger("msnoise").debug(f"DTT file not found: {e}")
+            _missing.append(f"{sta1}:{sta2}/{comp}")
             continue
         except Exception as e:
             import traceback
@@ -1132,6 +1177,12 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         pair_dvv.append((times, dv, err))
         pair_labels.append(f"{sta1}:{sta2}" if len(comps) == 1
                            else f"{sta1}:{sta2}:{comp}")
+
+    if _missing:
+        logging.getLogger("msnoise").info(
+            f"dv/v {parent_step_name} {mov_stack} {component} {pair_type}: "
+            f"{len(_missing)} pair/component(s) without dt/t results, skipped "
+            f"(e.g. {', '.join(_missing[:3])}).")
 
     if not pair_dvv:
         raise ValueError(
@@ -1271,6 +1322,10 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
 
 
 def psd_read_results(net, sta, loc, chan, datelist, format='PPSD', use_cache=True):
+    """Legacy (1.x) reader: merge daily PPSD ``.npz`` files from
+    ``PSD/NPZ/``. 2.x stores PSDs as NetCDF: use :func:`xr_load_psd`.
+    Kept for old projects; not used by the workflow.
+    """
     from obspy.signal import PPSD
     if loc == "--":
         loc = ""
@@ -1314,6 +1369,9 @@ def psd_read_results(net, sta, loc, chan, datelist, format='PPSD', use_cache=Tru
 
 
 def psd_ppsd_to_dataframe(ppsd):
+    """ObsPy PPSD → :class:`pandas.DataFrame` (rows: times, columns: period
+    bin centres, values: dB). See :func:`psd_ppsd_to_dataset` for xarray.
+    """
     from obspy import UTCDateTime
     ind_times = np.array(
         [UTCDateTime(t).datetime for t in ppsd.current_times_used])

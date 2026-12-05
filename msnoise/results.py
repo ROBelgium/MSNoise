@@ -1034,7 +1034,9 @@ class MSNoiseResult:
         ValueError
             If no ``cc_*`` or filter step is found in the lineage.
 
-        Example::
+        Examples
+        --------
+        ::
 
             r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)
 
@@ -1147,7 +1149,10 @@ class MSNoiseResult:
         from .core.io import xr_get_ref
         from .core.workflow import get_t_axis
 
-        lineage = self._lineage_through("refstack")
+        from .core.workflow import _strip_stack_from_lineage
+        # the REF is written under …/filter_N/refstack_M (no stack_N),
+        # even when the lineage reads …/stack_N/refstack_M
+        lineage = _strip_stack_from_lineage(self._lineage_through("refstack"))
         taxis = get_t_axis(self.params)
         root = self.output_folder
 
@@ -1772,7 +1777,9 @@ class MSNoiseResult:
         list of str
             Paths of files written.
 
-        Example::
+        Examples
+        --------
+        ::
 
             db = connect()
             r = MSNoiseResult.list(db, "mwcs_dtt_dvv")[0]

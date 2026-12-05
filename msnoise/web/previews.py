@@ -40,8 +40,11 @@ def _layer(p, cat):
 
 def _fig(data, title, xaxis=None, yaxis=None, note="", shapes=None, height=320,
          annotations=None, **layout):
-    lay = {"title": {"text": title, "font": {"size": 14}, "x": 0.01},
-           "margin": {"l": 56, "r": 16, "t": 40, "b": 44}, "height": height,
+    # title on top, legend on its own row just above the plot area
+    lay = {"title": {"text": title, "font": {"size": 14}, "x": 0.01,
+                     "y": 1, "yref": "container", "yanchor": "top",
+                     "pad": {"t": 8}},
+           "margin": {"l": 56, "r": 16, "t": 60, "b": 44}, "height": height,
            "xaxis": xaxis or {}, "yaxis": yaxis or {}, "shapes": shapes or [],
            "annotations": annotations or [],
            "legend": {"orientation": "h", "y": 1.0, "x": 1, "xanchor": "right",
@@ -97,6 +100,7 @@ def _response(order, wn_hz, btype, fs, freqs, zerophase):
 
 
 def preview_preprocess(p, ctx):
+    """Response of the preprocessing high-pass / low-pass (anti-alias) filters against the raw and target sampling rates."""
     pp = _layer(p, "preprocess")
     sr = _f(pp, "cc_sampling_rate", 20.0)
     hp, lp = _f(pp, "preprocess_highpass", 0.01), _f(pp, "preprocess_lowpass", 8.0)
@@ -137,6 +141,7 @@ def preview_preprocess(p, ctx):
 
 
 def preview_filter(p, ctx):
+    """The CC band-pass (order-8 Butterworth, as in the CC step) on the CC sampling rate, with the whitening band."""
     flt, cc, pp = _layer(p, "filter"), _layer(p, "cc"), _layer(p, "preprocess")
     fs = _f(cc, "cc_sampling_rate", 20.0)
     a, b = _f(flt, "freqmin", 0.1), _f(flt, "freqmax", 1.0)
@@ -203,6 +208,7 @@ def _synthetic_day(fs, seconds=3600, seed=1):
 
 
 def preview_cc(p, ctx):
+    """Effect of the time-domain normalisation (winsorizing, one-bit, RAMN) on a synthetic day of noise."""
     cc = _layer(p, "cc")
     fs = _f(cc, "cc_sampling_rate", 20.0)
     w = _f(cc, "winsorizing", 3.0)
@@ -295,6 +301,7 @@ def _project_start(p):
 
 
 def preview_stack(p, ctx):
+    """Timeline of the moving-stack windows (window length and step) around the project start."""
     import pandas as pd
     stk = _layer(p, "stack")
     ms = _s(stk, "mov_stack", []) or []
@@ -318,12 +325,13 @@ def preview_stack(p, ctx):
     note = ("Each bar is one moving-stack window; the result is labelled at the "
             "END of the window (▲). Successive windows overlap when the window "
             "is longer than the step.")
-    return [_fig(data, "Moving-stack windows", {"title": {"text": "Date"}},
+    return [_fig(data, "Moving-stack windows", {"title": {"text": ""}},
                  {"visible": False}, note, height=60 + 28 * max(y, 4),
                  hovermode="closest")]
 
 
 def preview_refstack(p, ctx):
+    """Reference period (fixed dates) or rolling window over the data availability."""
     import pandas as pd
     r, g = _layer(p, "refstack"), _layer(p, "global")
     rb, re_ = str(_s(r, "ref_begin")), str(_s(r, "ref_end"))
@@ -365,17 +373,19 @@ def preview_refstack(p, ctx):
                      "line": {"color": C["main"], "width": 8}})
     note = ("Grey: number of stations with data per day. Green: the reference "
             "period; it should cover a quiet, well-recorded interval.")
-    return [_fig(data, "Reference period and data", {"title": {"text": "Date"},
+    return [_fig(data, "Reference period and data", {"title": {"text": ""},
                                                      "range": rng, "type": "date"},
                  {"title": {"text": "Stations"}}, note, shapes, height=280,
                  annotations=ann)]
 
 
 def preview_global(p, ctx):
+    """Processing period over the data availability."""
     return preview_refstack_like_global(p, ctx)
 
 
 def preview_refstack_like_global(p, ctx):
+    """Shared drawing of a period over the data availability (global and fixed references)."""
     g = _layer(p, "global")
     av = ctx.get("availability")
     data = []
@@ -389,7 +399,7 @@ def preview_refstack_like_global(p, ctx):
     if not av:
         data.append({"x": [sd, ed], "y": [0, 0], "mode": "markers", "showlegend": False,
                      "marker": {"color": C["main"]}, "hoverinfo": "x"})
-    return [_fig(data, "Processing period and data", {"title": {"text": "Date"}, "range": rng,
+    return [_fig(data, "Processing period and data", {"title": {"text": ""}, "range": rng,
                                                        "type": "date"},
                  {"title": {"text": "Stations"}},
                  "Blue: startdate–enddate. Grey: stations with data per day "
@@ -462,10 +472,12 @@ def _lag_preview(p, ctx, cat, prefix, title, extra=None):
 
 
 def preview_mwcs_dtt(p, ctx):
+    """The dt/t lag window (static or distance-dependent) on a CCF of the project, or a synthetic one."""
     return _lag_preview(p, ctx, "mwcs_dtt", "dtt", "MWCS dt/t lag window")
 
 
 def preview_stretching(p, ctx):
+    """The stretching lag window and the CCF stretched by ``stretching_max``."""
     lay = _layer(p, "stretching")
     mx = _f(lay, "stretching_max", 0.02)
 
@@ -482,6 +494,7 @@ def preview_stretching(p, ctx):
 
 
 def preview_mwcs(p, ctx):
+    """MWCS windows over a CCF, and the MWCS band against the filter band."""
     m, flt = _layer(p, "mwcs"), _layer(p, "filter")
     t, y, lbl = _ccf(ctx, p)
     t, y = np.asarray(t), np.asarray(y)
@@ -517,6 +530,7 @@ def preview_mwcs(p, ctx):
 
 
 def preview_wavelet(p, ctx):
+    """WCT frequency band and resolution (voices per octave) against the filter band."""
     w = _layer(p, "wavelet")
     flt = _layer(p, "filter")
     a, b = _f(w, "wct_freqmin", 0.1), _f(w, "wct_freqmax", 1.0)
@@ -536,6 +550,7 @@ def preview_wavelet(p, ctx):
 
 
 def preview_wavelet_dtt(p, ctx):
+    """Wavelet dt/t lag window: static, or a number of cycles per frequency (``wct_codacycles``)."""
     wd, cc = _layer(p, "wavelet_dtt"), _layer(p, "cc")
     a, b = _f(wd, "wct_dtt_freqmin", 0.1), _f(wd, "wct_dtt_freqmax", 1.0)
     cyc, minlag = _f(wd, "wct_codacycles", 5), _f(wd, "wct_minlag", 5.0)
@@ -581,24 +596,28 @@ def _dvv_preview(ctx, title):
     for name, (x, y) in d["series"].items():
         data.append({"x": x, "y": y, "name": name, "mode": "lines+markers",
                      "line": {"width": 1.5}})
-    return [_fig(data, title, {"title": {"text": "Date"}},
+    return [_fig(data, title, {"title": {"text": ""}},
                  {"title": {"text": f"dv/v ({d.get('unit', '%')})"}},
                  d.get("note", ""), height=300)]
 
 
 def preview_mwcs_dtt_dvv(p, ctx):
+    """Network dv/v of this step, if computed."""
     return _dvv_preview(ctx, "Network dv/v (MWCS)")
 
 
 def preview_stretching_dvv(p, ctx):
+    """Network dv/v of this step, if computed."""
     return _dvv_preview(ctx, "Network dv/v (stretching)")
 
 
 def preview_wavelet_dtt_dvv(p, ctx):
+    """Network dv/v of this step, if computed."""
     return _dvv_preview(ctx, "Network dv/v (wavelet)")
 
 
 def preview_psd_rms(p, ctx):
+    """RMS frequency bands against the Nyquist frequency of the raw data."""
     lay = _layer(p, "psd_rms")
     import ast
     try:
@@ -627,6 +646,7 @@ def preview_psd_rms(p, ctx):
 
 
 def preview_psd(p, ctx):
+    """PPSD segment length and period limits against the data sampling rate."""
     lay = _layer(p, "psd")
     import ast
     try:
@@ -657,6 +677,7 @@ PREVIEWS = {k[len("preview_"):]: v for k, v in list(globals().items())
 
 
 def previews_for(category, p, ctx):
+    """Plotly figures for the step page of *category*; never raises."""
     fn = PREVIEWS.get(category)
     if fn is None:
         return []

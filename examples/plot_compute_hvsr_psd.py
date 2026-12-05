@@ -14,6 +14,7 @@ if "SPHINX_DOC_BUILD" in os.environ:
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import xarray as xr
 
 plt.style.use("ggplot")
 
@@ -39,14 +40,19 @@ def convert_to_velocity(df):
     vamp = np.sqrt(10.0 ** (df / 10.0) / w2f ** 2)
     return vamp
 
-# Load PSDs via MSNoiseResult.get_psd — returns xarray Dataset directly
-Z_ds = result.get_psd(seed_id="PF.FJS.00.HHZ")
-E_ds = result.get_psd(seed_id="PF.FJS.00.HHE")
-N_ds = result.get_psd(seed_id="PF.FJS.00.HHN")
+# Load PSDs via MSNoiseResult.get_psd: one Dataset per day, joined in time
+def load_psd(seed_id):
+    days = result.get_psd(seed_id=seed_id)
+    return xr.concat([days[d] for d in sorted(days)], dim="times")
 
-Z = convert_to_velocity(Z_ds.PSD.to_dataframe().unstack())
-E = convert_to_velocity(E_ds.PSD.to_dataframe().unstack())
-N = convert_to_velocity(N_ds.PSD.to_dataframe().unstack())
+
+Z_ds = load_psd("PF.FJS.00.HHZ")
+E_ds = load_psd("PF.FJS.00.HHE")
+N_ds = load_psd("PF.FJS.00.HHN")
+
+Z = convert_to_velocity(Z_ds.PSD.to_pandas())  # times x periods
+E = convert_to_velocity(E_ds.PSD.to_pandas())  # times x periods
+N = convert_to_velocity(N_ds.PSD.to_pandas())  # times x periods
 
 r = "6h"
 rZ = Z.resample(r).mean()

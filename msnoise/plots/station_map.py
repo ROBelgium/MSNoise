@@ -117,6 +117,8 @@ def _plot_pygmt(stations, coords, show=True, outfile=None):
 
 
 def main(show=True, outfile=None):
+    """Map of the used stations (PyGMT). Raises ``ImportError`` without
+    PyGMT."""
     db = connect()
     stations = get_stations(db, all=False)
     coords = [(sta.Y, sta.X) for sta in stations]

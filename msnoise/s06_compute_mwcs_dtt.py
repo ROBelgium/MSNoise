@@ -89,6 +89,12 @@ from .core.rotation import components_with_rotated
 
 @resilient_worker
 def main(loglevel="INFO"):
+    """Worker of ``msnoise cc dtt compute_mwcs_dtt``: fits dt/t on the MWCS delays (coda lag windows, coherence and error masks) for each pair and day.
+
+    Runs until no job of the category is To do. Wrapped by
+    :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is
+    marked Failed and the worker continues.
+    """
     logger = get_logger('msnoise.mwcs_dtt', loglevel, with_pid=True)
     logger.info('*** Starting: Compute DT/T ***')
     db = connect()

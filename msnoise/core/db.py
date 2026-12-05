@@ -1,4 +1,14 @@
-"""MSNoise database connection and logging utilities."""
+"""Database connection and logging.
+
+``db.ini`` (written by ``msnoise db init``) holds the database technology
+(SQLite, MySQL/MariaDB, PostgreSQL), the connection details and the table
+prefix. :func:`connect` returns a SQLAlchemy session; workers open their own
+session per process. :func:`get_logger` returns the ``msnoise`` logger used by
+every command.
+
+SQLite is fine for one worker; use MySQL/MariaDB or PostgreSQL (MSNoiseDB)
+for ``-t N`` parallel processing.
+"""
 
 __all__ = [
     "connect",
