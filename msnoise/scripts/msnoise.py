@@ -1992,16 +1992,32 @@ def show_workflow_graph(ctx):
     from ..core.workflow import get_link_scopes
     scopes = get_link_scopes(session)
 
+    cats = {n["id"]: n.get("category") for n in graph['nodes']}
+
     def _walk(nid, depth, parent=None):
-        mark = " (see above)" if nid in seen else ""
         via = scopes.get((names.get(parent), names.get(nid))) if parent else None
         via_txt = f"  [only after {' or '.join(sorted(via))}]" if via else ""
+        note = ""
+        descend = nid not in seen
+        if cats.get(nid) == "refstack" and cats.get(parent) == "filter":
+            # the reference is built from the filter's daily CCFs; its dv/v
+            # steps belong to the stacks it is paired with (shown there)
+            note = "  (reference; dv/v under the paired stacks)"
+            descend = False
+        elif cats.get(nid) == "refstack" and cats.get(parent) == "stack":
+            note = "  (paired reference)"
+            descend = True
+        elif nid in seen:
+            note = " (see above)"
         click.echo("  " + "    " * depth + ("└─ " if depth else "")
-                   + names.get(nid, str(nid)) + via_txt + mark)
-        if nid in seen:
+                   + names.get(nid, str(nid)) + via_txt + note)
+        if not descend:
             return
-        seen.add(nid)
-        for c in sorted(children.get(nid, []), key=lambda i: names.get(i, "")):
+        if cats.get(nid) != "refstack":
+            seen.add(nid)
+        order = {"stack": 0, "refstack": 1}
+        for c in sorted(children.get(nid, []),
+                        key=lambda i: (order.get(cats.get(i), 2), names.get(i, ""))):
             _walk(c, depth + 1, nid)
 
     for n in graph['nodes']:
