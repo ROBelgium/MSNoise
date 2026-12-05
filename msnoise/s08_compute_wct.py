@@ -91,7 +91,7 @@ import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
 from .core.rotation import components_with_rotated, is_rotated_only
-from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch,
+from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch,
                              get_step_successors, get_t_axis, is_next_job_for_step,
                              massive_update_job, propagate_downstream,
                              refstack_is_rolling, resolve_lineage_params)
@@ -353,12 +353,10 @@ def main(loglevel="INFO"):
                     continue
 
                 # ── Time filtering ───────────────────────────────────────
-                to_search = extend_days(days)
                 # rolling reference from the FULL series (independent of the
                 # job batching), then keep the days of this batch
                 data = data.dropna("times", how="all")
-                times_floor = data.coords["times"].values.astype("datetime64[D]")
-                mask = np.isin(times_floor, np.array(list(to_search), dtype="datetime64[D]"))
+                mask = labels_for_days(data.coords["times"].values, days, mov_stack)
                 if rolling_mode:
                     ref_rolling = compute_rolling_ref(
                         data, int(params.refstack.ref_begin), int(params.refstack.ref_end)

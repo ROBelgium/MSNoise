@@ -85,7 +85,7 @@ import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
-from .core.workflow import (resilient_worker, extend_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, extend_days, labels_for_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.io import xr_get_mwcs, xr_save_dtt
 from .core.compute import coda_lag_start
 from .core.rotation import components_with_rotated
@@ -172,9 +172,7 @@ def main(loglevel="INFO"):
                     continue
 
                 # ── Time filtering ───────────────────────────────────────
-                to_search = extend_days(days)
-                times_floor = ds.coords["times"].values.astype("datetime64[D]")
-                mask = np.isin(times_floor, np.array(list(to_search), dtype="datetime64[D]"))
+                mask = labels_for_days(ds.coords["times"].values, days, mov_stack)
                 ds = ds.isel(times=mask)
                 # Drop times where all MWCS values are NaN
                 ds = ds.dropna("times", how="all")
