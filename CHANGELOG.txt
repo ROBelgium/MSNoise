@@ -58,6 +58,12 @@ Defaults and checks (2026-12-05):
   while fixing tests during 2.0 development: dtt_mincoh 0.65 (was 0.5),
   dtt_maxerr 0.1 s (was 1.0 s); dtt_maxdtt 0.02 (was 1.0, i.e. no limit;
   1.6 limited dt to 0.1 s, about 2 % at 5 s lag).
+* IMPACT: preprocessing, sub-sample alignment of misaligned chunks: no
+  more per-chunk demean, detrend and 1 s taper before the shift (they left
+  offset steps and amplitude notches at every join of misaligned files),
+  and chunks shorter than 4 x preprocess_taper_length are no longer zeroed
+  before merging (zeros were interpolated into the day). The trend is
+  removed and restored, the ends are extended by odd reflection.
 * IMPACT: wavelet.wct_nt default 0.25 (was 5), the value of MATLAB
   wcoherence that the WCT code was ported from: nt = 5 underestimated dv/v
   by about 20 % on synthetic tests, at every noise level (the time
