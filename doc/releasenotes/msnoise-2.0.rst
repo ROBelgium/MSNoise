@@ -98,6 +98,10 @@ Station management:
 
     msnoise utils import-stationxml inventory.xml
     msnoise utils import-stationxml https://fdsn.org/.../query
+    msnoise utils import-stationxml big.xml -s "BE.UCC,BE.M*" -c "HH?"
+    msnoise station add BE.UCC BE.MEM --chan HHZ,HHE,HHN
+    msnoise station set "BE.*" used=N
+    msnoise station list
 
 Job utilities:
 
