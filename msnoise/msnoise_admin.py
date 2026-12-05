@@ -589,15 +589,13 @@ class ConfigSetView(BaseView):
     def create_set(self, category):
         """Create a new configuration set (and its workflow step)."""
         from .core.config import create_config_set
-        from .core.workflow import (create_workflow_steps_from_config_sets,
-                                    create_workflow_links_from_steps)
+        from .core.workflow import wire_new_config_sets
         set_number = create_config_set(self.session, category)
         if set_number is None:
             flash(f'Unknown configuration category "{category}"', 'error')
             return redirect(url_for('.index'))
         # keep the workflow in sync so the new set is actually used
-        create_workflow_steps_from_config_sets(self.session)
-        create_workflow_links_from_steps(self.session)
+        wire_new_config_sets(self.session)
         flash(f'Configuration set "{category}" #{set_number} created, with its '
               f'workflow step {category}_{set_number}. Check the links in the '
               f'Workflow Builder.', 'success')

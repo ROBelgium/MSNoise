@@ -701,6 +701,14 @@ def delete_config_set(session, set_name, set_number, cascade=False):
             ids = [s.step_id for s in steps]
             session.query(Job).filter(Job.step_id.in_(ids)).delete(
                 synchronize_session=False)
+            # downstream jobs whose lineage passes through the deleted step
+            from ..msnoise_table_def import Lineage
+            names = {s.step_name for s in steps}
+            lids = [l.lineage_id for l in session.query(Lineage).all()
+                    if names & set(l.lineage_str.split("/"))]
+            if lids:
+                session.query(Job).filter(Job.lineage_id.in_(lids)).delete(
+                    synchronize_session=False)
             session.query(WorkflowLink).filter(or_(
                 WorkflowLink.from_step_id.in_(ids),
                 WorkflowLink.to_step_id.in_(ids))).delete(
@@ -859,8 +867,7 @@ def copy_config_set(session, category, src_set, dst_set=None, overwrite=False):
                 name=r.name, category=category, set_number=dst_set,
                 value=r.value, param_type=r.param_type,
                 default_value=r.default_value, description=r.description,
-                units=r.units, possible_values=r.possible_values,
-                used_in=r.used_in, used=r.used))
+                units=r.units, possible_values=r.possible_values))
         session.commit()
     except Exception:
         session.rollback()

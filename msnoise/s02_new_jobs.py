@@ -356,13 +356,20 @@ def propagate_refstack_jobs_from_cc_done(session):
                     continue
                 if path_names[:len(cc_names)] != cc_names:
                     continue
+                # refstack is a sibling of stack: ignore graph paths that
+                # reach it through a stack step (legacy stack -> refstack
+                # links), they are not lineages refstack writes to
+                if any(n.startswith("stack_") for n in path_names[:-1]):
+                    continue
                 # This path extends the cc lineage to refstack_M
                 refstack_lineage = "/".join(path_names)
                 lid = _get_or_create_lineage_id(session, refstack_lineage)
                 key = (ref_step.step_id, "REF", pair, lid)
                 if key not in desired:
                     desired[key] = (ref_step.step_name, refstack_lineage)
-                break  # one matching path per refstack step per (pair, cc_lineage) is enough
+                # no break: several filters (filter_1, filter_2, ...) lead
+                # from the same cc lineage to this refstack step, each is a
+                # separate lineage and needs its own REF job
 
     logger.info(f"[--after cc] desired REFSTACK REF jobs: {len(desired)}")
     if not desired:
