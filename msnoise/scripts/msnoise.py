@@ -515,8 +515,8 @@ def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_
 @click.option("--network", "network_code", default=None, help="Network code filter ('*' = all)")
 @click.option("--channels", default=None, help="Channel filter, e.g. 'HH?' ('*' = all)")
 def datasource_add(name, uri, data_structure, auth_env, network_code, channels):
-    """Add a data source (assign it to stations in the admin or with
-    'msnoise utils import-stationxml -d ID')."""
+    """Add a data source (assign it with 'msnoise station set NET.STA
+    source=NAME' or 'msnoise utils import-stationxml -d ID')."""
     from ..core.stations import add_data_source, update_data_source
     db = connect()
     try:
@@ -559,6 +559,264 @@ def datasource_remove(name_or_id):
         db.query(DataSource).filter(DataSource.ref == ds.ref).delete()
         db.commit()
         click.echo(f"✓ Data source {ds.name!r} removed.")
+    finally:
+        db.close()
+
+
+# ── station ──────────────────────────────────────────────────────────────────
+# NET.STA patterns accept wildcards ('BE.*', '*.UCC'); matching is
+# case-insensitive. Only stations with used=Y are scanned and processed.
+
+_STATION_KEYS = {
+    "used": "used (Y/N)",
+    "loc": "location codes, comma separated, '--' = empty, '' = all",
+    "chan": "channel names, comma separated (HHZ,HHE,HHN), '' = all",
+    "x": "longitude (DEG) or easting (UTM)",
+    "y": "latitude (DEG) or northing (UTM)",
+    "altitude": "altitude, m",
+    "coordinates": "DEG or UTM",
+    "source": "data source name or id ('' = project default)",
+}
+
+
+def _match_stations(db, patterns, all_=True):
+    """Stations whose NET.STA matches one of *patterns* (fnmatch)."""
+    import fnmatch
+    from ..core.stations import get_stations
+    pats = [p.upper() for p in patterns]
+    return [s for s in get_stations(db, all=all_)
+            if any(fnmatch.fnmatchcase(f"{s.net}.{s.sta}".upper(), p)
+                   for p in pats)]
+
+
+def _station_value(db, key, value):
+    """Validate one ``key=value`` of 'station add/set'; return the DB value."""
+    from ..core.stations import get_data_source
+    if key == "used":
+        if value.upper() not in ("Y", "N", "1", "0", "TRUE", "FALSE"):
+            raise click.BadParameter(f"used={value!r}: use Y or N.")
+        return value.upper() in ("Y", "1", "TRUE")
+    if key in ("loc", "chan"):
+        return value.replace(" ", "") or None
+    if key in ("x", "y", "altitude"):
+        try:
+            return float(value)
+        except ValueError:
+            raise click.BadParameter(f"{key}={value!r} is not a number.")
+    if key == "coordinates":
+        if value.upper() not in ("DEG", "UTM"):
+            raise click.BadParameter("coordinates: DEG or UTM.")
+        return value.upper()
+    if key == "source":
+        if value in ("", "default"):
+            return None
+        ds = (get_data_source(db, id=int(value)) if value.isdigit()
+              else get_data_source(db, name=value))
+        if ds is None:
+            raise click.BadParameter(f"No data source {value!r} "
+                                     f"(see 'msnoise datasource list').")
+        return ds.ref
+    raise click.BadParameter(
+        f"Unknown key {key!r}. Keys: " + ", ".join(_STATION_KEYS))
+
+
+_STATION_ATTR = {"used": "used", "loc": "used_location_codes",
+                 "chan": "used_channel_names", "x": "X", "y": "Y",
+                 "altitude": "altitude", "coordinates": "coordinates",
+                 "source": "data_source_id"}
+
+
+@cli.group(cls=OrderedGroup)
+def station():
+    """Add, list, change and remove stations.
+
+    \b
+    Scan only a few stations of a large archive:
+      msnoise station add BE.UCC BE.MEM BE.RCHB --chan HHZ,HHE,HHN
+      msnoise scan_archive --init
+    """
+    pass
+
+
+@station.command(name="list")
+@click.argument("patterns", nargs=-1)
+@click.option("--used", "only_used", is_flag=True,
+              help="Only stations with used=Y.")
+def station_list(patterns, only_used):
+    """List stations (all, or those matching NET.STA patterns)."""
+    from ..core.stations import get_stations
+    from ..msnoise_table_def import DataAvailability
+    from sqlalchemy import func
+    db = connect()
+    try:
+        stas = (_match_stations(db, patterns) if patterns
+                else get_stations(db, all=True))
+        if only_used:
+            stas = [s for s in stas if s.used]
+        if not stas:
+            click.echo("No station" + (" matches." if patterns else
+                       " yet: 'msnoise station add NET.STA', "
+                       "'msnoise utils import-stationxml' or 'msnoise populate'."))
+            return
+        nda = dict(db.query(DataAvailability.net + "." + DataAvailability.sta,
+                            func.count()).group_by(DataAvailability.net,
+                                                   DataAvailability.sta).all())
+        click.echo(f"{'NET.STA':<14}{'used':<6}{'loc':<10}{'chan':<14}"
+                   f"{'X':>10}{'Y':>10}{'alt':>8} {'coord':<6}{'source':<8}files")
+        for s in stas:
+            key = f"{s.net}.{s.sta}"
+            click.echo(f"{key:<14}{'Y' if s.used else 'N':<6}"
+                       f"{s.used_location_codes or '*':<10}"
+                       f"{s.used_channel_names or '*':<14}"
+                       f"{(s.X or 0):>10.4f}{(s.Y or 0):>10.4f}"
+                       f"{(s.altitude or 0):>8.1f} {s.coordinates or '':<6}"
+                       f"{s.data_source_id or 1:<8}{nda.get(key, 0)}")
+        click.echo(f"{len(stas)} station(s), "
+                   f"{sum(1 for s in stas if s.used)} used.")
+    finally:
+        db.close()
+
+
+@station.command(name="add")
+@click.argument("stations", nargs=-1, required=True)
+@click.option("--loc", default=None,
+              help="Location codes, comma separated ('--' = empty). Default: all.")
+@click.option("--chan", default=None,
+              help="Channel names, comma separated (HHZ,HHE,HHN). Default: all.")
+@click.option("--x", "x", type=float, default=0.0,
+              help="Longitude (DEG) or easting (UTM).")
+@click.option("--y", "y", type=float, default=0.0,
+              help="Latitude (DEG) or northing (UTM).")
+@click.option("--altitude", type=float, default=0.0, help="Altitude, m.")
+@click.option("--coordinates", type=click.Choice(["DEG", "UTM"]),
+              default="DEG", show_default=True)
+@click.option("--source", default=None,
+              help="Data source name or id (default: the project default).")
+@click.option("--unused", is_flag=True, help="Add with used=N.")
+def station_add(stations, loc, chan, x, y, altitude, coordinates, source,
+                unused):
+    """Add stations NET.STA by hand, before or instead of scanning.
+
+    Only these stations' folders are scanned by 'msnoise scan_archive', so
+    a few stations of a large SDS archive are quick to scan. Coordinates
+    can come later from StationXML ('msnoise utils import-stationxml') or
+    'msnoise station set NET.STA x=… y=…'.
+    """
+    from ..msnoise_table_def import Station
+    db = connect()
+    try:
+        src = _station_value(db, "source", source) if source else None
+        added = []
+        for code in stations:
+            if code.count(".") != 1 or any(c in code for c in "*?["):
+                raise click.BadParameter(f"{code!r}: expected NET.STA "
+                                         f"(no wildcard).")
+            net, sta = code.upper().split(".")
+            if db.query(Station).filter(Station.net == net,
+                                        Station.sta == sta).first():
+                raise click.ClickException(
+                    f"{net}.{sta} exists: change it with "
+                    f"'msnoise station set {net}.{sta} key=value'.")
+            st = Station(net, sta, x, y, altitude, coordinates, not unused)
+            st.used_location_codes = _station_value(db, "loc", loc or "")
+            st.used_channel_names = _station_value(db, "chan", chan or "")
+            st.data_source_id = src
+            db.add(st)
+            added.append(f"{net}.{sta}")
+        db.commit()
+        click.echo(f"✓ Added {', '.join(added)}.")
+        if x == 0.0 and y == 0.0:
+            click.echo("  No coordinates: needed for distances and rotation. "
+                       "Import StationXML or use 'msnoise station set "
+                       "NET.STA x=… y=…'.")
+        click.echo("  Next: msnoise scan_archive --init")
+    finally:
+        db.close()
+
+
+@station.command(name="set")
+@click.argument("pattern")
+@click.argument("assignments", nargs=-1, required=True)
+def station_set(pattern, assignments):
+    """Change stations matching PATTERN: key=value pairs.
+
+    \b
+    Keys: used, loc, chan, x, y, altitude, coordinates, source.
+    Examples:
+      msnoise station set "*" used=N
+      msnoise station set BE.UCC used=Y chan=HHZ,HHE,HHN loc=--
+      msnoise station set "BE.*" source=fdsn_be
+    """
+    db = connect()
+    try:
+        stas = _match_stations(db, [pattern])
+        if not stas:
+            raise click.ClickException(f"No station matches {pattern!r} "
+                                       f"(see 'msnoise station list').")
+        changes = {}
+        for a in assignments:
+            if "=" not in a:
+                raise click.BadParameter(f"{a!r}: expected key=value.")
+            k, v = a.split("=", 1)
+            k = k.strip().lower()
+            changes[k] = _station_value(db, k, v.strip())
+        for s in stas:
+            for k, v in changes.items():
+                setattr(s, _STATION_ATTR[k], v)
+            if s.coordinates == "DEG" and not (-90 <= (s.Y or 0) <= 90
+                                               and -180 <= (s.X or 0) <= 180):
+                db.rollback()
+                raise click.ClickException(
+                    f"{s.net}.{s.sta}: x/y are not valid longitude/latitude.")
+        db.commit()
+        shown = {k: ("Y" if v else "N") if k == "used" else
+                 ("" if v is None else v) for k, v in changes.items()}
+        click.echo(f"✓ {len(stas)} station(s) updated: "
+                   + ", ".join(f"{k}={v}" for k, v in shown.items()))
+        if {"loc", "chan", "source"} & set(changes) or changes.get("used"):
+            click.echo("  Next: msnoise scan_archive --init, then msnoise new_jobs")
+        elif "used" in changes:
+            click.echo("  Unused stations get no new jobs; their existing "
+                       "results are kept.")
+    finally:
+        db.close()
+
+
+@station.command(name="remove")
+@click.argument("patterns", nargs=-1, required=True)
+@click.option("--force", is_flag=True,
+              help="Also delete their data availability (files are not touched).")
+def station_remove(patterns, force):
+    """Remove stations matching NET.STA patterns.
+
+    Stations with scanned data are kept unless --force: prefer
+    'msnoise station set NET.STA used=N'. Existing jobs and results are
+    not deleted.
+    """
+    from ..msnoise_table_def import DataAvailability, Station
+    db = connect()
+    try:
+        stas = _match_stations(db, patterns)
+        if not stas:
+            raise click.ClickException("No station matches "
+                                       + " ".join(patterns) + ".")
+        names = [f"{s.net}.{s.sta}" for s in stas]
+        for s in stas:
+            q = db.query(DataAvailability).filter(
+                DataAvailability.net == s.net, DataAvailability.sta == s.sta)
+            n = q.count()
+            if n and not force:
+                db.rollback()
+                raise click.ClickException(
+                    f"{s.net}.{s.sta} has {n} scanned file(s). Use "
+                    f"'msnoise station set {s.net}.{s.sta} used=N', or "
+                    f"--force to remove it and its data availability.")
+            if n:
+                q.delete(synchronize_session=False)
+            db.query(Station).filter(Station.ref == s.ref).delete(
+                synchronize_session=False)
+        db.commit()
+        click.echo(f"✓ Removed {', '.join(names)}.")
     finally:
         db.close()
 

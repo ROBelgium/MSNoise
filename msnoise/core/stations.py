@@ -140,7 +140,7 @@ def get_station(session, net, sta):
 
 
 def update_station(session, net, sta, X, Y, altitude, coordinates='UTM',
-                   instrument='N/A', used=1):
+                   instrument='N/A', used=None):
     """Updates or Insert a new Station in the database.
 
     .. seealso :: :class:`msnoise.msnoise_table_def.declare_tables.Station`
@@ -165,6 +165,8 @@ def update_station(session, net, sta, X, Y, altitude, coordinates='UTM',
     :param instrument: The instrument code, useful with PAZ correction
     :type used: bool
     :param used: Whether this station must be used in the computations.
+        ``None`` (default): True for a new station, unchanged for an
+        existing one (``msnoise station set … used=N`` is kept).
     """
 
     if coordinates == "DEG" and (not -90 <= Y <= 90 or not -180 <= X <= 180):
@@ -173,14 +175,16 @@ def update_station(session, net, sta, X, Y, altitude, coordinates='UTM',
     station = session.query(Station).filter(Station.net == net).\
         filter(Station.sta == sta).first()
     if station is None:
-        station = Station(net, sta, X, Y, altitude, coordinates, used)
+        station = Station(net, sta, X, Y, altitude, coordinates,
+                          True if used is None else used)
         session.add(station)
     else:
         station.X = X
         station.Y = Y
         station.altitude = altitude
         station.coordinates = coordinates
-        station.used = used
+        if used is not None:
+            station.used = used
     session.commit()
     return True
 
@@ -764,9 +768,10 @@ def import_stationxml(session, path_or_url, data_source_id=None,
                 existing.coordinates = "DEG"
                 if data_source_id is not None:
                     existing.data_source_id = data_source_id
-                if loc_str is not None:
+                # keep a selection made by hand ('msnoise station add/set')
+                if loc_str is not None and existing.used_location_codes is None:
                     existing.used_location_codes = loc_str
-                if chan_str is not None:
+                if chan_str is not None and existing.used_channel_names is None:
                     existing.used_channel_names = chan_str
                 updated += 1
                 logger.debug(

@@ -255,3 +255,36 @@ def test_export_dvv_needs_dvv_step(proj):
     res = run("utils", "export-dvv", "-m", "1", "-md", "1", ok=False)
     assert "does not end at a dv/v step" in res.output
     assert "Traceback" not in res.output
+
+
+def test_station_commands(proj):
+    run("datasource", "add", "fdsn_x", "--uri", "fdsn://https://example.org")
+    out = run("station", "add", "pf.css", "PF.FJS", "--chan", "HHZ,HHE,HHN",
+              "--loc", "00").output
+    assert "Added PF.CSS, PF.FJS" in out and "No coordinates" in out
+    assert "exists" in run("station", "add", "PF.CSS", ok=False).output
+    assert "no wildcard" in run("station", "add", "PF.*", ok=False).output
+
+    assert "2 station(s) updated: used=N" in run(
+        "station", "set", "pf.*", "used=N").output
+    run("station", "set", "PF.CSS", "used=Y", "x=55.7", "y=-21.2",
+        "source=fdsn_x", "chan=")
+    out = run("station", "list", "PF.CSS").output
+    assert "55.7000" in out and "*" in out and "1 used" in out
+    assert "valid longitude" in run("station", "set", "PF.CSS", "x=500",
+                                    ok=False).output
+    assert "Unknown key" in run("station", "set", "PF.CSS", "foo=1",
+                                ok=False).output
+    assert "No station matches" in run("station", "set", "XX.*", "used=N",
+                                       ok=False).output
+
+    # used=N survives a metadata update (populate, scan, YAML)
+    from msnoise.core.db import connect
+    from msnoise.core.stations import get_station, update_station
+    db = connect()
+    update_station(db, "PF", "FJS", 1.0, 2.0, 0.0, "DEG")
+    assert get_station(db, "PF", "FJS").used in (False, 0)
+    db.close()
+
+    assert "Removed PF.CSS, PF.FJS" in run("station", "remove", "PF.*").output
+    assert "No station yet" in run("station", "list").output

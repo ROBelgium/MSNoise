@@ -48,6 +48,17 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
+Stations from the command line (2026-12-05):
+
+* New ``msnoise station list|add|set|remove``. Add a few stations by hand
+  and ``scan_archive`` reads only their folders of a large archive.
+  ``set`` takes NET.STA wildcards and key=value (used, loc, chan, x, y,
+  altitude, coordinates, source).
+* ``used=N`` is kept when station metadata is updated (populate, project
+  YAML); it was reset to Y.
+* ``import-stationxml`` fills coordinates but keeps a channel/location
+  selection made by hand (it replaced it with every inventory channel).
+
 3-component multistation run (2026-12-05):
 
 * MSNoiseResult.get_ref read REF files under stack_N/refstack_M, where
