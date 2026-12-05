@@ -70,6 +70,18 @@ Robustness and CLI (red teams 2-3, 2026-12-05):
   create-set filter and the web New filter set point to add-band; copy-set
   adds the copy next to the original in the workflow; db upgrade wires only
   new categories and lists unwired sets; one global set per project.
+* Cron: a Done REF is redone only when a CC inside its period changed
+  (rolling: never); moving stacks longer than one day are redone when a CC
+  inside their window changed. Job lastmod is the time of the last state
+  change on every database (MySQL used to differ).
+* msnoise reset: --rule is applied (it was ignored), counts per step, hint
+  when Done jobs are kept. config set reports how many Done jobs used the
+  old value and the reset command; validates component lists and sampling
+  rates; names a missing set N.
+* run_workflow --from/--until follow the workflow graph (--until psd_rms
+  runs only psd and psd_rms).
+* dv/v plots with nothing to plot and station_map without PyGMT exit 1 with
+  a clear message; a warning for SQLite with several workers.
 
 Friendly interface and checks (2026-12-05):
 
