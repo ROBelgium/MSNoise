@@ -787,7 +787,8 @@ def _validate_config_row(row, raw):
             _dt.date.fromisoformat(v)
         except ValueError:
             if not (row.name in ("ref_begin", "ref_end")
-                    and v.lstrip("-").isdigit() and v.startswith("-")):
+                    and v.lstrip("-").isdigit()
+                    and (v.startswith("-") or (row.name == "ref_end" and int(v) == 0))):
                 allowed = ("YYYY-MM-DD or a negative integer (rolling)"
                            if row.name in ("ref_begin", "ref_end") else "YYYY-MM-DD")
                 raise ValueError(f"'{row.name}' expects {allowed}. Got {v!r}.")
@@ -1238,8 +1239,31 @@ def _load_step_config(db, step):
 
 
 
-def get_merged_params_for_lineage(db, orig_params, step_params, lineage):
+def cast_config_value(raw, param_type):
+    """Cast a stored config string like :func:`get_config_set_details` does."""
+    import ast
+    raw = "" if raw is None else str(raw)
+    pt = (param_type or "str").lower()
+    if pt == "bool":
+        return raw.strip() in ("True", "true", "Y", "y", "1")
+    if raw == "":
+        return "" if pt == "str" else None
+    if pt == "int":
+        return int(float(raw))
+    if pt == "float":
+        return float(raw)
+    if pt == "eval":
+        return ast.literal_eval(raw)
+    return raw
+
+
+def get_merged_params_for_lineage(db, orig_params, step_params, lineage,
+                                  overrides=None):
     """Build a :class:`~msnoise.params.MSNoiseParams` for the given lineage.
+
+    :param overrides: optional ``{(category, set_number): {name: (raw,
+        param_type)}}`` applied on top of the stored values without
+        touching the database (used to preview unsaved edits).
 
     Returns ``(lineage, lineage_names, MSNoiseParams)``.
     """
@@ -1248,6 +1272,17 @@ def get_merged_params_for_lineage(db, orig_params, step_params, lineage):
     lineage = [s for s in lineage if s.category not in {"global"}]
     lineage_names = [s.step_name for s in lineage]
     lineage_cfgs = [_load_step_config(db, s) for s in lineage]
+    if overrides:
+        for s, cfg in zip(lineage, lineage_cfgs):
+            for name, (raw, ptype) in overrides.get((s.category, s.set_number), {}).items():
+                try:
+                    v = cast_config_value(raw, ptype)
+                except (ValueError, SyntaxError, TypeError):
+                    continue
+                if v is None:
+                    cfg.pop(name, None)
+                else:
+                    cfg[name] = v
 
     # orig_params is now a single-layer MSNoiseParams; unwrap the global AttribDict
     global_attrib = (

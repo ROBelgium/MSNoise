@@ -1,0 +1,62 @@
+{% extends "web/base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Jobs</h1></div>
+<p class="lead-what">Each step works through jobs (a day, a station pair, a reference…). After changing parameters, recompute the step: the steps after it are recomputed too, since they use its results.</p>
+<div class="panel">
+<table class="tbl">
+  <thead><tr><th>Step</th><th>To do</th><th>Running</th><th>Done</th><th>Failed</th><th></th></tr></thead>
+  <tbody>
+  {% for st in steps %}{% set c = counts.get(st.step_name, {}) %}
+  <tr>
+    <td><a href="{{ url_for('web.step_page', step_name=st.step_name) }}" class="mono">{{ st.step_name }}</a></td>
+    <td>{{ c.get('T', 0) }}</td><td>{{ c.get('I', 0) }}</td><td>{{ c.get('D', 0) }}</td>
+    <td>{% if c.get('F', 0) %}<a href="{{ url_for('web.jobs', step=st.step_name, flag='F') }}" style="color:var(--err)">{{ c.get('F') }}</a>{% else %}0{% endif %}</td>
+    <td class="text-end">
+      <div class="d-inline-flex gap-1 acts-j">
+      {% if c.get('F', 0) %}
+      <form method="post" action="{{ url_for('web.jobs_reset', step_name=st.step_name) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-primary" name="which" value="failed" title="The {{ c.get('F') }} failed jobs back to To do">Retry {{ c.get('F') }} failed</button>
+      </form>{% endif %}
+      {% if c.get('D', 0) %}{% set dn = down.get(st.step_name, (0, 0)) %}
+      <details class="del">
+        <summary class="btn btn-sm btn-outline-secondary">Recompute</summary>
+        <form method="post" action="{{ url_for('web.jobs_reset', step_name=st.step_name) }}" class="del-pop panel text-start">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="downstream" value="1">
+          <p class="small mb-2">Set the {{ c.get('D') + c.get('F', 0) + c.get('I', 0) }} jobs of <b class="mono">{{ st.step_name }}</b>{% if dn[0] %} and the {{ dn[1] }} jobs of the {{ dn[0] }} step{{ 's' if dn[0] > 1 }} after it{% endif %} back to To do. They run again with the next <code>run_workflow</code>; files are overwritten.</p>
+          <button class="btn btn-sm btn-primary" name="which" value="all">Recompute</button>
+        </form>
+      </details>{% endif %}
+      </div>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="panel">
+  <div class="d-flex align-items-baseline gap-3 flex-wrap">
+    <h2 class="mb-0">{{ {'F': 'Failed', 'T': 'To do', 'I': 'Running', 'D': 'Done'}.get(flag, 'All') }} jobs{% if step_name %} of <span class="mono">{{ step_name }}</span>{% endif %}</h2>
+    <div class="btn-group btn-group-sm">
+      {% for k, lbl in [('F','Failed'),('T','To do'),('I','Running'),('D','Done'),('all','All')] %}
+      <a class="btn btn-outline-primary {{ 'active' if flag == k }}" href="{{ url_for('web.jobs', step=step_name, flag=k) }}">{{ lbl }}</a>{% endfor %}
+    </div>
+    {% if step_name %}<a class="small" href="{{ url_for('web.jobs', flag=flag) }}">all steps</a>{% endif %}
+  </div>
+  {% if rows %}
+  <table class="tbl mt-2">
+    <thead><tr><th>Day</th><th>Pair</th><th>Step</th><th>Lineage</th><th>Status</th><th>Updated</th></tr></thead>
+    <tbody>{% for j, sname, lin in rows %}
+      <tr><td class="mono">{{ j.day }}</td><td class="mono">{{ j.pair }}</td><td class="mono">{{ sname }}</td>
+          <td class="mono small muted">{{ lin or '' }}</td><td>{{ {'F': 'failed', 'T': 'to do', 'I': 'running', 'D': 'done'}.get(j.flag, j.flag) }}</td>
+          <td class="small muted">{{ j.lastmod.strftime('%Y-%m-%d %H:%M') if j.lastmod else '' }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% if rows|length == 200 %}<p class="muted small">First 200 shown.</p>{% endif %}
+  {% else %}<p class="muted mt-2 mb-0">No job here.</p>{% endif %}
+  {% if flag == 'F' and rows %}<p class="muted small mt-2 mb-0">Why a job failed is written in the log of the command that ran it (e.g. <code>msnoise utils run_workflow</code> output).</p>{% endif %}
+</div>
+{% endblock %}

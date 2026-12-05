@@ -312,9 +312,11 @@ def cli(ctx, threads, delay, custom, verbose, quiet):
               help='Enable the Flask/Werkzeug debugger (allows code execution; '
                    'never on a shared host).')
 def admin(port, host, debug):
-    """Start the web admin (http://127.0.0.1:5000 by default).
+    """Start the web interface (http://127.0.0.1:5000 by default).
 
-    Run it from the project folder (where db.ini is).
+    Step pages with live checks and previews of the parameters, workflow,
+    jobs, stations and results; raw tables under /admin/. Run it from the
+    project folder (where db.ini is).
     """
     from ..msnoise_admin import main
     main(port=port, host=host, debug=debug)
@@ -1021,6 +1023,130 @@ def config_sync():
     db.close()
 
 
+def _print_issues(issues):
+    icon = {"error": ("✗", "red"), "warning": ("⚠", "yellow"), "info": ("ℹ", "cyan")}
+    for i in issues:
+        sym, col = icon.get(i.level, ("-", None))
+        where = f" [{', '.join(i.steps)}]" if i.steps else ""
+        click.secho(f"{sym} {i.message}{where}", fg=col, err=i.level != "info")
+        if i.fix:
+            click.echo(f"    → {i.fix}", err=i.level != "info")
+
+
+@config.command(name='add-band')
+@click.argument('freqmin', type=float)
+@click.argument('freqmax', type=float)
+@click.option('--from-filter', 'from_filter', default=1, show_default=True,
+              help='Filter set whose branch is copied.')
+@click.pass_context
+def config_add_band(ctx, freqmin, freqmax, from_filter):
+    """Add a frequency band FREQMIN–FREQMAX (Hz) as a new processing branch.
+
+    Copies filter_N and everything downstream of it (stack, reference,
+    MWCS, stretching, wavelet, dv/v) with the band set to FREQMIN–FREQMAX,
+    so each band has its own dv/v parameters. Then recompute the
+    cross-correlations: msnoise reset cc -a -d && msnoise utils run_workflow
+    """
+    from ..core.actions import add_frequency_band
+    from ..core.db import connect
+    db = connect()
+    try:
+        names = add_frequency_band(db, freqmin, freqmax, from_filter)
+    except ValueError as e:
+        db.close()
+        raise click.ClickException(str(e))
+    click.echo(f"✓ New {freqmin:g}–{freqmax:g} Hz branch:")
+    for old, new in names.items():
+        click.echo(f"    {old:>20s} → {new}")
+    click.echo("  Check it: msnoise config check")
+    click.echo("  Compute it: msnoise reset cc -a -d && msnoise utils run_workflow")
+    db.close()
+
+
+@config.command(name='explain')
+@click.argument('name')
+@click.pass_context
+def config_explain(ctx, name):
+    """Explain a parameter: what it does, unit, default, value in every set,
+    and the current problems that involve it.
+
+    NAME is a parameter name (maxlag) or category.name (mwcs.freqmin).
+    """
+    from ..core.db import connect
+    from ..core.checks import check_project
+    from ..web import meta
+    db = connect()
+    try:
+        cat = None
+        if "." in name:
+            cat, name = name.split(".", 1)
+        q = db.query(Config).filter(Config.name == name)
+        if cat:
+            q = q.filter(Config.category == cat)
+        rows = q.order_by(Config.category, Config.set_number).all()
+        if not rows:
+            raise click.ClickException(f"No parameter named {name!r}. "
+                                       f"'msnoise config list' shows them all.")
+        for c in sorted({r.category for r in rows}):
+            r0 = next(r for r in rows if r.category == c)
+            unit = meta.UNITS.get(name, "")
+            click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else ""), bold=True)
+            click.echo(f"  {meta.definition(c, name) or r0.description or ''}")
+            click.echo(f"  type {r0.param_type}, default {r0.default_value!r}"
+                       + (f", one of {r0.possible_values}" if r0.possible_values else ""))
+            step_txt = meta.step_info(c).get("what", "")
+            if step_txt:
+                click.echo(f"  Step: {meta.step_info(c)['title']} — {step_txt}")
+            for r in rows:
+                if r.category == c:
+                    mark = "" if (r.value or "") == (r0.default_value or "") else "   (changed)"
+                    click.echo(f"    {c}_{r.set_number}: {r.value!r}{mark}")
+        issues = [i for i in check_project(db)
+                  if any(pp.split(".", 1)[-1] == name and (cat is None or pp.startswith(cat + "."))
+                         for pp in i.params)]
+        if issues:
+            click.echo("")
+            _print_issues(issues)
+    finally:
+        db.close()
+
+
+@config.command(name='check')
+@click.option('--json', 'as_json', is_flag=True, help='Print the issues as JSON.')
+@click.option('--all', 'show_info', is_flag=True, help='Also show remarks (info).')
+@click.pass_context
+def config_check(ctx, as_json, show_info):
+    """Check that the parameters work together.
+
+    Filter bands vs sampling rate and preprocessing, dv/v bands vs filters,
+    lag windows vs maxlag, components, reference period, workflow wiring,
+    data sources. Exit code 1 when errors are found.
+    """
+    from ..core.checks import check_project
+    from ..core.db import connect
+    db = connect()
+    try:
+        issues = check_project(db)
+    finally:
+        db.close()
+    shown = [i for i in issues if show_info or i.level != "info"]
+    if as_json:
+        import json
+        click.echo(json.dumps([i.as_dict() for i in shown], indent=1,
+                              ensure_ascii=False))
+    elif not shown:
+        click.secho("✓ No problem found.", fg="green")
+    else:
+        _print_issues(shown)
+        n = {l: sum(1 for i in issues if i.level == l)
+             for l in ("error", "warning", "info")}
+        click.echo(f"\n{n['error']} error(s), {n['warning']} warning(s), "
+                   f"{n['info']} remark(s)"
+                   + ("" if show_info else " (--all to show remarks)"))
+    if any(i.level == "error" for i in issues):
+        ctx.exit(1)
+
+
 @config.command(name='set',
                 context_settings={"ignore_unknown_options": True})
 @click.argument('key')
@@ -1274,7 +1400,12 @@ def create_set(ctx, set_name, wire):
         click.echo(f"✓ Config set {set_name}_{set_number} created "
                    f"(edit with 'msnoise config set {set_name}.{set_number}.<name> VALUE').")
         if wire:
-            n_steps, n_links, err = wire_new_config_sets(db)
+            from ..core.workflow import add_step_like
+            try:
+                _, n_links = add_step_like(db, set_name, set_number)
+                n_steps, err = 1, None
+            except ValueError as e:
+                n_steps, n_links, err = 0, 0, str(e)
             if err:
                 click.echo(f"⚠ Workflow wiring: {err}", err=True)
             else:
@@ -3140,9 +3271,11 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save):
 @click.option("--export-script", "export_script", default=None,
               metavar="PATH",
               help="Write a shell script to PATH instead of executing.")
+@click.option("--no-check", "no_check", is_flag=True,
+              help="Skip the project checks (msnoise config check) run first.")
 @click.pass_context
 def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
-                       on_failure, chunk_size, dry_run, export_script):
+                       on_failure, chunk_size, dry_run, export_script, no_check):
     """Run all workflow steps in topological order.
 
     Discovers active steps from the database, sorts them by dependency order,
@@ -3165,6 +3298,24 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     from ..core.workflow import run_workflow_plan, get_params
 
     session = connect()
+
+    if not no_check:
+        from ..core.checks import check_project
+        try:
+            _issues = check_project(session)
+        except Exception as e:  # never block the run on a checker bug
+            click.echo(f"⚠ project checks could not run: {e}", err=True)
+            _issues = []
+        _err = [i for i in _issues if i.level == "error"]
+        _warn = [i for i in _issues if i.level == "warning"]
+        if _err or _warn:
+            _print_issues(_err + _warn)
+        if _err:
+            click.echo(f"\n{len(_err)} error(s): fix them, or run with "
+                       f"--no-check.", err=True)
+            session.close()
+            ctx.exit(1)
+            return
 
     # Resolve HPC: CLI flag wins; otherwise read from config
     hpc_mode = hpc

@@ -1,0 +1,76 @@
+.. _web_interface:
+
+The web interface
+=================
+
+``msnoise admin``, run from the project folder, opens a web page at
+http://127.0.0.1:5000 to set up, check and follow a project. It changes the
+same database as the command line: use whichever is handier, or both.
+
+.. code-block:: sh
+
+    msnoise admin                    # this computer only
+    msnoise admin --port 5001
+    msnoise admin --host 0.0.0.0     # reachable from other machines: no login, trusted networks only
+
+Pages
+-----
+
+* **Overview** — a getting-started checklist for new projects, the
+  parameter checks (see below) and the progress of every step.
+* **Stations & data** — data sources, a station map and the number of
+  stations with data per day.
+* **Processing steps** (left column, in run order) — one page per step:
+  what the step does, its main parameters (the others are under
+  *Advanced*), units, defaults and help. Several parameter sets of the same
+  step (``mwcs_1``, ``mwcs_2``…) are reached with the numbers next to it.
+  The dot shows the state of its jobs: green done, blue to do, red failed.
+* **Workflow** — the graph of steps; *Add a frequency band* creates a
+  complete branch for a new band (same as ``msnoise config add-band``).
+* **Jobs** — job counts per step, *Retry failed* (``msnoise reset STEP``)
+  and *Recompute* (``msnoise reset STEP -a -d``), and the list of jobs.
+* **Results** — the network dv/v curves of every dv/v step.
+* **Tables** — the raw database tables, for expert edits.
+
+Checks and previews while you type
+----------------------------------
+
+On a step page, every change is checked **before it is saved**: the
+*Checks* panel lists what would not work with the new values, and the
+*What these values do* panel redraws interactive plots of their effect:
+
+* preprocessing and filters: the filter responses, the Nyquist frequency
+  and the bands used downstream;
+* cross-correlation: clipping / 1-bit / RAMN on a synthetic hour with an
+  earthquake, the whitened spectrum, the windows of a day;
+* MWCS, stretching, wavelet: the lag windows drawn on a reference
+  correlation of the project (a synthetic one before the first run), with
+  the dynamic lag computed from the real inter-station distances, the MWCS
+  windows, the largest tested stretch, the wavelet window at each frequency;
+* stacks and reference: which days enter each moving stack (labelled at the
+  end of the window), the rolling or fixed reference period over the data
+  availability;
+* dv/v steps: the network dv/v already computed.
+
+Nothing is written until *Save changes*. Saved values do not update results
+already computed: recompute the step from the *Jobs* page.
+
+Checking a project from the command line
+----------------------------------------
+
+The same checks run with:
+
+.. code-block:: sh
+
+    msnoise config check          # errors and warnings, exit code 1 on errors
+    msnoise config check --all    # also remarks
+    msnoise config check --json
+
+``msnoise utils run_workflow`` runs them first and stops on errors
+(``--no-check`` to skip). They cover, among others: filter bands against the
+sampling rate and the preprocessing band, dv/v bands inside their filter,
+lag windows against ``maxlag`` (static and dynamic), MWCS window length,
+components needed downstream (autocorrelations, rotation), the reference
+period against the processing period, rolling references overlapping the
+moving stacks, workflow steps that never get jobs, missing data sources,
+stations or responses.

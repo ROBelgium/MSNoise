@@ -1,0 +1,56 @@
+{% extends "web/base.html" %}
+{% block title %}Workflow{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Workflow</h1></div>
+<p class="lead-what">Each box is a step with its own parameters; arrows show which results feed which step. Each frequency band is its own branch. Click a box to edit it.</p>
+<div class="panel graph">
+<svg viewBox="0 0 {{ graph.width }} {{ graph.height }}" width="{{ graph.width }}" height="{{ graph.height }}" role="img" aria-label="Workflow graph">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" style="fill:var(--todo);stroke:none"/></marker></defs>
+  {% for e in graph.edges %}
+  {% set mx = (e.x1 + e.x2) / 2 %}
+  <path d="M{{ e.x1 }},{{ e.y1 }} C{{ mx }},{{ e.y1 }} {{ mx }},{{ e.y2 }} {{ e.x2 - 2 }},{{ e.y2 }}" marker-end="url(#arr)"/>
+  {% endfor %}
+  {% for n in graph.nodes %}
+  <a href="{{ url_for('web.step_page', step_name=n.name) }}" class="g-{{ n.group }}">
+    <rect x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="7" {% if not n.active %}stroke-dasharray="4 3"{% endif %}/>
+    <text x="{{ n.x + 10 }}" y="{{ n.y + 17 }}">{{ n.title }}</text>
+    <text class="nm" x="{{ n.x + 10 }}" y="{{ n.y + 32 }}">{{ n.name }}</text>
+    {% if n.band %}<text class="bd" x="{{ n.x + 10 }}" y="{{ n.y + 46 }}">{{ n.band }}</text>{% endif %}
+  </a>
+  {% endfor %}
+</svg>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-6">
+    <form class="panel" method="post" action="{{ url_for('web.add_band') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2>Add a frequency band</h2>
+      <p class="muted small">Copies the branch of an existing band (filter, stacks, reference, MWCS, stretching, wavelet, dv/v) with every band parameter set to the new values. The existing branch is not changed.</p>
+      <div class="row g-2 align-items-end">
+        <div class="col-4"><label class="form-label small" for="fmin">From (Hz)</label>
+          <input class="form-control form-control-sm" id="fmin" name="freqmin" type="number" step="any" min="0" required></div>
+        <div class="col-4"><label class="form-label small" for="fmax">To (Hz)</label>
+          <input class="form-control form-control-sm" id="fmax" name="freqmax" type="number" step="any" min="0" required></div>
+        <div class="col-4"><label class="form-label small" for="ff">Copy branch of</label>
+          <select class="form-select form-select-sm" id="ff" name="from_filter">
+          {% for n in graph.nodes if n.name.startswith('filter_') %}<option value="{{ n.name.rsplit('_',1)[1] }}">{{ n.name }}</option>{% endfor %}
+          </select></div>
+      </div>
+      <button class="btn btn-primary btn-sm mt-3" type="submit">Add band</button>
+      <span class="muted small ms-2">Same as <code>msnoise config add-band</code></span>
+    </form>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <h2>From the command line</h2>
+      <ul class="small mb-0">
+        <li><code>msnoise config show-workflow-graph</code> prints this graph.</li>
+        <li><code>msnoise config check</code> lists parameters that do not work together.</li>
+        <li><code>msnoise utils run_workflow --dry-run</code> shows what would run.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

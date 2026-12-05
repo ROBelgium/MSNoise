@@ -51,6 +51,8 @@ def get_app():
     global _ADMIN
     if _ADMIN is None:
         _ADMIN = create_admin_app()
+        from .web import register
+        register(app)
     return app
 
 
@@ -68,10 +70,6 @@ schema = declare_tables()
 # Logger
 logger = get_logger('msnoise.admin', loglevel="INFO")
 
-@app.route("/")
-def root_redirect_to_admin():
-    # Flask-Admin index lives at /admin/ (note trailing slash)
-    return redirect("/admin/", code=302)
 
 @app.route('/admin/job-stats')
 def job_stats():
@@ -601,7 +599,8 @@ class ConfigSetView(BaseView):
             flash(f'Unknown configuration category "{category}"', 'error')
             return redirect(url_for('.index'))
         # keep the workflow in sync so the new set is actually used
-        wire_new_config_sets(self.session)
+        from .core.workflow import add_step_like
+        add_step_like(self.session, category, set_number)
         flash(f'Configuration set "{category}" #{set_number} created, with its '
               f'workflow step {category}_{set_number}. Check the links in the '
               f'Workflow Builder.', 'success')
@@ -1094,7 +1093,7 @@ def create_admin_app():
 
     # Initialize Flask-Admin. flask-admin 2.x removed template_mode/base_template
     # in favour of theme objects; support both generations.
-    admin_kwargs = dict(name='MSNoise Admin', index_view=MSNoiseAdminIndexView())
+    admin_kwargs = dict(name='MSNoise Admin · tables', index_view=MSNoiseAdminIndexView())
     try:
         from flask_admin.theme import Bootstrap4Theme  # flask-admin >= 2
         admin_kwargs["theme"] = Bootstrap4Theme(swatch='cerulean')

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}MSNoise{% endblock %} · {{ project_dir }}</title>
+<script src="{{ url_for('web.static', filename='msnoise.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('web.static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('web.static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('web.static', filename='msnoise.css') }}">
+<script src="{{ url_for('web.static', filename='vendor/htmx/htmx.min.js') }}" defer></script>
+<script src="{{ url_for('web.static', filename='vendor/plotly/plotly-cartesian.min.js') }}" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Navigation">
+    <div class="brand"><b>MSNoise</b><span title="{{ project_dir }}">{{ project_dir }}</span>
+      <button class="btn btn-sm btn-outline-secondary menu-btn" type="button" aria-expanded="false"
+              onclick="const r=this.closest('.rail');r.classList.toggle('open');this.setAttribute('aria-expanded', r.classList.contains('open'))"><i class="bi bi-list"></i> Menu</button></div>
+    <nav class="nav-main">
+      <a href="{{ url_for('web.overview') }}" class="{{ 'on' if page == 'overview' }}"><i class="bi bi-house"></i>Overview</a>
+      <a href="{{ url_for('web.data') }}" class="{{ 'on' if page == 'data' }}"><i class="bi bi-broadcast-pin"></i>Stations &amp; data</a>
+      <a href="{{ url_for('web.parameters') }}" class="{{ 'on' if page == 'parameters' or page.startswith('step:') }}"><i class="bi bi-sliders"></i>Parameters</a>
+      <a href="{{ url_for('web.workflow') }}" class="{{ 'on' if page == 'workflow' }}"><i class="bi bi-diagram-3"></i>Workflow</a>
+      <a href="{{ url_for('web.jobs') }}" class="{{ 'on' if page == 'jobs' }}"><i class="bi bi-list-check"></i>Jobs
+        {% if n_failed %}<span class="badge rounded-pill" title="failed jobs">{{ n_failed }}</span>{% endif %}</a>
+      <a href="{{ url_for('web.results') }}" class="{{ 'on' if page == 'results' }}"><i class="bi bi-activity"></i>Results</a>
+    </nav>
+    <div class="rail-foot">
+      <a class="btn btn-sm btn-outline-secondary" href="/admin/" title="Raw database tables"><i class="bi bi-table"></i> Tables</a>
+      <button class="btn btn-sm btn-outline-secondary" onclick="msnToggleTheme()" title="Light / dark"><i class="bi bi-circle-half"></i></button>
+    </div>
+  </aside>
+  <main>
+    <div class="flash-wrap">
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}
+      <div class="alert alert-{{ cat if cat in ['success','danger','warning','info','secondary'] else 'info' }} py-2">{{ msg }}</div>
+    {% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('web.static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
+</body>
+</html>

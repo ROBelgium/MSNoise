@@ -1,0 +1,15 @@
+{% extends "web/base.html" %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Results</h1></div>
+<p class="lead-what">Network dv/v of every dv/v step. Zoom with the mouse, double-click to reset. For per-pair results use <code>MSNoiseResult</code> in Python.</p>
+{% for st, figs in blocks %}
+<div class="panel">
+  <div class="d-flex align-items-baseline gap-2"><h2>{{ st.step_name }}</h2>
+    <a class="small" href="{{ url_for('web.step_page', step_name=st.step_name) }}">parameters</a></div>
+  {% include "web/_figs.html" %}
+</div>
+{% else %}
+<div class="panel"><p class="mb-0 muted">No dv/v step in the workflow.</p></div>
+{% endfor %}
+{% endblock %}

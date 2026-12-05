@@ -1,0 +1,4 @@
+{% for f in figs %}
+<div class="fig" data-fig='{{ f|tojson_fig }}'></div>
+{% if f.note %}<p class="fig-note">{{ f.note }}</p>{% endif %}
+{% endfor %}

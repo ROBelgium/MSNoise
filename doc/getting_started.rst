@@ -146,21 +146,20 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
 
   .. code-block:: sh
 
-      msnoise config create-set filter          # also creates filter_2 in the workflow
-      msnoise config set filter.2.freqmin 1.0
-      msnoise config set filter.2.freqmax 2.0
-      msnoise reset cc -a -d
+      msnoise config add-band 1.0 2.0     # filter_2 + its own stack, REF, MWCS, stretching, WCT, dv/v
+      msnoise config check
+      msnoise reset cc -a -d              # the cross-correlation step applies the filters
       msnoise utils run_workflow
 
-  The cross-correlation step applies the filters, so a new band means
-  recomputing the cross-correlations (the existing band is recomputed too).
-  The new band reuses the MWCS/stretching/wavelet sets of the first one:
-  their frequency band (``mwcs.freqmin``/``freqmax``,
-  ``wavelet_dtt.wct_dtt_freqmin``…) must also fit 1–2 Hz, or create new
-  sets for them too (``msnoise config create-set mwcs``).
-
+  ``add-band`` copies the whole branch of ``filter_1`` and sets every band
+  parameter (MWCS, wavelet, dv/v) of the copy to 1–2 Hz.
+* Check the parameters at any time with ``msnoise config check``: it
+  reports bands outside their filter, lag windows longer than ``maxlag``,
+  missing components, reference periods outside the data, etc.
+  ``run_workflow`` runs it first.
 * Keep the project as a file: ``msnoise db export-yaml project.yaml``;
   rebuild it elsewhere with
   ``msnoise db init --tech 1 -y --from-yaml project.yaml``
   (see :doc:`workflow_000/005_configsets`).
-* Edit everything in a browser: ``msnoise admin`` (http://127.0.0.1:5000).
+* Set up, check and follow the project in a browser: ``msnoise admin``
+  (http://127.0.0.1:5000, see :doc:`web_interface`).
