@@ -58,6 +58,26 @@ def add_frequency_band(session, freqmin, freqmax, from_filter=1):
                     WorkflowStep.set_number == int(from_filter)).first())
     if base is None:
         raise ValueError(f"No workflow step filter_{from_filter}.")
+    from ..msnoise_table_def import Config
+    from .workflow import get_lineages_to_step_id
+    for s in session.query(WorkflowStep).filter(WorkflowStep.category == "filter"):
+        vals = {c.name: c.value for c in session.query(Config).filter(
+            Config.category == "filter", Config.set_number == s.set_number)}
+        try:
+            if abs(float(vals["freqmin"]) - freqmin) < 1e-9 and \
+                    abs(float(vals["freqmax"]) - freqmax) < 1e-9:
+                raise ValueError(f"{s.step_name} already uses {freqmin:g}–{freqmax:g} Hz.")
+        except (KeyError, TypeError):
+            pass
+    for path in get_lineages_to_step_id(session, base.step_id, include_self=True)[:1]:
+        for st in path:
+            if st.category in ("cc", "preprocess"):
+                sr = session.query(Config.value).filter(
+                    Config.category == st.category, Config.set_number == st.set_number,
+                    Config.name == "cc_sampling_rate").scalar()
+                if sr and freqmax >= float(sr) / 2:
+                    raise ValueError(f"{freqmax:g} Hz is at or above the Nyquist frequency "
+                                     f"({float(sr) / 2:g} Hz) of {st.step_name}.")
     down_ids, links = _downstream(session, base.step_id)
     steps = {s.step_id: s for s in session.query(WorkflowStep).all()}
     to_copy = [base] + [steps[i] for i in sorted(down_ids)]

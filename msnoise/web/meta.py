@@ -19,7 +19,8 @@ GROUPS = [
 STEPS = {
     "global": dict(group="setup", order=0, icon="sliders", title="Project settings",
                    what="Processing period, output folder, response folder and "
-                        "other settings shared by every step."),
+                        "other settings shared by every step.",
+                   essential=["startdate", "enddate", "output_folder", "response_path"]),
     "preprocess": dict(group="prep", order=10, icon="funnel", title="Preprocessing",
                        what="Reads the raw waveforms of each station and day, "
                             "merges and fills small gaps, removes the instrument "

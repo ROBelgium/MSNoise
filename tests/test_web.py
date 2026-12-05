@@ -69,3 +69,12 @@ def test_copy_set_stays_in_its_branch(client, project):  # noqa: F811
     assert (ids["refstack_2"], ids["mwcs_3"]) not in links
     assert (ids["mwcs_3"], ids["mwcs_dtt_2"]) not in links
     assert client.post("/parameters/global/new").status_code == 400
+
+
+def test_failed_save_keeps_edits(client, project):  # noqa: F811
+    from msnoise.core.config import get_config
+    r = client.post("/step/mwcs_1/save", data={"freqmin": "0.3", "freqmax": "abc"})
+    assert r.status_code == 400
+    assert b'value="0.3"' in r.data and b'value="abc"' in r.data
+    project.expire_all()
+    assert float(get_config(project, "freqmin", category="mwcs", set_number=1)) == 0.1

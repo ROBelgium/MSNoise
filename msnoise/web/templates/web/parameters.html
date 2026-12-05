@@ -23,7 +23,7 @@
   {% endif %}
   <div class="ptree-row g-{{ r.group }} {{ 'inactive' if not r.active }}" style="--d: {{ r.depth }}">
     <a class="setname" href="{{ url_for('web.step_page', step_name=r.name) }}">
-      <span class="chip">{{ r.name }}</span>
+      <span class="chip">{{ r.name }}</span>{% if r.band %}<span class="small muted">{{ r.band }}</span>{% endif %}
       {% if not r.has_step %}<span class="small" style="color:var(--warn)">not in the workflow</span>
       {% elif not r.active %}<span class="small muted">inactive</span>{% endif %}
     </a>

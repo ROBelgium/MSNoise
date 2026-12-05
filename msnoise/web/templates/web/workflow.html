@@ -4,7 +4,7 @@
 <div class="page-head"><h1>Workflow</h1></div>
 <p class="lead-what">Each box is a step with its own parameters; arrows show which results feed which step. Each frequency band is its own branch. Click a box to edit it.</p>
 <div class="panel graph">
-<svg viewBox="0 0 {{ graph.width }} {{ graph.height }}" width="100%" style="min-width: {{ (graph.width * 0.7)|int }}px; max-width: {{ graph.width }}px" role="img" aria-label="Workflow graph">
+<svg viewBox="0 0 {{ graph.width }} {{ graph.height }}" width="{{ graph.width }}" height="{{ graph.height }}" role="img" aria-label="Workflow graph">
   <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M0,0 L10,5 L0,10 z" style="fill:var(--todo);stroke:none"/></marker></defs>
   {% for e in graph.edges %}
@@ -15,7 +15,8 @@
   <a href="{{ url_for('web.step_page', step_name=n.name) }}" class="g-{{ n.group }}">
     <rect x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="7" {% if not n.active %}stroke-dasharray="4 3"{% endif %}/>
     <text x="{{ n.x + 10 }}" y="{{ n.y + 17 }}">{{ n.title }}</text>
-    <text class="nm" x="{{ n.x + 10 }}" y="{{ n.y + 31 }}">{{ n.name }}</text>
+    <text class="nm" x="{{ n.x + 10 }}" y="{{ n.y + 32 }}">{{ n.name }}</text>
+    {% if n.band %}<text class="bd" x="{{ n.x + 10 }}" y="{{ n.y + 46 }}">{{ n.band }}</text>{% endif %}
   </a>
   {% endfor %}
 </svg>
@@ -29,9 +30,9 @@
       <p class="muted small">Copies the branch of an existing band (filter, stacks, reference, MWCS, stretching, wavelet, dv/v) with every band parameter set to the new values. The existing branch is not changed.</p>
       <div class="row g-2 align-items-end">
         <div class="col-4"><label class="form-label small" for="fmin">From (Hz)</label>
-          <input class="form-control form-control-sm" id="fmin" name="freqmin" type="number" step="any" min="0" required placeholder="1.0"></div>
+          <input class="form-control form-control-sm" id="fmin" name="freqmin" type="number" step="any" min="0" required></div>
         <div class="col-4"><label class="form-label small" for="fmax">To (Hz)</label>
-          <input class="form-control form-control-sm" id="fmax" name="freqmax" type="number" step="any" min="0" required placeholder="2.0"></div>
+          <input class="form-control form-control-sm" id="fmax" name="freqmax" type="number" step="any" min="0" required></div>
         <div class="col-4"><label class="form-label small" for="ff">Copy branch of</label>
           <select class="form-select form-select-sm" id="ff" name="from_filter">
           {% for n in graph.nodes if n.name.startswith('filter_') %}<option value="{{ n.name.rsplit('_',1)[1] }}">{{ n.name }}</option>{% endfor %}
