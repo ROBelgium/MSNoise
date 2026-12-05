@@ -265,7 +265,7 @@ def create_config_set(session, set_name, set_number_hint=None):
     next_set_number = (max_set_number + 1) if max_set_number is not None else 1
 
     # Read the CSV file and add config entries
-    with open(config_file, 'r', newline='') as csvfile:
+    with open(config_file, 'r', newline='', encoding='utf-8') as csvfile:
         reader = csv.DictReader(csvfile)
         for row in reader:
             name = row['name']
