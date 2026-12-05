@@ -2382,9 +2382,11 @@ def get_done_lineages_for_category(session, category):
         if not lineage_str or lineage_str in seen:
             continue
         seen.add(lineage_str)
-        names = lineage_str_to_step_names(lineage_str)
-        # Guard: skip empty or single-entry lineages (global-only, no real steps)
-        if len(names) >= 2:
+        names = [n for n in lineage_str_to_step_names(lineage_str)
+                 if not n.startswith("global_")]
+        # single-step lineages are real (preprocess_1, psd_1); only an empty
+        # (global-only) lineage is skipped
+        if names:
             result.append(names)
     result.sort()
     return result

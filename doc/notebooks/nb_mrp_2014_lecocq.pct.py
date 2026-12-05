@@ -209,8 +209,8 @@ for key, ds, color in zip(keys, [dvv_all[k] for k in keys], colors):
     label = f"{ms[0]}/{ms[1]}"
     times = ds["times"].values.astype("M8[ms]").astype(object)
 
-    dvv  = ds["mean"].values * 100     # → %
-    err  = ds["std"].values  * 100
+    dvv  = ds["mean"].values          # already in %
+    err  = ds["std"].values
 
     ax_dvv.plot(times, dvv, color=color, lw=1.2, label=label)
     ax_dvv.fill_between(times, dvv - err, dvv + err,

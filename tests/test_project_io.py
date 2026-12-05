@@ -1,36 +1,43 @@
 """Tests for msnoise.core.project_io and msnoise.project.
 
-Unit tests cover:
-- scan_lineages: glob pattern reconstruction
-- build_params_from_project_yaml: layer extraction + meta-key stripping
-- _pair_from_stem: pair format conversion
-- LEVEL_GLOBS / LEVEL_CATEGORIES consistency
-
-Integration tests cover:
-- export_project → extract_archive → MSNoiseProject.from_project_dir → list()
-- params.yaml round-trip (written on first list(), reused on second)
-- Multi-lineage project (two filter sets)
+- scan_lineages: exact categories, lineage relative to the output folder
+- build_params_from_project_yaml: typed layers, global layer, CSV defaults
+- job reconstruction rules (_jobs_for_step)
+- export_project → extract_archive → MSNoiseProject.list()
 """
-import datetime
 import json
 import tarfile
 import tempfile
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 import pytest
+import xarray as xr
 import yaml
 
 from msnoise.core.project_io import (
+    ARCHIVE_OUTPUT,
     LEVEL_CATEGORIES,
-    LEVEL_GLOBS,
+    LEVEL_NEXT,
+    _jobs_for_step,
     _pair_from_stem,
     build_params_from_project_yaml,
     export_project,
     extract_archive,
     file_sha256,
+    imported_levels,
     scan_lineages,
 )
 from msnoise.project import MSNoiseProject
+
+PAIR = "BE.UCC.00_BE.MEM.00"
+
+
+def _nc(path, times):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    xr.Dataset({"v": ("times", np.zeros(len(times)))},
+               coords={"times": pd.to_datetime(times)}).to_netcdf(path)
 
 
 # ---------------------------------------------------------------------------
@@ -39,306 +46,215 @@ from msnoise.project import MSNoiseProject
 
 @pytest.fixture
 def simple_project(tmp_path):
-    """Minimal project tree with stack + refstack outputs for two filter sets."""
-    project_yaml = {
+    """project.yaml (no database) + outputs under OUT/ for two filters."""
+    doc = {
         "msnoise_project_version": 1,
-        "global_1": {
-            "startdate": "2014-01-01",
-            "enddate": "2014-12-31",
-            "output_folder": str(tmp_path),
-        },
-        "preprocess_1": {"after": "global_1", "cc_sampling_rate": 50.0},
-        "cc_1": {"after": "preprocess_1", "corr_duration": 3600.0},
-        "filter_1": {"after": "cc_1", "freqmin": 0.1, "freqmax": 1.0},
-        "filter_2": {"after": "cc_1", "freqmin": 1.0, "freqmax": 5.0},
-        "stack_1": {"after": "filter_1", "stack_method": "linear"},
-        "stack_2": {"after": "filter_2", "stack_method": "linear"},
-        "refstack_1": {"after": "filter_1", "stack_method": "linear"},
-        "refstack_2": {"after": "filter_2", "stack_method": "linear"},
+        "global_1": {"startdate": "2014-01-01", "enddate": "2014-01-03",
+                     "output_folder": "OUT"},
+        "preprocess_1": {"after": "global_1", "cc_sampling_rate": "50.0"},
+        "cc_1": {"after": "preprocess_1", "maxlag": "60"},
+        "filter_1": {"after": "cc_1", "freqmin": "0.1", "freqmax": "1.0"},
+        "filter_2": {"after": "cc_1", "freqmin": "1.0", "freqmax": "5.0"},
+        "stack_1": {"after": "filter_1", "mov_stack": "(('2D','1D'))"},
+        "stack_2": {"after": "filter_2"},
+        "refstack_1": {"after": "filter_1"},
+        "refstack_2": {"after": "filter_2"},
+        "mwcs_1": {"after": "refstack_1"},
+        "mwcs_dtt_1": {"after": "mwcs_1"},
     }
-    (tmp_path / "project.yaml").write_text(yaml.dump(project_yaml))
-
-    for filt in ("filter_1", "filter_2"):
-        filt_n = filt.split("_")[1]
-        for cat in (f"stack_{filt_n}", f"refstack_{filt_n}"):
-            out = (
-                tmp_path
-                / "global_1" / "preprocess_1" / "cc_1"
-                / filt / cat / "_output"
-            )
-            out.mkdir(parents=True)
-            (out / "BE.UCC..HHZ_BE.MEM..HHZ.nc").write_bytes(b"fake netcdf")
-
+    (tmp_path / "project.yaml").write_text(yaml.dump(doc))
+    out = tmp_path / "OUT" / "preprocess_1" / "cc_1"
+    days = ["2014-01-02", "2014-01-03", "2014-01-04"]   # window ends
+    for n in ("1", "2"):
+        f = out / f"filter_{n}"
+        _nc(f / f"stack_{n}" / "_output" / "1D_1D" / "ZZ" / f"{PAIR}.nc", days)
+        _nc(f / f"refstack_{n}" / "_output" / "REF" / "ZZ" / f"{PAIR}.nc",
+            ["2014-01-01"])
+        _nc(f / "_output" / "daily" / "ZZ" / PAIR / "2014-01-01.nc",
+            ["2014-01-01"])
+    m = out / "filter_1" / "stack_1" / "refstack_1" / "mwcs_1"
+    _nc(m / "_output" / "1D_1D" / "ZZ" / f"{PAIR}.nc", days)
+    _nc(m / "mwcs_dtt_1" / "_output" / "1D_1D" / "ZZ" / f"{PAIR}.nc", days)
     return tmp_path
 
 
 # ---------------------------------------------------------------------------
-# Unit tests — _pair_from_stem
+# Unit tests
 # ---------------------------------------------------------------------------
 
 class TestPairFromStem:
     def test_simple(self):
-        assert _pair_from_stem("BE.UCC..HHZ_BE.MEM..HHZ") == "BE.UCC..HHZ:BE.MEM..HHZ"
-
-    def test_only_first_underscore(self):
-        # Station names contain dots only; the separator is the single _
-        result = _pair_from_stem("NET.STA.00.HHZ_NET.STA.10.HHZ")
-        assert result == "NET.STA.00.HHZ:NET.STA.10.HHZ"
+        assert _pair_from_stem("BE.UCC.00_BE.MEM.00") == "BE.UCC.00:BE.MEM.00"
 
     def test_autocorrelation(self):
-        # Same station both sides
-        assert _pair_from_stem("BE.UCC..HHZ_BE.UCC..HHZ") == "BE.UCC..HHZ:BE.UCC..HHZ"
+        assert _pair_from_stem("BE.UCC.00_BE.UCC.00") == "BE.UCC.00:BE.UCC.00"
 
-
-# ---------------------------------------------------------------------------
-# Unit tests — scan_lineages
-# ---------------------------------------------------------------------------
 
 class TestScanLineages:
-    def test_finds_stack_dirs(self, simple_project):
-        results = scan_lineages(simple_project, "stack")
-        assert len(results) == 2
-        names = [r[0] for r in results]
-        assert ["global_1", "preprocess_1", "cc_1", "filter_1", "stack_1"] in names
-        assert ["global_1", "preprocess_1", "cc_1", "filter_2", "stack_2"] in names
+    def test_lineage_relative_to_output_folder(self, simple_project):
+        names = [r[0] for r in scan_lineages(simple_project / "OUT", "stack")]
+        assert names == [["preprocess_1", "cc_1", "filter_1", "stack_1"],
+                         ["preprocess_1", "cc_1", "filter_2", "stack_2"]]
 
-    def test_sorted_output(self, simple_project):
-        results = scan_lineages(simple_project, "stack")
-        names = [r[0] for r in results]
-        assert names == sorted(names)
+    def test_exact_category(self, simple_project):
+        root = simple_project / "OUT"
+        assert [r[0][-1] for r in scan_lineages(root, "mwcs")] == ["mwcs_1"]
+        assert [r[0][-1] for r in scan_lineages(root, "mwcs_dtt")] == ["mwcs_dtt_1"]
 
-    def test_refstack_dirs(self, simple_project):
-        results = scan_lineages(simple_project, "refstack")
-        assert len(results) == 2
+    def test_cc_is_filter_folders(self, simple_project):
+        got = [r[0] for r in scan_lineages(simple_project / "OUT", "cc")]
+        assert got == [["preprocess_1", "cc_1", "filter_1"],
+                       ["preprocess_1", "cc_1", "filter_2"]]
 
-    def test_missing_output_dir_excluded(self, tmp_path):
-        """Dirs without _output/ child must not appear."""
-        project_yaml = {"msnoise_project_version": 1}
-        (tmp_path / "project.yaml").write_text(yaml.dump(project_yaml))
-        # Create stack_1 dir but no _output inside
-        (tmp_path / "global_1" / "stack_1").mkdir(parents=True)
-        results = scan_lineages(tmp_path, "stack")
-        assert results == []
-
-    def test_empty_project(self, tmp_path):
-        (tmp_path / "project.yaml").write_text(yaml.dump({}))
+    def test_missing_output_excluded(self, tmp_path):
+        (tmp_path / "stack_1").mkdir()
         assert scan_lineages(tmp_path, "stack") == []
 
+    def test_missing_root(self, tmp_path):
+        assert scan_lineages(tmp_path / "nope", "stack") == []
 
-# ---------------------------------------------------------------------------
-# Unit tests — build_params_from_project_yaml
-# ---------------------------------------------------------------------------
 
 class TestBuildParams:
-    def test_layers_created(self, simple_project):
-        yaml_path = simple_project / "project.yaml"
-        lineage = [
-            "global_1", "preprocess_1", "cc_1", "filter_1", "stack_1"
-        ]
-        params = build_params_from_project_yaml(yaml_path, lineage)
-        assert params.lineage_names == lineage
-        assert params.global_.startdate == "2014-01-01"
-        assert params.preprocess.cc_sampling_rate == 50.0
-        assert params.stack.stack_method == "linear"
+    LIN = ["preprocess_1", "cc_1", "filter_2", "stack_2"]
+
+    def test_typed_layers(self, simple_project):
+        p = build_params_from_project_yaml(simple_project / "project.yaml",
+                                           self.LIN)
+        assert p.lineage_names == self.LIN
+        assert p.global_.startdate == "2014-01-01"
+        assert p.preprocess.cc_sampling_rate == 50.0
+        assert p.cc.maxlag == 60.0 and isinstance(p.cc.maxlag, float)
+        assert p.filter.freqmin == 1.0
+        assert p.stack.mov_stack == [("1D", "1D")]       # CSV default
+        assert isinstance(p.global_.hpc, bool)
+
+    def test_mov_stack_and_output_folder(self, simple_project):
+        p = build_params_from_project_yaml(
+            simple_project / "project.yaml",
+            ["preprocess_1", "cc_1", "filter_1", "stack_1"], "/x")
+        assert p.stack.mov_stack == [("2D", "1D")]
+        assert p.global_.output_folder == "/x"
 
     def test_meta_keys_stripped(self, simple_project):
-        """'after' and 'next_steps' must not appear as config values."""
-        yaml_path = simple_project / "project.yaml"
-        lineage = ["global_1", "preprocess_1", "cc_1", "filter_1", "stack_1"]
-        params = build_params_from_project_yaml(yaml_path, lineage)
-        layers = object.__getattribute__(params, "_layers")
-        for cat, layer in layers.items():
-            assert "after" not in layer, f"'after' leaked into {cat} layer"
-            assert "next_steps" not in layer, f"'next_steps' leaked into {cat} layer"
+        p = build_params_from_project_yaml(simple_project / "project.yaml",
+                                           self.LIN)
+        for cat, layer in object.__getattribute__(p, "_layers").items():
+            assert "after" not in layer, cat
 
-    def test_missing_step_gives_empty_layer(self, simple_project):
-        """Steps absent from project.yaml get an empty layer (graceful)."""
-        yaml_path = simple_project / "project.yaml"
-        lineage = ["global_1", "nonexistent_step_1"]
-        params = build_params_from_project_yaml(yaml_path, lineage)
-        assert params.lineage_names == lineage
 
-    def test_filter_layer(self, simple_project):
-        yaml_path = simple_project / "project.yaml"
-        lineage = ["global_1", "preprocess_1", "cc_1", "filter_2", "stack_2"]
-        params = build_params_from_project_yaml(yaml_path, lineage)
-        assert params.filter.freqmin == 1.0
-        assert params.filter.freqmax == 5.0
+class TestLevels:
+    def test_constants(self):
+        assert set(LEVEL_NEXT) == set(LEVEL_CATEGORIES)
+        assert LEVEL_CATEGORIES["psd"] == ["psd", "psd_rms"]
+
+    def test_imported_levels(self, simple_project):
+        assert imported_levels(simple_project) == ["cc", "stack", "mwcs"]
+
+
+class TestJobRules:
+    def test_stack_days_shifted_and_clipped(self, simple_project):
+        d = simple_project / "OUT/preprocess_1/cc_1/filter_1/stack_1"
+        # window ends 01-02..01-04, 1D step → days 01-01..01-03
+        assert _jobs_for_step("stack", d, "2014-01-01", "2014-01-03") == {
+            ("BE.UCC.00:BE.MEM.00", f"2014-01-0{i}") for i in (1, 2, 3)}
+        assert len(_jobs_for_step("stack", d, "2014-01-02", "2014-01-02")) == 1
+
+    def test_cc_refstack(self, simple_project):
+        f = simple_project / "OUT/preprocess_1/cc_1/filter_1"
+        assert _jobs_for_step("cc", f, None, None) == {
+            ("BE.UCC.00:BE.MEM.00", "2014-01-01")}
+        assert _jobs_for_step("refstack", f / "refstack_1", None, None) == {
+            ("BE.UCC.00:BE.MEM.00", "REF")}
+
+    def test_preprocess_psd_dvv(self, tmp_path):
+        pre = tmp_path / "preprocess_1"
+        (pre / "_output" / "2014-01-01").mkdir(parents=True)
+        (pre / "_output" / "2014-01-01" / "BE.UCC.00.mseed").write_bytes(b"")
+        assert _jobs_for_step("preprocess", pre, None, None) == {
+            ("BE.UCC.00", "2014-01-01")}
+        psd = tmp_path / "psd_1"
+        _nc(psd / "_output" / "daily" / "BE.UCC.00.HHZ" / "2014-01-01.nc",
+            ["2014-01-01"])
+        assert _jobs_for_step("psd", psd, None, None) == {
+            ("BE.UCC.00", "2014-01-01")}
+        dvv = tmp_path / "mwcs_dtt_dvv_1"
+        _nc(dvv / "_output" / "1D_1D" / "dvv_CC_ZZ.nc", ["2014-01-01"])
+        assert _jobs_for_step("mwcs_dtt_dvv", dvv, None, None) == {
+            ("ALL", "DVV")}
 
 
 # ---------------------------------------------------------------------------
-# Unit tests — LEVEL_GLOBS / LEVEL_CATEGORIES consistency
+# Integration — export → extract → MSNoiseProject.list()
 # ---------------------------------------------------------------------------
 
-class TestLevelConstants:
-    def test_same_keys(self):
-        assert set(LEVEL_GLOBS) == set(LEVEL_CATEGORIES)
+def _members(path):
+    import zstandard as zstd
+    with open(path, "rb") as fh:
+        with zstd.ZstdDecompressor().stream_reader(fh) as r:
+            with tarfile.open(fileobj=r, mode="r|") as tf:
+                return [m.name for m in tf]
 
-    def test_all_levels_have_categories(self):
-        for level, cats in LEVEL_CATEGORIES.items():
-            assert cats, f"LEVEL_CATEGORIES[{level!r}] is empty"
-
-    def test_wavelet_globs_match_category_names(self):
-        # Wavelet dirs are named wavelet_N / wavelet_dtt_N, not wct_*
-        for pattern in LEVEL_GLOBS["wavelet"]:
-            assert "wct_" not in pattern, (
-                f"LEVEL_GLOBS['wavelet'] still references wct_*: {pattern!r}"
-            )
-
-    def test_dvv_pattern_covers_all_dvv_cats(self):
-        dvv_cats = LEVEL_CATEGORIES["dvv"]
-        assert all("dvv" in c for c in dvv_cats)
-
-
-# ---------------------------------------------------------------------------
-# Integration tests — export → extract → MSNoiseProject.list()
-# ---------------------------------------------------------------------------
 
 class TestExportImportRoundtrip:
-    def test_export_creates_archive(self, simple_project):
+    def test_archive_layout(self, simple_project):
         out = simple_project / "level_stack.tar.zst"
         sha = export_project(simple_project, "stack", out)
-        assert out.exists()
-        assert len(sha) == 64  # hex sha256
+        assert len(sha) == 64
+        names = _members(out)
+        assert {"meta.yaml", "MANIFEST.json", "project.yaml"} <= set(names)
+        assert all(n.startswith(f"{ARCHIVE_OUTPUT}/preprocess_1/")
+                   for n in names if n.endswith(".nc"))
+        assert not any("params.yaml" in n for n in names)
+        assert not any("/mwcs_1/" in n or "/_output/daily/" in n
+                       for n in names)
+        # nothing written into the project
+        assert not list((simple_project / "OUT").rglob("params.yaml"))
 
-    def test_archive_contains_expected_members(self, simple_project):
-        import zstandard as zstd
-
+    def test_manifest_and_meta(self, simple_project):
         out = simple_project / "level_stack.tar.zst"
         export_project(simple_project, "stack", out)
-
-        with open(out, "rb") as fh:
-            dctx = zstd.ZstdDecompressor()
-            with dctx.stream_reader(fh) as r:
-                with tarfile.open(fileobj=r, mode="r|") as tf:
-                    names = [m.name for m in tf]
-
-        assert "meta.yaml" in names
-        assert "MANIFEST.json" in names
-        assert "project.yaml" in names
-        # params.yaml written alongside each step dir
-        assert any("stack_1/params.yaml" in n for n in names)
-        assert any("refstack_1/params.yaml" in n for n in names)
-        # actual output files
-        assert any("_output" in n and n.endswith(".nc") for n in names)
-
-    def test_manifest_sha256_correct(self, simple_project):
-        import zstandard as zstd
-
-        out = simple_project / "level_stack.tar.zst"
-        export_project(simple_project, "stack", out)
-
         with tempfile.TemporaryDirectory() as td:
-            td = Path(td)
-            with open(out, "rb") as fh:
-                dctx = zstd.ZstdDecompressor()
-                with dctx.stream_reader(fh) as r:
-                    with tarfile.open(fileobj=r, mode="r|") as tf:
-                        tf.extractall(td, filter="data")
+            root = extract_archive(out, td)
+            manifest = json.loads((root / "MANIFEST.json").read_text())
+            for rel, info in manifest.items():
+                assert file_sha256(root / rel) == info["sha256"], rel
+            assert yaml.safe_load((root / "meta.yaml").read_text())[
+                "entry_level"] == "stack"
+            doc = yaml.safe_load((root / "project.yaml").read_text())
+            assert doc["global_1"]["output_folder"] == ARCHIVE_OUTPUT
 
-            manifest = json.loads((td / "MANIFEST.json").read_text())
-            for rel_path, info in manifest.items():
-                actual = file_sha256(td / rel_path)
-                assert actual == info["sha256"], f"sha256 mismatch for {rel_path}"
-
-    def test_meta_yaml_content(self, simple_project):
-        import zstandard as zstd
-
-        out = simple_project / "level_stack.tar.zst"
-        export_project(simple_project, "stack", out)
-
-        with tempfile.TemporaryDirectory() as td:
-            td = Path(td)
-            with open(out, "rb") as fh:
-                dctx = zstd.ZstdDecompressor()
-                with dctx.stream_reader(fh) as r:
-                    with tarfile.open(fileobj=r, mode="r|") as tf:
-                        tf.extractall(td, filter="data")
-
-            meta = yaml.safe_load((td / "meta.yaml").read_text())
-            assert meta["entry_level"] == "stack"
-            assert "msnoise_version" in meta
-            assert "created_at" in meta
+    def test_empty_level_raises(self, simple_project):
+        with pytest.raises(FileNotFoundError):
+            export_project(simple_project, "dvv", simple_project / "x.tar.zst")
 
     def test_extract_and_list(self, simple_project):
         out = simple_project / "level_stack.tar.zst"
         export_project(simple_project, "stack", out)
-
-        with tempfile.TemporaryDirectory() as td:
-            root = extract_archive(out, td)
-            assert (root / "project.yaml").exists()
-
-            proj = MSNoiseProject.from_project_dir(root)
-            results = proj.list("stack")
-
-            assert len(results) == 2
-            categories = {r.category for r in results}
-            assert categories == {"stack"}
-            lineages = [r.lineage_names[-1] for r in results]
-            assert "stack_1" in lineages
-            assert "stack_2" in lineages
-
-    def test_params_yaml_written_on_first_list(self, simple_project):
-        out = simple_project / "level_stack.tar.zst"
-        export_project(simple_project, "stack", out)
-
         with tempfile.TemporaryDirectory() as td:
             root = extract_archive(out, td)
             proj = MSNoiseProject.from_project_dir(root)
-            proj.list("stack")  # triggers params.yaml creation
+            res = proj.list("stack")
+            assert [r.lineage_names[-1] for r in res] == ["stack_1", "stack_2"]
+            r = res[0]
+            assert r.output_folder == str(root / ARCHIVE_OUTPUT)
+            assert r.params.global_.output_folder == r.output_folder
+            assert r.params.stack.mov_stack == [("2D", "1D")]
+            assert len(proj.list("refstack")) == 2
+            assert proj.list("mwcs") == []
 
-            for cat in ("stack_1", "stack_2"):
-                params_path = (
-                    root
-                    / "global_1" / "preprocess_1" / "cc_1"
-                    / f"filter_{cat[-1]}" / cat / "params.yaml"
-                )
-                assert params_path.exists(), f"params.yaml missing for {cat}"
-
-    def test_params_yaml_reused_on_second_list(self, simple_project):
-        out = simple_project / "level_stack.tar.zst"
-        export_project(simple_project, "stack", out)
-
+    def test_multi_level_and_branches(self, simple_project):
         with tempfile.TemporaryDirectory() as td:
-            root = extract_archive(out, td)
+            for lv in ("cc", "stack", "mwcs"):
+                arc = simple_project / f"level_{lv}.tar.zst"
+                export_project(simple_project, lv, arc)
+                root = extract_archive(arc, td)
             proj = MSNoiseProject.from_project_dir(root)
-            proj.list("stack")
-
-            # Record mtime of params.yaml after first call
-            params_path = (
-                root / "global_1" / "preprocess_1" / "cc_1"
-                / "filter_1" / "stack_1" / "params.yaml"
-            )
-            mtime_1 = params_path.stat().st_mtime
-
-            proj.list("stack")  # second call — should reuse
-            mtime_2 = params_path.stat().st_mtime
-            assert mtime_1 == mtime_2, "params.yaml was re-written on second list()"
-
-    def test_output_folder_is_project_root(self, simple_project):
-        """MSNoiseResult.output_folder must point at project root, not step dir."""
-        out = simple_project / "level_stack.tar.zst"
-        export_project(simple_project, "stack", out)
-
-        with tempfile.TemporaryDirectory() as td:
-            root = extract_archive(out, td)
-            proj = MSNoiseProject.from_project_dir(root)
-            results = proj.list("stack")
-
-            for r in results:
-                assert r.output_folder == str(root), (
-                    f"output_folder {r.output_folder!r} ≠ project root {root!r}"
-                )
-
-    def test_refstack_results_discoverable(self, simple_project):
-        out = simple_project / "level_stack.tar.zst"
-        export_project(simple_project, "stack", out)
-
-        with tempfile.TemporaryDirectory() as td:
-            root = extract_archive(out, td)
-            proj = MSNoiseProject.from_project_dir(root)
-            results = proj.list("refstack")
-            assert len(results) == 2
+            assert imported_levels(root) == ["cc", "stack", "mwcs"]
+            assert len(proj.list("cc")) == 2
+            (m,) = proj.list("mwcs")
+            (b,) = m.branches()
+            assert b.category == "mwcs_dtt"
+            assert "mwcs_dtt" in object.__getattribute__(b.params, "_layers")
 
     def test_from_project_dir_raises_without_project_yaml(self, tmp_path):
         with pytest.raises(FileNotFoundError, match="project.yaml"):
