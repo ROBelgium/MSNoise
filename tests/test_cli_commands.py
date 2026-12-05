@@ -340,3 +340,19 @@ def test_config_unused_params(proj):
     assert "(no effect: stack_method is linear)" in out
     out = run("config", "check", "--all", ok=None).output
     assert "stack.pws_power = 3 has no effect: stack_method is linear" in out
+
+
+def test_db_upgrade_removes_obsolete_params(proj):
+    from msnoise.core.db import connect
+    from msnoise.msnoise_table_def import Config
+    db = connect()
+    db.add(Config(name="wct_maxdt", category="wavelet_dtt", set_number=1,
+                  value="0.5", default_value="1.0", param_type="float",
+                  description="", possible_values=""))
+    db.commit()
+    db.close()
+    out = run("db", "upgrade").output
+    assert "removed wavelet_dtt_1.wct_maxdt" in out and "'0.5'" in out
+    db = connect()
+    assert db.query(Config).filter(Config.name == "wct_maxdt").count() == 0
+    db.close()

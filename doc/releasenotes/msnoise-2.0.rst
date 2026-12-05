@@ -48,6 +48,10 @@ Highlights
   back to their 1.6 values, WCT time smoothing (``wct_nt`` 0.25) and a
   choice of linear or log WCT frequency grid, RAMN window, sub-sample
   alignment without taper. Details in the changelog.
+- **WCT users (earlier 2.0 versions):** the per-point delay limit is now
+  ``wavelet_dtt.wct_maxdtt`` (``|dt/t|``, as MWCS); ``wct_maxdt`` (``|dt|``
+  in s) is removed (``msnoise db upgrade`` removes it and prints its old
+  value). See :mod:`msnoise.s08_compute_wct`.
 - **Projects as files**: project YAML (``db init --from-yaml``,
   ``db export-yaml``), project archives, reproducible-paper bundles.
 - Python >= 3.10.

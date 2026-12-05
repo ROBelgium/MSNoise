@@ -1133,7 +1133,7 @@ def db_upgrade():
     )
     csv_files = sorted(glob.glob(os.path.join(config_dir, "config_*.csv")))
 
-    added = 0
+    added = removed = 0
     for csv_path in csv_files:
         # Derive category name from filename: config_cc.csv → "cc"
         category = os.path.basename(csv_path)[len("config_"):-len(".csv")]
@@ -1186,10 +1186,20 @@ def db_upgrade():
                     ))
                     added += 1
 
+        # parameters removed from MSNoise: drop them from the project
+        names = {row["name"] for row in rows}
+        gone = (db.query(Config).filter(Config.category == category)
+                .filter(~Config.name.in_(names)))
+        for g in gone:
+            click.echo(f"  removed {category}_{g.set_number}.{g.name} "
+                       f"(no longer a parameter; its value was {g.value!r})")
+            removed += 1
+        gone.delete(synchronize_session=False)
+
         db.commit()
 
-    click.echo(f"✓ DB upgrade complete: {added} new parameter(s) added across "
-               f"{len(csv_files)} categories.")
+    click.echo(f"✓ DB upgrade complete: {added} new parameter(s) added, "
+               f"{removed} removed, across {len(csv_files)} categories.")
     try:
         # Wire only categories new to this project (no step at all yet, e.g.
         # after a version that adds a step). Sets left unwired on purpose in
@@ -1545,11 +1555,8 @@ def config_explain(ctx, name):
                                        f"'msnoise config list' shows them all.")
         for c in sorted({r.category for r in rows}):
             r0 = next(r for r in rows if r.category == c)
-            from ..core.param_docs import level as _level
             unit = meta.unit(c, name)
-            lev = _level(c, name)
-            click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else "")
-                        + ("  [deprecated: not used]" if lev == "deprecated" else ""),
+            click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else ""),
                         bold=True)
             click.echo(f"  {meta.definition(c, name) or r0.description or ''}")
             click.echo(f"  type {r0.param_type}, default {r0.default_value!r}"

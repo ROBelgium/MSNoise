@@ -8,6 +8,18 @@ two time series in the time-frequency domain. The underlying CWT uses the
 Morlet wavelet following :footcite:t:`TorrenceCompo1998`. When ``wct_compute_dtt``
 is enabled, traveltime delays are measured following :footcite:t:`Mao2020`. The script supports parallel processing and interacts with a database to manage job statuses.
 
+.. warning::
+
+   **Changed for users of earlier 2.0 versions:** the delay limit of the
+   wavelet dt/t is now ``wavelet_dtt.wct_maxdtt``, a limit on ``|dt/t|`` per
+   point (default 0.02 = 2 %), as ``mwcs_dtt.dtt_maxdtt`` for MWCS. It
+   replaces ``wct_maxdt``, a limit on the absolute delay ``|dt|`` in s (default
+   1 s), now removed: it cut late lags more than early ones for the same
+   dv/v, and never acted above 1/(2·wct_maxdt) Hz (the WCT delay is at most
+   half a period). A dv/v larger than ``wct_maxdtt`` is rejected: raise it
+   for large changes. ``msnoise db upgrade`` removes ``wct_maxdt`` from
+   existing projects and prints its old value.
+
 Frequency grid and smoothing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

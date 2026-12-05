@@ -187,7 +187,6 @@ def _field(row):
             "unit": meta.unit(row.category, row.name),
             "kind": kind, "choices": pv_, "type": row.param_type,
             "essential": _level(row.category, row.name) == "essential",
-            "deprecated": _level(row.category, row.name) == "deprecated",
             "used_when": _depends_text(row.category, row.name),
             "unused": None,
             "order": row.ref}
@@ -356,9 +355,7 @@ def step_page(step_name, posted=None, errors=None):
     from ..core.checks import check_project
     step = _step(step_name)
     info = meta.step_info(step.category)
-    fields = sorted((f for f in (_field(r) for r in _config_rows(step.category,
-                                                                  step.set_number))
-                     if not f["deprecated"] or f["changed"]),
+    fields = sorted((_field(r) for r in _config_rows(step.category, step.set_number)),
                     key=lambda f: (not f["essential"], f["order"]))
     overrides, n_changed = None, 0
     if posted is not None:  # failed save: keep what the user typed
