@@ -1456,7 +1456,12 @@ def config_set(ctx, key, value):
             other = "preprocess" if category == "cc" else "cc"
             vals = {v for (v,) in db.query(Config.value).filter(
                 Config.category == other, Config.name == name)}
-            if vals and vals != {stored}:
+            def _f(v):
+                try:
+                    return float(v)
+                except (TypeError, ValueError):
+                    return v
+            if vals and {_f(v) for v in vals} != {_f(stored)}:
                 click.echo(f"   ⚠ {other}.cc_sampling_rate is {', '.join(sorted(vals))}: "
                            f"both must be equal (msnoise config set "
                            f"{other}.cc_sampling_rate {stored}).", err=True)
