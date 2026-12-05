@@ -138,11 +138,12 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
     )
 
     if n_plotted == 0:
-        logger.error("Nothing to plot: no dv/v data for pair_type=%s, "
-                     "components=%s. Check the lineage ids and that the dv/v "
-                     "step has run." % (pair_type, components))
         plt.close(fig)
-        return
+        from . import NothingToPlot
+        raise NothingToPlot(
+            "Nothing to plot: no dv/v data for pair_type=%s, components=%s. "
+            "Check the ids (filter, stack, ...) and that the dv/v step has run."
+            % (pair_type, components))
     if outfile:
         outfile = build_plot_outfile(
             outfile, "dvv_stretching", result.lineage_names,

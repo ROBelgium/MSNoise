@@ -98,8 +98,10 @@ def _plot_timeseries(result, mov_stacks, comp_list,
         % (",".join(comp_list), filterid, low, high, freq_label)
     )
     if n_plotted == 0:
-        logger.error("Nothing to plot: no dv/v data found for the requested "
-                     "components / mov_stacks.")
+        from . import NothingToPlot
+        raise NothingToPlot("Nothing to plot: no dv/v data found for the "
+                            "requested components / mov_stacks. Check the ids "
+                            "and that the dv/v step has run.")
     return fig
 
 

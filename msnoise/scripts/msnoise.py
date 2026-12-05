@@ -63,6 +63,16 @@ def run_threaded(main_func, ctx, *args, **kwargs):
     threads  = ctx.obj['MSNOISE_threads']
     delay    = ctx.obj['MSNOISE_threadsdelay']
     loglevel = ctx.obj['MSNOISE_verbosity']
+    if threads > 1:
+        try:
+            from ..core.db import read_db_inifile
+            if read_db_inifile().tech == 1:
+                click.echo("⚠ SQLite and several workers (-t > 1): workers will "
+                           "wait on database locks and may fail. Use MySQL or "
+                           "PostgreSQL (MSNoiseDB) for parallel processing.",
+                           err=True)
+        except Exception:
+            pass
     if threads == 1:
         main_func(*args, loglevel=loglevel, **kwargs)
     else:
@@ -2071,7 +2081,11 @@ def plot_station_map(ctx, show, outfile):
         from station_map import main # NOQA
     else:
         from ..plots.station_map import main
-    main(show, outfile)
+    try:
+        main(show, outfile)
+    except ImportError as e:
+        raise click.ClickException(f"{e} (pip install pygmt, or conda install "
+                                   f"-c conda-forge pygmt)")
 
 
 @cli.command(name='new_jobs')
@@ -2498,9 +2512,13 @@ def dtt_dvv_plot_mwcs(ctx, preprocessid, ccid, filterid, stackid, stackid_item,
         from dvv import main  # NOQA
     else:
         from ..plots.mwcs_dtt_dvv import main
-    main(preprocessid, ccid, filterid, stackid, stackid_item, refstackid,
-         mwcsid, mwcsdttid, dvvid=dvvid, components=comp,
-         dttname=dttname, pair_type=pair_type, show=show, outfile=outfile, loglevel=loglevel)
+    from ..plots import NothingToPlot
+    try:
+        main(preprocessid, ccid, filterid, stackid, stackid_item, refstackid,
+             mwcsid, mwcsdttid, dvvid=dvvid, components=comp,
+             dttname=dttname, pair_type=pair_type, show=show, outfile=outfile, loglevel=loglevel)
+    except NothingToPlot as e:
+        raise click.ClickException(str(e))
 
 
 @dtt_dvv_plot.command(name="stretching_dvv")
@@ -2521,9 +2539,13 @@ def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, stretchingid,
         from dvvs import main  # NOQA
     else:
         from ..plots.stretching_dvv import main
-    main(mov_stackid=mov_stack, components=comp, filterid=filterid,
-         stretchingid=stretchingid, dvvid=dvvid, pair_type=pair_type,
-         show=show, outfile=outfile, loglevel=loglevel)
+    from ..plots import NothingToPlot
+    try:
+        main(mov_stackid=mov_stack, components=comp, filterid=filterid,
+             stretchingid=stretchingid, dvvid=dvvid, pair_type=pair_type,
+             show=show, outfile=outfile, loglevel=loglevel)
+    except NothingToPlot as e:
+        raise click.ClickException(str(e))
 
 
 @dtt_dvv_plot.command(name="wavelet_dvv")
@@ -2550,9 +2572,13 @@ def dtt_dvv_plot_wct(ctx, filterid, comp, mov_stack, wctid, wctdttid, dvvid,
         from wavelet_dtt_dvv import main  # NOQA
     else:
         from ..plots.wavelet_dtt_dvv import main
-    main(mov_stackid=mov_stack, components=comp, filterid=filterid,
-         wctid=wctid, dttid=wctdttid, dvvid=dvvid, pair_type=pair_type,
-         visualize=visualize, ranges=ranges, show=show, outfile=outfile, loglevel=loglevel)
+    from ..plots import NothingToPlot
+    try:
+        main(mov_stackid=mov_stack, components=comp, filterid=filterid,
+             wctid=wctid, dttid=wctdttid, dvvid=dvvid, pair_type=pair_type,
+             visualize=visualize, ranges=ranges, show=show, outfile=outfile, loglevel=loglevel)
+    except NothingToPlot as e:
+        raise click.ClickException(str(e))
 
 
 
@@ -3591,7 +3617,9 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
 
     for i, step in enumerate(plan, 1):
         n = len(plan)
-        jobs_hint = f" ({step.job_count} T jobs)" if step.job_count else " (0 T jobs — may be a no-op)"
+        jobs_hint = (f" ({step.job_count} jobs to do)" if step.job_count
+                     else " (jobs come from the previous steps)" if i > 1
+                     else " (nothing to do)")
         click.echo(f"\n[{i:02d}/{n:02d}] {step.category}{jobs_hint}")
 
         argv = _step_argv(step)
