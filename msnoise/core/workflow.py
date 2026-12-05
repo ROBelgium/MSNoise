@@ -1435,15 +1435,17 @@ def propagate_downstream(session, batch: dict) -> int:
         # which paths apply.
         from ..s02_new_jobs import (propagate_mwcs_jobs_from_refstack_done,
                                      propagate_mwcs_jobs_from_stack_done)
-        total  = propagate_mwcs_jobs_from_refstack_done(session)
-        total += propagate_mwcs_jobs_from_stack_done(session)
+        _pairs = list({j.pair for j in batch["jobs"]}) or None
+        total  = propagate_mwcs_jobs_from_refstack_done(session, pairs=_pairs)
+        total += propagate_mwcs_jobs_from_stack_done(session, pairs=_pairs)
         return total
 
     if category == "refstack":
         # REF Done — create mwcs/stretching/wavelet for all (pair, day) combos
         # where Done stack jobs also exist (join logic inside the function).
         from ..s02_new_jobs import propagate_mwcs_jobs_from_refstack_done
-        return propagate_mwcs_jobs_from_refstack_done(session)
+        _pairs = list({j.pair for j in batch["jobs"]}) or None
+        return propagate_mwcs_jobs_from_refstack_done(session, pairs=_pairs)
 
     if category in ("mwcs_dtt", "stretching", "wavelet_dtt"):
         # DVV sentinel: day="DVV", pair="ALL"

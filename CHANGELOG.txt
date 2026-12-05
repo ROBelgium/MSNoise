@@ -81,7 +81,9 @@ Robustness and CLI (red teams 2-3, 2026-12-05):
   rates; names a missing set N.
 * Performance: after each CC batch, stack and REF jobs are created from
   the CC jobs of that batch's days only (it used to scan every Done CC job
-  of the project after every batch: quadratic in the project length).
+  of the project after every batch: quadratic in the project length);
+  likewise MWCS / stretching / wavelet jobs after a stack or REF batch
+  (that batch's pairs only).
 * run_workflow --from/--until follow the workflow graph (--until psd_rms
   runs only psd and psd_rms).
 * dv/v plots with nothing to plot and station_map without PyGMT exit 1 with

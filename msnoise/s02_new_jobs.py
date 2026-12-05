@@ -547,7 +547,7 @@ def propagate_refstack_jobs_from_cc_done(session, days=None):
     return created + bumped
 
 
-def propagate_mwcs_jobs_from_stack_done(session):
+def propagate_mwcs_jobs_from_stack_done(session, pairs=None):
     """
     Create TODO mwcs/stretching/wavelet jobs directly from Done stack jobs,
     for the case where stack is linked directly to a dv/v step (no refstack).
@@ -626,6 +626,7 @@ def propagate_mwcs_jobs_from_stack_done(session):
             .filter(Job.step_id == stack_step.step_id)
             .filter(Job.flag == "D")
             .filter(Job.day != "REF")
+            .filter(Job.pair.in_(pairs) if pairs else True)
             .all()
         )
         if not done_rows:
@@ -679,7 +680,7 @@ def propagate_mwcs_jobs_from_stack_done(session):
     return created + bumped
 
 
-def propagate_mwcs_jobs_from_refstack_done(session):
+def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
     """
     Create TODO mwcs/stretching/wavelet jobs when both sides of the join are Done.
 
@@ -701,7 +702,8 @@ def propagate_mwcs_jobs_from_refstack_done(session):
     Called by propagate_downstream for both stack and refstack completion, and
     via msnoise new_jobs --after refstack (or --after stack).
 
-    Performance: fully batched — no per-job DB round-trips.
+    Performance: fully batched — no per-job DB round-trips. *pairs* limits
+    the work to the station pairs of the batch a worker just finished.
     """
     Job = _Job
     WorkflowStep = _WorkflowStep
@@ -728,6 +730,7 @@ def propagate_mwcs_jobs_from_refstack_done(session):
             .filter(Job.step_id == ref_step.step_id)
             .filter(Job.flag == "D")
             .filter(Job.day == "REF")
+            .filter(Job.pair.in_(pairs) if pairs else True)
             .all()
         )
         if rows:
@@ -751,6 +754,7 @@ def propagate_mwcs_jobs_from_refstack_done(session):
             .filter(Job.step_id == stack_step.step_id)
             .filter(Job.flag == "D")
             .filter(Job.day != "REF")
+            .filter(Job.pair.in_(pairs) if pairs else True)
             .all()
         )
         by_pair: dict = {}
