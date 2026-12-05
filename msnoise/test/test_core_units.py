@@ -1681,9 +1681,9 @@ class TestCodaMaskAndWiener:
         mid = n // 2
         d = np.ones(n)
         apply_coda_mask(d, mid, 10.0, 40.0, sr)
-        # zeroed inner span = 2*round(10*12.5) = 250 samples
-        assert (d[mid - 125:mid + 125] == 0).all()
-        assert d[mid - 126] == 1 and d[mid + 125] == 1
+        # |lag| < round(10*12.5) = 125 samples zeroed, mirror-symmetric
+        assert (d[mid - 124:mid + 125] == 0).all()
+        assert d[mid - 125] == 1 and d[mid + 125] == 1
 
     def test_wiener_segments_split_on_time_gaps(self):
         import pandas as pd

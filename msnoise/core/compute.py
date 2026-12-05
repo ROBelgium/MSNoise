@@ -742,7 +742,9 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
 
         delta_err.append(e)
         delta_mcoh.append(np.real(mcoh))
-        time_axis.append(tmin + window_length / 2. + count * (step_samples/df))
+        # exact centre of the window's samples
+        time_axis.append(tmin + (count * step_samples
+                                 + (window_length_samples - 1) / 2.) / df)
         count += 1
 
         del fcur, fref

@@ -89,7 +89,7 @@ import scipy.optimize
 import scipy.signal
 
 from .core.db import connect, get_logger
-from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
+from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.signal import get_window, nextpow2
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs
 from .core.rotation import components_with_rotated, is_rotated_only
@@ -204,12 +204,12 @@ def main(loglevel="INFO"):
                 # todo = data.index.intersection()
                 # data = data.loc[todo]
 
-                to_search = extend_days(days)
-                # Drop all-NaN time steps, then keep the days of this batch.
+                # Drop all-NaN time steps, then keep the labels using data of
+                # this batch's days (labels_for_days).
                 # The rolling reference (Mode B) is computed on the FULL
                 # series first, so it does not depend on how jobs are batched.
                 data = data.dropna('times', how='all')
-                _keep = data.times.dt.floor('D').isin(to_search).values
+                _keep = labels_for_days(data.times.values, days, mov_stack)
                 if rolling_mode:
                     ref_rolling = compute_rolling_ref(
                         data, int(params.refstack.ref_begin), int(params.refstack.ref_end)
@@ -358,7 +358,10 @@ def main(loglevel="INFO"):
                         np.abs(chi2) / max(n_freq_valid - 1, 1) / np.maximum(Sw2v2, 1e-30)
                     )
 
-                    ti = -params.cc.maxlag + params.mwcs.mwcs_wlen / 2. + count * (step_samples/goal_sampling_rate)
+                    # exact centre of the window's samples on the lag axis
+                    ti = (taxis[0] + (count * step_samples
+                                      + (window_length_samples - 1) / 2.)
+                          / goal_sampling_rate)
                     # print("Finished processing t_center=", ti, "s")
                     output.append((ti, M, E, MCOH))
                     count += 1
