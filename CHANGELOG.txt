@@ -36,6 +36,10 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   (--dry-run, --from/--until, HPC mode, export as a shell script).
 * Projects as files: msnoise db init --from-yaml / db export-yaml (project
   YAML), project export/import archives, reproducible-paper bundles.
+* Every parameter is documented in one place (msnoise/config/*.csv):
+  description, unit, level, and when it is used (dependencies on other
+  parameters), shared by the web forms, msnoise config list/explain/check
+  and the parameter reference.
 * msnoise admin is a new web interface (parameters as the workflow tree,
   checks while typing, interactive previews, workflow, jobs, results);
   msnoise config check/explain/add-band/link and msnoise station from
@@ -48,6 +52,63 @@ Changes during 2.0 development, newest first, follow. Items marked IMPACT
 change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
+
+Defaults and checks (2026-12-05):
+
+New defaults apply to new projects and new config sets; existing projects
+keep their stored values (msnoise config explain NAME shows both).
+
+* IMPACT: mwcs.mwcs_wlen default 12 s (was 10 s): more than one period of the
+  default freqmin 0.1 Hz. config check warns only below one period (it
+  asked for two).
+* IMPACT: MWCS dt/t defaults back to the 1.6 values, which were changed
+  while fixing tests during 2.0 development: dtt_mincoh 0.65 (was 0.5),
+  dtt_maxerr 0.1 s (was 1.0 s); dtt_maxdtt 0.02 (was 1.0, i.e. no limit;
+  1.6 limited dt to 0.1 s, about 2 % at 5 s lag).
+* IMPACT: preprocessing, sub-sample alignment of misaligned chunks: no
+  more per-chunk demean, detrend and 1 s taper before the shift (they left
+  offset steps and amplitude notches at every join of misaligned files),
+  and chunks shorter than 4 x preprocess_taper_length are no longer zeroed
+  before merging (zeros were interpolated into the day). The trend is
+  removed and restored, the ends are extended by odd reflection.
+* IMPACT: wavelet.wct_nt default 0.25 (was 5), the value of MATLAB
+  wcoherence that the WCT code was ported from: nt = 5 underestimated dv/v
+  by about 20 % on synthetic tests, at every noise level (the time
+  smoothing mixes neighbouring lags). Existing projects keep their value.
+* New wavelet.wct_freq_grid: linear (default, wct_nptsfreq points, as
+  before) or log (wct_vpo per octave, as MATLAB / Mao et al. 2020;
+  wct_vpo was not used before). The wavelet dv/v averages over these
+  frequencies: linear leans on the high frequencies (lower scatter), log
+  weights every octave the same (consider dvv_freq_agg = median).
+* IMPACT: cc.ramn_window default 2.5 s (was 10 s): a quarter of the
+  longest period of the default band, so the full RAMN window is about
+  half of it (Bensen et al. 2007), as its description said.
+* PSD RMS bands reaching above the Nyquist frequency of the raw data are
+  integrated up to it (the PSD stops there; labels kept): config check
+  says so as info (was a warning), the worker logs it once per band. A
+  band entirely above Nyquist is a warning (no RMS).
+
+Parameter documentation, one source (2026-12-05):
+
+* The config CSVs carry a unit and a level (essential, advanced,
+  deprecated) per parameter; the web forms, config list/explain and the
+  parameter reference page read them (msnoise.core.param_docs). The web
+  essential lists and units moved out of msnoise/web/meta.py.
+* Parameters that only matter for some values of another one (pws_power
+  with stack_method=pws|tfpws, *_minlag with *_lag=static, wiener_* with
+  wienerfilt=Y, the refstack method with a fixed reference, ...): new
+  ``depends`` column. The web form greys them out live, config list/explain
+  mark them "no effect", config set reports what a change turns on or off,
+  config check --all lists changed values without effect, and the
+  parameter reference says "Used when ...".
+* Units checked against the code that reads every parameter (seconds x
+  sampling rate, km / (km/s), dt / lag, fractions): all consistent.
+  Labels and types fixed: wct_min_nonzero is a fraction (was labelled %),
+  wct_ns and wct_vpo are integers (the code truncated 5.5 to 5); the PSD
+  smoothing/step descriptions quoted ObsPy's coarser defaults (MSNoise's
+  are finer on purpose); stretching resolution is 2*max/(nsteps-1).
+* filter.used and wavelet_dtt.wct_width are marked deprecated (no code
+  reads them) and hidden in the web forms unless changed.
 
 Stations from the command line (2026-12-05):
 

@@ -1,5 +1,5 @@
-name,default,definition,type,possible_values
-freqmin,0.1,Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.,float,
-freqmax,1.0,High end of the MWCS band (Hz). Inside the filter band.,float,
-mwcs_wlen,10.0,"Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points; hold a few periods of ``freqmin``.",float,
-mwcs_step,2.0,Step between MWCS windows (s). Smaller than ``mwcs_wlen`` for overlapping windows.,float,
+name,default,definition,type,possible_values,unit,level,depends
+freqmin,0.1,Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.,float,,Hz,essential,
+freqmax,1.0,High end of the MWCS band (Hz). Inside the filter band.,float,,Hz,essential,
+mwcs_wlen,12.0,"Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of ``freqmin`` (12 s for the default 0.1 Hz).",float,,s,essential,
+mwcs_step,2.0,Step between MWCS windows (s). Smaller than ``mwcs_wlen`` for overlapping windows.,float,,s,essential,

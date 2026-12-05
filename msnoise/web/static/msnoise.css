@@ -106,6 +106,10 @@ main { padding: 28px 36px 80px; max-width: 1500px; width: 100%; }
 .param label { font-family: var(--bs-font-monospace); font-size: .9rem; font-weight: 500; }
 .param .unit { color: var(--ink-2); font-size: .82rem; margin-left: .35rem; }
 .param .help { color: var(--ink-2); font-size: .82rem; margin-top: 4px; max-width: 70ch; }
+.param .used-when { font-style: italic; }
+/* parameter with no effect for the current values (see core/param_docs.py) */
+.param.unused label, .param.unused .unit, .param.unused .mt-1 { opacity: .5; }
+.param .unused-why { color: var(--ink-2); font-size: .8rem; font-style: italic; margin-top: 2px; }
 .param .changed-mark { color: var(--accent); font-size: .78rem; margin-left: .5rem; }
 .param .err { color: var(--err); font-size: .82rem; margin-top: 4px; }
 .param .err:empty { display: none; }

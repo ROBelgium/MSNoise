@@ -324,3 +324,19 @@ def test_import_stationxml_filters(proj, tmp_path):
     assert "PF.FOR" not in out and "55.6800" in out
     assert "no station matches" in run(
         "utils", "import-stationxml", str(xml), "-s", "XX.*", "--no-save").output
+
+
+def test_config_unused_params(proj):
+    out = run("config", "set", "stack.pws_power", "3").output
+    assert "pws_power has no effect while stack_method is linear" in out
+    out = run("config", "set", "stack.stack_method", "pws").output
+    assert "Now used: pws_timegate, pws_power" in out
+    out = run("config", "set", "stack.stack_method", "linear").output
+    assert "Now without effect: pws_timegate, pws_power" in out
+    out = run("config", "list", "stack.1").output
+    assert "no effect: stack_method is linear" in out
+    out = run("config", "explain", "stack.pws_power").output
+    assert "Used when stack_method = pws or tfpws." in out
+    assert "(no effect: stack_method is linear)" in out
+    out = run("config", "check", "--all", ok=None).output
+    assert "stack.pws_power = 3 has no effect: stack_method is linear" in out

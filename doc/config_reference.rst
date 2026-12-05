@@ -19,29 +19,75 @@ Global
 
 Configuration set category: ``global``
 
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter             | Default    | Type  | Description                                                                                                                                                                                                  |
-+=======================+============+=======+==============================================================================================================================================================================================================+
-| ``response_path``     | inventory  | str   | Instrument correction file(s) location (path relative to db.ini), defaults to './inventory', i.e. a subfolder in the current project folder. All files in that folder will be parsed.                        |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``startdate``         | 1970-01-01 | str   | Start Date to process: [1970-01-01]='since beginning of the archive'                                                                                                                                         |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``enddate``           | 2100-01-01 | str   | Last day to process (YYYY-MM-DD). 2100-01-01 = no end.                                                                                                                                                       |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``crondays``          | 1          | str   | Number of days to monitor with scan_archive, typically used in cron (should be a float representing a number of days, or a string designating weeks, days, and/or hours using the format 'Xw Xd Xh')         |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``plugins``           |            | str   | Comma separated list of plugin names. Plugins names should be importable Python modules.                                                                                                                     |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``hpc``               | N          | bool  | Y: workers do not create the jobs of the next step; run ``msnoise new_jobs --after <category>`` between steps (``run_workflow --hpc`` does it). For schedulers that run each step as a separate job. *[Y/N]* |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``output_folder``     | OUTPUT     | str   | Folder in which all the results will be output (base of the folder structure)                                                                                                                                |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``fdsn_retries``      | 3          | int   | Number of retry attempts for transient FDSN/EIDA network errors (timeout etc)                                                                                                                                |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``fdsn_min_coverage`` | 0.5        | float | Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0)                                                                                            |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``fdsn_keep_raw``     | N          | bool  | Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching *[Y/N]*                                                                                  |
-+-----------------------+------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-global-response_path:
+
+``response_path``
+   str · default ``inventory`` · essential
+
+   Instrument correction file(s) location (path relative to db.ini), defaults to './inventory', i.e. a subfolder in the current project folder. All files in that folder will be parsed.
+
+.. _param-global-startdate:
+
+``startdate``
+   str · default ``1970-01-01`` · essential
+
+   Start Date to process: [1970-01-01]='since beginning of the archive'
+
+.. _param-global-enddate:
+
+``enddate``
+   str · default ``2100-01-01`` · essential
+
+   Last day to process (YYYY-MM-DD). 2100-01-01 = no end.
+
+.. _param-global-crondays:
+
+``crondays``
+   days · str · default ``1``
+
+   Number of days to monitor with scan_archive, typically used in cron (should be a float representing a number of days, or a string designating weeks, days, and/or hours using the format 'Xw Xd Xh')
+
+.. _param-global-plugins:
+
+``plugins``
+   str
+
+   Comma separated list of plugin names. Plugins names should be importable Python modules.
+
+.. _param-global-hpc:
+
+``hpc``
+   bool · default ``N`` · one of ``Y/N``
+
+   Y: workers do not create the jobs of the next step; run ``msnoise new_jobs --after <category>`` between steps (``run_workflow --hpc`` does it). For schedulers that run each step as a separate job.
+
+.. _param-global-output_folder:
+
+``output_folder``
+   str · default ``OUTPUT`` · essential
+
+   Folder in which all the results will be output (base of the folder structure)
+
+.. _param-global-fdsn_retries:
+
+``fdsn_retries``
+   int · default ``3``
+
+   Number of retry attempts for transient FDSN/EIDA network errors (timeout etc)
+
+.. _param-global-fdsn_min_coverage:
+
+``fdsn_min_coverage``
+   fraction · float · default ``0.5``
+
+   Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0)
+
+.. _param-global-fdsn_keep_raw:
+
+``fdsn_keep_raw``
+   bool · default ``N`` · one of ``Y/N``
+
+   Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching
 
 
 .. _preprocess_params:
@@ -51,27 +97,70 @@ Preprocessing
 
 Configuration set category: ``preprocess``
 
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter                   | Default                    | Type  | Description                                                                                                                                                                                         |
-+=============================+============================+=======+=====================================================================================================================================================================================================+
-| ``cc_sampling_rate``        | 20.0                       | float | Sampling Rate for the CrossCorrelation (in Hz)                                                                                                                                                      |
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``resampling_method``       | Decimate                   | str   | How the data are brought to ``cc_sampling_rate``: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). *[Lanczos/Decimate]*                                             |
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``preprocess_lowpass``      | 8.0                        | float | Anti-alias low-pass before resampling (Hz); below ``cc_sampling_rate``/2.                                                                                                                           |
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``preprocess_highpass``     | 0.01                       | float | High-pass applied in preprocessing (Hz); removes long-period drift before correlating.                                                                                                              |
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``preprocess_max_gap``      | 10.0                       | float | Preprocessing maximum gap length that will be filled by interpolation (in seconds)                                                                                                                  |
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``preprocess_taper_length`` | 20.0                       | float | Duration of the taper applied at the beginning and end of trace during the preprocessing, to allow highpass filtering (in seconds)                                                                  |
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``remove_response``         | N                          | bool  | Y: remove the instrument response (files in ``global.response_path``, or the stations' StationXML). *[Y/N]*                                                                                         |
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``response_prefilt``        | (0.005, 0.006, 30.0, 35.0) | eval  | Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) |
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``preprocess_components``   | E,N,Z                      | str   | Components to preprocess: ``Z`` only is enough for ZZ Cross-Correlation (CC) jobs, while ``E,N,Z`` is needed if e.g. SC jobs are desired.                                                           |
-+-----------------------------+----------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-preprocess-cc_sampling_rate:
+
+``cc_sampling_rate``
+   Hz · float · default ``20.0`` · essential
+
+   Sampling Rate for the CrossCorrelation (in Hz)
+
+.. _param-preprocess-resampling_method:
+
+``resampling_method``
+   str · default ``Decimate`` · one of ``Lanczos/Decimate`` · essential
+
+   How the data are brought to ``cc_sampling_rate``: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio).
+
+.. _param-preprocess-preprocess_lowpass:
+
+``preprocess_lowpass``
+   Hz · float · default ``8.0`` · essential
+
+   Anti-alias low-pass before resampling (Hz); below ``cc_sampling_rate``/2.
+
+.. _param-preprocess-preprocess_highpass:
+
+``preprocess_highpass``
+   Hz · float · default ``0.01`` · essential
+
+   High-pass applied in preprocessing (Hz); removes long-period drift before correlating.
+
+.. _param-preprocess-preprocess_max_gap:
+
+``preprocess_max_gap``
+   s · float · default ``10.0``
+
+   Preprocessing maximum gap length that will be filled by interpolation (in seconds)
+
+.. _param-preprocess-preprocess_taper_length:
+
+``preprocess_taper_length``
+   s · float · default ``20.0``
+
+   Duration of the taper applied at the beginning and end of trace during the preprocessing, to allow highpass filtering (in seconds)
+
+.. _param-preprocess-remove_response:
+
+``remove_response``
+   bool · default ``N`` · one of ``Y/N`` · essential
+
+   Y: remove the instrument response (files in ``global.response_path``, or the stations' StationXML).
+
+.. _param-preprocess-response_prefilt:
+
+``response_prefilt``
+   Hz · eval · default ``(0.005, 0.006, 30.0, 35.0)``
+
+   Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.)
+
+   *Used when remove_response = Y.*
+
+.. _param-preprocess-preprocess_components:
+
+``preprocess_components``
+   str · default ``E,N,Z`` · essential
+
+   Components to preprocess: ``Z`` only is enough for ZZ Cross-Correlation (CC) jobs, while ``E,N,Z`` is needed if e.g. SC jobs are desired.
 
 
 .. _cc_params:
@@ -81,61 +170,211 @@ Cross-Correlation
 
 Configuration set category: ``cc``
 
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter                                | Default | Type  | Description                                                                                                                                                                                                                                                                                          |
-+==========================================+=========+=======+======================================================================================================================================================================================================================================================================================================+
-| ``cc_sampling_rate``                     | 20.0    | float | Sampling Rate for the CrossCorrelation (in Hz)                                                                                                                                                                                                                                                       |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``cc_normalisation``                     | NO      | str   | Normalisation method for individual `corr_duration`) CCFs, default is not normalized (NO), but can be normalized based on the power of the two traces (POW), or by the maximum (MAX) or absolute maximum (ABSMAX) of the CCF *[NO/POW/MAX/ABSMAX]*                                                   |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``maxlag``                               | 120.0   | float | Lags kept in the CCFs: −maxlag…+maxlag (s). Must cover the coda windows used by the dv/v steps.                                                                                                                                                                                                      |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``corr_duration``                        | 1800.0  | float | Length of the windows a day is cut into before correlating (s); 1800 gives 48 windows per day, stacked into the daily CCF.                                                                                                                                                                           |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``overlap``                              | 0.0     | float | Overlap between consecutive windows, as a fraction of ``corr_duration`` (0 = none, 0.5 = half).                                                                                                                                                                                                      |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``winsorizing``                          | 3.0     | float | Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007)                                                                                                                                         |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``ramn_window``                          | 10.0    | float | RAMN window half-length in seconds (used when winsorizing=-2); rule of thumb: about a quarter of the maximum target period (full window about half the maximum period, Bensen et al. 2007)                                                                                                           |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``ramn_eqfilt``                          |         | str   | Optional earthquake-band filter 'fmin,fmax' in Hz: RAMN weights are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace                                                                                                                        |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``whitening``                            | A       | str   | Whiten Traces before cross-correlation: [A]ll (except for autocorr), [N]one, or only if [C]omponents are different *[A/N/C]*                                                                                                                                                                         |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``whitening_type``                       | B       | str   | Type of spectral whitening function to use: [B]rutal (amplitude to 1.0), divide spectrum by its [PSD] or by band-passing the white spectrum with a hanning-window [HANN]. B and HANN normalise each component separately: for rotated components (msnoise cc rotate) use whitening=N. *[B/PSD/HANN]* |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``clip_after_whiten``                    | N       | bool  | Do the clipping (winsorizing) after whitening? *[Y/N]*                                                                                                                                                                                                                                               |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``stack_method``                         | linear  | str   | Stack Method: Linear Mean or Phase Weighted Stack or Time-Frequency Phase Weighted Stack *[linear/pws/tfpws]*                                                                                                                                                                                        |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``pws_timegate``                         | 10.0    | float | If ``stack_method`` ='pws', width of the smoothing (in seconds)                                                                                                                                                                                                                                      |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``pws_power``                            | 2.0     | float | If ``stack_method`` is ``pws`` or ``tfpws``, power of the coherence weight                                                                                                                                                                                                                           |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``tfpws_nscales``                        | 20      | int   | Number of log-spaced CWT scales for tf-PWS daily stacking (``stack_method`` = tfpws only)                                                                                                                                                                                                            |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``components_to_compute``                | ZZ      | str   | Components correlated between two stations, comma separated (ZZ, ZE, …, NN). For R/T, compute all 9 Z/E/N pairs and set ``rotation_components``.                                                                                                                                                     |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``cc_type``                              | CC      | str   | Correlation type: CC, classical FFT correlation; PCC, phase cross-correlation (FastPCC PCC2, Ventosa et al.), amplitude-independent. *[CC/PCC]*                                                                                                                                                      |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``components_to_compute_single_station`` |         | str   | Components correlated within one station: ZZ, EE, NN are autocorrelations, ZE, ZN, EN… cross-components. Empty: no single-station correlation.                                                                                                                                                       |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``cc_type_single_station_AC``            | CC      | str   | Correlation type for auto-correlations (same choices as ``cc_type``). *[CC/PCC]*                                                                                                                                                                                                                     |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``cc_type_single_station_SC``            | CC      | str   | Cross-Correlation type for Cross-Components (same as for cc_type: CC or PCC) *[CC/PCC]*                                                                                                                                                                                                              |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``keep_all``                             | Y       | bool  | Keep all cross-corr (length: ``corr_duration``) *[Y/N]*                                                                                                                                                                                                                                              |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``keep_days``                            | Y       | bool  | Write the daily CCFs (all windows of a day stacked). The stack and reference steps read them: keep Y. *[Y/N]*                                                                                                                                                                                        |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``cc_taper_fraction``                    | 0.04    | float | Fraction of each trace to taper (cosine) before cross-correlation. Applied symmetrically to both ends. Standard seismological convention is 0.04 (4%). Range: 0.0 (no taper) to 0.5 (full Hann window).                                                                                              |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``rotation_components``                  |         | str   | Rotated component CCFs produced by 'msnoise cc rotate' and picked up by downstream steps; empty (default) = no rotated components. Set e.g. 'ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT' to enable them                                                                                                              |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``rotation_azimuth_single_station``      | 0.0     | float | Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation                                                                                                                                                                                                       |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``whitening_psd_share``                  | ZEN     | str   | Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing) *[ZEN/EN]*                                                                                                                                            |
-+------------------------------------------+---------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-cc-cc_sampling_rate:
+
+``cc_sampling_rate``
+   Hz · float · default ``20.0``
+
+   Sampling Rate for the CrossCorrelation (in Hz)
+
+.. _param-cc-cc_normalisation:
+
+``cc_normalisation``
+   str · default ``NO`` · one of ``NO/POW/MAX/ABSMAX`` · essential
+
+   Normalisation method for individual `corr_duration`) CCFs, default is not normalized (NO), but can be normalized based on the power of the two traces (POW), or by the maximum (MAX) or absolute maximum (ABSMAX) of the CCF
+
+.. _param-cc-maxlag:
+
+``maxlag``
+   s · float · default ``120.0`` · essential
+
+   Lags kept in the CCFs: −maxlag…+maxlag (s). Must cover the coda windows used by the dv/v steps.
+
+.. _param-cc-corr_duration:
+
+``corr_duration``
+   s · float · default ``1800.0`` · essential
+
+   Length of the windows a day is cut into before correlating (s); 1800 gives 48 windows per day, stacked into the daily CCF.
+
+.. _param-cc-overlap:
+
+``overlap``
+   fraction · float · default ``0.0`` · essential
+
+   Overlap between consecutive windows, as a fraction of ``corr_duration`` (0 = none, 0.5 = half).
+
+.. _param-cc-winsorizing:
+
+``winsorizing``
+   × RMS · float · default ``3.0`` · essential
+
+   Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007)
+
+.. _param-cc-ramn_window:
+
+``ramn_window``
+   s · float · default ``2.5``
+
+   RAMN window half-length in seconds (used when winsorizing=-2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.
+
+   *Used when winsorizing = -2.*
+
+.. _param-cc-ramn_eqfilt:
+
+``ramn_eqfilt``
+   Hz · str
+
+   Optional earthquake-band filter 'fmin,fmax' in Hz: RAMN weights are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace
+
+   *Used when winsorizing = -2.*
+
+.. _param-cc-whitening:
+
+``whitening``
+   str · default ``A`` · one of ``A/N/C`` · essential
+
+   Whiten Traces before cross-correlation: [A]ll (except for autocorr), [N]one, or only if [C]omponents are different
+
+.. _param-cc-whitening_type:
+
+``whitening_type``
+   str · default ``B`` · one of ``B/PSD/HANN`` · essential
+
+   Type of spectral whitening function to use: [B]rutal (amplitude to 1.0), divide spectrum by its [PSD] or by band-passing the white spectrum with a hanning-window [HANN]. B and HANN normalise each component separately: for rotated components (msnoise cc rotate) use whitening=N.
+
+   *Used when whitening ≠ N.*
+
+.. _param-cc-clip_after_whiten:
+
+``clip_after_whiten``
+   bool · default ``N`` · one of ``Y/N``
+
+   Do the clipping (winsorizing) after whitening?
+
+   *Used when winsorizing ≠ 0.*
+
+.. _param-cc-stack_method:
+
+``stack_method``
+   str · default ``linear`` · one of ``linear/pws/tfpws``
+
+   Stack Method: Linear Mean or Phase Weighted Stack or Time-Frequency Phase Weighted Stack
+
+   *Used when keep_days = Y.*
+
+.. _param-cc-pws_timegate:
+
+``pws_timegate``
+   s · float · default ``10.0``
+
+   If ``stack_method`` ='pws', width of the smoothing (in seconds)
+
+   *Used when stack_method = pws.*
+
+.. _param-cc-pws_power:
+
+``pws_power``
+   float · default ``2.0``
+
+   If ``stack_method`` is ``pws`` or ``tfpws``, power of the coherence weight
+
+   *Used when stack_method = pws or tfpws.*
+
+.. _param-cc-tfpws_nscales:
+
+``tfpws_nscales``
+   int · default ``20``
+
+   Number of log-spaced CWT scales for tf-PWS daily stacking (``stack_method`` = tfpws only)
+
+   *Used when stack_method = tfpws.*
+
+.. _param-cc-components_to_compute:
+
+``components_to_compute``
+   str · default ``ZZ`` · essential
+
+   Components correlated between two stations, comma separated (ZZ, ZE, …, NN). For R/T, compute all 9 Z/E/N pairs and set ``rotation_components``.
+
+.. _param-cc-cc_type:
+
+``cc_type``
+   str · default ``CC`` · one of ``CC/PCC``
+
+   Correlation type: CC, classical FFT correlation; PCC, phase cross-correlation (FastPCC PCC2, Ventosa et al.), amplitude-independent.
+
+.. _param-cc-components_to_compute_single_station:
+
+``components_to_compute_single_station``
+   str · essential
+
+   Components correlated within one station: ZZ, EE, NN are autocorrelations, ZE, ZN, EN… cross-components. Empty: no single-station correlation.
+
+.. _param-cc-cc_type_single_station_AC:
+
+``cc_type_single_station_AC``
+   str · default ``CC`` · one of ``CC/PCC``
+
+   Correlation type for auto-correlations (same choices as ``cc_type``).
+
+   *Used when components_to_compute_single_station is set.*
+
+.. _param-cc-cc_type_single_station_SC:
+
+``cc_type_single_station_SC``
+   str · default ``CC`` · one of ``CC/PCC``
+
+   Cross-Correlation type for Cross-Components (same as for cc_type: CC or PCC)
+
+   *Used when components_to_compute_single_station is set.*
+
+.. _param-cc-keep_all:
+
+``keep_all``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Keep all cross-corr (length: ``corr_duration``)
+
+.. _param-cc-keep_days:
+
+``keep_days``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Write the daily CCFs (all windows of a day stacked). The stack and reference steps read them: keep Y.
+
+.. _param-cc-cc_taper_fraction:
+
+``cc_taper_fraction``
+   fraction · float · default ``0.04``
+
+   Fraction of each trace to taper (cosine) before cross-correlation. Applied symmetrically to both ends. Standard seismological convention is 0.04 (4%). Range: 0.0 (no taper) to 0.5 (full Hann window).
+
+.. _param-cc-rotation_components:
+
+``rotation_components``
+   str
+
+   Rotated component CCFs produced by 'msnoise cc rotate' and picked up by downstream steps; empty (default) = no rotated components. Set e.g. 'ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT' to enable them
+
+.. _param-cc-rotation_azimuth_single_station:
+
+``rotation_azimuth_single_station``
+   ° · float · default ``0.0``
+
+   Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation
+
+   *Used when rotation_components is set.*
+
+.. _param-cc-whitening_psd_share:
+
+``whitening_psd_share``
+   str · default ``ZEN`` · one of ``ZEN/EN``
+
+   Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing)
+
+   *Used when whitening ≠ N and whitening_type = PSD.*
 
 
 .. _filter_params:
@@ -145,21 +384,47 @@ Filters
 
 Configuration set category: ``filter``
 
-+-------------+---------+-------+------------------------------------------------------------------------------------------------------------------------+
-| Parameter   | Default | Type  | Description                                                                                                            |
-+=============+=========+=======+========================================================================================================================+
-| ``freqmin`` | 0.1     | float | Low corner of the band (Hz). The CCFs are whitened and filtered in this band; MWCS / wavelet bands must lie inside it. |
-+-------------+---------+-------+------------------------------------------------------------------------------------------------------------------------+
-| ``freqmax`` | 1.0     | float | High corner of the band (Hz); below ``cc_sampling_rate``/2.                                                            |
-+-------------+---------+-------+------------------------------------------------------------------------------------------------------------------------+
-| ``CC``      | Y       | bool  | Compute cross-correlation between different stations *[Y/N]*                                                           |
-+-------------+---------+-------+------------------------------------------------------------------------------------------------------------------------+
-| ``SC``      | N       | bool  | Compute cross-correlation between different components of same station *[Y/N]*                                         |
-+-------------+---------+-------+------------------------------------------------------------------------------------------------------------------------+
-| ``AC``      | N       | bool  | Compute auto-correlation from single station components *[Y/N]*                                                        |
-+-------------+---------+-------+------------------------------------------------------------------------------------------------------------------------+
-| ``used``    | Y       | bool  | Not used in 2.x (a filter is active when its workflow step is). Kept for old projects. *[Y/N]*                         |
-+-------------+---------+-------+------------------------------------------------------------------------------------------------------------------------+
+.. _param-filter-freqmin:
+
+``freqmin``
+   Hz · float · default ``0.1`` · essential
+
+   Low corner of the band (Hz). The CCFs are whitened and filtered in this band; MWCS / wavelet bands must lie inside it.
+
+.. _param-filter-freqmax:
+
+``freqmax``
+   Hz · float · default ``1.0`` · essential
+
+   High corner of the band (Hz); below ``cc_sampling_rate``/2.
+
+.. _param-filter-CC:
+
+``CC``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Compute cross-correlation between different stations
+
+.. _param-filter-SC:
+
+``SC``
+   bool · default ``N`` · one of ``Y/N`` · essential
+
+   Compute cross-correlation between different components of same station
+
+.. _param-filter-AC:
+
+``AC``
+   bool · default ``N`` · one of ``Y/N`` · essential
+
+   Compute auto-correlation from single station components
+
+.. _param-filter-used:
+
+``used``
+   bool · default ``Y`` · one of ``Y/N`` · **deprecated (not used)**
+
+   Not used in 2.x (a filter is active when its workflow step is). Kept for old projects.
 
 
 .. _stack_params:
@@ -169,27 +434,80 @@ Moving Stack
 
 Configuration set category: ``stack``
 
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter         | Default       | Type  | Description                                                                                                                                                                                                                                                                                                                                                            |
-+===================+===============+=======+========================================================================================================================================================================================================================================================================================================================================================================+
-| ``stack_method``  | linear        | str   | Stack Method: Linear Mean or Phase Weighted Stack *[linear/pws/tfpws]*                                                                                                                                                                                                                                                                                                 |
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``pws_timegate``  | 10.0          | float | If ``stack_method`` ='pws', width of the smoothing (in seconds)                                                                                                                                                                                                                                                                                                        |
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``pws_power``     | 2.0           | float | If ``stack_method`` ="pws", Power of the Weighting                                                                                                                                                                                                                                                                                                                     |
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``mov_stack``     | (('1D','1D')) | eval  | A list of two parameters: the time to "roll" over (default 1 day) and the granularity (step) of the resulting stacked CCFs (default 1 day) to stack for the Moving-window stacks. This can be a list of tuples, e.g. (('1d','1d'),('2d','1d')) corresponds to the MSNoise 1.6 "1,2" before. Time deltas can be anything pandas can interpret ("d", "min", "sec", etc). |
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wienerfilt``    | N             | bool  | Y: 2-D Wiener filter on the CCF image (date × lag) before stacking, to reduce incoherent noise. *[Y/N]*                                                                                                                                                                                                                                                                |
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wiener_mlen``   | 24h           | str   | Wiener smoothing length along the dates (time delta, e.g. 24h).                                                                                                                                                                                                                                                                                                        |
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wiener_nlen``   | 0.5s          | str   | Wiener smoothing length along the lags (time delta, e.g. 0.5s).                                                                                                                                                                                                                                                                                                        |
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``tfpws_nscales`` | 20            | int   | Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only)                                                                                                                                                                                                                                                           |
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wiener_mode``   | scipy         | str   | Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) *[scipy/adaptive]*                                                                                                                                                                                                                     |
-+-------------------+---------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-stack-stack_method:
+
+``stack_method``
+   str · default ``linear`` · one of ``linear/pws/tfpws`` · essential
+
+   Stack Method: Linear Mean or Phase Weighted Stack
+
+.. _param-stack-pws_timegate:
+
+``pws_timegate``
+   s · float · default ``10.0``
+
+   If ``stack_method`` ='pws', width of the smoothing (in seconds)
+
+   *Used when stack_method = pws.*
+
+.. _param-stack-pws_power:
+
+``pws_power``
+   float · default ``2.0``
+
+   If ``stack_method`` ="pws", Power of the Weighting
+
+   *Used when stack_method = pws or tfpws.*
+
+.. _param-stack-mov_stack:
+
+``mov_stack``
+   timedelta · eval · default ``(('1D','1D'))`` · essential
+
+   A list of two parameters: the time to "roll" over (default 1 day) and the granularity (step) of the resulting stacked CCFs (default 1 day) to stack for the Moving-window stacks. This can be a list of tuples, e.g. (('1d','1d'),('2d','1d')) corresponds to the MSNoise 1.6 "1,2" before. Time deltas can be anything pandas can interpret ("d", "min", "sec", etc).
+
+.. _param-stack-wienerfilt:
+
+``wienerfilt``
+   bool · default ``N`` · one of ``Y/N``
+
+   Y: 2-D Wiener filter on the CCF image (date × lag) before stacking, to reduce incoherent noise.
+
+.. _param-stack-wiener_mlen:
+
+``wiener_mlen``
+   timedelta · str · default ``24h``
+
+   Wiener smoothing length along the dates (time delta, e.g. 24h).
+
+   *Used when wienerfilt = Y.*
+
+.. _param-stack-wiener_nlen:
+
+``wiener_nlen``
+   timedelta · str · default ``0.5s``
+
+   Wiener smoothing length along the lags (time delta, e.g. 0.5s).
+
+   *Used when wienerfilt = Y.*
+
+.. _param-stack-tfpws_nscales:
+
+``tfpws_nscales``
+   int · default ``20``
+
+   Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only)
+
+   *Used when stack_method = tfpws.*
+
+.. _param-stack-wiener_mode:
+
+``wiener_mode``
+   str · default ``scipy`` · one of ``scipy/adaptive``
+
+   Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)
+
+   *Used when wienerfilt = Y.*
 
 
 .. _refstack_params:
@@ -199,29 +517,91 @@ Reference Stack
 
 Configuration set category: ``refstack``
 
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter         | Default    | Type  | Description                                                                                                                                                                                                                                                            |
-+===================+============+=======+========================================================================================================================================================================================================================================================================+
-| ``ref_begin``     | 1970-01-01 | str   | Start of REF period. Absolute date (YYYY-MM-DD) OR negative integer for rolling-index mode (e.g. -5 means 5 windows before current)                                                                                                                                    |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``ref_end``       | 2100-01-01 | str   | End of REF period. Absolute date (YYYY-MM-DD) OR negative integer, inclusive (-1 = previous window; 0 is treated as -1). With moving stacks longer than their step, use ref_end <= -(window/step) to keep the current days out of the reference. Must be >= ref_begin. |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``stack_method``  | linear     | str   | Stack method for REF computation (Mode A only) *[linear/pws/tfpws]*                                                                                                                                                                                                    |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``pws_timegate``  | 10.0       | float | If stack_method=pws: smoothing width in seconds (Mode A only)                                                                                                                                                                                                          |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``pws_power``     | 2.0        | float | If stack_method=pws: power of the weighting (Mode A only)                                                                                                                                                                                                              |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wienerfilt``    | N          | bool  | Apply Wiener filter to daily CCFs before REF stacking (Mode A only). Y/N *[Y/N]*                                                                                                                                                                                       |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wiener_mlen``   | 24h        | str   | Wiener smoothing along date axis (time delta, e.g. 24h)                                                                                                                                                                                                                |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wiener_nlen``   | 0.5s       | str   | Wiener smoothing along lag-time axis (time delta, e.g. 0.5s)                                                                                                                                                                                                           |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``tfpws_nscales`` | 20         | int   | Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only)                                                                                                                                                           |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wiener_mode``   | scipy      | str   | Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) *[scipy/adaptive]*                                                                                                                     |
-+-------------------+------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-refstack-ref_begin:
+
+``ref_begin``
+   str · default ``1970-01-01`` · essential
+
+   Start of REF period. Absolute date (YYYY-MM-DD) OR negative integer for rolling-index mode (e.g. -5 means 5 windows before current)
+
+.. _param-refstack-ref_end:
+
+``ref_end``
+   str · default ``2100-01-01`` · essential
+
+   End of REF period. Absolute date (YYYY-MM-DD) OR negative integer, inclusive (-1 = previous window; 0 is treated as -1). With moving stacks longer than their step, use ref_end <= -(window/step) to keep the current days out of the reference. Must be >= ref_begin.
+
+.. _param-refstack-stack_method:
+
+``stack_method``
+   str · default ``linear`` · one of ``linear/pws/tfpws`` · essential
+
+   Stack method for REF computation (Mode A only)
+
+   *Used when ref_begin is not negative.*
+
+.. _param-refstack-pws_timegate:
+
+``pws_timegate``
+   s · float · default ``10.0``
+
+   If stack_method=pws: smoothing width in seconds (Mode A only)
+
+   *Used when stack_method = pws.*
+
+.. _param-refstack-pws_power:
+
+``pws_power``
+   float · default ``2.0``
+
+   If stack_method=pws: power of the weighting (Mode A only)
+
+   *Used when stack_method = pws or tfpws.*
+
+.. _param-refstack-wienerfilt:
+
+``wienerfilt``
+   bool · default ``N`` · one of ``Y/N``
+
+   Apply Wiener filter to daily CCFs before REF stacking (Mode A only). Y/N
+
+   *Used when ref_begin is not negative.*
+
+.. _param-refstack-wiener_mlen:
+
+``wiener_mlen``
+   timedelta · str · default ``24h``
+
+   Wiener smoothing along date axis (time delta, e.g. 24h)
+
+   *Used when wienerfilt = Y.*
+
+.. _param-refstack-wiener_nlen:
+
+``wiener_nlen``
+   timedelta · str · default ``0.5s``
+
+   Wiener smoothing along lag-time axis (time delta, e.g. 0.5s)
+
+   *Used when wienerfilt = Y.*
+
+.. _param-refstack-tfpws_nscales:
+
+``tfpws_nscales``
+   int · default ``20``
+
+   Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only)
+
+   *Used when stack_method = tfpws.*
+
+.. _param-refstack-wiener_mode:
+
+``wiener_mode``
+   str · default ``scipy`` · one of ``scipy/adaptive``
+
+   Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)
+
+   *Used when wienerfilt = Y.*
 
 
 .. _mwcs_params:
@@ -231,17 +611,33 @@ MWCS
 
 Configuration set category: ``mwcs``
 
-+---------------+---------+-------+-----------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter     | Default | Type  | Description                                                                                                                             |
-+===============+=========+=======+=========================================================================================================================================+
-| ``freqmin``   | 0.1     | float | Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.                                           |
-+---------------+---------+-------+-----------------------------------------------------------------------------------------------------------------------------------------+
-| ``freqmax``   | 1.0     | float | High end of the MWCS band (Hz). Inside the filter band.                                                                                 |
-+---------------+---------+-------+-----------------------------------------------------------------------------------------------------------------------------------------+
-| ``mwcs_wlen`` | 10.0    | float | Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points; hold a few periods of ``freqmin``. |
-+---------------+---------+-------+-----------------------------------------------------------------------------------------------------------------------------------------+
-| ``mwcs_step`` | 2.0     | float | Step between MWCS windows (s). Smaller than ``mwcs_wlen`` for overlapping windows.                                                      |
-+---------------+---------+-------+-----------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-mwcs-freqmin:
+
+``freqmin``
+   Hz · float · default ``0.1`` · essential
+
+   Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.
+
+.. _param-mwcs-freqmax:
+
+``freqmax``
+   Hz · float · default ``1.0`` · essential
+
+   High end of the MWCS band (Hz). Inside the filter band.
+
+.. _param-mwcs-mwcs_wlen:
+
+``mwcs_wlen``
+   s · float · default ``12.0`` · essential
+
+   Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of ``freqmin`` (12 s for the default 0.1 Hz).
+
+.. _param-mwcs-mwcs_step:
+
+``mwcs_step``
+   s · float · default ``2.0`` · essential
+
+   Step between MWCS windows (s). Smaller than ``mwcs_wlen`` for overlapping windows.
 
 
 .. _mwcs_dtt_params:
@@ -251,25 +647,65 @@ MWCS dt/t
 
 Configuration set category: ``mwcs_dtt``
 
-+----------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter      | Default | Type  | Description                                                                                                                                |
-+================+=========+=======+============================================================================================================================================+
-| ``dtt_minlag`` | 5.0     | float | Start of the lag window (s) when ``dtt_lag`` = static. In dynamic mode the window starts at distance / ``dtt_v``.                          |
-+----------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dtt_width``  | 30.0    | float | Length of the lag window (s), from its start.                                                                                              |
-+----------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dtt_lag``    | static  | str   | static: window starts at ``dtt_minlag``; dynamic: at the interstation distance / ``dtt_v`` (skips the ballistic waves). *[static/dynamic]* |
-+----------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dtt_v``      | 1.0     | float | What velocity to use to avoid ballistic waves                                                                                              |
-+----------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dtt_sides``  | both    | str   | Lags used for the fit: both, left (negative lags) or right (positive lags). *[both/left/right]*                                            |
-+----------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dtt_mincoh`` | 0.5     | float | MWCS windows with a lower coherence are left out of the dt/t fit (0–1).                                                                    |
-+----------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dtt_maxerr`` | 1.0     | float | MWCS windows with a larger delay error are left out of the dt/t fit (s).                                                                   |
-+----------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dtt_maxdtt`` | 1.0     | float | MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.1 = 10 %).                                                     |
-+----------------+---------+-------+--------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-mwcs_dtt-dtt_minlag:
+
+``dtt_minlag``
+   s · float · default ``5.0`` · essential
+
+   Start of the lag window (s) when ``dtt_lag`` = static. In dynamic mode the window starts at distance / ``dtt_v``.
+
+   *Used when dtt_lag = static.*
+
+.. _param-mwcs_dtt-dtt_width:
+
+``dtt_width``
+   s · float · default ``30.0`` · essential
+
+   Length of the lag window (s), from its start.
+
+.. _param-mwcs_dtt-dtt_lag:
+
+``dtt_lag``
+   str · default ``static`` · one of ``static/dynamic`` · essential
+
+   static: window starts at ``dtt_minlag``; dynamic: at the interstation distance / ``dtt_v`` (skips the ballistic waves).
+
+.. _param-mwcs_dtt-dtt_v:
+
+``dtt_v``
+   km/s · float · default ``1.0`` · essential
+
+   What velocity to use to avoid ballistic waves
+
+   *Used when dtt_lag = dynamic.*
+
+.. _param-mwcs_dtt-dtt_sides:
+
+``dtt_sides``
+   str · default ``both`` · one of ``both/left/right`` · essential
+
+   Lags used for the fit: both, left (negative lags) or right (positive lags).
+
+.. _param-mwcs_dtt-dtt_mincoh:
+
+``dtt_mincoh``
+   0–1 · float · default ``0.65`` · essential
+
+   MWCS windows with a lower coherence are left out of the dt/t fit (0–1).
+
+.. _param-mwcs_dtt-dtt_maxerr:
+
+``dtt_maxerr``
+   s · float · default ``0.1`` · essential
+
+   MWCS windows with a larger delay error are left out of the dt/t fit (s).
+
+.. _param-mwcs_dtt-dtt_maxdtt:
+
+``dtt_maxdtt``
+   fraction · float · default ``0.02`` · essential
+
+   MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).
 
 
 .. _mwcs_dtt_dvv_params:
@@ -279,37 +715,105 @@ MWCS dv/v Aggregate
 
 Configuration set category: ``mwcs_dtt_dvv``
 
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter                | Default    | Type  | Description                                                                                                                                                                                                                                                               |
-+==========================+============+=======+===========================================================================================================================================================================================================================================================================+
-| ``dvv_split_pair_type``  | Y          | bool  | Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation. *[Y/N]*                                                                                                                                          |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_split_components`` | Y          | bool  | Split dv/v by component pair (ZZ/RR/TT/etc) separately. *[Y/N]*                                                                                                                                                                                                           |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_cc_value``         | m          | str   | dv/v column to use for CC (inter-station) pairs. m=free-intercept slope; m0=forced-through-zero slope. *[m/m0]*                                                                                                                                                           |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_cc_error``         | em         | str   | Error column for CC pairs. Must match dvv_cc_value: em for m; em0 for m0. *[em/em0]*                                                                                                                                                                                      |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_sc_value``         | m0         | str   | dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected. *[m/m0]*                                                                                                                                                           |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_sc_error``         | em0        | str   | Error column for SC (cross-component, same station) pairs: em for m, em0 for m0. *[em/em0]*                                                                                                                                                                               |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_ac_value``         | m0         | str   | dv/v column for AC (autocorrelation) pairs. m0 recommended: no clock error expected. *[m/m0]*                                                                                                                                                                             |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_ac_error``         | em0        | str   | Error column for AC (autocorrelation) pairs: em for m, em0 for m0. *[em/em0]*                                                                                                                                                                                             |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_quality_min``      | 0.0        | float | Minimum mean coherence (mcoh) to include a pair at a given time step. Set to 0 to disable.                                                                                                                                                                                |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_weighted_mean``    | Y          | bool  | Compute 1/error^2 weighted mean across pairs. *[Y/N]*                                                                                                                                                                                                                     |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_trimmed_mean``     | Y          | bool  | Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. *[Y/N]* |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_trim_limit``       | 3.0        | float | Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.                                                                                                                                                                                            |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_percentiles``      | 5,25,75,95 | str   | Comma-separated list of percentiles to save (e.g. 5,25,75,95).                                                                                                                                                                                                            |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_output_percent``   | Y          | bool  | Output dv/v in percent (multiply slope by 100). If N output as fraction. *[Y/N]*                                                                                                                                                                                          |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-mwcs_dtt_dvv-dvv_split_pair_type:
+
+``dvv_split_pair_type``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.
+
+.. _param-mwcs_dtt_dvv-dvv_split_components:
+
+``dvv_split_components``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Split dv/v by component pair (ZZ/RR/TT/etc) separately.
+
+.. _param-mwcs_dtt_dvv-dvv_cc_value:
+
+``dvv_cc_value``
+   str · default ``m`` · one of ``m/m0``
+
+   dv/v column to use for CC (inter-station) pairs. m=free-intercept slope; m0=forced-through-zero slope.
+
+.. _param-mwcs_dtt_dvv-dvv_cc_error:
+
+``dvv_cc_error``
+   str · default ``em`` · one of ``em/em0``
+
+   Error column for CC pairs. Must match dvv_cc_value: em for m; em0 for m0.
+
+.. _param-mwcs_dtt_dvv-dvv_sc_value:
+
+``dvv_sc_value``
+   str · default ``m0`` · one of ``m/m0``
+
+   dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected.
+
+.. _param-mwcs_dtt_dvv-dvv_sc_error:
+
+``dvv_sc_error``
+   str · default ``em0`` · one of ``em/em0``
+
+   Error column for SC (cross-component, same station) pairs: em for m, em0 for m0.
+
+.. _param-mwcs_dtt_dvv-dvv_ac_value:
+
+``dvv_ac_value``
+   str · default ``m0`` · one of ``m/m0``
+
+   dv/v column for AC (autocorrelation) pairs. m0 recommended: no clock error expected.
+
+.. _param-mwcs_dtt_dvv-dvv_ac_error:
+
+``dvv_ac_error``
+   str · default ``em0`` · one of ``em/em0``
+
+   Error column for AC (autocorrelation) pairs: em for m, em0 for m0.
+
+.. _param-mwcs_dtt_dvv-dvv_quality_min:
+
+``dvv_quality_min``
+   0–1 · float · default ``0.0`` · essential
+
+   Minimum mean coherence (mcoh) to include a pair at a given time step. Set to 0 to disable.
+
+.. _param-mwcs_dtt_dvv-dvv_weighted_mean:
+
+``dvv_weighted_mean``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Compute 1/error^2 weighted mean across pairs.
+
+.. _param-mwcs_dtt_dvv-dvv_trimmed_mean:
+
+``dvv_trimmed_mean``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean.
+
+.. _param-mwcs_dtt_dvv-dvv_trim_limit:
+
+``dvv_trim_limit``
+   σ · float · default ``3.0``
+
+   Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
+
+   *Used when dvv_trimmed_mean = Y.*
+
+.. _param-mwcs_dtt_dvv-dvv_percentiles:
+
+``dvv_percentiles``
+   % · str · default ``5,25,75,95``
+
+   Comma-separated list of percentiles to save (e.g. 5,25,75,95).
+
+.. _param-mwcs_dtt_dvv-dvv_output_percent:
+
+``dvv_output_percent``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Output dv/v in percent (multiply slope by 100). If N output as fraction.
 
 
 .. _stretching_params:
@@ -319,23 +823,58 @@ Stretching
 
 Configuration set category: ``stretching``
 
-+-----------------------+---------+-------+---------------------------------------------------------------------------------------------------------------------------------+
-| Parameter             | Default | Type  | Description                                                                                                                     |
-+=======================+=========+=======+=================================================================================================================================+
-| ``stretching_minlag`` | 5.0     | float | Start of the lag window (s) when ``stretching_lag`` = static. In dynamic mode the window starts at distance / ``stretching_v``. |
-+-----------------------+---------+-------+---------------------------------------------------------------------------------------------------------------------------------+
-| ``stretching_width``  | 30.0    | float | Length of the lag window (s), from its start.                                                                                   |
-+-----------------------+---------+-------+---------------------------------------------------------------------------------------------------------------------------------+
-| ``stretching_lag``    | static  | str   | static: window starts at ``stretching_minlag``; dynamic: at the interstation distance / ``stretching_v``. *[static/dynamic]*    |
-+-----------------------+---------+-------+---------------------------------------------------------------------------------------------------------------------------------+
-| ``stretching_v``      | 1.0     | float | What velocity to use to avoid ballistic waves                                                                                   |
-+-----------------------+---------+-------+---------------------------------------------------------------------------------------------------------------------------------+
-| ``stretching_sides``  | both    | str   | Lags compared: both, left (negative lags) or right (positive lags). *[both/left/right]*                                         |
-+-----------------------+---------+-------+---------------------------------------------------------------------------------------------------------------------------------+
-| ``stretching_max``    | 0.02    | float | Largest stretching tested, ± fraction (0.01 = ±1 %). A dv/v beyond it is not found.                                             |
-+-----------------------+---------+-------+---------------------------------------------------------------------------------------------------------------------------------+
-| ``stretching_nsteps`` | 1000    | int   | Number of stretching values tested between −max and +max (resolution 2·max/nsteps).                                             |
-+-----------------------+---------+-------+---------------------------------------------------------------------------------------------------------------------------------+
+.. _param-stretching-stretching_minlag:
+
+``stretching_minlag``
+   s · float · default ``5.0`` · essential
+
+   Start of the lag window (s) when ``stretching_lag`` = static. In dynamic mode the window starts at distance / ``stretching_v``.
+
+   *Used when stretching_lag = static.*
+
+.. _param-stretching-stretching_width:
+
+``stretching_width``
+   s · float · default ``30.0`` · essential
+
+   Length of the lag window (s), from its start.
+
+.. _param-stretching-stretching_lag:
+
+``stretching_lag``
+   str · default ``static`` · one of ``static/dynamic`` · essential
+
+   static: window starts at ``stretching_minlag``; dynamic: at the interstation distance / ``stretching_v``.
+
+.. _param-stretching-stretching_v:
+
+``stretching_v``
+   km/s · float · default ``1.0`` · essential
+
+   What velocity to use to avoid ballistic waves
+
+   *Used when stretching_lag = dynamic.*
+
+.. _param-stretching-stretching_sides:
+
+``stretching_sides``
+   str · default ``both`` · one of ``both/left/right`` · essential
+
+   Lags compared: both, left (negative lags) or right (positive lags).
+
+.. _param-stretching-stretching_max:
+
+``stretching_max``
+   fraction · float · default ``0.02`` · essential
+
+   Largest stretching tested, ± fraction (0.01 = ±1 %). A dv/v beyond it is not found.
+
+.. _param-stretching-stretching_nsteps:
+
+``stretching_nsteps``
+   int · default ``1000`` · essential
+
+   Number of stretching values tested between −max and +max (resolution 2·max/(nsteps−1)).
 
 
 .. _stretching_dvv_params:
@@ -345,25 +884,63 @@ Stretching dv/v Aggregate
 
 Configuration set category: ``stretching_dvv``
 
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter                | Default    | Type  | Description                                                                                                                                                                                                                                                               |
-+==========================+============+=======+===========================================================================================================================================================================================================================================================================+
-| ``dvv_split_pair_type``  | Y          | bool  | Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation. *[Y/N]*                                                                                                                                          |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_split_components`` | Y          | bool  | Split dv/v by component pair (ZZ/RR/TT/etc) separately. *[Y/N]*                                                                                                                                                                                                           |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_quality_min``      | 0.65       | float | Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded.                                                                                                                         |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_weighted_mean``    | Y          | bool  | Compute 1/Error^2 weighted mean across pairs. Error is the half-width at full maximum of the Gaussian fit. *[Y/N]*                                                                                                                                                        |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_trimmed_mean``     | Y          | bool  | Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. *[Y/N]* |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_trim_limit``       | 3.0        | float | Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.                                                                                                                                                                                            |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_percentiles``      | 5,25,75,95 | str   | Comma-separated list of percentiles to save (e.g. 5,25,75,95).                                                                                                                                                                                                            |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_output_percent``   | Y          | bool  | Output dv/v in percent: dv/v(%) = (Delta-1)\*100. If N output as raw Delta-1 fraction. *[Y/N]*                                                                                                                                                                            |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-stretching_dvv-dvv_split_pair_type:
+
+``dvv_split_pair_type``
+   bool · default ``Y`` · one of ``Y/N``
+
+   Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.
+
+.. _param-stretching_dvv-dvv_split_components:
+
+``dvv_split_components``
+   bool · default ``Y`` · one of ``Y/N``
+
+   Split dv/v by component pair (ZZ/RR/TT/etc) separately.
+
+.. _param-stretching_dvv-dvv_quality_min:
+
+``dvv_quality_min``
+   0–1 · float · default ``0.65`` · essential
+
+   Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded.
+
+.. _param-stretching_dvv-dvv_weighted_mean:
+
+``dvv_weighted_mean``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Compute 1/Error^2 weighted mean across pairs. Error is the half-width at full maximum of the Gaussian fit.
+
+.. _param-stretching_dvv-dvv_trimmed_mean:
+
+``dvv_trimmed_mean``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean.
+
+.. _param-stretching_dvv-dvv_trim_limit:
+
+``dvv_trim_limit``
+   σ · float · default ``3.0``
+
+   Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
+
+   *Used when dvv_trimmed_mean = Y.*
+
+.. _param-stretching_dvv-dvv_percentiles:
+
+``dvv_percentiles``
+   % · str · default ``5,25,75,95``
+
+   Comma-separated list of percentiles to save (e.g. 5,25,75,95).
+
+.. _param-stretching_dvv-dvv_output_percent:
+
+``dvv_output_percent``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction.
 
 
 .. _wavelet_params:
@@ -373,27 +950,79 @@ Wavelet Coherence
 
 Configuration set category: ``wavelet``
 
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter           | Default       | Type  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-+=====================+===============+=======+======================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
-| ``wct_freqmin``     | 0.1           | float | Low end of the wavelet band (Hz). Inside the filter band.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wct_freqmax``     | 1.0           | float | High end of the wavelet band (Hz). Inside the filter band.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wct_ns``          | 5             | float | Smoothing of the coherence across scales (frequency); larger is smoother.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wct_nt``          | 5             | float | Smoothing of the coherence along time; larger is smoother.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wct_vpo``         | 12            | float | Voices per octave: controls the scale resolution of the CWT. Values of 10-12 are standard in ambient-noise WCT literature and give adequate time-frequency resolution for dv/v measurements. 20 (old default) is very fine and rarely changes results while tripling computation time. Default reduced from 20 to 12.                                                                                                                                                                                                                |
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wct_nptsfreq``    | 100           | int   | Number of frequency points sampled linearly between wct_freqmin and wct_freqmax. Because adjacent wavelet scales are correlated over ~1/vpo octaves, having more points than ~vpo\*(log2(freqmax/freqmin)) adds no independent information. For a 0.1-1.0 Hz band at vpo=12 that is ~40 independent scales; 100 points is a safe over-sample. Default reduced from 300 (overkill).                                                                                                                                                   |
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wct_norm``        | Y             | bool  | If the REF and CCF are normalized before computing wavelet *[Y/N]*                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wavelet_type``    | ('Morlet',6.) | str   | Mother wavelet and its parameter, e.g. ('Morlet', 6.) (6 = number of oscillations).                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``wct_compute_dtt`` | Y             | bool  | When True (default), compute dt/t inline during the wavelet step using ALL downstream wavelet_dtt config sets, and write only the compact DTT/ERR/COH output — no intermediate WCT files are stored on disk. This eliminates ~14000x of intermediate storage (a WCT file for a single pair/component/year is ~2.5 GB compressed vs ~175 KB for DTT). Set to False to store the full WCT arrays (WXamp, Wcoh, WXdt) for inspection or to re-run wavelet_dtt separately with different parameters without recomputing the CWT. *[Y/N]* |
-+---------------------+---------------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-wavelet-wct_freqmin:
+
+``wct_freqmin``
+   Hz · float · default ``0.1`` · essential
+
+   Low end of the wavelet band (Hz). Inside the filter band.
+
+.. _param-wavelet-wct_freqmax:
+
+``wct_freqmax``
+   Hz · float · default ``1.0`` · essential
+
+   High end of the wavelet band (Hz). Inside the filter band.
+
+.. _param-wavelet-wct_ns:
+
+``wct_ns``
+   int · default ``5`` · essential
+
+   Smoothing of the coherence across frequency: number of neighbouring frequencies of the grid averaged (linear grid: a fixed width in Hz; log grid: 1/wct_vpo octave each).
+
+.. _param-wavelet-wct_nt:
+
+``wct_nt``
+   float · default ``0.25`` · essential
+
+   Smoothing of the coherence along time: Gaussian of standard deviation √(2·nt) × scale (0.25 as MATLAB wcoherence). Larger is smoother but mixes neighbouring lags: nt = 5 underestimated dv/v by ~20 % on synthetic tests.
+
+.. _param-wavelet-wct_vpo:
+
+``wct_vpo``
+   int · default ``12``
+
+   Voices per octave of the log frequency grid (10–16 are usual for ambient-noise WCT).
+
+   *Used when wct_freq_grid = log.*
+
+.. _param-wavelet-wct_freq_grid:
+
+``wct_freq_grid``
+   str · default ``linear`` · one of ``linear/log``
+
+   Frequency grid of the WCT: linear (wct_nptsfreq points) or log (wct_vpo per octave, as MATLAB/Mao et al. 2020). The wavelet dv/v averages over these frequencies: linear puts most points at high frequency, which scatter less, so the averaged dv/v is smoother; log weights every octave the same, so the noisier low frequencies count more (consider dvv_freq_agg = median).
+
+.. _param-wavelet-wct_nptsfreq:
+
+``wct_nptsfreq``
+   int · default ``100``
+
+   Number of evenly spaced frequencies of the linear grid between wct_freqmin and wct_freqmax.
+
+   *Used when wct_freq_grid = linear.*
+
+.. _param-wavelet-wct_norm:
+
+``wct_norm``
+   bool · default ``Y`` · one of ``Y/N``
+
+   If the REF and CCF are normalized before computing wavelet
+
+.. _param-wavelet-wavelet_type:
+
+``wavelet_type``
+   str · default ``('Morlet',6.)``
+
+   Mother wavelet and its parameter, e.g. ('Morlet', 6.) (6 = number of oscillations).
+
+.. _param-wavelet-wct_compute_dtt:
+
+``wct_compute_dtt``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   When True (default), compute dt/t inline during the wavelet step using ALL downstream wavelet_dtt config sets, and write only the compact DTT/ERR/COH output — no intermediate WCT files are stored on disk. This eliminates ~14000x of intermediate storage (a WCT file for a single pair/component/year is ~2.5 GB compressed vs ~175 KB for DTT). Set to False to store the full WCT arrays (WXamp, Wcoh, WXdt) for inspection or to re-run wavelet_dtt separately with different parameters without recomputing the CWT.
 
 
 .. _wavelet_dtt_params:
@@ -403,31 +1032,86 @@ Wavelet dt/t
 
 Configuration set category: ``wavelet_dtt``
 
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| Parameter           | Default | Type  | Description                                                                                                       |
-+=====================+=========+=======+===================================================================================================================+
-| ``wct_dtt_freqmin`` | 0.1     | float | The lower frequency bound to compute the dv/v from the WCT                                                        |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_dtt_freqmax`` | 1.0     | float | The upper frequency bound to compute the dv/v from the WCT                                                        |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_minlag``      | 5.0     | float | Start of the lag window (s) when ``wct_lag`` = static. In dynamic mode the window starts at distance / ``wct_v``. |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_width``       | 30.0    | float | Not used: the lag window is wct_codacycles periods long, starting at the minimum lag (kept for compatibility).    |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_lag``         | static  | str   | static: window starts at ``wct_minlag``; dynamic: at the interstation distance / ``wct_v``. *[static/dynamic]*    |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_v``           | 1.0     | float | Velocity parameter used for dynamic lag calculation                                                               |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_sides``       | both    | str   | Which lags to use: both, left (negative lags) or right (positive lags) *[both/left/right]*                        |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_mincoh``      | 0.0     | float | Points with a lower wavelet coherence are left out of the dt/t fit (0–1).                                         |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_maxdt``       | 1.0     | float | Points with abs(dt) above this are left out of the dt/t fit (s).                                                  |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_codacycles``  | 5       | int   | Width of the lag window in periods of each frequency: lag_min … lag_min + N·period.                               |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
-| ``wct_min_nonzero`` | 0.1     | float | Percentage of data points with non-zero weighting                                                                 |
-+---------------------+---------+-------+-------------------------------------------------------------------------------------------------------------------+
+.. _param-wavelet_dtt-wct_dtt_freqmin:
+
+``wct_dtt_freqmin``
+   Hz · float · default ``0.1`` · essential
+
+   The lower frequency bound to compute the dv/v from the WCT
+
+.. _param-wavelet_dtt-wct_dtt_freqmax:
+
+``wct_dtt_freqmax``
+   Hz · float · default ``1.0`` · essential
+
+   The upper frequency bound to compute the dv/v from the WCT
+
+.. _param-wavelet_dtt-wct_minlag:
+
+``wct_minlag``
+   s · float · default ``5.0`` · essential
+
+   Start of the lag window (s) when ``wct_lag`` = static. In dynamic mode the window starts at distance / ``wct_v``.
+
+   *Used when wct_lag = static.*
+
+.. _param-wavelet_dtt-wct_width:
+
+``wct_width``
+   s · float · default ``30.0`` · **deprecated (not used)**
+
+   Not used: the lag window is wct_codacycles periods long, starting at the minimum lag (kept for compatibility).
+
+.. _param-wavelet_dtt-wct_lag:
+
+``wct_lag``
+   str · default ``static`` · one of ``static/dynamic`` · essential
+
+   static: window starts at ``wct_minlag``; dynamic: at the interstation distance / ``wct_v``.
+
+.. _param-wavelet_dtt-wct_v:
+
+``wct_v``
+   km/s · float · default ``1.0``
+
+   Velocity parameter used for dynamic lag calculation
+
+   *Used when wct_lag = dynamic.*
+
+.. _param-wavelet_dtt-wct_sides:
+
+``wct_sides``
+   str · default ``both`` · one of ``both/left/right`` · essential
+
+   Which lags to use: both, left (negative lags) or right (positive lags)
+
+.. _param-wavelet_dtt-wct_mincoh:
+
+``wct_mincoh``
+   0–1 · float · default ``0.0`` · essential
+
+   Points with a lower wavelet coherence are left out of the dt/t fit (0–1).
+
+.. _param-wavelet_dtt-wct_maxdt:
+
+``wct_maxdt``
+   s · float · default ``1.0`` · essential
+
+   Points with abs(dt) above this are left out of the dt/t fit (s).
+
+.. _param-wavelet_dtt-wct_codacycles:
+
+``wct_codacycles``
+   periods · int · default ``5`` · essential
+
+   Width of the lag window in periods of each frequency: lag_min … lag_min + N·period.
+
+.. _param-wavelet_dtt-wct_min_nonzero:
+
+``wct_min_nonzero``
+   fraction · float · default ``0.1``
+
+   Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %).
 
 
 .. _wavelet_dtt_dvv_params:
@@ -437,31 +1121,84 @@ Wavelet dv/v Aggregate
 
 Configuration set category: ``wavelet_dtt_dvv``
 
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter                | Default    | Type  | Description                                                                                                                                                                                                                                                               |
-+==========================+============+=======+===========================================================================================================================================================================================================================================================================+
-| ``dvv_freqmin``          | 0.1        | float | Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.                                                                                  |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_freqmax``          | 1.0        | float | Upper frequency bound (Hz) for dv/v extraction. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step.                                                                                                                |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_freq_agg``         | mean       | str   | How to collapse the frequency dimension to a scalar dv/v time series: mean or median over the selected band. *[mean/median]*                                                                                                                                              |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_quality_min``      | 0.5        | float | Minimum wavelet coherence (coh) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked.                                                                                                                                       |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_split_pair_type``  | Y          | bool  | Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation. *[Y/N]*                                                                                                                                          |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_split_components`` | Y          | bool  | Split dv/v by component pair (ZZ/RR/TT/etc) separately. *[Y/N]*                                                                                                                                                                                                           |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_weighted_mean``    | Y          | bool  | Compute 1/err^2 weighted mean across pairs after frequency averaging. *[Y/N]*                                                                                                                                                                                             |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_trimmed_mean``     | Y          | bool  | Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. *[Y/N]* |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_trim_limit``       | 3.0        | float | Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.                                                                                                                                                                                            |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_percentiles``      | 5,25,75,95 | str   | Comma-separated list of percentiles to save (e.g. 5,25,75,95).                                                                                                                                                                                                            |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``dvv_output_percent``   | Y          | bool  | Y: dv/v in percent; N: as a fraction. *[Y/N]*                                                                                                                                                                                                                             |
-+--------------------------+------------+-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-wavelet_dtt_dvv-dvv_freqmin:
+
+``dvv_freqmin``
+   Hz · float · default ``0.1`` · essential
+
+   Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.
+
+.. _param-wavelet_dtt_dvv-dvv_freqmax:
+
+``dvv_freqmax``
+   Hz · float · default ``1.0`` · essential
+
+   Upper frequency bound (Hz) for dv/v extraction. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step.
+
+.. _param-wavelet_dtt_dvv-dvv_freq_agg:
+
+``dvv_freq_agg``
+   str · default ``mean`` · one of ``mean/median`` · essential
+
+   How to collapse the frequency dimension to a scalar dv/v time series: mean or median over the selected band.
+
+.. _param-wavelet_dtt_dvv-dvv_quality_min:
+
+``dvv_quality_min``
+   0–1 · float · default ``0.5``
+
+   Minimum wavelet coherence (coh) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked.
+
+.. _param-wavelet_dtt_dvv-dvv_split_pair_type:
+
+``dvv_split_pair_type``
+   bool · default ``Y`` · one of ``Y/N``
+
+   Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.
+
+.. _param-wavelet_dtt_dvv-dvv_split_components:
+
+``dvv_split_components``
+   bool · default ``Y`` · one of ``Y/N``
+
+   Split dv/v by component pair (ZZ/RR/TT/etc) separately.
+
+.. _param-wavelet_dtt_dvv-dvv_weighted_mean:
+
+``dvv_weighted_mean``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Compute 1/err^2 weighted mean across pairs after frequency averaging.
+
+.. _param-wavelet_dtt_dvv-dvv_trimmed_mean:
+
+``dvv_trimmed_mean``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean.
+
+.. _param-wavelet_dtt_dvv-dvv_trim_limit:
+
+``dvv_trim_limit``
+   σ · float · default ``3.0``
+
+   Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.
+
+   *Used when dvv_trimmed_mean = Y.*
+
+.. _param-wavelet_dtt_dvv-dvv_percentiles:
+
+``dvv_percentiles``
+   % · str · default ``5,25,75,95``
+
+   Comma-separated list of percentiles to save (e.g. 5,25,75,95).
+
+.. _param-wavelet_dtt_dvv-dvv_output_percent:
+
+``dvv_output_percent``
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Y: dv/v in percent; N: as a fraction.
 
 
 .. _psd_params:
@@ -471,23 +1208,54 @@ PSD
 
 Configuration set category: ``psd``
 
-+---------------------------------------------+-----------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Parameter                                   | Default         | Type  | Description                                                                                                                                                                                                                                                                                                                                                                                                      |
-+=============================================+=================+=======+==================================================================================================================================================================================================================================================================================================================================================================================================================+
-| ``psd_components``                          | E,N,Z           | str   | Components to process for PSD, defaults to [E,N,Z], but can be any comma separated list (e.g. 'Z,E,N')                                                                                                                                                                                                                                                                                                           |
-+---------------------------------------------+-----------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``psd_ppsd_length``                         | 3600.0          | float | Length of data segments passed to psd in seconds. In the paper by McNamara et al (2004) a value of 3600 (1 hour) was chosen. Longer segments increase the upper limit of analyzed periods but decrease the number of analyzed segments.                                                                                                                                                                          |
-+---------------------------------------------+-----------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``psd_ppsd_overlap``                        | 0.0             | float | Overlap of segments passed to psd. Overlap may take values between 0 and 1 and is given as fraction of the length of one segment, e.g. `psd_ppsd_length=3600` and `psd_ppsd_overlap=0.5` result in an overlap of 1800s of the segments.                                                                                                                                                                          |
-+---------------------------------------------+-----------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``psd_ppsd_period_smoothing_width_octaves`` | 0.125           | float | Determines over what period/frequency range the psd is smoothed around every central period/frequency. Given in fractions of octaves (default of ``1`` means the psd is averaged over a full octave at each central frequency).                                                                                                                                                                                  |
-+---------------------------------------------+-----------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``psd_ppsd_period_step_octaves``            | 0.0125          | float | Step length on frequency axis in fraction of octaves (default of ``0.125`` means one smoothed psd value on the frequency axis is measured every 1/8 of an octave).                                                                                                                                                                                                                                               |
-+---------------------------------------------+-----------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``psd_ppsd_period_limits``                  | (0.01,100)      | eval  | Set custom lower and upper end of period range (e.g. ``(0.01, 100)`` seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. |
-+---------------------------------------------+-----------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| ``psd_ppsd_db_bins``                        | (-200, -50, 1.) | eval  | Specify the lower and upper boundary and the width of the db bins. The bin width might get adjusted to fit a number of equally spaced bins in between the given boundaries.                                                                                                                                                                                                                                      |
-+---------------------------------------------+-----------------+-------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+.. _param-psd-psd_components:
+
+``psd_components``
+   str · default ``E,N,Z`` · essential
+
+   Components to process for PSD, defaults to [E,N,Z], but can be any comma separated list (e.g. 'Z,E,N')
+
+.. _param-psd-psd_ppsd_length:
+
+``psd_ppsd_length``
+   s · float · default ``3600.0`` · essential
+
+   Length of data segments passed to psd in seconds. In the paper by McNamara et al (2004) a value of 3600 (1 hour) was chosen. Longer segments increase the upper limit of analyzed periods but decrease the number of analyzed segments.
+
+.. _param-psd-psd_ppsd_overlap:
+
+``psd_ppsd_overlap``
+   fraction · float · default ``0.0``
+
+   Overlap of segments passed to psd. Overlap may take values between 0 and 1 and is given as fraction of the length of one segment, e.g. `psd_ppsd_length=3600` and `psd_ppsd_overlap=0.5` result in an overlap of 1800s of the segments.
+
+.. _param-psd-psd_ppsd_period_smoothing_width_octaves:
+
+``psd_ppsd_period_smoothing_width_octaves``
+   octaves · float · default ``0.125``
+
+   Width of the smoothing around each central period, in octaves (1 = one full octave). Finer than ObsPy's default (1) on purpose.
+
+.. _param-psd-psd_ppsd_period_step_octaves:
+
+``psd_ppsd_period_step_octaves``
+   octaves · float · default ``0.0125``
+
+   Step between central periods, in octaves (0.125 = one value every 1/8 octave). Finer than ObsPy's default (0.125) on purpose.
+
+.. _param-psd-psd_ppsd_period_limits:
+
+``psd_ppsd_period_limits``
+   s · eval · default ``(0.01,100)`` · essential
+
+   Set custom lower and upper end of period range (e.g. ``(0.01, 100)`` seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time.
+
+.. _param-psd-psd_ppsd_db_bins:
+
+``psd_ppsd_db_bins``
+   dB · eval · default ``(-200, -50, 1.)``
+
+   Specify the lower and upper boundary and the width of the db bins. The bin width might get adjusted to fit a number of equally spaced bins in between the given boundaries.
 
 
 .. _psd_rms_params:
@@ -497,11 +1265,17 @@ PSD RMS
 
 Configuration set category: ``psd_rms``
 
-+------------------------------+-----------------------------------------------------+------+------------------------------------------------------------------------------------------------------------+
-| Parameter                    | Default                                             | Type | Description                                                                                                |
-+==============================+=====================================================+======+============================================================================================================+
-| ``psd_rms_frequency_ranges`` | [(1.0, 20.0), (4.0, 14.0), (4.0, 40.0), (4.0, 9.0)] | eval | Specify the frequency bounds (in Hz) to compute the RMS from PSDs                                          |
-+------------------------------+-----------------------------------------------------+------+------------------------------------------------------------------------------------------------------------+
-| ``psd_rms_type``             | DISP                                                | str  | Ground-motion unit of the RMS: DISP (displacement), VEL (velocity) or ACC (acceleration). *[DISP/VEL/ACC]* |
-+------------------------------+-----------------------------------------------------+------+------------------------------------------------------------------------------------------------------------+
+.. _param-psd_rms-psd_rms_frequency_ranges:
+
+``psd_rms_frequency_ranges``
+   Hz · eval · default ``[(1.0, 20.0), (4.0, 14.0), (4.0, 40.0), (4.0, 9.0)]`` · essential
+
+   Specify the frequency bounds (in Hz) to compute the RMS from PSDs
+
+.. _param-psd_rms-psd_rms_type:
+
+``psd_rms_type``
+   str · default ``DISP`` · one of ``DISP/VEL/ACC`` · essential
+
+   Ground-motion unit of the RMS: DISP (displacement), VEL (velocity) or ACC (acceleration).
 

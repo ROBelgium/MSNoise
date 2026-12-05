@@ -8,6 +8,26 @@ two time series in the time-frequency domain. The underlying CWT uses the
 Morlet wavelet following :footcite:t:`TorrenceCompo1998`. When ``wct_compute_dtt``
 is enabled, traveltime delays are measured following :footcite:t:`Mao2020`. The script supports parallel processing and interacts with a database to manage job statuses.
 
+Frequency grid and smoothing
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The wavelet dv/v is an average over the WCT frequencies, so the grid sets
+how each frequency counts (``wct_freq_grid``):
+
+* ``linear`` (default): ``wct_nptsfreq`` evenly spaced frequencies. Most
+  points are at high frequency, which has more cycles in the coda window and
+  scatters less: the averaged dv/v is smoother.
+* ``log``: ``wct_vpo`` frequencies per octave, as MATLAB ``wcoherence`` and
+  :footcite:t:`Mao2020`. Every octave counts the same, so the noisier low
+  frequencies count more (``dvv_freq_agg = median`` helps).
+
+The coherence is smoothed over ``wct_ns`` neighbouring frequencies and along
+time by a Gaussian of standard deviation √(2·``wct_nt``) × scale. ``wct_nt``
+0.25 is the MATLAB value. On synthetic CCFs with a known dv/v (0.1–1 Hz),
+the earlier default ``wct_nt`` = 5 underestimated dv/v by about 20 % at every
+noise level, because the time smoothing mixes neighbouring lags; ``wct_ns``
+(3 to 12) changed little.
+
 Filter Configuration Parameters
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -15,6 +35,7 @@ Filter Configuration Parameters
 * |wavelet.wct_freqmax|
 * |wavelet.wct_ns|
 * |wavelet.wct_nt|
+* |wavelet.wct_freq_grid|
 * |wavelet.wct_vpo|
 * |wavelet.wct_nptsfreq|
 * |wavelet.wct_norm|
@@ -70,16 +91,22 @@ from .core.io import xr_get_ccf, xr_get_ref, xr_save_wct, xr_save_wct_dtt
 def main(loglevel="INFO"):
     """Compute Wavelet Coherence Transform (WCT) and optionally dt/t inline.
 
-    **Frequency sampling** (``wct_nptsfreq`` and ``wct_vpo`` config parameters)
+    **Frequency sampling** (``wct_freq_grid``, ``wct_nptsfreq``, ``wct_vpo``)
 
-    The CWT samples ``nptsfreq`` scales linearly between ``wct_freqmin`` and
-    ``wct_freqmax``.  Because the Morlet wavelet only resolves ~1/vpo octaves
-    per scale, adjacent bins are correlated — the number of *independent* scales
-    is approximately ``vpo × log2(freqmax / freqmin)``.  For the default 0.1–1.0
-    Hz band at ``vpo=12`` that is ~40 independent scales; the previous default
-    of ``nptsfreq=300`` at ``vpo=20`` computed >7× more scales than the wavelet
-    can independently resolve, tripling CWT cost with no scientific benefit.
-    Default values have been revised: ``nptsfreq=100``, ``vpo=12``.
+    Between ``wct_freqmin`` and ``wct_freqmax``
+    (:func:`~msnoise.core.signal.wct_frequencies`):
+
+    * ``linear`` (default): ``wct_nptsfreq`` evenly spaced frequencies. The
+      averaged dv/v leans on the high frequencies (most points are there;
+      more cycles in the coda window): lower scatter.
+    * ``log``: ``wct_vpo`` per octave, as MATLAB ``wcoherence`` and Mao et
+      al. (2020). Every octave counts the same, so the noisier low
+      frequencies count more; ``dvv_freq_agg = median`` helps.
+
+    The coherence is smoothed over ``wct_ns`` neighbouring frequencies and in
+    time by a Gaussian of σ = √(2·``wct_nt``) × scale. ``wct_nt`` 0.25 is the
+    MATLAB value; the earlier default 5 underestimated dv/v by about 20 % on
+    synthetic tests (the smoothing mixes neighbouring lags).
 
     **Fused mode** (``wct_compute_dtt=True``, the default)
 
@@ -170,6 +197,7 @@ def main(loglevel="INFO"):
         nt = params.wavelet.wct_nt
         vpo = params.wavelet.wct_vpo
         nptsfreq = params.wavelet.wct_nptsfreq
+        grid = str(getattr(params.wavelet, "wct_freq_grid", "linear") or "linear").lower()
         wct_norm = params.wavelet.wct_norm
         _wt_raw = (params.wavelet.wavelet_type or "").strip()
         try:
@@ -178,7 +206,8 @@ def main(loglevel="INFO"):
             logger.warning(f"Could not parse wavelet_type {_wt_raw!r}, using Morlet(6)")
             wavelet_type = ("Morlet", 6.)
 
-        logger.info(f"WCT params: freqmin={freqmin} freqmax={freqmax} ns={ns} nt={nt} vpo={vpo}")
+        logger.info(f"WCT params: freqmin={freqmin} freqmax={freqmax} ns={ns} nt={nt} "
+                    f"grid={grid} " + (f"vpo={vpo}" if grid == "log" else f"nptsfreq={nptsfreq}"))
 
         # ── Fused mode: resolve all downstream wavelet_dtt configs ───────────
         compute_dtt_inline = bool(getattr(params.wavelet, "wct_compute_dtt", True))
@@ -283,7 +312,7 @@ def main(loglevel="INFO"):
                     ref_wct_data = prepare_ref_wct(
                         ori_waveform, goal_sampling_rate,
                         int(ns), float(nt), int(vpo),
-                        freqmin, freqmax, int(nptsfreq), mother
+                        freqmin, freqmax, int(nptsfreq), mother, grid
                     )
                     # Extract freqs/coi for Dataset construction later
                     # (index, not fixed-width unpack: the tuple is opaque)
@@ -359,7 +388,8 @@ def main(loglevel="INFO"):
                             WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = xwt(
                                 ori_waveform, new_waveform, goal_sampling_rate,
                                 int(ns), float(nt), int(vpo),
-                                freqmin, freqmax, int(nptsfreq), wavelet_type
+                                freqmin, freqmax, int(nptsfreq), wavelet_type,
+                                grid
                             )
                         if compute_dtt_inline and dtt_configs:
                             # Fused: compute DTT for each downstream config now,
