@@ -1517,9 +1517,11 @@ def config_list(ctx, filter_key):
                 click.echo("─" * len(header))
                 current_header = header
 
+            from ..web.meta import UNITS as _UNITS
             marker = " *" if row.value != row.default_value else "  "
             name_col  = f"{row.name:<40}"
-            val_col   = f"{str(row.value):<20}"
+            unit = _UNITS.get(row.name, "")
+            val_col   = f"{str(row.value) + (' ' + unit if unit else ''):<20}"
             type_col  = f"[{row.param_type or 'str'}]"
             click.echo(f"  {name_col}{val_col}{marker} {type_col}")
     finally:
