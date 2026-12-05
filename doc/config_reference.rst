@@ -969,28 +969,39 @@ Configuration set category: ``wavelet``
 ``wct_ns``
    int · default ``5`` · essential
 
-   Smoothing of the coherence across scales: moving average over this many rows of the frequency grid (its width in octaves depends on wct_nptsfreq and the band).
+   Smoothing of the coherence across frequency: number of neighbouring frequencies of the grid averaged (linear grid: a fixed width in Hz; log grid: 1/wct_vpo octave each).
 
 .. _param-wavelet-wct_nt:
 
 ``wct_nt``
-   float · default ``5`` · essential
+   float · default ``0.25`` · essential
 
-   Smoothing of the coherence along time: Gaussian of standard deviation √(2·nt) × scale (Torrence & Webster 1999 use nt = 0.5); larger is smoother.
+   Smoothing of the coherence along time: Gaussian of standard deviation √(2·nt) × scale (0.25 as MATLAB wcoherence). Larger is smoother but mixes neighbouring lags: nt = 5 underestimated dv/v by ~20 % on synthetic tests.
 
 .. _param-wavelet-wct_vpo:
 
 ``wct_vpo``
-   int · default ``12`` · essential
+   int · default ``12``
 
-   Voices per octave: controls the scale resolution of the CWT. Values of 10-12 are standard in ambient-noise WCT literature and give adequate time-frequency resolution for dv/v measurements. 20 (old default) is very fine and rarely changes results while tripling computation time. Default reduced from 20 to 12.
+   Voices per octave of the log frequency grid (10–16 are usual for ambient-noise WCT).
+
+   *Used when wct_freq_grid = log.*
+
+.. _param-wavelet-wct_freq_grid:
+
+``wct_freq_grid``
+   str · default ``linear`` · one of ``linear/log``
+
+   Frequency grid of the WCT: linear (wct_nptsfreq points) or log (wct_vpo per octave, as MATLAB/Mao et al. 2020). The wavelet dv/v averages over these frequencies: linear puts most points at high frequency, which scatter less, so the averaged dv/v is smoother; log weights every octave the same, so the noisier low frequencies count more (consider dvv_freq_agg = median).
 
 .. _param-wavelet-wct_nptsfreq:
 
 ``wct_nptsfreq``
    int · default ``100``
 
-   Number of frequency points sampled linearly between wct_freqmin and wct_freqmax. Because adjacent wavelet scales are correlated over ~1/vpo octaves, having more points than ~vpo*(log2(freqmax/freqmin)) adds no independent information. For a 0.1-1.0 Hz band at vpo=12 that is ~40 independent scales; 100 points is a safe over-sample. Default reduced from 300 (overkill).
+   Number of evenly spaced frequencies of the linear grid between wct_freqmin and wct_freqmax.
+
+   *Used when wct_freq_grid = linear.*
 
 .. _param-wavelet-wct_norm:
 
