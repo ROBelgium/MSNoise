@@ -1402,10 +1402,12 @@ def propagate_downstream(session, batch: dict) -> int:
     if category == "preprocess":
         # Fan-out: one station → many station-pairs
         from ..s02_new_jobs import create_cc_jobs_from_preprocess
-        cc_jobs, n_cc = create_cc_jobs_from_preprocess(session)
         # days this batch just (re)processed: their CC must run again even
-        # if it was Done (the preprocessed data changed)
+        # if it was Done (the preprocessed data changed). Only these days:
+        # scanning every Done preprocess job after each batch is quadratic.
         _redo = set(batch.get("days") or [])
+        cc_jobs, n_cc = create_cc_jobs_from_preprocess(session,
+                                                       days=sorted(_redo) or None)
         for _j in cc_jobs:
             update_job(session, _j["day"], _j["pair"],
                        _j["jobtype"], _j["flag"],

@@ -1194,12 +1194,16 @@ def propagate_first_runnable_from_category(session, source_category, skip_catego
     return total_created
 
 
-def create_cc_jobs_from_preprocess(session):
+def create_cc_jobs_from_preprocess(session, days=None):
     """
     Create CC jobs based on completed preprocess jobs.
 
     This function looks for preprocess jobs marked as 'D'one and creates
     corresponding CC jobs based on workflow links and CC step configurations.
+
+    :param days: only these days (the batch a worker just finished; a
+        preprocess batch holds every station of its day). ``None`` scans
+        every Done preprocess job.
     """
     from .core.config import get_config_set_details
     from .core.workflow import get_step_successors
@@ -1232,11 +1236,13 @@ def create_cc_jobs_from_preprocess(session):
             continue
 
         # Get all completed preprocess jobs for this step
-        completed_jobs = session.query(Job) \
+        _q = session.query(Job) \
             .filter(Job.jobtype == preprocess_step.step_name) \
             .filter(Job.step_id == preprocess_step.step_id) \
-            .filter(Job.flag == 'D') \
-            .all()
+            .filter(Job.flag == 'D')
+        if days:
+            _q = _q.filter(Job.day.in_([str(d)[:10] for d in days]))
+        completed_jobs = _q.all()
 
         if not completed_jobs:
             logger.debug(f'No completed jobs found for {preprocess_step.step_name}')
