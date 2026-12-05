@@ -2566,13 +2566,13 @@ def dtt_compute_wct_dtt(ctx):
     from ..s09_compute_wct_dtt import main
     run_threaded(main, ctx)
 
-@dtt.group(name="plot")
+@dtt.group(name="plot", cls=TolerantGroup)
 def dtt_plot():
     """Commands to trigger different plots"""
     pass
 
 
-@dtt.group(name="dvv")
+@dtt.group(name="dvv", cls=TolerantGroup)
 def dtt_dvv():
     """Commands for dv/v aggregation across station pairs."""
     pass
@@ -2602,7 +2602,7 @@ def dtt_dvv_compute_wct(ctx):
     run_threaded(main, ctx, "wavelet_dtt_dvv")
 
 
-@dtt_dvv.group(name="plot")
+@dtt_dvv.group(name="plot", cls=TolerantGroup)
 def dtt_dvv_plot():
     """Commands to plot aggregated dv/v results."""
     pass
@@ -2925,9 +2925,9 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
 
 
 # @with_plugins(iter_entry_points('msnoise.plugins'))
-@cli.group()
+@cli.group(cls=TolerantGroup)
 def plugin():
-    """Runs a command in a named plugin"""
+    """Commands added by the plugins listed in global.plugins."""
     pass
 
 try:
