@@ -49,7 +49,7 @@
         <summary class="btn btn-sm btn-outline-danger">Delete</summary>
         <form method="post" action="{{ url_for('web.param_delete', category=r.cat, n=r.n) }}" class="del-pop panel">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <p class="small mb-2">Delete <b class="mono">{{ r.name }}</b>?{% if r.has_step %} It is a workflow step: its links and jobs, and the jobs computed through it, are deleted too. Result files on disk stay.{% endif %}</p>
+          <p class="small mb-2">Delete <b class="mono">{{ r.name }}</b>?{% if r.cat == 'filter' and r.has_step %} This deletes the whole band: the filter and the steps only it feeds (stacks, reference, dv/v of this band), with their jobs. Steps shared with other bands stay. Result files on disk stay.{% elif r.has_step %} It is a workflow step: its links and jobs, and the jobs computed through it, are deleted too. Result files on disk stay.{% endif %}</p>
           {% if r.has_step %}<input type="hidden" name="cascade" value="1">{% endif %}
           <button class="btn btn-sm btn-danger">Delete {{ r.name }}</button>
         </form>

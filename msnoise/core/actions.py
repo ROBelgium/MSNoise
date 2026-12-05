@@ -189,3 +189,59 @@ def getting_started(session, issues=None):
                 and flags.get("D", 0) > 0,
                 "msnoise utils run_workflow"))
     return out
+
+
+def band_steps(session, filter_number):
+    """Steps that belong only to the band of ``filter_<filter_number>``: the
+    filter and every step after it that no other path reaches.
+
+    :returns: list of :class:`~msnoise.msnoise_table_def.WorkflowStep`
+        (filter first), empty when the filter step does not exist.
+    """
+    from ..msnoise_table_def import WorkflowLink, WorkflowStep
+    base = (session.query(WorkflowStep)
+            .filter(WorkflowStep.category == "filter",
+                    WorkflowStep.set_number == int(filter_number)).first())
+    if base is None:
+        return []
+    down, _ = _downstream(session, base.step_id)
+    # steps reachable from the roots without going through this filter
+    nxt, has_parent = {}, set()
+    for l in session.query(WorkflowLink).all():
+        nxt.setdefault(l.from_step_id, []).append(l.to_step_id)
+        has_parent.add(l.to_step_id)
+    steps = {s.step_id: s for s in session.query(WorkflowStep).all()}
+    roots = [i for i in steps if i not in has_parent and i != base.step_id]
+    seen, todo = set(roots), list(roots)
+    while todo:
+        for t in nxt.get(todo.pop(), []):
+            if t != base.step_id and t not in seen:
+                seen.add(t)
+                todo.append(t)
+    own = [i for i in sorted(down) if i not in seen]
+    return [base] + [steps[i] for i in own]
+
+
+def remove_frequency_band(session, filter_number):
+    """Delete a frequency band: ``filter_<filter_number>`` and the steps that
+    only it feeds (stacks, reference, MWCS, … of that band), with their
+    config sets, links and jobs. Steps shared with other bands are kept.
+    Result files on disk are not deleted.
+
+    :returns: names of the deleted steps.
+    :raises ValueError: no such filter, or it is the only one.
+    """
+    from ..msnoise_table_def import WorkflowStep
+    from .config import delete_config_set
+    n_filters = session.query(WorkflowStep).filter(
+        WorkflowStep.category == "filter").count()
+    steps = band_steps(session, filter_number)
+    if not steps:
+        raise ValueError(f"No workflow step filter_{filter_number}.")
+    if n_filters <= 1:
+        raise ValueError("This is the only frequency band of the project.")
+    names = [s.step_name for s in steps]
+    # downstream first, so no step is left without its parent in between
+    for s in reversed(steps):
+        delete_config_set(session, s.category, s.set_number, cascade=True)
+    return names

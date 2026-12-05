@@ -1204,6 +1204,44 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
     db.close()
 
 
+@config.command(name='remove-band')
+@click.argument('filter_number', type=int)
+@click.option('--yes', is_flag=True, help='Do not ask for confirmation.')
+def config_remove_band(filter_number, yes):
+    """Delete the frequency band of filter_N (the inverse of add-band).
+
+    Deletes filter_N and the steps that only it feeds (its stacks, reference,
+    MWCS, stretching, wavelet and dv/v sets), with their links and jobs.
+    Steps shared with other bands are kept; result files on disk too.
+    """
+    from ..core.actions import band_steps, remove_frequency_band
+    from ..core.db import connect
+    db = connect()
+    try:
+        steps = band_steps(db, filter_number)
+        if not steps:
+            raise click.ClickException(f"No workflow step filter_{filter_number}.")
+        click.echo("Will delete: " + ", ".join(s.step_name for s in steps))
+        from ..core.actions import _downstream
+        down, _ = _downstream(db, steps[0].step_id)
+        shared = sorted(set(down) - {s.step_id for s in steps})
+        if shared:
+            from ..msnoise_table_def import WorkflowStep
+            names = [w.step_name for w in db.query(WorkflowStep).filter(
+                WorkflowStep.step_id.in_(shared))]
+            click.echo("Kept (also used by other bands): " + ", ".join(sorted(names)))
+        if not yes and not click.confirm("Continue?"):
+            click.echo("Cancelled.")
+            return
+        try:
+            gone = remove_frequency_band(db, filter_number)
+        except ValueError as e:
+            raise click.ClickException(str(e))
+        click.echo(f"✓ Deleted {len(gone)} step(s). Result files on disk are kept.")
+    finally:
+        db.close()
+
+
 @config.command(name='explain')
 @click.argument('name')
 @click.pass_context

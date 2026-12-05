@@ -90,6 +90,9 @@ Robustness and CLI (red teams 2-3, 2026-12-05):
   runs only psd and psd_rms).
 * dv/v plots with nothing to plot and station_map without PyGMT exit 1 with
   a clear message; a warning for SQLite with several workers.
+* msnoise config remove-band N (and Delete on a filter in the web
+  Parameters page): deletes a band, i.e. filter_N and the steps only it
+  feeds, the inverse of add-band.
 * CLI: every command accepts snake_case and kebab-case (run_workflow /
   run-workflow); unknown commands suggest visible commands (not the 1.x
   stubs); msnoise info prints the next getting-started step and exits 1

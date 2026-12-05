@@ -521,6 +521,13 @@ def param_delete(category, n):
     if category == "global":
         abort(400)
     try:
+        if category == "filter" and request.form.get("cascade") == "1":
+            # a band: the filter and the steps only it feeds
+            from ..core.actions import remove_frequency_band
+            gone = remove_frequency_band(db(), n)
+            flash(f"Deleted the band of filter_{n}: {', '.join(gone)}. Result "
+                  f"files on disk are kept.", "success")
+            return redirect(url_for("web.parameters"))
         delete_config_set(db(), category, n,
                           cascade=request.form.get("cascade") == "1")
     except ValueError as e:
