@@ -42,6 +42,8 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+logger = logging.getLogger("msnoise")
+
 # ── NetCDF encoding presets ───────────────────────────────────────────────────
 #
 # All float data variables are stored as float32 with zlib level-4 compression.
@@ -975,6 +977,11 @@ def xr_get_dvv_pairs(root, lineage, step_name, mov_stack,
 
 
 
+# small-sample consistency factors of the MAD (Croux & Rousseeuw 1992)
+_MAD_BN = {2: 1.196, 3: 1.495, 4: 1.363, 5: 1.206, 6: 1.200, 7: 1.140,
+           8: 1.129, 9: 1.107}
+
+
 def _is_yes(value):
     """True for config booleans, whether parsed (``True``) or raw ("Y")."""
     if isinstance(value, bool):
@@ -1013,6 +1020,17 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         if not components:
             raise ValueError("component='ALL' needs the list of components")
         comps = list(components)
+        # Rotated components (R/T) are linear combinations of the Z/E/N
+        # ones: pooling both counts the same data twice. Keep one basis.
+        rotated = [c for c in comps if set(c) & {"R", "T"}]
+        base = [c for c in comps if c not in rotated]
+        if rotated and base:
+            logger.warning(
+                "dv/v pooling over ALL components: using %s only; rotated "
+                "%s are combinations of the same data (set "
+                "dvv_split_components=Y to get them separately)."
+                % (",".join(base), ",".join(rotated)))
+            comps = base
     else:
         comps = [component]
 
@@ -1191,9 +1209,14 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                 tstd[j]  = np.nan
                 continue
             med = np.median(valid)
-            sigma = 1.4826 * np.median(np.abs(valid - med))
-            if sigma == 0:
-                kept = valid[valid == med] if len(valid) > 2 else valid
+            n_v = len(valid)
+            # small-sample MAD correction (Croux & Rousseeuw 1992)
+            b_n = _MAD_BN.get(n_v, n_v / (n_v - 0.8))
+            sigma = b_n * 1.4826 * np.median(np.abs(valid - med))
+            if n_v < 5 or sigma == 0:
+                # too few pairs (or a tie at the median) for a robust
+                # spread: no rejection
+                kept = valid
             else:
                 kept = valid[np.abs(valid - med) <= trim_sigma * sigma]
             tmean[j] = np.mean(kept) if len(kept) > 0 else np.nan

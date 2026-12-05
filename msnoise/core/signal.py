@@ -228,7 +228,10 @@ def _ramn(trace, params):
         lo = np.maximum(idx - half_win, 0)
         hi = np.minimum(idx + half_win + 1, n)
         r = (c[hi] - c[lo]) / (hi - lo)
-    r = np.where(r < 1e-12, 1.0, r)  # zero-mean guard
+    # zero guard relative to the trace level: an absolute 1e-12 left quiet
+    # stretches of response-corrected data (m/s, ~1e-9) unnormalised
+    _floor = 1e-6 * np.median(r[r > 0]) if np.any(r > 0) else 1.0
+    r = np.where(r < _floor, 1.0, r)
     return trace / r
 
 
@@ -726,8 +729,10 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     from obspy.signal.regression import linear_regression
 
     inx = np.where((freqs >= freqmin) & (freqs <= freqmax))
-    dvv = np.zeros(len(inx[0]))
-    err = np.zeros(len(inx[0]))
+    # NaN, not 0: a frequency that is skipped must not pull the band
+    # average of dt/t towards zero
+    dvv = np.full(len(inx[0]), np.nan)
+    err = np.full(len(inx[0]), np.nan)
 
     # Never mutate the caller's array: s09 hands in a WXdt read straight from
     # a NetCDF, and s08 reuses its in-memory copy for get_wct_avgcoh.
@@ -1587,7 +1592,7 @@ def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1) -> "n
     # lag axis in blocks keeps the extra memory bounded.
     i1 = np.arange(1, T + 1)
     i0 = np.maximum(0, i1 - window)
-    result = np.empty((T, F), dtype=np.float32)
+    result = np.empty((T, F), dtype=np.result_type(arr.dtype, np.float32))
     block = max(1, int(64 * 2**20 // (8 * (T + 1))))   # ~64 MB per block
     for c0 in range(0, F, block):
         c1 = min(F, c0 + block)

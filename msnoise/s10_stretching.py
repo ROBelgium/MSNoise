@@ -169,7 +169,7 @@ def _hwhm_errors(corr_coeffs):
     return allerrs
 
 
-def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate):
+def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate, sides="both"):
     """Zero everything outside the two-sided coda window, in place.
 
     Keeps only ``minlag <= |lag| <= maxlag2`` on both sides of zero lag.
@@ -184,6 +184,8 @@ def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate):
     :param minlag: Inner edge of the coda window, in seconds.
     :param maxlag2: Outer edge of the coda window, in seconds.
     :param sampling_rate: CCF sampling rate in Hz.
+    :param sides: ``"both"``, ``"left"`` (negative lags only) or ``"right"``
+        (positive lags only), from ``stretching_sides``.
     :returns: *data*, masked.
     """
     sr   = float(sampling_rate)   # not int(): 12.5 Hz -> 12 shifted the window
@@ -199,6 +201,13 @@ def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate):
         data[:, lo:hi] = 0.0
         data[:, :lo2]  = 0.0
         data[:, hi2:]  = 0.0
+    sides = str(sides).lower()
+    if sides == "left":
+        data[..., mid:] = 0.0
+    elif sides == "right":
+        data[..., :mid + 1] = 0.0
+    elif sides != "both":
+        raise ValueError(f"stretching_sides must be both/left/right, not {sides!r}")
     return data
 
 
@@ -339,6 +348,7 @@ def main(loglevel="INFO"):
             maxlag2 = minlag + params.stretching.stretching_width
             mid = int(params.cc.cc_sampling_rate * params.cc.maxlag)
             str_range = params.stretching.stretching_max
+            sides = params.stretching.stretching_sides
             nstr = params.stretching.stretching_nsteps
 
             if not rolling_mode:
@@ -359,7 +369,7 @@ def main(loglevel="INFO"):
                         continue
 
                 # Zero data outside the lag window on the fixed reference
-                apply_coda_mask(ref, mid, minlag, maxlag2, goal_sampling_rate)
+                apply_coda_mask(ref, mid, minlag, maxlag2, goal_sampling_rate, sides=sides)
 
                 # Pre-build the full stretched-reference matrix (nstr x n_samples)
                 ref_stretched, deltas = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
@@ -394,7 +404,7 @@ def main(loglevel="INFO"):
                 # between -maxlag and -maxlag2 while the reference had zeros
                 # there — an asymmetric coda window.
                 apply_coda_mask(data_values, mid, minlag, maxlag2,
-                                params.cc.cc_sampling_rate)
+                                params.cc.cc_sampling_rate, sides=sides)
                 num_days = data_values.shape[0]
 
                 if rolling_mode:
@@ -407,7 +417,7 @@ def main(loglevel="INFO"):
                     # Batch coda masking on all rolling refs at once
                     refs_masked = apply_coda_mask(
                         ref_rolling.copy(), mid, minlag, maxlag2,
-                        goal_sampling_rate)
+                        goal_sampling_rate, sides=sides)
 
                     # Normalise current data (all rows at once)
                     cur_mean = data_values.mean(axis=1, keepdims=True)

@@ -258,7 +258,10 @@ def main(loglevel="INFO"):
                 Sw2t  = (w2 * t[None, :]).sum(axis=1)
                 Sw2y  = (w2 * y).sum(axis=1)
                 denom = Sw2 * Sw2t2 - Sw2t ** 2
-                m_all  = np.where(denom != 0, (Sw2 * Sw2ty - Sw2t * Sw2y) / denom, np.nan)
+                # an intercept fit through 2 points is exact (no error):
+                # report NaN rather than an unweighted, error-less slope
+                m_all  = np.where((denom != 0) & (n_valid > 2),
+                                  (Sw2 * Sw2ty - Sw2t * Sw2y) / denom, np.nan)
                 a_all  = np.where(denom != 0, (Sw2t2 * Sw2y - Sw2t * Sw2ty) / denom, np.nan)
                 res1   = y - m_all[:, None] * t[None, :] - a_all[:, None]
                 chi21  = (w2 * res1 ** 2).sum(axis=1)

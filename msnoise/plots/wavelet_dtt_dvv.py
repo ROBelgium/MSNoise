@@ -128,7 +128,8 @@ def _plot_heatmap(result, mov_stack, comp, logger):
         logger.error("No WCT-DTT data found for heatmap.")
         return None
 
-    dtt_df = (ds["dtt"].to_dataframe()
+    var = "DTT" if "DTT" in ds else "dtt"
+    dtt_df = (ds[var].to_dataframe()
               .unstack(level="frequency")
               .droplevel(0, axis=1))
     full_idx = dtt_df.index

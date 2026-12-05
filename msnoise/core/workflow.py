@@ -60,6 +60,9 @@ import numpy as np
 import pandas as pd
 
 from .db import connect, get_logger
+import logging
+
+logger = logging.getLogger("msnoise")
 from .config import (get_config, get_config_set_details,
                      get_merged_params_for_lineage, get_params)
 from ..msnoise_table_def import Job, WorkflowStep, DataAvailability, Lineage
@@ -2498,11 +2501,30 @@ def compute_rolling_ref(data, ref_begin, ref_end):
         Negative offset for the start of the rolling window (e.g. ``-5``).
     :type ref_end: int
         Negative offset for the end of the rolling window (e.g. ``-1``).
-        Must satisfy ``ref_begin < ref_end <= 0``.
+        Must satisfy ``ref_begin <= ref_end <= -1``; ``0`` is replaced by
+        ``-1`` with a warning.
+
+    .. note::
+
+       Offsets count rows (moving-stack samples), not days, and rows are
+       taken after removing empty ones, so the window can reach across data
+       gaps. With a moving stack longer than its step (e.g. ``('5D','1D')``)
+       the previous rows share days with the current one: use
+       ``ref_end <= -5`` there to keep the current days out of the
+       reference.
     :rtype: :class:`numpy.ndarray`
         Shape ``(n_times, n_lag_samples)``.  Row ``i`` is the reference for
         time step ``i``.
     """
+    if ref_end >= 0:
+        # 0 would put the current window into its own reference (dv/v
+        # biased to 0); before 2.x-audit it meant "up to the previous row"
+        logger.warning("Rolling reference: ref_end=%s includes the current "
+                       "window; using -1." % ref_end)
+        ref_end = -1
+    if ref_begin > ref_end:
+        raise ValueError(f"Rolling reference: ref_begin={ref_begin} must be "
+                         f"<= ref_end={ref_end}.")
     arr = data.values if hasattr(data, "values") else np.asarray(data)
     n = arr.shape[0]
     refs = np.full_like(arr, np.nan, dtype=float)

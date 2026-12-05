@@ -1611,11 +1611,28 @@ class TestDvvAggregation:
         ds, dp = io.aggregate_dvv_pairs(
             "/x", ["a"], "a", "mwcs_dtt", ("1D", "1D"), "ALL", "ALL",
             [("A.B.00", "C.D.00"), ("A.B.00", "E.F.00")], self._params(),
-            components=["ZZ", "RR"])
+            components=["ZZ", "EE"])
         assert int(ds["n_pairs"][0]) == 4
         assert set(dp["pair"].values) == {
-            "A.B.00:C.D.00:ZZ", "A.B.00:C.D.00:RR",
-            "A.B.00:E.F.00:ZZ", "A.B.00:E.F.00:RR"}
+            "A.B.00:C.D.00:ZZ", "A.B.00:C.D.00:EE",
+            "A.B.00:E.F.00:ZZ", "A.B.00:E.F.00:EE"}
+
+    def test_all_components_does_not_pool_rotated_with_base(self, monkeypatch):
+        import msnoise.core.io as io
+        self._patch(monkeypatch)
+        ds, dp = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "mwcs_dtt", ("1D", "1D"), "ALL", "ALL",
+            [("A.B.00", "C.D.00")], self._params(),
+            components=["ZZ", "RR", "TT"])
+        assert set(dp["pair"].values) == {"A.B.00:C.D.00"}  # ZZ only
+
+    def test_trimmed_mean_small_n_no_false_rejection(self):
+        import msnoise.core.io as io
+        rng = np.random.default_rng(1)
+        x = rng.standard_normal((20000, 5))
+        med = np.median(x, 1, keepdims=True)
+        sig = io._MAD_BN[5] * 1.4826 * np.median(np.abs(x - med), 1, keepdims=True)
+        assert (np.abs(x - med) > 3 * sig).mean() < 0.06
 
     def test_trimmed_mean_rejects_outlier_in_small_network(self, monkeypatch):
         import msnoise.core.io as io
@@ -1631,6 +1648,12 @@ class TestDvvAggregation:
 
 
 class TestRollingRef:
+    def test_ref_end_zero_excludes_current(self):
+        from ..core.workflow import compute_rolling_ref
+        data = np.arange(10, dtype=float)[:, None] * np.ones((1, 3))
+        np.testing.assert_array_equal(compute_rolling_ref(data, -3, 0),
+                                      compute_rolling_ref(data, -3, -1))
+
     def test_inclusive_end(self):
         from ..core.workflow import compute_rolling_ref
         data = np.arange(10, dtype=float)[:, None] * np.ones((1, 3))
@@ -1751,3 +1774,32 @@ class TestMovingStackSampling:
         a = sample_rolled_stack(rolled, "1D")["CCF"].values
         b = dr.resample(times="1D", label="right").mean()["CCF"].values
         np.testing.assert_allclose(a, b, rtol=1e-5)
+
+
+class TestRedTeamNumerics:
+    def test_stretching_sides(self):
+        from ..s10_stretching import apply_coda_mask
+        sr, maxlag = 10.0, 10.0
+        mid = int(sr * maxlag)
+        base = np.ones(2 * mid + 1)
+        both = apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr)
+        left = apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr, sides="left")
+        right = apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr, sides="right")
+        assert both[:mid].sum() > 0 and both[mid + 1:].sum() > 0
+        assert left[mid:].sum() == 0 and left[:mid].sum() == both[:mid].sum()
+        assert right[:mid + 1].sum() == 0 and right[mid + 1:].sum() == both[mid + 1:].sum()
+        with pytest.raises(ValueError):
+            apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr, sides="up")
+
+    def test_ramn_relative_floor(self):
+        from types import SimpleNamespace
+        from ..core.signal import _ramn
+        p = SimpleNamespace(cc=SimpleNamespace(cc_sampling_rate=20.0,
+                                               ramn_window=1.0, ramn_eqfilt=""))
+        tr = np.random.default_rng(0).standard_normal(2000) * 1e-13
+        assert np.std(_ramn(tr, p)) > 0.1  # normalised, not left at 1e-13
+
+    def test_rolling_mean_keeps_float64(self):
+        from ..core.signal import rolling_mean_nan
+        a = np.random.default_rng(0).standard_normal((50, 4))
+        assert rolling_mean_nan(a, 5).dtype == np.float64
