@@ -1,7 +1,7 @@
 """What each workflow step is, in words a user understands.
 
 Used by the web interface to group and explain steps. Which parameters are
-shown first ("essential"), folded ("advanced") or hidden ("deprecated"), and
+shown first ("essential") or folded ("advanced"), and
 their units, come from the config CSVs (:mod:`msnoise.core.param_docs`).
 """
 

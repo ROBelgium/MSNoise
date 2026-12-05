@@ -373,7 +373,7 @@ class TestWctDttScience:
         freqs, taxis, WXamp, Wcoh, WXdt = self._wct(0.01)
         dtt, _, _ = compute_wct_dtt(freqs, taxis, WXamp, Wcoh, WXdt,
                                     lag_min=5, coda_cycles=20, mincoh=0.5,
-                                    maxdt=0.5, min_nonzero=0.1,
+                                    maxdtt=None, min_nonzero=0.1,
                                     freqmin=0.8, freqmax=3.0)
         ref, cur, taxis_m, fs = self._synthetic(0.01)
         r = mwcs(cur, ref, 0.8, 3.0, fs, taxis_m[0], 10.0, 5.0)
@@ -392,7 +392,7 @@ class TestWctDttScience:
         freqs, taxis, WXamp, Wcoh, WXdt = self._wct(0.01)
         dtt, err, _ = compute_wct_dtt(freqs, taxis, WXamp, Wcoh, WXdt,
                                       lag_min=5, coda_cycles=20, mincoh=0.5,
-                                      maxdt=0.5, min_nonzero=0.1,
+                                      maxdtt=None, min_nonzero=0.1,
                                       freqmin=0.8, freqmax=3.0)
         mask = (freqs >= 0.8) & (freqs <= 3.0)
         t = np.array(["2020-01-01"], dtype="datetime64[ns]")
@@ -413,7 +413,7 @@ class TestWctDttScience:
         WXamp = WXamp * 1e-12 / np.abs(WXamp).max()
         _, _, wf = compute_wct_dtt(freqs, taxis, WXamp, Wcoh, WXdt,
                                    lag_min=5, coda_cycles=20, mincoh=0.0,
-                                   maxdt=10.0, min_nonzero=0.0,
+                                   maxdtt=None, min_nonzero=0.0,
                                    freqmin=0.8, freqmax=3.0)
         good = np.isfinite(wf) & (wf > 0)
         corr = np.corrcoef(np.log(np.abs(WXamp))[good], wf[good])[0, 1]
@@ -423,7 +423,7 @@ class TestWctDttScience:
     def test_weight_is_invariant_to_amplitude_scale(self):
         from ..core.signal import compute_wct_dtt
         freqs, taxis, WXamp, Wcoh, WXdt = self._wct(0.01)
-        kw = {"lag_min": 5, "coda_cycles": 20, "mincoh": 0.0, "maxdt": 10.0,
+        kw = {"lag_min": 5, "coda_cycles": 20, "mincoh": 0.0, "maxdtt": None,
               "min_nonzero": 0.0, "freqmin": 0.8, "freqmax": 3.0}
         _, _, w_small = compute_wct_dtt(freqs, taxis, WXamp * 1e-12,
                                         Wcoh, WXdt, **kw)
@@ -431,8 +431,8 @@ class TestWctDttScience:
                                         Wcoh, WXdt, **kw)
         assert np.allclose(w_small, w_large)
 
-    def test_maxdt_rejection_is_two_sided(self):
-        """`delta_t > maxdt` let large NEGATIVE delays through at full weight."""
+    def test_maxdtt_rejection_is_two_sided(self):
+        """`delta_t > limit` let large NEGATIVE delays through at full weight."""
         from ..core.signal import compute_wct_dtt
         freqs, taxis, WXamp, Wcoh, WXdt = self._wct(0.01)
         half = WXdt.shape[1] // 2
@@ -441,7 +441,7 @@ class TestWctDttScience:
         delta[:, half:] = +5.0
         _, _, wf = compute_wct_dtt(freqs, taxis, WXamp, np.ones_like(Wcoh),
                                    delta, lag_min=5, coda_cycles=20,
-                                   mincoh=0.0, maxdt=0.2, min_nonzero=0.0,
+                                   mincoh=0.0, maxdtt=0.02, min_nonzero=0.0,
                                    freqmin=0.8, freqmax=3.0)
         assert np.count_nonzero(wf[:, :half]) == 0
         assert np.count_nonzero(wf[:, half:]) == 0
@@ -451,7 +451,7 @@ class TestWctDttScience:
         freqs, taxis, WXamp, Wcoh, WXdt = self._wct(0.01)
         before = WXdt.copy()
         compute_wct_dtt(freqs, taxis, WXamp, Wcoh, WXdt, lag_min=5,
-                        coda_cycles=20, mincoh=0.5, maxdt=0.5,
+                        coda_cycles=20, mincoh=0.5, maxdtt=None,
                         min_nonzero=0.1, freqmin=0.8, freqmax=3.0)
         assert np.allclose(before, WXdt, equal_nan=True)
 
@@ -461,7 +461,7 @@ class TestWctDttScience:
         freqs, taxis, WXamp, Wcoh, WXdt = self._wct(0.01)
         dtt, err, _ = compute_wct_dtt(freqs, taxis, WXamp, Wcoh, WXdt,
                                       lag_min=10000, coda_cycles=1,
-                                      mincoh=0.5, maxdt=0.5, min_nonzero=0.1,
+                                      mincoh=0.5, maxdtt=None, min_nonzero=0.1,
                                       freqmin=0.8, freqmax=3.0)
         assert np.all(np.isnan(dtt)) and np.all(np.isnan(err))
         coh = get_wct_avgcoh(freqs, taxis, Wcoh, freqmin=0.8, freqmax=3.0,
@@ -510,3 +510,25 @@ class TestWctFrequencyGrid:
         out = xwt(a, b, 20., ns=3, nt=0.25, vpo=12, freqmin=0.5, freqmax=4.,
                   nptsfreq=30)
         assert len(out[5]) == 30
+
+
+class TestWctMaxDtt:
+    """wct_maxdtt: a limit on |dt/t| per point (as MWCS), not on |dt|."""
+
+    def test_relative_limit_judges_lags_alike(self):
+        from ..core.signal import compute_wct_dtt
+        freqs = np.linspace(1.0, 0.5, 6)
+        taxis = np.linspace(-60, 60, 1201)
+        shape = (freqs.size, taxis.size)
+        coh = np.ones(shape)
+        amp = np.ones(shape) + np.linspace(0, 1, taxis.size)[None, :]
+        dvv = 0.015                                   # 1.5 %: dt = 0.015 t
+        delta = np.tile(dvv * taxis, (freqs.size, 1))
+        kw = dict(lag_min=5, coda_cycles=40, mincoh=0.0, min_nonzero=0.0,
+                  freqmin=0.5, freqmax=1.0)
+        _, _, wf = compute_wct_dtt(freqs, taxis, amp, coh, delta, maxdtt=0.02, **kw)
+        late = np.abs(taxis) > 40                     # |dt| > 0.6 s there
+        assert np.count_nonzero(wf[:, late]) > 0      # kept: |dt/t| = 1.5 % < 2 %
+        _, _, wf = compute_wct_dtt(freqs, taxis, amp, coh, delta, maxdtt=0.01, **kw)
+        lagged = np.abs(taxis) > 1
+        assert np.count_nonzero(wf[:, lagged]) == 0   # all rejected: 1.5 % > 1 %

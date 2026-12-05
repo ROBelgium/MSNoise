@@ -1710,7 +1710,7 @@ class TestWctSidesAndDof:
     def test_sides(self):
         from ..core.signal import compute_wct_dtt
         f, t, a, c, d = self._synth()
-        kw = dict(lag_min=5, coda_cycles=20, mincoh=0.0, maxdt=10.0,
+        kw = dict(lag_min=5, coda_cycles=20, mincoh=0.0, maxdtt=None,
                   min_nonzero=0.1, freqmin=0.4, freqmax=1.1)
         r, _, _ = compute_wct_dtt(f, t, a, c, d, sides="right", **kw)
         l, _, _ = compute_wct_dtt(f, t, a, c, d, sides="left", **kw)
@@ -1722,7 +1722,7 @@ class TestWctSidesAndDof:
         f, t, a, c, d = self._synth()
         rng = np.random.default_rng(1)
         d = d + rng.normal(0, 0.05, d.shape)
-        kw = dict(lag_min=5, coda_cycles=20, mincoh=0.5, maxdt=10.0,
+        kw = dict(lag_min=5, coda_cycles=20, mincoh=0.5, maxdtt=None,
                   min_nonzero=0.1, freqmin=0.4, freqmax=1.1, sides="right")
         _, e1, _ = compute_wct_dtt(f, t, a, c, d, **kw)
         c2 = c.copy()

@@ -109,7 +109,7 @@ def nextpow2(x):
 
 
 
-def check_and_phase_shift(trace, taper_length=None, pad_seconds=10.0):
+def check_and_phase_shift(trace, pad_seconds=10.0):
     """Shift a trace by a fraction of a sample so its samples fall on
     whole multiples of ``delta`` (needed before merging and decimating).
 
@@ -124,10 +124,6 @@ def check_and_phase_shift(trace, taper_length=None, pad_seconds=10.0):
 
     Works in place and returns the trace. Traces of any length are shifted.
 
-    :param taper_length: unused, kept for compatibility (2.0 development
-        versions tapered each chunk over 1 s and zeroed chunks shorter than
-        4 × *taper_length*, which put notches, offset steps and zeros at the
-        joins of misaligned files).
     :param pad_seconds: padding (odd reflection) at each end (s).
     """
     import scipy.fft as sf
@@ -760,8 +756,8 @@ def _wct_lag_index(tvec, lag_min, lag_max, sides="both"):
 
 
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
-                    mincoh=0.5, maxdt=0.2, min_nonzero=0.25, freqmin=0.1, freqmax=2.0,
-                    sides="both"):
+                    mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
+                    freqmax=2.0, sides="both"):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
@@ -778,7 +774,9 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     :param lag_min: Minimum coda lag in seconds.
     :param coda_cycles: Number of periods to use as coda window width.
     :param mincoh: Minimum coherence threshold.
-    :param maxdt: Maximum allowed time delay.
+    :param maxdtt: Points with ``abs(dt / t)`` above this are left out (fraction),
+        as ``mwcs_dtt.dtt_maxdtt`` for MWCS; ``None``: no limit. Relative to
+        the lag, so early and late lags are judged alike for a given dv/v.
     :param min_nonzero: Minimum fraction of valid (non-zero weight) samples required.
     :param freqmin: Lower frequency bound for regression.
     :param freqmax: Upper frequency bound for regression.
@@ -829,8 +827,11 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     # |delta_t|, not delta_t: the one-sided test let arbitrarily large
     # NEGATIVE delays through with full weight while rejecting positive ones,
     # biasing dt/t (and hence dv/v) towards one sign.
-    zero_idx = np.where((Wcoh < mincoh) | (np.abs(delta_t) > maxdt))
-    wf[zero_idx] = 0
+    reject = Wcoh < mincoh
+    if maxdtt:
+        # |dt/t| per point; the lag axis is the last one of delta_t
+        reject = reject | (np.abs(delta_t) > maxdtt * np.abs(np.asarray(tvec))[None, :])
+    wf[np.where(reject)] = 0
 
     problematic_freqs = []
     for ii, ifreq in enumerate(inx[0]):
@@ -867,7 +868,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
         logger.warning(
             f"Covariance issues at {min(problematic_freqs):.2f}-{max(problematic_freqs):.2f} Hz: "
             f"consider adjusting min_nonzero={min_nonzero}, mincoh={mincoh}, "
-            f"maxdt={maxdt}, coda_cycles={coda_cycles}"
+            f"maxdtt={maxdtt}, coda_cycles={coda_cycles}"
         )
     return dvv, err, wf
 
