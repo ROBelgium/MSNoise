@@ -2789,7 +2789,8 @@ def qc_compute_psd(ctx, chunk_size):
 @click.option('--period-lim', default=None,
               help='Period range MIN:MAX in seconds (default: the data range)')
 @click.option('-o', '--outfile', default=None, help='Save the figure to this file')
-@click.option('--show/--no-show', default=True, show_default=True)
+@click.option('--show/--no-show', default=True, show_default=True,
+              help='Open the figure in a window.')
 @click.pass_context
 def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
     """Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN)
