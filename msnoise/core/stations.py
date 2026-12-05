@@ -690,8 +690,39 @@ def set_all_stations_source(session, data_source_id):
 # StationXML import
 # ============================================================
 
+def _filter_inventory(inv, stations=None, channels=None, existing=None):
+    """Copy of *inv* keeping stations whose NET.STA matches one of the
+    *stations* wildcards (all if None) and is in *existing* (a set of
+    (NET, STA), all if None), and channels matching *channels* (e.g. 'HH?').
+    Networks or stations left empty are dropped."""
+    import copy
+    import fnmatch
+    pats = [p.strip().upper() for p in stations or [] if p.strip()]
+    inv = copy.deepcopy(inv)
+    for network in inv.networks:
+        keep = []
+        for st in network.stations:
+            code = f"{network.code}.{st.code}".upper()
+            if pats and not any(fnmatch.fnmatchcase(code, p) for p in pats):
+                continue
+            if existing is not None and (network.code.upper(),
+                                         st.code.upper()) not in existing:
+                continue
+            if channels:
+                st.channels = [c for c in st.channels
+                               if fnmatch.fnmatchcase(c.code.upper(),
+                                                      channels.upper())]
+                if not st.channels:
+                    continue
+            keep.append(st)
+        network.stations = keep
+    inv.networks = [n for n in inv.networks if n.stations]
+    return inv
+
+
 def import_stationxml(session, path_or_url, data_source_id=None,
-                      save_to_response_path=True):
+                      save_to_response_path=True, stations=None,
+                      channels=None, only_existing=False):
     """Import stations from a StationXML file or URL.
 
     Parses the inventory with ObsPy and creates or updates
@@ -715,6 +746,10 @@ def import_stationxml(session, path_or_url, data_source_id=None,
         ``None`` → project default (``DataSource.ref=1``).
     :param save_to_response_path: Write the inventory to ``response_path``
         after a successful import (default ``True``).
+    :param stations: NET.STA wildcards to import (``None``: all).
+    :param channels: channel wildcard, e.g. ``'HH?'`` (``None``: all).
+    :param only_existing: only update stations already in the project.
+        The saved inventory is filtered the same way.
     :returns: Tuple ``(created, updated, saved_path)`` where *saved_path* is
         the absolute path of the written file, or ``None`` if not saved.
     """
@@ -723,6 +758,14 @@ def import_stationxml(session, path_or_url, data_source_id=None,
     from obspy import read_inventory
     logger.info(f"Importing StationXML from {path_or_url!r}")
     inv = read_inventory(path_or_url)
+    if stations or channels or only_existing:
+        existing = ({(s.net.upper(), s.sta.upper())
+                     for s in session.query(Station).all()}
+                    if only_existing else None)
+        inv = _filter_inventory(inv, stations, channels, existing)
+        if not inv.networks:
+            logger.info(f"No station of {path_or_url!r} matches the filters")
+            return 0, 0, None
 
     created = 0
     updated = 0

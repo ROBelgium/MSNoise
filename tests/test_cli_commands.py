@@ -288,3 +288,39 @@ def test_station_commands(proj):
 
     assert "Removed PF.CSS, PF.FJS" in run("station", "remove", "PF.*").output
     assert "No station yet" in run("station", "list").output
+
+
+def _toy_inventory(path):
+    from obspy.core.inventory import Channel, Inventory, Network, Station
+    stas = []
+    for code, x in (("CSS", 55.68), ("FJS", 55.72), ("FOR", 55.71)):
+        chans = [Channel(c, "00", -21.2, x, 2000.0, 0.0)
+                 for c in ("HHZ", "HHE", "HHN", "LHZ")]
+        stas.append(Station(code, -21.2, x, 2000.0, channels=chans))
+    Inventory([Network("PF", stations=stas)], source="test").write(
+        str(path), format="STATIONXML")
+
+
+def test_import_stationxml_filters(proj, tmp_path):
+    xml = tmp_path / "pf.xml"
+    _toy_inventory(xml)
+    run("datasource", "add", "fd", "--uri", "fdsn://https://example.org")
+    run("utils", "import-stationxml", str(xml), "-s", "PF.F*", "-c", "HH?",
+        "-d", "2", "--no-save")
+    out = run("station", "list").output
+    assert "PF.CSS" not in out and "PF.FJS" in out and "PF.FOR" in out
+    assert "HHE,HHN,HHZ" in out and "LHZ" not in out
+    from msnoise.core.db import connect
+    from msnoise.core.stations import get_station
+    db = connect()
+    assert get_station(db, "PF", "FJS").data_source_id == 2
+    db.close()
+
+    # --only-existing: CSS added by hand gets coordinates, keeps its channels
+    run("station", "remove", "PF.FOR")
+    run("station", "add", "PF.CSS", "--chan", "HHZ")
+    run("utils", "import-stationxml", str(xml), "--only-existing", "--no-save")
+    out = run("station", "list").output
+    assert "PF.FOR" not in out and "55.6800" in out
+    assert "no station matches" in run(
+        "utils", "import-stationxml", str(xml), "-s", "XX.*", "--no-save").output

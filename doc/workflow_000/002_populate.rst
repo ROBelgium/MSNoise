@@ -21,8 +21,9 @@ their folders, not the whole archive.
     msnoise scan_archive --init
     msnoise station list                 # files found per station
 
-Coordinates are needed for distances and rotation. Import StationXML later
-(it fills coordinates and keeps your channel and location choice), or set them:
+Coordinates are needed for distances and rotation. Import StationXML with
+``--only-existing`` (it fills coordinates and keeps your channel and location
+choice), or set them:
 
 .. code-block:: sh
 
@@ -59,6 +60,12 @@ query an FDSN station web service:
 
     # From an FDSN URL
     msnoise utils import-stationxml https://eida.ethz.ch/fdsnws/station/1/query?...
+
+    # Only some stations or channels of a large inventory
+    msnoise utils import-stationxml big.xml -s "BE.UCC,BE.M*" -c "HH?"
+
+    # Only stations already in the project (e.g. added with 'station add')
+    msnoise utils import-stationxml big.xml --only-existing
 
 The inventory is saved to the project's ``global.response_path`` directory
 automatically, making instrument responses available to the preprocessing step.

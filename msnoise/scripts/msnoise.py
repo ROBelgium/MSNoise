@@ -3863,8 +3863,17 @@ def create_psd_jobs_cmd(date, date_range, set_number):
               help="DataSource ID to assign to imported stations (default: project default).")
 @click.option("--no-save", is_flag=True, default=False,
               help="Do NOT save the inventory to response_path after import.")
+@click.option("--stations", "-s", default=None,
+              help="NET.STA wildcards to import, comma separated "
+                   "(e.g. 'BE.UCC,BE.M*'). Default: all.")
+@click.option("--channels", "-c", default=None,
+              help="Channel wildcard, e.g. 'HH?'. Default: all.")
+@click.option("--only-existing", is_flag=True, default=False,
+              help="Only update stations already in the project "
+                   "(e.g. added with 'msnoise station add').")
 @click.pass_context
-def utils_import_stationxml(ctx, sources, data_source_id, no_save):
+def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
+                            channels, only_existing):
     """Import stations from StationXML files, folders or FDSN URLs.
 
     SOURCES: one or more local files, folders (all *.xml inside) or URLs
@@ -3874,6 +3883,9 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save):
     directory by default, making instrument responses immediately available
     to the preprocessing step.  Use --no-save to skip this.
 
+    --stations, --channels and --only-existing limit what is imported and
+    saved. A channel/location selection made by hand is kept.
+
     \b
     Examples:
       msnoise utils import-stationxml inventory.xml
@@ -3881,6 +3893,8 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save):
       msnoise utils import-stationxml resp/
       msnoise utils import-stationxml https://eida.ethz.ch/fdsnws/station/1/query?...
       msnoise utils import-stationxml inventory.xml --data-source-id 2 --no-save
+      msnoise utils import-stationxml big.xml -s "BE.UCC,BE.M*" -c "HH?"
+      msnoise utils import-stationxml big.xml --only-existing
     """
     from ..core.db import connect
     from ..core.stations import import_stationxml
@@ -3904,9 +3918,16 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save):
                     db, source,
                     data_source_id=data_source_id,
                     save_to_response_path=not no_save,
+                    stations=stations.split(",") if stations else None,
+                    channels=channels,
+                    only_existing=only_existing,
                 )
                 tot_c += created
                 tot_u += updated
+                if not created + updated and (stations or channels
+                                              or only_existing):
+                    click.echo(f"· {source}: no station matches the filters.")
+                    continue
                 click.echo(f"✓ {source}: {created} station(s) created, {updated} updated."
                            + (f" Saved to {saved_path}." if saved_path else ""))
             except Exception as exc:
