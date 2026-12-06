@@ -46,7 +46,7 @@ Highlights
   ``msnoise utils import-stationxml``.
 - **Revised defaults and methods** (IMPACT on results): MWCS dt/t limits
   back to their 1.6 values, WCT time smoothing (``wct_nt`` 0.25) and a
-  choice of linear or log WCT frequency grid, RAMN window, sub-sample
+  RAMN window, sub-sample
   alignment without taper. Details in the changelog.
 - **MWCS at low SNR** (IMPACT on results): dv/v was underestimated on
   noisy stacks (about 2/3 recovered at SNR 1 on a long lag window). The
@@ -76,6 +76,18 @@ Highlights
 - **dtt_maxerr_cycles** (MWCS dt/t): the limit on the window delay error
   is a phase error, in cycles at the centre of the MWCS band (default 0.2 =
   0.36 s at 0.55 Hz), so it suits any band (replaces ``dtt_maxerr``, s).
+- **WCT in periods and octaves** (IMPACT on WCT results): log frequency grid
+  only (``wct_vpo`` per octave; ``wct_freq_grid`` and ``wct_nptsfreq``
+  removed), scale smoothing in octaves (``wct_ns_octaves``, 0.6; replaces
+  ``wct_ns``, in grid rows) with reflected edges: results no longer depend on
+  the band, the sampling rate or the grid density; 3–7× faster and smaller
+  than the 100-point linear grid at the same accuracy. New check: the largest
+  dv/v measurable before the WCT phase wraps (``wavelet_dtt.wrap``).
+- **WCT dt/t weights and fit** (IMPACT on WCT results): coherence weights
+  sqrt(R²/(1−R²)) on top of the log-amplitude ones and a robust Huber fit
+  (``wavelet_dtt.wct_fit``): an injected dv/v on Ridgecrest 1-day stacks is
+  recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93); with the
+  band median (``wavelet_dtt_dvv.dvv_freq_agg``, now the default) at 0.95.
 - **WCT users (earlier 2.0 versions):** the per-point delay limit is now
   ``wavelet_dtt.wct_maxdtt`` (``|dt/t|``, as MWCS); ``wct_maxdt`` (``|dt|``
   in s) is removed (``msnoise db upgrade`` removes it and prints its old

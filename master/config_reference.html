@@ -1134,11 +1134,11 @@ Grouped by workflow category in pipeline order.</p>
 <p>High end of the wavelet band (Hz). Inside the filter band.</p>
 </dd></dl>
 
-<dl class="std confval" id="param-wavelet-wct-ns">
-<dt class="sig sig-object std" id="confval-wavelet.wct_ns">
-<span class="sig-name descname"><span class="pre">wavelet.wct_ns</span></span><a class="headerlink" href="#confval-wavelet.wct_ns" title="Link to this definition"></a></dt>
-<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">5</span></code> · essential</p>
-<p>Smoothing of the coherence across frequency: number of neighbouring frequencies of the grid averaged (linear grid: a fixed width in Hz; log grid: 1/wct_vpo octave each).</p>
+<dl class="std confval" id="param-wavelet-wct-ns-octaves">
+<dt class="sig sig-object std" id="confval-wavelet.wct_ns_octaves">
+<span class="sig-name descname"><span class="pre">wavelet.wct_ns_octaves</span></span><a class="headerlink" href="#confval-wavelet.wct_ns_octaves" title="Link to this definition"></a></dt>
+<dd><p>octaves · float · default <code class="docutils literal notranslate"><span class="pre">0.6</span></code> · essential</p>
+<p>Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). On Ridgecrest 1-day stacks 0.6 recovered more of an injected dv/v than 0.25 (0.72 vs 0.65).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-wct-nt">
@@ -1152,23 +1152,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet.wct_vpo">
 <span class="sig-name descname"><span class="pre">wavelet.wct_vpo</span></span><a class="headerlink" href="#confval-wavelet.wct_vpo" title="Link to this definition"></a></dt>
 <dd><p>int · default <code class="docutils literal notranslate"><span class="pre">12</span></code></p>
-<p>Voices per octave of the log frequency grid (10–16 are usual for ambient-noise WCT).</p>
-<p><em>Used when wct_freq_grid = log.</em></p>
-</dd></dl>
-
-<dl class="std confval" id="param-wavelet-wct-freq-grid">
-<dt class="sig sig-object std" id="confval-wavelet.wct_freq_grid">
-<span class="sig-name descname"><span class="pre">wavelet.wct_freq_grid</span></span><a class="headerlink" href="#confval-wavelet.wct_freq_grid" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">linear</span></code> · one of <code class="docutils literal notranslate"><span class="pre">linear/log</span></code></p>
-<p>Frequency grid of the WCT: linear (wct_nptsfreq points) or log (wct_vpo per octave, as MATLAB/Mao et al. 2020). The wavelet dv/v averages over these frequencies: linear puts most points at high frequency, which scatter less, so the averaged dv/v is smoother; log weights every octave the same, so the noisier low frequencies count more (consider dvv_freq_agg = median).</p>
-</dd></dl>
-
-<dl class="std confval" id="param-wavelet-wct-nptsfreq">
-<dt class="sig sig-object std" id="confval-wavelet.wct_nptsfreq">
-<span class="sig-name descname"><span class="pre">wavelet.wct_nptsfreq</span></span><a class="headerlink" href="#confval-wavelet.wct_nptsfreq" title="Link to this definition"></a></dt>
-<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">100</span></code></p>
-<p>Number of evenly spaced frequencies of the linear grid between wct_freqmin and wct_freqmax.</p>
-<p><em>Used when wct_freq_grid = linear.</em></p>
+<p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo; 8–12 are enough, more costs time and storage.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-wct-norm">
@@ -1282,6 +1266,13 @@ Grouped by workflow category in pipeline order.</p>
 <p>Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %).</p>
 </dd></dl>
 
+<dl class="std confval" id="param-wavelet-dtt-wct-fit">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_fit">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_fit</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_fit" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">huber</span></code> · one of <code class="docutils literal notranslate"><span class="pre">huber/ls</span></code></p>
+<p>Fit of the delays against lag at each frequency: huber (robust: points far from the line, e.g. phases wrapped at low coherence, lose weight) or ls (weighted least squares). The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).</p>
+</dd></dl>
+
 </section>
 <section id="wavelet-dv-v-aggregate">
 <span id="wavelet-dtt-dvv-params"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Wavelet dv/v Aggregate</a><a class="headerlink" href="#wavelet-dv-v-aggregate" title="Link to this heading"></a></h2>
@@ -1303,8 +1294,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-freq-agg">
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_freq_agg">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_freq_agg" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">mean</span></code> · one of <code class="docutils literal notranslate"><span class="pre">mean/median</span></code> · essential</p>
-<p>How to collapse the frequency dimension to a scalar dv/v time series: mean or median over the selected band.</p>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">median</span></code> · one of <code class="docutils literal notranslate"><span class="pre">mean/median</span></code> · essential</p>
+<p>How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): on Ridgecrest 1-day stacks the median recovered 0.95 of an injected dv/v, the mean 0.84.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-quality-min">
@@ -1473,7 +1464,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 21:27.
+      <span class="lastupdated">Last updated on 2026-12-06 23:35.
       </span></p>
   </div>
 

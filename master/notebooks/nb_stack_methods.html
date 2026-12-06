@@ -296,8 +296,8 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-Created temporary project directory: /tmp/msnoise_stackmethods_ynrfj8jk
-Database created: /tmp/msnoise_stackmethods_ynrfj8jk/msnoise.sqlite
+Created temporary project directory: /tmp/msnoise_stackmethods__kkt7xgv
+Database created: /tmp/msnoise_stackmethods__kkt7xgv/msnoise.sqlite
 </pre></div></div>
 </div>
 </section>
@@ -368,7 +368,7 @@ Database created: /tmp/msnoise_stackmethods_ynrfj8jk/msnoise.sqlite
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-  global.output_folder = &#39;/tmp/msnoise_stackmethods_ynrfj8jk/OUTPUT&#39;
+  global.output_folder = &#39;/tmp/msnoise_stackmethods__kkt7xgv/OUTPUT&#39;
   global.startdate = &#39;2010-09-01&#39;
   global.enddate = &#39;2010-09-01&#39;
   global.hpc = &#39;N&#39;
@@ -601,19 +601,19 @@ Steps: [&#39;cc_1&#39;, &#39;filter_1&#39;, &#39;global_1&#39;, &#39;preprocess_
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-2026-12-06 21:21:26.838962 msnoise [INFO]: *** Starting: Scan Archive ***
-2026-12-06 21:21:26.840205 msnoise [INFO]: Will work on 1 thread(s)
-2026-12-06 21:21:26.840474 msnoise [INFO]: Initializing: updating availability using the whole archive (should be run only once)
-2026-12-06 21:21:26.844314 msnoise [INFO]: Will search for files between 2010-09-01 and 2010-09-01.
-2026-12-06 21:21:26.847998 msnoise [WARNING]: DataSource &#39;local&#39;: folder &#39;/tmp/msnoise_stackmethods_ynrfj8jk/C:\\Users\\tlecocq\\AppData\\Local\\msnoise-testdata\\msnoise-testdata\\Cache\\1.1\\classic\\data&#39; not found, skipping.
-2026-12-06 21:21:26.848496 msnoise [INFO]: *** Finished: Scan Archive ***
-2026-12-06 21:21:26.848922 msnoise [INFO]: It took 0.01 seconds
+2026-12-06 23:30:24.160162 msnoise [INFO]: *** Starting: Scan Archive ***
+2026-12-06 23:30:24.161091 msnoise [INFO]: Will work on 1 thread(s)
+2026-12-06 23:30:24.161346 msnoise [INFO]: Initializing: updating availability using the whole archive (should be run only once)
+2026-12-06 23:30:24.163810 msnoise [INFO]: Will search for files between 2010-09-01 and 2010-09-01.
+2026-12-06 23:30:24.166788 msnoise [WARNING]: DataSource &#39;local&#39;: folder &#39;/tmp/msnoise_stackmethods__kkt7xgv/C:\\Users\\tlecocq\\AppData\\Local\\msnoise-testdata\\msnoise-testdata\\Cache\\1.1\\classic\\data&#39; not found, skipping.
+2026-12-06 23:30:24.167036 msnoise [INFO]: *** Finished: Scan Archive ***
+2026-12-06 23:30:24.167197 msnoise [INFO]: It took 0.01 seconds
 DataAvailability rows: 0
-2026-12-06 21:21:26.880203 msnoise [INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-06 21:21:26.883670 msnoise [INFO]: Entry steps (jobs from the data): preprocess_1
-2026-12-06 21:21:26.884038 msnoise [INFO]: Scanning New/Modified files
-2026-12-06 21:21:26.890322 msnoise [INFO]: 0 preprocess/PSD job(s) created or queued again for new or modified data
-2026-12-06 21:21:26.890697 msnoise [INFO]: *** Finished: New Jobs (Workflow-aware) ***
+2026-12-06 23:30:24.190836 msnoise [INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-06 23:30:24.193243 msnoise [INFO]: Entry steps (jobs from the data): preprocess_1
+2026-12-06 23:30:24.193508 msnoise [INFO]: Scanning New/Modified files
+2026-12-06 23:30:24.198221 msnoise [INFO]: 0 preprocess/PSD job(s) created or queued again for new or modified data
+2026-12-06 23:30:24.198472 msnoise [INFO]: *** Finished: New Jobs (Workflow-aware) ***
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -658,23 +658,23 @@ DataAvailability rows: 0
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 ── preprocess ─────────────────────────────────────────────────────────
-2026-12-06 21:21:26.899002 msnoise [pid 3136][INFO]: *** Starting: Preprocessing Step ***
-2026-12-06 21:21:26.902161 msnoise [pid 3136][INFO]: *** Finished: Preprocessing Step ***
+2026-12-06 23:30:24.203926 msnoise [pid 2963][INFO]: *** Starting: Preprocessing Step ***
+2026-12-06 23:30:24.206267 msnoise [pid 2963][INFO]: *** Finished: Preprocessing Step ***
 ── new_jobs (after preprocess) ────────────────────────────────────────
-2026-12-06 21:21:26.902587 msnoise [pid 3136][INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-06 21:21:26.911408 msnoise [pid 3136][INFO]: Creating CC jobs from completed preprocess jobs
-2026-12-06 21:21:26.926451 msnoise [pid 3136][INFO]: Propagation from category &#34;preprocess&#34; created or queued again 0 CC job(s)
+2026-12-06 23:30:24.206581 msnoise [pid 2963][INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-06 23:30:24.213713 msnoise [pid 2963][INFO]: Creating CC jobs from completed preprocess jobs
+2026-12-06 23:30:24.224076 msnoise [pid 2963][INFO]: Propagation from category &#34;preprocess&#34; created or queued again 0 CC job(s)
 ── compute_cc (CC inter-station + PCC autocorrelation) ────────────────
-2026-12-06 21:21:26.926980 msnoise [pid 3136][INFO]: *** Starting: Compute CC ***
-2026-12-06 21:21:26.929590 msnoise [pid 3136][INFO]: *** Finished: Compute CC ***
+2026-12-06 23:30:24.224441 msnoise [pid 2963][INFO]: *** Starting: Compute CC ***
+2026-12-06 23:30:24.226423 msnoise [pid 2963][INFO]: *** Finished: Compute CC ***
 ── new_jobs (after cc) ────────────────────────────────────────────────
-2026-12-06 21:21:26.930046 msnoise [pid 3136][INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-06 21:21:26.940499 msnoise [pid 3136][INFO]: [--after cc] active cc_steps=1 active stack_steps=0
-2026-12-06 21:21:26.941181 msnoise [pid 3136][WARNING]: [--after cc] No active STACK steps found. Check WorkflowStep.category values (stack vs stacking).
-2026-12-06 21:21:26.943860 msnoise [pid 3136][INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0
-2026-12-06 21:21:26.944166 msnoise [pid 3136][INFO]: Propagation from category &#34;cc&#34; created/updated 0 STACK+REFSTACK job(s)
+2026-12-06 23:30:24.226741 msnoise [pid 2963][INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-06 23:30:24.234838 msnoise [pid 2963][INFO]: [--after cc] active cc_steps=1 active stack_steps=0
+2026-12-06 23:30:24.235083 msnoise [pid 2963][WARNING]: [--after cc] No active STACK steps found. Check WorkflowStep.category values (stack vs stacking).
+2026-12-06 23:30:24.236828 msnoise [pid 2963][INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0
+2026-12-06 23:30:24.237059 msnoise [pid 2963][INFO]: Propagation from category &#34;cc&#34; created/updated 0 STACK+REFSTACK job(s)
 ── stack_refstack: linear ─────────────────────────────────────────────
-2026-12-06 21:21:26.944553 msnoise [pid 3136][INFO]: *** Starting: Compute REF Stack (refstack) ***
+2026-12-06 23:30:24.237363 msnoise [pid 2963][INFO]: *** Starting: Compute REF Stack (refstack) ***
 Done.
 </pre></div></div>
 </div>
@@ -1010,7 +1010,7 @@ Skipping Figure 3: need at least one CC pair and one AC pair.
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 21:27.
+      <span class="lastupdated">Last updated on 2026-12-06 23:35.
       </span></p>
   </div>
 

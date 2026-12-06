@@ -394,6 +394,10 @@ at run time.</p>
 <li><p><strong>warning</strong> — At … Hz the WCT lag window (… s + 1 + … periods, plus one period before the trace edge = … s) exceeds maxlag … s: low frequencies get few samples, or samples distorted by the edge of the trace. <em>Fix:</em> Raise wct_dtt_freqmin to ≥ … Hz or lower wct_codacycles.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning / info</strong> — At … Hz and lag … s (end of its window…), the WCT phase wraps for |dv/v| &gt; … %: larger changes are measured wrong (the delay exceeds half a period). <em>Fix:</em> Lower wct_dtt_freqmax or wct_minlag, or set wct_maxdtt ≤ … to reject such points.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.band</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — …: freqmin … Hz ≥ freqmax … Hz. <em>Fix:</em> Use freqmin &lt; freqmax.</p></li>
 <li><p><strong>warning</strong> — … …–… Hz extends outside … …–… Hz: there is (almost) no energy there. <em>Fix:</em> Use …–… Hz.…</p></li>
@@ -516,7 +520,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 21:27.
+      <span class="lastupdated">Last updated on 2026-12-06 23:35.
       </span></p>
   </div>
 

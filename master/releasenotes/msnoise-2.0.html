@@ -191,7 +191,7 @@ the CLI (see <a class="reference internal" href="../config_reference.html#config
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">import-stationxml</span></code>.</p></li>
 <li><p><strong>Revised defaults and methods</strong> (IMPACT on results): MWCS dt/t limits
 back to their 1.6 values, WCT time smoothing (<code class="docutils literal notranslate"><span class="pre">wct_nt</span></code> 0.25) and a
-choice of linear or log WCT frequency grid, RAMN window, sub-sample
+RAMN window, sub-sample
 alignment without taper. Details in the changelog.</p></li>
 <li><p><strong>MWCS at low SNR</strong> (IMPACT on results): dv/v was underestimated on
 noisy stacks (about 2/3 recovered at SNR 1 on a long lag window). The
@@ -221,6 +221,18 @@ the filter band.</p></li>
 <li><p><strong>dtt_maxerr_cycles</strong> (MWCS dt/t): the limit on the window delay error
 is a phase error, in cycles at the centre of the MWCS band (default 0.2 =
 0.36 s at 0.55 Hz), so it suits any band (replaces <code class="docutils literal notranslate"><span class="pre">dtt_maxerr</span></code>, s).</p></li>
+<li><p><strong>WCT in periods and octaves</strong> (IMPACT on WCT results): log frequency grid
+only (<code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> per octave; <code class="docutils literal notranslate"><span class="pre">wct_freq_grid</span></code> and <code class="docutils literal notranslate"><span class="pre">wct_nptsfreq</span></code>
+removed), scale smoothing in octaves (<code class="docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code>, 0.6; replaces
+<code class="docutils literal notranslate"><span class="pre">wct_ns</span></code>, in grid rows) with reflected edges: results no longer depend on
+the band, the sampling rate or the grid density; 3–7× faster and smaller
+than the 100-point linear grid at the same accuracy. New check: the largest
+dv/v measurable before the WCT phase wraps (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code>).</p></li>
+<li><p><strong>WCT dt/t weights and fit</strong> (IMPACT on WCT results): coherence weights
+sqrt(R²/(1−R²)) on top of the log-amplitude ones and a robust Huber fit
+(<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code>): an injected dv/v on Ridgecrest 1-day stacks is
+recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93); with the
+band median (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code>, now the default) at 0.95.</p></li>
 <li><p><strong>WCT users (earlier 2.0 versions):</strong> the per-point delay limit is now
 <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code> (<code class="docutils literal notranslate"><span class="pre">|dt/t|</span></code>, as MWCS); <code class="docutils literal notranslate"><span class="pre">wct_maxdt</span></code> (<code class="docutils literal notranslate"><span class="pre">|dt|</span></code>
 in s) is removed (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> removes it and prints its old
@@ -350,7 +362,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 21:27.
+      <span class="lastupdated">Last updated on 2026-12-06 23:35.
       </span></p>
   </div>
 

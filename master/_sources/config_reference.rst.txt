@@ -1191,13 +1191,13 @@ Configuration set category: ``wavelet``
 
    High end of the wavelet band (Hz). Inside the filter band.
 
-.. _param-wavelet-wct_ns:
+.. _param-wavelet-wct_ns_octaves:
 
-.. confval:: wavelet.wct_ns
+.. confval:: wavelet.wct_ns_octaves
 
-   int · default ``5`` · essential
+   octaves · float · default ``0.6`` · essential
 
-   Smoothing of the coherence across frequency: number of neighbouring frequencies of the grid averaged (linear grid: a fixed width in Hz; log grid: 1/wct_vpo octave each).
+   Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). On Ridgecrest 1-day stacks 0.6 recovered more of an injected dv/v than 0.25 (0.72 vs 0.65).
 
 .. _param-wavelet-wct_nt:
 
@@ -1213,27 +1213,7 @@ Configuration set category: ``wavelet``
 
    int · default ``12``
 
-   Voices per octave of the log frequency grid (10–16 are usual for ambient-noise WCT).
-
-   *Used when wct_freq_grid = log.*
-
-.. _param-wavelet-wct_freq_grid:
-
-.. confval:: wavelet.wct_freq_grid
-
-   str · default ``linear`` · one of ``linear/log``
-
-   Frequency grid of the WCT: linear (wct_nptsfreq points) or log (wct_vpo per octave, as MATLAB/Mao et al. 2020). The wavelet dv/v averages over these frequencies: linear puts most points at high frequency, which scatter less, so the averaged dv/v is smoother; log weights every octave the same, so the noisier low frequencies count more (consider dvv_freq_agg = median).
-
-.. _param-wavelet-wct_nptsfreq:
-
-.. confval:: wavelet.wct_nptsfreq
-
-   int · default ``100``
-
-   Number of evenly spaced frequencies of the linear grid between wct_freqmin and wct_freqmax.
-
-   *Used when wct_freq_grid = linear.*
+   Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo; 8–12 are enough, more costs time and storage.
 
 .. _param-wavelet-wct_norm:
 
@@ -1367,6 +1347,14 @@ Configuration set category: ``wavelet_dtt``
 
    Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %).
 
+.. _param-wavelet_dtt-wct_fit:
+
+.. confval:: wavelet_dtt.wct_fit
+
+   str · default ``huber`` · one of ``huber/ls``
+
+   Fit of the delays against lag at each frequency: huber (robust: points far from the line, e.g. phases wrapped at low coherence, lose weight) or ls (weighted least squares). The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).
+
 
 .. _wavelet_dtt_dvv_params:
 
@@ -1395,9 +1383,9 @@ Configuration set category: ``wavelet_dtt_dvv``
 
 .. confval:: wavelet_dtt_dvv.dvv_freq_agg
 
-   str · default ``mean`` · one of ``mean/median`` · essential
+   str · default ``median`` · one of ``mean/median`` · essential
 
-   How to collapse the frequency dimension to a scalar dv/v time series: mean or median over the selected band.
+   How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): on Ridgecrest 1-day stacks the median recovered 0.95 of an injected dv/v, the mean 0.84.
 
 .. _param-wavelet_dtt_dvv-dvv_quality_min:
 
