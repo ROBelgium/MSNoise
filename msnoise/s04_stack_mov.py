@@ -54,6 +54,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s04_stack_mov.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 For each window, the daily CCFs (or the per-window CCFs with
 :confval:`cc.keep_all`) falling in it are stacked with
 :confval:`stack.stack_method`. With :confval:`stack.wienerfilt` ``Y`` a
@@ -263,8 +267,10 @@ def main(stype, loglevel="INFO"):
     db = connect()
 
 
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="stack"):
         logger.debug("Getting the next batch")
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category="stack", group_by="pair_lineage", loglevel=loglevel)
         if batch is None:
             time.sleep(np.random.random())
@@ -313,6 +319,7 @@ def main(stype, loglevel="INFO"):
         else:
             components_to_compute = params.cc.components_to_compute
 
+        # flow: ? each component
         for components in components_to_compute:
             logger.info('Processing %s-%s MOV stack' % (pair, components))
 
@@ -337,6 +344,7 @@ def main(stype, loglevel="INFO"):
             wiener_extra_days = []
             excess_days = [] #excess days added for padding, for later removal
 
+            # flow: Add the earlier days the longest window needs (and margins for the Wiener filter)
             for gap_idx in gaps:
                 #Add days before start beginning of new segment
                 start = days[gap_idx]
@@ -380,6 +388,7 @@ def main(stype, loglevel="INFO"):
             del gaps   # gap index only needed during build above
             del wiener_extra_days  # only needed during gap-padding build above
 
+            # flow: Read the daily (or per-window, keep_all) CCFs
             if params.cc.keep_all:
                 # Always use the eager loader (P14 path): opens each file once,
                 # reads float32 data directly, single numpy concat.
@@ -424,7 +433,9 @@ def main(stype, loglevel="INFO"):
                 dr = dr.compute()
                 logger.debug(f"  [timing] resample+compute → dr {dr['CCF'].shape}: {time.time()-_t0:.2f}s")
 
+            # flow: ? wienerfilt?
             if wienerfilt:
+                # flow: Wiener filter on the CCFs (lag × day)
                 _t0 = time.time()
                 # rows are corr_duration windows (keep_all) or days: the
                 # time window M is counted in rows of that spacing
@@ -450,19 +461,23 @@ def main(stype, loglevel="INFO"):
 
             excess_dates = pd.to_datetime(excess_days).values
             del excess_days  # numpy excess_dates is all we need from here
+            # flow: ? each moving stack (window, step)
             for mov_stack in mov_stacks:
                 mov_rolling, mov_sample = mov_stack
                 _t0 = time.time()
 
+                # flow: ? window = step?
                 if mov_rolling == mov_sample:
                     # origin="epoch": a fixed label grid. The default
                     # (start_day) anchors the bins at the first loaded day,
                     # so steps longer than a day ('5D') got another grid in
                     # every job batch, and both were merged in one file.
+                    # flow: Mean over consecutive windows
                     xx = dr.resample(times=mov_sample, label="right",
                                      closed="right", skipna=True,
                                      origin="epoch").mean().dropna("times", how="all")
                 else:
+                    # flow: Rolling stack over the window (stack_method), sampled every step
                     mov_rolling = pd.to_timedelta(mov_rolling).total_seconds()
                     if params.cc.keep_all:
                         duration_to_windows = mov_rolling / params.cc.corr_duration
@@ -493,10 +508,12 @@ def main(stype, loglevel="INFO"):
                 logger.debug(f"  [timing] rolling/resample {mov_stack}: {time.time()-_t0:.2f}s  shape={xx['CCF'].shape}")
                 # a label is the END of its window: its data belong to the
                 # day of (L - 1 ns); drop labels ending in a padding day
+                # flow: Drop the labels of the added days
                 mask = (xx.times - np.timedelta64(1, "ns")).dt.floor('D').isin(excess_dates)
                 xx_cleaned = xx.where(~mask, drop=True)
 
                 _t0 = time.time()
+                # flow: Write the stacks
                 xr_save_ccf(params.global_.output_folder, lineage_names, step.step_name,
                             sta1, sta2, components, mov_stack, taxis, xx_cleaned, overwrite=False)
                 logger.debug(f"  [timing] save {mov_stack}: {time.time()-_t0:.2f}s")
@@ -505,6 +522,7 @@ def main(stype, loglevel="INFO"):
             del dr          # free resampled CCF dataset before next component
             del excess_dates, all_days
 
+        # flow: Mark Done, create the reference and dv/v jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

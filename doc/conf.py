@@ -617,5 +617,36 @@ class _ParamsDirective(_Directive):
         return node.children
 
 
+
+
+# ── `.. msnoise-flow:: <module.function>` ───────────────────────────────────
+# Flow chart drawn from the `# flow:` comments of a function
+# (msnoise.core.flowchart). Options: :title: (start box), :caption:.
+from docutils.parsers.rst import directives as _directives
+
+
+class _FlowDirective(_Directive):
+    required_arguments = 1
+    option_spec = {"title": _directives.unchanged, "caption": _directives.unchanged}
+
+    def run(self):
+        from msnoise.core.flowchart import flow_dot, flow_comments, _resolve
+        qual = self.arguments[0]
+        dot = flow_dot(qual, self.options.get("title"))
+        _, marks = flow_comments(_resolve(qual))
+        alt = (f"Flow chart of {qual}: "
+               + "; ".join(m.lstrip("?> ").strip() for m in marks.values()))
+        lines = [".. graphviz::", "   :align: center",
+                 f"   :alt: {alt.replace(chr(10), ' ')}"]
+        if "caption" in self.options:
+            lines.append(f"   :caption: {self.options['caption']}")
+        lines.append("")
+        lines += ["   " + l for l in dot.split("\n")]
+        node = _nodes.container(classes=["msnoise-flow"])
+        self.state.nested_parse(_StringList(lines, source=qual), self.content_offset, node)
+        return node.children
+
+
 def setup(app):
     app.add_directive("msnoise-params", _ParamsDirective)
+    app.add_directive("msnoise-flow", _FlowDirective)

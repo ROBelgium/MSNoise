@@ -66,13 +66,13 @@ If configured, each 1-day long trace is corrected for its instrument response.
 Currently, only dataless seed and inventory XML are supported.
 
 
-.. image:: /.static/preprocessing.png
-    :align: center
-    :alt: Flow chart, for each station: read and merge the files, align
-          samples, merge small gaps, drop short traces, demean, detrend and
-          taper, high-pass, then optionally low-pass and resample, and remove
-          the instrument response.
+.. msnoise-flow:: msnoise.s02_preprocessing.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
 
+.. msnoise-flow:: msnoise.core.preprocessing.apply_preprocessing_to_stream
+   :title: traces of one station
+   :caption: What is done to the traces of each station (local and FDSN).
 
 The routine itself is :func:`msnoise.core.preprocessing.preprocess`; plugins
 can call it with their own parameters. It returns one Stream with all the
@@ -112,7 +112,9 @@ def main(loglevel="INFO"):
     # Avoids re-opening HTTP connections for every day's batch.
     _client_cache = {}
 
+    # flow: ? next day with jobs To do
     while is_next_job_for_step(db, step_category=CATEGORY):
+        # flow: Claim the day's jobs (one per station), mark them In progress
         batch = get_next_lineage_batch(db, step_category=CATEGORY,
                                        group_by="day_lineage", loglevel=loglevel)
         if batch is None:
@@ -137,6 +139,7 @@ def main(loglevel="INFO"):
             raw = params.preprocess.preprocess_components
             components = raw.split(',') if isinstance(raw, str) else (list(raw) if raw else ['Z'])
 
+            # flow: Load the instrument responses (remove_response)
             if params.preprocess.remove_response in ('Y', 'y', True):
                 logger.debug('Pre-loading all instrument responses')
                 responses = preload_instrument_responses(db, return_format="inventory")
@@ -160,8 +163,11 @@ def main(loglevel="INFO"):
             done_jobs  = []
             failed_jobs = []
 
+            # flow: ? each data source
             for (_ds_ref, _remote, _ds), _ds_jobs in _jobs_by_ds.items():
+                # flow: ? remote source (FDSN / EIDA)?
                 if _remote:
+                    # flow: Fetch and preprocess with get_waveforms_bulk (one retry on connection loss)
                     # ── FDSN / EIDA path ─────────────────────────────────────
                     logger.info(
                         f"DataSource {_ds.name!r} is remote ({_ds.uri}) — "
@@ -198,6 +204,7 @@ def main(loglevel="INFO"):
                     # ── Local / SDS path ─────────────────────────────────────
                     _stations = [j.pair for j in _ds_jobs]
                     logger.debug(f"Processing stations (local, DataSource {_ds.name!r}): {_stations}")
+                    # flow: > msnoise.core.preprocessing.preprocess
                     _st = preprocess(_stations, components, goal_day, params,
                                      responses=responses, loglevel=loglevel)
                     _ids = {f"{tr.stats.network}.{tr.stats.station}.{tr.stats.location}"
@@ -207,11 +214,13 @@ def main(loglevel="INFO"):
                     stream += _st
 
             # ── Write per-station output files ───────────────────────────────
+            # flow: Write one MiniSEED per station
             if stream:
                 saved_files = save_preprocessed_streams(
                     stream, output_dir, step_name, goal_day)
                 logger.info(f"Saved {len(saved_files)} preprocessed file(s)")
 
+            # flow: Mark jobs Done (Failed: station missing), create the cc jobs
             if done_jobs:
                 massive_update_job(db, done_jobs, "D")
             if failed_jobs:

@@ -54,6 +54,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s04_stack_refstack.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 The daily CCFs in the window are stacked with
 :confval:`refstack.stack_method` (see :ref:`stacking_methods`), optionally
 after the Wiener filter (:confval:`refstack.wienerfilt`). For a rolling
@@ -87,9 +91,11 @@ def main(loglevel="INFO"):
     logger.info("*** Starting: Compute REF Stack (refstack) ***")
 
     db = connect()
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="refstack"):
         logger.info("Getting the next refstack job")
 
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(
             db,
             step_category="refstack",
@@ -116,6 +122,7 @@ def main(loglevel="INFO"):
         logger.info(f"New REFSTACK Job: pair={pair} lineage={lineage_str}")
 
         # ── Mode B: rolling — no file to write, just validate data exists ──
+        # flow: ? rolling reference?
         if refstack_is_rolling(params):
             logger.info(
                 f"Mode B (rolling index): ref_begin={params.refstack.ref_begin}, "
@@ -123,6 +130,7 @@ def main(loglevel="INFO"):
                 "No REF file will be written; reference computed on-the-fly "
                 "at MWCS/stretching/WCT time."
             )
+            # flow: Nothing to write: mark Done, create the dv/v jobs
             massive_update_job(db, jobs, "D")
             if not batch["params"].global_.hpc:
                 propagate_downstream(db, batch)
@@ -134,6 +142,7 @@ def main(loglevel="INFO"):
         # fall inside the configured ref_begin..ref_end window.  If none do,
         # the reference is unaffected — skip recomputation and mark Done.
         if not refstack_is_rolling(params):
+            # flow: ? no new day inside ref_begin…ref_end (REF already written)?
             if not refstack_needs_recompute(db, pair, batch["lineage_names_upstream"], params):
                 _s1, _s2 = pair.split(":")
                 _ref_glob = os.path.join(params.global_.output_folder,
@@ -159,6 +168,7 @@ def main(loglevel="INFO"):
                     f"ref_end={params.refstack.ref_end}. "
                     "Reference unchanged — marking Done without recomputation."
                 )
+                # flow: Mark Done (REF unchanged)
                 massive_update_job(db, jobs, "D")
                 if not batch["params"].global_.hpc:
                     propagate_downstream(db, batch)
@@ -197,6 +207,7 @@ def main(loglevel="INFO"):
             components_to_compute = params.cc.components_to_compute
 
         n_invalid = 0
+        # flow: ? each component
         for components in components_to_compute:
             logger.info(
                 f"Processing {pair}-{components} REF stack (Mode A, "
@@ -205,6 +216,7 @@ def main(loglevel="INFO"):
 
             start, end, datelist = build_ref_datelist(params)
 
+            # flow: Read the daily (or per-window) CCFs between ref_begin and ref_end
             if params.cc.keep_all:
                 c = xr_load_ccf_for_stack(
                     params.global_.output_folder, lineage_names_cc,
@@ -235,7 +247,9 @@ def main(loglevel="INFO"):
                 logger.debug(f"No data found for {sta1}:{sta2}-{components}")
                 continue
 
+            # flow: ? wienerfilt?
             if wienerfilt:
+                # flow: Wiener filter on the CCFs (lag × day)
                 # raw CCF rows: missing windows are absent (not NaN), so
                 # segments are split on the timestamps in both modes
                 _row_s = params.cc.corr_duration if params.cc.keep_all else 86400.0
@@ -250,6 +264,7 @@ def main(loglevel="INFO"):
             # Dispatch to stack() — handles linear / pws / tfpws.
             # freqmin/freqmax from the parent filter configset (params.filter)
             # are passed for tfpws; ignored by linear/pws.
+            # flow: Stack them (stack_method: linear, pws, tfpws)
             ref_array = _stack(
                 c["CCF"].values,
                 stack_method=params.refstack.stack_method,
@@ -265,6 +280,7 @@ def main(loglevel="INFO"):
                 ref_array, dims=["taxis"], coords={"taxis": taxis},
             ).rename("REF")
 
+            # flow: Write the REF
             xr_save_ref(
                 params.global_.output_folder,
                 lineage_names,    # ends with stack_N
@@ -278,6 +294,7 @@ def main(loglevel="INFO"):
                 f"{components}/{sta1}_{sta2}.nc"
             )
 
+        # flow: ? no valid data for any component?
         if n_invalid and n_invalid == len(components_to_compute):
             # no component had data in the REF period: no REF was written
             logger.error(
@@ -285,8 +302,10 @@ def main(loglevel="INFO"):
                 f"for this lineage ({lineage_str}). If this filter was added "
                 f"after the cross-correlation, recompute it: 'msnoise reset "
                 f"cc -a -d'. Jobs marked Failed.")
+            # flow: Mark the batch Failed
             massive_update_job(db, jobs, "F")
             continue
+        # flow: Mark Done, create the dv/v jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

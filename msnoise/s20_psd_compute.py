@@ -49,6 +49,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s20_psd_compute.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 Each :confval:`psd.psd_ppsd_length` window (overlap
 :confval:`psd.psd_ppsd_overlap`) is cut into 13 segments of
 :math:`n` = ``prev_pow_2(length·fs/4)`` samples, which are averaged
@@ -107,7 +111,9 @@ def main(loglevel="INFO", chunk_size=0):
     if chunk_size > 0:
         logger.info(f"PSD chunk_size={chunk_size}: each worker claims up to {chunk_size} stations per day")
 
+    # flow: ? next batch To do (one station, some days)
     while is_next_job_for_step(db, step_category=CATEGORY):
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category=CATEGORY,
                                        group_by="day_lineage",
                                        chunk_size=chunk_size,
@@ -144,6 +150,7 @@ def main(loglevel="INFO", chunk_size=0):
         done_jobs   = []
         failed_jobs = []
 
+        # flow: ? each day
         for job in jobs:
             net, sta, loc = job.pair.split(".")
             loc_clean = "" if loc == "--" else loc
@@ -154,7 +161,9 @@ def main(loglevel="INFO", chunk_size=0):
             gd      = UTCDateTime(job.day).datetime
 
             # ── Acquire raw waveforms ────────────────────────────────────────
+            # flow: ? remote source (FDSN / EIDA)?
             if remote:
+                # flow: Fetch the day (plus margins)
                 st = fetch_raw_waveforms(
                     db, [job], job.day, params,
                     t_start=t_start, t_end=t_end,
@@ -170,6 +179,7 @@ def main(loglevel="INFO", chunk_size=0):
                     if tr.stats.location == "":
                         tr.stats.location = "--"
             else:
+                # flow: Read the day (plus margins) from the archive
                 da_records = get_data_availability(
                     db,
                     net=net, sta=sta, loc=loc_clean,
@@ -211,6 +221,7 @@ def main(loglevel="INFO", chunk_size=0):
 
             # ── Per-component PPSD ───────────────────────────────────────────
             job_failed = False
+            # flow: ? each component in psd_components
             for comp in psd_components:
                 sel = st.select(component=comp)
                 if not sel:
@@ -219,6 +230,7 @@ def main(loglevel="INFO", chunk_size=0):
 
                 # periods beyond what the segment length resolves at this
                 # smoothing width would be NaN: clip the upper limit
+                # flow: Clip psd_ppsd_period_limits to the longest usable period
                 pmax = ppsd_max_period(ppsd_length, tr.stats.sampling_rate,
                                        period_smooth)
                 limits = tuple(period_limits)
@@ -230,6 +242,7 @@ def main(loglevel="INFO", chunk_size=0):
                         f"{period_smooth:g}-octave smoothing; using {pmax:.1f} s.")
                     limits = (limits[0], pmax)
 
+                # flow: PPSD of every psd_ppsd_length window (ObsPy)
                 ppsd = PPSD(
                     tr.stats,
                     metadata=responses,
@@ -257,6 +270,7 @@ def main(loglevel="INFO", chunk_size=0):
                            f".{tr.stats.location}.{tr.stats.channel}")
 
                 try:
+                    # flow: Write the PSDs of the day (times × periods)
                     xr_save_psd(output_folder, lineage, step_name,
                                 seed_id, job.day, ds_nc)
                     logger.debug(f"Saved PSD NC for {seed_id} {job.day}")
@@ -281,6 +295,7 @@ def main(loglevel="INFO", chunk_size=0):
             else:
                 done_jobs.append(job)
 
+        # flow: Mark days Done (Failed if no PSD), create the psd_rms jobs
         if done_jobs:
             massive_update_job(db, done_jobs, "D")
             logger.debug(f"Marked {len(done_jobs)} PSD job(s) Done")

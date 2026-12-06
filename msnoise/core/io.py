@@ -1168,6 +1168,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     pair_labels = []   # list of "sta1:sta2" strings
 
     _missing = []   # (pair/comp) without a dt/t file: reported once below
+    # flow: ? each pair and component of the group
     for comp, sta1, sta2 in [(c, s1, s2) for c in comps for s1, s2 in pairs]:
         # Filter by pair_type (classified with the actual component)
         pt = _classify_pair_type(sta1, sta2, comp)
@@ -1175,6 +1176,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             continue
         # dv/v and error columns depend on the actual pair type (AC/SC
         # default to the origin-forced m0 column, CC to m)
+        # flow: Read its dv/v and error (MWCS: -m or -m0; stretching: Delta - 1; wavelet: mean or median over dvv_freqmin…dvv_freqmax); drop values below dvv_quality_min
         dv_col, err_col, quality_col = _dvv_column_spec(
             parent_category, pt, params)
 
@@ -1259,7 +1261,9 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # ── 1b. Rolling reference: relative measurements → dv/v series ─────
     recon_mode, recon_desc = _reconstruct_mode(params)
     pair_rel = None
+    # flow: ? rolling reference and dvv_reconstruct?
     if recon_mode:
+        # flow: Reconstruct each pair's dv/v series (anchor: dvv_reconstruct_anchor)
         from .dvv_reconstruct import reconstruct, parse_anchor
         b, e = int(params.refstack.ref_begin), int(params.refstack.ref_end)
         smooth = float(getattr(params.category_layer,
@@ -1325,17 +1329,20 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     }
 
     # Percentiles
+    # flow: Across pairs at each time: mean, std, n_pairs, percentiles
     for pct in percentiles:
         key = f"q{int(pct):02d}"
         pct_vals = np.nanpercentile(dv_mat, pct, axis=0)
         data_vars[key] = ("times", pct_vals)
 
     # Weighted mean/std
+    # flow: ? dvv_weighted_mean?
     if do_weighted:
         w_mat = np.where(err_mat > 0, 1.0 / err_mat**2, 0.0)
         w_sum = np.nansum(w_mat, axis=0)
         w_sum_safe = np.where(w_sum > 0, w_sum, np.nan)
         wmean = np.nansum(w_mat * np.nan_to_num(dv_mat), axis=0) / w_sum_safe
+        # flow: Weighted mean and std (weights 1/err²)
         # weighted std
         wvar  = np.nansum(w_mat * (np.nan_to_num(dv_mat) - wmean[None, :])**2,
                            axis=0) / w_sum_safe
@@ -1347,11 +1354,13 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # scaled median absolute deviation (1.4826·MAD ≈ σ for Gaussian data) so
     # that a single outlier can be rejected even in small networks (a
     # mean ± k·std clip can never reject anything when n ≤ k² + 1).
+    # flow: ? dvv_trimmed_mean?
     if do_trimmed:
         tmean = np.full(n_t, np.nan)
         tstd  = np.full(n_t, np.nan)
         for j in range(n_t):
             col = dv_mat[:, j]
+            # flow: Trimmed mean: reject pairs beyond dvv_trim_limit robust sigmas
             valid = col[~np.isnan(col)]
             if len(valid) < 2:
                 tmean[j] = np.nan if len(valid) == 0 else valid[0]

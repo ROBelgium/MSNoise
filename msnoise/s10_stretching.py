@@ -59,6 +59,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s10_stretching.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 The reference is resampled on dilated time axes,
 
 .. math::
@@ -318,8 +322,10 @@ def main(loglevel="INFO"):
     db = connect()
     time.sleep(np.random.random() * 5)
 
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="stretching"):
         logger.debug("Getting the next batch")
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category="stretching", group_by="pair_lineage", loglevel=loglevel)
         if batch is None:
             time.sleep(np.random.random())
@@ -356,6 +362,7 @@ def main(loglevel="INFO"):
                 continue
             components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
         
+        # flow: ? each component
         for components in components_to_compute:
             # Skip component types not enabled in filter config
             if station1 == station2:
@@ -369,6 +376,7 @@ def main(loglevel="INFO"):
 
             # ── Lag window parameters (same for Mode A and Mode B) ───────────
             dist = 0.0
+            # flow: Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width
             if (params.stretching.stretching_lag == "dynamic"
                     and station1 != station2):
                 SS1 = station1.split(".")
@@ -394,8 +402,10 @@ def main(loglevel="INFO"):
                        if params.stretching.stretching_whiten else None)
             nstr = params.stretching.stretching_nsteps
 
+            # flow: ? fixed reference?
             if not rolling_mode:
                 # ── Mode A: load fixed REF from disk (skip if no refstack) ───
+                # flow: Read the REF
                 if lineage_names_ref is None:
                     ref = None
                 else:
@@ -421,13 +431,16 @@ def main(loglevel="INFO"):
                 # every stretched row (as on the current CCFs).  Masking
                 # first stretched the window edges too and pulled dv/v
                 # towards 0 (about 40 % of the true value recovered).
+                # flow: Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window
                 if _whiten is not None:
                     ref = whiten_ccf(ref, **_whiten)
                 ref_stretched, deltas = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
                 apply_coda_mask(ref_stretched, mid, minlag, maxlag2,
                                 goal_sampling_rate, sides=sides)
 
+            # flow: ? each moving stack
             for mov_stack in mov_stacks:
+                # flow: Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten)
                 try:
                     data = xr_get_ccf(root, lineage_names_mov,
                                       station1, station2, components, mov_stack, taxis)
@@ -470,7 +483,9 @@ def main(loglevel="INFO"):
                                 params.cc.cc_sampling_rate, sides=sides)
                 num_days = data_values.shape[0]
 
+                # flow: ? rolling reference?
                 if rolling_mode:
+                    # flow: Reference of each stack: mean of earlier stacks (stacks without one are dropped)
                     # ── Mode B: per-row rolling reference ────────────────────
                     # compute_rolling_ref returns shape (n_times, n_samples)
                     ref_rolling = ref_rolling_full
@@ -482,6 +497,7 @@ def main(loglevel="INFO"):
                     allcoefs_list  = []
                     allerrs_list   = []
 
+                    # flow: Stretch each stack's own reference, correlate (stretching_measure)
                     for i_row in range(num_days):
                         # stretch the full rolling reference, then mask
                         ref_str_row, deltas_row = stretch_mat_creation(
@@ -504,6 +520,7 @@ def main(loglevel="INFO"):
                 else:
                     # ── Mode A: one matrix product for all traces ─────────
                     alldays = data.coords["times"].values
+                    # flow: Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure)
                     alldeltas, allcoefs, allerrs, _ = stretching_measure(
                         ref_stretched, deltas, data_values, str_range, nstr)
 
@@ -523,15 +540,19 @@ def main(loglevel="INFO"):
                         )
                     }
                 )
+                # flow: Write Delta, Coeff, Error
                 xr_save_stretching(
                     root, lineage_names, step.step_name,
                     station1, station2, components, mov_stack, ds_out,
                 )
                 del data_values, ds_out  # free materialised CCF + output Dataset
 
+        # flow: ? fixed REF missing?
         if missing_ref:
+            # flow: Mark the batch Failed
             massive_update_job(db, jobs, "F")
             continue
+        # flow: Mark Done, create the dv/v aggregate jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

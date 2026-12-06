@@ -66,6 +66,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s07_compute_dvv.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 **Per-pair values.** MWCS: ``-m`` or ``-m0`` per pair type
 (:confval:`mwcs_dtt_dvv.dvv_cc_value` …); stretching: ``Delta − 1``; wavelet:
 mean or median (:confval:`wavelet_dtt_dvv.dvv_freq_agg`) of the dv/v between
@@ -139,8 +143,10 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
 
     db = connect()
 
+    # flow: ? next job To do (one per moving stack set)
     while is_next_job_for_step(db, step_category=step_category):
         logger.debug("Getting the next batch")
+        # flow: Claim the job
         batch = get_next_lineage_batch(
             db, step_category=step_category,
             group_by="pair_lineage", loglevel=loglevel,
@@ -179,6 +185,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
             and (params.filter.SC or params.filter.AC)
         )
         all_pairs = []
+        # flow: List the station pairs and components
         for s1, s2 in get_station_pairs(db, include_single_station=include_single_station):
             for loc1 in (s1.locs() or ["00"]):
                 for loc2 in (s2.locs() or ["00"]):
@@ -197,6 +204,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
 
         # split=Y → one file per individual type/component
         # split=N → one combined ALL file
+        # flow: Group by pair type (dvv_split_pair_type) and component (dvv_split_components)
         if split_pair_type:
             pair_types = []
             if params.filter.CC:
@@ -213,6 +221,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
 
         mov_stacks = params.stack.mov_stack
 
+        # flow: ? each moving stack, pair type, component group
         for mov_stack in mov_stacks:
             for pt in pair_types:
                 for comp in comp_groups:
@@ -221,6 +230,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                         # expected, not worth a RuntimeWarning per step
                         with warnings.catch_warnings():
                             warnings.simplefilter("ignore", RuntimeWarning)
+                            # flow: > msnoise.core.io.aggregate_dvv_pairs
                             ds_out, ds_pairs = aggregate_dvv_pairs(
                                 root=root,
                                 parent_lineage=parent_lineage,
@@ -241,6 +251,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                         continue
 
                     try:
+                        # flow: Write the statistics and the per-pair series
                         xr_save_dvv_agg(
                             root, dvv_lineage, dvv_step_name,
                             mov_stack, pt, comp, ds_out,
@@ -260,6 +271,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                             f"mov_stack={mov_stack}: {e}"
                         )
 
+        # flow: Mark Done
         massive_update_job(db, jobs, "D")
 
     logger.info(f"*** Finished: {step_category} ***")

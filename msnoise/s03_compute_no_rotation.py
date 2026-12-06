@@ -56,6 +56,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s03_compute_no_rotation.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 The worker operates on 2-D arrays of shape ``(n_stations, N)`` — one row per
 pre-processed trace, one column per sample — and processes all station pairs
 simultaneously for each time window.  Two independent correlation algorithms
@@ -298,275 +302,6 @@ all windows for the day are stacked into a single daily CCF using
     PWS and tf-PWS are provided as experimental options.  They have not been
     systematically cross-validated for CC/PCC daily stacking.  Use with caution.
 
-
-
-Computing the Cross-Correlations
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The following two diagrams describe the complete execution flow of
-``msnoise cc compute_cc``.  Both are rendered from the DOT source embedded
-below, so they stay in sync with the code automatically.
-
-**Figure 1 — Outer job loop** shows how days are consumed, time windows
-slid, and per-filter results accumulated and saved.
-
-.. graphviz::
-
-   digraph cc_outer {
-       graph [
-           rankdir=LR
-           fontname="Helvetica,Arial,sans-serif"
-           fontsize=12
-           nodesep=0.4
-           ranksep=0.6
-           bgcolor="white"
-           pad=0.4
-           label="Figure 1 – Outer job loop (s03_compute_no_rotation)"
-           labelloc=t
-           labeljust=l
-       ]
-       node [fontname="Helvetica,Arial,sans-serif" fontsize=11 style=filled penwidth=1.5]
-       edge [fontname="Helvetica,Arial,sans-serif" fontsize=10 color="#444444" penwidth=1.2]
-
-       node [shape=oval fillcolor="#263238" fontcolor=white color="#263238"]
-       START [label="begin"]
-       END   [label="end"]
-
-       node [shape=diamond fillcolor="#E3F2FD" fontcolor="#0D1B2A" color="#1565C0"]
-       D_JOB   [label="New CC\njob?"]
-       D_SLIDE [label="Next time\nwindow?"]
-       D_GAPS  [label="Any trace\nhas gaps?"]
-       D_SHORT [label="All traces\ntoo short?"]
-       D_WTYPE [label="whitening_type\n== PSD?"]
-       D_WMODE [label="whitening\n!= N?"]
-       D_FILTER[label="Next filter\nband?"]
-
-       node [shape=diamond fillcolor="#E8EAF6" fontcolor="#0D1B2A" color="#283593"]
-       D_KEEPALL [label="keep_all?"]
-       D_KEEPDAY [label="keep_days?"]
-
-       node [shape=box fillcolor="#FAFAFA" fontcolor="#0D1B2A" color="#607D8B" style="filled,rounded"]
-       P_STREAM    [label="Load preprocessed\nstreams for day"]
-       P_SLIDE     [label="Slide window\n(corr_duration, overlap)"]
-       P_RMGAP     [label="Remove gapped\ntraces"]
-       P_PREP      [label="Detrend / demean\nWinsorise (if !clip_after_whiten)\nCosine taper (cc_taper_fraction %)"]
-       P_PSD       [label="Precompute Welch\nPSD per station"]
-       P_BP_N      [label="Bandpass _data\n[f_low, f_high]"]
-       P_FIDX      [label="Build pair indices\n(AC · CC · SC)"]
-       P_ACC       [label="Accumulate window CCF\ninto allcorr dict"]
-
-       node [shape=box fillcolor="#FFF8E1" fontcolor="#0D1B2A" color="#F9A825" style="filled,rounded,bold"]
-       P_PERFILTER [label="▶  Per-filter processing\n(see Figure 2)"]
-
-       node [shape=box fillcolor="#E8EAF6" fontcolor="#0D1B2A" color="#283593" style="filled,rounded"]
-       P_KEEPALL_S [label="Save all-window CCFs\n(xr_save_ccf_all)"]
-       P_STACK     [label="Stack windows\n(linear or PWS)"]
-       P_SAVEDAY   [label="Save daily CCF\n(xr_save_ccf_daily)"]
-       P_JOBS      [label="massive_update_job → Done\npropagate_downstream"]
-
-       // Force two rows via an invisible break node
-       node [shape=point width=0 height=0 style=invis]
-       BREAK
-
-       // Row 1: start → window loop → prep/whitening
-       { rank=same; START; D_JOB; END }
-       { rank=same; P_STREAM; D_SLIDE }
-       { rank=same; P_SLIDE; P_RMGAP; D_GAPS; D_SHORT }
-       { rank=same; P_PREP; D_WTYPE; P_PSD }
-
-       // Row break sentinel — pin BREAK at same rank as P_FIDX
-       // Row 2: filter loop → per-filter → save
-       { rank=same; P_FIDX; D_FILTER }
-       { rank=same; BREAK; D_WMODE; P_BP_N; P_PERFILTER; P_ACC }
-       { rank=same; D_KEEPALL; P_KEEPALL_S; D_KEEPDAY; P_STACK; P_SAVEDAY; P_JOBS }
-
-       // Invisible structural edge to force rank break after row 1
-       D_WTYPE -> BREAK [style=invis]
-       BREAK -> D_WMODE [style=invis]
-
-       START    -> D_JOB
-       D_JOB    -> END          [label="no"]
-       D_JOB    -> P_STREAM     [label="yes"]
-       P_STREAM -> D_SLIDE
-
-       D_SLIDE  -> D_KEEPALL    [label="no more\nwindows" constraint=false]
-       D_SLIDE  -> P_SLIDE      [label="yes"]
-       P_SLIDE  -> P_RMGAP
-       P_RMGAP  -> D_GAPS
-       D_GAPS   -> D_SLIDE      [label="yes" constraint=false]
-       D_GAPS   -> D_SHORT      [label="no"]
-       D_SHORT  -> D_SLIDE      [label="yes" constraint=false]
-       D_SHORT  -> P_PREP       [label="no"]
-
-       P_PREP   -> D_WTYPE
-       D_WTYPE  -> P_PSD        [label="yes (PSD)"]
-       D_WTYPE  -> P_FIDX       [label="no"]
-       P_PSD    -> P_FIDX
-
-       P_FIDX   -> D_FILTER
-       D_FILTER -> D_KEEPALL    [label="no more filters" constraint=false]
-       D_FILTER -> D_WMODE      [label="yes"]
-       D_WMODE  -> P_BP_N       [label="no\n(whitening=N)"]
-       D_WMODE  -> P_PERFILTER  [label="yes"]
-       P_BP_N   -> P_PERFILTER
-       P_PERFILTER -> P_ACC
-       P_ACC    -> D_FILTER     [constraint=false]
-
-       D_KEEPALL   -> P_KEEPALL_S [label="yes"]
-       D_KEEPALL   -> D_KEEPDAY   [label="no"]
-       P_KEEPALL_S -> D_KEEPDAY
-       D_KEEPDAY   -> P_STACK     [label="yes"]
-       D_KEEPDAY   -> P_JOBS      [label="no"]
-       P_STACK     -> P_SAVEDAY
-       P_SAVEDAY   -> P_JOBS
-       P_JOBS      -> D_JOB       [constraint=false]
-   }
-
-**Figure 2 — Per-filter processing** shows the three parallel correlation
-modes (AC, CC, SC) and the CC/PCC2 algorithm branch within each.  The entry
-node carries ``_data_bp`` (bandpassed once per filter iteration, shared by
-all modes) and ``_data_raw`` (used only by CC/SC with ``whitening != N``,
-where ``whiten2`` applies the spectral window itself).
-
-.. graphviz::
-
-   digraph cc_perfilter {
-       graph [
-           rankdir=TB
-           fontname="Helvetica,Arial,sans-serif"
-           fontsize=12
-           nodesep=0.4
-           ranksep=0.5
-           bgcolor="white"
-           pad=0.4
-           label="Figure 2 – Per-filter processing (each time window × filter band)"
-           labelloc=t
-           labeljust=l
-       ]
-       node [fontname="Helvetica,Arial,sans-serif" fontsize=11 style=filled penwidth=1.5]
-       edge [fontname="Helvetica,Arial,sans-serif" fontsize=10 color="#444444" penwidth=1.2]
-
-       node [shape=oval fillcolor="#607D8B" fontcolor=white color="#607D8B"]
-       ENTRY [label="enter\n_data_bp  (bandpassed once)\n_data_raw (for CC+whiten path)"]
-       EXIT  [label="return\n(to outer loop)"]
-
-       node [shape=box fillcolor="#F0F4F8" fontcolor="#0D1B2A" color="#607D8B" style="filled,rounded"]
-       P_ACC [label="Accumulate CCF\ninto allcorr"]
-
-       subgraph cluster_ac {
-           label="Auto-Correlation (AC)" labelloc=t
-           color="#F9A825" style=rounded penwidth=2.0
-
-           node [shape=diamond fillcolor="#FFF9C4" fontcolor="#0D1B2A" color="#F9A825"]
-           D_AC     [label="AC pairs?"]
-           D_ACTYPE [label="cc_type\nsingle_AC?"]
-           D_CAW_AC [label="clip_after\nwhiten?"]
-
-           node [shape=box fillcolor="#FFFDE7" fontcolor="#0D1B2A" color="#F9A825" style="filled,rounded"]
-           P_AC_CAW [label="Winsorise (time-series)"]
-
-           node [shape=box fillcolor="#FFF9C4" fontcolor="#0D1B2A" color="#F9A825" style="filled,rounded"]
-           P_AC_CC_F  [label="FFT(_data_bp) → nfft\n(never whitened)"]
-           P_AC_CC_E  [label="Compute RMS energy"]
-           P_AC_CC_C  [label="myCorr2\n(IFFT · fold · normalise)"]
-           P_AC_PCC_C [label="pcc_xcorr\nHilbert → φ(t) → FFT\ncross-spec → IFFT / N"]
-       }
-
-       subgraph cluster_cc {
-           label="Cross-Correlation (CC)" labelloc=t
-           color="#2E7D32" style=rounded penwidth=2.0
-
-           node [shape=diamond fillcolor="#E8F5E9" fontcolor="#0D1B2A" color="#2E7D32"]
-           D_CC     [label="CC pairs?"]
-           D_CCTYPE [label="cc_type?"]
-           D_CAW_CC [label="clip_after\nwhiten?"]
-           D_CC_WN  [label="whitening\n!= N?"]
-
-           node [shape=box fillcolor="#E8F5E9" fontcolor="#0D1B2A" color="#2E7D32" style="filled,rounded"]
-           P_CC_RAW   [label="FFT(_data_raw)\n→ whiten2 (inplace)"]
-           P_CC_BP_F  [label="FFT(_data_bp)"]
-           P_CC_CAW   [label="Winsorise (FFT domain)"]
-           P_CC_E     [label="Compute RMS energy"]
-           P_CC_CORR  [label="myCorr2\n(IFFT · fold · normalise)"]
-           P_CC_PW    [label="FFT → whiten2 → IFFT\n(optional, whitening != N)"]
-           P_CC_PCORR [label="pcc_xcorr\nHilbert → φ(t) → FFT\ncross-spec → IFFT / N"]
-       }
-
-       subgraph cluster_sc {
-           label="Same-station Cross-Component (SC)" labelloc=t
-           color="#6A1B9A" style=rounded penwidth=2.0
-
-           node [shape=diamond fillcolor="#F3E5F5" fontcolor="#0D1B2A" color="#6A1B9A"]
-           D_SC     [label="SC pairs?"]
-           D_SCTYPE [label="cc_type\nsingle_SC?"]
-           D_CAW_SC [label="clip_after\nwhiten?"]
-           D_SC_WN  [label="whitening\n!= N?"]
-
-           node [shape=box fillcolor="#F3E5F5" fontcolor="#0D1B2A" color="#6A1B9A" style="filled,rounded"]
-           P_SC_RAW   [label="FFT(_data_raw)\n→ whiten2 (inplace)"]
-           P_SC_BP_F  [label="FFT(_data_bp)"]
-           P_SC_CAW   [label="Winsorise (FFT domain)"]
-           P_SC_E     [label="Compute RMS energy"]
-           P_SC_CORR  [label="myCorr2\n(IFFT · fold · normalise)"]
-           P_SC_PW    [label="FFT → whiten2 → IFFT\n(optional, whitening != N)"]
-           P_SC_PCORR [label="pcc_xcorr\nHilbert → φ(t) → FFT\ncross-spec → IFFT / N"]
-       }
-
-       ENTRY -> D_AC
-
-       // AC
-       D_AC     -> D_CC      [label="no"]
-       D_AC     -> D_CAW_AC  [label="yes"]
-       D_CAW_AC -> P_AC_CAW  [label="yes"]
-       D_CAW_AC -> D_ACTYPE  [label="no"]
-       P_AC_CAW -> D_ACTYPE
-       D_ACTYPE -> P_AC_CC_F  [label="CC"]
-       D_ACTYPE -> P_AC_PCC_C [label="PCC"]
-       P_AC_CC_F  -> P_AC_CC_E
-       P_AC_CC_E  -> P_AC_CC_C
-       P_AC_CC_C  -> P_ACC
-       P_AC_PCC_C -> P_ACC
-
-       P_ACC -> D_CC
-
-       // CC
-       D_CC     -> D_SC      [label="no"]
-       D_CC     -> D_CCTYPE  [label="yes"]
-       D_CCTYPE -> D_CC_WN   [label="CC"]
-       D_CCTYPE -> P_CC_PW   [label="PCC"]
-       D_CC_WN  -> P_CC_RAW  [label="yes\n(_data_raw)"]
-       D_CC_WN  -> P_CC_BP_F [label="no\n(_data_bp)"]
-       P_CC_RAW -> D_CAW_CC
-       P_CC_BP_F -> D_CAW_CC
-       D_CAW_CC -> P_CC_CAW  [label="yes"]
-       D_CAW_CC -> P_CC_E    [label="no"]
-       P_CC_CAW -> P_CC_E
-       P_CC_E   -> P_CC_CORR
-       P_CC_PW  -> P_CC_PCORR
-       P_CC_CORR  -> P_ACC
-       P_CC_PCORR -> P_ACC
-
-       P_ACC -> D_SC
-
-       // SC
-       D_SC     -> EXIT      [label="no"]
-       D_SC     -> D_SCTYPE  [label="yes"]
-       D_SCTYPE -> D_SC_WN   [label="CC"]
-       D_SCTYPE -> P_SC_PW   [label="PCC"]
-       D_SC_WN  -> P_SC_RAW  [label="yes\n(_data_raw)"]
-       D_SC_WN  -> P_SC_BP_F [label="no\n(_data_bp)"]
-       P_SC_RAW -> D_CAW_SC
-       P_SC_BP_F -> D_CAW_SC
-       D_CAW_SC -> P_SC_CAW  [label="yes"]
-       D_CAW_SC -> P_SC_E    [label="no"]
-       P_SC_CAW -> P_SC_E
-       P_SC_E   -> P_SC_CORR
-       P_SC_PW  -> P_SC_PCORR
-       P_SC_CORR  -> P_ACC
-       P_SC_PCORR -> P_ACC
-       P_ACC -> EXIT [constraint=false]
-   }
-
 .. footbibliography::
 """
 
@@ -616,7 +351,9 @@ def main(loglevel="INFO", chunk_size=0):
     if chunk_size > 0:
         logger.info(f"CC chunk_size={chunk_size}: each worker claims up to {chunk_size} pairs per day")
 
+    # flow: ? next day with jobs To do
     while is_next_job_for_step(db, step_category="cc"):
+        # flow: Claim the day's jobs (all pairs), mark them In progress
         batch = get_next_lineage_batch(db, step_category="cc", group_by="day_lineage",
                                        chunk_size=chunk_size, loglevel=loglevel)
         if batch is None:
@@ -675,6 +412,7 @@ def main(loglevel="INFO", chunk_size=0):
         _preprocess_step = lineage_names_upstream[-1] if lineage_names_upstream else ""
         _preprocess_out  = os.path.join(params.global_.output_folder,
                                         *lineage_names_upstream[:-1])
+        # flow: Read the preprocessed traces of the day
         stream = get_preprocessed_stream(
             _preprocess_out, _preprocess_step, goal_day, stations
         )
@@ -686,9 +424,11 @@ def main(loglevel="INFO", chunk_size=0):
 
 
         # stream = preprocess(db, stations, comps, goal_day, params, responses)
+        # flow: ? no data?
         if not len(stream):
             logger.debug("Not enough data for this day !")
             logger.debug("Marking jobs 'Fail' and continuing with next !")
+            # flow: Mark the jobs Failed
             massive_update_job(db, jobs, "F")
             continue
         # print '##### STREAMS ARE ALL PREPARED AT goal Hz #####'
@@ -701,6 +441,7 @@ def main(loglevel="INFO", chunk_size=0):
         # the data period (shared with the next window), and the last
         # window of the day was lost for every station without the next
         # day's 00:00:00 sample (traces of unequal length are dropped below)
+        # flow: ? each corr_duration window (overlap)
         for tmp in stream.slide(params.cc.corr_duration - dt,
                                 params.cc.corr_duration * (1 - params.cc.overlap)):
             logger.debug("Processing %s - %s" % (tmp[0].stats.starttime,
@@ -708,6 +449,7 @@ def main(loglevel="INFO", chunk_size=0):
             tmp = tmp.copy().sort()
 
             channels_to_remove = []
+            # flow: Drop traces with gaps, too short or constant
             for gap in tmp.get_gaps(min_gap=0):
                 if gap[-2] > 0:
                     channels_to_remove.append(
@@ -758,6 +500,7 @@ def main(loglevel="INFO", chunk_size=0):
             data = np.asarray([tr.data for tr in tmp])
             names = [tr.id.split(".") for tr in tmp]
 
+            # flow: Winsorize (winsorizing, unless clip_after_whiten), taper, FFT
             if not params.cc.clip_after_whiten:
                 # logger.debug("Winsorizing (clipping) data before whiten")
                 data = winsorizing(data, params) #inplace
@@ -772,6 +515,7 @@ def main(loglevel="INFO", chunk_size=0):
             data *= taper   # broadcast: (n_stations, N) * (N,)
             # index net.sta comps for energy later
             channel_index = {}
+            # flow: Spectra for PSD whitening (whitening_type), shared between components (whitening_psd_share)
             if params.cc.whitening != "N" and params.cc.whitening_type == "PSD":
                 psds = []
                 for i, name in enumerate(names):
@@ -833,9 +577,11 @@ def main(loglevel="INFO", chunk_size=0):
             # O(1) station index lookup — replaces O(n_stations) names.index()
             names_idx = {tuple(n): i for i, n in enumerate(names)}
 
+            # flow: ? each filter
             for filter_name, filter in filters:
                 # Standard operator for CC
                 cc_index = []
+                # flow: List the pairs: inter-station (CC), single-station cross-component (SC), autocorrelation (AC)
                 if filter.CC:
                     if len(params.cc.components_to_compute):
                         for sta1, sta2 in itertools.combinations(names, 2):
@@ -915,6 +661,7 @@ def main(loglevel="INFO", chunk_size=0):
                 # Vectorized bandpass: one sosfilt call on (n_stations, N)
                 # instead of N individual bandpass() calls, each of which
                 # re-runs iirfilter+zpk2sos. SOS coefficients pre-computed above.
+                # flow: Band-pass copy of the data
                 _data_bp = _sosfilt(_filter_sos[filter_name], data, axis=1)
 
                 # ── Auto-Correlation (AC) ─────────────────────────────────
@@ -923,7 +670,9 @@ def main(loglevel="INFO", chunk_size=0):
                 # IFFT gives a perfect sinc — the CCF is then identical to the
                 # reference and dv/v ≡ 0 by construction.  Always use the
                 # bandpassed (non-whitened) copy for AC.
+                # flow: ? AC pairs?
                 if len(single_station_pair_index_ac):
+                    # flow: Autocorrelations: band-passed, never whitened; CC or PCC (cc_type_single_station_AC)
                     tmp = _data_bp.copy()
                     if not params.cc.clip_after_whiten:
                         # Pre-whitening clipping path: winsorise on raw timeseries
@@ -978,13 +727,16 @@ def main(loglevel="INFO", chunk_size=0):
                         ([p for p in cc_index if p[0][-2] == p[0][-1]], False)]
                 else:
                     _cc_groups = [(cc_index, _w != "N")]
+                # flow: ? each group of inter-station pairs (whitening = C: same and cross components apart)
                 for cc_index, _do_whiten in _cc_groups:
                     if not len(cc_index):
                         continue
+                    # flow: ? cc_type = CC (else PCC)?
                     if params.cc.cc_type == "CC":
                         # CC+whiten: whiten2 applies the spectral window, so
                         # feed raw data into FFT (no prior bandpass needed).
                         # CC+no-whiten: use the pre-bandpassed copy.
+                        # flow: Whiten (whitening_type), clip if clip_after_whiten; correlate in the frequency domain (myCorr2)
                         _cc_src = _data_raw if _do_whiten else _data_bp
                         ffts = sf.fftn(_cc_src, [nfft, ], axes=[1, ])
                         if _do_whiten:
@@ -1011,6 +763,7 @@ def main(loglevel="INFO", chunk_size=0):
                     elif params.cc.cc_type == "PCC":
                         # PCC: bandpass is already done (_data_bp). If whitening
                         # is requested, whiten2 adds spectral shaping on top.
+                        # flow: Phase cross-correlation of the band-passed data, whitened if asked (pcc_xcorr)
                         _data_pcc = _data_bp.copy()
                         if _do_whiten:
                             ffts_pcc = sf.fftn(_data_pcc, [nfft, ], axes=[1, ])
@@ -1036,7 +789,9 @@ def main(loglevel="INFO", chunk_size=0):
                         exit(1)
 
                 # ── Same-station Cross-Component (SC) ─────────────────────
+                # flow: ? SC pairs?
                 if len(single_station_pair_index_sc):
+                    # flow: Same-station cross-components: as inter-station, CC or PCC (cc_type_single_station_SC)
                     if params.cc.cc_type_single_station_SC == "CC":
                         # Same logic as CC/CC above: raw → whiten2, or bp → no-whiten.
                         _sc_src = _data_raw if params.cc.whitening in ("A", "C") else _data_bp
@@ -1092,7 +847,9 @@ def main(loglevel="INFO", chunk_size=0):
                 del _data_raw, _data_bp
             del psds
 
+        # flow: ? keep_all?
         if params.cc.keep_all:
+            # flow: Write every window's CCF
             for ccfid, windows in allcorr.items():
                 station1, station2, components, filterid, date = ccfid.split('+')
                 window_times = list(windows.keys())
@@ -1110,7 +867,9 @@ def main(loglevel="INFO", chunk_size=0):
                     corrs=corrs,
                 )
 
+        # flow: ? keep_days?
         if params.cc.keep_days:
+            # flow: Stack the windows of the day (stack_method) and write the daily CCFs
             for ccfid in allcorr.keys():
                 logging.debug("Exporting %s" % ccfid)
                 station1, station2, components, filter_name, date = \
@@ -1143,6 +902,7 @@ def main(loglevel="INFO", chunk_size=0):
                 )
 
         # THIS SHOULD BE IN THE API
+        # flow: Mark Done, create the stack jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

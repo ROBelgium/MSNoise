@@ -55,6 +55,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s06_compute_mwcs_dtt.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 For a homogeneous velocity change the delay grows linearly with lag
 (coda-wave interferometry, :footcite:t:`Snieder2002`, :footcite:t:`Snieder2006`):
 
@@ -128,8 +132,10 @@ def main(loglevel="INFO"):
                                                                           sta2,
                                                                           sta1.coordinates)
 
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="mwcs_dtt"):
         logger.debug("Getting the next batch")
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category="mwcs_dtt", group_by="pair_lineage", loglevel=loglevel)
         if batch is None:
             time.sleep(np.random.random())
@@ -167,6 +173,7 @@ def main(loglevel="INFO"):
         dist = interstations[dpair] if dpair in interstations else 0.0
         logger.info(
             "There are DTT jobs for some days to recompute for %s" % pair)
+        # flow: ? each component
         for components in components_to_compute:
             # Skip component types not enabled in filter config
             if station1 == station2:
@@ -175,7 +182,9 @@ def main(loglevel="INFO"):
                     continue
                 if not _is_ac and not params.filter.SC:
                     continue
+            # flow: ? each moving stack
             for mov_stack in mov_stacks:
+                # flow: Read the MWCS delays (M, EM, MCOH)
                 try:
                     ds = xr_get_mwcs(params.global_.output_folder, lineage_names,
                                      station1, station2, components, mov_stack)
@@ -206,9 +215,11 @@ def main(loglevel="INFO"):
                 ds.close()  # release lazy file handle — all needed data is now in numpy
 
                 # ── Lag window + weighted regressions (core kernel) ──────
+                # flow: Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width
                 start = coda_lag_start(params.mwcs_dtt.dtt_lag,
                                        params.mwcs_dtt.dtt_minlag,
                                        params.mwcs_dtt.dtt_v, dist)
+                # flow: Keep windows inside it with coherence, error and |dt/t| within limits; weighted fits with and without intercept (mwcs_dtt_fit)
                 fit = mwcs_dtt_fit(
                     M, EM, MCOH, tArray, start=start,
                     width=params.mwcs_dtt.dtt_width,
@@ -255,11 +266,13 @@ def main(loglevel="INFO"):
                         )
                     }
                 )
+                # flow: Write m, em, a, ea, m0, em0, mcoh
                 xr_save_dtt(params.global_.output_folder, lineage_names, step.step_name,
                             station1, station2, components, mov_stack, ds_out)
                 del m_vals, em_vals, a_vals, ea_vals, m0_vals, em0_vals, mcoh_vals
                 del out_times, ds_out
 
+        # flow: Mark Done, create the dv/v aggregate jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
