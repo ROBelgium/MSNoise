@@ -453,6 +453,36 @@ def _rule_stretching(p, names, ctx):
                              f"above the noise there.",
                              (_step_of(names, "stretching"),),
                              ("stretching.stretching_width", "filter.freqmin")))
+        # half width of the correlation peak against the stretch, at the
+        # earliest window (static start): 0.187 / (fc t_rms), fc the band
+        # centre, t_rms the rms lag of the window (within 20 % of measured)
+        fmax = _f(flt, "freqmax") if flt is not None else None
+        minlag = _f(s, "stretching_minlag")
+        nst = _f(s, "stretching_nsteps")
+        if fmin and fmax and width and minlag is not None and mx:
+            t1, t2 = max(minlag, 0.0), max(minlag, 0.0) + width
+            t_rms = math.sqrt((t2 ** 3 - t1 ** 3) / (3 * width))
+            hw = 0.187 / ((fmin + fmax) / 2 * t_rms)
+            if hw > mx:
+                out.append(Issue("warning", "stretching.resolution",
+                                 f"The correlation peak is about ±{100 * hw:.2g} % wide "
+                                 f"(half width; band {fmin:g}–{fmax:g} Hz, lags "
+                                 f"{t1:g}–{t2:g} s), wider than the search range "
+                                 f"±{100 * mx:.2g} %: the maximum often lands on the "
+                                 f"edges (NaN) and dv/v is poorly resolved.",
+                                 f"Raise stretching_max to ≥ {2 * hw:.2g}, or use later / "
+                                 f"longer lag windows or a higher band.",
+                                 (_step_of(names, "stretching"),),
+                                 ("stretching.stretching_max", "stretching.stretching_minlag",
+                                  "stretching.stretching_width")))
+            if nst and nst > 1 and 2 * mx / (nst - 1) > hw / 10:
+                out.append(Issue("info", "stretching.nsteps",
+                                 f"Stretching step {100 * 2 * mx / (nst - 1):.2g} % is "
+                                 f"more than a tenth of the peak half width "
+                                 f"({100 * hw:.2g} %): dv/v is quantised.",
+                                 f"Use stretching_nsteps ≥ {int(math.ceil(20 * mx / hw)) + 1}.",
+                                 (_step_of(names, "stretching"),),
+                                 ("stretching.stretching_nsteps",)))
     return out
 
 

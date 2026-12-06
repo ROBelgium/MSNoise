@@ -229,3 +229,28 @@ def test_filter_allows_pair_types(project):
     assert not _filter_allows_pair(project, {}, names, is_auto=False)
     assert _filter_allows_pair(project, {}, names, is_auto=True)
     assert _filter_allows_pair(project, {}, ["preprocess_1", "cc_1"], is_auto=False)
+
+
+def test_stretching_resolution(project):
+    assert "stretching.resolution" not in _codes(project, "warning")
+    _set(project, "stretching.stretching_max", "0.005")
+    assert "stretching.resolution" in _codes(project, "warning")
+
+
+def test_stretching_edge_is_nan():
+    import numpy as np
+    from msnoise.demo import synth
+    from msnoise.s10_stretching import (apply_coda_mask, stretch_mat_creation,
+                                        stretching_measure)
+    fs = 20.0
+    tax = np.arange(-120, 120 + 1 / fs, 1 / fs)
+    mid = tax.size // 2
+    g = synth.greens_function(tax, band=(0.5, 2.0), distance=10, velocity=1,
+                              decay=30, seed=1)
+    cur = np.array([synth.stretch(g, tax, v) for v in (0.2, 1.2)])  # 1.2 % > ±1 %
+    rs, dl = stretch_mat_creation(g, 0.01, 1001)
+    apply_coda_mask(rs, mid, 15, 45, fs)
+    apply_coda_mask(cur, mid, 15, 45, fs)
+    d, c, e, _ = stretching_measure(rs, dl, cur, 0.01, 1001, band=(0.5, 2.0),
+                                    sampling_rate=fs)
+    assert np.isfinite(d[0]) and np.isnan(d[1]) and np.isnan(e[1])

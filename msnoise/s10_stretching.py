@@ -378,7 +378,9 @@ def stretching_measure(ref_stretched, deltas, current, str_range, nstr,
     :returns: ``(delta, coeff, error, corr)``: best stretch factor
         (``delta - 1`` = dv/v, fraction), its correlation coefficient, the
         error (dv/v units), per trace; and the ``(nstr, n_traces)``
-        correlation matrix.
+        correlation matrix. A maximum on the first or last stretch (edge of
+        the search: dv/v beyond ``str_range``, or a peak wider than it) gives
+        NaN delta and error.
     """
     cur = np.atleast_2d(np.asarray(current, dtype=float))
     c_std = cur.std(axis=1, keepdims=True)
@@ -402,7 +404,15 @@ def stretching_measure(ref_stretched, deltas, current, str_range, nstr,
         err = weaver_error(coeff, ref0, sampling_rate, band)
     else:
         err = hwhm_to_dvv(_hwhm_errors(corr), str_range, nstr)
-    return np.asarray(deltas)[best], coeff, err, corr
+    delta = np.asarray(deltas, dtype=float)[best]
+    # a maximum on the first or last stretch is the edge of the search, not
+    # a peak: the dv/v is beyond ±str_range or the peak is unresolved (wider
+    # than the range). Not a measurement: NaN.
+    edge = (best == 0) | (best == len(deltas) - 1)
+    if edge.any():
+        delta = np.where(edge, np.nan, delta)
+        err = np.where(edge, np.nan, np.asarray(err, dtype=float))
+    return delta, coeff, err, corr
 
 
 @resilient_worker
