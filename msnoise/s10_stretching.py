@@ -105,6 +105,7 @@ from .core.compute import coda_lag_start
 from .core.signal import whiten_ccf
 from .core.rotation import components_with_rotated, is_rotated_only
 
+import sys
 import time
 
 import numpy as np
@@ -301,7 +302,14 @@ def stretching_measure(ref_stretched, deltas, current, str_range, nstr):
     r_std = ref_stretched.std(axis=1, keepdims=True)
     r_std = np.where(r_std != 0, r_std, 1.0)
     ref_n = (ref_stretched - ref_stretched.mean(axis=1, keepdims=True)) / r_std
-    corr = ref_n @ cur_n.T / ref_stretched.shape[1]
+    # On Windows, the multi-threaded OpenBLAS of conda-forge (0.3.34,
+    # pthreads) crashed here intermittently with an access violation in CI
+    # (Python 3.13 and 3.14). einsum does the same sum without BLAS: same
+    # result, about 6x slower on a year of stacks (well under a second).
+    if sys.platform == "win32":
+        corr = np.einsum("ij,kj->ik", ref_n, cur_n) / ref_stretched.shape[1]
+    else:
+        corr = ref_n @ cur_n.T / ref_stretched.shape[1]
     best = np.argmax(corr, axis=0)
     coeff = corr[best, np.arange(cur.shape[0])]
     err = hwhm_to_dvv(_hwhm_errors(corr), str_range, nstr)
