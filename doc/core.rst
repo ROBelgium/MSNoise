@@ -68,3 +68,26 @@ Project Archive I/O
 
 .. automodule:: msnoise.core.project_io
    :members:
+
+Benchmarks and synthetics (``msnoise.demo``)
+--------------------------------------------
+
+See :ref:`benchmarks`.
+
+.. automodule:: msnoise.demo
+   :members: defaults
+
+.. automodule:: msnoise.demo.synth
+   :members:
+
+.. automodule:: msnoise.demo.dvv
+   :members:
+
+.. automodule:: msnoise.demo.metrics
+   :members:
+
+.. automodule:: msnoise.demo.data
+   :members: fetch_testdata, reference_ccf, build_reference_ccf
+
+.. automodule:: msnoise.demo.project
+   :members:
