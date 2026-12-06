@@ -210,7 +210,7 @@ moving stack:</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id10">
-<div class="graphviz"><object data="../_images/graphviz-281acde927cdf894fc797578802eff2b928ede6d.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-23d9d4c3d2d0cbfbc911abd6c64c38eb3e2bd9ab.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s08_compute_wct.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets; each component; fixed reference?; Read the REF (whitened if wct_whiten), precompute its wavelet transform; each moving stack; Read the stacks of the batch's days (whitened if wct_whiten); rolling reference: mean of earlier stacks; each stack; Wavelet coherence with the reference: amplitude, coherence, delay per frequency and lag (apply_wct); fused mode?; dt/t per frequency for each wavelet_dtt set (compute_wct_dtt); Keep the WCT arrays; fused mode?; Write DTT, ERR, COH of each wavelet_dtt set; Write WXamp, Wcoh, WXdt; Mark Done, create the next jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -277,9 +277,13 @@ bias and scatter with 8, 12 or 24 frequencies per octave and with a smoothing
 of 0.25 or 0.6 octave; 8 per octave is 4–7× faster and 4–6× smaller than the
 100-point linear grid of earlier versions (whose lower scatter at high SNR
 came from weighting the high frequencies, not from more information).</p>
-<p>The band dv/v (aggregate step) is the mean or median over the grid
+<p>The band dv/v (aggregate step) is the median (default) or mean over the grid
 (<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code></a>): on a log grid, every octave counts
-the same.</p>
+the same. The per-frequency dv/v of noisy stacks has heavy tails (a few
+frequencies far off), so the median is the default: on Ridgecrest 1-day
+stacks it recovered 0.95 of an injected dv/v, the mean 0.84 (MWCS 0.94,
+stretching 0.96 in the same test). Autocorrelations of 1-day stacks are too
+noisy for any method there (correlation with the REF ≈ 0.26).</p>
 <p><strong>Phase wrap.</strong> The delay is unambiguous while <span class="math notranslate nohighlight">\(|\delta t| =
 |dv/v|\, t &lt; 1/(2f)\)</span>: at high frequency and late lag a moderate dv/v wraps
 and is measured wrong (0.5 % at 15 s is already too much at 8 Hz). <code class="docutils literal notranslate"><span class="pre">msnoise</span>
@@ -334,7 +338,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../work
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 22:14.
+      <span class="lastupdated">Last updated on 2026-12-06 22:28.
       </span></p>
   </div>
 

@@ -86,7 +86,8 @@ Highlights
 - **WCT dt/t weights and fit** (IMPACT on WCT results): coherence weights
   sqrt(R²/(1−R²)) on top of the log-amplitude ones and a robust Huber fit
   (``wavelet_dtt.wct_fit``): an injected dv/v on Ridgecrest 1-day stacks is
-  recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93).
+  recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93); with the
+  band median (``wavelet_dtt_dvv.dvv_freq_agg``, now the default) at 0.95.
 - **WCT users (earlier 2.0 versions):** the per-point delay limit is now
   ``wavelet_dtt.wct_maxdtt`` (``|dt/t|``, as MWCS); ``wct_maxdt`` (``|dt|``
   in s) is removed (``msnoise db upgrade`` removes it and prints its old

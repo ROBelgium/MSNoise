@@ -1294,8 +1294,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-freq-agg">
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_freq_agg">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_freq_agg" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">mean</span></code> · one of <code class="docutils literal notranslate"><span class="pre">mean/median</span></code> · essential</p>
-<p>How to collapse the frequency dimension to a scalar dv/v time series: mean or median over the selected band.</p>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">median</span></code> · one of <code class="docutils literal notranslate"><span class="pre">mean/median</span></code> · essential</p>
+<p>How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): on Ridgecrest 1-day stacks the median recovered 0.95 of an injected dv/v, the mean 0.84.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-quality-min">
@@ -1464,7 +1464,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 22:14.
+      <span class="lastupdated">Last updated on 2026-12-06 22:28.
       </span></p>
   </div>
 

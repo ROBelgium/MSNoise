@@ -1383,9 +1383,9 @@ Configuration set category: ``wavelet_dtt_dvv``
 
 .. confval:: wavelet_dtt_dvv.dvv_freq_agg
 
-   str · default ``mean`` · one of ``mean/median`` · essential
+   str · default ``median`` · one of ``mean/median`` · essential
 
-   How to collapse the frequency dimension to a scalar dv/v time series: mean or median over the selected band.
+   How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): on Ridgecrest 1-day stacks the median recovered 0.95 of an injected dv/v, the mean 0.84.
 
 .. _param-wavelet_dtt_dvv-dvv_quality_min:
 

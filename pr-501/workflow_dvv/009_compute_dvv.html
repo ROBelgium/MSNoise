@@ -183,7 +183,7 @@ frequency band.</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></code></a> — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, Hz)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmax</span></code></a> — Upper frequency bound (Hz) for dv/v extraction. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, Hz)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code></a> — How to collapse the frequency dimension to a scalar dv/v time series: mean or median over the selected band. (default <code class="docutils literal notranslate"><span class="pre">mean</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code></a> — How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): on Ridgecrest 1-day stacks the median recovered 0.95 of an injected dv/v, the mean 0.84. (default <code class="docutils literal notranslate"><span class="pre">median</span></code>)</p></li>
 </ul>
 </section>
 <section id="outputs">
@@ -310,7 +310,7 @@ relative series is kept as <code class="docutils literal notranslate"><span clas
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 22:14.
+      <span class="lastupdated">Last updated on 2026-12-06 22:28.
       </span></p>
   </div>
 

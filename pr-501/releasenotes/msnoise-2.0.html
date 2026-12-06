@@ -231,7 +231,8 @@ dv/v measurable before the WCT phase wraps (<code class="docutils literal notran
 <li><p><strong>WCT dt/t weights and fit</strong> (IMPACT on WCT results): coherence weights
 sqrt(R²/(1−R²)) on top of the log-amplitude ones and a robust Huber fit
 (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code>): an injected dv/v on Ridgecrest 1-day stacks is
-recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93).</p></li>
+recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93); with the
+band median (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code>, now the default) at 0.95.</p></li>
 <li><p><strong>WCT users (earlier 2.0 versions):</strong> the per-point delay limit is now
 <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code> (<code class="docutils literal notranslate"><span class="pre">|dt/t|</span></code>, as MWCS); <code class="docutils literal notranslate"><span class="pre">wct_maxdt</span></code> (<code class="docutils literal notranslate"><span class="pre">|dt|</span></code>
 in s) is removed (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> removes it and prints its old
@@ -361,7 +362,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 22:14.
+      <span class="lastupdated">Last updated on 2026-12-06 22:28.
       </span></p>
   </div>
 
