@@ -60,7 +60,7 @@ def test_wct_errors_match_scatter(stacks):
     D, E = [], []
     for c in curs[:30]:
         A, _, _, coh, dt, fr, _ = xwt(g / np.abs(g).max(), c / np.abs(c).max(), FS,
-                                      5, 0.25, 12, BAND[0], BAND[1], 30)
+                                      0.25, 0.25, 12, BAND[0], BAND[1])
         d, e, _ = compute_wct_dtt(fr, TAXIS, A, coh, dt, lag_min=L, coda_cycles=5,
                                   mincoh=0, maxdtt=0.02, min_nonzero=0.1,
                                   freqmin=BAND[0], freqmax=BAND[1], nt=0.25)

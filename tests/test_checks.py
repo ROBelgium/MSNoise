@@ -208,3 +208,13 @@ def test_lag_window_periods(project):
     _set(project, "mwcs.freqmin", "0.02")
     codes = _codes(project, "info")
     assert "mwcs_dtt.periods" in codes and "stretching.periods" in codes
+
+
+def test_wct_phase_wrap(project):
+    assert "wavelet_dtt.wrap" not in _codes(project, "warning")
+    _set(project, "filter.freqmax", "8")
+    _set(project, "wavelet.wct_freqmax", "8")
+    _set(project, "wavelet_dtt.wct_dtt_freqmax", "8")
+    _set(project, "wavelet_dtt.wct_lag", "static")
+    _set(project, "wavelet_dtt.wct_minlag", "40")
+    assert "wavelet_dtt.wrap" in _codes(project, "warning")

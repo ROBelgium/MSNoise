@@ -17,6 +17,7 @@ was previously delegated to pycwt:
 - :func:`stack` with ``stack_method="tfpws"`` (Schimmel & Gallart 2007)
 """
 import warnings
+import scipy.signal
 from pathlib import Path
 
 import numpy as np
@@ -221,19 +222,18 @@ class TestWCTPipeline:
         from ..core.signal import get_wavelet_type, prepare_ref_wct, apply_wct
         ref_sig, cur_sig = signals
         mother   = get_wavelet_type(("Morlet", 6))
-        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20.,
-                                   nptsfreq=30, mother=mother)
+        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=16.,
+                                   vpo=6, mother=mother)
         WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = apply_wct(ref_data, cur_sig)
-        assert WXamp.shape == (30, 512)
-        assert len(freqs)  == 30
+        assert WXamp.shape == (25, 512)
+        assert len(freqs)  == 25
         assert len(coi)    == 512
 
     def test_output_finite(self, signals):
         from ..core.signal import get_wavelet_type, prepare_ref_wct, apply_wct
         ref_sig, cur_sig = signals
         mother   = get_wavelet_type(("Morlet", 6))
-        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20.,
-                                   nptsfreq=20, mother=mother)
+        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20., mother=mother)
         WXamp, _, _, Wcoh, *_ = apply_wct(ref_data, cur_sig)
         assert np.all(np.isfinite(WXamp))
         assert np.all(np.isfinite(Wcoh))
@@ -242,8 +242,7 @@ class TestWCTPipeline:
         from ..core.signal import get_wavelet_type, prepare_ref_wct, apply_wct
         ref_sig, cur_sig = signals
         mother   = get_wavelet_type(("Morlet", 6))
-        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20.,
-                                   nptsfreq=20, mother=mother)
+        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20., mother=mother)
         *_, Wcoh, _, _, _ = apply_wct(ref_data, cur_sig)
         assert np.abs(Wcoh).max() <= 1.0 + 1e-6
 
@@ -251,8 +250,7 @@ class TestWCTPipeline:
         from ..core.signal import get_wavelet_type, prepare_ref_wct, apply_wct
         ref_sig, cur_sig = signals
         mother   = get_wavelet_type(("Morlet", 6))
-        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20.,
-                                   nptsfreq=20, mother=mother)
+        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20., mother=mother)
         *_, freqs, coi = apply_wct(ref_data, cur_sig)
         assert np.all(np.diff(freqs) < 0)
 
@@ -260,8 +258,7 @@ class TestWCTPipeline:
         from ..core.signal import _Morlet, prepare_ref_wct
         rng      = np.random.default_rng(7)
         ref_data = prepare_ref_wct(rng.standard_normal(256), fs=50.,
-                                   freqmin=1., freqmax=20., nptsfreq=10,
-                                   mother=None)
+                                   freqmin=1., freqmax=20., mother=None)
         assert ref_data is not None
         assert isinstance(ref_data[8], _Morlet)
         assert ref_data[8].f0 == 6
@@ -280,8 +277,7 @@ class TestWCTPipeline:
         rng    = np.random.default_rng(11)
         sig    = rng.standard_normal(512)
         mother = get_wavelet_type(wtype)
-        ref_data = prepare_ref_wct(sig, fs=50., freqmin=1., freqmax=20.,
-                                   nptsfreq=20, mother=mother)
+        ref_data = prepare_ref_wct(sig, fs=50., freqmin=1., freqmax=20., mother=mother)
         assert ref_data[8] is mother
         _, _, _, Wcoh, WXdt, _, _ = apply_wct(ref_data, sig)
         # self-coherence is identically 1 and the lag identically 0 only if
@@ -362,8 +358,8 @@ class TestWctDttScience:
         from ..core.signal import xwt
         ref, cur, taxis, fs = self._synthetic(dtt_true)
         WXamp, _, _, Wcoh, WXdt, freqs, _ = xwt(
-            ref, cur, fs, ns=3, nt=0.25, vpo=12,
-            freqmin=0.5, freqmax=4.0, nptsfreq=40)
+            ref, cur, fs, ns=0.25, nt=0.25, vpo=12,
+            freqmin=0.5, freqmax=4.0)
         return freqs, taxis, WXamp, Wcoh, WXdt
 
     def test_dtt_has_same_sign_convention_as_mwcs(self):
@@ -411,14 +407,16 @@ class TestWctDttScience:
         freqs, taxis, WXamp, Wcoh, WXdt = self._wct(0.01)
         # CCF-scale amplitudes: every |WXamp| far below 1
         WXamp = WXamp * 1e-12 / np.abs(WXamp).max()
-        _, _, wf = compute_wct_dtt(freqs, taxis, WXamp, Wcoh, WXdt,
+        # constant coherence: the weight is the amplitude weight (in [0, 1])
+        # times the coherence weight sqrt(0.99 / 0.01)
+        _, _, wf = compute_wct_dtt(freqs, taxis, WXamp, np.ones_like(Wcoh), WXdt,
                                    lag_min=5, coda_cycles=20, mincoh=0.0,
                                    maxdtt=None, min_nonzero=0.0,
                                    freqmin=0.8, freqmax=3.0)
         good = np.isfinite(wf) & (wf > 0)
         corr = np.corrcoef(np.log(np.abs(WXamp))[good], wf[good])[0, 1]
         assert corr > 0.99
-        assert wf.min() >= 0.0 and wf.max() <= 1.0
+        assert wf.min() >= 0.0 and wf.max() <= np.sqrt(0.99 / 0.01) + 1e-9
 
     def test_weight_is_invariant_to_amplitude_scale(self):
         from ..core.signal import compute_wct_dtt
@@ -488,28 +486,47 @@ class TestWaveletTypeWarnings:
 
 
 class TestWctFrequencyGrid:
-    """wct_freq_grid: linear (nptsfreq points) or log (vpo per octave)."""
+    """Log grid (vpo per octave); scale smoothing in octaves."""
 
-    def test_linear_and_log_grids(self):
+    def test_log_grid(self):
         from ..core.signal import wct_frequencies
-        lin = wct_frequencies(0.1, 1.0, vpo=12, grid="linear", nptsfreq=100)
-        log = wct_frequencies(0.1, 1.0, vpo=12, grid="log", nptsfreq=100)
-        assert lin.size == 100 and np.allclose(np.diff(lin), np.diff(lin)[0])
+        log = wct_frequencies(0.1, 1.0, vpo=12)
         assert log.size == int(round(np.log2(10) * 12)) + 1
         assert np.allclose(np.diff(np.log2(log)), -1 / 12, atol=1e-3)
-        for g in (lin, log):
-            assert g[0] == pytest.approx(1.0) and g[-1] == pytest.approx(0.1)
+        assert log[0] == pytest.approx(1.0) and log[-1] == pytest.approx(0.1)
 
-    def test_xwt_log_grid(self):
+    def test_xwt_grid_size(self):
         from ..core.signal import xwt
         rng = np.random.default_rng(0)
         a, b = rng.standard_normal(1024), rng.standard_normal(1024)
-        out = xwt(a, b, 20., ns=3, nt=0.25, vpo=12, freqmin=0.5, freqmax=4.,
-                  nptsfreq=30, grid="log")
+        out = xwt(a, b, 20., ns=0.25, nt=0.25, vpo=12, freqmin=0.5, freqmax=4.)
         assert len(out[5]) == 37 and out[0].shape == (37, 1024)
-        out = xwt(a, b, 20., ns=3, nt=0.25, vpo=12, freqmin=0.5, freqmax=4.,
-                  nptsfreq=30)
-        assert len(out[5]) == 30
+
+    def test_result_does_not_depend_on_vpo(self):
+        """The grid samples the transform: the same dt/t with 8 or 24
+        frequencies per octave (smoothing in octaves)."""
+        from ..core.signal import compute_wct_dtt, xwt
+        rng = np.random.default_rng(3)
+        fs, n = 20.0, 4801
+        taxis = (np.arange(n) - n // 2) / fs
+        sos = scipy.signal.butter(4, [0.5, 2.0], "bandpass", fs=fs, output="sos")
+        ref = scipy.signal.sosfiltfilt(sos, rng.standard_normal(n))
+        cur = np.interp(taxis / (1 + 0.002), taxis, ref)
+        out = []
+        for vpo in (8, 24):
+            A, _, _, coh, dt, fr, _ = xwt(ref, cur, fs, 0.25, 0.25, vpo, 0.5, 2.0)
+            d, _, _ = compute_wct_dtt(fr, taxis, A, coh, dt, lag_min=5, coda_cycles=10,
+                                      mincoh=0, maxdtt=0.02, min_nonzero=0.1,
+                                      freqmin=0.5, freqmax=2.0)
+            out.append(np.nanmean(d))
+        assert out[0] == pytest.approx(out[1], rel=0.03)
+        assert out[0] == pytest.approx(0.002, rel=0.1)
+
+    def test_scale_smoothing_edges_not_damped(self):
+        from ..core.signal import smoothCFS
+        x = np.ones((10, 64), dtype=complex)
+        y = smoothCFS(x.copy(), np.ones((10, 1)), 1.0, 3, 0.0)
+        assert np.allclose(y, 1.0)
 
 
 class TestWctMaxDtt:

@@ -9,3 +9,4 @@ wct_mincoh,0.0,Points with a lower wavelet coherence are left out of the dt/t fi
 wct_maxdtt,0.02,"WCT points with abs(dt/t) above this are left out of the dt/t fit (fraction; 0.02 = 2 %), as mwcs_dtt.dtt_maxdtt for MWCS. A larger dv/v is rejected: raise it for large changes.",float,,fraction,essential,
 wct_codacycles,5,Width of the lag window in periods of each frequency: lag_min … lag_min + N·period.,int,,periods,essential,
 wct_min_nonzero,0.1,Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %).,float,,fraction,advanced,
+wct_fit,huber,"Fit of the delays against lag at each frequency: huber (robust: points far from the line, e.g. phases wrapped at low coherence, lose weight) or ls (weighted least squares). The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).",str,huber/ls,,advanced,

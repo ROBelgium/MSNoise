@@ -493,6 +493,29 @@ def _rule_wavelet(p, names, ctx):
                              f"or lower wct_codacycles.",
                              (_step_of(names, "wavelet_dtt"),),
                              ("wavelet_dtt.wct_dtt_freqmin", "wavelet_dtt.wct_codacycles")))
+        # phase wrap: the WCT delay is the phase / (2 pi f), unambiguous while
+        # |dt| = |dv/v| t < 1 / (2 f): at the highest frequency and the end of
+        # its lag window, larger dv/v wrap and are measured wrong
+        fmax = _f(wd, "wct_dtt_freqmax")
+        if fmax and cyc and minlag is not None:
+            dmax = 0.0
+            v = _f(wd, "wct_v")
+            if str(_s(wd, "wct_lag", "static")).lower() == "dynamic" and v and ctx.get("distances"):
+                dmax = max(ctx["distances"]) / v
+            t_end = dmax + minlag + (1 + cyc) / fmax
+            lim = 1.0 / (2 * fmax * t_end)
+            mdt = _f(wd, "wct_maxdtt") or 0.02
+            if lim < mdt:
+                out.append(Issue("warning" if lim < 0.002 else "info", "wavelet_dtt.wrap",
+                                 f"At {fmax:g} Hz and lag {t_end:.3g} s (end of its window"
+                                 f"{', farthest pair' if dmax else ''}), the WCT phase wraps for "
+                                 f"|dv/v| > {100 * lim:.2g} %: larger changes are measured "
+                                 f"wrong (the delay exceeds half a period).",
+                                 f"Lower wct_dtt_freqmax or wct_minlag, or set wct_maxdtt "
+                                 f"≤ {lim:.2g} to reject such points.",
+                                 (_step_of(names, "wavelet_dtt"),),
+                                 ("wavelet_dtt.wct_dtt_freqmax", "wavelet_dtt.wct_minlag",
+                                  "wavelet_dtt.wct_maxdtt")))
     if w is not None:
         nt = _f(w, "wct_nt")
         if nt is not None and nt > 2:
@@ -666,7 +689,7 @@ _POSITIVE = [
     ("cc", "corr_duration"), ("mwcs", "mwcs_wlen"), ("mwcs", "mwcs_step"),
     ("mwcs_dtt", "dtt_width"), ("mwcs_dtt", "dtt_v"), ("stretching", "stretching_width"),
     ("stretching", "stretching_v"), ("stretching", "stretching_nsteps"),
-    ("stretching", "stretching_max"), ("wavelet", "wct_vpo"), ("wavelet", "wct_nptsfreq"),
+    ("stretching", "stretching_max"), ("wavelet", "wct_vpo"),
     ("wavelet_dtt", "wct_codacycles"), ("wavelet_dtt", "wct_v"),
     ("psd", "psd_ppsd_length"),
 ]

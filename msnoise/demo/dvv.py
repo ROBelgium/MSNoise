@@ -108,9 +108,8 @@ def wct(ref, cur, taxis, distance=0.0, whiten=False, params=None,
     if pw.wct_norm:
         ref, cur = ref / np.abs(ref).max(), cur / np.abs(cur).max()
     WXamp, _, _, Wcoh, WXdt, freqs, _ = xwt(
-        ref, cur, fs, int(pw.wct_ns), float(pw.wct_nt), int(pw.wct_vpo),
-        pw.wct_freqmin, pw.wct_freqmax, int(pw.wct_nptsfreq), ("Morlet", 6.0),
-        pw.wct_freq_grid)
+        ref, cur, fs, float(pw.wct_ns_octaves), float(pw.wct_nt), int(pw.wct_vpo),
+        pw.wct_freqmin, pw.wct_freqmax, ("Morlet", 6.0))
     dtt, _, _, _ = compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, pdt,
                                          dist=distance)
     return -np.nanmean(dtt) * 100

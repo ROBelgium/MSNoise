@@ -25,7 +25,9 @@ frequency; fused into `wavelet` by default). **Functions used:**
 
 1. Continuous wavelet transforms of the reference and the current CCF
    (Morlet), their cross-spectrum $W_{xy}(f, t)$ and the coherence
-   $C(f, t)$ after smoothing in scale (`wct_ns`) and time (`wct_nt`).
+   $C(f, t)$ after smoothing in scale (`wct_ns_octaves`, in octaves) and
+   time (`wct_nt`, in wavelet scales), on a grid of `wct_vpo` frequencies
+   per octave.
 2. The phase of $W_{xy}$ gives a delay $\delta t(f, t) = \phi / (2\pi f)$.
 3. For each frequency, $\delta t(t)$ is fitted by $-\text{dv/v}\cdot t$ over
    the coda window: it starts one period after `distance/wct_v +
@@ -63,9 +65,9 @@ cur = synth.add_noise(synth.stretch(ref, taxis, dvv_true), taxis, 4.0,
 
 def wct(ref, cur):
     """The wavelet step for one current trace (normalised as wct_norm=Y)."""
-    return xwt(ref / np.abs(ref).max(), cur / np.abs(cur).max(), fs, int(pw.wct_ns),
+    return xwt(ref / np.abs(ref).max(), cur / np.abs(cur).max(), fs, float(pw.wct_ns_octaves),
                float(pw.wct_nt), int(pw.wct_vpo), pw.wct_freqmin, pw.wct_freqmax,
-               int(pw.wct_nptsfreq), ("Morlet", 6.0), pw.wct_freq_grid)
+               ("Morlet", 6.0))
 
 
 def dvv_per_freq(ref, cur, params=pdt, dist=distance):
@@ -178,6 +180,73 @@ earlier comparison with noise on both traces), and averages noise. With
 this number of realisations, differences smaller than the RMS are not
 significant: run more realisations, with your band and lag window, before
 changing the default (0.25).
+
+## Parameter sweep 3 — frequencies per octave and scale smoothing
+
+The grid samples a continuous transform. With the smoothing in octaves, the
+band dv/v should not depend on the number of frequencies per octave; the
+cost does (time per trace, size of the per-frequency output).
+"""
+
+# %%
+import time
+
+rng = np.random.default_rng(5)
+curs = [synth.add_noise(synth.stretch(ref, taxis, d), taxis, 2,
+                        window=(lag0, lag0 + 30), seed=rng) for d in truth]
+for vpo in (8, 12, 24):
+    for ns in (0.25, 0.6):
+        pw.wct_vpo, pw.wct_ns_octaves = vpo, ns
+        t0 = time.perf_counter()
+        out = [dvv_per_freq(ref, c) for c in curs]
+        dt_ms = (time.perf_counter() - t0) / len(curs) * 1000
+        r = metrics.recovery(truth, [np.nanmean(o[1]) for o in out], demean=False)
+        print(f"vpo {vpo:2d}, ns {ns:4.2f} octave: {len(out[0][0]):3d} frequencies, "
+              f"{dt_ms:5.0f} ms/trace, slope {r['slope']:.2f}, RMS {r['rms']:.3f} %")
+pw.wct_vpo = defaults("wavelet").wct_vpo
+pw.wct_ns_octaves = defaults("wavelet").wct_ns_octaves
+
+# %% [markdown]
+"""
+Slope and RMS do not change with `wct_vpo` (beyond the noise): the band holds
+about $\ln(f_{max}/f_{min})/0.46$ independent frequencies whatever the grid,
+and more points per octave only cost time and storage. A wider scale
+smoothing gives a smoother dv/v(f) with fewer independent frequencies.
+Earlier versions used a 100-point linear grid: as accurate, 4–7× slower,
+and its band average weighted the high frequencies (more points per octave
+there), which lowered the scatter at high SNR; on a log grid every octave
+counts the same.
+
+## Parameter sweep 4 — dv/v that changes with frequency, and phase wrap
+
+The reference is split below and above 0.4 Hz and the two parts are
+stretched by different amounts. The WCT separates them, smeared over about
+one independent frequency (≈ 0.66 octave).
+"""
+
+# %%
+import scipy.signal as ss
+
+lo = ss.sosfiltfilt(ss.butter(4, 0.4, "lowpass", fs=fs, output="sos"), ref)
+hi = ref - lo
+cur2 = synth.stretch(lo, taxis, 0.1) + synth.stretch(hi, taxis, 0.4)
+f2, dvv2, err2, _, _ = dvv_per_freq(ref, cur2)
+fig, ax = plt.subplots(figsize=(8, 3))
+ax.errorbar(f2, dvv2, err2, fmt=".", label="WCT")
+ax.step([0.1, 0.4, 1.0], [0.1, 0.4, 0.4], "k", where="post", label="truth")
+ax.set_xscale("log")
+ax.set_xlabel("frequency (Hz)")
+ax.set_ylabel("dv/v (%)")
+ax.legend()
+fig.tight_layout()
+
+# %% [markdown]
+"""
+The delay is a phase: it is unambiguous only while
+$|\delta t| = |dv/v|\, t < 1/(2f)$. At 1 Hz and 20 s of lag that is
+2.5 %; at 8 Hz and 15 s, 0.4 %: a larger dv/v wraps and is measured wrong.
+`msnoise config check` reports the largest measurable dv/v of a
+`wavelet_dtt` lag window (code `wavelet_dtt.wrap`).
 
 ## Try it
 
