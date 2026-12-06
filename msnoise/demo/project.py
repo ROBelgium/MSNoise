@@ -72,5 +72,8 @@ def create(folder, data, structure="SDS", stations=None, config=None,
     for k, v in (config or {}).items():
         msnoise(folder, "config", "set", k, v)
     msnoise(folder, "scan_archive", "--init")
-    msnoise(folder, "new_jobs", "--init")
+    msnoise(folder, "db", "update_loc_chan")   # location codes / channels found
+    out = msnoise(folder, "new_jobs", "--init")
+    if "[ERROR]" in out:
+        raise RuntimeError(f"msnoise new_jobs:\n{out}")
     return folder
