@@ -1,0 +1,32 @@
+name: Docs preview cleanup
+
+# Removes /pr-<n>/ from gh-pages when the PR is closed or merged.
+on:
+  pull_request:
+    types: [closed]
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - name: Remove the preview
+        run: |
+          dir="pr-${{ github.event.pull_request.number }}"
+          if [ -d "$dir" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git rm -rq "$dir"
+            git commit -qm "docs: remove $dir (PR closed)"
+            git push
+          fi
