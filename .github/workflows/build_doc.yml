@@ -22,7 +22,11 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DOCS_DOMAIN: docs.msnoise.org
+  # custom domain: repository variable DOCS_DOMAIN (Settings → Secrets and
+  # variables → Actions → Variables), e.g. docs.msnoise.org, once its DNS points
+  # to robelgium.github.io. Unset: the site is served at DOCS_URL below.
+  DOCS_DOMAIN: ${{ vars.DOCS_DOMAIN }}
+  DOCS_URL: ${{ vars.DOCS_DOMAIN && format('https://{0}', vars.DOCS_DOMAIN) || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
   DOCS_DEFAULT: master       # where the site root redirects (→ latest after 2.0)
 
 jobs:
@@ -123,6 +127,16 @@ jobs:
           path: pages
           fetch-depth: 1
 
+      - name: No custom domain → remove CNAME
+        if: github.event_name != 'pull_request' && env.DOCS_DOMAIN == ''
+        run: |
+          if [ -f pages/CNAME ]; then
+            cd pages
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git rm -q CNAME && git commit -q -m "docs: no custom domain" && git push -q origin HEAD:gh-pages
+          fi
+
       - name: Root redirect and versions.json
         if: github.event_name != 'pull_request'
         run: |
@@ -137,17 +151,17 @@ jobs:
           tags = sorted((d for d in dirs if re.fullmatch(r"v\d+(\.\d+)*\w*", d)),
                         key=lambda t: [int(x) if x.isdigit() else x
                                        for x in re.split(r"[.v]", t) if x], reverse=True)
-          out = [{"name": n, "url": f"/{d}/"} for d, n in
+          out = [{"name": n, "url": f"{d}/"} for d, n in
                  (("latest", "latest release"), ("master", "master (development)"))
                  if d in dirs]
-          out += [{"name": t, "url": f"/{t}/"} for t in tags]
+          out += [{"name": t, "url": f"{t}/"} for t in tags]
           json.dump(out, open("root/versions.json", "w"), indent=1)
           print(json.dumps(out))
           PY
           cat > root/index.html <<HTML
           <!doctype html><meta charset="utf-8">
           <meta http-equiv="refresh" content="0; url=${DOCS_DEFAULT}/">
-          <link rel="canonical" href="https://${DOCS_DOMAIN}/${DOCS_DEFAULT}/">
+          <link rel="canonical" href="${DOCS_URL}/${DOCS_DEFAULT}/">
           <a href="${DOCS_DEFAULT}/">MSNoise documentation</a>
           HTML
 
@@ -178,7 +192,7 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const url = `https://${process.env.DOCS_DOMAIN}/pr-${context.issue.number}/`;
+            const url = `${process.env.DOCS_URL}/pr-${context.issue.number}/`;
             const marker = "<!-- docs-preview -->";
             const body = `${marker}\nDocs preview: ${url}\n(updated for ${context.sha.slice(0, 7)}; removed when the PR closes)`;
             const { data: comments } = await github.rest.issues.listComments({
