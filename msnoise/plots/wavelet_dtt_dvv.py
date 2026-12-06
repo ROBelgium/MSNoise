@@ -1,23 +1,24 @@
-"""
-Plot dt/t (and dv/v) from the Wavelet Coherence Transform method.
+r"""Plot: dv/v (wavelet coherence)
+------------------------------
 
-The ``timeseries`` style reads pre-aggregated network dv/v from the
-``wavelet_dtt_dvv`` step output written by :mod:`msnoise.s07_compute_dvv`.
-The ``heatmap`` style reads per-pair WCT dt/t NetCDF files directly.
+Two styles (``--visualize``):
 
-Two plot styles are available via the ``--visualize`` option:
+- ``timeseries`` (default): the network dv/v against time, one panel per
+  moving stack (from :ref:`step_dvv`);
+- ``heatmap``: dv/v of one pair against time and frequency (from
+  :ref:`step_wct_dtt`): see which frequencies, hence depths, change.
 
-* ``"timeseries"`` (default): weighted-mean dv/v vs time, one subplot per
-  moving-stack window.
-* ``"heatmap"``: 2-D time × frequency heatmap of the first available pair's
-  ``dtt`` DataArray (useful for inspecting frequency dependence).
+``--ranges`` averages the dv/v in several frequency bands.
 
-Example:
+.. code-block:: sh
 
-``msnoise cc dtt dvv plot wavelet_dvv`` will plot all defaults (timeseries).
+    msnoise cc dtt dvv plot wavelet_dvv
+    msnoise cc dtt dvv plot wavelet_dvv -v heatmap -f 1 -w 1 -d 1
 
-``msnoise cc dtt dvv plot wavelet_dvv -v heatmap -f 1 -w 1 -d 1`` plots a
-heatmap for filter 1, WCT set 1, DTT set 1.
+Options
+~~~~~~~
+
+.. include:: /clickhelp/msnoise-cc-dtt-dvv-plot-wavelet_dvv.rst
 """
 
 import numpy as np

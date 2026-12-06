@@ -1,20 +1,26 @@
-"""
-Plots the REF stacks vs interstation distance. This could help deciding which
-.. include:: /clickhelp/msnoise-cc-plot-distance.rst
+r"""Plot: references against distance
+---------------------------------
 
-parameters to use in the dt/t calculation step. Passing ``--refilter`` allows
-to bandpass filter CCFs before plotting . It is also possible to
-only draw CCFs for pairs including one station by passing ``--virtual-pair``
-followed by the desired ``NET.STA`` .
+The reference CCF of every pair at its interstation distance (a record
+section). The direct waves line up on straight lines whose slope is the
+apparent velocity: use it to set ``dtt_v`` / ``stretching_v`` / ``wct_v`` and
+the start of the coda window (``dynamic`` lag). ``--virtual-source`` keeps the
+pairs of one station.
 
+.. code-block:: sh
 
-Example:
-
-``msnoise cc plot distance`` will plot all defaults:
+    msnoise cc plot distance
+    msnoise cc plot distance -r 0.1:0.5 --virtual-source BE.UCC
 
 .. image:: /.static/distance.png
     :alt: Example of msnoise cc plot distance: reference CCFs of all pairs against interstation distance
 
+Data from :ref:`step_refstack`.
+
+Options
+~~~~~~~
+
+.. include:: /clickhelp/msnoise-cc-plot-distance.rst
 """
 
 import matplotlib.pyplot as plt

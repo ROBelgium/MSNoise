@@ -1,7 +1,6 @@
-.. include:: ../configs.hrst
+Plots of the MWCS dt/t
+======================
 
-→ Plot dt/t timing
-==================
+.. automodule:: msnoise.plots.dtt
 
 .. automodule:: msnoise.plots.timing
-   :members:

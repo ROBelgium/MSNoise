@@ -1,19 +1,22 @@
-"""
-Plots the data availability, as contained in the database. Every day which
-.. include:: /clickhelp/msnoise-plot-data_availability.rst
+r"""Plot: data availability
+-----------------------
 
-has a least some data will be coloured in red. Days with no data remain blank.
+Which stations have data on which days, from the data availability table
+(:ref:`step_scan_archive`): a coloured mark per station and day with data.
+Check it before processing: gaps here are gaps in every result.
 
+.. code-block:: sh
 
-
-
-Example:
-
-``msnoise plot data_availability`` :
+    msnoise plot data_availability
+    msnoise plot data_availability -c "?HZ"
 
 .. image:: /.static/data_availability.png
     :alt: Example of msnoise plot data_availability: data per station and day
 
+Options
+~~~~~~~
+
+.. include:: /clickhelp/msnoise-plot-data_availability.rst
 """
 
 import datetime

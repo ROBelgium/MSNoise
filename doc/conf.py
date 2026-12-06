@@ -713,6 +713,40 @@ class _FlowDirective(_Directive):
         return node.children
 
 
+
+# ── `.. msnoise-checks::` — catalogue of msnoise config check issues ─────────
+def _rst_esc(t):
+    import re as _re
+    t = t.replace("\\", "\\\\")
+    for ch in "*`|":
+        t = t.replace(ch, "\\" + ch)
+    return _re.sub(r"(\w)_(\W|$)", r"\1\\_\2", t)
+
+
+class _ChecksDirective(_Directive):
+    def run(self):
+        from msnoise.core.checks import catalog
+        groups = {}
+        for i in catalog():
+            groups.setdefault(i["code"], []).append(i)
+        lines = []
+        for code, items in groups.items():
+            lines += [f"``{code}``"]
+            seen = set()
+            for i in items:
+                key = (i["level"], i["message"], i["fix"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                fix = f" *Fix:* {_rst_esc(i['fix'].strip())}" if i["fix"].strip() else ""
+                lines += [f"   - **{i['level']}** — {_rst_esc(i['message'].strip())}{fix}"]
+            lines += [""]
+        node = _nodes.container(classes=["msnoise-checks"])
+        self.state.nested_parse(_StringList(lines, source="msnoise-checks"),
+                                self.content_offset, node)
+        return node.children
+
 def setup(app):
     app.add_directive("msnoise-params", _ParamsDirective)
     app.add_directive("msnoise-flow", _FlowDirective)
+    app.add_directive("msnoise-checks", _ChecksDirective)

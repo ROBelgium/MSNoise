@@ -1,17 +1,24 @@
-"""
-This plot shows the per-pair and network-mean dt/t timeseries from the
-.. include:: /clickhelp/msnoise-cc-dtt-plot-timing.rst
+r"""Plot: dt/t of every pair against time
+-------------------------------------
 
-MWCS-DTT step, equivalent to the old ``timing`` plot but reading from the
-lineage-aware NetCDF store.
+The MWCS dt/t of each pair and their network mean (``m`` or ``m0``,
+``--dttname``), before aggregation: find the pairs that disagree, highlight
+one with ``--pair``.
 
+.. code-block:: sh
 
-Example:
-
-``msnoise cc dtt plot mwcs_dtt_timing`` will plot all defaults:
+    msnoise cc dtt plot mwcs_dtt_timing
+    msnoise cc dtt plot mwcs_dtt_timing -M m0 -p BE.UCC.--:BE.MEM.--
 
 .. image:: /.static/dvv.png
     :alt: Example dv/v plot: dv/v of the network against time, with the spread across pairs
+
+Data from :ref:`step_mwcs_dtt`.
+
+Options
+~~~~~~~
+
+.. include:: /clickhelp/msnoise-cc-dtt-plot-mwcs_dtt_timing.rst
 """
 
 import matplotlib.pyplot as plt

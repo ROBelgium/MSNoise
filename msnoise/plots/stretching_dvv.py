@@ -1,15 +1,19 @@
-"""
-Plot dv/v from the Stretching method.
+r"""Plot: dv/v (stretching)
+-----------------------
 
-Reads pre-aggregated network dv/v from the ``stretching_dvv`` step output
-written by :mod:`msnoise.s07_compute_dvv`.
+The network dv/v from stretching against time, as :mod:`msnoise.plots.mwcs_dtt_dvv`.
 
-Example:
+.. code-block:: sh
 
-``msnoise cc dtt dvv plot stretching_dvv`` will plot all defaults.
+    msnoise cc dtt dvv plot stretching_dvv
+    msnoise cc dtt dvv plot stretching_dvv -f 2 -mi 1 -c ZZ
 
-``msnoise cc dtt dvv plot stretching_dvv -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
-component ZZ.
+Data from :ref:`step_dvv`.
+
+Options
+~~~~~~~
+
+.. include:: /clickhelp/msnoise-cc-dtt-dvv-plot-stretching_dvv.rst
 """
 
 import matplotlib.pyplot as plt

@@ -12,6 +12,8 @@ Start with these two commands. They answer most questions:
     msnoise info -j          # jobs per step: To do / In progress / Done / Failed
     msnoise config check     # parameters that do not work together
 
+Every issue ``config check`` can report, with its fix: :ref:`project_checks`.
+
 A step reports Failed jobs
 --------------------------
 
