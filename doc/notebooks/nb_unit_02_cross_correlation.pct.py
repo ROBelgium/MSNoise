@@ -96,7 +96,7 @@ for n, values in setups.items():
     for k, v in values.items():
         project.msnoise(p, "config", "set", f"cc.{n}.{k}", v)
 log = project.msnoise(p, "utils", "run_workflow", "--until", "stack")
-print(log.strip().splitlines()[-1])
+print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %% [markdown]
 """

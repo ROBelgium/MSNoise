@@ -80,7 +80,7 @@ project.msnoise(p, "config", "copy-set", "refstack", 1, "refstack", 2)
 project.msnoise(p, "config", "set", "refstack.2.ref_begin", -10)
 project.msnoise(p, "config", "set", "refstack.2.ref_end", -6)
 log = project.msnoise(p, "utils", "run_workflow")
-print(log.strip().splitlines()[-1])
+print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %% [markdown]
 """
@@ -151,10 +151,16 @@ fig.tight_layout()
 # %% [markdown]
 """
 Everything above was computed by the MSNoise steps from raw records; the
-only inputs were the archive and the parameters. With three stations
-(three pairs), 1-day stacks are noisy, 5-day stacks smooth the drop
-(and are labelled at the end of their window). The rolling reference,
-reconstructed, follows the fixed one.
+only inputs were the archive and the parameters.
+
+- With a fixed reference the three methods follow the truth closely; 5-day
+  stacks smooth the drop and are labelled at the end of their window. MWCS
+  reads a little low (slope below 1), as in Units 05 and 08.
+- With the rolling reference, the first |`ref_end`| = 6 days get no
+  measurement, and the first reconstructed values are the least
+  constrained (here the drop comes right after them): the level before the
+  drop is only known through the few rows that saw it (Unit 09). Afterwards
+  the reconstructed series follows the truth.
 
 ## Try it
 
