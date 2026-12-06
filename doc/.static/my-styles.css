@@ -273,14 +273,19 @@ div .third_footer { max-width: 33%; float: left; padding-bottom: 40px; text-alig
     background-color: #fff ;
 }
 
-/* ── Landing page: "start here" paths ─────────────────────────────────────── */
-.start-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-               gap: 0.8rem; margin: 1.2rem 0 1.6rem; }
-.start-paths .path { border: 1px solid var(--border); border-radius: 6px;
-                     padding: 0.8rem 1rem; background: var(--blue-ghost); }
-.start-paths .path p { margin: 0 0 0.3rem; }
-.start-paths .path p:first-child { font-weight: 600; color: var(--navy); }
+/* ── Landing page: "start here" paths (a bullet list with rst-class) ────────── */
+.rst-content ul.start-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+                              gap: 0.8rem; margin: 1rem 0 1.6rem; padding: 0; }
+.rst-content ul.start-paths > li { list-style: none; margin: 0; border: 1px solid var(--border);
+                                   border-radius: 6px; padding: 0.7rem 1rem; background: var(--blue-ghost); }
+.rst-content ul.start-paths > li p { margin: 0 0 0.3rem; }
+.rst-content ul.start-paths > li > p:first-child { color: var(--navy); }
 
 /* configuration values (config reference): name in the heading line */
 .rst-content dl.std.confval > dt { font-family: var(--mono); font-size: 0.95em;
                                     background: var(--blue-ghost); border-top: 2px solid var(--blue-soft); }
+
+/* diagrams keep a legible size on phones: scroll sideways instead of shrinking */
+.rst-content div.graphviz { overflow-x: auto; }
+.rst-content div.graphviz > object, .rst-content div.graphviz > img,
+.rst-content div.graphviz > svg { min-width: 38rem; }
