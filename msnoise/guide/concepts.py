@@ -360,14 +360,19 @@ are often whitened already at the CC step (``whitening``); whitening the
 stacks again keeps them flat after stacking and is needed for
 autocorrelations, which are never whitened at the CC step.
 
-*Low signal-to-noise.* MWCS underestimates dv/v when the moving stacks are
-noisy: noise uncorrelated with the REF adds its own random delay to the
-phase slope of each window, and the estimate is pulled towards 0 (synthetic
-coda, true dv/v 0.3 %: exact down to SNR 3, 97 % at SNR 1.5, 81 % at SNR 1,
-57 % at SNR 0.7; on real one-day stacks at Ridgecrest, about 65 %).
-Stretching stays unbiased at all these SNRs, WCT within about 10 %.
-With MWCS, use moving stacks long enough for a high coherence, or a
-higher ``dtt_mincoh`` (0.8 instead of 0.65: 88 % instead of 81 % at SNR 1).
+*Low signal-to-noise.* Where the coda is below the noise, an MWCS window
+holds a random delay of zero mean. If such windows pass
+:confval:`mwcs_dtt.dtt_mincoh`, they pull the dt/t fit towards 0, most with
+long lag windows, whose late windows have the largest weight. Before 2.0 the
+coherence of pure noise was about 0.8 (smoothed over about one independent
+frequency): dv/v was underestimated at low SNR (synthetic coda, true dv/v
+0.3 %, 15–95 s lag window: 68 % recovered at SNR 1, 37 % at SNR 0.5; on real
+one-day stacks at Ridgecrest, about 65 %). The defaults now measure the
+coherence over 7 independent frequencies (:confval:`mwcs.mwcs_coh_smoothing`;
+noise ≈ 0.4), the delay without unwrapping (:confval:`mwcs.mwcs_delay`) and
+fit robustly (:confval:`mwcs_dtt.dtt_fit`): 94 % at SNR 1, 82 % at SNR 0.5
+(:ref:`step_mwcs`). Stretching stays unbiased at these SNRs. At very low
+SNR, stack longer.
 
 .. footbibliography::
 

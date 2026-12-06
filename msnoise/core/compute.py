@@ -534,7 +534,7 @@ def smooth(x, window='boxcar', half_win=3):
     return y[half_win:len(y) - half_win]
 
 def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
-         smoothing_half_win=5):
+         smoothing_half_win=5, coh_smoothing=7, delay="coherent"):
     """Moving Window Cross-Spectrum (MWCS) time-delay measurement.
 
     Both time series are sliced into overlapping windows. Each window is
@@ -560,17 +560,27 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
             }
         }
 
-    where the over-bar denotes smoothing. The mean coherence per window is the
-    mean of :math:`C(\\nu)` over the frequency band.
+    where the over-bar denotes smoothing. The phase of :math:`X` is smoothed
+    over ``smoothing_half_win`` bins; the coherence over ``coh_smoothing``
+    independent frequencies (:math:`1/T`, :math:`T` the window length) on each
+    side, so that it is low for noise (with 5 bins of a 4×-padded spectrum,
+    about one independent frequency, pure noise gives :math:`C \\approx 0.8`).
+    The mean coherence per window is the mean of :math:`C(\\nu)` over the
+    frequency band.
 
-    The unwrapped phase of :math:`X(\\nu)` is linearly proportional to frequency:
+    The phase of :math:`X(\\nu)` is linearly proportional to frequency:
 
     .. math::
 
         \\phi_j = 2\\pi\\,\\delta t\\,\\nu_j
 
-    so the time delay :math:`\\delta t` is the slope of a weighted linear
-    regression over the frequency band (:footcite:t:`Clarke2011`, extending
+    so the time delay :math:`\\delta t` is the slope of a weighted line
+    through the origin over the frequency band. With ``delay="coherent"`` it
+    maximises the weighted coherent sum
+    :math:`\\mathrm{Re}\\sum_j w_j^2\\, e^{i(\\phi_j - \\nu_j \\delta t)}` (grid
+    search, then Gauss-Newton on the wrapped residuals: no unwrapping, robust
+    at low coherence); with ``delay="unwrap"`` the phase is unwrapped and
+    fitted by weighted least squares (:footcite:t:`Clarke2011`, extending
     :footcite:t:`Poupinet1984`). Weights incorporate both cross-spectral
     amplitude and coherence. The slope error is:
 
@@ -622,7 +632,13 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
 :param step: The step to jump for the moving window (in seconds)
 :type smoothing_half_win: int
 :param smoothing_half_win: If different from 0, defines the half length of
-    the smoothing hanning window.
+    the smoothing hanning window (bins) of the cross-spectrum phase.
+:type coh_smoothing: float
+:param coh_smoothing: Half length of the coherence smoothing, in independent
+    frequencies (multiples of ``1 / window_length``). 0: the phase smoothing
+    (MSNoise < 2.0).
+:type delay: str
+:param delay: ``"coherent"`` (default) or ``"unwrap"`` (MSNoise < 2.0).
 
 :rtype: :class:`numpy.ndarray`
 :returns: [time_axis,delta_t,delta_err,delta_mcoh]. time_axis contains the
@@ -632,7 +648,8 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
     .. footbibliography::
     """
     t, M, E, C = mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
-                              window_length, step, smoothing_half_win)
+                              window_length, step, smoothing_half_win,
+                              coh_smoothing=coh_smoothing, delay=delay)
     return np.array([t, M[0], E[0], C[0]]).T
 
 
@@ -652,7 +669,8 @@ def _smooth_spectrum(a, win):
 
 
 def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
-                 window_length, step, smoothing_half_win=5):
+                 window_length, step, smoothing_half_win=5, coh_smoothing=7,
+                 delay="coherent"):
     """MWCS of many current traces at once: the kernel of the ``mwcs`` step.
 
     Same measurement as :func:`mwcs` (which calls this function with one
@@ -661,12 +679,22 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     :param current: ``(n_times, n)`` (or ``(n,)``) current CCFs.
     :param reference: ``(n,)`` reference, or ``(n_times, n)`` one reference
         per trace (rolling reference).
+    :param smoothing_half_win: Hann half-width (bins) of the cross-spectrum
+        smoothing used for the phase.
+    :param coh_smoothing: Hann half-width of the coherence smoothing, in
+        independent frequencies (``1 / window_length``); 0 uses
+        *smoothing_half_win* (MSNoise < 2.0, coherence ≈ 0.8 on pure noise).
+    :param delay: ``"coherent"``: delay maximising the weighted coherent sum
+        of the phases (no unwrapping); ``"unwrap"``: least squares on the
+        unwrapped phase (MSNoise < 2.0).
     :returns: ``(t, M, E, MCOH)``: window centres ``(n_windows,)`` and
         delay (s), its error and the mean coherence, each
         ``(n_times, n_windows)``. A window with no coherent bin (e.g. only
         zeros) gives ``M = E = NaN`` and ``MCOH = 0``.
     """
     from .signal import nextpow2, get_window
+    if delay not in ("coherent", "unwrap"):
+        raise ValueError(f"mwcs: delay must be 'coherent' or 'unwrap', not {delay!r}")
     cur = np.atleast_2d(np.asarray(current, dtype=float))
     ref = np.asarray(reference, dtype=float)
     # rows with non-finite samples (current, or their rolling reference)
@@ -693,8 +721,21 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
             f"increase mwcs_wlen.")
     win = (get_window("hanning", smoothing_half_win).real
            if smoothing_half_win else None)
+    # coherence: K independent frequencies (1/wlen = padd/wl bins) each side
+    if coh_smoothing and coh_smoothing > 0:
+        win_c = get_window("hanning",
+                           max(1, int(round(coh_smoothing * padd / wl)))).real
+    else:
+        win_c = win
     tp = cosine_taper(wl, 0.85)
     v = 2 * np.pi * freq_vec[index_range]
+    if delay == "coherent":
+        # grid of delays: ±half a window, at most half a period of freqmin
+        # (beyond, the phase is ambiguous); step 0.1/freqmax resolves the
+        # main lobe, refined by Gauss-Newton below
+        dmax = min(0.5 * window_length, 0.5 / freqmin)
+        grid = np.linspace(-dmax, dmax, int(np.ceil(2 * dmax / (0.1 / freqmax))) + 1)
+        steer = np.exp(1j * np.outer(v, grid))          # (n_freq, n_grid)
     out_t, out_m, out_e, out_c = [], [], [], []
     count = 0
     start = 0
@@ -703,34 +744,55 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         cri = scipy.signal.detrend(ref[..., start:start + wl], type="linear", axis=-1) * tp
         fcur = sf.fft(cci, n=padd, axis=-1)
         fref = sf.fft(cri, n=padd, axis=-1)
+        X0 = fref * fcur.conj()
         fcur2 = np.abs(fcur) ** 2
         fref2 = np.abs(fref) ** 2
-        X = fref * fcur.conj()
-        if win is not None:
-            fcur2 = _smooth_spectrum(fcur2, win)
-            fref2 = _smooth_spectrum(fref2, win)
-            X = _smooth_spectrum(X, win)
+        X = _smooth_spectrum(X0, win) if win is not None else X0
+        if win_c is not None:
+            Xc = X if win_c is win else _smooth_spectrum(X0, win_c)
+            fcur2 = _smooth_spectrum(fcur2, win_c)
+            fref2 = _smooth_spectrum(fref2, win_c)
+        else:
+            Xc = X
         dcur = np.sqrt(np.maximum(fcur2[..., index_range], 0.0))
         dref = np.sqrt(np.maximum(fref2[..., index_range], 0.0))
         Xr = np.atleast_2d(X[..., index_range])
         dcs = np.abs(Xr)
+        dcs_c = np.abs(np.atleast_2d(Xc[..., index_range]))
         denom = dref * dcur
-        coh = np.divide(dcs, denom, out=np.zeros_like(dcs), where=denom > 0)
+        coh = np.divide(dcs_c, denom, out=np.zeros_like(dcs_c), where=denom > 0)
         coh = np.clip(coh, 0.0, 1.0)
         mcoh = coh.mean(axis=-1)
         # weights (1/sigma): w² = γ²/(1 − γ²) · sqrt(|X|), γ capped at 0.99
         c2 = np.minimum(coh ** 2, 0.9801)
         w2 = c2 / (1.0 - c2) * np.sqrt(dcs)
-        # phase unwrapped inside the band only (see the warning above)
-        phi = np.unwrap(np.angle(Xr), axis=-1)
-        # weighted least squares through the origin (ObsPy convention:
-        # minimises sum(w²(phi - m v)²))
         sw2v2 = (w2 * v ** 2).sum(axis=-1)
-        sw2vp = (w2 * v * phi).sum(axis=-1)
         n_eff = (w2 > 0).sum(axis=-1)
         ok = (sw2v2 > 0) & (n_eff > 1)
-        m = np.divide(sw2vp, sw2v2, out=np.full(sw2v2.shape, np.nan), where=ok)
-        chi2 = (w2 * (phi - np.nan_to_num(m)[:, None] * v) ** 2).sum(axis=-1)
+        safe = np.where(ok, sw2v2, 1.0)
+        if delay == "unwrap":
+            # phase unwrapped inside the band only (see the warning of mwcs)
+            phi = np.unwrap(np.angle(Xr), axis=-1)
+            # weighted least squares through the origin (ObsPy convention:
+            # minimises sum(w²(phi - m v)²))
+            m = np.where(ok, (w2 * v * phi).sum(axis=-1) / safe, np.nan)
+            res = phi - np.nan_to_num(m)[:, None] * v
+        else:
+            # coherent sum of the unit phasors, weighted, on the grid
+            z = w2 * np.divide(Xr, dcs, out=np.zeros_like(Xr), where=dcs > 0)
+            S = np.real(z @ steer.conj())    # (n_rows, n_grid)
+            k = np.clip(np.argmax(S, axis=-1), 1, grid.size - 2)
+            i = np.arange(S.shape[0])
+            y0, y1, y2 = S[i, k - 1], S[i, k], S[i, k + 1]
+            curv = y0 - 2 * y1 + y2
+            m = grid[k] + np.divide(0.5 * (y0 - y2), curv, out=np.zeros_like(curv),
+                                    where=curv != 0) * (grid[1] - grid[0])
+            for _ in range(2):          # Gauss-Newton on the wrapped residual
+                res = np.angle(Xr * np.exp(-1j * v * m[:, None]))
+                m = m + (w2 * v * res).sum(axis=-1) / safe
+            res = np.angle(Xr * np.exp(-1j * v * m[:, None]))
+            m = np.where(ok, m, np.nan)
+        chi2 = (w2 * res ** 2).sum(axis=-1)
         e = np.full(sw2v2.shape, np.nan)
         e[ok] = np.sqrt(chi2[ok] / (n_eff[ok] - 1) / sw2v2[ok])
         out_t.append(tmin + (count * st + (wl - 1) / 2.) / df)
@@ -747,8 +809,59 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         M[bad], E[bad], C[bad] = np.nan, np.nan, 0.0
     return np.array(out_t), M, E, C
 
+
+def _huber_factor(r, valid, k=1.345):
+    """Huber weight factors ``min(1, k·s/|r|)`` per row; *s* is the scaled
+    MAD of the residuals *r* of the *valid* windows."""
+    import warnings
+    ra = np.where(valid, np.abs(r), np.nan)
+    with warnings.catch_warnings():          # rows with no valid window
+        warnings.simplefilter("ignore", RuntimeWarning)
+        s = 1.4826 * np.nanmedian(ra, axis=1)
+    s = np.where(np.isfinite(s) & (s > 0), s, np.inf)[:, None]
+    return np.where(valid, np.minimum(1.0, np.divide(k * s, ra, out=np.ones_like(ra),
+                                                     where=ra > 0)), 0.0)
+
+
+def _dtt_fit0(w2, t, y, n_valid):
+    """Weighted line through the origin: ``(m0, em0, chi2)`` per row."""
+    Sw2t2 = (w2 * t[None, :] ** 2).sum(axis=1)
+    Sw2ty = (w2 * t[None, :] * y).sum(axis=1)
+    m0 = np.where(Sw2t2 != 0, Sw2ty / np.where(Sw2t2 != 0, Sw2t2, 1), np.nan)
+    res0 = y - np.nan_to_num(m0)[:, None] * t[None, :]
+    chi20 = (w2 * res0 ** 2).sum(axis=1)
+    em0 = np.where((Sw2t2 != 0) & (n_valid > 1),
+                   np.sqrt(np.abs(chi20) / np.maximum(n_valid - 1, 1)
+                           / np.maximum(Sw2t2, 1e-30)), np.nan)
+    return m0, em0, chi20
+
+
+def _dtt_fit1(w2, t, y, n_valid):
+    """Weighted line with intercept: ``(m, em, a, ea, chi2)`` per row. A fit
+    through 2 points is exact (no error): NaN."""
+    Sw2 = w2.sum(axis=1)
+    Sw2t = (w2 * t[None, :]).sum(axis=1)
+    Sw2t2 = (w2 * t[None, :] ** 2).sum(axis=1)
+    Sw2y = (w2 * y).sum(axis=1)
+    Sw2ty = (w2 * t[None, :] * y).sum(axis=1)
+    denom = Sw2 * Sw2t2 - Sw2t ** 2
+    dsafe = np.where(denom != 0, denom, 1)
+    m = np.where((denom != 0) & (n_valid > 2), (Sw2 * Sw2ty - Sw2t * Sw2y) / dsafe, np.nan)
+    a = np.where(denom != 0, (Sw2t2 * Sw2y - Sw2t * Sw2ty) / dsafe, np.nan)
+    res1 = y - m[:, None] * t[None, :] - a[:, None]
+    chi21 = (w2 * res1 ** 2).sum(axis=1)
+    scale = np.where((denom != 0) & (n_valid > 2),
+                     np.abs(chi21) / np.maximum(n_valid - 2, 1), np.nan)
+    # inverse of the normal matrix [[Sw2t2, Sw2t], [Sw2t, Sw2]]:
+    # var(m) = scale·Sw2/denom, var(a) = scale·Sw2t2/denom (these were
+    # swapped before 2.0: em was the intercept error, ~mean(t²) too large)
+    em = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2 / np.maximum(denom, 1e-30))), np.nan)
+    ea = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2t2 / np.maximum(denom, 1e-30))), np.nan)
+    return m, em, a, ea, chi21
+
+
 def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
-                 mincoh=0.65, maxerr=0.1, maxdtt=0.1):
+                 mincoh=0.65, maxerr=0.1, maxdtt=0.1, fit="huber", huber_iter=10):
     """dt/t of each row from MWCS delays: the kernel of the ``mwcs_dtt`` step.
 
     1. **Lag window**: keep the MWCS windows (centres *taxis*, length
@@ -760,6 +873,12 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
        ``w = 1/error`` (ObsPy ``linear_regression`` convention: minimises
        :math:`\\sum w^2 r^2`): through the origin (``m0``) and with an
        intercept (``m``, ``a``; an intercept absorbs a clock error).
+    4. **Robust** (``fit="huber"``, default): the fits are repeated
+       (*huber_iter* times) with the weights multiplied by the Huber factor
+       :math:`\\min(1, k s / |w r|)`, :math:`k = 1.345`, :math:`s` the scaled
+       MAD of the weighted residuals: windows far from the line (late
+       windows near the noise level, cycle slips) lose weight instead of
+       pulling the slope. ``fit="ls"``: plain least squares (MSNoise < 2.0).
 
     :param M, EM, MCOH: ``(n_times, n_windows)`` delays (s), errors,
         coherences from :func:`mwcs`.
@@ -814,33 +933,20 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     t = tArray
     y = np.where(valid, M, 0.0)
     w2 = w_raw ** 2
-    # through the origin: m0 = sum(w²ty)/sum(w²t²)
-    Sw2t2 = (w2 * t[None, :] ** 2).sum(axis=1)
-    Sw2ty = (w2 * t[None, :] * y).sum(axis=1)
-    m0 = np.where(Sw2t2 != 0, Sw2ty / np.where(Sw2t2 != 0, Sw2t2, 1), np.nan)
-    res0 = y - m0[:, None] * t[None, :]
-    chi20 = (w2 * res0 ** 2).sum(axis=1)
-    em0 = np.where((Sw2t2 != 0) & (n_valid > 1),
-                   np.sqrt(np.abs(chi20) / np.maximum(n_valid - 1, 1)
-                           / np.maximum(Sw2t2, 1e-30)), np.nan)
-    # with intercept: 2×2 normal equations; an intercept fit through 2 points
-    # is exact (no error): NaN
-    Sw2 = w2.sum(axis=1)
-    Sw2t = (w2 * t[None, :]).sum(axis=1)
-    Sw2y = (w2 * y).sum(axis=1)
-    denom = Sw2 * Sw2t2 - Sw2t ** 2
-    dsafe = np.where(denom != 0, denom, 1)
-    m = np.where((denom != 0) & (n_valid > 2), (Sw2 * Sw2ty - Sw2t * Sw2y) / dsafe, np.nan)
-    a = np.where(denom != 0, (Sw2t2 * Sw2y - Sw2t * Sw2ty) / dsafe, np.nan)
-    res1 = y - m[:, None] * t[None, :] - a[:, None]
-    chi21 = (w2 * res1 ** 2).sum(axis=1)
-    scale = np.where((denom != 0) & (n_valid > 2),
-                     np.abs(chi21) / np.maximum(n_valid - 2, 1), np.nan)
-    # inverse of the normal matrix [[Sw2t2, Sw2t], [Sw2t, Sw2]]:
-    # var(m) = scale·Sw2/denom, var(a) = scale·Sw2t2/denom (these were
-    # swapped before 2.0: em was the intercept error, ~mean(t²) too large)
-    em = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2 / np.maximum(denom, 1e-30))), np.nan)
-    ea = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2t2 / np.maximum(denom, 1e-30))), np.nan)
+    m0, em0, _ = _dtt_fit0(w2, t, y, n_valid)
+    m, em, a, ea, _ = _dtt_fit1(w2, t, y, n_valid)
+    if fit == "huber":
+        # IRLS: weights w²·h, h = min(1, k·s/|w r|), s = 1.4826·MAD of the
+        # weighted residuals of the valid windows (Huber 1964, k = 1.345)
+        for _ in range(huber_iter):
+            h0 = _huber_factor(np.sqrt(w2) * (y - m0[:, None] * t[None, :]), valid)
+            m0, em0, _ = _dtt_fit0(w2 * h0, t, y, n_valid)
+        for _ in range(huber_iter):
+            r1 = y - np.nan_to_num(m)[:, None] * t[None, :] - np.nan_to_num(a)[:, None]
+            h1 = _huber_factor(np.sqrt(w2) * r1, valid)
+            m, em, a, ea, _ = _dtt_fit1(w2 * h1, t, y, n_valid)
+    elif fit != "ls":
+        raise ValueError(f"mwcs_dtt_fit: fit must be 'huber' or 'ls', not {fit!r}")
 
     if len(tindex):
         coh_sum = MCOH[:, tindex].sum(axis=1)

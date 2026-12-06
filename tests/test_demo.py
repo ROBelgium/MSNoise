@@ -85,7 +85,7 @@ def test_mwcs_dtt_fit_matches_weighted_polyfit():
     EM = np.full_like(M, 0.005) * rng.uniform(0.5, 2, M.shape)
     MCOH = np.full_like(M, 0.9)
     fit = mwcs_dtt_fit(M, EM, MCOH, tc, start=10, width=30, wlen=10,
-                       mincoh=0.5, maxerr=0.1, maxdtt=0.1)
+                       mincoh=0.5, maxerr=0.1, maxdtt=0.1, fit="ls")
     sel = ((np.abs(tc) >= 15) & (np.abs(tc) <= 35))
     np.testing.assert_array_equal(np.sort(fit["tindex"]), np.flatnonzero(sel))
     for i in range(3):
@@ -152,3 +152,47 @@ def test_reference_ccf_shipped():
     assert x.shape == t.shape == (4801,) and np.abs(x).max() == pytest.approx(1)
     x, _ = reference_ccf("AC")
     assert np.argmax(x) == 2400
+
+
+def test_mwcs_dtt_fit_huber_resists_outliers():
+    from msnoise.core.compute import mwcs_dtt_fit
+    rng = np.random.default_rng(1)
+    tc = np.arange(-60, 61, 2.0)
+    m_true = -0.002
+    M = np.array([m_true * tc + 0.002 * rng.standard_normal(tc.size)
+                  for _ in range(5)])
+    M[:, tc == 54] = 0.0          # late windows at the noise level: dt = 0
+    M[:, tc == -54] = 0.0
+    EM = np.full_like(M, 0.002)
+    MCOH = np.full_like(M, 0.9)
+    kw = dict(start=10, width=50, wlen=10, mincoh=0.5, maxerr=0.1, maxdtt=0.1)
+    ls = mwcs_dtt_fit(M, EM, MCOH, tc, fit="ls", **kw)
+    hb = mwcs_dtt_fit(M, EM, MCOH, tc, fit="huber", **kw)
+    assert np.all(np.abs(hb["m0"] - m_true) < np.abs(ls["m0"] - m_true))
+    np.testing.assert_allclose(hb["m0"], m_true, rtol=0.05)
+    np.testing.assert_allclose(hb["m"], m_true, rtol=0.05)
+    assert np.all(np.isfinite(hb["em0"])) and np.all(np.isfinite(hb["em"]))
+
+
+def test_mwcs_low_snr_defaults_beat_legacy():
+    """Coherence over K independent frequencies + coherent delay + Huber
+    fit recover dv/v at SNR 1 where the MSNoise < 2.0 settings lose ~1/3."""
+    from msnoise.core.compute import mwcs_windows, mwcs_dtt_fit
+    from msnoise.demo import synth
+    fs = 20.0
+    taxis = np.arange(-120, 120 + 1 / fs, 1 / fs)
+    band, dvv = (0.5, 2.0), 0.3
+    G = synth.greens_function(taxis, band=band, distance=10, decay=30, seed=1)
+    cur0 = synth.stretch(G, taxis, dvv)
+    curs = np.array([synth.add_noise(cur0, taxis, 1.0, band=band, seed=100 + k)
+                     for k in range(40)])
+    out = {}
+    for name, kw, fit in [("legacy", dict(coh_smoothing=0, delay="unwrap"), "ls"),
+                          ("new", {}, "huber")]:
+        t, M, E, C = mwcs_windows(curs, G, band[0], band[1], fs, taxis[0],
+                                  6.0, 1.0, 5, **kw)
+        f = mwcs_dtt_fit(M, E, C, t, start=15, width=80, wlen=6.0,
+                         mincoh=0.65, maxerr=1e9, maxdtt=0.1, fit=fit)
+        out[name] = np.nanmedian(-f["m0"] * 100) / dvv
+    assert out["legacy"] < 0.8
+    assert out["new"] > 0.88

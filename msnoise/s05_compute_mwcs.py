@@ -77,39 +77,73 @@ Both functions (stack :math:`c`, reference :math:`r`) are cut into windows of
 Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
 4 × the next power of two and Fourier-transformed. In each window:
 
-1. **Cross-spectrum and coherence.** With :math:`\langle\cdot\rangle` a
-   5-point Hann smoothing over frequency:
+1. **Cross-spectrum and coherence.** With :math:`\langle\cdot\rangle_p` a
+   5-point Hann smoothing over frequency and :math:`\langle\cdot\rangle_c` a
+   Hann smoothing of half-width :confval:`mwcs.mwcs_coh_smoothing`
+   independent frequencies (:math:`K/T` Hz, :math:`T` = :confval:`mwcs.mwcs_wlen`):
 
    .. math::
 
-       X(f) = \langle R(f)\, C^*(f) \rangle, \qquad
-       \gamma(f) = \frac{|X(f)|}{\sqrt{\langle|R|^2\rangle\,\langle|C|^2\rangle}}.
+       X(f) = \langle R(f)\, C^*(f) \rangle_p, \qquad
+       \gamma(f) = \frac{|\langle R\,C^* \rangle_c|}
+                        {\sqrt{\langle|R|^2\rangle_c\,\langle|C|^2\rangle_c}}.
+
+   The coherence is an average over about :math:`K` independent
+   frequencies: for pure noise it is about :math:`1/\sqrt{K}` (0.4 for
+   :math:`K = 7`), so :confval:`mwcs_dtt.dtt_mincoh` (0.65) rejects the
+   windows where the coda is below the noise. With the 5-point smoothing of
+   a 4×-padded spectrum (about one independent frequency), noise has a
+   coherence near 0.8: noise windows pass the threshold, add delays of zero
+   mean to the fit and pull dv/v towards zero at low SNR (MSNoise < 2.0,
+   ``mwcs_coh_smoothing = 0``).
 
 2. **Delay.** A delay :math:`\delta t` of the current window shifts the phase
    linearly with frequency, :math:`\phi(f) = \arg X(f) = 2\pi f\,\delta t`.
-   The phase is unwrapped between :confval:`mwcs.freqmin` and
-   :confval:`mwcs.freqmax` and fitted by a line through the origin,
-   :math:`\nu = 2\pi f`:
+   With :math:`\nu = 2\pi f` and the weights
 
    .. math::
 
-       \delta t = \frac{\sum_k w_k^2\, \nu_k\, \phi_k}{\sum_k w_k^2\, \nu_k^2},
-       \qquad
        w_k^2 = \frac{\gamma_k^2}{1-\gamma_k^2}\,\sqrt{|X_k|}
 
-   (:math:`\gamma` capped at 0.99), after :footcite:t:`Clarke2011`. ``M``
-   is :math:`\delta t` (s).
+   (:math:`\gamma` capped at 0.99, after :footcite:t:`Clarke2011`), the
+   delay between :confval:`mwcs.freqmin` and :confval:`mwcs.freqmax` is
+   (:confval:`mwcs.mwcs_delay`):
+
+   - ``coherent`` (default): the maximum of the weighted coherent sum of the
+     phases,
+
+     .. math::
+
+         \delta t = \arg\max_{d}\; \mathrm{Re} \sum_k w_k^2\,
+             e^{\,i(\phi_k - \nu_k d)},
+
+     found on a grid of step :math:`0.1/f_\text{max}` within
+     :math:`\pm\min(T/2,\, 1/(2 f_\text{min}))`, then refined by two
+     Gauss-Newton steps on the wrapped residuals. No unwrapping: a noisy
+     bin does not shift the others by :math:`2\pi`;
+   - ``unwrap``: the phase is unwrapped in the band and fitted by a line
+     through the origin,
+     :math:`\delta t = \sum_k w_k^2 \nu_k \phi_k / \sum_k w_k^2 \nu_k^2`.
+
+   ``M`` is :math:`\delta t` (s).
 
 3. **Error and coherence.** ``EM`` is the standard error of the slope,
-   scaled by the weighted residuals of the phase over the :math:`n`
-   frequencies of the band:
+   scaled by the weighted (wrapped) residuals :math:`r_k` of the phase over
+   the :math:`n` frequencies of the band:
 
    .. math::
 
-       \sigma_{\delta t} = \sqrt{\frac{\sum_k w_k^2 (\phi_k - \nu_k\,\delta t)^2}
+       \sigma_{\delta t} = \sqrt{\frac{\sum_k w_k^2\, r_k^2}
            {(n-1)\sum_k w_k^2\, \nu_k^2}};
 
    ``MCOH`` is the mean of :math:`\gamma` in the band.
+
+On a synthetic coda with noise (0.5–2 Hz, 6-s windows, 15–95 s lag window,
+150 noise realisations), the defaults recover 94 % of the dv/v at SNR 1 and
+82 % at SNR 0.5, against 68 % and 37 % with the MSNoise < 2.0 settings
+(``mwcs_coh_smoothing = 0``, ``mwcs_delay = unwrap``,
+:confval:`mwcs_dtt.dtt_fit` = ``ls``); see the sweep in
+:doc:`/notebooks/nb_unit_05_mwcs`.
 
 The band must hold at least two frequency bins of the padded window, else the
 step stops with an error; ``msnoise config check`` warns when a window is
@@ -299,7 +333,9 @@ def main(loglevel="INFO"):
                     data.values, rolling_used if rolling_mode else ref_used,
                     freqmin, freqmax, goal_sampling_rate, taxis[0],
                     params.mwcs.mwcs_wlen, params.mwcs.mwcs_step,
-                    smoothing_half_win)
+                    smoothing_half_win,
+                    coh_smoothing=params.mwcs.mwcs_coh_smoothing,
+                    delay=params.mwcs.mwcs_delay)
 
                 times_coord = data.times.values
                 ds_out = xr.Dataset(

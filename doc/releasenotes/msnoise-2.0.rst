@@ -48,6 +48,15 @@ Highlights
   back to their 1.6 values, WCT time smoothing (``wct_nt`` 0.25) and a
   choice of linear or log WCT frequency grid, RAMN window, sub-sample
   alignment without taper. Details in the changelog.
+- **MWCS at low SNR** (IMPACT on results): dv/v was underestimated on
+  noisy stacks (about 2/3 recovered at SNR 1 on a long lag window). The
+  coherence is now smoothed over 7 independent frequencies
+  (``mwcs.mwcs_coh_smoothing``: pure noise ≈ 0.4 instead of 0.8, so
+  ``dtt_mincoh`` 0.65 rejects noise windows), the delay is the one that best
+  aligns the phases (``mwcs.mwcs_delay = coherent``, no unwrapping) and
+  dt/t is a robust Huber fit (``mwcs_dtt.dtt_fit = huber``): 94 % at SNR 1.
+  The 1.x behaviour: ``mwcs_coh_smoothing 0``, ``mwcs_delay unwrap``,
+  ``dtt_fit ls``. Run ``msnoise db upgrade`` to add the parameters.
 - **WCT users (earlier 2.0 versions):** the per-point delay limit is now
   ``wavelet_dtt.wct_maxdtt`` (``|dt/t|``, as MWCS); ``wct_maxdt`` (``|dt|``
   in s) is removed (``msnoise db upgrade`` removes it and prints its old

@@ -43,12 +43,14 @@ def mwcs(ref, cur, taxis, distance=0.0, whiten=False, mwcs_params=None,
         ref = _whiten(ref, taxis, (pm.freqmin, pm.freqmax), pm.mwcs_whiten_smooth)
         cur = _whiten(cur, taxis, (pm.freqmin, pm.freqmax), pm.mwcs_whiten_smooth)
     o = _mwcs(cur, ref, pm.freqmin, pm.freqmax, fs, taxis[0], pm.mwcs_wlen,
-              pm.mwcs_step)
+              pm.mwcs_step, coh_smoothing=pm.mwcs_coh_smoothing,
+              delay=pm.mwcs_delay)
     start = coda_lag_start(pd_.dtt_lag, pd_.dtt_minlag, pd_.dtt_v, distance)
     f = mwcs_dtt_fit(o[None, :, 1], o[None, :, 2], o[None, :, 3], o[:, 0],
                      start=start, width=pd_.dtt_width, wlen=pm.mwcs_wlen,
                      sides=pd_.dtt_sides, mincoh=pd_.dtt_mincoh,
-                     maxerr=pd_.dtt_maxerr, maxdtt=pd_.dtt_maxdtt)
+                     maxerr=pd_.dtt_maxerr, maxdtt=pd_.dtt_maxdtt,
+                     fit=pd_.dtt_fit)
     return -f[column][0] * 100
 
 

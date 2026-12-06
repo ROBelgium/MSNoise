@@ -101,6 +101,20 @@ residuals :math:`\chi^2 = \sum_j w_j^2 r_j^2` over :math:`n` windows,
 (``em0``, ``em``, ``ea``). A fit through two windows is exact: ``m`` and
 ``em`` are then NaN.
 
+**Robust fit** (:confval:`mwcs_dtt.dtt_fit` = ``huber``, default). The two
+fits are repeated ten times with the weights :math:`w_j^2 h_j`, with the
+Huber factor (:footcite:t:`Huber1964`)
+
+.. math::
+
+    h_j = \min\left(1,\; \frac{k\, s}{|w_j r_j|}\right), \qquad k = 1.345,
+    \qquad s = 1.4826\ \mathrm{median}_j\, |w_j r_j|,
+
+and the errors are computed with the last weights. A window far from the
+line — a late window near the noise level, a cycle slip — loses weight
+instead of pulling the slope; the late windows have the largest lever arm
+:math:`t_j^2`, so with ``ls`` a few of them bias dv/v towards zero at low SNR.
+
 **Physics.** The linear growth of :math:`\delta t` with lag assumes a
 velocity change that is the same everywhere the coda waves travel. A local
 change gives a delay growing with the time the waves spend in the changed
@@ -250,7 +264,7 @@ def main(loglevel="INFO"):
                 start = coda_lag_start(params.mwcs_dtt.dtt_lag,
                                        params.mwcs_dtt.dtt_minlag,
                                        params.mwcs_dtt.dtt_v, dist)
-                # flow: Keep windows inside it with coherence, error and |dt/t| within limits; weighted fits with and without intercept (mwcs_dtt_fit)
+                # flow: Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit)
                 fit = mwcs_dtt_fit(
                     M, EM, MCOH, tArray, start=start,
                     width=params.mwcs_dtt.dtt_width,
@@ -258,7 +272,8 @@ def main(loglevel="INFO"):
                     sides=params.mwcs_dtt.dtt_sides,
                     mincoh=params.mwcs_dtt.dtt_mincoh,
                     maxerr=params.mwcs_dtt.dtt_maxerr,
-                    maxdtt=params.mwcs_dtt.dtt_maxdtt)
+                    maxdtt=params.mwcs_dtt.dtt_maxdtt,
+                    fit=params.mwcs_dtt.dtt_fit)
                 good = fit["good"]
                 m_all, em_all = fit["m"], fit["em"]
                 a_all, ea_all = fit["a"], fit["ea"]
