@@ -8,13 +8,17 @@
 
 **Always do this at the start of a session:**
 
-1. `git pull` to get current master
+1. `git fetch origin` and start a branch from `origin/master` (`git switch -c <topic> origin/master`)
 2. Read this file
-3. Run `msnoise utils test --fast` from a test project dir to confirm baseline (see §15)
+3. Run the fast tests (§15) to confirm the baseline
 4. Never modify the DB schema or `declare_tables()` without understanding §10
-5. Patch workflow: Claude generates `git diff`-style patch → Dev applies locally, tests, pushes → Claude pulls before next patch
 
-**Key rule**: Always `git pull` before generating a patch. Never stack patches without pulling in between.
+**Change workflow** (2026-12):
+- Claude works on a topic branch, pushes it and opens a PR against `master`; CI must be green.
+- Thomas merges. Never push to `master` directly.
+- Commits are authored as Thomas (`git -c user.name="Thomas Lecocq" -c user.email="thlecocq@gmail.com" commit …`).
+- No `Co-Authored-By` / `Claude-Session` trailers in commits, no "Generated with Claude Code" footer or session link in PRs (public repository).
+- Documentation lives in the Python files (§18); `.rst` pages are stubs.
 
 ---
 
@@ -50,97 +54,64 @@ msnoise/
   __init__.py            # MSNoiseError, DBConfigNotFoundError, FatalError; re-exports connect
   api.py                 # Public API — re-exports msnoise.core.* (respects __all__)
   core/
-    __init__.py          # Re-exports all 9 submodules via * (respects each module's __all__)
+    __init__.py          # Re-exports the submodules via * (respects each module's __all__)
     db.py                # connect, get_engine, read_db_inifile, get_logger
     config.py            # get_config, update_config, create_config_set, get_params,
-                         # get_merged_params_for_lineage, build_plot_outfile,
-                         # lineage_to_plot_tag, get_config_categories_definition
-    stations.py          # get_stations, get_station_pairs, update_data_availability,
-                         # get_data_availability, add_data_source, get_data_source,
-                         # resolve_data_source, get_waveform_path,
-                         # read_waveforms_from_availability,   ← DA records → Stream
-                         # import_stationxml,
-                         # set_station_source, set_network_source, set_all_stations_source,
-                         # to_sds                     ← SDS path formatter (moved from signal.py)
-    workflow.py          # get_next_lineage_batch, propagate_downstream,
-                         # is_next_job_for_step, massive_insert_job, massive_update_job,
-                         # update_job, reset_jobs, build_ref_datelist,
-                         # get_lineages_to_step_id, get_done_lineages_for_category,
-                         # _get_or_create_lineage_id, _lineage_id_for, _lineage_str_from_id,
-                         # create_workflow_steps_from_config_sets,
-                         # create_workflow_links_from_steps,
-                         # get_workflow_steps, get_workflow_links, get_workflow_job_counts,
-                         # get_t_axis, build_movstack_datelist,
-                         # get_filter_steps_for_cc_step, get_refstack_lineage_for_filter,
-                         # refstack_is_rolling, refstack_needs_recompute, extend_days,
-                         # compute_rolling_ref, lineage_str_to_step_names, lineage_str_to_steps,
-                         # query_active_steps,   ← batch-fetch active steps by category
-                         # resolve_lineage_ids,  ← batch lid→str lookup
-                         # bulk_upsert_jobs,     ← shared insert+bump helper for propagators
-                         # get_category_cli_command, ← "cli" key from get_workflow_chains()
-                         # run_workflow_plan,    ← topological execution plan (returns RunStep list)
-                         # RunStep              ← namedtuple(category, step_names, cmd_tokens, job_count, hpc_after)
-    signal.py            # winsorizing, stack,
-                         # prepare_ref_wct, apply_wct, xwt (thin wrapper),
-                         # compute_wct_dtt, get_wct_avgcoh,
-                         # preload_instrument_responses, save_preprocessed_streams,
-                         # get_preprocessed_stream, validate_stack_data,
-                         # psd_rms, psd_df_rms,       ← pure DSP; psd_df_rms takes xarray Dataset, returns Dataset
-                         # make_same_length,           ← kept as public API for plugins
-                         # find_segments, find_segments_times, wiener_filt, wiener2d, odd_window
-                         #   ← Wiener helpers (moved from wiener.py); wiener_filt(mode="adaptive")
-                         #     uses wiener2d (centred odd box, reflect padding) +
-                         #     find_segments_times (timestamp-aware gaps); select via
-                         #     stack.wiener_mode / refstack.wiener_mode (default "scipy")
-    io.py                # xr_save_ccf, xr_get_ccf, xr_save_ccf_daily, xr_get_ccf_daily,
-                         # xr_save_ccf_all, xr_get_ccf_all,
-                         # xr_save_ref, xr_get_ref, xr_load_ccf_for_stack,
-                         # xr_save_mwcs, xr_get_mwcs, xr_save_dtt, xr_get_dtt,
-                         # xr_save_stretching, xr_save_wct, xr_load_wct,
-                         # xr_save_wct_dtt, xr_get_wct_dtt,
-                         # xr_save_dvv_agg, xr_get_dvv_agg, aggregate_dvv_pairs,
-                         # xr_save_psd, xr_load_psd, xr_save_rms, xr_load_rms,
-                         # psd_ppsd_to_dataframe, psd_ppsd_to_dataset, psd_read_results
-    fdsn.py              # parse_datasource_scheme, is_remote_source, build_client,
-                         # fetch_waveforms_bulk,
-                         # fetch_raw_waveforms,        ← raw only, no preprocessing (for PSD)
-                         # fetch_and_preprocess,       ← fetch + full preprocessing pipeline
-                         # _write_raw_cache
-    compute.py           # myCorr2, whiten, whiten2, pcc_xcorr, smooth, mwcs
-                         #   ← heavy CC/MWCS math (moved from move2obspy.py)
-                         # resolve_wct_lag_min, compute_wct_dtt_batch, build_wct_dtt_dataset
-                         #   ← shared WCT-DTT helpers used by s08 (fused) and s09
+                         # get_merged_params_for_lineage, build_plot_outfile, lineage_to_plot_tag
+    param_docs.py        # parameter metadata (unit, level, depends) from the config CSVs
+    checks.py            # check_project(): cross-parameter rules (Issue objects), catalog()
+                         #   ← msnoise config check, run_workflow, web interface
+    actions.py           # shared actions behind CLI/web (reset --clear: step_output_dirs, …)
+    stations.py          # stations, data sources, data availability, StationXML import, to_sds
+    workflow.py          # jobs, lineages, batches, propagation, workflow graph, run_workflow_plan,
+                         # compute_rolling_ref, drop_rows_without_ref, labels_for_days,
+                         # resilient_worker, link scopes (lineage_allowed, set_link_scope)
+    signal.py            # preprocessing helpers, whitening (whiten_ccf), WCT (prepare_ref_wct,
+                         # apply_wct, xwt, compute_wct_dtt, smoothCFS), stacking (stack, PWS,
+                         # tf-PWS, Wiener), PSD/RMS (psd_df_rms, ppsd_max_period)
+    compute.py           # myCorr2, pcc_xcorr, whiten2, mwcs_windows, mwcs_dtt_fit,
+                         # compute_wct_dtt_batch, build_wct_dtt_dataset, coda_lag_start
+    io.py                # NetCDF readers/writers for every step; aggregate_dvv_pairs
+    dvv_reconstruct.py   # rolling reference → dv/v series (operators, least squares, recursion)
+    rotation.py          # CCF tensor rotation to R/T; rotation_config_issues
+    flowchart.py         # flow charts of the workers from `# flow:` comments (§18)
     preprocessing.py     # apply_preprocessing_to_stream, preprocess
-                         #   ← waveform preprocessing pipeline (moved from top-level)
-  msnoise_table_def.py   # declare_tables() → Config, Lineage, Job, DataSource,
-                         # Station, DataAvailability, WorkflowStep, WorkflowLink
-                         # declare_tables(); WORKFLOW_CHAINS/ORDER removed — see core/workflow.py
-  params.py              # LayeredParams, _build_layered_params
+    fdsn.py              # FDSN/EIDA data sources: build_client, fetch_raw_waveforms,
+                         # fetch_and_preprocess
+    project_io.py        # project archives (.tar.zst bundles, MANIFEST.json, params.yaml)
+  msnoise_table_def.py   # declare_tables() → Config, Lineage, Job, DataSource, Station,
+                         # DataAvailability, WorkflowStep, WorkflowLink, WorkflowLinkScope
+  params.py              # MSNoiseParams (params.<category>.<name>), to/from YAML
   results.py             # MSNoiseResult (high-level result reader)
-  data_structures.py     # data_structure dict (SDS/BUD/IDDS/PDF path templates)
-  s01_scan_archive.py    # scan_archive main, get_archives_folders, parse_crondays
-  s02_new_jobs.py        # new_jobs main; all propagate_* functions (see §6)
-  s02_preprocessing.py   # preprocess worker main
-  s03_compute_no_rotation.py  # CC computation main
-  s04_stack_mov.py       # moving stack main (stype='mov'|'ref')
-  s04_stack_refstack.py  # reference stack main
-  s05_compute_mwcs.py    # MWCS main
-  s06_compute_mwcs_dtt.py # MWCS DTT main
-  s07_compute_dvv.py     # DVV aggregate main (mwcs_dtt_dvv / stretching_dvv / wavelet_dtt_dvv)
-  s08_compute_wct.py     # Wavelet coherence main
-  s09_compute_wct_dtt.py # Wavelet DTT main
-  s10_stretching.py      # Stretching main; stretch_mat_creation
-  psd_compute.py         # PSD computation main — DataSource-aware (local SDS or FDSN)
-  psd_compute_rms.py     # PSD RMS computation main
-  config/                # One config_<category>.csv per workflow category
-  plots/                 # ccftime, data_availability, distance, dtt, interferogram,
-                         # mwcs, mwcs_dtt_dvv, ppsd, psd_rms, spectime,
-                         # station_map, stretching_dvv, timing, wavelet_dtt_dvv
-  scripts/msnoise.py     # Full Click CLI; entry point msnoise = scripts.msnoise:run
-  msnoise_admin.py       # Flask-Admin web UI (msnoise admin)
-  test/
-    test_smoke.py        # Fast lifecycle smoke tests (31 tests, ~20s) — run with --fast
-    tests.py             # Full integration tests (101 tests, ~2 min) — uses real data
+  project.py             # MSNoiseProject (live project, archive or MRP paper)
+  papers.py              # MRP client (MSNoise Reproducible Papers registry)
+  demo/                  # synthetic data + kernels wrappers for the benchmark notebooks
+  guide/                 # user guides as docstrings (installation, concepts, physics, recipes, …)
+  plugins/               # stable import surface for plugins + plugin guide
+  s00_installer.py       # msnoise db init
+  s01_scan_archive.py    # scan_archive
+  s02_new_jobs.py        # new_jobs; all propagate_* functions (see §6)
+  s02_preprocessing.py   # preprocess worker
+  s03_compute_no_rotation.py  # CC worker
+  s04_stack_mov.py       # moving stacks
+  s04_stack_refstack.py  # reference stacks (fixed / rolling)
+  s04_rotate.py          # msnoise cc rotate (R/T components from the stacked tensor)
+  s05_compute_mwcs.py    # MWCS
+  s06_compute_mwcs_dtt.py # MWCS dt/t
+  s07_compute_dvv.py     # dv/v aggregate (mwcs_dtt_dvv / stretching_dvv / wavelet_dtt_dvv)
+  s08_compute_wct.py     # wavelet coherence (+ fused dt/t)
+  s09_compute_wct_dtt.py # wavelet dt/t
+  s10_stretching.py      # stretching; stretch_mat_creation, stretching_measure
+  s20_psd_compute.py     # PSD (PPSD) — local or FDSN data sources
+  s21_psd_compute_rms.py # PSD RMS
+  config/                # one config_<category>.csv per workflow category
+  plots/                 # one module per plot command
+  scripts/msnoise.py     # Click CLI; entry point msnoise = scripts.msnoise:run
+  msnoise_admin.py, web/ # web interface (msnoise admin): Flask views, live checks, previews
+  test/                  # smoke + integration tests (pytest-order)
+  unused/                # dead code kept for reference (not imported)
+tests/                   # unit / regression tests (pytest)
+doc/                     # Sphinx stubs, conf.py (generators, directives), notebooks (*.pct.py)
 ```
 
 **The one universal entry point**: `from msnoise.api import connect` (or `from msnoise import connect`).
@@ -221,7 +192,7 @@ psd_1/psd_rms_1                            ← psd_rms must include its own step
 - `get_lineages_to_step_id(session, step_id)` — DFS returning all upstream paths to a step
 - `resolve_lineage_ids(session, lids)` — batch-resolve a set of lineage_ids → `{id: str}` (used by propagators)
 
-**Origin steps** (no upstream): `preprocess_N` and `psd_N` use `lineage = step.step_name` (e.g. `"psd_1"`). All downstream steps use the full path. `psd_rms_N` jobs must use `"psd_1/psd_rms_1"` — if only `"psd_1"` is stored, `get_next_lineage_batch` builds `LayeredParams(['global','psd'])` and `params.psd_rms.*` raises `AttributeError`.
+**Origin steps** (no upstream): `preprocess_N` and `psd_N` use `lineage = step.step_name` (e.g. `"psd_1"`). All downstream steps use the full path. `psd_rms_N` jobs must use `"psd_1/psd_rms_1"` — if only `"psd_1"` is stored, `get_next_lineage_batch` builds `MSNoiseParams` with layers `['global','psd']` and `params.psd_rms.*` raises `AttributeError`.
 
 ---
 
@@ -254,7 +225,7 @@ while is_next_job_for_step(db, step_category="cc"):
 - `lineage_names_ref` — upstream with any `stack_*` entries stripped (for reading REF files via `xr_get_ref`; REF lives under `…/filter_N/refstack_M/_output/REF/`, not under `stack_N`)
 - `days`, `refs`
 - `step_params` — raw `AttribDict` for the current step's config set
-- `params` — `LayeredParams` (access global config as `params.global_.hpc`)
+- `params` — `MSNoiseParams` (access global config as `params.global_.hpc`)
 
 **`group_by` parameter**:
 - `"day_lineage"` — batch all pairs for a given day+lineage (preprocess, cc, psd)
@@ -355,11 +326,11 @@ Config lives in the unified `Config` table. One row per `(name, category, set_nu
 
 Key columns on `Config`: `name`, `category`, `set_number`, `value` (always string), `param_type` ('str'/'int'/'float'/'bool'), `default_value`, `description`, `possible_values` (slash-separated).
 
-- `get_params(db)` → single-layer `LayeredParams`. Access `params.global_.hpc`, `params.global_.output_folder`, etc.
-- `get_merged_params_for_lineage(db, orig_params, step_params, lineage)` → `(lineage, lineage_names, LayeredParams)`. Access: `params.global_` (underscore avoids Python keyword), `params.cc`, `params.mwcs` etc.
+- `get_params(db)` → single-layer `MSNoiseParams`. Access `params.global_.hpc`, `params.global_.output_folder`, etc.
+- `get_merged_params_for_lineage(db, orig_params, step_params, lineage)` → `(lineage, lineage_names, MSNoiseParams)`. Access: `params.global_` (underscore avoids Python keyword), `params.cc`, `params.mwcs` etc.
 - `get_config_set_details(db, category, set_number, format="AttribDict")` → plain `AttribDict` for a single config set.
 
-**`LayeredParams` access**:
+**`MSNoiseParams` access**:
 - `params.global_.hpc` — global layer
 - `params["stack"].mov_stack` — dict-style also works
 - `params.category_layer` — the *current step's* layer (useful when the step name isn't known statically)
@@ -367,11 +338,11 @@ Key columns on `Config`: `name`, `category`, `set_number`, `value` (always strin
 - `params.lineage_names` — full list of step names in this lineage
 - `params.categories` — list of all loaded category names
 - `params.as_flat_dict()` — all params flattened (later layers win on name collision)
-- `params.to_yaml(path)` / `LayeredParams.from_yaml(path)` — serialization
+- `params.to_yaml(path)` / `MSNoiseParams.from_yaml(path)` — serialization
 
 **NOT** `params.hpc` — that's `params.global_.hpc`.
 
-Config CSV files in `msnoise/config/config_<category>.csv` define defaults. Columns: `name`, `default`, `definition`, `type`, `possible_values`.
+Config CSV files in `msnoise/config/config_<category>.csv` define defaults and the documentation of every parameter. Columns: `name`, `default`, `definition`, `type`, `possible_values`, `unit`, `level` (essential/advanced), `depends` (e.g. `mwcs_whiten=Y`). The docs render them as `confval` objects and with `.. msnoise-params::`.
 
 **Two YAML schemas — do not confuse them**:
 
@@ -440,7 +411,7 @@ Every `Station` has an optional `data_source_id` FK. NULL → use `DataSource.re
 - `is_remote_source(uri)` → True if FDSN/EIDA scheme
 - `build_client(ds)` → ObsPy `Client` or EIDA routing client from a `DataSource`
 - `fetch_waveforms_bulk(client, bulk_request, retries=3)` → `Stream` (low-level, retry logic)
-- `fetch_raw_waveforms(db, jobs, goal_day, params, t_start, t_end)` → raw `Stream` with no preprocessing. Used by `psd_compute.py` because PPSD needs raw waveforms + handles its own response correction. Accepts optional time window overrides (PSD needs padding before midnight).
+- `fetch_raw_waveforms(db, jobs, goal_day, params, t_start, t_end)` → raw `Stream` with no preprocessing. Used by `s20_psd_compute.py` because PPSD needs raw waveforms + handles its own response correction. Accepts optional time window overrides (PSD needs padding before midnight).
 - `fetch_and_preprocess(db, jobs, goal_day, params, responses, loglevel)` → `(stream, done_jobs, failed_jobs)` — delegates fetch to `fetch_raw_waveforms`, then applies the full preprocessing pipeline
 - `_write_raw_cache(stream, ...)` — caches raw waveforms when `fdsn_keep_raw=Y` (global config)
 
@@ -481,14 +452,14 @@ for r in MSNoiseResult.list(db, "mwcs_dtt"):
     print(r)
 
 # Access results — all return xarray Dataset or DataArray
-da = r.get_ccf(pair="BE.UCC--BE.MEM", components="ZZ", mov_stack=("1D","1D"))
-ds = r.get_ref(pair="BE.UCC--BE.MEM", components="ZZ")
-ds = r.get_mwcs(pair="BE.UCC--BE.MEM", components="ZZ", mov_stack=("1D","1D"))
-ds = r.get_mwcs_dtt(pair="BE.UCC--BE.MEM", components="ZZ", mov_stack=("1D","1D"))
-ds = r.get_stretching(pair="BE.UCC--BE.MEM", components="ZZ", mov_stack=("1D","1D"))
+da = r.get_ccf(pair="BE.UCC.00:BE.MEM.00", components="ZZ", mov_stack=("1D","1D"))
+ds = r.get_ref(pair="BE.UCC.00:BE.MEM.00", components="ZZ")
+ds = r.get_mwcs(pair="BE.UCC.00:BE.MEM.00", components="ZZ", mov_stack=("1D","1D"))
+ds = r.get_mwcs_dtt(pair="BE.UCC.00:BE.MEM.00", components="ZZ", mov_stack=("1D","1D"))
+ds = r.get_stretching(pair="BE.UCC.00:BE.MEM.00", components="ZZ", mov_stack=("1D","1D"))
 ds = r.get_dvv(pair_type="CC", components="ZZ", mov_stack=("1D","1D"))
-ds = r.get_wct(pair="BE.UCC--BE.MEM", components="ZZ", mov_stack=("1D","1D"))
-ds = r.get_wct_dtt(pair="BE.UCC--BE.MEM", components="ZZ", mov_stack=("1D","1D"))
+ds = r.get_wct(pair="BE.UCC.00:BE.MEM.00", components="ZZ", mov_stack=("1D","1D"))
+ds = r.get_wct_dtt(pair="BE.UCC.00:BE.MEM.00", components="ZZ", mov_stack=("1D","1D"))
 ds = r.get_psd(seed_id="BE.UCC..HHZ", day="2023-01-01")
 ds = r.get_psd_rms(seed_id="BE.UCC..HHZ")
 
@@ -522,8 +493,11 @@ Called from `s07_compute_dvv.py`. Reads per-pair DTT/STR/WCT-DTT files and aggre
 - Always: `mean`, `std`, `median`, `n_pairs`
 - If `dvv_output_percent=Y`: values multiplied by 100 before aggregation
 - If `dvv_weighted_mean=Y`: `weighted_mean`, `weighted_std` (weights = 1/err²)
-- If `dvv_trimmed_mean=Y`: `trimmed_mean`, `trimmed_std` (sigma-clip at `dvv_trim_limit`)
-- If `dvv_percentiles` set (comma-separated floats): `q05`, `q25`, `q50`, `q75`, `q95` etc.
+- If `dvv_trimmed_mean=Y`: `trimmed_mean`, `trimmed_std` (pairs within `dvv_trim_limit` × scaled MAD of the median; no rejection below 5 pairs)
+- If `dvv_percentiles` set (comma-separated floats): `q05`, `q25`, `q75`, `q95` etc.
+- Per-pair series next to the aggregate (`get_dvv_pairs`); attribute `dvv_reference` says fixed / rolling reconstructed / rolling not reconstructed.
+
+**Rolling reference**: with `refstack.ref_begin < 0` and `dvv_reconstruct=Y` (default) each pair's relative series is inverted to dv/v before aggregation (`core/dvv_reconstruct.py`, `dvv_reconstruct_smooth`, `dvv_reconstruct_anchor`; `deconvolve` also removes the moving-stack smoothing). The relative series is kept as `dvv_relative`.
 
 **WCT-DTT variable names**: `DTT`, `ERR`, `COH` (uppercase) — written by `s09_compute_wct_dtt.py` and read by `_freq_average_wct` in `core/io.py`. Do not use lowercase `dtt/err/coh`.
 
@@ -613,12 +587,18 @@ msnoise config list mwcs.2                   # mwcs set 2 only
                                              # * marks non-default values
 
 # Config set management
-msnoise config create_set mwcs               # add a second mwcs set
-msnoise config delete_set mwcs 2             # remove mwcs set 2
-msnoise config list_sets                     # show all category × set_number combos
-msnoise config show_set mwcs 1               # detailed view of one set
-msnoise config copy_set mwcs 1 mwcs 2        # copy set 1 → set 2
+msnoise config create-set mwcs               # add a second mwcs set (wired in the workflow)
+msnoise config delete-set mwcs 2
+msnoise config list-sets
+msnoise config show-set mwcs 1
+msnoise config copy-set mwcs 1 mwcs 2        # copy set 1 → set 2 (wired in the workflow)
+msnoise config add-band 1.0 2.0              # new filter band with its whole dv/v branch
+msnoise config check                         # cross-parameter checks (core/checks.py)
+msnoise config explain mwcs.mwcs_wlen        # a parameter: meaning, default, unit, used by
+msnoise config link mwcs_1 mwcs_dtt_1 --via stack_1   # lineage-scoped link
 ```
+
+**Resetting**: `msnoise reset <step|category> [-a] [-d] [-r SQL] [--clear [-y]]` — `--clear` also deletes the outputs of the reset steps (after a change of time grid, or fixed ↔ rolling reference).
 
 **Station management**:
 ```sh
@@ -652,30 +632,21 @@ Failures in step 4 are warnings, not errors (network may be unavailable at init 
 ## 15. Testing
 
 ```sh
-# From a project directory (with msnoise.ini):
-msnoise utils test --fast    # 32 smoke tests, ~20s — run after every patch
-msnoise utils test           # full integration tests, ~2 min — requires test data
-
-# Direct pytest:
-cd /path/to/msnoise_project
-python -m pytest /path/to/msnoise/msnoise/test/test_smoke.py -v
-python -m pytest /path/to/msnoise/msnoise/test/tests.py -v
-
-# Specific test:
-python -m pytest /path/to/msnoise/msnoise/test/test_smoke.py::test_smoke_172_psd_rms_params_layer -v
+python -m pytest tests -q                      # unit / regression tests (~1 min)
+python -m pytest msnoise/test/test_smoke.py    # lifecycle smoke tests (ordered; run on their own)
+python -m pytest msnoise/test/tests.py msnoise/test/test_core_units.py msnoise/test/test_fdsn.py
+                                               # integration (needs test data, MSNOISE_DATA_DIR)
+msnoise utils test --fast                      # same smoke suite from a project folder
+MSNOISE_TEST_NOTEBOOKS=1 pytest tests/test_notebooks.py   # executes the benchmark notebooks
 ```
 
-**Smoke test coverage** (`test_smoke.py`, `@pytest.mark.order(N)`):
-- 01-03: schema, workflow creation, direct job seeding (preprocess + psd)
-- 04-17: full pipeline stubs (preprocess→cc→stack→refstack→mwcs/str/wct→dvv→psd→psd_rms)
-- 171: psd_rms job lineage must be `"psd_1/psd_rms_1"` (not just `"psd_1"`)
-- 172: `params.psd_rms.*` accessible via `get_next_lineage_batch` (LayeredParams layer test)
-- 173: `get_waveform_path` prepends DataSource.uri correctly
-- 174: `create_psd_jobs` CLI creates T jobs
-- 175: `get_next_lineage_batch(chunk_size=2)` claims ≤2 CC jobs per day, leaves rest as T
-- 18-19: lineage normalisation, DVV discoverability
-- 185: DataSource station resolution
-- 20-25: second-day processing, filter pass-through, idempotency
+Doc tests: `tests/test_doc_commands.py` (every `msnoise …` command shown in docs exists),
+`tests/test_doc_links.py` (`--help` links point to pages), `tests/test_flowchart.py` (flow charts).
+Docs: `cd doc && sphinx-build -b html -D nbsphinx_execute=never . .build/html` (fast).
+
+CI: full tests on Linux/macOS/Windows × Python 3.13/3.14; docs built and published to
+gh-pages (`/master/`, `/pr-<n>/`, `/<tag>/`, `/latest/`; domain from the `DOCS_DOMAIN`
+repository variable); weekly link check.
 
 ---
 
@@ -685,7 +656,7 @@ python -m pytest /path/to/msnoise/msnoise/test/test_smoke.py::test_smoke_172_psd
 
 2. **Session cache staleness**: After commits from other sessions or `massive_update_job`, call `db.expire_all()` OR use a fresh `connect()` for subsequent queries. `bulk_insert_mappings` bypasses ORM events entirely — lineage strings must be resolved to IDs BEFORE the call.
 
-3. **`propagate_stack_jobs_from_cc_done` only re-queues `F` (failed) stack jobs** — `D` (done) stack jobs are intentionally left alone when new cc data arrives. Re-bumping Done stack jobs on every cc completion would cascade recomputation of all historical days. Only failed jobs are retried.
+3. **Re-queueing follows the gates of §3**: a Done stack job is re-queued only when a CC of a day inside its longest window is newer (`lastmod`), never for unrelated days; failed jobs are always retried. Propagation after a batch is scoped to the batch's days/pairs (O(batch), not O(project)).
 
 4. **`propagate_downstream` is idempotent**: calling twice for the same batch is safe — existing T/I jobs are left unchanged; existing D/F jobs are bumped to T (upstream changed semantics).
 
@@ -697,7 +668,7 @@ python -m pytest /path/to/msnoise/msnoise/test/test_smoke.py::test_smoke_172_psd
 
 7. **`days` and `pairs` in `propagate_downstream`**: always deduplicate with `dict.fromkeys()` before iterating. The `batch["days"]` list has one entry per job, so with `group_by="day_lineage"` (3 pairs × 1 day = 3 entries), all three have the same day.
 
-8. **`params.category_layer`**: gives the config layer of the *innermost* (current) step in the LayeredParams. Useful in `aggregate_dvv_pairs` to access `dvv_quality_min`, `dvv_weighted_mean`, etc. without knowing the exact category name. Do NOT use it as a substitute for a missing layer (e.g. if `params.psd_rms` raises AttributeError, the lineage is wrong — fix the lineage, not the accessor).
+8. **`params.category_layer`**: gives the config layer of the *innermost* (current) step in the MSNoiseParams. Useful in `aggregate_dvv_pairs` to access `dvv_quality_min`, `dvv_weighted_mean`, etc. without knowing the exact category name. Do NOT use it as a substitute for a missing layer (e.g. if `params.psd_rms` raises AttributeError, the lineage is wrong — fix the lineage, not the accessor).
 
 9. **`job.config_category` / `job.config_set_number`**: these are `@property` fields that go through the `workflow_step` relationship. The relationship must be loaded (it is in normal worker flow, since `get_next_job_for_step` does a join). Do not access them on bare Job objects constructed without a session.
 
@@ -752,9 +723,11 @@ python -m pytest /path/to/msnoise/msnoise/test/test_smoke.py::test_smoke_172_psd
 
 **Per-day MWCS/STR/WCT output files**: currently each step writes one `(pair, mov_stack, comp).nc` file accumulating all time steps. Switching to per-day files would enable `--chunk-size` parallelism for downstream steps, but requires reworking `MSNoiseResult` readers, user notebooks, and plot scripts. **Thomas is evaluating tradeoffs** — do not implement without explicit go-ahead.
 
-**Plugin API formalisation**: the three active entry point groups (`msnoise.plugins.table_def`, `.jobtypes`, `.commands`) work today but there is no stable contract for plugin authors after the `core/` restructuring. Work needed: `msnoise/plugins/__init__.py` with stable re-exports, audit of `api.py`, new `ARCHITECTURE.md §P`, possibly `msnoise utils check-plugins`. **Revisit when the first MSNoise 2-compatible plugin is being written.**
+**Plugin API**: `msnoise/plugins/__init__.py` is the stable import surface and holds the plugin guide (entry points, minimal structure). Still open: `msnoise utils check-plugins`.
 
-**Sphinx documentation update**: stale import paths (`msnoise.preprocessing`, `msnoise.move2obspy`), `LayeredParams` → `MSNoiseParams` throughout, new `MSNoiseResult` xarray API examples, new CLI commands (`msnoise config get/set/reset/list`, `msnoise utils import-stationxml`), plugin guide for restructured paths. **Do just before the 2.0 release announcement** — once, not incrementally.
+**Documentation**: done (2026-12-06) — see §18.
+
+**WCT defaults** were revised again (2026-12): `wct_nt` 0.25 (MATLAB), linear frequency grid by default; see the `s08_compute_wct` docstring.
 
 ### Accepted technical debt (permanent or very long-term)
 
@@ -763,3 +736,17 @@ python -m pytest /path/to/msnoise/msnoise/test/test_smoke.py::test_smoke_172_psd
 | `pandas` in `s02_new_jobs`, `s04_stack_mov`, `s04_stack_refstack` | `pd.to_timedelta` / `pd.date_range` handle the full ISO 8601 / pandas offset string space. Stdlib replacement would be fragile for edge-case duration strings. |
 | `logbook` as logging backend in `core/db.py` | Full migration to stdlib `logging` would touch every worker script. Worth doing in a dedicated logging overhaul, not piecemeal. |
 | `s02_preprocessing.py` at top level | Contains the full preprocessing worker loop (~100 lines). Moving to `core/` would rename the CLI entrypoint. Fine as-is. |
+
+---
+
+## 18. Documentation in the code
+
+The documentation lives in the Python files; `doc/*.rst` are stubs (`.. automodule::`) or generated. Conventions: `msnoise.guide.writing_docs` (rendered as "Writing the documentation").
+
+- Step pages = step module docstrings, one template: purpose · Run · Parameters · Outputs · Check · How it works (equations from the code, citations from `doc/refs.bib`).
+- Guides = `msnoise/guide/*.py` (docstring only); physics background = `msnoise.guide.physics`; glossary = `msnoise.guide.glossary`.
+- Parameters: config CSVs → `confval` objects; `.. msnoise-params:: <category>` lists them; `|cat.name|` substitutions link to them.
+- Flow charts: `# flow:` comments in the workers (`# flow: text`, `# flow: ? text` above if/for/while, `# flow: > module.function`), drawn by `.. msnoise-flow:: module.function` (`core/flowchart.py`). Keep them true when changing a worker: a misplaced comment fails `tests/test_flowchart.py`.
+- Checks catalogue: `.. msnoise-checks::` from `core/checks.py` (`catalog()`), stable issue codes.
+- CLI reference: generated per command group from the click help; worker commands link to their page.
+- Benchmarks: `doc/notebooks/nb_unit_*.pct.py` use `msnoise.demo` and the same kernels as the steps (known input → known output). MRP notebooks are not executed in CI (large downloads).

@@ -13,7 +13,7 @@ MSNoise is the first complete software package for computing and monitoring rela
 MSNoise is a fully-integrated solution that automatically scans data archives and determines which jobs need to be done whenever the scheduled task is executed. 
 
 MSNoise is developed by Thomas Lecocq (Royal Observatory of Belgium, ROB). Corentin Caudron used MSNoise during his PhD at ROB and still continuously provides invaluable debug information.
-The group of active users (providing questions, feedback, snippets of code) is growing and the full list of Contributors is available here: http://msnoise.org/doc/contributors.html. 
+The group of active users (providing questions, feedback, snippets of code) is growing and the full list of Contributors is available here: https://robelgium.github.io/MSNoise/master/contributors.html. 
 
 
 History
@@ -29,18 +29,20 @@ History
 * 2019: MSNoise 1.6: Optimisation of the workflow (one job type per step), HPC support, faster *compute_cc* step, PSD-whitening, DB optimisations ([Release Notes](http://msnoise.org/doc/releasenotes/msnoise-1.6.html))
 * 2019-2024: MSNoise dev: lots of work, lots of tests, lots of improvements, but no time to release a version ... 
 * 2025: MSNoise 2.0 is really coming: Massive optimisation of all steps (xarray-based), sub-daily dv/v computation, PSD QC calculation, ... Already available if you install the "dev" version (could be unstable!).
+* 2026: MSNoise 2.0 in preparation: workflow of config sets and lineages, three dv/v methods (MWCS, stretching, wavelet coherence), rolling references, project archives and reproducible papers, documentation rewritten with benchmarks.
 
 
 Documentation
 -------------
-The full documentation can be found on: http://www.msnoise.org/doc.
-The documentation of the _master_ branch (active development): http://www.msnoise.org/doc/master
+The documentation of the _master_ branch (active development, MSNoise 2.0): https://robelgium.github.io/MSNoise/master/
+(built and published by CI; it will move to docs.msnoise.org).
+The documentation of MSNoise 1.6: http://www.msnoise.org/doc.
 
 
 Installation
 ------------
 
-Please follow the instructions in the documentation: http://msnoise.org/doc/installation.html
+Please follow the instructions in the documentation: https://robelgium.github.io/MSNoise/master/installation.html
 
 Remember, always consider the current GitHub *master* as not stable!
 
