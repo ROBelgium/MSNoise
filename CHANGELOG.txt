@@ -149,6 +149,36 @@ Stations from the command line (2026-12-05):
   --only-existing``: import part of a large inventory; the saved inventory
   is filtered the same way. ``-d`` was ignored for new stations (fixed).
 
+Time labels and windows (2026-12-06):
+
+Projects with sub-daily moving stacks: recompute from the CC step.
+
+* CC windows hold exactly corr_duration of samples (one sample more
+  before, shared with the next window), are labelled by their nominal end
+  and stacked in right-closed bins: a stack labelled L holds the windows
+  ending in (L - rolling, L]. Sub-daily stacks were one CC window early;
+  the last window of each day was lost when a station had no 00:00:00
+  sample of the next day.
+* Moving-stack labels on a fixed grid (origin 1970-01-01): with steps
+  longer than a day ('5D'), each job batch had its own grid and both were
+  merged in one file.
+* A job day recomputes every label whose window contains part of it (was:
+  the job days plus the day after the last one: other days' labels and
+  the second day of 2-day stacks were never recomputed).
+* Preprocessing: samples on the cc_sampling_rate grid after decimation or
+  resampling (a trace starting at .01 s gave 20 Hz samples at .01, .06,
+  ...: a hidden delay between stations, changing with gaps); sub-sample
+  alignment computed in ns (sampling rates not dividing a second).
+  Resample without scikits.samplerate: clear error.
+* Lag axis: 2 * round(maxlag * fs) + 1 lags as the CC (int() could give
+  one more, without a zero-lag sample); a near-equal stored lag axis is
+  reused on merge (an outer join doubled it).
+* MWCS window centres exact; stretching lag window mirror-symmetric and
+  correct past maxlag (a window beyond maxlag zeroed the whole trace).
+* WCT config check keeps one period between the lag window and the end of
+  the trace. Missing rotated stacks: one warning instead of errors.
+* Documentation: "Time labels and lag windows" in Workflow concepts.
+
 Lag windows (2026-12-06):
 
 * dtt_lag, stretching_lag, wct_lag default to dynamic. Dynamic now starts

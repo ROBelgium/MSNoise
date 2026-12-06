@@ -276,6 +276,45 @@ Examples:
     OUTPUT/psd_1/psd_rms_1/_output/YA.UV05.00.HHZ.nc
 
 
+.. _concepts_time_labels:
+
+Time labels and lag windows
+===========================
+
+**CC windows.** Each day is cut into windows of exactly ``corr_duration``
+seconds of samples (``overlap`` sets the step). A window is labelled by its
+nominal **end** (start + ``corr_duration``) and stored in the file of the
+day it starts in: the last window of 2024-01-01 is labelled
+2024-01-02 00:00.
+
+**Moving stacks** ``(rolling, step)`` are labelled at the **end** of their
+window, on a fixed grid (multiples of ``step`` since 1970-01-01): the stack
+labelled ``L`` holds the CC windows ending in ``(L - rolling, L]``. The
+daily stack of 2024-01-01 is labelled 2024-01-02 00:00; the ``('2h','1h')``
+stack labelled 06:00 holds the data of 04:00–06:00. MWCS, stretching, WCT
+and dv/v keep these labels. A job for day ``d`` recomputes every label whose
+window contains part of ``d`` (``d < L < d + 1 day + rolling``).
+
+**PSD and RMS** keep ObsPy's PPSD convention: a time is the **start** of
+its PSD window.
+
+**Lag axis.** ``2 · round(maxlag · cc_sampling_rate) + 1`` lags, spaced
+``1/cc_sampling_rate``, zero lag in the middle.
+
+**Lag windows** (MWCS dt/t, stretching, WCT) keep
+``start ≤ |lag| ≤ start + width`` on both sides (or one side with
+``*_sides``). ``start`` is ``*_minlag`` (``*_lag = static``) or, by
+default, ``*_minlag`` after the direct wave: interstation distance /
+``*_v`` + ``*_minlag`` (``dynamic``; autocorrelations start at
+``*_minlag``). MWCS uses the windows lying entirely in that range; WCT
+starts each frequency one period later, so that its wavelet lies in the
+coda.
+
+**Sample grid.** Preprocessed traces have their samples on whole multiples
+of ``1/cc_sampling_rate`` (since 1970-01-01), so the samples of all stations
+are simultaneous.
+
+
 .. _concepts_reading_results:
 
 Reading Results: MSNoiseResult
