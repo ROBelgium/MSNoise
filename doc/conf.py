@@ -285,7 +285,12 @@ nbsphinx_allow_errors = True
 nbsphinx_execute = 'always'
 # a cell running longer than this fails (and the build goes on): no hung builds
 nbsphinx_timeout = 600
-nbsphinx_execute_arguments = ["--InlineBackend.figure_formats={'svg', 'pdf'}"]
+# PNG, not SVG/PDF: an image plot (WCT, spectrograms) as SVG was 174 MB, above
+# GitHub's 100 MB file limit, and the site could not be published
+nbsphinx_execute_arguments = [
+    "--InlineBackend.figure_formats={'png'}",
+    "--InlineBackend.rc={'figure.dpi': 110}",
+]
 
 bibtex_bibfiles = ['refs.bib']
 bibtex_default_style = 'plain'
