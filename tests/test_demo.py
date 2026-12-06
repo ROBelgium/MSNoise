@@ -130,7 +130,9 @@ def test_write_sds(tmp_path):
                                        ["2020-01-01"], fs=4.0, maxlag=10.0)
     paths = synth.write_sds(streams, tmp_path)
     assert len(paths) == 2
-    assert paths[0].endswith("2020/SY/A/HHZ.D/SY.A.00.HHZ.D.2020.001")
+    import pathlib
+    assert pathlib.Path(paths[0]).parts[-5:] == ("2020", "SY", "A", "HHZ.D",
+                                                 "SY.A.00.HHZ.D.2020.001")
     from obspy import read
     assert read(paths[0])[0].stats.npts == 4 * 86400
 
