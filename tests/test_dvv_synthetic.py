@@ -88,6 +88,19 @@ def test_insert_new_grid_replaces():
     assert out.sizes["times"] == 1 and float(out.DTT.max()) == 2.0
 
 
+def test_new_file_template_is_not_a_grid_change(tmp_path, caplog):
+    """The empty template of a new WCT-DTT file has a 0-length frequency
+    axis: the first write must not warn about a grid change."""
+    import logging
+    from msnoise.core.io import _xr_create_or_open
+    tmpl = _xr_create_or_open(str(tmp_path / "none.nc"), name="WCT")
+    new = _ds(["2020-01-01"], [0.1, 0.2], 1.0)
+    with caplog.at_level(logging.WARNING):
+        out = _xr_insert_or_update(tmpl, new)
+    assert "another lag/frequency grid" not in caplog.text
+    assert list(out.frequency.values) == [0.1, 0.2]
+
+
 # ── whitening before dv/v (whiten_ccf) ──────────────────────────────────────
 
 def _peaked(n_cycles=2.0):

@@ -246,6 +246,8 @@ def _xr_insert_or_update(dataset, new):
     dropped, not merged (an outer join kept them at the old lags or
     frequencies, interleaved with the new ones).
     """
+    if dataset.sizes.get("times", 0) == 0:
+        return new            # new file (empty template): nothing to merge
     if _grid_changed(dataset, new):
         logger.warning("Stored output on another lag/frequency grid "
                        "(parameter change): replaced, not merged. Recompute "
