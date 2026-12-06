@@ -861,8 +861,11 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     chi21 = (w2 * res1 ** 2).sum(axis=1)
     scale = np.where((denom != 0) & (n_valid > 2),
                      np.abs(chi21) / np.maximum(n_valid - 2, 1), np.nan)
-    em = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2t2 / np.maximum(denom, 1e-30))), np.nan)
-    ea = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2 / np.maximum(denom, 1e-30))), np.nan)
+    # inverse of the normal matrix [[Sw2t2, Sw2t], [Sw2t, Sw2]]:
+    # var(m) = scale·Sw2/denom, var(a) = scale·Sw2t2/denom (these were
+    # swapped before 2.0: em was the intercept error, ~mean(t²) too large)
+    em = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2 / np.maximum(denom, 1e-30))), np.nan)
+    ea = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2t2 / np.maximum(denom, 1e-30))), np.nan)
 
     if len(tindex):
         coh_sum = MCOH[:, tindex].sum(axis=1)

@@ -19,7 +19,7 @@ the dv/v outputs of MSNoise); lag axes are those of MSNoise
 """
 from . import metrics, synth  # noqa: F401
 
-__all__ = ["synth", "metrics", "data"]
+__all__ = ["synth", "metrics", "data", "defaults"]
 
 
 def __getattr__(name):
@@ -28,3 +28,26 @@ def __getattr__(name):
         import importlib
         return importlib.import_module(".data", __name__)
     raise AttributeError(name)
+
+
+def defaults(category):
+    """Default parameters of a config category, typed (as in a new project).
+
+    >>> p = defaults("mwcs")        # doctest: +SKIP
+    >>> p.mwcs_wlen, p.mwcs_step    # doctest: +SKIP
+    (12.0, 2.0)
+    """
+    import csv
+    import os
+    from obspy.core import AttribDict
+    from ..core.config import cast_config_value
+    fn = os.path.join(os.path.dirname(__file__), "..", "config",
+                      f"config_{category}.csv")
+    out = AttribDict()
+    with open(fn, encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            try:
+                out[row["name"]] = cast_config_value(row["default"], row["type"])
+            except Exception:
+                out[row["name"]] = row["default"]
+    return out
