@@ -733,6 +733,22 @@ Configuration set category: ``mwcs``
 
    *Used when mwcs_whiten = Y.*
 
+.. _param-mwcs-mwcs_coh_smoothing:
+
+.. confval:: mwcs.mwcs_coh_smoothing
+
+   × 1/wlen · float · default ``7.0``
+
+   Half-width of the coherence smoothing, in independent frequencies (``1 / mwcs_wlen`` Hz each). With 7, pure noise gives a coherence of 0.4 on average (95 % below 0.63), so :confval:`mwcs_dtt.dtt_mincoh` = 0.65 keeps the windows above the noise. 0: the 5-bin smoothing of the phase (MSNoise < 2.0: pure noise has a coherence of about 0.8, its windows pass and dv/v is underestimated at low SNR).
+
+.. _param-mwcs-mwcs_delay:
+
+.. confval:: mwcs.mwcs_delay
+
+   str · default ``coherent`` · one of ``coherent/unwrap``
+
+   How the delay of a window is measured: coherent (the delay that best aligns the phases over the band, no unwrapping; unbiased down to a low SNR) or unwrap (least squares on the unwrapped phase, MSNoise < 2.0).
+
 
 .. _mwcs_dtt_params:
 
@@ -806,6 +822,14 @@ Configuration set category: ``mwcs_dtt``
    fraction · float · default ``0.02`` · essential
 
    MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).
+
+.. _param-mwcs_dtt-dtt_fit:
+
+.. confval:: mwcs_dtt.dtt_fit
+
+   str · default ``huber`` · one of ``huber/ls``
+
+   Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise < 2.0).
 
 
 .. _mwcs_dtt_dvv_params:

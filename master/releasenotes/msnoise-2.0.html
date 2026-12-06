@@ -193,6 +193,15 @@ the CLI (see <a class="reference internal" href="../config_reference.html#config
 back to their 1.6 values, WCT time smoothing (<code class="docutils literal notranslate"><span class="pre">wct_nt</span></code> 0.25) and a
 choice of linear or log WCT frequency grid, RAMN window, sub-sample
 alignment without taper. Details in the changelog.</p></li>
+<li><p><strong>MWCS at low SNR</strong> (IMPACT on results): dv/v was underestimated on
+noisy stacks (about 2/3 recovered at SNR 1 on a long lag window). The
+coherence is now smoothed over 7 independent frequencies
+(<code class="docutils literal notranslate"><span class="pre">mwcs.mwcs_coh_smoothing</span></code>: pure noise ≈ 0.4 instead of 0.8, so
+<code class="docutils literal notranslate"><span class="pre">dtt_mincoh</span></code> 0.65 rejects noise windows), the delay is the one that best
+aligns the phases (<code class="docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span> <span class="pre">=</span> <span class="pre">coherent</span></code>, no unwrapping) and
+dt/t is a robust Huber fit (<code class="docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span> <span class="pre">=</span> <span class="pre">huber</span></code>): 94 % at SNR 1.
+The 1.x behaviour: <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">unwrap</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">ls</span></code>. Run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> to add the parameters.</p></li>
 <li><p><strong>WCT users (earlier 2.0 versions):</strong> the per-point delay limit is now
 <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code> (<code class="docutils literal notranslate"><span class="pre">|dt/t|</span></code>, as MWCS); <code class="docutils literal notranslate"><span class="pre">wct_maxdt</span></code> (<code class="docutils literal notranslate"><span class="pre">|dt|</span></code>
 in s) is removed (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> removes it and prints its old
@@ -322,7 +331,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 17:45.
+      <span class="lastupdated">Last updated on 2026-12-06 20:25.
       </span></p>
   </div>
 
