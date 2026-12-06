@@ -88,9 +88,25 @@ standard deviations (as the MWCS fit):
     \frac{\delta t}{t}(f) = \frac{\sum_j w_j^2\, t_j\, \delta t_j}{\sum_j w_j^2\, t_j^2},
     \qquad \frac{dv}{v}(f) = -\frac{\delta t}{t}(f).
 
-The error is the standard error of the slope, scaled by the scatter of the
-residuals (the weights are relative). Kernel:
-:func:`msnoise.core.signal.compute_wct_dtt`.
+**Error.** The standard error of the slope, scaled by the scatter of the
+residuals (the weights are relative), assumes independent samples. The WCT
+delays are correlated over about
+
+.. math::
+
+    \tau = 3.3\,\sqrt{1 + 4 n_t}\; / f
+
+(the wavelet and the time smoothing :confval:`wavelet.wct_nt`), so the
+:math:`n` samples of the fit hold :math:`n/(\tau f_s)` independent ones and
+the error is multiplied by :math:`\sqrt{\min(\tau f_s, n)}`. The band value
+of the aggregate step is the mean (median) of the per-frequency errors over
+:math:`\sqrt{N_f}`, :math:`N_f = \ln(f_{max}/f_{min})/0.46` the number of
+independent frequencies of a Morlet (:math:`\omega_0 = 6`) WCT. Both
+constants come from a Monte Carlo calibration (0.1–8 Hz, :math:`n_t`
+0.25–5, linear and log grids): reported / actual scatter 0.9–1.1 per
+frequency, 1.1–1.5 for the band (slightly conservative); 1.4 on pre-event
+Ridgecrest 1-day stacks. Before 2.0 the errors were 5–12 times too small.
+Kernel: :func:`msnoise.core.signal.compute_wct_dtt`.
 
 **Frequency and depth.** Lower frequencies sample deeper (surface-wave
 sensitivity grows with wavelength): dv/v against frequency separates shallow

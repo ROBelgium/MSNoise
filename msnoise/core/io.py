@@ -952,7 +952,10 @@ def _freq_average_wct(ds, freqmin: float, freqmax: float,
     :param quality_min: Minimum coherence; cells below are set to NaN.
     :param freq_agg: ``"mean"`` or ``"median"`` over the frequency axis.
     :returns: Tuple ``(dv_da, err_da)`` — two 1-D :class:`xarray.DataArray`
-        with dim ``times``.
+        with dim ``times``. The error is the mean (median) of the
+        per-frequency errors divided by :math:`\\sqrt{N_f}`, :math:`N_f` the
+        number of independent frequencies of the band measured
+        (:func:`~msnoise.core.signal.wct_independent_frequencies`).
     :raises ValueError: if no frequencies fall within [freqmin, freqmax].
     """
     freqs = ds.coords["frequency"].values
@@ -987,6 +990,18 @@ def _freq_average_wct(ds, freqmin: float, freqmax: float,
     else:
         dv_da  = dtt_sel.mean(dim="frequency")
         err_da = err_sel.mean(dim="frequency")
+    # The per-frequency values are correlated (wavelet bandwidth): the band
+    # average holds about ln(fmax/fmin)/0.46 independent frequencies, over
+    # the frequencies measured at each time.
+    from .signal import wct_independent_frequencies
+    fr = dtt_sel["frequency"].values
+    ok = np.isfinite(dtt_sel.transpose("times", "frequency").values)
+    f_lo = np.where(ok, fr[None, :], np.inf).min(axis=1)
+    f_hi = np.where(ok, fr[None, :], -np.inf).max(axis=1)
+    n_ind = wct_independent_frequencies(np.where(ok.any(1), f_lo, 1.0),
+                                        np.where(ok.any(1), f_hi, 1.0))
+    err_da = err_da / np.sqrt(xr.DataArray(n_ind, dims="times",
+                                           coords={"times": err_da["times"]}))
 
     return dv_da, err_da
 
