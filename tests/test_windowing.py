@@ -78,7 +78,7 @@ def test_t_axis_matches_cc_lags(maxlag, fs):
     t = get_t_axis(NS(cc=NS(maxlag=maxlag, cc_sampling_rate=fs)))
     n = int(round(maxlag * fs))
     assert t.size == 2 * n + 1                 # myCorr2 output length
-    assert t[n] == 0.0
+    assert abs(t[n]) < 1e-9
     assert np.allclose(np.diff(t), 1.0 / fs)
 
 

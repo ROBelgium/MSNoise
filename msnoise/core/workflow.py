@@ -2696,7 +2696,9 @@ def get_t_axis(params):
     # integer, or after float error (1.15 s * 20 Hz -> 45.999...).
     fs = float(params.cc.cc_sampling_rate)
     n = int(round(float(params.cc.maxlag) * fs))
-    return np.arange(-n, n + 1) / fs
+    # linspace, not arange / fs: bit-identical to the axis of files written
+    # before (linspace(-maxlag, maxlag, 2n+1) when maxlag * fs is whole)
+    return np.linspace(-n / fs, n / fs, 2 * n + 1)
 
 
 
