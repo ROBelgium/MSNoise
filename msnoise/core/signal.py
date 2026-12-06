@@ -160,7 +160,10 @@ def whiten_ccf(data, taxis, fs, freqmin, freqmax, smooth=0.1, mute=None):
     from scipy.ndimage import uniform_filter1d
     amp = uniform_filter1d(np.abs(X), nbin, axis=1, mode="nearest")
     floor = 1e-12 * amp.max(axis=1, keepdims=True)
-    x[good] = np.fft.irfft(X * band / np.maximum(amp, floor), n, axis=1)
+    # an all-zero trace stays zero (no 0/0)
+    den = np.maximum(amp, floor)
+    W = np.divide(X * band, den, out=np.zeros_like(X), where=den > 0)
+    x[good] = np.fft.irfft(W, n, axis=1)
     return x[0] if one else x
 
 
@@ -467,9 +470,9 @@ def smoothCFS(cfs, scales, dt, ns, nt):
     import scipy.fft as sf
     N = cfs.shape[1]
     npad = sf.next_fast_len(N, real=True)
-    omega = np.arange(1, np.fix(npad / 2) + 1, 1).tolist()
+    omega = np.arange(1, np.trunc(npad / 2) + 1, 1).tolist()
     omega = np.array(omega) * ((2 * np.pi) / npad)
-    omega_save = -omega[int(np.fix((npad - 1) / 2)) - 1:0:-1]
+    omega_save = -omega[int(np.trunc((npad - 1) / 2)) - 1:0:-1]
     omega_2 = np.concatenate((0., omega), axis=None)
     omega_2 = np.concatenate((omega_2, omega_save), axis=None)
     omega = np.concatenate((omega_2, -omega[0]), axis=None)
@@ -737,6 +740,10 @@ def apply_wct(ref_wct_data, trace_current, ns=3, nt=0.25):
     """
     (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,
      mother) = ref_wct_data
+    trace_current = np.asarray(trace_current, dtype=float)
+    nonfinite = not np.isfinite(trace_current).all()
+    if nonfinite:          # no measurement: NaN coherence and delays below
+        trace_current = np.where(np.isfinite(trace_current), trace_current, 0.0)
     x_cur = np.transpose(trace_current)
     nx = np.size(trace_current)
     # ``freqs=freqlim`` overrides dj/s0/J inside _cwt, so they are unused here.
@@ -764,6 +771,9 @@ def apply_wct(ref_wct_data, trace_current, ns=3, nt=0.25):
     Wcoh = np.clip(Wcoh, 0.0, 1.0)
     pp2 = np.array([[2 * np.pi * f] for f in freqs])
     WXdt = WXangle / np.kron(np.ones((1, nx)), pp2)
+    if nonfinite:
+        Wcoh = np.full_like(Wcoh, np.nan)
+        WXdt = np.full_like(WXdt, np.nan)
     return WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi
 
 
@@ -877,8 +887,10 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     # in amplitude.
     with np.errstate(divide="ignore", invalid="ignore"):
         log_amp = np.log(np.abs(WXamp))
-    log_amp = np.where(np.isfinite(log_amp), log_amp, np.nan)
-    lo, hi = np.nanmin(log_amp), np.nanmax(log_amp)
+    finite = np.isfinite(log_amp)
+    log_amp = np.where(finite, log_amp, np.nan)
+    lo, hi = ((np.nanmin(log_amp), np.nanmax(log_amp)) if finite.any()
+              else (np.nan, np.nan))
     if np.isfinite(lo) and np.isfinite(hi) and hi > lo:
         wf = (log_amp - lo) / (hi - lo)
     else:
@@ -887,10 +899,12 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     # |delta_t|, not delta_t: the one-sided test let arbitrarily large
     # NEGATIVE delays through with full weight while rejecting positive ones,
     # biasing dt/t (and hence dv/v) towards one sign.
-    reject = Wcoh < mincoh
-    if maxdtt:
-        # |dt/t| per point; the lag axis is the last one of delta_t
-        reject = reject | (np.abs(delta_t) > maxdtt * np.abs(np.asarray(tvec))[None, :])
+    with np.errstate(invalid="ignore"):          # NaN coherence/delay: rejected
+        reject = ~(Wcoh >= mincoh)
+        if maxdtt:
+            # |dt/t| per point; the lag axis is the last one of delta_t
+            reject = reject | ~(np.abs(delta_t)
+                                <= maxdtt * np.abs(np.asarray(tvec))[None, :])
     wf[np.where(reject)] = 0
 
     problematic_freqs = []
@@ -964,7 +978,8 @@ def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=2
             if not np.any(wcoh[ifreq]) or wcoh[ifreq][tindex].size == 0:
                 coh[ii] = np.nan
                 continue
-            coh[ii] = np.nanmean(np.abs(wcoh[ifreq][tindex]))
+            vals = np.abs(wcoh[ifreq][tindex])
+            coh[ii] = np.nanmean(vals) if np.isfinite(vals).any() else np.nan
         else:
             coh[ii] = np.nan
     return coh

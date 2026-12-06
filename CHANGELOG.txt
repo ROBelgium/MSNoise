@@ -66,6 +66,22 @@ Benchmarks: known input, known output (2026-12-06):
 * The MWCS dt/t and stretching steps call core kernels
   (core.compute.mwcs_dtt_fit, s10_stretching.stretching_measure) that the
   notebooks run too.
+* MWCS: one implementation (core.compute.mwcs_windows) for the step, the
+  function mwcs() and the notebooks; the spectrum is smoothed circularly
+  over the full FFT (identical results to 1e-8).
+* Division by zero audit (degenerate inputs: zeros, constant, NaN):
+  - MWCS: coherence weights written γ²/(1−γ²) (no 1/0 at γ = 1); windows
+    with no coherent bin and rows with NaN give NaN (no ObsPy 1/0 weights);
+  - IMPACT: CC, a trace that is constant in a window (dead channel) is left
+    out of that window; brutal whitening turned it into a flat spectrum
+    (non-zero CCFs out of no data); whiten2 keeps empty bins at 0 and
+    divides by the PSD only where it is > 0;
+  - whiten_ccf: an all-zero trace stays zero (was 0/0 = NaN);
+  - WCT: NaN current traces give NaN coherence/delays (was a crash);
+    no warnings on all-NaN slices;
+  - dv/v aggregation: std of a single pair is NaN without warning.
+  Remaining warning: ObsPy PPSD "Mean of empty slice" at periods > ~60 s with
+  psd_ppsd_length 3600 s and 1/8-octave smoothing (NaN PSD there).
 * IMPACT: MWCS dt/t, the errors of the slope (em) and of the intercept (ea)
   were swapped: em was about sqrt(mean(t^2)) too large, and the 1/em^2
   weighted mean of the dv/v aggregation used wrong weights.
