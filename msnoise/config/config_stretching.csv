@@ -6,5 +6,5 @@ stretching_v,1.0,Velocity of the direct (ballistic) waves the lag window skips i
 stretching_sides,both,"Lags compared: both, left (negative lags) or right (positive lags).",str,both/left/right,,essential,
 stretching_max,0.02,"Largest stretching tested, ± fraction (0.01 = ±1 %). A dv/v beyond it is not found.",float,,fraction,essential,
 stretching_nsteps,1000,Number of stretching values tested between −max and +max (resolution 2·max/(nsteps−1)).,int,,,essential,
-stretching_whiten,Y,"Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the filter band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum and the spurious dv/v of a change of the noise spectrum (see :ref:`whitening_dvv`).",bool,Y/N,,essential,
+stretching_whiten,N,"Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the filter band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum and the spurious dv/v of a change of the noise spectrum (see :ref:`whitening_dvv`).",bool,Y/N,,advanced,
 stretching_whiten_smooth,0.1,"Width of the spectral smoothing and of the band edges, as a fraction of the filter band.",float,,fraction,advanced,stretching_whiten=Y

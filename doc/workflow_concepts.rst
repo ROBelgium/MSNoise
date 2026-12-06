@@ -320,8 +320,8 @@ are simultaneous.
 Whitening before dv/v
 =====================
 
-By default (``mwcs_whiten``, ``stretching_whiten``, ``wct_whiten`` = Y),
-the REF and every moving stack are whitened just before the dv/v
+With ``mwcs_whiten``, ``stretching_whiten`` or ``wct_whiten`` = Y (off by
+default), the REF and every moving stack are whitened just before the dv/v
 measurement: each trace is divided, in the frequency domain, by its own
 amplitude spectrum, smoothed over ``*_whiten_smooth`` × the band (default
 10 %), inside the band of the method (MWCS and WCT bands; the filter band

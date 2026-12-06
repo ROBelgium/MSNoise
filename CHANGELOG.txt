@@ -151,7 +151,7 @@ Stations from the command line (2026-12-05):
 
 Whitening before dv/v (2026-12-06):
 
-* mwcs_whiten, stretching_whiten, wct_whiten (default Y): the REF and every
+* mwcs_whiten, stretching_whiten, wct_whiten (default N, opt-in): the REF and every
   moving stack are divided by their own smoothed amplitude spectrum in the
   method band before measuring (zero phase: delays kept). Removes the bias
   of a peaked spectrum on MWCS/WCT (dt ~20 % low on synthetics) and the
