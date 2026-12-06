@@ -53,6 +53,23 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
+Benchmarks: known input, known output (2026-12-06):
+
+* New msnoise.demo: synthetics with ground truth (dv/v scenarios, Green's
+  functions, stretching, noise, spectral changes, clock errors, daily CCF
+  series, raw records of several stations written as an SDS archive), a
+  real reference CCF shipped with MSNoise, dv/v of one trace per method,
+  recovery metrics, small projects from Python.
+* Benchmark notebooks, one per processing unit (doc "Benchmarks: what each
+  step does"): preprocessing, CC, stacking, moving stacks and labels, MWCS,
+  stretching, WCT, methods compared, rolling reference, PSD/RMS, end to end.
+* The MWCS dt/t and stretching steps call core kernels
+  (core.compute.mwcs_dtt_fit, s10_stretching.stretching_measure) that the
+  notebooks run too.
+* IMPACT: MWCS dt/t, the errors of the slope (em) and of the intercept (ea)
+  were swapped: em was about sqrt(mean(t^2)) too large, and the 1/em^2
+  weighted mean of the dv/v aggregation used wrong weights.
+
 Rolling references: dv/v reconstructed (2026-12-06):
 
 * IMPACT: with a rolling reference (refstack.ref_begin < 0), the *_dvv steps
