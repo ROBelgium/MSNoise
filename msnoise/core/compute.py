@@ -26,8 +26,6 @@ import scipy.optimize
 import scipy.signal
 from scipy.stats import scoreatpercentile
 from obspy.signal.invsim import cosine_taper
-from obspy.signal.regression import linear_regression
-from .signal import getCoherence
 
 
 logger = logging.getLogger(__name__)
@@ -456,7 +454,8 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
 
     for i in range(fft.shape[0]):
         if whiten_type == "PSD":
-            fft[i][:Nfft // 2 + 1] /= psds[i]
+            np.divide(fft[i][:Nfft // 2 + 1], psds[i], out=fft[i][:Nfft // 2 + 1],
+                      where=psds[i] > 0)
             fft[i][:Nfft // 2 + 1] *= taper
             tmp = fft[i, porte1:porte2]
             # Percentiles, the outlier mask and the clip must all be taken on
@@ -485,6 +484,9 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
             fft[i][porte2 + 1:] *= 0.0
         else:
             # print("Doing the classic Brutal Whiten")
+            # a bin with no energy has no phase: it stays 0 (exp(1j·angle(0))
+            # would be 1, turning an all-zero trace into a flat spectrum)
+            empty = fft[i] == 0
             # Left tapering:
             fft[i, 0:low] *= 0
             fft[i, low:porte1] = np.cos(
@@ -497,6 +499,7 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
                 np.linspace(0., np.pi / 2., high - porte2)) ** 2 * np.exp(
                 1j * np.angle(fft[i, porte2:high]))
             fft[i, high:] *= 0
+            fft[i, empty] = 0
 
         # Hermitian symmetry (because the input is real): X[Nfft-k] =
         # conj(X[k]) for k = 1 … (Nfft-1)//2 — correct for odd Nfft too.
@@ -626,23 +629,57 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
 
     .. footbibliography::
     """
-    delta_t = []
-    delta_err = []
-    delta_mcoh = []
-    time_axis = []
+    t, M, E, C = mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
+                              window_length, step, smoothing_half_win)
+    return np.array([t, M[0], E[0], C[0]]).T
 
-    window_length_samples = int(window_length * df)
-    step_samples = int(step * df)
-    # try:
-    #     from sf.helper import next_fast_len
-    # except ImportError:
-    #     from obspy.signal.util import next_pow_2 as next_fast_len
-    from .signal import nextpow2
-    padd = int(2 ** (nextpow2(window_length_samples) + 2))
-    # padd = next_fast_len(window_length_samples)
 
-    # Frequency axis and measurement band are loop-invariant: build them once
-    # and fail early with a readable message rather than deep inside the loop.
+def _smooth_spectrum(a, win):
+    """Smooth along the last axis of a full (two-sided) FFT, circularly.
+
+    The spectrum of a real signal continues across DC and Nyquist into the
+    negative frequencies, so a circular convolution of the full FFT smooths
+    the bins near 0 Hz with their true neighbours (no zero padding, no
+    reflection without conjugation).
+    """
+    from scipy.ndimage import convolve1d
+    if np.iscomplexobj(a):
+        return (convolve1d(a.real, win, axis=-1, mode="wrap")
+                + 1j * convolve1d(a.imag, win, axis=-1, mode="wrap"))
+    return convolve1d(a, win, axis=-1, mode="wrap")
+
+
+def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
+                 window_length, step, smoothing_half_win=5):
+    """MWCS of many current traces at once: the kernel of the ``mwcs`` step.
+
+    Same measurement as :func:`mwcs` (which calls this function with one
+    trace), vectorised over traces.
+
+    :param current: ``(n_times, n)`` (or ``(n,)``) current CCFs.
+    :param reference: ``(n,)`` reference, or ``(n_times, n)`` one reference
+        per trace (rolling reference).
+    :returns: ``(t, M, E, MCOH)``: window centres ``(n_windows,)`` and
+        delay (s), its error and the mean coherence, each
+        ``(n_times, n_windows)``. A window with no coherent bin (e.g. only
+        zeros) gives ``M = E = NaN`` and ``MCOH = 0``.
+    """
+    from .signal import nextpow2, get_window
+    cur = np.atleast_2d(np.asarray(current, dtype=float))
+    ref = np.asarray(reference, dtype=float)
+    # rows with non-finite samples (current, or their rolling reference)
+    # give NaN; they are zeroed for the computation
+    bad = ~np.isfinite(cur).all(axis=-1)
+    if ref.ndim == 2:
+        bad |= ~np.isfinite(ref).all(axis=-1)
+        ref = np.where(np.isfinite(ref), ref, 0.0)
+    elif not np.isfinite(ref).all():
+        bad[:] = True
+        ref = np.where(np.isfinite(ref), ref, 0.0)
+    cur = np.where(np.isfinite(cur), cur, 0.0)
+    wl = int(window_length * df)
+    st = int(step * df)
+    padd = int(2 ** (nextpow2(wl) + 2))
     freq_vec = sf.fftfreq(padd, 1. / df)[:padd // 2]
     index_range = np.argwhere(np.logical_and(freq_vec >= freqmin,
                                              freq_vec <= freqmax)).flatten()
@@ -652,124 +689,165 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
             f"{index_range.size} FFT bin(s) for a {window_length:g} s window "
             f"at {df:g} Hz (bin width {df / padd:g} Hz). Widen the band or "
             f"increase mwcs_wlen.")
-
+    win = (get_window("hanning", smoothing_half_win).real
+           if smoothing_half_win else None)
+    tp = cosine_taper(wl, 0.85)
+    v = 2 * np.pi * freq_vec[index_range]
+    out_t, out_m, out_e, out_c = [], [], [], []
     count = 0
-    tp = cosine_taper(window_length_samples, 0.85)
-    minind = 0
-    maxind = window_length_samples
-    while maxind <= len(current):
-        cci = current[minind:(minind + window_length_samples)]
-        cci = scipy.signal.detrend(cci, type='linear')
-        cci *= tp
-
-        cri = reference[minind:(minind + window_length_samples)]
-        cri = scipy.signal.detrend(cri, type='linear')
-        cri *= tp
-
-        minind += step_samples
-        maxind += step_samples
-
-        fcur = sf.fft(cci, n=padd)[:padd // 2]
-        fref = sf.fft(cri, n=padd)[:padd // 2]
-
-        fcur2 = np.real(fcur) ** 2 + np.imag(fcur) ** 2
-        fref2 = np.real(fref) ** 2 + np.imag(fref) ** 2
-
-        # Calculate the cross-spectrum
-        X = fref * (fcur.conj())
-        if smoothing_half_win != 0:
-            dcur = np.sqrt(smooth(fcur2, window='hanning',
-                                  half_win=smoothing_half_win))
-            dref = np.sqrt(smooth(fref2, window='hanning',
-                                  half_win=smoothing_half_win))
-            X = smooth(X, window='hanning',
-                       half_win=smoothing_half_win)
-        else:
-            dcur = np.sqrt(fcur2)
-            dref = np.sqrt(fref2)
-
-        dcs = np.abs(X)
-
-        # Get Coherence and its mean value
-        coh = getCoherence(dcs, dref, dcur)
-        mcoh = np.mean(coh[index_range])
-
-        # Get Weights
-        w = 1.0 / (1.0 / (coh[index_range] ** 2) - 1.0)
-        w[coh[index_range] >= 0.99] = 1.0 / (1.0 / 0.9801 - 1.0)
-        w = np.sqrt(w * np.sqrt(dcs[index_range]))
-        w = np.real(w)
-
-        # Frequency array:
-        v = np.real(freq_vec[index_range]) * 2 * np.pi
-
-        # Phase — unwrapped INSIDE the measurement band only.
-        #
-        # Unwrapping from DC (as this used to do) walks through the bins below
-        # ``freqmin``, where a band-passed CCF carries only filter leakage and
-        # the phase is essentially random.  np.unwrap then performs a random
-        # walk there, and any cycle slip it picks up shifts EVERY in-band phase
-        # by a constant 2*pi*k.  Because the regression below is forced through
-        # the origin, that constant offset maps directly into a spurious
-        # dt ≈ k / f — the classic isolated MWCS outlier.
-        #
-        # Anchoring the unwrap on the first in-band bin instead assumes only
-        # |dt| < 1 / (2 * freqmin) (e.g. 0.5 s for freqmin = 1 Hz), which is
-        # orders of magnitude above any dv/v measurement.  Within the band the
-        # bin-to-bin phase step is 2*pi*dt*df/padd, so continuity there is
-        # never in question.
-        phi = np.unwrap(np.angle(X)[index_range])
-
-        # Calculate the slope with a weighted least square linear regression
-        # forced through the origin.  obspy takes weights = 1/sigma.
-        m, em = linear_regression(v, phi, w)
-
-        delta_t.append(m)
-
-        # Slope error for a WLS forced through the origin.  ObsPy's
-        # linear_regression() takes ``weights = 1/sigma`` and minimises
-        # sum((w*(phi - m*v))**2), for which var(m) = sigma_hat^2 / sum(w^2 v^2)
-        # with sigma_hat^2 = sum(w^2 (phi - m v)^2) / (N - 1).
-        # The previous expression mixed conventions — it used an UNWEIGHTED
-        # residual variance and sum(w*v^2) (a 1/sigma^2-weight form) in the
-        # denominator — and so disagreed with both obspy's own std_slope and
-        # the vectorised implementation in s05_compute_mwcs (1.44x on a
-        # synthetic 40-point fit).
-        s2x2 = np.sum(w ** 2 * v ** 2)
-        chi2 = np.sum(w ** 2 * (phi - m * v) ** 2)
-        e = np.sqrt(chi2 / (np.size(v) - 1) / s2x2) if s2x2 > 0 else np.nan
-        sx2 = s2x2   # retained for the `del` below
-
-        delta_err.append(e)
-        delta_mcoh.append(np.real(mcoh))
-        # exact centre of the window's samples
-        time_axis.append(tmin + (count * step_samples
-                                 + (window_length_samples - 1) / 2.) / df)
+    start = 0
+    while start + wl <= cur.shape[1]:
+        cci = scipy.signal.detrend(cur[:, start:start + wl], type="linear", axis=-1) * tp
+        cri = scipy.signal.detrend(ref[..., start:start + wl], type="linear", axis=-1) * tp
+        fcur = sf.fft(cci, n=padd, axis=-1)
+        fref = sf.fft(cri, n=padd, axis=-1)
+        fcur2 = np.abs(fcur) ** 2
+        fref2 = np.abs(fref) ** 2
+        X = fref * fcur.conj()
+        if win is not None:
+            fcur2 = _smooth_spectrum(fcur2, win)
+            fref2 = _smooth_spectrum(fref2, win)
+            X = _smooth_spectrum(X, win)
+        dcur = np.sqrt(np.maximum(fcur2[..., index_range], 0.0))
+        dref = np.sqrt(np.maximum(fref2[..., index_range], 0.0))
+        Xr = np.atleast_2d(X[..., index_range])
+        dcs = np.abs(Xr)
+        denom = dref * dcur
+        coh = np.divide(dcs, denom, out=np.zeros_like(dcs), where=denom > 0)
+        coh = np.clip(coh, 0.0, 1.0)
+        mcoh = coh.mean(axis=-1)
+        # weights (1/sigma): w² = γ²/(1 − γ²) · sqrt(|X|), γ capped at 0.99
+        c2 = np.minimum(coh ** 2, 0.9801)
+        w2 = c2 / (1.0 - c2) * np.sqrt(dcs)
+        # phase unwrapped inside the band only (see the warning above)
+        phi = np.unwrap(np.angle(Xr), axis=-1)
+        # weighted least squares through the origin (ObsPy convention:
+        # minimises sum(w²(phi - m v)²))
+        sw2v2 = (w2 * v ** 2).sum(axis=-1)
+        sw2vp = (w2 * v * phi).sum(axis=-1)
+        n_eff = (w2 > 0).sum(axis=-1)
+        ok = (sw2v2 > 0) & (n_eff > 1)
+        m = np.divide(sw2vp, sw2v2, out=np.full(sw2v2.shape, np.nan), where=ok)
+        chi2 = (w2 * (phi - np.nan_to_num(m)[:, None] * v) ** 2).sum(axis=-1)
+        e = np.full(sw2v2.shape, np.nan)
+        e[ok] = np.sqrt(chi2[ok] / (n_eff[ok] - 1) / sw2v2[ok])
+        out_t.append(tmin + (count * st + (wl - 1) / 2.) / df)
+        out_m.append(m)                 # slope of phi(2πf): the delay (s)
+        out_e.append(e)
+        out_c.append(mcoh)
         count += 1
+        start += st
+    used = (count - 1) * st + wl if count else 0
+    if used < cur.shape[1]:
+        logger.debug(f"mwcs: last {cur.shape[1] - used} sample(s) not in any window")
+    M, E, C = np.array(out_m).T, np.array(out_e).T, np.array(out_c).T
+    if bad.any() and M.size:
+        M[bad], E[bad], C[bad] = np.nan, np.nan, 0.0
+    return np.array(out_t), M, E, C
 
-        del fcur, fref
-        del X
-        del w, v, e, s2x2, sx2, m, em
+def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
+                 mincoh=0.65, maxerr=0.1, maxdtt=0.1):
+    """dt/t of each row from MWCS delays: the kernel of the ``mwcs_dtt`` step.
 
-    # The loop only emits complete windows; report whatever tail was dropped.
-    # (The previous check could never fire: the loop exits as soon as
-    # maxind > len(current), so maxind <= len(current) + step_samples always.)
-    if count:
-        used = (count - 1) * step_samples + window_length_samples
+    1. **Lag window**: keep the MWCS windows (centres *taxis*, length
+       *wlen*) lying entirely in ``[start, start + width]`` on the chosen
+       *sides* (``both``, ``left`` = negative lags, ``right``).
+    2. **Rejection**: windows with coherence < *mincoh*, error > *maxerr*
+       (if > 0), or ``|dt / t| > maxdtt``.
+    3. **Weighted least squares** of ``dt`` against ``t`` with weights
+       ``w = 1/error`` (ObsPy ``linear_regression`` convention: minimises
+       :math:`\\sum w^2 r^2`): through the origin (``m0``) and with an
+       intercept (``m``, ``a``; an intercept absorbs a clock error).
+
+    :param M, EM, MCOH: ``(n_times, n_windows)`` delays (s), errors,
+        coherences from :func:`mwcs`.
+    :param taxis: ``(n_windows,)`` window centres (s).
+    :returns: dict of ``(n_times,)`` arrays: ``m, em, a, ea, m0, em0, mcoh``
+        and ``good`` (at least 2 valid windows), plus ``tindex`` (windows in
+        the lag window) and ``valid`` (``(n_times, n_windows)`` mask used).
+        dt/t = ``m`` (dv/v = ``-m``).
+    """
+    M = np.array(M, dtype=float)
+    EM = np.array(EM, dtype=float)
+    MCOH = np.array(MCOH, dtype=float)
+    tArray = np.asarray(taxis, dtype=float)
+    n_times = M.shape[0]
+
+    # windows entirely inside [start, start + width]
+    half = float(wlen) / 2.0
+    rmlag = start + half
+    rMlag = start + width - half
+    lmlag, lMlag = -rmlag, -rMlag
+    if sides == "both":
+        tindex = np.where(((tArray >= lMlag) & (tArray <= lmlag)) |
+                          ((tArray >= rmlag) & (tArray <= rMlag)))[0]
+    elif sides == "left":
+        tindex = np.where((tArray >= lMlag) & (tArray <= lmlag))[0]
     else:
-        used = 0
-    tail = len(current) - used
-    if tail > 0:
-        logger.debug(
-            "mwcs: %i trailing sample(s) did not fill a complete %i-sample "
-            "window and were not used", tail, window_length_samples)
+        tindex = np.where((tArray >= rmlag) & (tArray <= rMlag))[0]
+    tmp = np.setdiff1d(np.arange(len(tArray)), tindex)
+    EM[:, tmp] = 1.0
+    MCOH[:, tmp] = 0.0
 
-    return np.array([time_axis, delta_t, delta_err, delta_mcoh]).T
+    MCOH[MCOH < mincoh] = 0.0
+    if maxerr > 0:
+        EM[EM > maxerr] = 1.0
+    # |dt/t| > maxdtt rejected (zero-lag windows: inf, rejected too)
+    dtt_values = np.abs(np.divide(M, tArray, where=tArray != 0,
+                                  out=np.full_like(M, np.inf)))
+    bad = dtt_values > maxdtt
+    EM[bad] = 1.0
+    MCOH[bad] = 0.0
 
+    valid = (EM != 1.0) & (MCOH != 0.0)
+    # weights 1/EM; EM == 0 (perfect fit) gets the largest weight, via the
+    # smallest positive EM
+    _pos = EM[valid & (EM > 0) & np.isfinite(EM)]
+    _em_floor = float(np.min(_pos)) if _pos.size else 1e-12
+    w_raw = np.where(valid, 1.0 / np.maximum(np.where(np.isfinite(EM), EM, np.inf),
+                                             _em_floor), 0.0) * valid
+    n_valid = valid.sum(axis=1)
+    good = n_valid >= 2
 
+    t = tArray
+    y = np.where(valid, M, 0.0)
+    w2 = w_raw ** 2
+    # through the origin: m0 = sum(w²ty)/sum(w²t²)
+    Sw2t2 = (w2 * t[None, :] ** 2).sum(axis=1)
+    Sw2ty = (w2 * t[None, :] * y).sum(axis=1)
+    m0 = np.where(Sw2t2 != 0, Sw2ty / np.where(Sw2t2 != 0, Sw2t2, 1), np.nan)
+    res0 = y - m0[:, None] * t[None, :]
+    chi20 = (w2 * res0 ** 2).sum(axis=1)
+    em0 = np.where((Sw2t2 != 0) & (n_valid > 1),
+                   np.sqrt(np.abs(chi20) / np.maximum(n_valid - 1, 1)
+                           / np.maximum(Sw2t2, 1e-30)), np.nan)
+    # with intercept: 2×2 normal equations; an intercept fit through 2 points
+    # is exact (no error): NaN
+    Sw2 = w2.sum(axis=1)
+    Sw2t = (w2 * t[None, :]).sum(axis=1)
+    Sw2y = (w2 * y).sum(axis=1)
+    denom = Sw2 * Sw2t2 - Sw2t ** 2
+    dsafe = np.where(denom != 0, denom, 1)
+    m = np.where((denom != 0) & (n_valid > 2), (Sw2 * Sw2ty - Sw2t * Sw2y) / dsafe, np.nan)
+    a = np.where(denom != 0, (Sw2t2 * Sw2y - Sw2t * Sw2ty) / dsafe, np.nan)
+    res1 = y - m[:, None] * t[None, :] - a[:, None]
+    chi21 = (w2 * res1 ** 2).sum(axis=1)
+    scale = np.where((denom != 0) & (n_valid > 2),
+                     np.abs(chi21) / np.maximum(n_valid - 2, 1), np.nan)
+    # inverse of the normal matrix [[Sw2t2, Sw2t], [Sw2t, Sw2]]:
+    # var(m) = scale·Sw2/denom, var(a) = scale·Sw2t2/denom (these were
+    # swapped before 2.0: em was the intercept error, ~mean(t²) too large)
+    em = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2 / np.maximum(denom, 1e-30))), np.nan)
+    ea = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2t2 / np.maximum(denom, 1e-30))), np.nan)
 
-# ── WCT-DTT helpers (shared between s08 fused mode and s09) ─────────────────
-
+    if len(tindex):
+        coh_sum = MCOH[:, tindex].sum(axis=1)
+        coh_cnt = np.maximum((MCOH[:, tindex] != 0).sum(axis=1), 1)
+        mcoh = coh_sum / coh_cnt
+    else:
+        mcoh = np.zeros(n_times)
+    return {"m": m, "em": em, "a": a, "ea": ea, "m0": m0, "em0": em0,
+            "mcoh": mcoh, "good": good, "tindex": tindex, "valid": valid}
 
 def coda_lag_start(mode, minlag, v=None, dist=0.0) -> float:
     """Start of the coda (lag) window, in s, shared by MWCS, stretching

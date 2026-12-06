@@ -82,15 +82,11 @@ import time
 
 import numpy as np
 import xarray as xr
-from obspy.signal.invsim import cosine_taper
-import scipy
-import scipy.fft as sf
-import scipy.optimize
-import scipy.signal
 
 from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
-from .core.signal import get_window, nextpow2, whiten_ccf
+from .core.signal import whiten_ccf
+from .core.compute import mwcs_windows
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs
 from .core.rotation import components_with_rotated, is_rotated_only
 
@@ -110,7 +106,6 @@ def main(loglevel="INFO"):
     # Then we compute the jobs
 
     smoothing_half_win= 5
-    hanningwindow = get_window("hanning", smoothing_half_win)
 
     while is_next_job_for_step(db, step_category="mwcs"):
         logger.debug("Getting the next batch")
@@ -193,7 +188,6 @@ def main(loglevel="INFO"):
             # Mode B: ref computed per time-step below after data is loaded
 
             for mov_stack in mov_stacks:
-                output = []
                 try:
                     data = xr_get_ccf(params.global_.output_folder, lineage_names_mov,
                                       station1, station2, components, mov_stack, taxis)
@@ -240,154 +234,17 @@ def main(loglevel="INFO"):
                     elif ref is not None:
                         ref_used = whiten_ccf(ref, **_w)
 
-                # work on 2D mwcs:
-                window_length_samples = int(
-                    params.mwcs.mwcs_wlen * goal_sampling_rate)
-
-                padd = int(2 ** (nextpow2(window_length_samples) + 2))
-
-                count = 0
-                tp = cosine_taper(window_length_samples, 0.85)
-                minind = 0
-                maxind = window_length_samples
+                # MWCS of all rows at once (core kernel, also used by
+                # msnoise.core.compute.mwcs and the benchmark notebooks)
                 step_samples = int(params.mwcs.mwcs_step * goal_sampling_rate)
                 if step_samples != (params.mwcs.mwcs_step * goal_sampling_rate):
                     logger.warning('mwcs_step of %g s incompatible with %i Hz sampling rate. Step size of %g s used instead' %
-                                    (params.mwcs.mwcs_step, goal_sampling_rate, step_samples/goal_sampling_rate))
-
-                freq_vec = sf.fftfreq(padd, 1. / goal_sampling_rate)[
-                        :padd // 2]
-                # Find the values the frequency range of interest
-                index_range = np.argwhere(
-                    np.logical_and(freq_vec >= freqmin,
-                                freq_vec <= freqmax)).flatten()
-                if index_range.size < 2:
-                    raise ValueError(
-                        f"mwcs: the [{freqmin:g}, {freqmax:g}] Hz band contains "
-                        f"{index_range.size} FFT bin(s) for a "
-                        f"{params.mwcs.mwcs_wlen:g} s window at "
-                        f"{goal_sampling_rate:g} Hz (bin width "
-                        f"{goal_sampling_rate / padd:g} Hz). Widen the band or "
-                        f"increase mwcs_wlen.")
-                # Materialise to numpy for the sliding-window inner loop
-                data_arr = data.values
-                cci = np.empty((data_arr.shape[0], window_length_samples))
-                while maxind <= data_arr.shape[1]:
-                    cci[:] = data_arr[:, minind:(minind + window_length_samples)]
-                    scipy.signal.detrend(cci, type="linear", axis=1,
-                                        overwrite_data=True)
-                    cci *= tp[np.newaxis, :]  # broadcast taper over all days
-
-                    if rolling_mode:
-                        # Mode B: per-row reference (n_times, window_length_samples)
-                        cri = rolling_used[:, minind:(minind + window_length_samples)].copy()
-                        scipy.signal.detrend(cri, type='linear', axis=1, overwrite_data=True)
-                        cri *= tp[np.newaxis, :]  # broadcast taper over all days
-                    else:
-                        cri = ref_used[
-                            minind:(minind + window_length_samples)].copy()
-                        scipy.signal.detrend(cri, type='linear',
-                                            overwrite_data=True)
-                        cri *= tp
-
-                    minind += step_samples
-                    maxind += step_samples
-
-                    fcur = sf.fft(cci, axis=1, n=padd)[:, :padd // 2]
-                    if rolling_mode:
-                        # cri is 2D (n_times, window); fref shape: (n_times, padd//2)
-                        fref = sf.fft(cri, axis=1, n=padd)[:, :padd // 2]
-                    else:
-                        fref = sf.fft(cri, n=padd)[:padd // 2]
-
-                    fcur2 = np.real(fcur) ** 2 + np.imag(fcur) ** 2
-                    fcur2 = fcur2.astype(float)
-                    fref2 = np.real(fref) ** 2 + np.imag(fref) ** 2
-                    fref2 = fref2.astype(float)
-
-                    X = fref * fcur.conj()
-                    if smoothing_half_win != 0:
-                        # Vectorized smoothing: one fftconvolve call per array
-                        # instead of a Python loop over n_times rows (~1.4x faster)
-                        hw = hanningwindow.real
-                        fcur2 = np.sqrt(np.maximum(0.0,
-                            scipy.signal.fftconvolve(
-                                fcur2, hw[np.newaxis, :], mode="same", axes=1)))
-                        if rolling_mode:
-                            # fref2 is 2D (n_times, padd//2)
-                            fref2 = np.sqrt(np.maximum(0.0,
-                                scipy.signal.fftconvolve(
-                                    fref2, hw[np.newaxis, :], mode="same", axes=1)))
-                        else:
-                            fref2 = np.sqrt(np.maximum(0.0,
-                                scipy.signal.convolve(fref2, hw, "same")))
-                        X = scipy.signal.fftconvolve(
-                            X, hanningwindow[np.newaxis, :], mode="same", axes=1)
-                    else:
-                        fcur2 = np.sqrt(fcur2)
-                        fref2 = np.sqrt(fref2)
-
-                    dcs = np.abs(X)
-
-                    # Vectorized coherence and weights (all times at once)
-                    # getCoherence is per-row — inline the formula instead
-                    dcs_r   = dcs[:, index_range]           # (n_times, n_freq)
-                    fref2_r = fref2[index_range] if not rolling_mode else fref2[:, index_range]
-                    fcur2_r = fcur2[:, index_range]
-                    coh = dcs_r / (fref2_r * fcur2_r + 1e-30)  # (n_times, n_freq)
-                    coh = np.clip(np.real(coh), 0.0, 1.0)
-                    MCOH = np.real(np.mean(coh, axis=1))    # (n_times,)
-                    # Weights: w = sqrt(w_coh * sqrt(dcs))
-                    coh_w = np.where(coh >= 0.99, 0.99, coh)
-                    W = np.sqrt(
-                        1.0 / (1.0 / (coh_w ** 2) - 1.0) * np.sqrt(dcs_r)
-                    )                                        # (n_times, n_freq)
-                    W = np.real(W)
-
-                    # Frequency axis and unwrapped phase
-                    v   = np.real(freq_vec[index_range]) * 2 * np.pi  # (n_freq,)
-                    # Unwrap INSIDE the measurement band only — see
-                    # core.compute.mwcs for the full rationale.  Unwrapping
-                    # from DC walks through the sub-freqmin bins, where a
-                    # band-passed CCF carries only filter leakage and the phase
-                    # is essentially random; a cycle slip there adds a constant
-                    # 2*pi*k to every in-band phase, which the origin-forced
-                    # regression below turns into a spurious dt of about k/f.
-                    phi = np.unwrap(
-                        np.angle(X).astype(float)[:, index_range], axis=1
-                    )                                                  # (n_times, n_freq)
-
-                    # Vectorized WLS forced through origin (277x faster than list comprehension)
-                    # ObsPy linear_regression minimises sum(w^2 * residuals^2):
-                    #   m = sum(w^2 * v * phi) / sum(w^2 * v^2)
-                    w2    = W ** 2                           # (n_times, n_freq)
-                    Sw2v2 = (w2 * v[None, :] ** 2).sum(axis=1)   # (n_times,)
-                    Sw2vp = (w2 * v[None, :] * phi).sum(axis=1)
-                    M     = np.where(Sw2v2 != 0, Sw2vp / Sw2v2, 0.0)  # (n_times,)
-                    # Error: sqrt(chi2 / ((n_freq-1) * Sw2v2))  where chi2=sum(w2*(phi-M*v)^2)
-                    resid = phi - M[:, None] * v[None, :]
-                    chi2  = (w2 * resid ** 2).sum(axis=1)
-                    n_freq_valid = index_range.shape[0]
-                    E = np.sqrt(
-                        np.abs(chi2) / max(n_freq_valid - 1, 1) / np.maximum(Sw2v2, 1e-30)
-                    )
-
-                    # exact centre of the window's samples on the lag axis
-                    ti = (taxis[0] + (count * step_samples
-                                      + (window_length_samples - 1) / 2.)
-                          / goal_sampling_rate)
-                    # print("Finished processing t_center=", ti, "s")
-                    output.append((ti, M, E, MCOH))
-                    count += 1
-                    del fcur, fref, fcur2, fref2, cri
-                    del X
-                    del M, E, MCOH
-
-                # Build xarray Dataset: dims (times, taxis, keys)
-                t_centers = np.array([o[0] for o in output])
-                M_arr    = np.stack([o[1] for o in output], axis=1)  # (n_times, n_taxis)
-                E_arr    = np.stack([o[2] for o in output], axis=1)
-                MCOH_arr = np.stack([o[3] for o in output], axis=1)
+                                   (params.mwcs.mwcs_step, goal_sampling_rate, step_samples/goal_sampling_rate))
+                t_centers, M_arr, E_arr, MCOH_arr = mwcs_windows(
+                    data.values, rolling_used if rolling_mode else ref_used,
+                    freqmin, freqmax, goal_sampling_rate, taxis[0],
+                    params.mwcs.mwcs_wlen, params.mwcs.mwcs_step,
+                    smoothing_half_win)
 
                 times_coord = data.times.values
                 ds_out = xr.Dataset(
@@ -405,7 +262,7 @@ def main(loglevel="INFO"):
                 )
                 xr_save_mwcs(params.global_.output_folder, lineage_names, step.step_name,
                               station1, station2, components, mov_stack, taxis, ds_out)
-                del data, output, ds_out
+                del data, ds_out
 
         if missing_ref:
             massive_update_job(db, jobs, "F")
