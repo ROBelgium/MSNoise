@@ -86,10 +86,32 @@ correlated with the stack:
 The best :math:`\varepsilon` is kept and stored so that ``Delta − 1`` is the
 signed dv/v (kernel :func:`~msnoise.s10_stretching.stretching_measure`).
 
-The ``Error`` is the half-width at half-maximum of the
-:math:`CC(\varepsilon)` peak, in dv/v units: a width, not a standard
-deviation. The theoretical rms error, which depends on bandwidth, lag window
-and decorrelation, is given by :footcite:t:`Weaver2011`.
+**Error.** ``Error`` is the half-width at half-maximum of the
+:math:`CC(\varepsilon)` peak (measured from the minimum of the curve over the
+:math:`\pm\varepsilon_{max}` range, interpolated between stretch steps), in
+dv/v units: a width of the peak, not a standard deviation. It is NaN when the
+peak sits at :math:`\pm\varepsilon_{max}` (raise ``stretching_max``).
+
+For comparison, the theoretical rms error of the stretching estimate in a
+lag window :math:`[t_1, t_2]` is (:footcite:t:`Weaver2011`, eq. 20)
+
+.. math::
+
+    \mathrm{rms}(\varepsilon) = \frac{\sqrt{1 - X^2}}{2X}
+        \sqrt{\frac{6\sqrt{\pi/2}\; T}{\omega_c^2\,(t_2^3 - t_1^3)}},
+
+with :math:`X` the correlation coefficient (``Coeff``), :math:`\omega_c` the
+central angular frequency and :math:`T` the inverse of the bandwidth: the
+error falls with a later, longer window, a higher frequency and a higher
+correlation.
+
+**Sign and physics.** A velocity decrease delays the coda in proportion to
+lag (:math:`\delta t / t = -dv/v`): the current CCF is a dilated reference.
+The stretch factor is reported so that ``Delta - 1`` is the signed dv/v.
+Stretching assumes the same relative change at every lag of the window; it
+is robust to decorrelation (shape changes) but biased if the frequency
+content of the noise changes between reference and current — whitening
+(:confval:`stretching.stretching_whiten`) reduces that bias.
 
 With :confval:`stretching.stretching_whiten` the stack and reference are first
 divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).

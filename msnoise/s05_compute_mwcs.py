@@ -72,24 +72,48 @@ How it works
    :caption: The worker, drawn from the ``# flow:`` comments in the code
       (:mod:`msnoise.core.flowchart`).
 
-Both functions (stack and reference) are cut into windows of
-:confval:`mwcs.mwcs_wlen` seconds every :confval:`mwcs.mwcs_step` seconds,
-tapered, and Fourier-transformed. In each window:
+Both functions (stack :math:`c`, reference :math:`r`) are cut into windows of
+:confval:`mwcs.mwcs_wlen` seconds every :confval:`mwcs.mwcs_step` seconds.
+Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
+4 × the next power of two and Fourier-transformed. In each window:
 
-1. The cross-spectrum :math:`X(f) = S(f)\,R^*(f)` and both power spectra are
-   smoothed over frequency; the coherence is
-   :math:`\gamma(f) = |\langle X\rangle| /
-   \sqrt{\langle|S|^2\rangle\langle|R|^2\rangle}`.
-2. A delay shifts the phase linearly with frequency,
-   :math:`\phi(f) = 2\pi f\,\delta t`. The unwrapped phase between
-   :confval:`mwcs.freqmin` and :confval:`mwcs.freqmax` is fitted by a line
-   through the origin with weights
-   :math:`w^2(f)=\frac{\gamma^2}{1-\gamma^2}\sqrt{|X|}` (:math:`\gamma` capped
-   at 0.99);
-   the slope gives :math:`\delta t` (``M``).
-3. The error ``EM`` follows from the coherence and the weights
-   (:footcite:t:`Clarke2011`); ``MCOH`` is the mean coherence in the band.
+1. **Cross-spectrum and coherence.** With :math:`\langle\cdot\rangle` a
+   5-point Hann smoothing over frequency:
 
+   .. math::
+
+       X(f) = \langle R(f)\, C^*(f) \rangle, \qquad
+       \gamma(f) = \frac{|X(f)|}{\sqrt{\langle|R|^2\rangle\,\langle|C|^2\rangle}}.
+
+2. **Delay.** A delay :math:`\delta t` of the current window shifts the phase
+   linearly with frequency, :math:`\phi(f) = \arg X(f) = 2\pi f\,\delta t`.
+   The phase is unwrapped between :confval:`mwcs.freqmin` and
+   :confval:`mwcs.freqmax` and fitted by a line through the origin,
+   :math:`\nu = 2\pi f`:
+
+   .. math::
+
+       \delta t = \frac{\sum_k w_k^2\, \nu_k\, \phi_k}{\sum_k w_k^2\, \nu_k^2},
+       \qquad
+       w_k^2 = \frac{\gamma_k^2}{1-\gamma_k^2}\,\sqrt{|X_k|}
+
+   (:math:`\gamma` capped at 0.99), after :footcite:t:`Clarke2011`. ``M``
+   is :math:`\delta t` (s).
+
+3. **Error and coherence.** ``EM`` is the standard error of the slope,
+   scaled by the weighted residuals of the phase over the :math:`n`
+   frequencies of the band:
+
+   .. math::
+
+       \sigma_{\delta t} = \sqrt{\frac{\sum_k w_k^2 (\phi_k - \nu_k\,\delta t)^2}
+           {(n-1)\sum_k w_k^2\, \nu_k^2}};
+
+   ``MCOH`` is the mean of :math:`\gamma` in the band.
+
+The band must hold at least two frequency bins of the padded window, else the
+step stops with an error; ``msnoise config check`` warns when a window is
+shorter than one period of :confval:`mwcs.freqmin` (``mwcs.wlen``).
 Windows with no usable coherence give NaN. The kernel is
 :func:`msnoise.core.compute.mwcs_windows` (also used by the benchmark
 notebook). With :confval:`mwcs.mwcs_whiten` the stack and reference are first

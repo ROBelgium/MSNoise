@@ -53,10 +53,23 @@ How it works
    :caption: The worker, drawn from the ``# flow:`` comments in the code
       (:mod:`msnoise.core.flowchart`).
 
-Each :confval:`psd.psd_ppsd_length` window (overlap
-:confval:`psd.psd_ppsd_overlap`) is cut into 13 segments of
-:math:`n` = ``prev_pow_2(length·fs/4)`` samples, which are averaged
-(:math:`T_{seg} = n/f_s`). The spectrum is then smoothed over
+**PSD of one window** (Welch's method, as ObsPy's PPSD,
+:footcite:t:`McNamara2004`). Each :confval:`psd.psd_ppsd_length` window
+(overlap :confval:`psd.psd_ppsd_overlap`) is cut into 13 segments of
+:math:`n` = ``prev_pow_2(length·fs/4)`` samples (75 % overlap,
+:math:`T_{seg} = n/f_s`), each detrended and tapered; their periodograms are
+averaged. The instrument response :math:`I(f)` is divided out and the result
+converted to acceleration:
+
+.. math::
+
+    P_a(f) = \frac{(2\pi f)^2\, \langle |X(f)|^2 \rangle}{|I(f)|^2}
+        \;\;\text{(velocity response)}, \qquad
+    \mathrm{dB} = 10 \log_{10} \frac{P_a(f)}{1\ (\mathrm{m/s^2})^2/\mathrm{Hz}}.
+
+with :math:`\langle |X(f)|^2 \rangle` the averaged one-sided periodogram of
+the counts (a density, per Hz). The noise models of :footcite:t:`Peterson1993`
+(NLNM, NHNM) are in the same unit. The spectrum is then smoothed over
 :math:`w` = :confval:`psd.psd_ppsd_period_smoothing_width_octaves` around
 periods spaced by :confval:`psd.psd_ppsd_period_step_octaves`. Above
 

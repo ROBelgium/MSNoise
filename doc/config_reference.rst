@@ -1225,7 +1225,7 @@ Configuration set category: ``wavelet``
 
    str · default ``('Morlet',6.)``
 
-   Mother wavelet and its parameter, e.g. ('Morlet', 6.) (6 = number of oscillations).
+   Mother wavelet and its parameter, e.g. ('Morlet', 6.) (6 = non-dimensional central angular frequency ω0; Torrence & Compo tabulate their constants for 6).
 
 .. _param-wavelet-wct_compute_dtt:
 

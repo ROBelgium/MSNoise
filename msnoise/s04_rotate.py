@@ -48,11 +48,49 @@ Check
 How it works
 ------------
 
-:func:`msnoise.core.rotation.rotate_ccf_tensor` rotates the tensor with the
-azimuth at each station. Inter-station pairs use the azimuth from A to B at
-station A and the back-azimuth + 180° at station B, so that R points along
-the A→B great circle at both stations (:footcite:t:`Lin2008`). Single-station
-pairs (A:A) use :confval:`cc.rotation_azimuth_single_station` on both sides.
+**Tensor.** For a pair A:B the nine CCFs form, at each lag :math:`\tau`,
+the tensor :math:`C_{kl}(\tau)` = correlation of component :math:`k` at A
+with component :math:`l` at B, :math:`k, l \in \{Z, E, N\}`.
+
+**Rotation.** At a station with azimuth :math:`\theta` (clockwise from
+north), radial and transverse components are
+
+.. math::
+
+    u_R = \sin\theta\, u_E + \cos\theta\, u_N, \qquad
+    u_T = \cos\theta\, u_E - \sin\theta\, u_N,
+
+i.e. :math:`u' = M(\theta)\,u` with
+
+.. math::
+
+    M(\theta) = \begin{pmatrix} 1 & 0 & 0 \\
+        0 & \sin\theta & \cos\theta \\
+        0 & \cos\theta & -\sin\theta \end{pmatrix}
+    \quad \text{over } (Z, E, N).
+
+The correlation is bilinear in the two traces and the stack is linear, so the
+rotated tensor is
+
+.. math::
+
+    C'(\tau) = M(\theta_A)\; C(\tau)\; M(\theta_B)^{\mathsf T}
+
+(:func:`msnoise.core.rotation.rotate_ccf_tensor`). :math:`\theta_A` is the
+azimuth from A to B; :math:`\theta_B` is the back-azimuth at B + 180°, so that
+R points along the A→B great circle at both stations (:footcite:t:`Lin2008`).
+Single-station pairs (A:A) use :confval:`cc.rotation_azimuth_single_station`
+on both sides.
+
+**Validity.** Rotating after correlation equals rotating the traces before it
+only if every step before is linear and the same on Z, E and N: response
+removal and band-pass are fine; clipping, one-bit / RAMN, per-component
+whitening, the Wiener filter and non-linear stacks (PWS) are not. E and N must
+have the same gain and point east and north.
+
+**Reading.** On TT the Love waves; on ZZ, ZR, RZ, RR the Rayleigh waves; ZT,
+TZ, RT, TR are near zero for a laterally homogeneous medium and an isotropic
+noise field.
 
 .. footbibliography::
 """
