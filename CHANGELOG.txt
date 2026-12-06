@@ -69,6 +69,11 @@ Rolling references: dv/v reconstructed (2026-12-06):
 * Check: rolling reference with dvv_reconstruct=N (warning); bad anchor
   period (error).
 * Docs: "Rolling references" (equations) and a notebook with synthetics.
+* New ``msnoise reset ... -a --clear``: also deletes the results of the
+  reset steps (asks first; -y to skip). Results are merged into existing
+  files, so a change that writes fewer times (reference, moving stack,
+  period) left the old values of the other times; ``msnoise config set``
+  now mentions it.
 
 No compatibility layer (2026-12-05):
 

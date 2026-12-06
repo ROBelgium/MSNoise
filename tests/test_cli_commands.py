@@ -11,8 +11,9 @@ from msnoise.scripts.msnoise import cli
 TESTDATA = os.environ.get("MSNOISE_TESTDATA", "/tmp/msnoise-testdata")
 
 
-def run(*args, ok=True):
-    res = CliRunner().invoke(cli, list(args), obj={}, catch_exceptions=False)
+def run(*args, ok=True, input=None):
+    res = CliRunner().invoke(cli, list(args), obj={}, catch_exceptions=False,
+                             input=input)
     if ok is True:
         assert res.exit_code == 0, (args, res.output)
     elif ok is False:
@@ -356,3 +357,30 @@ def test_db_upgrade_removes_obsolete_params(proj):
     db = connect()
     assert db.query(Config).filter(Config.name == "wct_maxdt").count() == 0
     db.close()
+
+
+def test_reset_clear(proj):
+    out = proj / "OUTPUT"
+    keep = [out / "preprocess_1" / "_output",
+            out / "preprocess_1" / "cc_1" / "filter_1" / "stack_1" / "_output"]
+    gone = [out / "preprocess_1" / "cc_1" / "filter_1" / "stack_1" / "refstack_1"
+            / "mwcs_1" / "_output",
+            out / "preprocess_1" / "cc_1" / "filter_1" / "refstack_1" / "_output"]
+    for d in keep + gone:
+        d.mkdir(parents=True)
+        (d / "x.nc").write_text("x")
+    run("reset", "refstack_1", "--clear", ok=False)            # needs -a
+    run("reset", "refstack_1", "-a", "--rule", "1=1", "--clear", ok=False)
+    res = run("reset", "refstack_1", "-a", "-d", "--clear", input="n\n")
+    assert "Results kept" in res.output and all(d.exists() for d in gone)
+    res = run("reset", "refstack_1", "-a", "-d", "--clear", "-y")
+    assert "Deleted 2 folder(s)" in res.output
+    assert not any(d.exists() for d in gone) and all(d.exists() for d in keep)
+
+
+def test_step_output_dirs_cc_writes_under_filter(tmp_path):
+    from msnoise.core.actions import step_output_dirs
+    d = tmp_path / "preprocess_1" / "cc_1" / "filter_2" / "_output"
+    d.mkdir(parents=True)
+    assert step_output_dirs(str(tmp_path), ["cc_1"]) == [str(d)]
+    assert step_output_dirs(str(tmp_path), ["filter_2"]) == []

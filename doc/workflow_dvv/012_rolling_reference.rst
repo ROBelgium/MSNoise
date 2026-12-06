@@ -115,6 +115,11 @@ Choosing the reference
 - ``ref_end`` must not reach into the current stack: with ``(R, s)`` moving
   stacks use ``ref_end <= -R/s`` (``msnoise config check`` warns), otherwise
   the reference contains the current data and the change is damped.
+- Changing an existing reference set from fixed to rolling (or the
+  offsets): recompute with ``msnoise reset refstack_1 -a -d --clear``. The
+  first ``|ref_end|`` rows get no rolling reference, so without ``--clear``
+  the old fixed-reference values of those rows stay in the files and are
+  taken as measurements.
 - Long series: anchor on a quiet period, and compare pairs with the same
   anchor. Slow changes (seasonal, multi-year) are better measured with a
   fixed reference; a rolling reference follows waveform changes that are not
