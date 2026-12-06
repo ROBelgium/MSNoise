@@ -49,7 +49,7 @@ for _fn in sorted(_glob.glob(os.path.join(_config_dir, "config_*.csv"))):
             _unit = (_row.get("unit") or "").strip()
             _alias = f"{_cat}.{_name}"
             _alias_lines.append(
-                f".. |{_alias}| replace:: ``{_alias}`` : {_defn}"
+                f".. |{_alias}| replace:: :confval:`{_alias}` — {_defn}"
                 + (f" ({_unit}" if _unit else " (")
                 + (f", default={_dflt})" if _dflt and _unit else
                    f"default={_dflt})" if _dflt else ")" if _unit else "")
@@ -131,8 +131,11 @@ for _cat in _REF_CATEGORY_ORDER:
         if _lvl == "essential":
             _line += " · essential"
         _defn = (_r.get("definition") or "").replace("<br>", " ").strip()
-        _ref_lines += [f".. _param-{_cat}-{_name}:", "", f"``{_name}``",
-                       f"   {_line}", "", f"   {_defn}", ""]
+        # a Sphinx configuration-value object: listed by the search (first
+        # hit for "mwcs_wlen"), in the index, and linkable with :confval:
+        _ref_lines += [f".. _param-{_cat}-{_name}:", "",
+                       f".. confval:: {_cat}.{_name}", "", f"   {_line}", "",
+                       f"   {_defn}", ""]
         if (_r.get("depends") or "").strip():
             from msnoise.core.param_docs import depends_text as _dep_text
             _ref_lines += [f"   *{_dep_text(_cat, _name)}*", ""]
@@ -147,6 +150,8 @@ space = " " * 4
 from msnoise.scripts import msnoise as M
 if not os.path.isdir("clickhelp"):
     os.makedirs("clickhelp")
+for _old in _glob.glob(os.path.join("clickhelp", "group-*.rst")):
+    os.remove(_old)      # pages of groups that no longer exist
 
 def write_click_help(fullcommand, help_text):
     fn = "-".join(fullcommand.split(" "))
@@ -159,16 +164,21 @@ def write_click_help(fullcommand, help_text):
     return out
 
 
-def process_command_or_group(out, group, chain):
+def _visible(group):
+    return [(n, c) for n, c in sorted(group.commands.items())
+            if not getattr(c, "hidden", False)]
+
+
+def process_command_or_group(out, group, chain, split=()):
     """Document every visible command (hidden 1.x stubs and aliases are
-    skipped), with its full path in the usage line."""
-    for name in sorted(group.commands):
-        command = group.commands[name]
-        if getattr(command, "hidden", False):
-            continue
+    skipped), with its full path in the usage line. Subgroups whose path is
+    in *split* have a page of their own and are skipped here."""
+    for name, command in _visible(group):
         path = chain + [name]
         if isinstance(command, click.Group):
-            process_command_or_group(out, command, path)
+            if tuple(path) in split:
+                continue
+            process_command_or_group(out, command, path, split)
             continue
         fullcommand = "msnoise " + " ".join(path)
         out.write('%s\n' % fullcommand)
@@ -178,14 +188,62 @@ def process_command_or_group(out, group, chain):
         out.write("\n\n")
 
 
-out = open('clickhelp/msnoise.rst', 'w', encoding='utf-8')
-out.write('Help on the msnoise commands\n')
-out.write('============================\n\n')
-out.write('This page shows all the commands accessible from the command '
-          'line, as printed by ``--help``. Typing a 1.x command name '
-          '(``compute_cc``, ``plot dvv``...) prints its 2.x equivalent.\n\n')
-process_command_or_group(out, M.cli, [])
-out.close()
+def _short(cmd):
+    return (cmd.get_short_help_str(limit=90) or "").replace("|", "/")
+
+
+# One page per command group (``msnoise cc``, ``msnoise cc dtt``…), one for
+# the single top-level commands, and an overview table (clickhelp/msnoise.rst).
+_SPLIT = {("cc", "dtt")}
+_pages = []          # (path tuple, group)
+for _n, _c in _visible(M.cli):
+    if isinstance(_c, click.Group):
+        _pages.append(((_n,), _c))
+for _p in sorted(_SPLIT):
+    _g = M.cli
+    for _w in _p:
+        _g = _g.commands[_w]
+    _pages.append((_p, _g))
+_pages.sort()
+
+for _path, _grp in _pages:
+    _title = "msnoise " + " ".join(_path)
+    with open(os.path.join("clickhelp", "group-" + "-".join(_path) + ".rst"), "w",
+              encoding="utf-8") as out:
+        out.write(f".. _cli_{'_'.join(_path)}:\n\n{_title}\n{'=' * len(_title)}\n\n")
+        out.write((_grp.help or "").split("\n\n")[0].strip() + "\n\n")
+        out.write(".. contents:: Commands\n   :local:\n   :depth: 1\n\n")
+        process_command_or_group(out, _grp, list(_path),
+                                 split={p for p in _SPLIT if p != _path})
+
+with open(os.path.join("clickhelp", "single-commands.rst"), "w",
+          encoding="utf-8") as out:
+    out.write(".. _cli_top:\n\nmsnoise (single commands)\n=========================\n\n")
+    out.write("Commands that are not in a group.\n\n.. contents:: Commands\n   :local:\n   :depth: 1\n\n")
+    for _n, _c in _visible(M.cli):
+        if isinstance(_c, click.Group):
+            continue
+        _full = "msnoise " + _n
+        out.write(f"{_full}\n{'-' * len(_full)}\n")
+        out.write(write_click_help(_full, _c.get_help(click.Context(_c, info_name=_full))))
+        out.write("\n\n")
+
+with open('clickhelp/msnoise.rst', 'w', encoding='utf-8') as out:
+    out.write('.. _cli_reference:\n\nCommand reference\n=================\n\n')
+    out.write('Every command, as printed by ``--help``, one page per group. '
+              'Typing a 1.x command name (``compute_cc``, ``plot dvv``...) '
+              'prints its 2.x equivalent.\n\n')
+    out.write('.. list-table::\n   :header-rows: 1\n   :widths: 30 70\n\n'
+              '   * - Command\n     - What it does\n')
+    out.write('   * - :ref:`msnoise … <cli_top>`\n     - Single commands: '
+              + ", ".join(f"``{n}``" for n, c in _visible(M.cli)
+                          if not isinstance(c, click.Group)) + '\n')
+    for _path, _grp in _pages:
+        out.write(f"   * - :ref:`msnoise {' '.join(_path)} <cli_{'_'.join(_path)}>`\n"
+                  f"     - {_short(_grp)}\n")
+    out.write('\n.. toctree::\n   :hidden:\n\n   single-commands\n')
+    for _path, _ in _pages:
+        out.write(f"   group-{'-'.join(_path)}\n")
 
 out = open('contributors.rst', 'w', encoding='utf-8')
 out.write('Contributors\n')
@@ -206,6 +264,7 @@ out.close()
 # coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
     'sphinxcontrib.jquery',  # re-injects jQuery for RTD theme (Sphinx 8+/RTD 3+ dropped it)
+    'sphinx_copybutton',     # copy button on code blocks (prompts stripped)
     'sphinx.ext.intersphinx',
     'sphinx.ext.autodoc',
     'sphinx.ext.coverage',
@@ -399,6 +458,22 @@ html_logo = ".static/msnoise.png"
 # pixels large.
 html_favicon = ".static/favicon.png"
 
+# copy button: leave out shell / Python prompts and outputs
+copybutton_prompt_text = r"\$ |>>> |\.\.\. "
+copybutton_prompt_is_regexp = True
+copybutton_only_copy_prompt_lines = False
+
+html_js_files = ['versions.js', 'a11y.js']
+
+# linkcheck (weekly CI job .github/workflows/linkcheck.yml)
+linkcheck_timeout = 20
+linkcheck_retries = 2
+linkcheck_ignore = [r"https?://(localhost|127\.0\.0\.1)", r"https://docs\.msnoise\.org"]
+linkcheck_anchors = False
+
+# objects (functions, confval…) are not listed in the sidebar
+toc_object_entries = False
+
 html_css_files = [
     'my-styles.css',
 ]
@@ -564,3 +639,114 @@ texinfo_documents = [
 # # See https://github.com/ryan-roemer/sphinx-bootstrap-theme
 # def setup(app):
 #     app.add_stylesheet('my-styles.css')
+
+
+# ── `.. msnoise-params:: <category> [<category> …]` ──────────────────────────
+# Lists the parameters of config categories as links to their definitions
+# (essential first). Used by the step docstrings so the parameter lists stay
+# complete and in sync with the config CSVs.
+from docutils.parsers.rst import Directive as _Directive
+from docutils.statemachine import StringList as _StringList
+from docutils import nodes as _nodes
+
+
+def _param_rows(cat):
+    fn = os.path.join(_config_dir, f"config_{cat}.csv")
+    with open(fn, encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+class _ParamsDirective(_Directive):
+    required_arguments = 1
+    optional_arguments = 20
+    option_spec = {"only": lambda s: [x.strip() for x in s.split(",") if x.strip()]}
+
+    def run(self):
+        only = self.options.get("only")
+        lines = []
+        for cat in self.arguments:
+            rows = _param_rows(cat)
+            if only:
+                rows = [r for r in rows if f"{cat}.{r['name'].strip()}" in only
+                        or r["name"].strip() in only]
+            rows.sort(key=lambda r: (r.get("level") or "") != "essential")
+            for r in rows:
+                name = r["name"].strip()
+                dflt = (r.get("default") or "").strip()
+                unit = (r.get("unit") or "").strip()
+                defn = (r.get("definition") or "").strip().replace("<br>", " ")
+                tail = ", ".join(x for x in (f"default ``{dflt}``" if dflt else "", unit) if x)
+                lines.append(f"* :confval:`{cat}.{name}` — {defn}" + (f" ({tail})" if tail else ""))
+        node = _nodes.container()
+        self.state.nested_parse(_StringList(lines, source="msnoise-params"),
+                                self.content_offset, node)
+        return node.children
+
+
+
+
+# ── `.. msnoise-flow:: <module.function>` ───────────────────────────────────
+# Flow chart drawn from the `# flow:` comments of a function
+# (msnoise.core.flowchart). Options: :title: (start box), :caption:.
+from docutils.parsers.rst import directives as _directives
+
+
+class _FlowDirective(_Directive):
+    required_arguments = 1
+    option_spec = {"title": _directives.unchanged, "caption": _directives.unchanged}
+
+    def run(self):
+        from msnoise.core.flowchart import flow_dot, flow_comments, _resolve
+        qual = self.arguments[0]
+        dot = flow_dot(qual, self.options.get("title"))
+        _, marks = flow_comments(_resolve(qual))
+        alt = (f"Flow chart of {qual}: "
+               + "; ".join(m.lstrip("?> ").strip() for m in marks.values()))
+        lines = [".. graphviz::", "   :align: center",
+                 f"   :alt: {alt.replace(chr(10), ' ')}"]
+        if "caption" in self.options:
+            lines.append(f"   :caption: {self.options['caption']}")
+        lines.append("")
+        lines += ["   " + l for l in dot.split("\n")]
+        node = _nodes.container(classes=["msnoise-flow"])
+        self.state.nested_parse(_StringList(lines, source=qual), self.content_offset, node)
+        return node.children
+
+
+
+# ── `.. msnoise-checks::` — catalogue of msnoise config check issues ─────────
+def _rst_esc(t):
+    import re as _re
+    t = t.replace("\\", "\\\\")
+    for ch in "*`|":
+        t = t.replace(ch, "\\" + ch)
+    return _re.sub(r"(\w)_(\W|$)", r"\1\\_\2", t)
+
+
+class _ChecksDirective(_Directive):
+    def run(self):
+        from msnoise.core.checks import catalog
+        groups = {}
+        for i in catalog():
+            groups.setdefault(i["code"], []).append(i)
+        lines = []
+        for code, items in groups.items():
+            lines += [f"``{code}``"]
+            seen = set()
+            for i in items:
+                key = (i["level"], i["message"], i["fix"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                fix = f" *Fix:* {_rst_esc(i['fix'].strip())}" if i["fix"].strip() else ""
+                lines += [f"   - **{i['level']}** — {_rst_esc(i['message'].strip())}{fix}"]
+            lines += [""]
+        node = _nodes.container(classes=["msnoise-checks"])
+        self.state.nested_parse(_StringList(lines, source="msnoise-checks"),
+                                self.content_offset, node)
+        return node.children
+
+def setup(app):
+    app.add_directive("msnoise-params", _ParamsDirective)
+    app.add_directive("msnoise-flow", _FlowDirective)
+    app.add_directive("msnoise-checks", _ChecksDirective)

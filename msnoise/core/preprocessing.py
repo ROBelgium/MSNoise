@@ -1,40 +1,5 @@
-"""
-Waveform Pre-processing
------------------------
-Pairs are first split and a station list is created. The database is then
-queried to get file paths. For each station, all files potentially containing
-data for the day are opened. The traces are then merged and split, to obtain
-the most continuous chunks possible. If a chunk is not aligned on the
-sampling grid (its start is not a whole multiple of the sample spacing), it
-is shifted by the fraction of a sample in the frequency domain, without
-taper or demean (:func:`~msnoise.core.signal.check_and_phase_shift`), so the
-chunks join without notches or offset steps. If the gap between two chunks is
-small, compared to
-``preprocess_max_gap``, the gap is filled with interpolated values.
-Larger gaps will not be filled with interpolated values.
-
-Each 1-day long trace is then high-passed (at ``preprocess_highpass`` Hz), then
-if needed, low-passed (at ``preprocess_lowpass`` Hz) and decimated/downsampled.
-Decimation/Downsampling are configurable (``resampling_method``) and users are
-advised testing Decimate. One advantage of Downsampling over Decimation is that
-it is able to downsample the data by any factor, not only integer factors.
-``Resample`` uses libsamplerate's ``sinc_fastest`` converter
-(:footcite:t:`DeCastroLopo2013`, through ``scikits.samplerate``); ``Decimate``
-low-passes and keeps every n-th sample (integer factors only).
-
-If configured, each 1-day long trace is corrected for its instrument response.
-Currently, only dataless seed and inventory XML are supported.
-
-
-.. image:: /.static/preprocessing.png
-    :align: center
-
-
-As from MSNoise 1.5, the preprocessing routine is separated from the compute_cc
-and can be used by plugins with their own parameters. The routine returns a
-Stream object containing all the traces for all the stations/components.
-
-.. footbibliography::
+"""Waveform preprocessing routine (one day, all stations): see
+:mod:`msnoise.s02_preprocessing` for what it does and its parameters.
 """
 
 __all__ = [
@@ -107,12 +72,15 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     do_response    = pp.remove_response
 
     # 1. Phase-shift alignment
+    # flow: Shift each trace onto the sample grid (fraction of a sample, in the frequency domain)
     for i, trace in enumerate(stream):
         stream[i] = check_and_phase_shift(trace)
 
     # 2. Gap detection and filling
     gaps = getGaps(stream)
+    # flow: ? gaps?
     if gaps:
+        # flow: Interpolate gaps up to preprocess_max_gap, keep longer ones
         logger.debug(f" found {len(gaps)} gap(s)")
         max_gap = max_gap_s * stream[0].stats.sampling_rate
         while gaps:
@@ -136,6 +104,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     stream = stream.split()
 
     # 3. Sampling-rate check
+    # flow: Drop traces below cc_sampling_rate or shorter than 4 tapers; detrend and taper the others
     for tr in list(stream):
         if tr.stats.sampling_rate < (cc_sr - 1):
             logger.warning(
@@ -176,10 +145,13 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
         return _sos_cache[sr]
 
     bad_traces = []
+    # flow: High-pass (preprocess_highpass)
     for trace in stream:
         _sos_hp, _sos_lp = _sos_for(trace.stats.sampling_rate)
         trace.data = _sosfiltfilt(_sos_hp, trace.data)
+        # flow: ? sampling rate != cc_sampling_rate?
         if trace.stats.sampling_rate != cc_sr:
+            # flow: Low-pass (preprocess_lowpass), then Resample, Decimate or Lanczos (resampling_method)
             trace.data = _sosfiltfilt(_sos_lp, trace.data)
             if resamp_method == "Resample":
                 if resample is None:
@@ -217,11 +189,14 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     # starts at .00: the CC (sample by sample) then carries a hidden
     # sub-sample delay, which changes when a gap or restart changes the
     # start, and a through-origin dt/t fit reads it as dv/v.
+    # flow: Shift again onto the cc_sampling_rate grid
     for i, trace in enumerate(stream):
         stream[i] = check_and_phase_shift(trace)
 
     # 5. Instrument response removal
+    # flow: ? remove_response?
     if do_response and responses is not None:
+        # flow: Remove the instrument response (response_prefilt)
         try:
             stream.attach_response(responses)
             stream.remove_response(
@@ -323,6 +298,8 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                             MULTIPLEX_files[fn] = _
                         datafiles[station][comp].append(_)
     db.close()
+    # flow: Find the files of each station and component (data availability table)
+    # flow: ? each station and component
     for istation, station in enumerate(stations):
         net, sta, loc = station.split(".")
         for comp in comps:
@@ -368,8 +345,10 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
 
                         traces.append(tr)
                     del st
+                # flow: Read the day from the files
                 stream = Stream(traces=traces)
                 del traces
+                # flow: ? no data?
                 if not(len(stream)):
                     continue
                 try:
@@ -381,10 +360,12 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                 except Exception:
                     logger.debug("Error while merging, continuing anyway")
                     traceback.print_exc()
+                # flow: Merge overlapping traces, split at gaps
                 stream = stream.split()
                 stream.sort()
                 if not len(stream):
                     continue
+                # flow: > msnoise.core.preprocessing.apply_preprocessing_to_stream
                 stream = apply_preprocessing_to_stream(
                     stream, params, responses=responses, logger=logger)
                 if not len(stream):

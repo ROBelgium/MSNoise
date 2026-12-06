@@ -1,20 +1,24 @@
-"""
-This plot shows the cross-correlation functions (CCF) vs time in a very similar
+r"""Plot: interferogram
+-------------------
+
+The same CCFs as an image (lag × time, amplitude in colour): easier to read
+than wiggles for long periods. Look for gaps, sudden changes (instrument,
+station move, clock) and slow drifts of the coda.
+
+.. code-block:: sh
+
+    msnoise cc plot interferogram YA.UV06 YA.UV11
+    msnoise cc plot interferogram YA.UV06 YA.UV11 -mi 2 -c ZE   # second mov_stack, ZE
+
+.. image:: /.static/interferogram.png
+    :alt: Example of msnoise cc plot interferogram: moving stacks of one pair against time, lag on the vertical axis
+
+Data from :ref:`step_stack`.
+
+Options
+~~~~~~~
+
 .. include:: /clickhelp/msnoise-cc-plot-interferogram.rst
-
-manner as on the *ccftime* plot above, but shows an image instead of wiggles.
-The parameters allow to plot the daily or the mov-stacked CCF. Filters and
-components are selectable too. Passing ``--refilter`` allows to bandpass filter
-CCFs before plotting .
-
-
-Example:
-
-``msnoise cc plot interferogram YA.UV06 YA.UV11 -m5`` will plot the ZZ component
-(default), filter 1 (default) and mov_stack 5:
-
-.. image:: ../.static/interferogram.png
-
 """
 # plot interferogram
 import numpy as np

@@ -1,0 +1,187 @@
+# Documentation module: the text below is the page "Getting started" of the
+# MSNoise documentation (rendered by Sphinx automodule). Edit it here.
+r'''.. _getting_started:
+
+Getting started: a first project in 10 steps
+=============================================
+
+This page takes you from an empty folder to a dv/v curve with the default
+settings, using a local waveform archive (SDS) and StationXML files. Every
+command below is run from the **project folder**. Later pages explain each
+step and its parameters in detail.
+
+.. note::
+
+   Coming from MSNoise 1.x? Read :doc:`migration_1x` alongside this page.
+
+1. Install
+----------
+
+Follow :doc:`installation`, then check the installation:
+
+.. code-block:: sh
+
+    msnoise --version
+    msnoise utils bugreport -s -m
+
+2. Create the project
+---------------------
+
+One folder per project. SQLite is fine to start with (use PostgreSQL or
+MySQL for many stations or parallel workers, see :doc:`installation`).
+
+.. code-block:: sh
+
+    mkdir myproject && cd myproject
+    msnoise db init --tech 1 -y
+
+``-y`` accepts the defaults and creates the default workflow: preprocess →
+cc → filter → stack / refstack → MWCS, stretching and wavelet dv/v, plus the
+PSD branch. ``msnoise config show-workflow-graph`` prints it.
+
+3. Point MSNoise to your waveforms
+----------------------------------
+
+.. code-block:: sh
+
+    msnoise datasource set local --uri /path/to/SDS --structure SDS
+    msnoise datasource list
+
+Other layouts: ``BUD``, ``IDDS``, ``PDF`` or a custom pattern; FDSN/EIDA
+services: ``--uri fdsn://https://…`` (see :ref:`workflow`).
+
+4. Import stations and instrument responses
+-------------------------------------------
+
+.. code-block:: sh
+
+    msnoise utils import-stationxml /path/to/stationxml/*.xml
+
+This creates the stations (coordinates, location codes, channels) and saves
+the responses in the ``response_path`` folder for the preprocessing.
+
+Large inventory or archive, few stations: filter the import
+(``-s "BE.UCC,BE.M*" -c "HH?"``), or add the stations by hand with
+``msnoise station add`` before scanning (see :ref:`populate`).
+
+5. Set the period and the key parameters
+----------------------------------------
+
+.. code-block:: sh
+
+    msnoise config set global.startdate 2014-06-20
+    msnoise config set global.enddate   2014-06-22
+    msnoise config set filter.freqmin 0.1
+    msnoise config set filter.freqmax 1.0
+    msnoise config set refstack.ref_begin 2014-06-20
+    msnoise config set refstack.ref_end   2014-06-22
+    msnoise config list filter            # check
+
+Parameter names are ``category.name`` (set 1) or ``category.N.name``.
+To use the responses imported at step 4, also set
+``msnoise config set preprocess.remove_response Y`` (the default ``N`` keeps
+counts). Check the dv/v band of the MWCS step too
+(``mwcs.freqmin``/``mwcs.freqmax``): it must lie inside the filter band.
+
+6. Scan the archive and create the jobs
+---------------------------------------
+
+.. code-block:: sh
+
+    msnoise scan_archive --init
+    msnoise new_jobs --init
+    msnoise info -j
+
+``info -j`` shows the jobs per workflow step (Todo / In progress / Done /
+Failed). Only the first steps have jobs now; the others are created as the
+processing advances.
+
+7. Run
+------
+
+.. code-block:: sh
+
+    msnoise utils run_workflow --dry-run     # what will run, in which order
+    msnoise utils run_workflow
+
+Each step runs until it has no job left. A step marked ⚠ finished with
+Failed jobs: the worker log says why; fix the cause, then
+``msnoise reset <step>`` and run again. Step by step equivalents:
+``msnoise cc preprocess``, ``msnoise cc compute_cc``, ``msnoise cc stack``,
+``msnoise cc stack_refstack``, ``msnoise cc dtt compute_mwcs``, …
+
+8. Where the outputs are
+------------------------
+
+Moving stacks and dv/v are stamped at the **end** of their window (the
+stack of 2014-06-20 is labelled 2014-06-21 00:00).
+
+Everything is written under ``OUTPUT/`` (``global.output_folder``), in one
+folder per workflow step, nested by lineage, e.g.
+``OUTPUT/preprocess_1/cc_1/filter_1/stack_1/_output/1D_1D/ZZ/NET.STA1.LOC_NET.STA2.LOC.nc``.
+Do not parse these paths yourself: use :class:`~msnoise.results.MSNoiseResult`
+(step 9).
+
+9. Look at the results
+----------------------
+
+.. code-block:: sh
+
+    msnoise cc plot ccftime PF.FJS.00 PF.FOR.00
+    msnoise cc dtt dvv plot mwcs_dvv -o dvv.png
+
+.. code-block:: python
+
+    from msnoise.core.db import connect
+    from msnoise.results import MSNoiseResult
+    r = MSNoiseResult.from_ids(connect(), preprocess=1, cc=1, filter=1,
+                               stack=1, refstack=1, mwcs=1, mwcs_dtt=1,
+                               mwcs_dtt_dvv=1)
+    dvv = r.get_dvv(pair_type="CC", components="ZZ", mov_stack=("1D", "1D"))
+
+Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
+
+10. Change something and run again
+----------------------------------
+
+* Change a parameter, then reset the step it belongs to and everything
+  downstream: ``msnoise reset cc -a -d`` (``-a`` all jobs, ``-d``
+  downstream). Changing which pairs exist (``filter.AC``/``SC``/``CC``,
+  ``cc.components_to_compute*``) needs ``msnoise reset preprocess -a -d``.
+* Add a second frequency band:
+
+  .. code-block:: sh
+
+      msnoise config add-band 1.0 2.0     # filter_2 + its own stack, REF, MWCS, stretching, WCT, dv/v
+      msnoise config check
+      msnoise reset cc -a -d              # the cross-correlation step applies the filters
+      msnoise utils run_workflow
+
+  ``add-band`` copies the whole branch of ``filter_1`` and sets every band
+  parameter (MWCS, wavelet, dv/v) of the copy to 1–2 Hz.
+  ``msnoise config remove-band 2`` deletes it again.
+* Check the parameters at any time with ``msnoise config check``: it
+  reports bands outside their filter, lag windows longer than ``maxlag``,
+  missing components, reference periods outside the data, etc.
+  ``run_workflow`` runs it first.
+* Keep the project as a file: ``msnoise db export-yaml project.yaml``;
+  rebuild it elsewhere with
+  ``msnoise db init --tech 1 -y --from-yaml project.yaml``
+  (see :doc:`workflow_000/005_configsets`).
+* Set up, check and follow the project in a browser: ``msnoise admin``
+  (http://127.0.0.1:5000, see :doc:`web_interface`).
+* Radial / transverse components (R, T): compute the 9 Z/E/N combinations
+  (``cc.components_to_compute ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN``), list the
+  rotated ones in ``cc.rotation_components`` (e.g. ``RR,TT``), and rotate
+  the stacked CCFs between the stack and dv/v steps (``cc rotate`` is not
+  run by ``run_workflow``):
+
+  .. code-block:: sh
+
+      msnoise utils run_workflow --until refstack
+      msnoise cc rotate                    # every filter → stack branch
+      msnoise utils run_workflow --from mwcs
+
+  See the rotation pitfalls in :doc:`migration_1x` (amplitude-changing
+  options such as whitening are refused).
+'''

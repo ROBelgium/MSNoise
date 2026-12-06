@@ -1,0 +1,90 @@
+# Documentation module: the text below is the page "Troubleshooting" of the
+# MSNoise documentation (rendered by Sphinx automodule). Edit it here.
+r'''.. _troubleshooting:
+
+Troubleshooting
+===============
+
+Start with these two commands. They answer most questions:
+
+.. code-block:: sh
+
+    msnoise info -j          # jobs per step: To do / In progress / Done / Failed
+    msnoise config check     # parameters that do not work together
+
+Every issue ``config check`` can report, with its fix: :ref:`project_checks`.
+
+A step reports Failed jobs
+--------------------------
+
+``run_workflow`` prints ``⚠ … N job(s) Failed``. The worker log above that
+line says why. Fix the cause, then put the jobs back to To do and run again:
+
+.. code-block:: sh
+
+    msnoise reset mwcs_1          # Failed (and In progress) jobs of mwcs_1
+    msnoise utils run_workflow
+
+When a batch crashes, its jobs are marked Failed and the worker goes on with
+the next jobs. One bad pair does not stop the step.
+
+Jobs stay In progress
+---------------------
+
+A worker was killed (Ctrl-C, out of memory, end of an HPC allocation) while it
+held jobs. ``run_workflow`` says ``N job(s) left In progress``. When no worker
+is running, ``msnoise reset <step>`` puts them back to To do. The web Jobs page
+does the same with *Retry failed/stuck*.
+
+"No REF for …" / refstack jobs Failed
+-------------------------------------
+
+The reference (fixed dates) is built from the moving stacks inside
+``refstack.ref_begin`` … ``ref_end``. Check that:
+
+* the stacks ran first (``run_workflow`` orders them correctly);
+* the reference period has data: ``msnoise config check`` warns when it does not.
+
+Then ``msnoise reset refstack`` and run again.
+
+"Nothing to do"
+---------------
+
+No job is To do. What to run depends on what changed:
+
+* **New data:** ``msnoise scan_archive`` then ``msnoise new_jobs``.
+* **A parameter changed:** ``msnoise reset <step> -a -d``. ``config set``
+  prints this command, with the number of jobs it concerns.
+* **A new set or band:** ``msnoise reset <upstream step> -a -d``. For
+  example, ``msnoise reset cc -a -d`` after ``config add-band``, or
+  ``msnoise reset refstack -a -d`` after copying an MWCS set.
+
+"database is locked" (SQLite)
+-----------------------------
+
+SQLite does not handle several writers well. Run with one worker (no ``-t``),
+or move the project to PostgreSQL/MySQL (see :doc:`installation`, MSNoiseDB)
+for parallel processing.
+
+A dv/v curve in the web Results looks old
+-----------------------------------------
+
+The Results page says *Not up to date* when jobs are still To do or Failed
+in the dv/v step or before it. Run the workflow, or fix the failed jobs.
+
+The modified data of a day are not reprocessed
+----------------------------------------------
+
+``scan_archive --crondays N`` only looks at files changed in the last N
+days. Use ``msnoise scan_archive --init`` to re-scan everything, then
+``msnoise new_jobs``. The changed days are processed again, along with
+everything computed from them (stacks whose window contains them, the
+reference if they fall in its period, dv/v).
+
+Reporting a problem
+-------------------
+
+Include the output of ``msnoise utils bugreport -s -m``, ``msnoise info -j``
+and ``msnoise config check``. Also include the export of the project
+(``msnoise db export-yaml project.yaml``), which holds no data or passwords.
+'''

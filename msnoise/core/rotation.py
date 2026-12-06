@@ -34,7 +34,7 @@ def rotation_matrix(azimuth_deg):
     """3x3 rotation matrix over (Z, E, N): Z unchanged, (E, N) -> (R, T).
 
     ``azimuth_deg`` is a compass azimuth (clockwise from North), as returned
-    by :func:`msnoise.core.stations.get_azimuth`.  T is R rotated 90 deg
+    by ``msnoise.core.stations.get_azimuth``.  T is R rotated 90 deg
     clockwise (same as :func:`obspy.signal.rotate.rotate_ne_rt` with
     ``ba = az + 180``)::
 

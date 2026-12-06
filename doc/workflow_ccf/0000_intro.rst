@@ -1,26 +1,20 @@
-.. include:: ../configs.hrst
-
 .. _workflow_ccf:
 
-*************************************
-Workflow: Cross-Correlation Functions
-*************************************
+Workflow: cross-correlations
+============================
 
-This section presents the CC pipeline, assuming :ref:`workflow`
-(project initialisation) has been completed.
-
-The steps run in this order: ``msnoise cc preprocess`` →
-``msnoise cc compute_cc`` → ``msnoise cc stack`` (moving stacks) →
-``msnoise cc stack_refstack`` (reference stacks, built from the Done stack
-days, so **after** ``cc stack``). ``msnoise utils run_workflow`` runs them
-in the right order for you.
+From the archive to moving stacks and references, after the
+:ref:`project setup <workflow>`. Order: ``msnoise cc preprocess`` →
+``compute_cc`` → ``stack`` → ``stack_refstack`` (the reference is built from
+the stacked days); ``msnoise utils run_workflow`` runs them in order.
 
 .. toctree::
    :maxdepth: 1
 
-   ../workflow_ccf/004b_preprocess
-   ../workflow_ccf/005_compute_cc
-   ../workflow_ccf/005b_plot_ccftime
-   ../workflow_ccf/006_stack
-   ../workflow_ccf/006c_stack_refstack
-   ../workflow_ccf/006b_plot_distance
+   004b_preprocess
+   005_compute_cc
+   005b_plot_ccftime
+   006_stack
+   006c_stack_refstack
+   006d_rotate
+   006b_plot_distance

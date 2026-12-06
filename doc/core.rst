@@ -19,6 +19,9 @@ Configuration & Params
 .. automodule:: msnoise.core.config
    :members:
 
+.. automodule:: msnoise.params
+   :members: MSNoiseParams
+
 Workflow & Jobs
 ---------------
 
@@ -63,6 +66,18 @@ FDSN / EIDA Data Access
 .. automodule:: msnoise.core.fdsn
    :members:
 
+Rotation
+--------
+
+.. automodule:: msnoise.core.rotation
+   :members:
+
+Flow charts
+-----------
+
+.. automodule:: msnoise.core.flowchart
+   :members: flow_dot
+
 Project Archive I/O
 --------------------
 
@@ -74,8 +89,7 @@ Benchmarks and synthetics (``msnoise.demo``)
 
 See :ref:`benchmarks`.
 
-.. automodule:: msnoise.demo
-   :members: defaults
+.. autofunction:: msnoise.demo.defaults
 
 .. automodule:: msnoise.demo.synth
    :members:

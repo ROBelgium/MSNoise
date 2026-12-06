@@ -1,0 +1,40 @@
+name: Documentation links
+
+# Weekly check of the links in the documentation (sphinx linkcheck).
+# Broken links make this run fail; the report is kept as an artifact.
+on:
+  schedule:
+    - cron: "17 5 * * 1"     # Mondays 05:17 UTC
+  workflow_dispatch:
+
+jobs:
+  linkcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install
+        run: |
+          sudo apt-get install -y graphviz
+          pip install -e .
+          pip install -r doc/requirements.txt
+
+      - name: Check links
+        working-directory: doc
+        run: |
+          set -o pipefail
+          sphinx-build -b linkcheck -D nbsphinx_execute=never . .build/linkcheck 2>&1 | tail -40
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linkcheck-report
+          path: doc/.build/linkcheck/output.txt
+          retention-days: 30

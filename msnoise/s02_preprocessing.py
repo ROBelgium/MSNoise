@@ -1,23 +1,84 @@
-"""
-This step preprocesses waveforms using the preprocessing.py module and saves
-the resulting Stream objects to disk in a workflow-aware folder structure.
+r""".. _step_preprocess:
 
-For local/SDS sources, waveforms are read from the archive via
-DataAvailability records.  For FDSN/EIDA sources, waveforms are fetched from
-the remote service using ``get_waveforms_bulk`` and optionally cached as raw
-files (``fdsn_keep_raw=Y``) before preprocessing.
+Preprocessing
+=============
 
-Configuration Parameters
-------------------------
+Reads each station's waveforms for a day, merges them, fills small gaps,
+filters, resamples to :confval:`preprocess.cc_sampling_rate` and optionally
+removes the instrument response. The cross-correlation step reads the result.
 
-* |preprocess.preprocess_components|
-* |preprocess.remove_response|
-* |global.response_path|
-* |global.fdsn_keep_raw|
-* |global.hpc|
+Local or SDS archives are read through the data availability table (filled
+by ``msnoise scan_archive``); FDSN/EIDA sources are fetched with
+``get_waveforms_bulk`` and the raw files optionally kept
+(:confval:`global.fdsn_keep_raw`).
 
-.. automodule:: msnoise.core.preprocessing
+Run
+---
 
+.. code-block:: sh
+
+    msnoise cc preprocess                # msnoise -t 4 cc preprocess: 4 workers
+
+Parameters
+----------
+
+.. msnoise-params:: preprocess
+
+Also used: :confval:`global.response_path`, :confval:`global.fdsn_keep_raw`.
+
+Outputs
+-------
+
+One MiniSEED file per station and day::
+
+    <output_folder>/preprocess_N/_output/<YYYY-MM-DD>/<NET.STA.LOC>.mseed
+
+Check
+-----
+
+- Benchmark: :doc:`/notebooks/nb_unit_01_preprocessing` (gaps, resampling
+  and response on a known signal).
+
+How it works
+------------
+Pairs are first split and a station list is created. The database is then
+queried to get file paths. For each station, all files potentially containing
+data for the day are opened. The traces are then merged and split, to obtain
+the most continuous chunks possible. If a chunk is not aligned on the
+sampling grid (its start is not a whole multiple of the sample spacing), it
+is shifted by the fraction of a sample in the frequency domain, without
+taper or demean (:func:`~msnoise.core.signal.check_and_phase_shift`), so the
+chunks join without notches or offset steps. If the gap between two chunks is
+small, compared to
+:confval:`preprocess.preprocess_max_gap`, the gap is filled with interpolated values.
+Larger gaps will not be filled with interpolated values.
+
+Each 1-day long trace is then high-passed (at :confval:`preprocess.preprocess_highpass` Hz), then
+if needed, low-passed (at :confval:`preprocess.preprocess_lowpass` Hz) and decimated/downsampled.
+Decimation/Downsampling are configurable (:confval:`preprocess.resampling_method`) and users are
+advised testing Decimate. One advantage of Downsampling over Decimation is that
+it is able to downsample the data by any factor, not only integer factors.
+``Resample`` uses libsamplerate's ``sinc_fastest`` converter
+(:footcite:t:`DeCastroLopo2013`, through ``scikits.samplerate``); ``Decimate``
+low-passes and keeps every n-th sample (integer factors only).
+
+If configured, each 1-day long trace is corrected for its instrument response.
+Currently, only dataless seed and inventory XML are supported.
+
+
+.. msnoise-flow:: msnoise.s02_preprocessing.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
+.. msnoise-flow:: msnoise.core.preprocessing.apply_preprocessing_to_stream
+   :title: traces of one station
+   :caption: What is done to the traces of each station (local and FDSN).
+
+The routine itself is :func:`msnoise.core.preprocessing.preprocess`; plugins
+can call it with their own parameters. It returns one Stream with all the
+traces of the day.
+
+.. footbibliography::
 """
 
 import time
@@ -51,7 +112,9 @@ def main(loglevel="INFO"):
     # Avoids re-opening HTTP connections for every day's batch.
     _client_cache = {}
 
+    # flow: ? next day with jobs To do
     while is_next_job_for_step(db, step_category=CATEGORY):
+        # flow: Claim the day's jobs (one per station), mark them In progress
         batch = get_next_lineage_batch(db, step_category=CATEGORY,
                                        group_by="day_lineage", loglevel=loglevel)
         if batch is None:
@@ -76,6 +139,7 @@ def main(loglevel="INFO"):
             raw = params.preprocess.preprocess_components
             components = raw.split(',') if isinstance(raw, str) else (list(raw) if raw else ['Z'])
 
+            # flow: Load the instrument responses (remove_response)
             if params.preprocess.remove_response in ('Y', 'y', True):
                 logger.debug('Pre-loading all instrument responses')
                 responses = preload_instrument_responses(db, return_format="inventory")
@@ -99,8 +163,11 @@ def main(loglevel="INFO"):
             done_jobs  = []
             failed_jobs = []
 
+            # flow: ? each data source
             for (_ds_ref, _remote, _ds), _ds_jobs in _jobs_by_ds.items():
+                # flow: ? remote source (FDSN / EIDA)?
                 if _remote:
+                    # flow: Fetch and preprocess with get_waveforms_bulk (one retry on connection loss)
                     # ── FDSN / EIDA path ─────────────────────────────────────
                     logger.info(
                         f"DataSource {_ds.name!r} is remote ({_ds.uri}) — "
@@ -137,6 +204,7 @@ def main(loglevel="INFO"):
                     # ── Local / SDS path ─────────────────────────────────────
                     _stations = [j.pair for j in _ds_jobs]
                     logger.debug(f"Processing stations (local, DataSource {_ds.name!r}): {_stations}")
+                    # flow: > msnoise.core.preprocessing.preprocess
                     _st = preprocess(_stations, components, goal_day, params,
                                      responses=responses, loglevel=loglevel)
                     _ids = {f"{tr.stats.network}.{tr.stats.station}.{tr.stats.location}"
@@ -146,11 +214,13 @@ def main(loglevel="INFO"):
                     stream += _st
 
             # ── Write per-station output files ───────────────────────────────
+            # flow: Write one MiniSEED per station
             if stream:
                 saved_files = save_preprocessed_streams(
                     stream, output_dir, step_name, goal_day)
                 logger.info(f"Saved {len(saved_files)} preprocessed file(s)")
 
+            # flow: Mark jobs Done (Failed: station missing), create the cc jobs
             if done_jobs:
                 massive_update_job(db, done_jobs, "D")
             if failed_jobs:

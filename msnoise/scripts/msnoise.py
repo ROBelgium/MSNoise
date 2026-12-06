@@ -689,7 +689,9 @@ def station_list(patterns, only_used):
               help="Latitude (DEG) or northing (UTM).")
 @click.option("--altitude", type=float, default=0.0, help="Altitude, m.")
 @click.option("--coordinates", type=click.Choice(["DEG", "UTM"]),
-              default="DEG", show_default=True)
+              default="DEG", show_default=True,
+              help="Units of x and y: degrees (longitude, latitude) or UTM "
+                   "metres (easting, northing).")
 @click.option("--source", default=None,
               help="Data source name or id (default: the project default).")
 @click.option("--unused", is_flag=True, help="Add with used=N.")
@@ -2674,8 +2676,11 @@ def cc():
 def preprocess(ctx):
     """Run the preprocessing jobs (preprocess_N).
 
-    Parallel workers and verbosity are top-level options:
-    'msnoise -t 4 -v cc preprocess'.
+    Reads each station's data of a day, fills small gaps, filters, resamples
+    to cc_sampling_rate and removes the instrument response (if set); writes
+    one MiniSEED file per station and day. Parallel workers and verbosity are
+    top-level options: 'msnoise -t 4 -v cc preprocess'.
+    Documentation: https://docs.msnoise.org/latest/workflow_ccf/004b_preprocess.html
     """
     from ..s02_preprocessing import main
     run_threaded(main, ctx)
@@ -2688,7 +2693,13 @@ def preprocess(ctx):
                    'without write conflicts (recommended for >50 stations).')
 @click.pass_context
 def cc_compute_cc(ctx, chunk_size):
-    """Compute the cross-correlation jobs (cc_N)."""
+    """Compute the cross-correlation jobs (cc_N).
+
+    Correlates the preprocessed traces of every pair in corr_duration windows
+    for each filter (CC or PCC, whitening as set in cc), and stacks the windows
+    into daily CCFs. Done days create the stack jobs.
+    Documentation: https://docs.msnoise.org/latest/workflow_ccf/005_compute_cc.html
+    """
     from ..s03_compute_no_rotation import main
     run_threaded(main, ctx, chunk_size=chunk_size)
 
@@ -2722,6 +2733,7 @@ def cc_stack(ctx, ref, mov, step):
 
     Reference stacks are computed by 'msnoise cc stack_refstack', which
     must run AFTER this command (it reads the Done stack days).
+    Documentation: https://docs.msnoise.org/latest/workflow_ccf/006_stack.html
     """
     if ref:
         click.secho(
@@ -2749,6 +2761,8 @@ def cc_stack_refstack(ctx):
 
     - Negative integer (e.g. -5)  -> Mode B: no file written; rolling reference
       computed on-the-fly inside the MWCS/stretching/WCT workers.
+
+    Documentation: https://docs.msnoise.org/latest/workflow_ccf/006c_stack_refstack.html
     """
     from ..s04_stack_refstack import main
     run_threaded(main, ctx)
@@ -2991,7 +3005,13 @@ def dtt():
 @dtt.command(name='compute_mwcs')
 @click.pass_context
 def dtt_compute_mwcs(ctx):
-    """Compute the MWCS jobs (mwcs_N)"""
+    """Compute the MWCS jobs (mwcs_N).
+
+    Delay, error and coherence between each moving stack and the reference,
+    in sliding lag windows (mwcs_wlen, mwcs_step) between mwcs freqmin and
+    freqmax. Next: 'msnoise cc dtt compute_mwcs_dtt'.
+    Documentation: https://docs.msnoise.org/latest/workflow_dvv/007_compute_mwcs.html
+    """
     from ..s05_compute_mwcs import main
     run_threaded(main, ctx)
 
@@ -2999,7 +3019,13 @@ def dtt_compute_mwcs(ctx):
 @dtt.command(name='compute_mwcs_dtt')
 @click.pass_context
 def dtt_compute_dtt(ctx):
-    """Compute dt/t from the MWCS results (mwcs_dtt_N)"""
+    """Compute dt/t from the MWCS results (mwcs_dtt_N).
+
+    Weighted fits of the MWCS delays against lag in the coda window
+    (dtt_minlag, dtt_width; limits dtt_mincoh, dtt_maxerr, dtt_maxdtt), with
+    and without intercept. Next: 'msnoise cc dtt dvv compute_mwcs_dtt_dvv'.
+    Documentation: https://docs.msnoise.org/latest/workflow_dvv/008_compute_dtt.html
+    """
     from ..s06_compute_mwcs_dtt import main
     run_threaded(main, ctx)
 
@@ -3007,7 +3033,13 @@ def dtt_compute_dtt(ctx):
 @dtt.command(name='compute_stretching')
 @click.pass_context
 def dtt_compute_stretching2(ctx):
-    """Compute the stretching jobs (stretching_N)"""
+    """Compute the stretching jobs (stretching_N).
+
+    dv/v of each moving stack from the stretch of the reference coda that
+    best matches it (stretching_max, stretching_nsteps, lag window).
+    Next: 'msnoise cc dtt dvv compute_stretching_dvv'.
+    Documentation: https://docs.msnoise.org/latest/workflow_dvv/011_compute_stretching.html
+    """
     from ..s10_stretching import main
     run_threaded(main, ctx)
 
@@ -3015,14 +3047,26 @@ def dtt_compute_stretching2(ctx):
 @dtt.command(name='compute_wct')
 @click.pass_context
 def dtt_compute_wct(ctx):
-    """Compute the wavelet coherence jobs (wavelet_N)"""
+    """Compute the wavelet coherence jobs (wavelet_N).
+
+    Wavelet coherence between each moving stack and the reference: delay per
+    frequency and lag. With wct_compute_dtt = Y (default) also the dt/t of
+    every wavelet_dtt set, in the same pass.
+    Next: 'msnoise cc dtt dvv compute_wavelet_dtt_dvv'.
+    Documentation: https://docs.msnoise.org/latest/workflow_dvv/010_compute_wct.html
+    """
     from ..s08_compute_wct import main
     run_threaded(main, ctx)
 
 @dtt.command(name='compute_wct_dtt')
 @click.pass_context
 def dtt_compute_wct_dtt(ctx):
-    """Compute dt/t from the wavelet results (wavelet_dtt_N)"""
+    """Compute dt/t from the wavelet results (wavelet_dtt_N).
+
+    Only needed when wct_compute_dtt = N (the wavelet step stored the WCT
+    arrays): dt/t per frequency in the coda window.
+    Documentation: https://docs.msnoise.org/latest/workflow_dvv/010b_compute_wct_dtt.html
+    """
     from ..s09_compute_wct_dtt import main
     run_threaded(main, ctx)
 
@@ -3041,7 +3085,10 @@ def dtt_dvv():
 @dtt_dvv.command(name='compute_mwcs_dtt_dvv')
 @click.pass_context
 def dtt_dvv_compute_mwcs(ctx):
-    """Aggregate MWCS dv/v across station pairs (mwcs_dtt_dvv step)."""
+    """Aggregate MWCS dv/v across station pairs (mwcs_dtt_dvv step).
+
+    Documentation: https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
+    """
     from ..s07_compute_dvv import main
     run_threaded(main, ctx, "mwcs_dtt_dvv")
 
@@ -3049,7 +3096,10 @@ def dtt_dvv_compute_mwcs(ctx):
 @dtt_dvv.command(name='compute_stretching_dvv')
 @click.pass_context
 def dtt_dvv_compute_stretching(ctx):
-    """Aggregate Stretching dv/v across station pairs (stretching_dvv step)."""
+    """Aggregate Stretching dv/v across station pairs (stretching_dvv step).
+
+    Documentation: https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
+    """
     from ..s07_compute_dvv import main
     run_threaded(main, ctx, "stretching_dvv")
 
@@ -3057,7 +3107,11 @@ def dtt_dvv_compute_stretching(ctx):
 @dtt_dvv.command(name='compute_wavelet_dtt_dvv')
 @click.pass_context
 def dtt_dvv_compute_wct(ctx):
-    """Aggregate WCT dv/v across station pairs (wavelet_dtt_dvv step). Supports multi-band extraction."""
+    """Aggregate WCT dv/v across station pairs (wavelet_dtt_dvv step).
+
+    The dv/v of each pair is the mean or median over dvv_freqmin…dvv_freqmax.
+    Documentation: https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
+    """
     from ..s07_compute_dvv import main
     run_threaded(main, ctx, "wavelet_dtt_dvv")
 
@@ -3250,7 +3304,11 @@ def qc():
 @click.pass_context
 def qc_compute_psd(ctx, chunk_size):
     """Compute the PSD jobs (psd_N), saved as NetCDF files.
-       Based on New or Modified files identified by the new_jobs step."""
+
+    Probabilistic PSDs (ObsPy PPSD) per station, channel and day, from the
+    days that new_jobs found new or modified.
+    Documentation: https://docs.msnoise.org/latest/workflow_psd/009_compute_psd.html
+    """
     from ..s20_psd_compute import main
     run_threaded(main, ctx, chunk_size=chunk_size)
 
@@ -3284,7 +3342,10 @@ def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
 @qc.command(name='compute_psd_rms')
 @click.pass_context
 def qc_compute_rms(ctx):
-    """Compute the RMS in frequency bands from the PSDs (psd_rms_N)."""
+    """Compute the RMS in frequency bands from the PSDs (psd_rms_N).
+
+    Documentation: https://docs.msnoise.org/latest/workflow_psd/010_compute_psd_rms.html
+    """
     from ..s21_psd_compute_rms import main
     run_threaded(main, ctx)
 

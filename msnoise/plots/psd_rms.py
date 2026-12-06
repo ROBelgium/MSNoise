@@ -1,6 +1,6 @@
 """
-PSD-RMS Visualisation
-=====================
+Plot: PSD RMS (noise levels)
+----------------------------
 
 Plots derived from the ``psd_rms`` workflow step: time-series, clock plots,
 hour-maps, grid-maps, and daily stacks.  Ported and adapted from the

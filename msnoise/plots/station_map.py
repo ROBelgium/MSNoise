@@ -1,20 +1,20 @@
-"""
-This plots a station map using PyGMT.
+r"""Plot: station map
+-----------------
+
+The stations used, on a map (PyGMT), and an interactive HTML map (Leaflet).
+Needs the station coordinates (:ref:`populate`).
+
+.. code-block:: sh
+
+    msnoise plot station_map
+
+.. image:: /.static/station_map.png
+    :alt: Example of msnoise plot station_map: stations on a map
+
+Options
+~~~~~~~
 
 .. include:: /clickhelp/msnoise-plot-station_map.rst
-
-Example:
-
-``msnoise plot station_map`` :
-
-.. image:: ../.static/station_map.png
-
-It will also generate a HTML file showing the stations on the Leaflet Mapping
-Service:
-
-.. raw:: html
-
-    <iframe src="_static/station_map.html" width=800 height=400></iframe>
 """
 
 import datetime
