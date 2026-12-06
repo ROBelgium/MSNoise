@@ -54,6 +54,7 @@ with the exact commands at each stage.
     papers
     how_tos
     troubleshooting
+    benchmarks
     notebooks/index
 
 How to read and work with computed results in notebooks and scripts, plus
