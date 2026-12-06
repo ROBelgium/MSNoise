@@ -702,7 +702,12 @@ def main(loglevel="INFO", chunk_size=0):
         logger.debug("Starting slides")
         start_processing = time.time()
         allcorr = {}
-        for tmp in stream.slide(params.cc.corr_duration,
+        # windows of exactly corr_duration * fs samples: slide() keeps both
+        # ends, so a corr_duration-long window had one sample more than
+        # the data period (shared with the next window), and the last
+        # window of the day was lost for every station without the next
+        # day's 00:00:00 sample (traces of unequal length are dropped below)
+        for tmp in stream.slide(params.cc.corr_duration - dt,
                                 params.cc.corr_duration * (1 - params.cc.overlap)):
             logger.debug("Processing %s - %s" % (tmp[0].stats.starttime,
                                                  tmp[0].stats.endtime))
@@ -814,8 +819,13 @@ def main(loglevel="INFO", chunk_size=0):
 
             tmptime = tmp[0].stats.starttime.datetime
             thisdate = tmptime.strftime("%Y-%m-%d")
-            tmptime = tmp[0].stats.endtime.datetime
-            thistime = tmptime.strftime("%Y-%m-%d %H:%M:%S")
+            # window label = its nominal END (start + corr_duration): the
+            # stack step bins labels with closed="right", so a stack
+            # labelled L holds the windows ending in (L - step, L]. (The
+            # trimmed endtime was used: 00:30:00 or 00:29:59.95 depending
+            # on whether slide kept the boundary sample.)
+            thistime = (tmp[0].stats.starttime + params.cc.corr_duration
+                        ).datetime.isoformat(sep=" ")
 
             # freq_vec depends only on nfft/dt — constant across filters.
             freq_vec = sf.fftfreq(nfft, d=dt)[:nfft // 2]

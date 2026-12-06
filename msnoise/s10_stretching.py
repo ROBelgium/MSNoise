@@ -396,7 +396,10 @@ def main(loglevel="INFO"):
                     data = xr_get_ccf(root, lineage_names_mov,
                                       station1, station2, components, mov_stack, taxis)
                 except FileNotFoundError as fullpath:
-                    logger.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
+                    if is_rotated_only(params, components):
+                        logger.warning("%s:%s %s %s: no rotated stack (run 'msnoise cc rotate' for this moving stack); skipped." % (station1, station2, components, mov_stack))
+                    else:
+                        logger.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
                     continue
                 logger.debug("Processing %s:%s m%s %s" % (station1, station2, mov_stack, components))
 
