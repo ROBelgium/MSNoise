@@ -60,9 +60,33 @@ How it works
 
 For each window, the daily CCFs (or the per-window CCFs with
 :confval:`cc.keep_all`) falling in it are stacked with
-:confval:`stack.stack_method`. With :confval:`stack.wienerfilt` ``Y`` a
-Wiener filter is first applied to the CCF time series (lag × day), which
-attenuates isolated spikes and fills short gaps.
+:confval:`stack.stack_method` (below). The stack of window :math:`W` ending at
+label :math:`t` is
+
+.. math::
+
+    s_t(\tau) = \operatorname{stack}\{\, d_j(\tau) : t - W < t_j \le t \,\},
+
+so a label is the end of its window (:ref:`concepts_time_labels`); one stack
+every step.
+
+**Wiener filter** (:confval:`stack.wienerfilt`, :footcite:t:`Hadziioannou2011`;
+SVD variant: :footcite:t:`Moreau2017`). Before stacking, the image of the CCFs
+:math:`d(t_j, \tau)` (date × lag) is filtered with an adaptive 2-D Wiener
+filter over a box of :math:`M \times N` samples
+(:confval:`stack.wiener_mlen` × :confval:`stack.wiener_nlen`):
+
+.. math::
+
+    \hat{d} = \mu + \frac{\max(\sigma^2 - \nu^2,\, 0)}{\sigma^2}\,(d - \mu),
+
+with :math:`\mu` and :math:`\sigma^2` the local mean and variance in the box
+and :math:`\nu^2` the noise variance (the mean of the local variances). Where
+the local variance is close to the noise, the CCF is replaced by its local
+mean; where a coherent arrival stands out, it is kept. Continuous segments
+are filtered separately (no smoothing across data gaps);
+:confval:`stack.wiener_mode` ``adaptive`` uses a centred odd box with
+reflected edges (:func:`~msnoise.core.signal.wiener2d`).
 
 .. _stacking_methods:
 

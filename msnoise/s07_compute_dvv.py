@@ -40,7 +40,7 @@ One NetCDF per moving stack, pair type and component::
 ``pair_type`` is ``CC`` (inter-station), ``SC`` (single station, cross
 components), ``AC`` (autocorrelation) or ``ALL``; ``comp`` is e.g. ``ZZ`` or
 ``ALL`` (see the split parameters). Variables along ``times``: ``mean``,
-``std``, ``n_pairs``, and if enabled ``weighted_mean``, ``weighted_std``,
+``std``, ``median``, ``n_pairs``, and if enabled ``weighted_mean``, ``weighted_std``,
 ``trimmed_mean``, ``trimmed_std``, percentiles. Units: percent if
 :confval:`mwcs_dtt_dvv.dvv_output_percent` is ``Y``. The attribute
 ``dvv_reference`` says how the reference was handled (fixed, rolling
@@ -78,14 +78,36 @@ mean or median (:confval:`wavelet_dtt_dvv.dvv_freq_agg`) of the dv/v between
 :confval:`mwcs_dtt_dvv.dvv_quality_min` (coherence or correlation coefficient)
 are left out.
 
-**Statistics.** At each time, across the pairs:
+**Statistics.** At each time, over the :math:`n` pairs with a value
+:math:`x_i` (dv/v) and an error :math:`\sigma_i`:
 
-- weighted mean with weights :math:`1/\sigma_i^2` (the per-pair errors);
-- trimmed mean: pairs further than :confval:`mwcs_dtt_dvv.dvv_trim_limit`
-  robust sigmas from the median are rejected. The robust sigma is the scaled
-  median absolute deviation (:footcite:t:`RousseeuwCroux1993`) with the
-  small-sample factors of Croux & Rousseeuw (1992); with fewer than 5 pairs
-  nothing is rejected.
+- ``mean``, ``std`` (sample, :math:`n-1`), ``median``, percentiles
+  ``qNN`` (:confval:`mwcs_dtt_dvv.dvv_percentiles`), ``n_pairs``;
+- ``weighted_mean`` and ``weighted_std``, inverse-variance weights:
+
+  .. math::
+
+      \bar{x}_w = \frac{\sum_i w_i x_i}{\sum_i w_i}, \qquad
+      s_w = \sqrt{\frac{\sum_i w_i (x_i - \bar{x}_w)^2}{\sum_i w_i}}, \qquad
+      w_i = \frac{1}{\sigma_i^2}.
+
+  :math:`s_w` is the weighted spread of the pairs, not the error of
+  :math:`\bar{x}_w` (which would be :math:`(\sum_i w_i)^{-1/2}` if the
+  per-pair errors were exact and independent; pairs sharing a station are
+  not independent).
+- ``trimmed_mean`` and ``trimmed_std``: mean and standard deviation of the
+  pairs with :math:`|x_i - \tilde{x}| \le k\,\hat\sigma`, :math:`k` =
+  :confval:`mwcs_dtt_dvv.dvv_trim_limit`, :math:`\tilde{x}` the median and
+
+  .. math::
+
+      \hat\sigma = b_n \cdot 1.4826 \cdot \operatorname{median}_i |x_i - \tilde{x}|,
+
+  the median absolute deviation scaled to a standard deviation for Gaussian
+  data (:footcite:t:`RousseeuwCroux1993`), :math:`b_n` its small-sample
+  correction (:footcite:t:`CrouxRousseeuw1992`). With fewer than 5 pairs
+  nothing is rejected. A mean ± k·std clip could never reject a pair in a
+  small network (:math:`n \le k^2 + 1`); the median-based one can.
 
 **Grouping.** Pairs are split by type with
 :confval:`mwcs_dtt_dvv.dvv_split_pair_type` and by component with

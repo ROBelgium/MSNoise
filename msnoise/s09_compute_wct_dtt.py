@@ -61,17 +61,41 @@ How it works
    :caption: The worker, drawn from the ``# flow:`` comments in the code
       (:mod:`msnoise.core.flowchart`).
 
-At each frequency the lag window starts at :confval:`wavelet_dtt.wct_minlag`
-(after the direct wave if :confval:`wavelet_dtt.wct_lag` is ``dynamic``, using
-:confval:`wavelet_dtt.wct_v`) plus one period, and lasts
-:confval:`wavelet_dtt.wct_codacycles` periods, so it shortens with frequency.
-Points with coherence below :confval:`wavelet_dtt.wct_mincoh` or
-:math:`|\delta t/t|` above :confval:`wavelet_dtt.wct_maxdtt` get zero
-weight; the other weights are the log cross-wavelet amplitude, scaled to
-[0, 1]. A frequency with less than :confval:`wavelet_dtt.wct_min_nonzero` of
-its points weighted gives NaN. The weighted slope of
-:math:`\delta t = -(dv/v)\,t` is the dt/t. Kernel:
+**Lag window.** At frequency :math:`f` (period :math:`T = 1/f`), lags
+:math:`t_0 + T \le |t| \le t_0 + T + N T`, with :math:`t_0` =
+:confval:`wavelet_dtt.wct_minlag` (after the direct wave,
+distance / :confval:`wavelet_dtt.wct_v` + ``wct_minlag``, if
+:confval:`wavelet_dtt.wct_lag` is ``dynamic``) and :math:`N` =
+:confval:`wavelet_dtt.wct_codacycles`. The extra period keeps the wavelet
+(about one period long) in the coda; the window shortens with frequency.
+
+**Weights.** From the cross-wavelet amplitude, log-scaled to [0, 1]:
+
+.. math::
+
+    w(f, t) = \frac{\ln|W_{rc}| - \min \ln|W_{rc}|}{\max \ln|W_{rc}| - \min \ln|W_{rc}|},
+
+set to 0 where :math:`R^2 <` :confval:`wavelet_dtt.wct_mincoh` or
+:math:`|\delta t| > \epsilon_{max} |t|` (:math:`\epsilon_{max}` =
+:confval:`wavelet_dtt.wct_maxdtt`). A frequency with less than
+:confval:`wavelet_dtt.wct_min_nonzero` of its window weighted gives NaN.
+
+**Fit.** At each frequency, through the origin, with :math:`w` as inverse
+standard deviations (as the MWCS fit):
+
+.. math::
+
+    \frac{\delta t}{t}(f) = \frac{\sum_j w_j^2\, t_j\, \delta t_j}{\sum_j w_j^2\, t_j^2},
+    \qquad \frac{dv}{v}(f) = -\frac{\delta t}{t}(f).
+
+The error is the standard error of the slope, scaled by the scatter of the
+residuals (the weights are relative). Kernel:
 :func:`msnoise.core.signal.compute_wct_dtt`.
+
+**Frequency and depth.** Lower frequencies sample deeper (surface-wave
+sensitivity grows with wavelength): dv/v against frequency separates shallow
+from deeper changes, which is the point of the wavelet method
+(:footcite:t:`Mao2020`).
 
 .. footbibliography::
 """
