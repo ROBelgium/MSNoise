@@ -1,15 +1,71 @@
-MSNoise - Documentation
-=======================
+MSNoise
+=======
 
-MSNoise is a Python package for monitoring seismic velocity changes using
-ambient seismic noise.  It automates the full pipeline from raw seismic
-archives to dv/v curves: cross-correlations, stacking, reference computation,
-and relative velocity estimation via MWCS, stretching, or wavelet methods.
+**Monitor seismic velocity changes (dv/v) with ambient seismic noise.**
+MSNoise takes a seismic archive and returns dv/v time series: it computes
+cross-correlations, stacks them, builds references and measures the
+velocity changes with three methods (MWCS, stretching, wavelet coherence).
+It also computes PSDs and noise levels from the same archive.
 
-MSNoise 2.x is a full rewrite built on xarray, with a config-set / lineage
-architecture that makes it easy to run the same data through multiple
-parameter branches without reprocessing from scratch.  Plugins can extend
-or replace any step.
+.. graphviz::
+   :align: center
+   :alt: The MSNoise workflow: archive, preprocessing, cross-correlation,
+         stacks and reference, then MWCS, stretching or wavelet coherence
+         to dv/v; and PSD to RMS noise levels. Click a box to open its page.
+
+   digraph workflow {
+     rankdir=LR; bgcolor="transparent"; nodesep=0.25; ranksep=0.35;
+     node [shape=box, style="rounded,filled", fillcolor="#e8f0fa", color="#4a7ab5",
+           fontname="Helvetica", fontsize=11, target="_top"];
+     edge [color="#4a7ab5", arrowsize=0.6];
+     archive [label="Seismic\narchive", fillcolor="#ffffff", URL="workflow_000/0000_intro.html"];
+     pre  [label="Preprocess", URL="workflow_ccf/004b_preprocess.html"];
+     cc   [label="Cross-\ncorrelate", URL="workflow_ccf/005_compute_cc.html"];
+     stk  [label="Moving stacks\n+ reference", URL="workflow_ccf/006_stack.html"];
+     mwcs [label="MWCS → dt/t", URL="workflow_dvv/007_compute_mwcs.html"];
+     str  [label="Stretching", URL="workflow_dvv/011_compute_stretching.html"];
+     wct  [label="Wavelet\ncoherence", URL="workflow_dvv/010_compute_wct.html"];
+     dvv  [label="dv/v", fillcolor="#24467f", fontcolor="white", URL="workflow_dvv/009_compute_dvv.html"];
+     psd  [label="PSD → RMS", URL="workflow_psd/0000_intro.html"];
+     archive -> pre -> cc -> stk;
+     stk -> mwcs -> dvv; stk -> str -> dvv; stk -> wct -> dvv;
+     archive -> psd;
+   }
+
+Start here
+----------
+
+.. rst-class:: start-paths
+
+- **New to MSNoise?**
+
+  :doc:`installation`, then :doc:`getting_started` — from an empty folder to
+  a dv/v curve in ten commands.
+
+- **Coming from MSNoise 1.x?**
+
+  :doc:`migration_1x` maps the old commands and parameters to 2.x.
+
+- **Want to understand a step?**
+
+  :doc:`workflow_concepts` explains config sets, lineages and jobs;
+  :doc:`benchmarks` shows what each step does to a known input.
+
+- **Looking something up?**
+
+  :doc:`config_reference` (every parameter, also in the search box),
+  :doc:`clickhelp/msnoise` (every command), :doc:`results` (Python access to
+  the outputs).
+
+How these pages are organised
+-----------------------------
+
+- **Getting started** — install, a first project, the concepts.
+- **Workflows** — each step in order: what it does, its parameters, the
+  command that runs it, and the plot that checks it.
+- **Using MSNoise** — reading results, recipes, troubleshooting,
+  benchmarks and example notebooks.
+- **Reference** — parameters, commands, Python API, database tables.
 
 If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 
@@ -17,22 +73,18 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 
 
 .. toctree::
+    :hidden:
     :maxdepth: 2
-    :caption: Getting Started
+    :caption: Getting started
 
     installation
     getting_started
     migration_1x
-    web_interface
     workflow_concepts
-    config_reference
-
-Install MSNoise, run a first project end to end (:doc:`getting_started`),
-or map your MSNoise 1.x habits to 2.x (:doc:`migration_1x`). Then learn the
-2.x concepts — config sets, lineages, and jobs.
-
+    web_interface
 
 .. toctree::
+    :hidden:
     :maxdepth: 2
     :caption: Workflows
 
@@ -41,11 +93,8 @@ or map your MSNoise 1.x habits to 2.x (:doc:`migration_1x`). Then learn the
     workflow_dvv/0000_intro.rst
     workflow_psd/0000_intro.rst
 
-Step-by-step guides from project initialisation to dv/v and PSD outputs,
-with the exact commands at each stage.
-
-
 .. toctree::
+    :hidden:
     :maxdepth: 2
     :caption: Using MSNoise
 
@@ -57,33 +106,20 @@ with the exact commands at each stage.
     benchmarks
     notebooks/index
 
-How to read and work with computed results in notebooks and scripts, plus
-recipes for common tasks and a gallery of worked examples.
-
-
 .. toctree::
+    :hidden:
     :maxdepth: 2
-    :caption: API Reference
+    :caption: Reference
 
+    config_reference
+    clickhelp/msnoise
     core
     api
     table_def
     plugins
 
-Full reference for the Python API, internal modules, database schema, and
-the plugin system.
-
-
 .. toctree::
-    :maxdepth: 1
-    :caption: CLI Reference
-
-    clickhelp/msnoise
-
-Every ``msnoise`` command, its arguments, and options.
-
-
-.. toctree::
+    :hidden:
     :maxdepth: 2
     :caption: Development
 
@@ -91,6 +127,3 @@ Every ``msnoise`` command, its arguments, and options.
     references
     contributors
     releasenotes
-
-
-.. _PDF: http://msnoise.org/doc/MSNoise.pdf

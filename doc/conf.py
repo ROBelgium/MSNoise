@@ -131,8 +131,11 @@ for _cat in _REF_CATEGORY_ORDER:
         if _lvl == "essential":
             _line += " · essential"
         _defn = (_r.get("definition") or "").replace("<br>", " ").strip()
-        _ref_lines += [f".. _param-{_cat}-{_name}:", "", f"``{_name}``",
-                       f"   {_line}", "", f"   {_defn}", ""]
+        # a Sphinx configuration-value object: listed by the search (first
+        # hit for "mwcs_wlen"), in the index, and linkable with :confval:
+        _ref_lines += [f".. _param-{_cat}-{_name}:", "",
+                       f".. confval:: {_cat}.{_name}", "", f"   {_line}", "",
+                       f"   {_defn}", ""]
         if (_r.get("depends") or "").strip():
             from msnoise.core.param_docs import depends_text as _dep_text
             _ref_lines += [f"   *{_dep_text(_cat, _name)}*", ""]
@@ -206,6 +209,7 @@ out.close()
 # coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = [
     'sphinxcontrib.jquery',  # re-injects jQuery for RTD theme (Sphinx 8+/RTD 3+ dropped it)
+    'sphinx_copybutton',     # copy button on code blocks (prompts stripped)
     'sphinx.ext.intersphinx',
     'sphinx.ext.autodoc',
     'sphinx.ext.coverage',
@@ -398,6 +402,11 @@ html_logo = ".static/msnoise.png"
 # docs.  This file should be a Windows icon file (.ico) being 16x16 or 32x32
 # pixels large.
 html_favicon = ".static/favicon.png"
+
+# copy button: leave out shell / Python prompts and outputs
+copybutton_prompt_text = r"\$ |>>> |\.\.\. "
+copybutton_prompt_is_regexp = True
+copybutton_only_copy_prompt_lines = False
 
 html_css_files = [
     'my-styles.css',
