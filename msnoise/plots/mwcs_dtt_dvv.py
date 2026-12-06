@@ -1,18 +1,24 @@
-"""
-Plot dv/v from the MWCS → dt/t method.
+r"""Plot: dv/v (MWCS)
+-----------------
 
-Reads pre-aggregated network dv/v from the ``mwcs_dtt_dvv`` step output
-written by :mod:`msnoise.s07_compute_dvv`.
+The network dv/v from MWCS against time: mean, weighted and trimmed means and
+the spread across pairs, one panel per moving stack. Same layout for the
+stretching and wavelet methods.
 
-Example:
+.. code-block:: sh
 
-``msnoise cc dtt dvv plot mwcs_dvv`` will plot all defaults.
-
-``msnoise cc dtt dvv plot mwcs_dvv -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
-component ZZ.
+    msnoise cc dtt dvv plot mwcs_dvv
+    msnoise cc dtt dvv plot mwcs_dvv -f 2 -mi 1 -c ZZ -P CC
 
 .. image:: /.static/dvv.png
     :alt: Example dv/v plot: dv/v of the network against time, with the spread across pairs
+
+Data from :ref:`step_dvv`.
+
+Options
+~~~~~~~
+
+.. include:: /clickhelp/msnoise-cc-dtt-dvv-plot-mwcs_dvv.rst
 """
 import traceback
 

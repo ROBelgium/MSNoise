@@ -1,16 +1,8 @@
-→ Plot CCF vs Time
-------------------
+Plots of the CCFs
+=================
 
 .. automodule:: msnoise.plots.ccftime
 
-
-→ Plot Interferograms
----------------------
-
 .. automodule:: msnoise.plots.interferogram
-
-
-→ Plot CCF's spectrum vs Time
------------------------------
 
 .. automodule:: msnoise.plots.spectime

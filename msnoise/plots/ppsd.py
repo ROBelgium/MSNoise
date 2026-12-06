@@ -1,18 +1,25 @@
-"""
-Plots the PSD statistics and the PSD spectrogram of one channel
+r"""Plot: PSD of one channel
+------------------------
+
+From the PSDs of :ref:`step_psd` (dB relative to 1 (m/s²)²/Hz, the PPSD
+convention of :footcite:t:`McNamara2004`):
+
+- the 5th, 50th and 95th percentiles against the new low and high noise
+  models of :footcite:t:`Peterson1993`;
+- the spectrogram (time × period).
+
+A station far above the high noise model, or a narrow peak, points to a site
+or instrument problem.
+
+.. code-block:: sh
+
+    msnoise qc plot_psd YA.UV01.00.HHZ -o uv01.png
+    msnoise qc plot_psd YA.UV01.00.HHZ --period-lim 0.1:20
+
+Options
+~~~~~~~
+
 .. include:: /clickhelp/msnoise-qc-plot_psd.rst
-
-Reads the ``psd_N`` NetCDF outputs (one file per day, PSD in dB relative to
-1 (m/s²)²/Hz, the PPSD convention of :footcite:t:`McNamara2004`) through
-:class:`~msnoise.results.MSNoiseResult` and draws:
-
-* the 5th, 50th and 95th percentiles of the PSDs against the
-  :footcite:t:`Peterson1993` new low / high noise models;
-* the PSD spectrogram (time × period).
-
-Example:
-
-``msnoise qc plot_psd YA.UV01.00.HHZ -o uv01.png``
 
 .. footbibliography::
 """

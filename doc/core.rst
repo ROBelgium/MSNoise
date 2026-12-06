@@ -19,6 +19,9 @@ Configuration & Params
 .. automodule:: msnoise.core.config
    :members:
 
+.. automodule:: msnoise.params
+   :members: MSNoiseParams
+
 Workflow & Jobs
 ---------------
 

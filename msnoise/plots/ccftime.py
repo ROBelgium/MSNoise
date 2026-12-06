@@ -1,39 +1,28 @@
-"""
-This plot shows the cross-correlation functions (CCF) vs time. The parameters
-.. include:: /clickhelp/msnoise-cc-plot-ccftime.rst
+r"""Plot: CCFs against time (wiggles)
+---------------------------------
 
-allow to plot the daily or the mov-stacked CCF. Filters and components are
-selectable too. The ``--ampli`` argument allows to increase the vertical scale
-of the CCFs. The ``--seismic`` shows the up-going wiggles with a black-filled
-background (very heavy !). Passing ``--refilter`` allows to bandpass filter
-CCFs before plotting .
+Each daily CCF or moving stack of one pair as a line, time going up. Coherent
+arrivals line up vertically; a velocity change bends the coda (late lags move
+first); a clock error shifts everything, the direct waves included.
 
+.. code-block:: sh
 
-
-Example:
-
-``msnoise cc plot ccftime YA.UV06 YA.UV11`` will plot all defaults:
+    msnoise cc plot ccftime YA.UV06 YA.UV11              # defaults: ZZ, filter 1
+    msnoise cc plot ccftime YA.UV06 YA.UV11 -a 15 -r 0.5:1.0   # amplify, refilter
+    msnoise cc plot ccftime YA.UV06 YA.UV11 -e           # envelopes
 
 .. image:: /.static/ccftime.png
     :alt: Example of msnoise cc plot ccftime: CCFs of one pair against time, as wiggles
 
-For zooming in the CCFs:
-
-``msnoise cc plot ccftime YA.UV05 YA.UV11 --xlim=-10,10 --ampli=15``:
-
-.. image:: /.static/ccftime_zoom.png
-    :alt: The same CCFs against time, zoomed on a lag range
-
-
-It is sometimes useful to refilter the CCFs on the fly:
-
-``msnoise cc plot ccftime YA.UV05 YA.UV11 -r 0.5:1.0``:
-
 .. image:: /.static/ccftime_refilter.png
-    :alt: The same CCFs against time, after refiltering
+    :alt: The same CCFs against time, refiltered between 0.5 and 1 Hz
 
+Data from :ref:`step_stack`.
 
+Options
+~~~~~~~
 
+.. include:: /clickhelp/msnoise-cc-plot-ccftime.rst
 """
 # plot interferogram
 import numpy as np
