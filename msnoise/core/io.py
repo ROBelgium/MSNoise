@@ -1303,9 +1303,19 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # n_pairs: count of non-NaN pairs per time step
     n_pairs = np.sum(~np.isnan(dv_mat), axis=0).astype(float)
 
-    mean_dv   = np.nanmean(dv_mat, axis=0)
-    std_dv    = np.nanstd(dv_mat, axis=0, ddof=1)
-    median_dv = np.nanmedian(dv_mat, axis=0)
+    import warnings as _w
+    with _w.catch_warnings():
+        # a time with no valid pair: NaN statistics, as intended
+        _w.filterwarnings("ignore", "Mean of empty slice", RuntimeWarning)
+        _w.filterwarnings("ignore", "All-NaN slice encountered", RuntimeWarning)
+        mean_dv   = np.nanmean(dv_mat, axis=0)
+        median_dv = np.nanmedian(dv_mat, axis=0)
+    n_fin     = np.isfinite(dv_mat).sum(axis=0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        std_dv = np.full(dv_mat.shape[1], np.nan)
+        many = n_fin > 1                       # std of one pair: undefined
+        if many.any():
+            std_dv[many] = np.nanstd(dv_mat[:, many], axis=0, ddof=1)
 
     data_vars = {
         "mean":     ("times", mean_dv),
