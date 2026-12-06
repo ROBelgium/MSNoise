@@ -50,7 +50,7 @@ def test_wct_zero_and_nan_current():
     from msnoise.demo import defaults
     p = AttribDict(wavelet_dtt=defaults("wavelet_dtt"))
     for cur in (np.zeros_like(REF), np.full_like(REF, np.nan)):
-        o = xwt(REF, cur, FS, 5, 0.25, 12, 0.1, 1.0, 30)
+        o = xwt(REF, cur, FS, 0.25, 0.25, 12, 0.1, 1.0)
         compute_wct_dtt_batch(o[5], T, o[0], o[3], o[4], p, dist=0)
 
 

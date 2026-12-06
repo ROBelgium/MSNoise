@@ -96,7 +96,8 @@ frequency :math:`f` is :math:`s = 1/(\lambda f)`, the Fourier factor
 
 where :math:`S` smooths along time (a Gaussian of standard deviation
 :math:`\sqrt{2 n_t}\,s`, :math:`n_t` = :confval:`wavelet.wct_nt`) and along
-scale (a mean over :confval:`wavelet.wct_ns` neighbouring frequencies).
+scale (a moving average over :confval:`wavelet.wct_ns_octaves` octaves,
+edges reflected).
 :math:`0 \le R^2 \le 1` is ``Wcoh``; :math:`|W_{rc}|` is ``WXamp``.
 
 **Delay.** The phase of the smoothed cross-spectrum gives the delay of the
@@ -111,25 +112,43 @@ unambiguous for :math:`|\delta t| < 1/(2f)`. Kernel:
 :func:`msnoise.core.signal.apply_wct`; smoothing:
 :func:`msnoise.core.signal.smoothCFS`.
 
-**Frequency grid.** Frequencies between :confval:`wavelet.wct_freqmin` and
-:confval:`wavelet.wct_freqmax` (:func:`~msnoise.core.signal.wct_frequencies`).
-The wavelet dv/v averages over them, so the grid sets how each frequency
-counts (:confval:`wavelet.wct_freq_grid`):
+**Periods and octaves.** Every WCT parameter follows the wavelet, so the
+results do not depend on the band, the sampling rate or the grid density:
 
-- ``linear`` (default): :confval:`wavelet.wct_nptsfreq` evenly spaced
-  frequencies. Most points are at high frequency, which has more cycles in
-  the coda window and scatters less: the averaged dv/v is smoother.
-- ``log``: :confval:`wavelet.wct_vpo` frequencies per octave, as MATLAB
-  ``wcoherence`` and :footcite:t:`Mao2020`. Every octave counts the same, so
-  the noisier low frequencies count more
-  (:confval:`wavelet_dtt_dvv.dvv_freq_agg` ``median`` helps).
+- **grid**: :confval:`wavelet.wct_vpo` frequencies per octave between
+  :confval:`wavelet.wct_freqmin` and :confval:`wavelet.wct_freqmax`
+  (:func:`~msnoise.core.signal.wct_frequencies`, as MATLAB ``wcoherence``
+  and :footcite:t:`Mao2020`);
+- **scale smoothing**: :confval:`wavelet.wct_ns_octaves` octaves at every
+  frequency;
+- **time smoothing**: :math:`\sqrt{2\,n_t}\times` scale, :math:`n_t` =
+  :confval:`wavelet.wct_nt` (0.25, the MATLAB value; on synthetic CCFs the
+  earlier default 5 underestimated dv/v by about 20 %: the smoothing mixes
+  neighbouring lags);
+- **lag window**: :confval:`wavelet_dtt.wct_codacycles` periods
+  (:mod:`msnoise.s09_compute_wct_dtt`); errors from the decorrelation time
+  in periods.
 
-**Smoothing.** The coherence is smoothed over :confval:`wavelet.wct_ns`
-neighbouring frequencies and along time by a Gaussian of standard deviation
-:math:`\sqrt{2\,n_t}\times` scale, :math:`n_t` = :confval:`wavelet.wct_nt`.
-0.25 is the MATLAB value. On synthetic CCFs with a known dv/v (0.1–1 Hz), the
-earlier default 5 underestimated dv/v by about 20 % at every noise level (the
-time smoothing mixes neighbouring lags); ``wct_ns`` (3 to 12) changed little.
+The grid only samples the transform. A band holds about
+:math:`\ln(f_{max}/f_{min})/0.46` independent frequencies (3 for 0.5–2 Hz,
+5 for 0.1–1 Hz: the wavelet bandwidth and the scale smoothing set it), the
+same with 8 or 24 frequencies per octave; more frequencies cost time and
+storage, not information. On synthetic CCFs (0.02–8 Hz, SNR 0.5–10, 60
+realisations, :doc:`/notebooks/nb_unit_07_wct`) the band dv/v has the same
+bias and scatter with 8, 12 or 24 frequencies per octave and with a smoothing
+of 0.25 or 0.6 octave; 8 per octave is 4–7× faster and 4–6× smaller than the
+100-point linear grid of earlier versions (whose lower scatter at high SNR
+came from weighting the high frequencies, not from more information).
+
+The band dv/v (aggregate step) is the mean or median over the grid
+(:confval:`wavelet_dtt_dvv.dvv_freq_agg`): on a log grid, every octave counts
+the same.
+
+**Phase wrap.** The delay is unambiguous while :math:`|\delta t| =
+|dv/v|\, t < 1/(2f)`: at high frequency and late lag a moderate dv/v wraps
+and is measured wrong (0.5 % at 15 s is already too much at 8 Hz). ``msnoise
+config check`` gives the largest measurable :math:`|dv/v|` for the
+``wavelet_dtt`` lag window; keep the window early at high frequency.
 
 **Fused mode** (``wct_compute_dtt = Y``). For each day, the WCT arrays go
 straight to :func:`~msnoise.core.signal.compute_wct_dtt` for every downstream
@@ -222,11 +241,9 @@ def main(loglevel="INFO"):
         freqmax = params.wavelet.wct_freqmax
 
         # Wavelet computation parameters from the wavelet step config
-        ns = params.wavelet.wct_ns
+        ns = float(params.wavelet.wct_ns_octaves)   # scale smoothing, octaves
         nt = params.wavelet.wct_nt
         vpo = params.wavelet.wct_vpo
-        nptsfreq = params.wavelet.wct_nptsfreq
-        grid = str(getattr(params.wavelet, "wct_freq_grid", "linear") or "linear").lower()
         wct_norm = params.wavelet.wct_norm
         _wt_raw = (params.wavelet.wavelet_type or "").strip()
         try:
@@ -235,8 +252,8 @@ def main(loglevel="INFO"):
             logger.warning(f"Could not parse wavelet_type {_wt_raw!r}, using Morlet(6)")
             wavelet_type = ("Morlet", 6.)
 
-        logger.info(f"WCT params: freqmin={freqmin} freqmax={freqmax} ns={ns} nt={nt} "
-                    f"grid={grid} " + (f"vpo={vpo}" if grid == "log" else f"nptsfreq={nptsfreq}"))
+        logger.info(f"WCT params: freqmin={freqmin} freqmax={freqmax} "
+                    f"ns={ns} octave nt={nt} vpo={vpo}")
 
         # ── Fused mode: resolve all downstream wavelet_dtt configs ───────────
         compute_dtt_inline = bool(getattr(params.wavelet, "wct_compute_dtt", True))
@@ -359,8 +376,8 @@ def main(loglevel="INFO"):
                 try:
                     ref_wct_data = prepare_ref_wct(
                         ori_waveform, goal_sampling_rate,
-                        int(ns), float(nt), int(vpo),
-                        freqmin, freqmax, int(nptsfreq), mother, grid
+                        ns, float(nt), int(vpo),
+                        freqmin, freqmax, mother
                     )
                     # Extract freqs/coi for Dataset construction later
                     # (index, not fixed-width unpack: the tuple is opaque)
@@ -438,15 +455,14 @@ def main(loglevel="INFO"):
                         if cur_ref_data is not None:
                             # Mode A fast path: ref CWT already computed
                             WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = apply_wct(
-                                cur_ref_data, new_waveform, int(ns), float(nt)
+                                cur_ref_data, new_waveform
                             )
                         else:
                             # Mode B or fallback: full xwt each call
                             WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = xwt(
                                 ori_waveform, new_waveform, goal_sampling_rate,
-                                int(ns), float(nt), int(vpo),
-                                freqmin, freqmax, int(nptsfreq), wavelet_type,
-                                grid
+                                ns, float(nt), int(vpo),
+                                freqmin, freqmax, wavelet_type
                             )
                         # flow: ? fused mode?
                         if compute_dtt_inline and dtt_configs:

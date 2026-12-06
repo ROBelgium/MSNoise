@@ -49,7 +49,7 @@ def test_mwcs_dvv_sign(coda):
 @pytest.mark.parametrize("dvv", [0.005, -0.005])
 def test_wct_dvv_sign(coda, dvv):
     cur = _stretch(coda, dvv)
-    WXamp, _, _, Wcoh, WXdt, freqs, _ = xwt(coda, cur, FS, ns=5, nt=0.25,
+    WXamp, _, _, Wcoh, WXdt, freqs, _ = xwt(coda, cur, FS, ns=0.25, nt=0.25,
                                              freqmin=0.3, freqmax=1.0)
     dtt, _, _ = compute_wct_dtt(freqs, T, WXamp, Wcoh, WXdt, lag_min=20,
                                 coda_cycles=20, mincoh=0, maxdtt=0.02,

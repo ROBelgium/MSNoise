@@ -540,13 +540,9 @@ def preview_wavelet(p, ctx):
     f = np.logspace(np.log10(min(a, fa) / 2), np.log10(max(b, fb) * 2), 300)
     shapes = [_vband(a, b, C["band"]), _vband(fa, fb, C["band2"])]
     vpo = _f(w, "wct_vpo", 12)
-    _grid = str(getattr(w, "wct_freq_grid", "linear") or "linear").lower() if w is not None else "linear"
-    if _grid == "log":
-        nfreq = int(round(np.log2(b / a) * vpo)) + 1 if a and b and b > a else 0
-        _how = f"{vpo:g} voices/octave"
-    else:
-        nfreq = int(_f(w, "wct_nptsfreq", 100))
-        _how = "linear grid"
+    nfreq = int(round(np.log2(b / a) * vpo)) + 1 if a and b and b > a else 0
+    _ns = _f(w, "wct_ns_octaves", 0.25)
+    _how = f"{vpo:g} per octave, smoothed over {_ns:g} octave"
     return [_fig([{"x": f.tolist(), "y": [0] * len(f), "showlegend": False,
                    "line": {"width": 0}, "hoverinfo": "skip"}],
                  "Wavelet band", _logx(f), {"visible": False},
