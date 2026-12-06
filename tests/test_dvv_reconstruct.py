@@ -101,8 +101,10 @@ def test_rejected_rows_and_errors():
         mn = m + sig * rng.standard_normal(len(m))
         mn[40:45] = np.nan                       # quality-rejected rows
         r, err = reconstruct(t, mn, np.full(len(m), sig), -10, -6)
-        assert np.isfinite(r).all()
-        res.append((r - r.mean()) - (eps_s[lead:] - eps_s[lead:].mean()))
+        assert np.isnan(r[40:45]).all() and np.isfinite(np.delete(r, range(40, 45))).all()
+        keep = np.isfinite(r)
+        r, err, truth_ = r[keep], err[keep], eps_s[lead:][keep]
+        res.append((r - r.mean()) - (truth_ - truth_.mean()))
         assert np.all(err > 0)
     # posterior errors are of the right size (not calibrated to the anchor
     # convention exactly: allow a factor 2)

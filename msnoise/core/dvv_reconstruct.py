@@ -160,7 +160,7 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         or ``(start, end)``: mean over that period = 0.
     :param mov_stack: ``(window, step)``; needed for *deconvolve*.
     :param deconvolve: Also remove the moving stack.
-    :returns: ``(x, x_err)`` at *times*.
+    :returns: ``(x, x_err)`` at *times*; NaN where *m* is NaN.
     """
     times = np.asarray(times, dtype="datetime64[ns]")
     m = np.asarray(m, dtype=float)
@@ -236,4 +236,9 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     # noise propagation: x = G A^T W m → cov = G (A^T W A) G
     var = np.clip(np.einsum("ij,jk,ik->i", G, A.T @ (w[:, None] * A), G), 0, None)
     idx = np.searchsorted(unk_times, times)
-    return x[idx], np.sqrt(var[idx])
+    out, out_err = x[idx], np.sqrt(var[idx])
+    # rows without a measurement were solved for (they are in the references
+    # of later rows) but are not reported: no measurement, no value
+    out[~ok] = np.nan
+    out_err[~ok] = np.nan
+    return out, out_err
