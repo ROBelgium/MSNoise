@@ -1,3 +1,9 @@
+# ---
+# jupyter:
+#   nbsphinx:
+#     execute: never
+# ---
+
 # %% [markdown]
 # # MRP — 2014 Lecocq *et al.* (MSNoise/UnderVolc)
 #
