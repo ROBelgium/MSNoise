@@ -176,3 +176,27 @@ def test_psd_rms_bands_above_nyquist():
     assert "12–40 Hz is above the Nyquist" in iss["warning"]
     assert " 2–4" not in iss["info"] + iss["warning"]
 
+
+
+def test_band_scale_checks(project):
+    codes = _codes(project)
+    assert not {"stack.wiener_nlen", "preprocess.response_prefilt",
+                "cc.ramn_window", "stack.pws_timegate"} & codes
+    _set(project, "filter.freqmin", "2")
+    _set(project, "filter.freqmax", "8")
+    _set(project, "stack.wienerfilt", "Y")
+    _set(project, "stack.wiener_nlen", "1s")
+    _set(project, "preprocess.remove_response", "Y")
+    _set(project, "preprocess.response_prefilt", "(0.005, 0.006, 5.0, 6.0)")
+    codes = _codes(project, "warning")
+    assert "stack.wiener_nlen" in codes
+    assert "preprocess.response_prefilt" in codes
+
+
+def test_band_scale_info(project):
+    _set(project, "filter.freqmin", "0.01")
+    _set(project, "cc.winsorizing", "-2")
+    _set(project, "stack.stack_method", "pws")
+    codes = _codes(project, "info")
+    assert "cc.ramn_window" in codes
+    assert "stack.pws_timegate" in codes

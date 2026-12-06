@@ -700,6 +700,77 @@ def _rule_stack(p, names, ctx):
     return out
 
 
+def _rule_band_scale(p, names, ctx):
+    """Parameters in seconds or Hz that only make sense relative to the
+    filter band (they were tuned for 0.1–1 Hz)."""
+    import ast
+    import pandas as pd
+    flt = _layer(p, "filter")
+    if flt is None:
+        return []
+    fmin, fmax = _f(flt, "freqmin"), _f(flt, "freqmax")
+    if not fmin or not fmax or fmin >= fmax:
+        return []
+    out = []
+    fst = _step_of(names, "filter")
+    cc = _layer(p, "cc")
+    if cc is not None:
+        cst = _step_of(names, "cc")
+        win = _f(cc, "winsorizing")
+        ramn = _f(cc, "ramn_window")
+        if win == -2 and ramn and ramn < 0.25 / fmin:
+            out.append(Issue("info", "cc.ramn_window",
+                             f"ramn_window {ramn:g} s (half-length) is short for the "
+                             f"longest period of the filter band ({1 / fmin:g} s): "
+                             f"the running mean follows the signal itself there.",
+                             f"Use ramn_window ≈ {0.25 / fmin:g}–{0.5 / fmin:g} s "
+                             f"(Bensen et al. 2007: window ≈ half the longest period).",
+                             (cst, fst), ("cc.ramn_window", "filter.freqmin")))
+    for cat in ("cc", "stack", "refstack"):
+        lay = _layer(p, cat)
+        if lay is None:
+            continue
+        st = _step_of(names, cat)
+        if str(_s(lay, "stack_method", "linear")).lower() == "pws":
+            gate = _f(lay, "pws_timegate")
+            if gate and gate < 1 / fmin:
+                out.append(Issue("info", f"{cat}.pws_timegate",
+                                 f"pws_timegate {gate:g} s is shorter than the longest "
+                                 f"period of the filter band ({1 / fmin:g} s): the "
+                                 f"phase coherence is averaged over less than a cycle.",
+                                 f"Use pws_timegate ≥ {1 / fmin:g} s.",
+                                 (st, fst), (f"{cat}.pws_timegate", "filter.freqmin")))
+        if cat != "cc" and _yes(_s(lay, "wienerfilt", "N")):
+            try:
+                nlen = pd.to_timedelta(_s(lay, "wiener_nlen", "")).total_seconds()
+            except Exception:
+                nlen = None
+            if nlen and nlen > 1 / fmax:
+                out.append(Issue("warning", f"{cat}.wiener_nlen",
+                                 f"wiener_nlen {nlen:g} s spans more than a period of "
+                                 f"the filter's freqmax ({1 / fmax:g} s): the local "
+                                 f"mean of the Wiener filter smooths the CCF waveform.",
+                                 f"Use wiener_nlen ≤ {1 / fmax:g} s.",
+                                 (st, fst), (f"{cat}.wiener_nlen", "filter.freqmax")))
+    pp = _layer(p, "preprocess")
+    if pp is not None and _yes(_s(pp, "remove_response", "N")):
+        try:
+            pf = _s(pp, "response_prefilt", "")
+            pf = [float(x) for x in (ast.literal_eval(pf) if isinstance(pf, str) else pf)]
+        except Exception:
+            pf = None
+        if pf and len(pf) == 4 and (pf[1] > fmin or pf[2] < fmax):
+            out.append(Issue("warning", "preprocess.response_prefilt",
+                             f"response_prefilt ({', '.join(f'{x:g}' for x in pf)}) Hz "
+                             f"does not keep the filter band {fmin:g}–{fmax:g} Hz flat "
+                             f"(flat between {pf[1]:g} and {pf[2]:g} Hz).",
+                             f"Use f2 ≤ {fmin:g} Hz and f3 ≥ {fmax:g} Hz.",
+                             (_step_of(names, "preprocess"), fst),
+                             ("preprocess.response_prefilt", "filter.freqmin",
+                              "filter.freqmax")))
+    return out
+
+
 def _rule_psd(p, names, ctx):
     import ast
     out = []
@@ -790,6 +861,7 @@ LINEAGE_RULES = [
     ("cc", _rule_cc_windows),
     ("cc", _rule_components),
     ("filter", _rule_filter),
+    ("filter", _rule_band_scale), ("stack", _rule_band_scale), ("refstack", _rule_band_scale),
     ("mwcs", _rule_mwcs),
     ("mwcs_dtt", _rule_mwcs_dtt),
     ("stretching", _rule_stretching),
