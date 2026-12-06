@@ -57,6 +57,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s09_compute_wct_dtt.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 At each frequency the lag window starts at :confval:`wavelet_dtt.wct_minlag`
 (after the direct wave if :confval:`wavelet_dtt.wct_lag` is ``dynamic``, using
 :confval:`wavelet_dtt.wct_v`) plus one period, and lasts
@@ -112,7 +116,9 @@ def main(loglevel="INFO"):
                 sta1, sta2, sta1.coordinates
             )
 
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="wavelet_dtt"):
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(
             db, step_category="wavelet_dtt", group_by="pair_lineage",
             loglevel=loglevel,
@@ -162,6 +168,7 @@ def main(loglevel="INFO"):
         dpair = "%s_%s_%s_%s" % (n1, s1, n2, s2)
         dist = interstations.get(dpair, 0.0)
 
+        # flow: ? each component
         for component in components_to_compute:
             # Skip component types not enabled in filter config
             if station1 == station2:
@@ -170,8 +177,10 @@ def main(loglevel="INFO"):
                     continue
                 if not _is_ac and not params.filter.SC:
                     continue
+            # flow: ? each moving stack
             for mov_stack in mov_stacks:
                 try:
+                    # flow: Read the stored WCT (WXamp, Wcoh, WXdt)
                     ds = xr_load_wct(
                         root, lineage_names, station1, station2, component, mov_stack
                     )
@@ -220,6 +229,7 @@ def main(loglevel="INFO"):
                 err_rows = []
                 coh_rows = []
 
+                # flow: ? each stack of the batch's days
                 for i, t in enumerate(times):
                     if not valid_mask[i]:
                         continue
@@ -229,6 +239,7 @@ def main(loglevel="INFO"):
                     WXdt_i  = wxdt_np[i]
 
                     try:
+                        # flow: dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt)
                         dtt, err, coh, freqs_subset = compute_wct_dtt_batch(
                             freqs, taxis, WXamp_i, Wcoh_i, WXdt_i,
                             params, dist=dist,
@@ -259,6 +270,7 @@ def main(loglevel="INFO"):
                 try:
                     # Output path: root/<lineage_names>/<step.step_name>/_output/...
                     # e.g. root/preprocess_1/cc_1/filter_1/stack_1/wavelet_1/wavelet_dtt_1/_output/...
+                    # flow: Write DTT, ERR, COH per frequency
                     xr_save_wct_dtt(
                         root, lineage_names, step.step_name,
                         station1, station2, component, mov_stack,
@@ -273,6 +285,7 @@ def main(loglevel="INFO"):
                         f"Error saving WCT DTT for {pair}/{component}/{mov_stack}: {e}"
                     )
 
+        # flow: Mark Done, create the dv/v aggregate jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

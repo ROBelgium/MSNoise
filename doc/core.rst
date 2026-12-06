@@ -69,6 +69,12 @@ Rotation
 .. automodule:: msnoise.core.rotation
    :members:
 
+Flow charts
+-----------
+
+.. automodule:: msnoise.core.flowchart
+   :members: flow_dot
+
 Project Archive I/O
 --------------------
 

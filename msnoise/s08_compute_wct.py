@@ -63,6 +63,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s08_compute_wct.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 The cross-wavelet transform of stack and reference gives, at each frequency
 and lag, a coherence and a phase; the phase divided by :math:`2\pi f` is the
 delay ``WXdt``. Kernel: :func:`msnoise.core.signal.apply_wct`.
@@ -130,7 +134,9 @@ def main(loglevel="INFO"):
 
     db = connect()
 
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="wavelet"):
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category="wavelet", group_by="pair_lineage",
                                        loglevel=loglevel)
 
@@ -195,6 +201,7 @@ def main(loglevel="INFO"):
         # ── Fused mode: resolve all downstream wavelet_dtt configs ───────────
         compute_dtt_inline = bool(getattr(params.wavelet, "wct_compute_dtt", True))
         dtt_configs = []  # list of (dtt_step, dtt_params) for all wavelet_dtt_N
+        # flow: Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets
         if compute_dtt_inline:
             for dtt_step in get_step_successors(db, step.step_id):
                 if dtt_step.category != "wavelet_dtt":
@@ -256,6 +263,7 @@ def main(loglevel="INFO"):
                            freqmin=freqmin, freqmax=freqmax,
                            smooth=params.wavelet.wct_whiten_smooth, mute=_mute)
 
+        # flow: ? each component
         for component in components_to_compute:
             # Skip component types not enabled in filter config
             if station1 == station2:
@@ -267,8 +275,10 @@ def main(loglevel="INFO"):
             rolling_mode = refstack_is_rolling(params)
             ref_wct_data = None  # pre-computed ref CWT for Mode A (set below)
 
+            # flow: ? fixed reference?
             if not rolling_mode:
                 # Mode A: load fixed REF from disk (skip if no refstack in lineage)
+                # flow: Read the REF (whitened if wct_whiten), precompute its wavelet transform
                 if lineage_names_ref is None:
                     ref = None
                     ori_waveform = None
@@ -320,6 +330,7 @@ def main(loglevel="INFO"):
                     ref_wct_data = None
             # Mode B: ori_waveform and ref_wct_data set per time-step below
 
+            # flow: ? each moving stack
             for mov_stack in mov_stacks:
                 WXamp_list = []
                 WXcoh_list = []
@@ -331,6 +342,7 @@ def main(loglevel="INFO"):
                     for d in dtt_configs
                 } if compute_dtt_inline else {}
 
+                # flow: Read the stacks of the batch's days (whitened if wct_whiten); rolling reference: mean of earlier stacks
                 try:
                     data = xr_get_ccf(root, lineage_names_mov, station1, station2,
                                       component, mov_stack, taxis)
@@ -365,6 +377,7 @@ def main(loglevel="INFO"):
                     if rolling_mode:
                         ref_rolling = whiten_ccf(ref_rolling, **_whiten)
 
+                # flow: ? each stack
                 for _i_row, date in enumerate(data.coords["times"].values):
                     waveform = data_np[_i_row]
                     if wct_norm:
@@ -381,6 +394,7 @@ def main(loglevel="INFO"):
                         cur_ref_data = ref_wct_data
 
                     try:
+                        # flow: Wavelet coherence with the reference: amplitude, coherence, delay per frequency and lag (apply_wct)
                         if cur_ref_data is not None:
                             # Mode A fast path: ref CWT already computed
                             WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = apply_wct(
@@ -394,9 +408,11 @@ def main(loglevel="INFO"):
                                 freqmin, freqmax, int(nptsfreq), wavelet_type,
                                 grid
                             )
+                        # flow: ? fused mode?
                         if compute_dtt_inline and dtt_configs:
                             # Fused: compute DTT for each downstream config now,
                             # while WXamp/Wcoh/WXdt are hot in memory
+                            # flow: dt/t per frequency for each wavelet_dtt set (compute_wct_dtt)
                             for dtt_step, dtt_params, _dtt_lin in dtt_configs:
                                 sname = dtt_step.step_name
                                 acc   = dtt_accum[sname]
@@ -416,6 +432,7 @@ def main(loglevel="INFO"):
                                     )
                             dates_list.append(date)
                         else:
+                            # flow: Keep the WCT arrays
                             # Standard mode: accumulate WCT arrays for file storage
                             WXamp_list.append(WXamp)
                             WXcoh_list.append(Wcoh)
@@ -428,8 +445,10 @@ def main(loglevel="INFO"):
                 if not dates_list:
                     continue
 
+                # flow: ? fused mode?
                 if compute_dtt_inline and dtt_configs:
                     # ── Fused mode: save one WCT-DTT file per wavelet_dtt config ──
+                    # flow: Write DTT, ERR, COH of each wavelet_dtt set
                     for dtt_step, _dtt_params, dtt_lineage in dtt_configs:
                         sname = dtt_step.step_name
                         acc   = dtt_accum[sname]
@@ -463,6 +482,7 @@ def main(loglevel="INFO"):
                                 f"Error saving fused DTT for {sname}: {e}"
                             )
                 else:
+                    # flow: Write WXamp, Wcoh, WXdt
                     # ── Standard mode: store full WCT arrays ─────────────────────
                     try:
                         wct_ds = xr.Dataset({
@@ -491,6 +511,7 @@ def main(loglevel="INFO"):
         if missing_ref:
             massive_update_job(db, jobs, "F")
             continue
+        # flow: Mark Done, create the next jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             # In fused mode, wavelet_dtt output files are already written above.

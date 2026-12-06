@@ -68,6 +68,10 @@ Check
 How it works
 ------------
 
+.. msnoise-flow:: msnoise.s05_compute_mwcs.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
 Both functions (stack and reference) are cut into windows of
 :confval:`mwcs.mwcs_wlen` seconds every :confval:`mwcs.mwcs_step` seconds,
 tapered, and Fourier-transformed. In each window:
@@ -123,8 +127,10 @@ def main(loglevel="INFO"):
 
     smoothing_half_win= 5
 
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="mwcs"):
         logger.debug("Getting the next batch")
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category="mwcs", group_by="pair_lineage", loglevel=loglevel)
         if batch is None:
             time.sleep(np.random.random())
@@ -168,6 +174,7 @@ def main(loglevel="INFO"):
                 continue
             components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
 
+        # flow: ? each component
         for components in components_to_compute:
             # Skip component types not enabled in filter config
             if station1 == station2:
@@ -177,6 +184,7 @@ def main(loglevel="INFO"):
                 if not _is_ac and not params.filter.SC:
                     continue
             # No REF when lineage has no refstack (direct stack→mwcs)
+            # flow: Read the fixed REF (fixed reference)
             rolling_mode = lineage_names_ref is not None and refstack_is_rolling(params)
             if lineage_names_ref is None:
                 ref = None  # no reference correction for direct stack→mwcs topology
@@ -203,7 +211,9 @@ def main(loglevel="INFO"):
                     continue
             # Mode B: ref computed per time-step below after data is loaded
 
+            # flow: ? each moving stack
             for mov_stack in mov_stacks:
+                # flow: Read the stacks of the batch's days
                 try:
                     data = xr_get_ccf(params.global_.output_folder, lineage_names_mov,
                                       station1, station2, components, mov_stack, taxis)
@@ -223,7 +233,9 @@ def main(loglevel="INFO"):
                 # series first, so it does not depend on how jobs are batched.
                 data = data.dropna('times', how='all')
                 _keep = labels_for_days(data.times.values, days, mov_stack)
+                # flow: ? rolling reference?
                 if rolling_mode:
+                    # flow: Reference of each stack: mean of earlier stacks; stacks without one are dropped
                     ref_rolling = compute_rolling_ref(
                         data, int(params.refstack.ref_begin), int(params.refstack.ref_end)
                     )[_keep]
@@ -238,7 +250,9 @@ def main(loglevel="INFO"):
                 # Whitening (mwcs_whiten): each stack and the REF by its own
                 # smoothed spectrum in the MWCS band (zero phase)
                 ref_used, rolling_used = ref, (ref_rolling if rolling_mode else None)
+                # flow: ? mwcs_whiten?
                 if params.mwcs.mwcs_whiten:
+                    # flow: Whiten stacks and reference in the MWCS band
                     _mute = (params.mwcs.mwcs_whiten_mute
                              if station1 == station2 else None)
                     _w = dict(taxis=taxis, fs=goal_sampling_rate,
@@ -256,6 +270,7 @@ def main(loglevel="INFO"):
                 if step_samples != (params.mwcs.mwcs_step * goal_sampling_rate):
                     logger.warning('mwcs_step of %g s incompatible with %i Hz sampling rate. Step size of %g s used instead' %
                                    (params.mwcs.mwcs_step, goal_sampling_rate, step_samples/goal_sampling_rate))
+                # flow: Delay, error and coherence in each lag window (mwcs_windows)
                 t_centers, M_arr, E_arr, MCOH_arr = mwcs_windows(
                     data.values, rolling_used if rolling_mode else ref_used,
                     freqmin, freqmax, goal_sampling_rate, taxis[0],
@@ -276,13 +291,17 @@ def main(loglevel="INFO"):
                         )
                     }
                 )
+                # flow: Write M, EM, MCOH
                 xr_save_mwcs(params.global_.output_folder, lineage_names, step.step_name,
                               station1, station2, components, mov_stack, taxis, ds_out)
                 del data, ds_out
 
+        # flow: ? fixed REF missing?
         if missing_ref:
+            # flow: Mark the batch Failed
             massive_update_job(db, jobs, "F")
             continue
+        # flow: Mark Done, create the mwcs_dtt jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
