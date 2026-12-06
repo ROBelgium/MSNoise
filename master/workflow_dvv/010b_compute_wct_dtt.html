@@ -200,7 +200,7 @@ is made by the <a class="reference internal" href="009_compute_dvv.html#step-dvv
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id4">
-<div class="graphviz"><object data="../_images/graphviz-072b9b434e07d30765e0142fa1210805f8932cc8.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-7a5d8cc4ccf6aeb8459832b180c3cbff6df6df99.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt); Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -226,9 +226,22 @@ standard deviations (as the MWCS fit):</p>
 <div class="math notranslate nohighlight">
 \[\frac{\delta t}{t}(f) = \frac{\sum_j w_j^2\, t_j\, \delta t_j}{\sum_j w_j^2\, t_j^2},
 \qquad \frac{dv}{v}(f) = -\frac{\delta t}{t}(f).\]</div>
-<p>The error is the standard error of the slope, scaled by the scatter of the
-residuals (the weights are relative). Kernel:
-<a class="reference internal" href="../core.html#msnoise.core.signal.compute_wct_dtt" title="msnoise.core.signal.compute_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.compute_wct_dtt()</span></code></a>.</p>
+<p><strong>Error.</strong> The standard error of the slope, scaled by the scatter of the
+residuals (the weights are relative), assumes independent samples. The WCT
+delays are correlated over about</p>
+<div class="math notranslate nohighlight">
+\[\tau = 3.3\,\sqrt{1 + 4 n_t}\; / f\]</div>
+<p>(the wavelet and the time smoothing <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code></a>), so the
+<span class="math notranslate nohighlight">\(n\)</span> samples of the fit hold <span class="math notranslate nohighlight">\(n/(\tau f_s)\)</span> independent ones and
+the error is multiplied by <span class="math notranslate nohighlight">\(\sqrt{\min(\tau f_s, n)}\)</span>. The band value
+of the aggregate step is the mean (median) of the per-frequency errors over
+<span class="math notranslate nohighlight">\(\sqrt{N_f}\)</span>, <span class="math notranslate nohighlight">\(N_f = \ln(f_{max}/f_{min})/0.46\)</span> the number of
+independent frequencies of a Morlet (<span class="math notranslate nohighlight">\(\omega_0 = 6\)</span>) WCT. Both
+constants come from a Monte Carlo calibration (0.1–8 Hz, <span class="math notranslate nohighlight">\(n_t\)</span>
+0.25–5, linear and log grids): reported / actual scatter 0.9–1.1 per
+frequency, 1.1–1.5 for the band (slightly conservative); 1.4 on pre-event
+Ridgecrest 1-day stacks. Before 2.0 the errors were 5–12 times too small.
+Kernel: <a class="reference internal" href="../core.html#msnoise.core.signal.compute_wct_dtt" title="msnoise.core.signal.compute_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.compute_wct_dtt()</span></code></a>.</p>
 <p><strong>Frequency and depth.</strong> Lower frequencies sample deeper (surface-wave
 sensitivity grows with wavelength): dv/v against frequency separates shallow
 from deeper changes, which is the point of the wavelet method
@@ -257,7 +270,7 @@ from deeper changes, which is the point of the wavelet method
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:25.
+      <span class="lastupdated">Last updated on 2026-12-06 20:44.
       </span></p>
   </div>
 

@@ -57,6 +57,14 @@ Highlights
   dt/t is a robust Huber fit (``mwcs_dtt.dtt_fit = huber``): 94 % at SNR 1.
   The 1.x behaviour: ``mwcs_coh_smoothing 0``, ``mwcs_delay unwrap``,
   ``dtt_fit ls``. Run ``msnoise db upgrade`` to add the parameters.
+- **dv/v errors are standard deviations** (IMPACT on errors and on
+  ``dvv_weighted_mean``): stretching ``Error`` is the standard error of
+  Weaver et al. (2011) (was the half-width of the correlation peak, 10–300×
+  the scatter); WCT errors account for the correlation of the samples along
+  lag (were 5–12× too small) and the band error for the independent
+  frequencies. Checked by Monte Carlo and on Ridgecrest stacks (reported /
+  actual scatter 0.8–1.5). Re-run the stretching and wavelet steps to update
+  stored errors.
 - **WCT users (earlier 2.0 versions):** the per-point delay limit is now
   ``wavelet_dtt.wct_maxdtt`` (``|dt/t|``, as MWCS); ``wct_maxdt`` (``|dt|``
   in s) is removed (``msnoise db upgrade`` removes it and prints its old

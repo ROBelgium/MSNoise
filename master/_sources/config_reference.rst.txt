@@ -1103,7 +1103,7 @@ Configuration set category: ``stretching_dvv``
 
    bool · default ``Y`` · one of ``Y/N`` · essential
 
-   Compute 1/Error^2 weighted mean across pairs. Error is the half-width at full maximum of the Gaussian fit.
+   Compute 1/Error^2 weighted mean across pairs. Error is the standard error of the stretching dv/v (Weaver et al. 2011).
 
 .. _param-stretching_dvv-dvv_trimmed_mean:
 

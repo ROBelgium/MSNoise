@@ -176,7 +176,7 @@
 <span class="n">fs</span> <span class="o">=</span> <span class="mf">20.0</span>
 <span class="n">taxis</span> <span class="o">=</span> <span class="n">synth</span><span class="o">.</span><span class="n">lag_axis</span><span class="p">(</span><span class="mf">120.0</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
 <span class="n">pw</span> <span class="o">=</span> <span class="n">defaults</span><span class="p">(</span><span class="s2">"wavelet"</span><span class="p">)</span>
-<span class="n">pdt</span> <span class="o">=</span> <span class="n">AttribDict</span><span class="p">(</span><span class="n">wavelet_dtt</span><span class="o">=</span><span class="n">defaults</span><span class="p">(</span><span class="s2">"wavelet_dtt"</span><span class="p">))</span>
+<span class="n">pdt</span> <span class="o">=</span> <span class="n">AttribDict</span><span class="p">(</span><span class="n">wavelet_dtt</span><span class="o">=</span><span class="n">defaults</span><span class="p">(</span><span class="s2">"wavelet_dtt"</span><span class="p">),</span> <span class="n">wavelet</span><span class="o">=</span><span class="n">pw</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">pw</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">pdt</span><span class="o">.</span><span class="n">wavelet_dtt</span><span class="p">))</span>
 
@@ -280,7 +280,7 @@ band mean dv/v = +0.1592 %, median +0.1542 % (truth +0.2000 %)
 <img alt="../_images/notebooks_nb_unit_07_wct_5_1.png" src="../_images/notebooks_nb_unit_07_wct_5_1.png" />
 </div>
 </div>
-<p>The error bars are the regression errors of one realisation. The wiggles across frequency are the noise (neighbouring frequencies share it, hence the smooth curve): they are the real uncertainty here, much larger than the error bars. Averaging over the band (aggregation step, <code class="docutils literal notranslate"><span class="pre">dvv_freqmin–dvv_freqmax</span></code>) reduces them.</p>
+<p>The error bars are the errors of one realisation, corrected for the correlation of the WCT samples along lag. The wiggles across frequency are the noise: neighbouring frequencies share it, hence the smooth curve, and the error bars have the size of the wiggles. Averaging over the band (aggregation step, <code class="docutils literal notranslate"><span class="pre">dvv_freqmin–dvv_freqmax</span></code>) reduces them by about <span class="math notranslate nohighlight">\(\sqrt{N_f}\)</span>, <span class="math notranslate nohighlight">\(N_f = \ln(f_{max}/f_{min})/0.46\)</span> independent frequencies.</p>
 </section>
 <section id="Parameter-sweep-1-—-noise">
 <h2>Parameter sweep 1 — noise<a class="headerlink" href="#Parameter-sweep-1-—-noise" title="Link to this heading"></a></h2>
@@ -369,7 +369,7 @@ codacycles 10, nt 5.00: slope 0.97   RMS 0.082 %
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:25.
+      <span class="lastupdated">Last updated on 2026-12-06 20:44.
       </span></p>
   </div>
 

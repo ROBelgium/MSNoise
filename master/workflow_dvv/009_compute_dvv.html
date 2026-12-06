@@ -220,7 +220,7 @@ synthetic change), <a class="reference internal" href="../notebooks/nb_unit_09_r
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id4">
-<div class="graphviz"><object data="../_images/graphviz-4d87313e26df5f48a8b13312445200ff0de6908f.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-935dfa92be5db3703d5b4755f9f8877028efdf6d.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -234,6 +234,14 @@ mean or median (<a class="reference internal" href="../config_reference.html#con
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmax</span></code></a>. Values with quality below
 <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_quality_min"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_quality_min</span></code></a> (coherence or correlation coefficient)
 are left out.</p>
+<p><strong>Errors.</strong> <span class="math notranslate nohighlight">\(\sigma_i\)</span> is, per method: the standard error of the
+dt/t fit (MWCS, <code class="docutils literal notranslate"><span class="pre">em</span></code>/<code class="docutils literal notranslate"><span class="pre">em0</span></code>, <a class="reference internal" href="008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>); the
+standard error of Weaver et al. (stretching <code class="docutils literal notranslate"><span class="pre">Error</span></code>,
+<a class="reference internal" href="011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s10_stretching</span></code></a>); the per-frequency WCT error corrected for
+correlated samples, over <span class="math notranslate nohighlight">\(\sqrt{N_f}\)</span> independent frequencies
+(<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>). All three are standard deviations of
+dv/v calibrated on synthetic Monte Carlo tests (reported / actual scatter
+0.8–1.5), so weights and error bars are comparable within a method.</p>
 <p><strong>Statistics.</strong> At each time, over the <span class="math notranslate nohighlight">\(n\)</span> pairs with a value
 <span class="math notranslate nohighlight">\(x_i\)</span> (dv/v) and an error <span class="math notranslate nohighlight">\(\sigma_i\)</span>:</p>
 <ul>
@@ -302,7 +310,7 @@ relative series is kept as <code class="docutils literal notranslate"><span clas
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:25.
+      <span class="lastupdated">Last updated on 2026-12-06 20:44.
       </span></p>
   </div>
 

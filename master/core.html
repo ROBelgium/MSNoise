@@ -2372,7 +2372,7 @@ and there is no amplitude notch at the joins between chunks.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.compute_wct_dtt">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">compute_wct_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tvec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coda_cycles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mincoh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxdtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_nonzero</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.compute_wct_dtt" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">compute_wct_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tvec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coda_cycles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mincoh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxdtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_nonzero</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.compute_wct_dtt" title="Link to this definition"></a></dt>
 <dd><p>Compute dv/v and associated errors from WCT results following
 Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <p>For each frequency band, fits a weighted linear regression
@@ -2396,17 +2396,33 @@ the lag, so early and late lags are judged alike for a given dv/v.</p></li>
 <li><p><strong>min_nonzero</strong> – Minimum fraction of valid (non-zero weight) samples required.</p></li>
 <li><p><strong>freqmin</strong> – Lower frequency bound for regression.</p></li>
 <li><p><strong>freqmax</strong> – Upper frequency bound for regression.</p></li>
+<li><p><strong>nt</strong> – Time smoothing of the WCT (<code class="docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code>), for the error.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Tuple of (dt/t, err, weighting_function).</p>
 </dd>
 </dl>
+<p><strong>Error.</strong> The regression error assumes independent samples; the WCT
+delays are correlated over <span class="math notranslate nohighlight">\(\tau = 3.3\sqrt{1 + 4 n_t}/f\)</span>
+(the wavelet and the time smoothing). The error is multiplied by
+<span class="math notranslate nohighlight">\(\sqrt{\min(\tau f_s,\ n)}\)</span> (<span class="math notranslate nohighlight">\(n\)</span> samples fitted,
+<span class="math notranslate nohighlight">\(f_s\)</span> sampling rate): the regression of <span class="math notranslate nohighlight">\(n\)</span> samples holds
+<span class="math notranslate nohighlight">\(n / (\tau f_s)\)</span> independent ones. Calibrated by Monte Carlo
+(reported / actual scatter 0.85–1.06); without it the errors were 5–12×
+too small.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>The first element returned is <strong>dt/t</strong>, not dv/v.  Callers must
 negate it (<code class="docutils literal notranslate"><span class="pre">dv/v</span> <span class="pre">=</span> <span class="pre">-dt/t</span></code>), exactly as the <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> path does.</p>
 </div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.wct_independent_frequencies">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wct_independent_frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wct_independent_frequencies" title="Link to this definition"></a></dt>
+<dd><p>Number of independent frequencies of a Morlet (ω0 = 6) WCT between
+<em>fmin</em> and <em>fmax</em> (at least 1): <span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min}) / 0.46\)</span>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -5296,7 +5312,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:25.
+      <span class="lastupdated">Last updated on 2026-12-06 20:44.
       </span></p>
   </div>
 

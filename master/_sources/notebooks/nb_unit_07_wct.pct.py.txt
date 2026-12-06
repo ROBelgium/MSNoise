@@ -50,7 +50,7 @@ from msnoise.demo import defaults, metrics, synth
 fs = 20.0
 taxis = synth.lag_axis(120.0, fs)
 pw = defaults("wavelet")
-pdt = AttribDict(wavelet_dtt=defaults("wavelet_dtt"))
+pdt = AttribDict(wavelet_dtt=defaults("wavelet_dtt"), wavelet=pw)
 print(dict(pw))
 print(dict(pdt.wavelet_dtt))
 
@@ -124,11 +124,12 @@ print(f"band mean dv/v = {np.nanmean(dvv_f):+.4f} %, median {np.nanmedian(dvv_f)
 
 # %% [markdown]
 """
-The error bars are the regression errors of one realisation. The wiggles
-across frequency are the noise (neighbouring frequencies share it, hence the
-smooth curve): they are the real uncertainty here, much larger than the
-error bars. Averaging over the band (aggregation step,
-`dvv_freqmin–dvv_freqmax`) reduces them.
+The error bars are the errors of one realisation, corrected for the
+correlation of the WCT samples along lag. The wiggles across frequency are
+the noise: neighbouring frequencies share it, hence the smooth curve, and
+the error bars have the size of the wiggles. Averaging over the band
+(aggregation step, `dvv_freqmin–dvv_freqmax`) reduces them by about
+$\sqrt{N_f}$, $N_f = \ln(f_{max}/f_{min})/0.46$ independent frequencies.
 """
 
 # %% [markdown]
