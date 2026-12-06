@@ -305,13 +305,14 @@ temporal normalisation.
 .. note::
 
     The ``whitening`` setting does not apply to AC: brutal whitening forces
-    :math:`|X_i(\nu)| = 1`, so the ACF would collapse to a sinc and carry no
-    structural information. AC use the band-passed data (``_data_bp``);
-    temporal normalisation (``winsorizing``) still applies. For CC
-    autocorrelations, ``whitening_ac = Y`` divides each window's spectrum by
-    its amplitude spectrum smoothed over ±10 % of the band, which removes the
-    spectral shape and keeps the fine structure. PCC (default for AC) needs no
-    whitening: it ignores amplitudes.
+    :math:`|X_i(\nu)| = 1`, so the ACF would collapse to a sinc. Whitening by
+    a smoothed spectrum was tested too and rejected: on pure noise its AC
+    coda is deterministic (day-to-day correlation 0.98 in 5–35 s at
+    0.5–2 Hz), a processing artefact that looks perfectly stable. AC use
+    the band-passed data (``_data_bp``); temporal normalisation
+    (``winsorizing``) still applies. PCC (default for AC) needs no whitening:
+    it ignores amplitudes, and its pure-noise floor is ~0 with the order-4
+    band-pass.
 
     To keep the relative amplitudes of the Z, E, N autocorrelations (needed
     e.g. for diffuse-field H/V ratios), use ``cc_type_single_station_AC =
@@ -734,16 +735,6 @@ def main(loglevel="INFO", chunk_size=0):
 
                     if params.cc.cc_type_single_station_AC == "CC":
                         ffts = sf.fftn(tmp, [nfft, ], axes=[1, ])
-                        # flow: Whiten the autocorrelations by their smoothed spectrum (whitening_ac)
-                        if getattr(params.cc, "whitening_ac", False):
-                            # divide by the amplitude spectrum smoothed over
-                            # +-10 % of the band: removes the spectral shape,
-                            # keeps the fine structure (brutal whitening
-                            # would leave |X|^2 = 1, a sinc)
-                            from scipy.ndimage import uniform_filter1d as _uf1d
-                            _amp = _uf1d(np.abs(ffts[:, :nfft // 2 + 1]),
-                                         max(1, 2 * napod + 1), axis=1, mode="nearest")
-                            whiten2(ffts, nfft, low, high, p1, p2, _amp, "PSD")
                         energy = np.real(np.sqrt(np.mean(
                             sf.ifft(ffts, n=nfft, axis=1) ** 2,
                             axis=1)))
