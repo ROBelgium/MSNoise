@@ -1,12 +1,29 @@
 name: Build Documentation
 
+# Builds the docs on every push / PR, and publishes them to the gh-pages
+# branch (GitHub Pages, custom domain in DOCS_DOMAIN):
+#   push to master        → /master/
+#   published release     → /<tag>/ and, for stable tags vN.N.N, /latest/
+#   PR from a repo branch → /pr-<n>/ + a comment with the link
+#                           (removed when the PR closes: docs_pr_cleanup.yml)
+#   PR from a fork        → artifact only (no write token)
+#
+# One-time setup: Settings → Pages → Source: "Deploy from a branch",
+# branch gh-pages, folder / ; DNS: CNAME DOCS_DOMAIN → robelgium.github.io
+
 on:
   push:
   pull_request:
+  release:
+    types: [published]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  DOCS_DOMAIN: docs.msnoise.org
+  DOCS_DEFAULT: master       # where the site root redirects (→ latest after 2.0)
 
 jobs:
   build_doc:
@@ -52,3 +69,97 @@ jobs:
           name: html-docs
           path: doc/.build/html/
           retention-days: 14
+
+  publish:
+    needs: build_doc
+    runs-on: ubuntu-latest
+    if: |
+      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+      github.event_name == 'release' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: gh-pages            # one writer at a time
+      cancel-in-progress: false
+    steps:
+      - name: Download built docs
+        uses: actions/download-artifact@v7
+        with:
+          name: html-docs
+          path: html
+
+      - name: Target folder
+        id: target
+        run: |
+          case "${{ github.event_name }}" in
+            push)         echo "dir=master" >> "$GITHUB_OUTPUT" ;;
+            release)      tag="${{ github.event.release.tag_name }}"
+                          echo "dir=$tag" >> "$GITHUB_OUTPUT"
+                          if [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                            echo "latest=true" >> "$GITHUB_OUTPUT"; fi ;;
+            pull_request) echo "dir=pr-${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Publish
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: html
+          destination_dir: ${{ steps.target.outputs.dir }}
+          keep_files: false        # replaces only destination_dir
+          cname: ${{ env.DOCS_DOMAIN }}
+          commit_message: "docs: ${{ steps.target.outputs.dir }}"
+
+      - name: Root redirect
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p root
+          cat > root/index.html <<HTML
+          <!doctype html><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=${DOCS_DEFAULT}/">
+          <link rel="canonical" href="https://${DOCS_DOMAIN}/${DOCS_DEFAULT}/">
+          <a href="${DOCS_DEFAULT}/">MSNoise documentation</a>
+          HTML
+
+      - name: Publish root redirect
+        if: github.event_name != 'pull_request'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: root
+          keep_files: true         # keep every version folder
+          cname: ${{ env.DOCS_DOMAIN }}
+          commit_message: "docs: root redirect → ${{ env.DOCS_DEFAULT }}"
+
+      - name: Publish as latest
+        if: steps.target.outputs.latest == 'true'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: html
+          destination_dir: latest
+          cname: ${{ env.DOCS_DOMAIN }}
+          commit_message: "docs: latest = ${{ steps.target.outputs.dir }}"
+
+      - name: Comment the preview link on the PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const url = `https://${process.env.DOCS_DOMAIN}/pr-${context.issue.number}/`;
+            const marker = "<!-- docs-preview -->";
+            const body = `${marker}\nDocs preview: ${url}\n(updated for ${context.sha.slice(0, 7)}; removed when the PR closes)`;
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: context.issue.number });
+            const old = comments.find(c => c.body && c.body.includes(marker));
+            if (old) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+            }
