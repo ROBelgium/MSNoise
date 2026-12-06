@@ -212,7 +212,7 @@ reads these.</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id18">
-<div class="graphviz"><object data="../_images/graphviz-352b39922e39b04b63bf03768300a517b907aa1b.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-7c55749de7dc5b99a06e01d06fc7f0ea829da1a6.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap); Drop traces with gaps, too short or constant; Winsorize (winsorizing, unless clip_after_whiten), taper, FFT; Spectra for PSD whitening (whitening_type), shared between components (whitening_psd_share); each filter; List the pairs: inter-station (CC), single-station cross-component (SC), autocorrelation (AC); Band-pass copy of the data; AC pairs?; Autocorrelations: band-passed, never whitened; CC or PCC (cc_type_single_station_AC); each group of inter-station pairs (whitening = C: same and cross components apart); cc_type = CC (else PCC)?; FFT of the raw data (to be whitened) or of the band-passed copy; whiten this group (whitening = A, or C and different components)?; Whiten in the filter band (whitening_type: B, PSD or HANN); clip_after_whiten?; Winsorize the whitened traces; Correlate in the frequency domain, normalise (cc_normalisation) (myCorr2); Phase cross-correlation of the band-passed data, whitened if asked (pcc_xcorr); SC pairs?; Same-station cross-components: as inter-station, CC or PCC (cc_type_single_station_SC); keep_all?; Write every window's CCF; keep_days?; Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -286,15 +286,17 @@ spectral whitening applied in-place by
 \[\tilde{X}_i[k] = T[k]\; \frac{X_i[k]}{|X_i[k]|}, \qquad
 X_i = \mathcal{F}\{x_i[n]\},\]</div>
 <p>with <span class="math notranslate nohighlight">\(T[k]\)</span> the spectral window: 1 in the filter band
-(<code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>–<code class="docutils literal notranslate"><span class="pre">freqmax</span></code>), a <span class="math notranslate nohighlight">\(\cos^2\)</span> taper on each side, 0
-outside. The amplitude spectrum is flattened, the phase (which carries the
+(<code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>–<code class="docutils literal notranslate"><span class="pre">freqmax</span></code>), a <span class="math notranslate nohighlight">\(\cos^2\)</span> taper on each side
+over 10 % of the band width (at least 3 bins), 0 outside. The amplitude spectrum is flattened, the phase (which carries the
 travel times) is kept. The <code class="docutils literal notranslate"><span class="pre">whitening_type</span></code> sets the shape:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">B</span></code> (brutal, default) — as above, <span class="math notranslate nohighlight">\(|\tilde{X}| = T\)</span>;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">HANN</span></code> — <span class="math notranslate nohighlight">\(\tilde{X}[k] = w_\text{Hann}[k]\, X[k]/|X[k]|\)</span> across
 the band: smoother in frequency, so the CCF has shorter side lobes;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">PSD</span></code> — <span class="math notranslate nohighlight">\(\tilde{X}[k] = T[k]\, X[k]/\bar{P}[k]\)</span> with
-<span class="math notranslate nohighlight">\(\bar{P}\)</span> the smoothed spectrum of the same window, then bins whose
+<span class="math notranslate nohighlight">\(\bar{P}\)</span> the amplitude spectrum of the same window smoothed over
+±10 % of the band width (boxcar; before 2.0 it was not smoothed, so
+PSD whitening was the brutal one), then bins whose
 amplitude exceeds the RMS <span class="math notranslate nohighlight">\(A\)</span> of the 5th–95th percentile bins are
 scaled down to <span class="math notranslate nohighlight">\(A\)</span> (phase kept): flattens the smooth spectral shape,
 keeps the finer variations, removes narrow peaks.</p></li>
@@ -503,7 +505,7 @@ systematically cross-validated for CC/PCC daily stacking.  Use with caution.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:44.
+      <span class="lastupdated">Last updated on 2026-12-06 21:27.
       </span></p>
   </div>
 

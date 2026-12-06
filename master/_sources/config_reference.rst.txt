@@ -807,13 +807,13 @@ Configuration set category: ``mwcs_dtt``
 
    MWCS windows with a lower coherence are left out of the dt/t fit (0–1).
 
-.. _param-mwcs_dtt-dtt_maxerr:
+.. _param-mwcs_dtt-dtt_maxerr_cycles:
 
-.. confval:: mwcs_dtt.dtt_maxerr
+.. confval:: mwcs_dtt.dtt_maxerr_cycles
 
-   s · float · default ``0.1`` · essential
+   cycles · float · default ``0.2`` · essential
 
-   MWCS windows with a larger delay error are left out of the dt/t fit (s).
+   MWCS windows whose delay error ``EM`` exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit.
 
 .. _param-mwcs_dtt-dtt_maxdtt:
 

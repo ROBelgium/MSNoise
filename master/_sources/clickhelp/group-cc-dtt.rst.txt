@@ -39,8 +39,9 @@ msnoise cc dtt compute_mwcs_dtt
       Compute dt/t from the MWCS results (mwcs_dtt_N).
     
       Weighted fits of the MWCS delays against lag in the coda window (dtt_minlag,
-      dtt_width; limits dtt_mincoh, dtt_maxerr, dtt_maxdtt), with and without
-      intercept. Next: 'msnoise cc dtt dvv compute_mwcs_dtt_dvv'. Documentation:
+      dtt_width; limits dtt_mincoh, dtt_maxerr_cycles, dtt_maxdtt), with and
+      without intercept. Next: 'msnoise cc dtt dvv compute_mwcs_dtt_dvv'.
+      Documentation:
       https://docs.msnoise.org/latest/workflow_dvv/008_compute_dtt.html
     
     Options:

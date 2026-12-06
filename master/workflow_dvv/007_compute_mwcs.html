@@ -210,7 +210,7 @@ high (<a class="reference internal" href="007b_plot_mwcs.html#module-msnoise.plo
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-27f1a03f67e5a7c31578bad60764e71ad833868d.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-10de3a6191641d7faadc666b749577a6e59c0d28.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the stacks of the batch's days; rolling reference?; Reference of each stack: mean of earlier stacks; stacks without one are dropped; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -268,9 +268,17 @@ through the origin,
 scaled by the weighted (wrapped) residuals <span class="math notranslate nohighlight">\(r_k\)</span> of the phase over
 the <span class="math notranslate nohighlight">\(n\)</span> frequencies of the band:</p>
 <div class="math notranslate nohighlight">
-\[\sigma_{\delta t} = \sqrt{\frac{\sum_k w_k^2\, r_k^2}
-    {(n-1)\sum_k w_k^2\, \nu_k^2}};\]</div>
-<p><code class="docutils literal notranslate"><span class="pre">MCOH</span></code> is the mean of <span class="math notranslate nohighlight">\(\gamma\)</span> in the band.</p>
+\[\sigma_{\delta t} = \sqrt{B'\,\frac{\sum_k w_k^2\, r_k^2}
+    {(n-1)\sum_k w_k^2\, \nu_k^2}}, \qquad
+B' = \min(B, n), \quad B = \sqrt{(1.5\,p)^2 + (2.8\,h)^2}.\]</div>
+<p>The <span class="math notranslate nohighlight">\(n\)</span> bins are not independent: the zero padding puts
+<span class="math notranslate nohighlight">\(p\)</span> bins (<code class="docutils literal notranslate"><span class="pre">padd</span> <span class="pre">/</span> <span class="pre">window</span> <span class="pre">samples</span></code>, 4–8) per independent
+frequency, and the phase smoothing (half-width <span class="math notranslate nohighlight">\(h\)</span> = 5 bins)
+correlates neighbours; <span class="math notranslate nohighlight">\(B\)</span> bins share one error
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_bin_correlation()</span></code>, Monte Carlo
+calibration: reported / actual scatter 0.86–1.25; without <span class="math notranslate nohighlight">\(B'\)</span> the
+error was 3–4 times too small). <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> is the mean of <span class="math notranslate nohighlight">\(\gamma\)</span>
+in the band.</p>
 </li>
 </ol>
 <p>On a synthetic coda with noise (0.5–2 Hz, 6-s windows, 15–95 s lag window,
@@ -314,7 +322,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:44.
+      <span class="lastupdated">Last updated on 2026-12-06 21:27.
       </span></p>
   </div>
 

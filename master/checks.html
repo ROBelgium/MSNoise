@@ -153,12 +153,20 @@ at run time.</p>
 <li><p><strong>error</strong> — … = … must be ≥ 0. <em>Fix:</em> Set ….… ≥ 0.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.pws_timegate</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — pws_timegate … s is shorter than the longest period of the filter band (… s): the phase coherence is averaged over less than a cycle. <em>Fix:</em> Use pws_timegate ≥ … s.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.reconstruct</span></code></dt><dd><ul class="simple">
 <li><p><strong>warning</strong> — Rolling reference with dvv_reconstruct=N: the dv/v files hold changes relative to the previous windows (a constant is invisible, a step shows as a pulse), not a dv/v time series. <em>Fix:</em> Set ….dvv_reconstruct=Y.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.reconstruct_anchor</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — dvv_reconstruct_anchor=… is not a period ‘YYYY-MM-DD,YYYY-MM-DD’ (start before end). <em>Fix:</em> Fix it, or leave it empty.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.wiener_nlen</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — wiener_nlen … s spans more than a period of the filter’s freqmax (… s): the local mean of the Wiener filter smooths the CCF waveform. <em>Fix:</em> Use wiener_nlen ≤ … s.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.components</span></code></dt><dd><ul class="simple">
@@ -171,6 +179,10 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.overlap</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — overlap … must be in [0, 1). <em>Fix:</em> Use e.g. 0 or 0.5.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cc.ramn_window</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — ramn_window … s (half-length) is short for the longest period of the filter band (… s): the running mean follows the signal itself there. <em>Fix:</em> Use ramn_window ≈ …–… s (Bensen et al. 2007: window ≈ half the longest period).</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.rotation_amplitude</span></code></dt><dd><ul class="simple">
@@ -264,6 +276,10 @@ at run time.</p>
 <li><p><strong>warning</strong> — …: lag window …–… s is cut at maxlag … s. <em>Fix:</em> Use …_width ≤ … s.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">mwcs_dtt.periods</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — dtt_width … s holds … periods of the MWCS freqmin … Hz: few cycles, a large dt/t error. <em>Fix:</em> Use dtt_width ≥ … s if the coda is above the noise there, or a higher band.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">mwcs_dtt.width</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — dtt_width … s &lt; mwcs_wlen … s: no MWCS window fits in the lag window. <em>Fix:</em> Use dtt_width ≥ … s.</p></li>
 <li><p><strong>warning</strong> — dtt_width … s holds fewer than 2 MWCS windows (… s): the dt/t regression has very few points. <em>Fix:</em> Use dtt_width ≥ … s.</p></li>
@@ -287,6 +303,10 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">preprocess.response</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — remove_response=Y but the response folder ‘…’ is missing or empty. <em>Fix:</em> msnoise utils import-stationxml FILES, or set remove_response N.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">preprocess.response_prefilt</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — response_prefilt (…) Hz does not keep the filter band …–… Hz flat (flat between … and … Hz). <em>Fix:</em> Use f2 ≤ … Hz and f3 ≥ … Hz.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">psd.periods</span></code></dt><dd><ul class="simple">
@@ -348,6 +368,10 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stretching.max</span></code></dt><dd><ul class="simple">
 <li><p><strong>warning</strong> — stretching_max … (fraction): typical values are 0.005–0.05. <em>Fix:</em> Use e.g. 0.02.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">stretching.periods</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — stretching_width … s holds … periods of the filter freqmin … Hz: few cycles, a large dv/v error. <em>Fix:</em> Use stretching_width ≥ … s if the coda is above the noise there.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet.band</span></code></dt><dd><ul class="simple">
@@ -492,7 +516,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:44.
+      <span class="lastupdated">Last updated on 2026-12-06 21:27.
       </span></p>
   </div>
 

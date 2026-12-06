@@ -165,7 +165,7 @@ ambient noise by Brenguier <em>et al.</em><a class="footnote-reference brackets"
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_v"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_v</span></code></a> — Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer. (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, km/s)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_sides"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_sides</span></code></a> — Lags used for the fit: both, left (negative lags) or right (positive lags). (default <code class="docutils literal notranslate"><span class="pre">both</span></code>)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> — MWCS windows with a lower coherence are left out of the dt/t fit (0–1). (default <code class="docutils literal notranslate"><span class="pre">0.65</span></code>, 0–1)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr</span></code></a> — MWCS windows with a larger delay error are left out of the dt/t fit (s). (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, s)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr_cycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr_cycles</span></code></a> — MWCS windows whose delay error <code class="docutils literal notranslate"><span class="pre">EM</span></code> exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (default <code class="docutils literal notranslate"><span class="pre">0.2</span></code>, cycles)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a> — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (default <code class="docutils literal notranslate"><span class="pre">0.02</span></code>, fraction)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a> — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise &lt; 2.0). (default <code class="docutils literal notranslate"><span class="pre">huber</span></code>)</p></li>
 </ul>
@@ -200,7 +200,7 @@ dt/t against time (<a class="reference internal" href="008b_plot_mwcs_dtt_timing
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-804406146f2fca365fca60dbfdb80d9527dcbb9a.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-6a53192cf7a14472cffd2d4ebc8127246dd4f62f.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width; Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit); Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -237,14 +237,32 @@ residuals <span class="math notranslate nohighlight">\(\chi^2 = \sum_j w_j^2 r_j
 \sigma_m = \sqrt{\frac{\chi^2}{n-2}\,\frac{S}{D}}, \qquad
 \sigma_a = \sqrt{\frac{\chi^2}{n-2}\,\frac{S_{tt}}{D}}\]</div>
 <p>(<code class="docutils literal notranslate"><span class="pre">em0</span></code>, <code class="docutils literal notranslate"><span class="pre">em</span></code>, <code class="docutils literal notranslate"><span class="pre">ea</span></code>). A fit through two windows is exact: <code class="docutils literal notranslate"><span class="pre">m</span></code> and
-<code class="docutils literal notranslate"><span class="pre">em</span></code> are then NaN.</p>
+<code class="docutils literal notranslate"><span class="pre">em</span></code> are then NaN. Two corrections make them standard deviations:</p>
+<ul class="simple">
+<li><p><strong>floor</strong>: with few windows the residuals underestimate the scatter, so
+each error is at least the one propagated from the window errors
+<code class="docutils literal notranslate"><span class="pre">EM</span></code> (calibrated, <a class="reference internal" href="007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s05_compute_mwcs</span></code></a>), e.g.
+<span class="math notranslate nohighlight">\(\sigma_{m_0} \ge S_{tt}^{-1/2}\)</span>;</p></li>
+<li><p><strong>overlap</strong>: windows every <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_step"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_step</span></code></a> overlap when the
+step is shorter than <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_wlen</span></code></a> and share data: the errors
+are multiplied by <span class="math notranslate nohighlight">\(\sqrt{F}\)</span>, <span class="math notranslate nohighlight">\(F = \sum_k \rho(k\,\Delta)\)</span>
+with <span class="math notranslate nohighlight">\(\rho\)</span> the overlap of the squared tapers of two windows
+<span class="math notranslate nohighlight">\(k\)</span> steps apart (<span class="math notranslate nohighlight">\(F\)</span> = 1 without overlap, 3.4 for the
+default 12-s windows every 2 s;
+<code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_window_overlap()</span></code>).</p></li>
+</ul>
+<p>Monte Carlo (0.1–8 Hz, SNR 1–10, steps of 1/6 and 1/2 window): reported /
+actual scatter 0.9–1.4 (<code class="docutils literal notranslate"><span class="pre">huber</span></code>); before, 0.4–0.8. On pre-event Ridgecrest
+1-day stacks: 0.96.</p>
 <p><strong>Robust fit</strong> (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">huber</span></code>, default). The two
 fits are repeated ten times with the weights <span class="math notranslate nohighlight">\(w_j^2 h_j\)</span>, with the
 Huber factor (Huber<a class="footnote-reference brackets" href="#footcite-huber1964" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>)</p>
 <div class="math notranslate nohighlight">
 \[h_j = \min\left(1,\; \frac{k\, s}{|w_j r_j|}\right), \qquad k = 1.345,
 \qquad s = 1.4826\ \mathrm{median}_j\, |w_j r_j|,\]</div>
-<p>and the errors are computed with the last weights. A window far from the
+<p>and the errors are the sandwich (M-estimator) errors
+<span class="math notranslate nohighlight">\(s^2 A^{-1} B A^{-1}\)</span>, <span class="math notranslate nohighlight">\(A = \sum \psi'(u) x x^T\)</span>,
+<span class="math notranslate nohighlight">\(B = \sum \psi(u)^2 x x^T\)</span>. A window far from the
 line — a late window near the noise level, a cycle slip — loses weight
 instead of pulling the slope; the late windows have the largest lever arm
 <span class="math notranslate nohighlight">\(t_j^2\)</span>, so with <code class="docutils literal notranslate"><span class="pre">ls</span></code> a few of them bias dv/v towards zero at low SNR.</p>
@@ -263,8 +281,11 @@ reaching back across zero lag mixes delays of opposite sign and the direct
 wave); <code class="docutils literal notranslate"><span class="pre">start</span></code> is <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_minlag</span></code></a> (<code class="docutils literal notranslate"><span class="pre">dtt_lag</span> <span class="pre">=</span> <span class="pre">static</span></code>)
 or, by default, distance / <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_v"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_v</span></code></a> + <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>
 (<code class="docutils literal notranslate"><span class="pre">dynamic</span></code>; autocorrelations start at <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>);</p></li>
-<li><p>coherence ≥ <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a>, error ≤
-<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr</span></code></a>, <span class="math notranslate nohighlight">\(|\delta t/t|\)</span> ≤
+<li><p>coherence ≥ <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a>, error <code class="docutils literal notranslate"><span class="pre">EM</span></code> ≤
+<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr_cycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr_cycles</span></code></a> / <span class="math notranslate nohighlight">\(f_c\)</span> (a phase error in
+cycles at the band centre <span class="math notranslate nohighlight">\(f_c = (f_{min} + f_{max})/2\)</span>: the same
+value suits any band),
+<span class="math notranslate nohighlight">\(|\delta t/t|\)</span> ≤
 <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a>.</p></li>
 </ul>
 <p>Kernel: <a class="reference internal" href="../core.html#msnoise.core.compute.mwcs_dtt_fit" title="msnoise.core.compute.mwcs_dtt_fit"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.compute.mwcs_dtt_fit()</span></code></a>.</p>
@@ -315,7 +336,7 @@ or, by default, distance / <a class="reference internal" href="../config_referen
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:44.
+      <span class="lastupdated">Last updated on 2026-12-06 21:27.
       </span></p>
   </div>
 

@@ -179,6 +179,8 @@ m = -\varepsilon,\; a = \tau .\]</div>
 <span class="n">pm</span><span class="p">,</span> <span class="n">pd_</span> <span class="o">=</span> <span class="n">defaults</span><span class="p">(</span><span class="s2">"mwcs"</span><span class="p">),</span> <span class="n">defaults</span><span class="p">(</span><span class="s2">"mwcs_dtt"</span><span class="p">)</span>       <span class="c1"># MSNoise defaults</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"mwcs:"</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">pm</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"mwcs_dtt:"</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">pd_</span><span class="p">))</span>
+<span class="c1"># dtt_maxerr_cycles: a phase error, as s at the centre of the MWCS band</span>
+<span class="n">MAXERR</span> <span class="o">=</span> <span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxerr_cycles</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="n">pm</span><span class="o">.</span><span class="n">freqmin</span> <span class="o">+</span> <span class="n">pm</span><span class="o">.</span><span class="n">freqmax</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -188,7 +190,7 @@ m = -\varepsilon,\; a = \tau .\]</div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 mwcs: {&#39;freqmin&#39;: 0.1, &#39;freqmax&#39;: 1.0, &#39;mwcs_wlen&#39;: 12.0, &#39;mwcs_step&#39;: 2.0, &#39;mwcs_whiten&#39;: False, &#39;mwcs_whiten_smooth&#39;: 0.1, &#39;mwcs_whiten_mute&#39;: 5.0, &#39;mwcs_coh_smoothing&#39;: 7.0, &#39;mwcs_delay&#39;: &#39;coherent&#39;}
-mwcs_dtt: {&#39;dtt_minlag&#39;: 5.0, &#39;dtt_width&#39;: 30.0, &#39;dtt_lag&#39;: &#39;dynamic&#39;, &#39;dtt_v&#39;: 1.0, &#39;dtt_sides&#39;: &#39;both&#39;, &#39;dtt_mincoh&#39;: 0.65, &#39;dtt_maxerr&#39;: 0.1, &#39;dtt_maxdtt&#39;: 0.02, &#39;dtt_fit&#39;: &#39;huber&#39;}
+mwcs_dtt: {&#39;dtt_minlag&#39;: 5.0, &#39;dtt_width&#39;: 30.0, &#39;dtt_lag&#39;: &#39;dynamic&#39;, &#39;dtt_v&#39;: 1.0, &#39;dtt_sides&#39;: &#39;both&#39;, &#39;dtt_mincoh&#39;: 0.65, &#39;dtt_maxerr_cycles&#39;: 0.2, &#39;dtt_maxdtt&#39;: 0.02, &#39;dtt_fit&#39;: &#39;huber&#39;}
 </pre></div></div>
 </div>
 </section>
@@ -285,7 +287,7 @@ lag window: 15.0 – 45.0 s (both sides)
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fit</span> <span class="o">=</span> <span class="n">mwcs_dtt_fit</span><span class="p">(</span><span class="n">dt</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">err</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">coh</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">tc</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span>
                    <span class="n">width</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_width</span><span class="p">,</span> <span class="n">wlen</span><span class="o">=</span><span class="n">pm</span><span class="o">.</span><span class="n">mwcs_wlen</span><span class="p">,</span> <span class="n">sides</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_sides</span><span class="p">,</span>
-                   <span class="n">mincoh</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_mincoh</span><span class="p">,</span> <span class="n">maxerr</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxerr</span><span class="p">,</span>
+                   <span class="n">mincoh</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_mincoh</span><span class="p">,</span> <span class="n">maxerr</span><span class="o">=</span><span class="n">MAXERR</span><span class="p">,</span>
                    <span class="n">maxdtt</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxdtt</span><span class="p">,</span> <span class="n">fit</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_fit</span><span class="p">)</span>
 <span class="n">used</span> <span class="o">=</span> <span class="n">fit</span><span class="p">[</span><span class="s2">"valid"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"windows used: </span><span class="si">{</span><span class="n">used</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">tc</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -317,8 +319,8 @@ lag window: 15.0 – 45.0 s (both sides)
 <div class="highlight"><pre>
 windows used: 18 of 115
 truth      : m = -0.00200   a = +0.0500 s
-with a     : m = -0.00172 ± 0.00011   a = +0.0457 ± 0.0030 s
-through 0  : m0 = -0.00224 ± 0.00041
+with a     : m = -0.00172 ± 0.00026   a = +0.0457 ± 0.0070 s
+through 0  : m0 = -0.00224 ± 0.00096
 dv/v = -m  : +0.1724 %   (truth +0.2000 %)
 </pre></div></div>
 </div>
@@ -354,7 +356,7 @@ dv/v = -m  : +0.1724 %   (truth +0.2000 %)
              <span class="n">coh_smoothing</span><span class="o">=</span><span class="n">how</span><span class="p">[</span><span class="s2">"coh_smoothing"</span><span class="p">],</span> <span class="n">delay</span><span class="o">=</span><span class="n">how</span><span class="p">[</span><span class="s2">"delay"</span><span class="p">])</span>
     <span class="n">f</span> <span class="o">=</span> <span class="n">mwcs_dtt_fit</span><span class="p">(</span><span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">o</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
                      <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">wlen</span><span class="o">=</span><span class="n">wlen</span><span class="p">,</span>
-                     <span class="n">sides</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">mincoh</span><span class="o">=</span><span class="n">mincoh</span><span class="p">,</span> <span class="n">maxerr</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxerr</span><span class="p">,</span>
+                     <span class="n">sides</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">mincoh</span><span class="o">=</span><span class="n">mincoh</span><span class="p">,</span> <span class="n">maxerr</span><span class="o">=</span><span class="n">MAXERR</span><span class="p">,</span>
                      <span class="n">maxdtt</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxdtt</span><span class="p">,</span> <span class="n">fit</span><span class="o">=</span><span class="n">how</span><span class="p">[</span><span class="s2">"fit"</span><span class="p">])</span>
     <span class="k">return</span> <span class="o">-</span><span class="n">f</span><span class="p">[</span><span class="s2">"m"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
 
@@ -397,7 +399,7 @@ dv/v = -m  : +0.1724 %   (truth +0.2000 %)
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 defaults       lag window  30 s: SNR inf: 0.98  SNR 4: 0.97  SNR 2: 1.00  SNR 1: 0.94  SNR 0.7: 0.98
-defaults       lag window  80 s: SNR inf: 0.98  SNR 4: 0.96  SNR 2: 0.99  SNR 1: 0.95  SNR 0.7: 0.90
+defaults       lag window  80 s: SNR inf: 0.98  SNR 4: 0.96  SNR 2: 0.99  SNR 1: 0.94  SNR 0.7: 0.90
 MSNoise &lt; 2.0  lag window  30 s: SNR inf: 0.98  SNR 4: 0.97  SNR 2: 0.99  SNR 1: 0.96  SNR 0.7: 0.94
 MSNoise &lt; 2.0  lag window  80 s: SNR inf: 0.99  SNR 4: 0.96  SNR 2: 0.95  SNR 1: 0.82  SNR 0.7: 0.50
 </pre></div></div>
@@ -467,7 +469,7 @@ wlen 24.0 s, step 12.0 s: slope nan  RMS nan %
 <span class="k">for</span> <span class="n">s_</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">):</span>
     <span class="n">f</span> <span class="o">=</span> <span class="n">mwcs_dtt_fit</span><span class="p">(</span><span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">o</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
                      <span class="n">start</span><span class="o">=</span><span class="n">s_</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">wlen</span><span class="o">=</span><span class="n">pm</span><span class="o">.</span><span class="n">mwcs_wlen</span><span class="p">,</span> <span class="n">mincoh</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_mincoh</span><span class="p">,</span>
-                     <span class="n">maxerr</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxerr</span><span class="p">,</span> <span class="n">maxdtt</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxdtt</span><span class="p">,</span> <span class="n">fit</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_fit</span><span class="p">)</span>
+                     <span class="n">maxerr</span><span class="o">=</span><span class="n">MAXERR</span><span class="p">,</span> <span class="n">maxdtt</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxdtt</span><span class="p">,</span> <span class="n">fit</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_fit</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lag </span><span class="si">{</span><span class="n">s_</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">–</span><span class="si">{</span><span class="n">s_</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">20</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s: dv/v = </span><span class="si">{</span><span class="o">-</span><span class="n">f</span><span class="p">[</span><span class="s1">'m'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> % "</span>
           <span class="sa">f</span><span class="s2">"(truth </span><span class="si">{</span><span class="n">dvv_true</span><span class="si">}</span><span class="s2">), a = </span><span class="si">{</span><span class="n">f</span><span class="p">[</span><span class="s1">'a'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> s (truth </span><span class="si">{</span><span class="n">clock_true</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 </pre></div>
@@ -512,7 +514,7 @@ lag 15–35 s: dv/v = +0.2001 % (truth 0.2), a = +0.0501 s (truth 0.05)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:44.
+      <span class="lastupdated">Last updated on 2026-12-06 21:27.
       </span></p>
   </div>
 
