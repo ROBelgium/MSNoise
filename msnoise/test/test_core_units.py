@@ -1756,12 +1756,13 @@ class TestMovingStackSampling:
         import pandas as pd
         import xarray as xr
         from ..s04_stack_mov import sample_rolled_stack
-        t = pd.date_range("2020-01-01", periods=8, freq="6h")
+        # rows labelled by window END (06:00 ... 2020-01-03 00:00)
+        t = pd.date_range("2020-01-01 06:00", periods=8, freq="6h")
         xx = xr.Dataset({"CCF": (("times", "taxis"),
                                  np.arange(8.)[:, None] * np.ones((1, 2)))},
                         coords={"times": t, "taxis": [0, 1]})
         out = sample_rolled_stack(xx, "1D")
-        # labels 2020-01-02 and 2020-01-03 take rows 3 and 7 (window ends)
+        # labels 2020-01-02 and 2020-01-03 take rows 3 and 7: bins (L-1D, L]
         assert out["CCF"].values[:, 0].tolist() == [3.0, 7.0]
         assert list(out.times.values) == list(pd.to_datetime(["2020-01-02", "2020-01-03"]))
 
@@ -1771,14 +1772,14 @@ class TestMovingStackSampling:
         from ..s04_stack_mov import sample_rolled_stack
         from ..core.signal import rolling_mean_nan
         rng = np.random.default_rng(0)
-        t = pd.date_range("2020-01-01", periods=96, freq="30min")
+        t = pd.date_range("2020-01-01 00:30", periods=96, freq="30min")  # ends
         v = rng.standard_normal((96, 4)).astype(np.float32)
         dr = xr.Dataset({"CCF": (("times", "taxis"), v)},
                         coords={"times": t, "taxis": np.arange(4)})
         rolled = xr.Dataset({"CCF": (("times", "taxis"), rolling_mean_nan(v, 48))},
                             coords=dr.coords)
         a = sample_rolled_stack(rolled, "1D")["CCF"].values
-        b = dr.resample(times="1D", label="right").mean()["CCF"].values
+        b = dr.resample(times="1D", label="right", closed="right").mean()["CCF"].values
         np.testing.assert_allclose(a, b, rtol=1e-5)
 
 

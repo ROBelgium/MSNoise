@@ -65,8 +65,9 @@ def test_rolled_stack_label_is_window_end():
                              np.arange(48.)[:, None] * np.ones((1, 3)))},
                     coords={"times": t, "taxis": [-1., 0., 1.]})
     out = sample_rolled_stack(xx, "6h")
-    # label 06:00 -> last row of [00:00, 06:00) = the row at 05:00
-    assert float(out.CCF.sel(times="2020-01-01 06:00")[0]) == 5.0
+    # rows are labelled by window END; label 06:00 -> last row of
+    # (00:00, 06:00] = the row ending at 06:00
+    assert float(out.CCF.sel(times="2020-01-01 06:00")[0]) == 6.0
 
 
 # ── lag axis and lag windows ────────────────────────────────────────────────
