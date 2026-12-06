@@ -41,6 +41,11 @@ __all__ = [
     "wiener_filt",
     "winsorizing",
     "xwt",
+    "apply_wct",
+    "wct_frequencies",
+    "ppsd_max_period",
+    "prepare_ref_wct",
+    "whiten_ccf",
 ]
 
 import copy

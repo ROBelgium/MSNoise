@@ -1,61 +1,72 @@
-"""
-Compute Power Spectral Densities and save results as NetCDF files.
+r""".. _step_psd:
 
-PSD windows are estimated using the Probabilistic Power Spectral Density
-(PPSD) method of :footcite:t:`McNamara2004`, as implemented by ObsPy
-(:footcite:t:`Beyreuther2010`).  Reference noise models
-(NLNM / NHNM) are from :footcite:t:`Peterson1993`.
+PSD: noise spectra per station
+==============================
 
-This step processes **psd** workflow jobs — one job per station per day —
-and writes a single NetCDF file per station-channel-day containing all
-individual PSD window estimates.  The file layout is::
+Computes probabilistic power spectral densities (PPSD, :footcite:t:`McNamara2004`,
+as implemented in ObsPy, :footcite:t:`Beyreuther2010`) for each station,
+channel and day, and keeps every window's PSD. Independent of the
+cross-correlation workflow; the reference noise models (NLNM / NHNM) are
+those of :footcite:t:`Peterson1993`.
 
-    <output_folder>/<psd_step_name>/_output/daily/<NET.STA.LOC.CHAN>/<YYYY-MM-DD>.nc
-
-The NetCDF file has two dimensions: ``times`` (UTC datetimes of each PPSD
-window used) and ``periods`` (period bin centres in seconds).  The single
-data variable is ``PSD`` with units dB.
-
-Concurrency is safe: each worker processes a different (station, day) job
-selected atomically from the database, and each worker writes to a
-distinct file path.
-
-Configuration Parameters (from ``psd`` config set)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-* ``psd_components``
-* ``psd_ppsd_length``
-* ``psd_ppsd_overlap``
-* ``psd_ppsd_period_smoothing_width_octaves``
-* ``psd_ppsd_period_step_octaves``
-* ``psd_ppsd_period_limits``
-* ``psd_ppsd_db_bins``
-
-To run this step:
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise qc compute_psd
+    msnoise qc compute_psd               # msnoise -t 4 qc compute_psd: 4 workers
 
-Parallel execution:
+One job per station and day.
 
-.. code-block:: sh
+Parameters
+----------
 
-    $ msnoise -t 4 qc compute_psd
+.. msnoise-params:: psd
 
-Configuration Parameters
-------------------------
+Outputs
+-------
 
-* |psd.psd_components|
-* |psd.psd_ppsd_length|
-* |psd.psd_ppsd_overlap|
-* |psd.psd_ppsd_period_smoothing_width_octaves|
-* |psd.psd_ppsd_period_step_octaves|
-* |psd.psd_ppsd_period_limits|
-* |psd.psd_ppsd_db_bins|
-* |global.hpc|
+One NetCDF per station-channel and day::
 
-.. versionadded:: 2.0
+    <output_folder>/psd_N/_output/daily/<NET.STA.LOC.CHAN>/<YYYY-MM-DD>.nc
+
+Variable ``PSD`` (dB) with dimensions ``times`` (start of each PPSD window)
+and ``periods`` (bin centres, s).
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_psd(seed_id="BE.UCC..HHZ", day="2023-06-15")
+
+Check
+-----
+
+- ``msnoise qc plot_psd BE.UCC..HHZ``: percentiles against the noise models
+  and the spectrogram (:mod:`msnoise.plots.ppsd`).
+- Benchmark on a known spectrum: :doc:`/notebooks/nb_unit_10_psd`.
+
+How it works
+------------
+
+.. msnoise-flow:: msnoise.s20_psd_compute.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
+Each :confval:`psd.psd_ppsd_length` window (overlap
+:confval:`psd.psd_ppsd_overlap`) is cut into 13 segments of
+:math:`n` = ``prev_pow_2(length·fs/4)`` samples, which are averaged
+(:math:`T_{seg} = n/f_s`). The spectrum is then smoothed over
+:math:`w` = :confval:`psd.psd_ppsd_period_smoothing_width_octaves` around
+periods spaced by :confval:`psd.psd_ppsd_period_step_octaves`. Above
+
+.. math:: P_{max} = (2^{w/2} - 2^{-w/2})\,T_{seg}
+
+the smoothing interval may hold no frequency bin: longer periods in
+:confval:`psd.psd_ppsd_period_limits` are clipped to :math:`P_{max}` (logged,
+and reported by ``msnoise config check``). With the defaults (3600 s, 1/8
+octave) :math:`P_{max}` is about 70 s at 20 Hz and 57 s at 100 Hz
+(:func:`~msnoise.core.signal.ppsd_max_period`).
 
 .. footbibliography::
 """
@@ -100,7 +111,9 @@ def main(loglevel="INFO", chunk_size=0):
     if chunk_size > 0:
         logger.info(f"PSD chunk_size={chunk_size}: each worker claims up to {chunk_size} stations per day")
 
+    # flow: ? next batch To do (one station, some days)
     while is_next_job_for_step(db, step_category=CATEGORY):
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category=CATEGORY,
                                        group_by="day_lineage",
                                        chunk_size=chunk_size,
@@ -137,6 +150,7 @@ def main(loglevel="INFO", chunk_size=0):
         done_jobs   = []
         failed_jobs = []
 
+        # flow: ? each day
         for job in jobs:
             net, sta, loc = job.pair.split(".")
             loc_clean = "" if loc == "--" else loc
@@ -147,7 +161,9 @@ def main(loglevel="INFO", chunk_size=0):
             gd      = UTCDateTime(job.day).datetime
 
             # ── Acquire raw waveforms ────────────────────────────────────────
+            # flow: ? remote source (FDSN / EIDA)?
             if remote:
+                # flow: Fetch the day (plus margins)
                 st = fetch_raw_waveforms(
                     db, [job], job.day, params,
                     t_start=t_start, t_end=t_end,
@@ -163,6 +179,7 @@ def main(loglevel="INFO", chunk_size=0):
                     if tr.stats.location == "":
                         tr.stats.location = "--"
             else:
+                # flow: Read the day (plus margins) from the archive
                 da_records = get_data_availability(
                     db,
                     net=net, sta=sta, loc=loc_clean,
@@ -204,6 +221,7 @@ def main(loglevel="INFO", chunk_size=0):
 
             # ── Per-component PPSD ───────────────────────────────────────────
             job_failed = False
+            # flow: ? each component in psd_components
             for comp in psd_components:
                 sel = st.select(component=comp)
                 if not sel:
@@ -212,6 +230,7 @@ def main(loglevel="INFO", chunk_size=0):
 
                 # periods beyond what the segment length resolves at this
                 # smoothing width would be NaN: clip the upper limit
+                # flow: Clip psd_ppsd_period_limits to the longest usable period
                 pmax = ppsd_max_period(ppsd_length, tr.stats.sampling_rate,
                                        period_smooth)
                 limits = tuple(period_limits)
@@ -223,6 +242,7 @@ def main(loglevel="INFO", chunk_size=0):
                         f"{period_smooth:g}-octave smoothing; using {pmax:.1f} s.")
                     limits = (limits[0], pmax)
 
+                # flow: PPSD of every psd_ppsd_length window (ObsPy)
                 ppsd = PPSD(
                     tr.stats,
                     metadata=responses,
@@ -250,6 +270,7 @@ def main(loglevel="INFO", chunk_size=0):
                            f".{tr.stats.location}.{tr.stats.channel}")
 
                 try:
+                    # flow: Write the PSDs of the day (times × periods)
                     xr_save_psd(output_folder, lineage, step_name,
                                 seed_id, job.day, ds_nc)
                     logger.debug(f"Saved PSD NC for {seed_id} {job.day}")
@@ -274,6 +295,7 @@ def main(loglevel="INFO", chunk_size=0):
             else:
                 done_jobs.append(job)
 
+        # flow: Mark days Done (Failed if no PSD), create the psd_rms jobs
         if done_jobs:
             massive_update_job(db, done_jobs, "D")
             logger.debug(f"Marked {len(done_jobs)} PSD job(s) Done")

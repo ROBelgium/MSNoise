@@ -206,6 +206,7 @@ Same as above, sub-commands have their own ``--help``:
 
 
 .. image:: ../.static/13newplots.png
+    :alt: Examples of the plots added in MSNoise 1.3
 
 New functionality: Dynamic time lags
 ------------------------------------
@@ -242,7 +243,7 @@ New parameters have been added to the configuration:
 * ``dtt_maxdt``
 
 
-.. seealso:: The description of the :ref:`workflowcomputedtt` step in the
+.. seealso:: The description of the :ref:`step_mwcs_dtt` step in the
    workflow.
 
 Math updates & bugfixes

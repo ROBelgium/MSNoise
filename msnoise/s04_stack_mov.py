@@ -1,49 +1,221 @@
-"""Moving stack computation.
+r""".. _step_stack:
 
-Reads per-day or per-window CCF NetCDF files written by the CC step and
-produces **moving-window stacked CCFs** for every ``(pair, component,
-mov_stack)`` combination.
+Moving stacks
+=============
 
-The stacking window is defined by ``stack.mov_stack`` as a list of
-``(window, step)`` tuples.  For example ``('7D', '1D')`` produces a
-rolling 7-day mean, sampled daily.  Each output is written as a NetCDF file
-under the lineage output path::
+Averages the daily :term:`CCFs <CCF>` over moving windows: for each ``(window, step)`` in
+:confval:`stack.mov_stack`, e.g. ``('7D', '1D')``, a 7-day stack every day.
+These stacks are what the dv/v steps compare with the reference (built by
+:mod:`msnoise.s04_stack_refstack`, a sibling step).
 
-    OUTPUT/.../stack_N/_output/<mov_stack>/<component>/<sta1>_<sta2>.nc
-
-When ``stack.wienerfilt`` is ``Y``, a Wiener filter is applied to the
-CCF time series before the rolling mean, attenuating isolated spikes
-and filling short gaps.
-
-This step is **upstream of refstack**: once Done, ``propagate_downstream``
-creates both a REF sentinel job (triggering ``s04_stack_refstack``)
-and direct MWCS/stretching/wavelet T jobs for the new days.
-
-To run this step:
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise cc stack
+    msnoise cc stack                     # msnoise -t 4 cc stack: 4 workers
 
-Parallel processing:
+Done jobs create the reference job and the MWCS / stretching / wavelet jobs
+for the new days.
 
-.. code-block:: sh
+Parameters
+----------
 
-    $ msnoise -t 4 cc stack
+.. msnoise-params:: stack
 
-Configuration Parameters
-------------------------
+Also used: :confval:`cc.components_to_compute`, :confval:`cc.keep_all`,
+:confval:`cc.corr_duration`.
 
-* |stack.mov_stack|
-* |stack.wienerfilt|
-* |stack.wiener_mlen|
-* |stack.wiener_nlen|
-* |cc.keep_all|
-* |cc.corr_duration|
-* |cc.cc_sampling_rate|
-* |cc.components_to_compute|
-* |cc.components_to_compute_single_station|
-* |global.hpc|
+Outputs
+-------
+
+One NetCDF per pair, component and moving stack::
+
+    <output_folder>/<lineage>/stack_N/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
+
+Variable ``CCF`` with dimensions ``(times, taxis)``; ``times`` are the stack
+labels (:ref:`concepts_time_labels`).
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_ccf(pair="BE.UCC.00:BE.MEM.00", components="ZZ",
+                   mov_stack=("7D", "1D"))
+
+Check
+-----
+
+- ``msnoise cc plot interferogram STA1 STA2``: stacks against time; gaps and
+  sudden changes show at once (:mod:`msnoise.plots.interferogram`).
+- Benchmark: :doc:`/notebooks/nb_unit_04_moving_stacks` (moving windows and
+  labels), :doc:`/notebooks/nb_unit_03_stacking` (stacking methods).
+
+How it works
+------------
+
+.. msnoise-flow:: msnoise.s04_stack_mov.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
+For each window, the daily CCFs (or the per-window CCFs with
+:confval:`cc.keep_all`) falling in it are stacked with
+:confval:`stack.stack_method`. With :confval:`stack.wienerfilt` ``Y`` a
+Wiener filter is first applied to the CCF time series (lag × day), which
+attenuates isolated spikes and fills short gaps.
+
+.. _stacking_methods:
+
+Stacking methods
+----------------
+
+MSNoise supports three stacking methods, selected via the ``stack_method``
+configuration key (valid for both the moving stack and the reference stack).
+All three reduce an array of :math:`N` daily CCF traces
+:math:`\{d_j(t)\}_{j=1}^{N}` to a single representative trace.
+
+Linear stack
+~~~~~~~~~~~~
+
+The arithmetic mean:
+
+.. math::
+
+   s(t) = \frac{1}{N} \sum_{j=1}^{N} d_j(t)
+
+Incoherent noise cancels at a rate of :math:`1/\sqrt{N}`.  This is the
+fastest and most transparent option.  It provides no suppression of
+high-amplitude transients (earthquakes, instrument glitches) that survive
+pre-processing.
+
+Set ``stack_method = linear`` in the stack or refstack configset.
+
+Phase-weighted stack (``pws``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Introduced by :footcite:t:`Schimmel1997`.  Each sample is weighted by the
+instantaneous *phase coherence* :math:`c(t)` of the analytic signal across
+all traces:
+
+.. math::
+
+   c(t) = \frac{1}{N} \left|
+       \sum_{j=1}^{N} e^{i\,\phi_j(t)}
+   \right|, \qquad c(t) \in [0,\,1]
+
+where :math:`\phi_j(t) = \arg\!\bigl(d_j(t) + i\,\mathcal{H}\{d_j\}(t)\bigr)`
+is the instantaneous phase of trace :math:`j` obtained via the Hilbert
+transform :math:`\mathcal{H}`.  The coherence is smoothed with a boxcar
+window of ``pws_timegate`` seconds and then raised to the power
+:math:`v` = ``pws_power``:
+
+.. math::
+
+   s(t) = \frac{1}{N} \sum_{j=1}^{N} d_j(t) \cdot c(t)^v
+
+Incoherent transients produce random instantaneous phases across traces, so
+:math:`c(t) \approx 0` at those times; truly coherent arrivals yield
+:math:`c(t) \approx 1` and are preserved.
+
+Practical notes:
+
+- ``pws_timegate`` (default 10 s) controls the width of the boxcar
+  smoothing applied to :math:`c(t)` before the power is taken.  Shorter
+  gates resolve rapid phase changes; longer gates produce a smoother weight
+  and are more robust with few traces.
+- ``pws_power`` (default 2): higher values increase selectivity at the cost
+  of amplitude fidelity on weak coherent arrivals.
+
+Time-frequency phase-weighted stack (``tfpws``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The TF extension of PWS introduced by :footcite:t:`Schimmel2007`.  Phase
+coherence is evaluated independently at each scale of a continuous wavelet
+transform (CWT), yielding a time–frequency coherence map
+:math:`c(a, t)` that is both scale- and time-dependent.
+
+A complex Morlet wavelet is used:
+
+.. math::
+
+   \psi_{s}(t) =
+       \frac{1}{\pi^{1/4}\sqrt{s}}\,
+       e^{i\omega_0 t/s}\,
+       e^{-t^2/(2s^2)}, \qquad \omega_0 = 5
+
+Scales :math:`\{s_k\}` are log-spaced between ``freqmin`` and ``freqmax``
+(inherited from the parent filter configset), with the scale–frequency
+relationship :math:`s_k = \omega_0 f_s / (2\pi f_k)`.
+
+The phase coherence at each (scale, lag) point is:
+
+.. math::
+
+   c(s_k, t) = \frac{1}{N} \left|
+       \sum_{j=1}^{N} e^{i\,\arg\mathcal{W}_j(s_k,\,t)}
+   \right|
+
+where :math:`\mathcal{W}_j(s_k, t)` is the CWT coefficient of trace
+:math:`j`.  Averaging over the :math:`A` = ``tfpws_nscales`` scales and
+raising to the power :math:`v` yields the per-lag weight:
+
+.. math::
+
+   w(t) = \left[
+       \frac{1}{A} \sum_{k=1}^{A} c(s_k,\,t)
+   \right]^{v}
+
+The final stack is:
+
+.. math::
+
+   s(t) = \frac{1}{N} \sum_{j=1}^{N} d_j(t) \cdot w(t)
+
+Because coherence is assessed independently at each frequency, tf-PWS is
+more sensitive to narrow-band coherent arrivals than time-domain PWS.
+:footcite:t:`Romero2018` demonstrate this advantage for noise
+autocorrelations targeting shallow P-wave reflections (3–18 Hz), where
+amplitude-based transients from Pyrenean seismicity would otherwise corrupt
+the CCGN result.
+
+Practical notes:
+
+- ``tfpws_nscales`` (default 20): more scales improve frequency resolution
+  but increase memory and compute time proportionally.
+  Memory scales as :math:`O(N \times A \times T)` complex128.
+- ``pws_power`` is shared with the ``pws`` method (default 2).
+- ``freqmin`` / ``freqmax`` are taken automatically from the parent filter
+  configset — no extra configuration is needed.
+
+Comparison
+~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 20 20 20 20
+
+   * - Method
+     - Amplitude sensitivity
+     - Frequency selectivity
+     - Compute cost
+     - Best for
+   * - ``linear``
+     - High
+     - None
+     - Lowest
+     - Dense arrays, clean data
+   * - ``pws``
+     - Low
+     - None (time-domain)
+     - Low
+     - General use, impulsive noise
+   * - ``tfpws``
+     - Low
+     - High
+     - Moderate
+     - Narrow-band targets, autocorrelations
+
+.. footbibliography::
 """
 import datetime
 import math
@@ -95,8 +267,10 @@ def main(stype, loglevel="INFO"):
     db = connect()
 
 
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="stack"):
         logger.debug("Getting the next batch")
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category="stack", group_by="pair_lineage", loglevel=loglevel)
         if batch is None:
             time.sleep(np.random.random())
@@ -145,6 +319,7 @@ def main(stype, loglevel="INFO"):
         else:
             components_to_compute = params.cc.components_to_compute
 
+        # flow: ? each component
         for components in components_to_compute:
             logger.info('Processing %s-%s MOV stack' % (pair, components))
 
@@ -169,6 +344,7 @@ def main(stype, loglevel="INFO"):
             wiener_extra_days = []
             excess_days = [] #excess days added for padding, for later removal
 
+            # flow: Add the earlier days the longest window needs (and margins for the Wiener filter)
             for gap_idx in gaps:
                 #Add days before start beginning of new segment
                 start = days[gap_idx]
@@ -212,6 +388,7 @@ def main(stype, loglevel="INFO"):
             del gaps   # gap index only needed during build above
             del wiener_extra_days  # only needed during gap-padding build above
 
+            # flow: Read the daily (or per-window, keep_all) CCFs
             if params.cc.keep_all:
                 # Always use the eager loader (P14 path): opens each file once,
                 # reads float32 data directly, single numpy concat.
@@ -256,7 +433,9 @@ def main(stype, loglevel="INFO"):
                 dr = dr.compute()
                 logger.debug(f"  [timing] resample+compute → dr {dr['CCF'].shape}: {time.time()-_t0:.2f}s")
 
+            # flow: ? wienerfilt?
             if wienerfilt:
+                # flow: Wiener filter on the CCFs (lag × day)
                 _t0 = time.time()
                 # rows are corr_duration windows (keep_all) or days: the
                 # time window M is counted in rows of that spacing
@@ -282,19 +461,23 @@ def main(stype, loglevel="INFO"):
 
             excess_dates = pd.to_datetime(excess_days).values
             del excess_days  # numpy excess_dates is all we need from here
+            # flow: ? each moving stack (window, step)
             for mov_stack in mov_stacks:
                 mov_rolling, mov_sample = mov_stack
                 _t0 = time.time()
 
+                # flow: ? window = step?
                 if mov_rolling == mov_sample:
                     # origin="epoch": a fixed label grid. The default
                     # (start_day) anchors the bins at the first loaded day,
                     # so steps longer than a day ('5D') got another grid in
                     # every job batch, and both were merged in one file.
+                    # flow: Mean over consecutive windows
                     xx = dr.resample(times=mov_sample, label="right",
                                      closed="right", skipna=True,
                                      origin="epoch").mean().dropna("times", how="all")
                 else:
+                    # flow: Rolling stack over the window (stack_method), sampled every step
                     mov_rolling = pd.to_timedelta(mov_rolling).total_seconds()
                     if params.cc.keep_all:
                         duration_to_windows = mov_rolling / params.cc.corr_duration
@@ -325,10 +508,12 @@ def main(stype, loglevel="INFO"):
                 logger.debug(f"  [timing] rolling/resample {mov_stack}: {time.time()-_t0:.2f}s  shape={xx['CCF'].shape}")
                 # a label is the END of its window: its data belong to the
                 # day of (L - 1 ns); drop labels ending in a padding day
+                # flow: Drop the labels of the added days
                 mask = (xx.times - np.timedelta64(1, "ns")).dt.floor('D').isin(excess_dates)
                 xx_cleaned = xx.where(~mask, drop=True)
 
                 _t0 = time.time()
+                # flow: Write the stacks
                 xr_save_ccf(params.global_.output_folder, lineage_names, step.step_name,
                             sta1, sta2, components, mov_stack, taxis, xx_cleaned, overwrite=False)
                 logger.debug(f"  [timing] save {mov_stack}: {time.time()-_t0:.2f}s")
@@ -337,6 +522,7 @@ def main(stype, loglevel="INFO"):
             del dr          # free resampled CCF dataset before next component
             del excess_dates, all_days
 
+        # flow: Mark Done, create the reference and dv/v jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

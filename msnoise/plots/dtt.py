@@ -1,18 +1,24 @@
-"""
-This plots dt (delay time) against t (time lag) for a single day. It shows
-.. include:: /clickhelp/msnoise-cc-dtt-plot-dtt.rst
+r"""Plot: dt against t for one day
+------------------------------
 
-the raw MWCS measurements as a scatter plot plus the M and M0 regression lines
-computed by the MWCS-DTT step.
+The MWCS delays of one pair and day against lag time, with the two fitted
+lines of :ref:`step_mwcs_dtt` (``m``: free intercept, ``m0``: through the
+origin). The slope is dt/t = −dv/v; a large intercept points to a clock
+error.
 
+.. code-block:: sh
 
-Example:
+    msnoise cc dtt plot mwcs_dtt_day BE.UCC.-- BE.MEM.-- 2023-06-15 -f 1 -w 1 -d 1
 
-``msnoise cc dtt plot mwcs_dtt_day BE.UCC.-- BE.MEM.-- 2023-06-15 -f 1 -w 1 -d 1``
-will plot MWCS scatter + DTT regression for that day:
+.. image:: /.static/dtt.png
+    :alt: Example of msnoise cc dtt plot mwcs_dtt_day: MWCS delays against lag and the fitted line
 
-.. image:: .static/dtt.png
+Data from :ref:`step_mwcs_dtt`.
 
+Options
+~~~~~~~
+
+.. include:: /clickhelp/msnoise-cc-dtt-plot-mwcs_dtt_day.rst
 """
 
 import matplotlib.pyplot as plt

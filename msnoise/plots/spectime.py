@@ -1,33 +1,25 @@
-"""
-This plot shows the cross-correlation functions' spectrum vs time. The
+r"""Plot: spectrum of the CCFs against time
+---------------------------------------
+
+The amplitude spectrum of each CCF of one pair, time going up. Shows which
+frequencies carry the correlation and how the noise sources change with the
+seasons: choose the filter, MWCS, stretching and WCT bands where the spectrum
+is stable.
+
+.. code-block:: sh
+
+    msnoise cc plot spectime YA.UV05 YA.UV11
+    msnoise cc plot spectime YA.UV05 YA.UV11 -a 10 -r 0.7:1.0
+
+.. image:: /.static/spectime.png
+    :alt: Example of msnoise cc plot spectime: spectrum of the CCFs of one pair against time
+
+Data from :ref:`step_stack`.
+
+Options
+~~~~~~~
+
 .. include:: /clickhelp/msnoise-cc-plot-spectime.rst
-
-parameters allow to plot the daily or the mov-stacked CCF. Filters and
-components are selectable too. The ``--ampli`` argument allows to increase the
-vertical scale of the CCFs. Passing ``--refilter`` allows to bandpass filter
-CCFs before computing the FFT and plotting. Passing ``--startdate`` and
-``--enddate`` parameters allows to specify which period of data should be
-plotted. By default the plot uses dates determined in database.
-
-
-Example:
-
-``msnoise cc plot spectime YA.UV05 YA.UV11`` will plot all defaults:
-
-.. image:: ../.static/spectime.png
-
-Zooming in the X-axis and playing with the amplitude:
-
-``msnoise cc plot spectime YA.UV05 YA.UV11 --xlim=0.08,1.1 --ampli=10``:
-
-.. image:: ../.static/spectime_zoom.png
-
-And refiltering to enhance high frequency content:
-
-``msnoise cc plot spectime YA.UV05 YA.UV11 --xlim=0.5,1.1 --ampli=10 -r0.7:1.0``:
-
-.. image:: ../.static/spectime_refilter.png
-
 """
 
 import datetime

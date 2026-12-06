@@ -1,81 +1,101 @@
-"""
-.. warning:: if using only ``mov_stack`` = 1, no MWCS jobs is inserted in the
-    database and consequently, no MWCS calculation will be done! FIX!
+r""".. _step_mwcs:
 
-Following :footcite:t:`RatdomopurboPoupinet1995` and
-:footcite:t:`Clarke2011`, we apply the MWCS
-to study the relative dephasing between Moving-Window stacks ("Current") and a
-Reference using Moving-Window Cross-Spectral analysis. The *jobs* "T"o do have
-been inserted in the datavase during the stack procedure.
+MWCS: delays between moving stacks and the reference
+====================================================
 
-Configuration Parameters
-~~~~~~~~~~~~~~~~~~~~~~~~
+Measures, in sliding lag windows, the time delay :math:`\delta t` between each
+:term:`moving stack` ("current") and the :term:`reference <REF>`, with the Moving-Window
+Cross-Spectral method (:footcite:t:`RatdomopurboPoupinet1995`,
+:footcite:t:`Clarke2011`). The next step, :mod:`msnoise.s06_compute_mwcs_dtt`,
+fits :math:`\delta t / t` to these delays.
 
-* |mwcs.freqmin|
-* |mwcs.freqmax|
-* |mwcs.mwcs_wlen|
-* |mwcs.mwcs_step|
-* |stack.mov_stack|
-* |refstack.ref_begin|
-* |refstack.ref_end|
-* |cc.cc_sampling_rate|
-* |cc.maxlag|
-* |cc.components_to_compute|
-* |cc.components_to_compute_single_station|
-* |global.hpc|
+Use it for dv/v in a narrow frequency band with a delay and an error per lag
+window. Alternatives on the same stacks: :mod:`stretching
+<msnoise.s10_stretching>` (one coefficient per stack, robust at low
+coherence) and :mod:`wavelet coherence <msnoise.s08_compute_wct>` (dv/v per
+frequency).
 
-In short, both time series are sliced in several overlapping windows and
-preprocessed. The similarity of the two time-series is assessed using the
-cross-coherence between energy densities in the frequency domain. The time
-delay between the two cross correlations is found in the unwrapped phase of
-the cross spectrum and is linearly proportional to frequency. This "Delay" for
-each window between two signals is the slope of a weighted linear regression
-(WLS) of the samples within the frequency band of interest.
+Run
+---
 
-For each filter, the linear regression done in MWCS is performed between
-``freqmin`` and ``freqmax`` and the window and overlap lengths configured
-using ``mwcs_wlen`` and ``mwcs_step``.
+.. code-block:: sh
 
-The output of this process is a table of delays measured at each window in the
-functions. The following is an example for lag times between -115 and -90.
-In this case, the window length was 10 seconds with an overlap of 5 seconds.
+    msnoise cc dtt compute_mwcs          # msnoise -t 4 cc dtt compute_mwcs: 4 workers
+
+Jobs are created by the stack step (one per pair and day). Done jobs create
+the ``mwcs_dtt`` jobs (unless :confval:`global.hpc` is ``Y``).
+
+Parameters
+----------
+
+.. msnoise-params:: mwcs
+
+Also used: :confval:`stack.mov_stack`, :confval:`refstack.ref_begin`,
+:confval:`refstack.ref_end`, :confval:`cc.maxlag`,
+:confval:`cc.components_to_compute`.
+
+Outputs
+-------
+
+One NetCDF file per pair, component and moving stack::
+
+    <output_folder>/<lineage>/mwcs_N/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
+
+Variable ``MWCS`` with dimensions ``(times, taxis, keys)``: ``taxis`` is the
+centre lag of each window (s), ``keys`` are ``M`` (delay, s), ``EM`` (its
+error, s) and ``MCOH`` (mean coherence in the band). ``times`` are the moving
+stack labels (:ref:`concepts_time_labels`). With a rolling reference, the
+first stacks (no reference yet) are not written.
+
+In Python (:ref:`msnoise_result`):
 
 .. code-block:: python
 
-          LAG_TIME          DELAY           ERROR         MEAN COHERENCE
-    -1.1500000000e+02 -1.4781146383e-01 5.3727119135e-02 2.7585243911e-01
-    -1.1000000000e+02 -6.8207526992e-02 2.0546644311e-02 3.1620999352e-01
-    -1.0500000000e+02 -1.0337029577e-01 8.6645155402e-03 4.2439269880e-01
-    -1.0000000000e+02 -2.8668775696e-02 6.2522215988e-03 5.7159849528e-01
-    -9.5000000000e+01  4.1803941008e-02 1.5102285789e-02 4.1238557789e-01
-    -9.0000000000e+01  4.8139400233e-02 3.2700657018e-02 3.0586187792e-01
+    from msnoise.results import MSNoiseResult
+    r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1, stack=1,
+                               refstack=1, mwcs=1)
+    ds = r.get_mwcs(pair="BE.UCC.00:BE.MEM.00", components="ZZ",
+                    mov_stack=("1D", "1D"))
 
-This process is job-based, so it is possible to run several instances in
-parallel.
+Check
+-----
 
-Once done, each job is marked "D"one in the database and, unless ``hpc`` is 
-``Y``, DTT jobs are inserted/updated in the database.
+- ``msnoise cc dtt plot mwcs STA1 STA2``: delay and coherence images (lag ×
+  time) — the delays should grow linearly with lag where the coherence is
+  high (:mod:`msnoise.plots.mwcs`).
+- Benchmark on a known delay: :doc:`/notebooks/nb_unit_05_mwcs`.
 
-To run this step:
+How it works
+------------
 
-.. code-block:: sh
+.. msnoise-flow:: msnoise.s05_compute_mwcs.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
 
-    $ msnoise cc dtt compute_mwcs
+Both functions (stack and reference) are cut into windows of
+:confval:`mwcs.mwcs_wlen` seconds every :confval:`mwcs.mwcs_step` seconds,
+tapered, and Fourier-transformed. In each window:
 
-This step also supports parallel processing/threading:
+1. The cross-spectrum :math:`X(f) = S(f)\,R^*(f)` and both power spectra are
+   smoothed over frequency; the coherence is
+   :math:`\gamma(f) = |\langle X\rangle| /
+   \sqrt{\langle|S|^2\rangle\langle|R|^2\rangle}`.
+2. A delay shifts the phase linearly with frequency,
+   :math:`\phi(f) = 2\pi f\,\delta t`. The unwrapped phase between
+   :confval:`mwcs.freqmin` and :confval:`mwcs.freqmax` is fitted by a line
+   through the origin with weights
+   :math:`w^2(f)=\frac{\gamma^2}{1-\gamma^2}\sqrt{|X|}` (:math:`\gamma` capped
+   at 0.99);
+   the slope gives :math:`\delta t` (``M``).
+3. The error ``EM`` follows from the coherence and the weights
+   (:footcite:t:`Clarke2011`); ``MCOH`` is the mean coherence in the band.
 
-.. code-block:: sh
-
-    $ msnoise -t 4 cc dtt compute_mwcs
-
-will start 4 instances of the code (after 1 second delay to avoid database
-conflicts). This works both with SQLite and MySQL but be aware problems
-could occur with SQLite.
-
-    Parallel Processing
+Windows with no usable coherence give NaN. The kernel is
+:func:`msnoise.core.compute.mwcs_windows` (also used by the benchmark
+notebook). With :confval:`mwcs.mwcs_whiten` the stack and reference are first
+divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 
 .. footbibliography::
-
 """
 
 import time
@@ -107,8 +127,10 @@ def main(loglevel="INFO"):
 
     smoothing_half_win= 5
 
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="mwcs"):
         logger.debug("Getting the next batch")
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category="mwcs", group_by="pair_lineage", loglevel=loglevel)
         if batch is None:
             time.sleep(np.random.random())
@@ -152,6 +174,7 @@ def main(loglevel="INFO"):
                 continue
             components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
 
+        # flow: ? each component
         for components in components_to_compute:
             # Skip component types not enabled in filter config
             if station1 == station2:
@@ -161,6 +184,7 @@ def main(loglevel="INFO"):
                 if not _is_ac and not params.filter.SC:
                     continue
             # No REF when lineage has no refstack (direct stack→mwcs)
+            # flow: Read the fixed REF (fixed reference)
             rolling_mode = lineage_names_ref is not None and refstack_is_rolling(params)
             if lineage_names_ref is None:
                 ref = None  # no reference correction for direct stack→mwcs topology
@@ -187,7 +211,9 @@ def main(loglevel="INFO"):
                     continue
             # Mode B: ref computed per time-step below after data is loaded
 
+            # flow: ? each moving stack
             for mov_stack in mov_stacks:
+                # flow: Read the stacks of the batch's days
                 try:
                     data = xr_get_ccf(params.global_.output_folder, lineage_names_mov,
                                       station1, station2, components, mov_stack, taxis)
@@ -207,7 +233,9 @@ def main(loglevel="INFO"):
                 # series first, so it does not depend on how jobs are batched.
                 data = data.dropna('times', how='all')
                 _keep = labels_for_days(data.times.values, days, mov_stack)
+                # flow: ? rolling reference?
                 if rolling_mode:
+                    # flow: Reference of each stack: mean of earlier stacks; stacks without one are dropped
                     ref_rolling = compute_rolling_ref(
                         data, int(params.refstack.ref_begin), int(params.refstack.ref_end)
                     )[_keep]
@@ -222,7 +250,9 @@ def main(loglevel="INFO"):
                 # Whitening (mwcs_whiten): each stack and the REF by its own
                 # smoothed spectrum in the MWCS band (zero phase)
                 ref_used, rolling_used = ref, (ref_rolling if rolling_mode else None)
+                # flow: ? mwcs_whiten?
                 if params.mwcs.mwcs_whiten:
+                    # flow: Whiten stacks and reference in the MWCS band
                     _mute = (params.mwcs.mwcs_whiten_mute
                              if station1 == station2 else None)
                     _w = dict(taxis=taxis, fs=goal_sampling_rate,
@@ -240,6 +270,7 @@ def main(loglevel="INFO"):
                 if step_samples != (params.mwcs.mwcs_step * goal_sampling_rate):
                     logger.warning('mwcs_step of %g s incompatible with %i Hz sampling rate. Step size of %g s used instead' %
                                    (params.mwcs.mwcs_step, goal_sampling_rate, step_samples/goal_sampling_rate))
+                # flow: Delay, error and coherence in each lag window (mwcs_windows)
                 t_centers, M_arr, E_arr, MCOH_arr = mwcs_windows(
                     data.values, rolling_used if rolling_mode else ref_used,
                     freqmin, freqmax, goal_sampling_rate, taxis[0],
@@ -260,13 +291,17 @@ def main(loglevel="INFO"):
                         )
                     }
                 )
+                # flow: Write M, EM, MCOH
                 xr_save_mwcs(params.global_.output_folder, lineage_names, step.step_name,
                               station1, station2, components, mov_stack, taxis, ds_out)
                 del data, ds_out
 
+        # flow: ? fixed REF missing?
         if missing_ref:
+            # flow: Mark the batch Failed
             massive_update_job(db, jobs, "F")
             continue
+        # flow: Mark Done, create the mwcs_dtt jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

@@ -117,6 +117,7 @@ Web-based Admin Interface Changes
   and then starting msnoise admin:
 
   .. image:: ../.static/branding.png
+      :alt: MSNoise logo variants
       :align: center
 
 Configuration Parameters

@@ -1,6 +1,7 @@
 # Sphinx doc build requirements
-sphinx>=5.0
+sphinx>=7.4        # .. confval:: (configuration parameters as searchable objects)
 sphinx-rtd-theme
+sphinx-copybutton
 graphviz
 numpydoc
 sphinx-gallery

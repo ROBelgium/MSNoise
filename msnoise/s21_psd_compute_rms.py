@@ -1,57 +1,65 @@
-"""
-Compute per-frequency-band RMS from PSD NetCDF files.
+r""".. _step_psd_rms:
 
-Reads the PPSD-based (:footcite:t:`McNamara2004`) per-day PSD NetCDF
-files written by :mod:`msnoise.s20_psd_compute`,
-concatenates all requested days for each station-channel, and for each
-configured frequency band computes the **RMS amplitude in displacement,
-velocity, or acceleration** (controlled by ``psd_rms.psd_rms_type``).
+PSD RMS: noise level in frequency bands
+=======================================
 
-The RMS is derived by integrating the PSD over the frequency band::
+Integrates the PSDs of :mod:`msnoise.s20_psd_compute` over frequency bands
+and gives, for every PSD window, the RMS amplitude in displacement, velocity
+or acceleration (:confval:`psd_rms.psd_rms_type`): seismic noise levels
+against time (traffic, wind, lockdowns…).
 
-    RMS = sqrt(integral(PSD(f) df, f_min, f_max))
-
-converted to the requested physical unit.
-
-Frequency bands are configured via ``psd_rms.psd_rms_frequency_ranges``
-as a list of ``(f_min, f_max)`` tuples, e.g.
-``[(1.0, 10.0), (4.0, 14.0)]``.
-
-The PSD stops at the Nyquist frequency of the raw data. A band reaching
-above it is integrated up to Nyquist and keeps its label (the default bands
-are made for 100 Hz data: with 20 Hz data, 4–14 and 4–40 Hz give the same
-RMS); a band entirely above it gives no RMS. ``msnoise config check`` and
-the worker log say so.
-
-Output is written as a NetCDF file per station-channel under the lineage
-output path::
-
-    <output_folder>/<psd_step>/<psd_rms_step>/_output/<NET.STA.LOC.CHAN>/RMS.nc
-
-The NetCDF file has two dimensions: ``times`` (one row per PPSD window)
-and ``bands`` (one column per configured frequency band).
-
-To run this step:
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise qc compute_psd_rms
+    msnoise qc compute_psd_rms           # msnoise -t 4 ...: 4 workers
 
-Parallel processing:
+Parameters
+----------
 
-.. code-block:: sh
+.. msnoise-params:: psd_rms
 
-    $ msnoise -t 4 qc compute_psd_rms
+Outputs
+-------
 
-Configuration Parameters
-------------------------
+One NetCDF per station-channel::
 
-* |psd_rms.psd_rms_frequency_ranges|
-* |psd_rms.psd_rms_type|
-* |psd.psd_components|
+    <output_folder>/psd_N/psd_rms_M/_output/<NET.STA.LOC.CHAN>/RMS.nc
 
+Dimensions ``times`` (one row per PSD window) and ``bands`` (one column per
+band).
 
-.. footbibliography::
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_psd_rms(seed_id="BE.UCC..HHZ")
+
+Check
+-----
+
+- ``msnoise qc plot_psd_rms BE.UCC..HHZ``: time series, clock plots,
+  hour maps (:mod:`msnoise.plots.psd_rms`).
+- Benchmark: :doc:`/notebooks/nb_unit_10_psd`.
+
+How it works
+------------
+
+.. msnoise-flow:: msnoise.s21_psd_compute_rms.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
+
+For each band :math:`[f_1, f_2]` of :confval:`psd_rms.psd_rms_frequency_ranges`
+the PSD (converted to the requested unit) is integrated:
+
+.. math:: \mathrm{RMS} = \sqrt{\int_{f_1}^{f_2} \mathrm{PSD}(f)\, df}
+
+The PSD stops at the Nyquist frequency of the raw data. A band reaching above
+it is integrated up to Nyquist and keeps its label (the default bands are made
+for 100 Hz data: with 20 Hz data, 4–14 and 4–40 Hz give the same RMS); a
+band entirely above it gives no RMS. ``msnoise config check`` and the worker
+log say so.
 """
 
 import time
@@ -83,8 +91,10 @@ def main(loglevel="INFO"):
 
     db = connect()
 
+    # flow: ? next batch To do (one station, some days)
     while is_next_job_for_step(db, step_category=CATEGORY):
         logger.debug("Getting the next batch")
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(
             db, step_category=CATEGORY, group_by="pair_lineage",
             loglevel=loglevel,
@@ -135,11 +145,13 @@ def main(loglevel="INFO"):
             f"n_days={len(days)} lineage={batch['lineage_str']}"
         )
 
+        # flow: ? each channel
         for chan in channels:
             seed_id = f"{net}.{sta}.{loc}.{chan}"
             logger.debug(f"Processing {seed_id}")
 
             daily_datasets = []
+            # flow: Read the daily PSDs of all the station's days
             for day in days:
                 ds = xr_load_psd(
                     output_folder, psd_lineage, psd_step_name, seed_id, day,
@@ -163,6 +175,7 @@ def main(loglevel="INFO"):
             # the PSD stops at the Nyquist frequency of the raw data: say once
             # which bands are cut there or empty
             f_top = 1.0 / float(data.periods.min())
+            # flow: Note the bands cut at the Nyquist frequency
             for fmin, fmax in rms_freq_ranges:
                 key = (fmin, fmax, round(f_top, 3))
                 if key in _band_notes or fmax <= f_top:
@@ -177,6 +190,7 @@ def main(loglevel="INFO"):
                                 f"Nyquist frequency of the raw data)")
 
             try:
+                # flow: RMS in each band of psd_rms_frequency_ranges (psd_rms_type: displacement, velocity, acceleration)
                 rms = psd_df_rms(data, freqs=rms_freq_ranges, output=rms_type)
             except Exception:
                 logger.error(f"psd_df_rms failed for {seed_id}")
@@ -184,6 +198,7 @@ def main(loglevel="INFO"):
                 continue
 
             try:
+                # flow: Write RMS (times × bands)
                 xr_save_rms(output_folder, rms_lineage, step_name, seed_id, rms)
                 logger.info(
                     f"Saved RMS NC for {seed_id} under "
@@ -195,6 +210,7 @@ def main(loglevel="INFO"):
 
             del data, rms
 
+        # flow: Mark Done
         massive_update_job(db, jobs, "D")
         logger.debug("Batch done")
 

@@ -1,101 +1,98 @@
-r"""Compute seismic velocity changes via the stretching method.
+r""".. _step_stretching:
 
-The stretching technique (:footcite:t:`LobkisWeaver2003`;
-:footcite:t:`SensSchoenfelder2006`; see :footcite:t:`Hadziioannou2009` for
-its stability compared with the doublet method, and :footcite:t:`Yuan2021`
-for a comparison of the stretching, MWCS and wavelet methods) measures
-:math:`dv/v` by finding the uniform dilation factor :math:`\varepsilon`
-that maximises the normalised cross-correlation between a time-stretched
-copy of the reference CCF and the current daily CCF:
+Stretching: dv/v from the dilation of the coda
+==============================================
 
-.. math::
+Finds, for each moving stack, the uniform dilation of the reference :term:`coda` that
+best matches the stack (:footcite:t:`LobkisWeaver2003`;
+:footcite:t:`SensSchoenfelder2006`). One dv/v, a correlation coefficient and
+an error per stack and pair, no separate dt/t step.
 
-    s_\varepsilon(\tau) = s_\text{ref}\!\left(\frac{\tau}{1+\varepsilon}\right)
+Use it when the coherence is low or the waveforms change shape: it is more
+stable than the doublet (MWCS) method (:footcite:t:`Hadziioannou2009`;
+comparison of the three methods in :footcite:t:`Yuan2021`). Alternatives:
+:mod:`MWCS <msnoise.s05_compute_mwcs>`, :mod:`wavelet coherence
+<msnoise.s08_compute_wct>`.
 
-.. math::
+Run
+---
 
-    CC(\varepsilon) = \frac{
-        \int_{\tau_\text{min}}^{\tau_\text{max}}
-        s_\text{cur}(\tau)\, s_\varepsilon(\tau)\, d\tau
-    }{
-        \sqrt{
-            \int |s_\text{cur}|^2 d\tau \cdot
-            \int |s_\varepsilon|^2 d\tau
-        }
-    }
+.. code-block:: sh
 
-The relative velocity change is :math:`dv/v = -\varepsilon^*` where
-:math:`\varepsilon^* = \arg\max_\varepsilon\, CC(\varepsilon)`.
-In practice, :math:`\varepsilon` is sampled over ``stretching_nsteps``
-values in :math:`[-\varepsilon_\text{max},\, \varepsilon_\text{max}]`
-(``stretching_max``) and the optimal value is found by peak-picking.
+    msnoise cc dtt compute_stretching    # msnoise -t 4 ...: 4 workers
 
-.. warning:: if using only ``mov_stack`` = 1, no STR jobs is inserted in the
-    database and consequently, no STR calculation will be done! FIX!
+Parameters
+----------
 
+.. msnoise-params:: stretching
 
-Configuration Parameters
-~~~~~~~~~~~~~~~~~~~~~~~~
+Also used: :confval:`stack.mov_stack`, :confval:`refstack.ref_begin`,
+:confval:`refstack.ref_end`, :confval:`cc.maxlag`,
+:confval:`cc.components_to_compute`.
 
-* |stretching.stretching_max|
-* |stretching.stretching_nsteps|
-* |stretching.stretching_minlag|
-* |stretching.stretching_width|
-* |stretching.stretching_lag|
-* |stretching.stretching_v|
-* |stretching.stretching_sides|
-* |stack.mov_stack|
-* |refstack.ref_begin|
-* |refstack.ref_end|
-* |cc.cc_sampling_rate|
-* |cc.maxlag|
-* |cc.components_to_compute|
-* |cc.components_to_compute_single_station|
-* |global.hpc|
+Outputs
+-------
 
-The output of this process is a table of delays measured at each window in the
-functions. The following is an example for lag times between -115 and -90.
-In this case, the window length was 10 seconds with an overlap of 5 seconds.
+One NetCDF per pair, component and moving stack::
+
+    <output_folder>/<lineage>/stretching_N/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
+
+Variable ``STR`` with dimensions ``(times, keys)``, keys ``Delta`` (best
+stretch factor; ``Delta − 1`` = dv/v, fraction), ``Coeff`` (correlation at
+the best stretch) and ``Error`` (dv/v units, see below). With a rolling
+reference the first stacks (no reference yet) are not written.
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 
 .. code-block:: python
 
-          LAG_TIME          DELAY           ERROR         MEAN COHERENCE
-    -1.1500000000e+02 -1.4781146383e-01 5.3727119135e-02 2.7585243911e-01
-    -1.1000000000e+02 -6.8207526992e-02 2.0546644311e-02 3.1620999352e-01
-    -1.0500000000e+02 -1.0337029577e-01 8.6645155402e-03 4.2439269880e-01
-    -1.0000000000e+02 -2.8668775696e-02 6.2522215988e-03 5.7159849528e-01
-    -9.5000000000e+01  4.1803941008e-02 1.5102285789e-02 4.1238557789e-01
-    -9.0000000000e+01  4.8139400233e-02 3.2700657018e-02 3.0586187792e-01
+    ds = r.get_stretching(pair="BE.UCC.00:BE.MEM.00", components="ZZ",
+                          mov_stack=("1D", "1D"))
 
-This process is job-based, so it is possible to run several instances in
-parallel.
+Check
+-----
 
-Once done, each job is marked "D"one in the database and, unless ``hpc`` is 
-``Y``, DTT jobs are inserted/updated in the database.
+- ``msnoise cc dtt dvv plot stretching_dvv`` after the
+  :ref:`aggregate step <step_dvv>` (:mod:`msnoise.plots.stretching_dvv`).
+- Benchmark on a known dv/v: :doc:`/notebooks/nb_unit_06_stretching`.
 
-To run this step:
+How it works
+------------
 
-.. code-block:: sh
+.. msnoise-flow:: msnoise.s10_stretching.main
+   :caption: The worker, drawn from the ``# flow:`` comments in the code
+      (:mod:`msnoise.core.flowchart`).
 
-    $ msnoise cc dtt compute_stretching
+The reference is resampled on dilated time axes,
 
-This step also supports parallel processing/threading:
+.. math::
 
-.. code-block:: sh
+    s_\varepsilon(\tau) = s_\text{ref}\!\left(\frac{\tau}{1+\varepsilon}\right),
 
-    $ msnoise -t 4 cc dtt compute_stretching
+for :confval:`stretching.stretching_nsteps` values of :math:`\varepsilon` in
+:math:`\pm` :confval:`stretching.stretching_max`
+(:func:`~msnoise.s10_stretching.stretch_mat_creation`). In the lag window (start
+:confval:`stretching.stretching_minlag`, after the direct wave when
+:confval:`stretching.stretching_lag` is ``dynamic``; width
+:confval:`stretching.stretching_width`; sides
+:confval:`stretching.stretching_sides`), each stretched reference is
+correlated with the stack:
 
-will start 4 instances of the code (after 1 second delay to avoid database
-conflicts). This works both with SQLite and MySQL but be aware problems
-could occur with SQLite.
+.. math::
 
-.. note::
+    CC(\varepsilon) = \frac{\int s_\text{cur}(\tau)\, s_\varepsilon(\tau)\, d\tau}
+        {\sqrt{\int s_\text{cur}^2\, d\tau \int s_\varepsilon^2\, d\tau}}
 
-   The error reported with each dv/v is the half-width at half-maximum of
-   the correlation-vs-stretch curve (a width of the peak, in dv/v units),
-   not a statistical standard deviation. For the theoretical rms error of
-   the stretching estimate, which depends on bandwidth, lag window and
-   decorrelation, see :footcite:t:`Weaver2011`.
+The best :math:`\varepsilon` is kept and stored so that ``Delta − 1`` is the
+signed dv/v (kernel :func:`~msnoise.s10_stretching.stretching_measure`).
+
+The ``Error`` is the half-width at half-maximum of the
+:math:`CC(\varepsilon)` peak, in dv/v units: a width, not a standard
+deviation. The theoretical rms error, which depends on bandwidth, lag window
+and decorrelation, is given by :footcite:t:`Weaver2011`.
+
+With :confval:`stretching.stretching_whiten` the stack and reference are first
+divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 
 .. footbibliography::
 """
@@ -215,7 +212,7 @@ def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate, sides="both"):
 def hwhm_to_dvv(hwhm, str_range, nstr):
     """Convert a HWHM from stretch-index units to dv/v units.
 
-    :func:`_hwhm_errors` measures the half-width of the correlation peak in
+    ``_hwhm_errors`` measures the half-width of the correlation peak in
     row indices of the stretch matrix (0 .. ``nstr-1``).  The Delta column is
     a stretch factor and :func:`~msnoise.core.io.aggregate_dvv_pairs` reads
     Error as the uncertainty on ``Delta - 1``, so the two must share a unit.
@@ -286,9 +283,9 @@ def stretching_measure(ref_stretched, deltas, current, str_range, nstr):
     The kernel of the stretching step: normalise each stretched reference and
     each current trace (zero mean, unit variance), correlate them, keep the
     best stretch per trace, and estimate the error from the half width of the
-    correlation peak (:func:`_hwhm_errors`, converted by
-    :func:`hwhm_to_dvv`). Both inputs must already be masked to the coda
-    window (:func:`apply_coda_mask`).
+    correlation peak (``_hwhm_errors``, converted by
+    ``hwhm_to_dvv``). Both inputs must already be masked to the coda
+    window (``apply_coda_mask``).
 
     :param ref_stretched: ``(nstr, n)`` from :func:`stretch_mat_creation`.
     :param deltas: ``(nstr,)`` stretch factors from the same call.
@@ -333,8 +330,10 @@ def main(loglevel="INFO"):
     db = connect()
     time.sleep(np.random.random() * 5)
 
+    # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="stretching"):
         logger.debug("Getting the next batch")
+        # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(db, step_category="stretching", group_by="pair_lineage", loglevel=loglevel)
         if batch is None:
             time.sleep(np.random.random())
@@ -371,6 +370,7 @@ def main(loglevel="INFO"):
                 continue
             components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
         
+        # flow: ? each component
         for components in components_to_compute:
             # Skip component types not enabled in filter config
             if station1 == station2:
@@ -384,6 +384,7 @@ def main(loglevel="INFO"):
 
             # ── Lag window parameters (same for Mode A and Mode B) ───────────
             dist = 0.0
+            # flow: Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width
             if (params.stretching.stretching_lag == "dynamic"
                     and station1 != station2):
                 SS1 = station1.split(".")
@@ -409,8 +410,10 @@ def main(loglevel="INFO"):
                        if params.stretching.stretching_whiten else None)
             nstr = params.stretching.stretching_nsteps
 
+            # flow: ? fixed reference?
             if not rolling_mode:
                 # ── Mode A: load fixed REF from disk (skip if no refstack) ───
+                # flow: Read the REF
                 if lineage_names_ref is None:
                     ref = None
                 else:
@@ -436,13 +439,16 @@ def main(loglevel="INFO"):
                 # every stretched row (as on the current CCFs).  Masking
                 # first stretched the window edges too and pulled dv/v
                 # towards 0 (about 40 % of the true value recovered).
+                # flow: Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window
                 if _whiten is not None:
                     ref = whiten_ccf(ref, **_whiten)
                 ref_stretched, deltas = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
                 apply_coda_mask(ref_stretched, mid, minlag, maxlag2,
                                 goal_sampling_rate, sides=sides)
 
+            # flow: ? each moving stack
             for mov_stack in mov_stacks:
+                # flow: Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten)
                 try:
                     data = xr_get_ccf(root, lineage_names_mov,
                                       station1, station2, components, mov_stack, taxis)
@@ -485,7 +491,9 @@ def main(loglevel="INFO"):
                                 params.cc.cc_sampling_rate, sides=sides)
                 num_days = data_values.shape[0]
 
+                # flow: ? rolling reference?
                 if rolling_mode:
+                    # flow: Reference of each stack: mean of earlier stacks (stacks without one are dropped)
                     # ── Mode B: per-row rolling reference ────────────────────
                     # compute_rolling_ref returns shape (n_times, n_samples)
                     ref_rolling = ref_rolling_full
@@ -497,6 +505,7 @@ def main(loglevel="INFO"):
                     allcoefs_list  = []
                     allerrs_list   = []
 
+                    # flow: Stretch each stack's own reference, correlate (stretching_measure)
                     for i_row in range(num_days):
                         # stretch the full rolling reference, then mask
                         ref_str_row, deltas_row = stretch_mat_creation(
@@ -519,6 +528,7 @@ def main(loglevel="INFO"):
                 else:
                     # ── Mode A: one matrix product for all traces ─────────
                     alldays = data.coords["times"].values
+                    # flow: Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure)
                     alldeltas, allcoefs, allerrs, _ = stretching_measure(
                         ref_stretched, deltas, data_values, str_range, nstr)
 
@@ -538,15 +548,19 @@ def main(loglevel="INFO"):
                         )
                     }
                 )
+                # flow: Write Delta, Coeff, Error
                 xr_save_stretching(
                     root, lineage_names, step.step_name,
                     station1, station2, components, mov_stack, ds_out,
                 )
                 del data_values, ds_out  # free materialised CCF + output Dataset
 
+        # flow: ? fixed REF missing?
         if missing_ref:
+            # flow: Mark the batch Failed
             massive_update_job(db, jobs, "F")
             continue
+        # flow: Mark Done, create the dv/v aggregate jobs
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)

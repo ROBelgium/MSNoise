@@ -1,20 +1,25 @@
-"""
-This plot shows the result of the MWCS calculations in two superposed images.
+r"""Plot: MWCS delays and coherence
+-------------------------------
+
+Two images of one pair (lag × time): the delay ``M`` and the coherence
+``MCOH`` of every MWCS window; side panels show their mean and spread per lag.
+The lag window used by the dt/t fit is drawn in green, the coherence and delay
+limits in red. Good data: high coherence in the coda, delays growing linearly
+with lag.
+
+.. code-block:: sh
+
+    msnoise cc dtt plot mwcs BE.UCC.-- BE.MEM.-- -f 1 -w 1 -mi 1
+
+.. image:: /.static/mwcs.png
+    :alt: Example of msnoise cc dtt plot mwcs: delay and coherence per lag window and time
+
+Data from :ref:`step_mwcs`.
+
+Options
+~~~~~~~
+
 .. include:: /clickhelp/msnoise-cc-dtt-plot-mwcs.rst
-
-One is the dt calculated vs time lag and the other one is the coherence. The
-image is constructed by horizontally stacking the MWCS of different days. The
-two right panels show the mean and standard deviation per time lag of the whole
-image. The selected time lags for the dt/t calculation are presented with green
-horizontal lines, and the minimum coherence or the maximum dt are in red.
-
-
-Example:
-
-``msnoise cc dtt plot mwcs BE.UCC.-- BE.MEM.-- -f 1 -w 1 -mi 1`` will plot
-MWCS for filter 1, mwcs set 1, first mov_stack:
-
-.. image:: ../.static/mwcs.png
 """
 
 import matplotlib.gridspec as gridspec
