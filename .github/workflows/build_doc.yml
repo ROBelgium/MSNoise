@@ -68,6 +68,13 @@ jobs:
           name: sphinx-build-log
           path: doc/build.log
 
+      - name: No file above GitHub's 100 MB limit (gh-pages)
+        working-directory: doc
+        run: |
+          big=$(find .build/html -type f -size +90M)
+          if [ -n "$big" ]; then du -h $big; exit 1; fi
+          du -sh .build/html
+
       - name: Upload built docs
         if: success()
         uses: actions/upload-artifact@v7
