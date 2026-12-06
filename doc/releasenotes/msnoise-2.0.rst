@@ -99,6 +99,11 @@ Highlights
   older ones (a gap longer than the span leaves none: the levels on either
   side are then not compared). Negative integers still count windows. The
   dv/v reconstruction uses the same time windows.
+- **Rotation: same windows on all nine components** (IMPACT on rotated
+  components): with ``cc.rotation_components`` set, the stack and
+  reference steps average only the CCF windows present on all nine Z/E/N
+  pairs, so a gap on one component no longer mixes time spans in the
+  rotated tensor.
 - **Autocorrelations** (IMPACT on AC results): PCC by default
   (``cc_type_single_station_AC``). The cross-correlation
   band-pass is order 4 (was 8, whose ringing made a deterministic AC coda).

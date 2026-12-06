@@ -21,7 +21,7 @@ This is the convention used for the ambient-noise correlation tensor by
 import numpy as np
 
 __all__ = ["rotation_matrix", "rotate_ccf_tensor", "components_with_rotated",
-           "BASE_COMPS", "rotation_config_issues"]
+           "BASE_COMPS", "rotation_config_issues", "rotation_base_comps"]
 
 # component order used for the 3x3 tensor: Z, E, N
 BASE_COMPS = ("Z", "E", "N")
@@ -111,6 +111,19 @@ def components_with_rotated(params, base):
     base = _as_comp_list(base)
     extra = _as_comp_list(getattr(params.cc, "rotation_components", ""))
     return base + [c for c in extra if c not in base]
+
+
+def rotation_base_comps(params, components_to_compute):
+    """The nine Z/E/N component pairs when rotation is on
+    (``cc.rotation_components`` set) and all nine are computed, else ``[]``.
+
+    The stack and reference steps then average only the windows present on
+    all nine, so the rotated tensor combines the same time spans."""
+    if not _as_comp_list(getattr(params.cc, "rotation_components", "")):
+        return []
+    base = [a + b for a in BASE_COMPS for b in BASE_COMPS]
+    have = set(_as_comp_list(components_to_compute))
+    return base if set(base) <= have else []
 
 
 def is_rotated_only(params, component):

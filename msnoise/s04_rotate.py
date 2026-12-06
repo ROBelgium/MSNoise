@@ -88,6 +88,13 @@ removal and band-pass are fine; clipping, one-bit / RAMN, per-component
 whitening, the Wiener filter and non-linear stacks (PWS) are not. E and N must
 have the same gain and point east and north.
 
+**Same windows on all nine.** The stacks must average the same time windows
+on the nine components: a gap on one of them (E down for a day, say) would
+make the rotated tensor mix different time spans. With
+:confval:`cc.rotation_components` set, the stack and reference steps keep
+only the windows present on all nine Z/E/N pairs of a pair
+(:func:`~msnoise.core.io.ccf_common_times`). Set it before stacking.
+
 **Reading.** On TT the Love waves; on ZZ, ZR, RZ, RR the Rayleigh waves; ZT,
 TZ, RT, TR are near zero for a laterally homogeneous medium and an isotropic
 noise field.
