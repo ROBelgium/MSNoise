@@ -1,5 +1,7 @@
 # ---
 # jupyter:
+#   nbsphinx:
+#     execute: never
 #   jupytext:
 #     text_representation:
 #       extension: .py
