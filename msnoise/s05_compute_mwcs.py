@@ -90,7 +90,7 @@ import scipy.signal
 
 from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
-from .core.signal import get_window, nextpow2
+from .core.signal import get_window, nextpow2, whiten_ccf
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs
 from .core.rotation import components_with_rotated, is_rotated_only
 
@@ -225,9 +225,20 @@ def main(loglevel="INFO"):
                 if not data.sizes['times']:
                     continue
 
-                # print("Whitening %s" % fn)
-                # data = pd.DataFrame(data)
-                # data = data.apply(ww, axis=1, result_type="broadcast")
+                # Whitening (mwcs_whiten): each stack and the REF by its own
+                # smoothed spectrum in the MWCS band (zero phase)
+                ref_used, rolling_used = ref, (ref_rolling if rolling_mode else None)
+                if params.mwcs.mwcs_whiten:
+                    _mute = (params.mwcs.mwcs_whiten_mute
+                             if station1 == station2 else None)
+                    _w = dict(taxis=taxis, fs=goal_sampling_rate,
+                              freqmin=freqmin, freqmax=freqmax,
+                              smooth=params.mwcs.mwcs_whiten_smooth, mute=_mute)
+                    data = data.copy(data=whiten_ccf(data.values, **_w))
+                    if rolling_mode:
+                        rolling_used = whiten_ccf(ref_rolling, **_w)
+                    elif ref is not None:
+                        ref_used = whiten_ccf(ref, **_w)
 
                 # work on 2D mwcs:
                 window_length_samples = int(
@@ -269,11 +280,11 @@ def main(loglevel="INFO"):
 
                     if rolling_mode:
                         # Mode B: per-row reference (n_times, window_length_samples)
-                        cri = ref_rolling[:, minind:(minind + window_length_samples)].copy()
+                        cri = rolling_used[:, minind:(minind + window_length_samples)].copy()
                         scipy.signal.detrend(cri, type='linear', axis=1, overwrite_data=True)
                         cri *= tp[np.newaxis, :]  # broadcast taper over all days
                     else:
-                        cri = ref[
+                        cri = ref_used[
                             minind:(minind + window_length_samples)].copy()
                         scipy.signal.detrend(cri, type='linear',
                                             overwrite_data=True)

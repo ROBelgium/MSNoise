@@ -315,6 +315,63 @@ of ``1/cc_sampling_rate`` (since 1970-01-01), so the samples of all stations
 are simultaneous.
 
 
+.. _whitening_dvv:
+
+Whitening before dv/v
+=====================
+
+By default (``mwcs_whiten``, ``stretching_whiten``, ``wct_whiten`` = Y),
+the REF and every moving stack are whitened just before the dv/v
+measurement: each trace is divided, in the frequency domain, by its own
+amplitude spectrum, smoothed over ``*_whiten_smooth`` × the band (default
+10 %), inside the band of the method (MWCS and WCT bands; the filter band
+for stretching).
+
+*Why the result is not changed.* The operator is real and positive at
+every frequency (zero phase): a delay or a dilation of the coda is kept
+exactly; only the spectral shape is removed.
+
+*Why it helps.*
+
+* MWCS and WCT measure a phase in a short window (taper, wavelet). That
+  window mixes neighbouring frequencies; with a peaked or sloped spectrum
+  the mix is dominated by the energetic ones, and the phase read at
+  frequency *f* belongs to another frequency: dt is underestimated (about
+  20 % on synthetic CCFs peaked at 0.17 Hz with 12 s windows). A flat
+  spectrum removes this.
+* Stretching compares waveforms: a change of the noise spectrum changes
+  the dominant period of the coda and looks like a dilation
+  :footcite:p:`Zhan2013`. On synthetics, a spectral tilt with no velocity
+  change gave ±1 % of spurious dv/v; ±0.01 % once whitened. On real
+  correlations (Ridgecrest 2019, a known dv/v injected), the day-to-day
+  error of stretching fell from 0.17 % to 0.01 %.
+
+*Single-station pairs* (autocorrelations, cross-components): their
+zero-lag peak is the source and instrument spectrum, not coda. It is muted
+before whitening (lags shorter than ``mwcs_whiten_mute``, the stretching
+lag start, or the earliest WCT lag start), otherwise it sets the spectrum
+and, whitened, rings into the lag window.
+
+*Limits.* Whitening removes spectral changes that affect the whole coda
+alike; changes in the noise source distribution remain
+:footcite:p:`Daskalakis2016`. Every frequency of the band gets the same
+weight: keep the band where the correlations have signal. Cross-correlations
+are often whitened already at the CC step (``whitening``); whitening the
+stacks again keeps them flat after stacking and is needed for
+autocorrelations, which are never whitened at the CC step.
+
+*Low signal-to-noise.* MWCS underestimates dv/v when the moving stacks are
+noisy: noise uncorrelated with the REF adds its own random delay to the
+phase slope of each window, and the estimate is pulled towards 0 (synthetic
+coda, true dv/v 0.3 %: exact down to SNR 3, 97 % at SNR 1.5, 81 % at SNR 1,
+57 % at SNR 0.7; on real one-day stacks at Ridgecrest, about 65 %).
+Stretching stays unbiased at all these SNRs, WCT within about 10 %.
+With MWCS, use moving stacks long enough for a high coherence, or a
+higher ``dtt_mincoh`` (0.8 instead of 0.65: 88 % instead of 81 % at SNR 1).
+
+.. footbibliography::
+
+
 .. _concepts_reading_results:
 
 Reading Results: MSNoiseResult
