@@ -81,7 +81,9 @@ at the first missing value, so the ``*_dvv`` steps solve instead
   with the partial references of the first rows exactly as
   :func:`~msnoise.core.workflow.compute_rolling_ref`; the first
   :math:`|e|` rows have no reference and are unknowns without a
-  measurement, as are rows rejected by ``dvv_quality_min``;
+  measurement, as are rows rejected by ``dvv_quality_min`` (they are
+  solved for, because later rows were compared with them, but reported as
+  NaN);
 - :math:`\mathbf W = \mathrm{diag}(1/\sigma_i^2)` (measurement errors),
   :math:`\bar w` the median weight, :math:`\lambda` =
   ``dvv_reconstruct_smooth`` (dimensionless);
