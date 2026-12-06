@@ -133,8 +133,8 @@ pair series. The per-pair file keeps the measurements as well
 ``dvv_reference`` (``fixed (…)``, ``rolling (…), reconstructed``, …). With
 ``dvv_reconstruct=N`` the files hold the relative measurements.
 
-Parameters: |mwcs_dtt_dvv.dvv_reconstruct|, |mwcs_dtt_dvv.dvv_reconstruct_smooth|,
-|mwcs_dtt_dvv.dvv_reconstruct_anchor| (same in ``stretching_dvv`` and
+Parameters: :confval:`mwcs_dtt_dvv.dvv_reconstruct`, :confval:`mwcs_dtt_dvv.dvv_reconstruct_smooth`,
+:confval:`mwcs_dtt_dvv.dvv_reconstruct_anchor` (same in ``stretching_dvv`` and
 ``wavelet_dtt_dvv``).
 
 .. seealso::

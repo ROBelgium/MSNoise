@@ -1,54 +1,73 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-Wavelet DTT Computation
+r""".. _step_wct_dtt:
 
-This module computes dv/v from the saved WCT (Wavelet Coherence Transform)
-results (:footcite:t:`Mao2020`; WCT: :footcite:t:`Grinsted2004`; CWT: :footcite:t:`TorrenceCompo1998`)
-using a lineage-based job approach. Each job processes one station
-pair across all components and moving stacks.
+Wavelet dt/t: dv/v per frequency
+================================
 
-The WCT data is loaded from the upstream ``wavelet`` step output and the
-resulting dv/v, error, and coherence DataFrames are saved under the
-``wavelet_dtt`` step path:
+Fits, at each frequency, :math:`\delta t / t` to the WCT delays in the coda
+window, and gives dv/v, its error and the mean coherence per frequency
+(:footcite:t:`Mao2020`).
 
-.. code-block:: text
+In fused mode (:confval:`wavelet.wct_compute_dtt` ``Y``, the default) the
+wavelet step already did this work and this step has nothing to do. Run it
+in standard mode, or to try other ``wavelet_dtt`` parameters on stored WCT
+arrays.
 
-    <output_folder>/<lineage>/<wavelet_dtt_step>/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
-
-Points are left out of the fit when their coherence is below
-``wct_mincoh`` or their ``|dt/t|`` is above ``wct_maxdtt``.
-
-.. warning::
-
-   **Changed for users of earlier 2.0 versions:** ``wct_maxdtt`` (a limit
-   on ``|dt/t|``, default 0.02, as MWCS) replaces ``wct_maxdt`` (a limit on
-   ``|dt|`` in s), now removed. See
-   :mod:`msnoise.s08_compute_wct`.
-
-To run this step:
+Run
+---
 
 .. code-block:: sh
 
     msnoise cc dtt compute_wct_dtt
 
-Configuration Parameters
-------------------------
+Parameters
+----------
 
-* |wavelet_dtt.wct_dtt_freqmin|
-* |wavelet_dtt.wct_dtt_freqmax|
-* |wavelet_dtt.wct_minlag|
-* |wavelet_dtt.wct_lag|
-* |wavelet_dtt.wct_v|
-* |wavelet_dtt.wct_sides|
-* |wavelet_dtt.wct_mincoh|
-* |wavelet_dtt.wct_maxdtt|
-* |wavelet_dtt.wct_codacycles|
-* |wavelet_dtt.wct_min_nonzero|
-* |stack.mov_stack|
-* |cc.components_to_compute|
-* |cc.components_to_compute_single_station|
-* |global.hpc|
+.. msnoise-params:: wavelet_dtt
+
+Also used: :confval:`stack.mov_stack`, :confval:`cc.components_to_compute`.
+
+Outputs
+-------
+
+One NetCDF per pair, component and moving stack::
+
+    <output_folder>/<lineage>/wavelet_dtt_N/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
+
+Variables ``DTT`` (dt/t, i.e. −dv/v), ``ERR`` and ``COH``, dimensions
+``(times, frequency)``. The scalar dv/v per pair and time (average over
+:confval:`wavelet_dtt_dvv.dvv_freqmin`–:confval:`wavelet_dtt_dvv.dvv_freqmax`)
+is made by the :ref:`dv/v aggregate step <step_dvv>`.
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_wct_dtt(pair="BE.UCC.00:BE.MEM.00", components="ZZ",
+                       mov_stack=("1D", "1D"))
+
+Check
+-----
+
+- ``msnoise cc dtt dvv plot wavelet_dvv``
+  (:mod:`msnoise.plots.wavelet_dtt_dvv`).
+- Benchmark: :doc:`/notebooks/nb_unit_07_wct`.
+
+How it works
+------------
+
+At each frequency the lag window starts at :confval:`wavelet_dtt.wct_minlag`
+(after the direct wave if :confval:`wavelet_dtt.wct_lag` is ``dynamic``, using
+:confval:`wavelet_dtt.wct_v`) plus one period, and lasts
+:confval:`wavelet_dtt.wct_codacycles` periods, so it shortens with frequency.
+Points with coherence below :confval:`wavelet_dtt.wct_mincoh` or
+:math:`|\delta t/t|` above :confval:`wavelet_dtt.wct_maxdtt` get zero
+weight; the other weights are the log cross-wavelet amplitude, scaled to
+[0, 1]. A frequency with less than :confval:`wavelet_dtt.wct_min_nonzero` of
+its points weighted gives NaN. The weighted slope of
+:math:`\delta t = -(dv/v)\,t` is the dt/t. Kernel:
+:func:`msnoise.core.signal.compute_wct_dtt`.
 
 .. footbibliography::
 """

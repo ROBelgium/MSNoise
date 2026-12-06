@@ -1,88 +1,107 @@
-"""
-Wavelet Coherence Transform (WCT) Computation
-===============================================
+r""".. _step_wct:
 
-This script performs the computation of the Wavelet Coherence Transform (WCT)
-(:footcite:t:`Grinsted2004`), a tool used to analyze the correlation between
-two time series in the time-frequency domain. The underlying CWT uses the
-Morlet wavelet following :footcite:t:`TorrenceCompo1998`. When ``wct_compute_dtt``
-is enabled, traveltime delays are measured following :footcite:t:`Mao2020`. The script supports parallel processing and interacts with a database to manage job statuses.
+Wavelet coherence: delays per frequency
+=======================================
 
-.. warning::
+Computes the wavelet coherence transform (WCT, :footcite:t:`Grinsted2004`;
+Morlet CWT, :footcite:t:`TorrenceCompo1998`) between each moving stack and
+the reference, and from its phase the delay :math:`\delta t(f, t)` at every
+frequency and lag. dt/t per frequency is then fitted by
+:mod:`msnoise.s09_compute_wct_dtt` (:footcite:t:`Mao2020`).
 
-   **Changed for users of earlier 2.0 versions:** the delay limit of the
-   wavelet dt/t is now ``wavelet_dtt.wct_maxdtt``, a limit on ``|dt/t|`` per
-   point (default 0.02 = 2 %), as ``mwcs_dtt.dtt_maxdtt`` for MWCS. It
-   replaces ``wct_maxdt``, a limit on the absolute delay ``|dt|`` in s (default
-   1 s), now removed: it cut late lags more than early ones for the same
-   dv/v, and never acted above 1/(2·wct_maxdt) Hz (the WCT delay is at most
-   half a period). A dv/v larger than ``wct_maxdtt`` is rejected: raise it
-   for large changes. ``msnoise db upgrade`` removes ``wct_maxdt`` from
-   existing projects and prints its old value.
+Use it for dv/v as a function of frequency (depth sensitivity) from one run.
+Alternatives on the same stacks: :mod:`MWCS <msnoise.s05_compute_mwcs>` and
+:mod:`stretching <msnoise.s10_stretching>`.
 
-Frequency grid and smoothing
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The wavelet dv/v is an average over the WCT frequencies, so the grid sets
-how each frequency counts (``wct_freq_grid``):
-
-* ``linear`` (default): ``wct_nptsfreq`` evenly spaced frequencies. Most
-  points are at high frequency, which has more cycles in the coda window and
-  scatters less: the averaged dv/v is smoother.
-* ``log``: ``wct_vpo`` frequencies per octave, as MATLAB ``wcoherence`` and
-  :footcite:t:`Mao2020`. Every octave counts the same, so the noisier low
-  frequencies count more (``dvv_freq_agg = median`` helps).
-
-The coherence is smoothed over ``wct_ns`` neighbouring frequencies and along
-time by a Gaussian of standard deviation √(2·``wct_nt``) × scale. ``wct_nt``
-0.25 is the MATLAB value. On synthetic CCFs with a known dv/v (0.1–1 Hz),
-the earlier default ``wct_nt`` = 5 underestimated dv/v by about 20 % at every
-noise level, because the time smoothing mixes neighbouring lags; ``wct_ns``
-(3 to 12) changed little.
-
-Filter Configuration Parameters
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-* |wavelet.wct_freqmin|
-* |wavelet.wct_freqmax|
-* |wavelet.wct_ns|
-* |wavelet.wct_nt|
-* |wavelet.wct_freq_grid|
-* |wavelet.wct_vpo|
-* |wavelet.wct_nptsfreq|
-* |wavelet.wct_norm|
-* |wavelet.wavelet_type|
-* |wavelet.wct_compute_dtt|
-* |stack.mov_stack|
-* |refstack.ref_begin|
-* |refstack.ref_end|
-* |cc.cc_sampling_rate|
-* |cc.components_to_compute|
-* |cc.components_to_compute_single_station|
-* |global.hpc|
-
-This process is job-based, so it is possible to run several instances in
-parallel.
-
-To run this step:
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise cc dtt compute_wct
+    msnoise cc dtt compute_wct           # msnoise -t 4 cc dtt compute_wct: 4 workers
 
-This step also supports parallel processing/threading:
+With :confval:`wavelet.wct_compute_dtt` ``Y`` (default) this step also does
+the dt/t of every downstream ``wavelet_dtt`` config set in the same pass
+("fused mode", below); ``compute_wct_dtt`` then has nothing left to do.
 
-.. code-block:: sh
+Parameters
+----------
 
-    $ msnoise -t 4 cc dtt compute_wct
+.. msnoise-params:: wavelet
 
-will start 4 instances of the code (after 1 second delay to avoid database
-conflicts). This works both with SQLite and MySQL but be aware problems
-could occur with SQLite.
+Also used: :confval:`stack.mov_stack`, :confval:`refstack.ref_begin`,
+:confval:`refstack.ref_end`, :confval:`cc.components_to_compute`, and in
+fused mode the ``wavelet_dtt`` parameters.
 
+Outputs
+-------
+
+- Fused mode (default): no WCT file; the dt/t per frequency is written as the
+  output of the ``wavelet_dtt`` step (see :mod:`msnoise.s09_compute_wct_dtt`).
+- Standard mode (``wct_compute_dtt = N``): one NetCDF per pair, component and
+  moving stack::
+
+      <output_folder>/<lineage>/wavelet_N/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
+
+  variables ``WXamp`` (cross-wavelet amplitude), ``Wcoh`` (coherence) and
+  ``WXdt`` (delay, s), dimensions ``(times, freqs, taxis)``.
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_wct(pair="BE.UCC.00:BE.MEM.00", components="ZZ",
+                   mov_stack=("1D", "1D"))     # standard mode only
+
+Check
+-----
+
+- ``msnoise cc dtt dvv plot wavelet_dvv``: dv/v per frequency and time
+  (:mod:`msnoise.plots.wavelet_dtt_dvv`).
+- Benchmark on a known dv/v: :doc:`/notebooks/nb_unit_07_wct`.
+
+How it works
+------------
+
+The cross-wavelet transform of stack and reference gives, at each frequency
+and lag, a coherence and a phase; the phase divided by :math:`2\pi f` is the
+delay ``WXdt``. Kernel: :func:`msnoise.core.signal.apply_wct`.
+
+**Frequency grid.** Frequencies between :confval:`wavelet.wct_freqmin` and
+:confval:`wavelet.wct_freqmax` (:func:`~msnoise.core.signal.wct_frequencies`).
+The wavelet dv/v averages over them, so the grid sets how each frequency
+counts (:confval:`wavelet.wct_freq_grid`):
+
+- ``linear`` (default): :confval:`wavelet.wct_nptsfreq` evenly spaced
+  frequencies. Most points are at high frequency, which has more cycles in
+  the coda window and scatters less: the averaged dv/v is smoother.
+- ``log``: :confval:`wavelet.wct_vpo` frequencies per octave, as MATLAB
+  ``wcoherence`` and :footcite:t:`Mao2020`. Every octave counts the same, so
+  the noisier low frequencies count more
+  (:confval:`wavelet_dtt_dvv.dvv_freq_agg` ``median`` helps).
+
+**Smoothing.** The coherence is smoothed over :confval:`wavelet.wct_ns`
+neighbouring frequencies and along time by a Gaussian of standard deviation
+:math:`\sqrt{2\,n_t}\times` scale, :math:`n_t` = :confval:`wavelet.wct_nt`.
+0.25 is the MATLAB value. On synthetic CCFs with a known dv/v (0.1–1 Hz), the
+earlier default 5 underestimated dv/v by about 20 % at every noise level (the
+time smoothing mixes neighbouring lags); ``wct_ns`` (3 to 12) changed little.
+
+**Fused mode** (``wct_compute_dtt = Y``). For each day, the WCT arrays go
+straight to :func:`~msnoise.core.signal.compute_wct_dtt` for every downstream
+``wavelet_dtt`` config set; only ``DTT/ERR/COH`` per frequency are written.
+One pair, one component, one year with default parameters: ~280 MB of
+compressed WCT arrays against ~150 KB of dt/t. Several ``wavelet_dtt`` sets
+(e.g. 0.1–0.5 Hz and 0.5–1 Hz) are done in one pass.
+
+**Standard mode** (``wct_compute_dtt = N``) keeps the full arrays: use it to
+re-run ``wavelet_dtt`` with other parameters without recomputing the
+transform, or to look at the WCT images.
+
+With :confval:`wavelet.wct_whiten` the stack and reference are first divided
+by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 
 .. footbibliography::
-
 """
 
 import ast
@@ -101,57 +120,9 @@ from .core.io import xr_get_ccf, xr_get_ref, xr_save_wct, xr_save_wct_dtt
 
 @resilient_worker
 def main(loglevel="INFO"):
-    """Compute Wavelet Coherence Transform (WCT) and optionally dt/t inline.
+    """Worker of ``msnoise cc dtt compute_wct``: claims WCT batches (one pair, a set of days) and computes the WCT, and in fused mode the dt/t, of each moving stack against the reference.
 
-    **Frequency sampling** (``wct_freq_grid``, ``wct_nptsfreq``, ``wct_vpo``)
-
-    Between ``wct_freqmin`` and ``wct_freqmax``
-    (:func:`~msnoise.core.signal.wct_frequencies`):
-
-    * ``linear`` (default): ``wct_nptsfreq`` evenly spaced frequencies. The
-      averaged dv/v leans on the high frequencies (most points are there;
-      more cycles in the coda window): lower scatter.
-    * ``log``: ``wct_vpo`` per octave, as MATLAB ``wcoherence`` and Mao et
-      al. (2020). Every octave counts the same, so the noisier low
-      frequencies count more; ``dvv_freq_agg = median`` helps.
-
-    The coherence is smoothed over ``wct_ns`` neighbouring frequencies and in
-    time by a Gaussian of σ = √(2·``wct_nt``) × scale. ``wct_nt`` 0.25 is the
-    MATLAB value; the earlier default 5 underestimated dv/v by about 20 % on
-    synthetic tests (the smoothing mixes neighbouring lags).
-
-    **Fused mode** (``wct_compute_dtt=True``, the default)
-
-    In fused mode all downstream ``wavelet_dtt_N`` config sets are resolved at
-    the start of each batch.  For each day, immediately after calling
-    :func:`~msnoise.core.signal.apply_wct`, the WCT arrays (``WXamp``,
-    ``Wcoh``, ``WXdt``) are passed directly to
-    :func:`~msnoise.core.signal.compute_wct_dtt` and
-    :func:`~msnoise.core.signal.get_wct_avgcoh` for every downstream config.
-    Only the compact ``DTT/ERR/COH`` dataset (per frequency, per day) is written
-    to disk — the full 3-D WCT arrays are **never stored**.
-
-    Storage comparison (1 pair × 1 component × 1 year, default params):
-
-    * WCT file (``WXamp + Wcoh + WXdt``, 365 × 100 × 4801 samples):
-      ~700 MB raw, ~280 MB compressed (float32 + zlib-4).
-    * DTT file (``DTT + ERR + COH``, 365 × freq_subset):
-      ~150 KB compressed — roughly **2000× smaller**.
-
-    For a network with 50 pairs × 3 components × 3 mov_stacks the saving is
-    ~125 GB of intermediate WCT storage per year.
-
-    Multiple downstream ``wavelet_dtt`` config sets (e.g. ``wavelet_dtt_1``
-    with 0.1–0.5 Hz and ``wavelet_dtt_2`` with 0.5–1.0 Hz) are all computed
-    in a single pass through the data — each WCT array slice is used by all
-    configs before being discarded.
-
-    **Standard mode** (``wct_compute_dtt=False``)
-
-    The full WCT arrays are stored in NetCDF files under the ``wavelet`` step
-    output folder.  Use this when you want to re-run ``wavelet_dtt`` with
-    different parameters (freqmin, freqmax, mincoh, coda_cycles, etc.) without
-    recomputing the CWT, or when you need the 2-D WCT images for inspection.
+    See :mod:`msnoise.s08_compute_wct` for the fused and standard modes.
     """
     global logger
     logger = get_logger('msnoise.wavelet', loglevel, with_pid=True)

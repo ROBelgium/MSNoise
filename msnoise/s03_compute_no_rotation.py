@@ -1,15 +1,60 @@
-r"""Computation of inter-station and single-station cross-correlation functions.
+r""".. _step_cc:
 
-This module implements the ``msnoise cc compute_cc`` worker.  It groups *jobs*
-marked To do (``T``) in the database by day, marks them In progress (``I``),
-processes all sliding windows and filters for that day, then marks them Done
-(``D``).
-Multiple instances can run in parallel because each worker atomically claims
-its own batch of jobs.
+Cross-correlation: daily CCFs
+=============================
 
+Correlates the preprocessed traces of every station pair (and, for single
+stations, components with each other or a trace with itself) in sliding
+windows, for each filter, and stacks the windows into one CCF per day.
+Inter-station: :footcite:t:`ShapiroCampillo2004`, :footcite:t:`Bensen2007`;
+phase cross-correlation (PCC2) as a transient-robust alternative.
 
-Overview
---------
+Run
+---
+
+.. code-block:: sh
+
+    msnoise cc compute_cc               # msnoise -t 4 cc compute_cc: 4 workers
+
+One job per day (all pairs of that day). Done jobs create the ``stack``
+jobs.
+
+Parameters
+----------
+
+.. msnoise-params:: cc
+
+Also used: the ``filter`` bands (:confval:`filter.freqmin`,
+:confval:`filter.freqmax`, :confval:`filter.CC`, :confval:`filter.SC`,
+:confval:`filter.AC`).
+
+Outputs
+-------
+
+Daily CCF per pair, component and filter (``keep_days = Y``)::
+
+    <output_folder>/preprocess_N/cc_N/filter_M/_output/daily/<comp>/<sta1>_<sta2>/<YYYY-MM-DD>.nc
+
+and each window's CCF with ``keep_all = Y`` (``_output/all/``). The stack step
+reads these.
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_ccf_raw(pair="BE.UCC.00:BE.MEM.00", components="ZZ",
+                       date="2023-06-15", kind="daily")
+
+Check
+-----
+
+- ``msnoise cc plot ccftime STA1 STA2``, ``msnoise cc plot interferogram
+  STA1 STA2`` (after the stack step): the CCFs against time
+  (:mod:`msnoise.plots.ccftime`, :mod:`msnoise.plots.interferogram`).
+- Benchmark on a known Green's function: :doc:`/notebooks/nb_unit_02_cross_correlation`.
+
+How it works
+------------
 
 The worker operates on 2-D arrays of shape ``(n_stations, N)`` — one row per
 pre-processed trace, one column per sample — and processes all station pairs
@@ -29,7 +74,7 @@ configuration parameters: ``cc_type`` (inter-station CC),
 
 
 Cross-Correlation (CC)
-----------------------
+~~~~~~~~~~~~~~~~~~~~~~
 
 The classic ambient-noise cross-correlation (:footcite:t:`ShapiroCampillo2004`;
 :footcite:t:`Bensen2007`) is computed using the tiled-batch implementation
@@ -95,7 +140,7 @@ the CCF maximum; ``ABSMAX`` — divide by the absolute maximum.
 
 
 Phase Cross-Correlation (PCC2)
-------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Phase Cross-Correlation (:footcite:t:`Schimmel1999`; :footcite:t:`Schimmel2011`) is an
 alternative to the classic GNCC that discards amplitude information entirely
@@ -162,7 +207,7 @@ For each trace the shared ``_data_bp`` (already bandpassed to
 
 
 Same-Station Cross-Component (SC)
-----------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 When ``components_to_compute_single_station`` contains cross-component pairs
 (e.g. ``ZN``, ``ZE``, ``NE``) with station indices :math:`i = j` but different
@@ -193,7 +238,7 @@ The algorithm (CC or PCC2) is selected independently via
 
 
 Auto-Correlation (AC)
----------------------
+~~~~~~~~~~~~~~~~~~~~~
 
 When ``components_to_compute_single_station`` includes same-component pairs
 (e.g. ``ZZ``) and station indices satisfy :math:`i = j`, MSNoise computes
@@ -239,7 +284,7 @@ temporal normalisation.
 
 
 Stacking daily windows
------------------------
+~~~~~~~~~~~~~~~~~~~~~~
 
 For each ``corr_duration``-long window, and for each configured filter, the
 CCF (CC or PCC2) is computed and accumulated.  If ``keep_all = Y`` the
@@ -254,41 +299,9 @@ all windows for the day are stacked into a single daily CCF using
     systematically cross-validated for CC/PCC daily stacking.  Use with caution.
 
 
-.. footbibliography::
-
-Configuration Parameters
-------------------------
-
-The following parameters (modifiable via ``msnoise admin``) are used for
-this step:
-
-* |cc.components_to_compute|
-* |cc.components_to_compute_single_station|
-* |cc.cc_sampling_rate|
-* |cc.cc_normalisation|
-* |cc.cc_type|
-* |cc.cc_type_single_station_AC|
-* |cc.cc_type_single_station_SC|
-* |cc.cc_taper_fraction|
-* |cc.clip_after_whiten|
-* |cc.overlap|
-* |cc.maxlag|
-* |cc.corr_duration|
-* |cc.winsorizing|
-* |cc.ramn_window|
-* |cc.ramn_eqfilt|
-* |cc.whitening|
-* |cc.whitening_type|
-* |cc.keep_all|
-* |cc.keep_days|
-* |cc.stack_method|
-* |cc.pws_timegate|
-* |cc.pws_power|
-* |global.hpc|
-
 
 Computing the Cross-Correlations
----------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The following two diagrams describe the complete execution flow of
 ``msnoise cc compute_cc``.  Both are rendered from the DOT source embedded
@@ -554,26 +567,7 @@ where ``whiten2`` applies the spectral window itself).
        P_ACC -> EXIT [constraint=false]
    }
 
-
-Usage
------
-
-To run this script:
-
-.. code-block:: sh
-
-    $ msnoise cc compute_cc
-
-This step also supports parallel processing/threading:
-
-.. code-block:: sh
-
-    $ msnoise -t 4 cc compute_cc
-
-will start 4 instances of the code (after 1 second delay to avoid database
-conflicts). This works both with SQLite and MySQL but be aware problems
-could occur with SQLite.
-
+.. footbibliography::
 """
 
 import itertools

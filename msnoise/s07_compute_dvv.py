@@ -1,86 +1,103 @@
-"""
-DVV Aggregate Step
-==================
+r""".. _step_dvv:
 
-Aggregates per-pair dv/v time series (from ``mwcs_dtt``, ``stretching``, or
-``wavelet_dtt``) into **network-level statistics** across all station pairs.
+dv/v aggregate: one curve from all pairs
+========================================
 
-For each ``(mov_stack, component, pair_type)`` combination, the step reads
-all per-pair output files and, at each time step, computes across-pair:
+Combines the per-pair dv/v of one method (``mwcs_dtt``, ``stretching`` or
+``wavelet_dtt``) into network statistics at each time: mean, standard
+deviation, weighted and trimmed means, percentiles, number of pairs. Last step
+of each dv/v chain; one worker serves the three methods.
 
-- **mean** and **std** (always)
-- **weighted_mean** and **weighted_std** (if ``mwcs_dtt_dvv.dvv_weighted_mean``
-  is ``Y``; weights = 1/σ²)
-- **trimmed_mean** and **trimmed_std** (if ``mwcs_dtt_dvv.dvv_trimmed_mean``
-  is ``Y``; sigma-clip at ``mwcs_dtt_dvv.dvv_trim_limit``)
-- **percentiles** (if ``mwcs_dtt_dvv.dvv_percentiles`` is set)
-
-Pairs are split by type (CC/SC/AC) when ``mwcs_dtt_dvv.dvv_split_pair_type``
-is ``Y``, and by component when ``mwcs_dtt_dvv.dvv_split_components`` is ``Y``.
-Setting either to ``N`` aggregates all pairs/components into a single ``ALL`` file.
-
-Only pairs with data quality above ``mwcs_dtt_dvv.dvv_quality_min`` contribute.
-If ``mwcs_dtt_dvv.dvv_output_percent`` is ``Y``, output is in percent (×100).
-
-To run this step:
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise cc dtt dvv compute_mwcs_dtt_dvv      # for MWCS
-    $ msnoise cc dtt dvv compute_stretching_dvv    # for Stretching
-    $ msnoise cc dtt dvv compute_wavelet_dtt_dvv   # for WCT
+    msnoise cc dtt dvv compute_mwcs_dtt_dvv      # after MWCS dt/t
+    msnoise cc dtt dvv compute_stretching_dvv    # after stretching
+    msnoise cc dtt dvv compute_wavelet_dtt_dvv   # after wavelet dt/t
 
-Aggregates per-pair dv/v results (from ``mwcs_dtt``, ``stretching``, or
-``wavelet_dtt``) into network-level statistics across station pairs.
+Parameters
+----------
 
-One worker handles all three DVV step categories; the category is passed as
-an argument to ``main()``.  Each category maps to a parent DTT step:
+The three categories have the same parameters; the wavelet one adds the
+frequency band.
 
-====================  ===============
-DVV step category     Parent category
-====================  ===============
-``mwcs_dtt_dvv``      ``mwcs_dtt``
-``stretching_dvv``    ``stretching``
-``wavelet_dtt_dvv``       ``wavelet_dtt``
-====================  ===============
+.. msnoise-params:: mwcs_dtt_dvv
 
-Output files live at::
+Wavelet only:
 
-    <root>/<lineage>/<dvv_step>/_output/<mov_stack>/dvv_<pair_type>_<comp>.nc
+.. msnoise-params:: wavelet_dtt_dvv
+   :only: dvv_freqmin, dvv_freqmax, dvv_freq_agg
 
-where ``pair_type`` is one of ``CC``, ``SC``, ``AC``, ``ALL`` and ``comp``
-is the component pair string (e.g. ``ZZ``) or ``ALL``.
+Outputs
+-------
 
-Configuration Parameters
-------------------------
+One NetCDF per moving stack, pair type and component::
 
-* |mwcs_dtt_dvv.dvv_split_pair_type|
-* |mwcs_dtt_dvv.dvv_split_components|
-* |stretching_dvv.dvv_split_pair_type|
-* |stretching_dvv.dvv_split_components|
-* |wavelet_dtt_dvv.dvv_split_pair_type|
-* |wavelet_dtt_dvv.dvv_split_components|
-* |mwcs_dtt_dvv.dvv_reconstruct|
-* |mwcs_dtt_dvv.dvv_reconstruct_smooth|
-* |mwcs_dtt_dvv.dvv_reconstruct_anchor|
-* |stack.mov_stack|
-* |cc.components_to_compute|
-* |cc.components_to_compute_single_station|
+    <output_folder>/<lineage>/<dvv_step>/_output/<mov_stack>/dvv_<pair_type>_<comp>.nc
 
-With a **rolling reference** (``refstack.ref_begin`` < 0) each per-pair
-measurement is a change relative to the mean of previous moving stacks, not
-dv/v(t): a constant is invisible and a step shows as a pulse. With
-``dvv_reconstruct=Y`` (default) each pair's series is first inverted into a
-dv/v series (what a fixed reference would give, up to a constant fixed by
-``dvv_reconstruct_anchor``), then aggregated; ``deconvolve`` also removes the
-moving-stack smoothing. See :ref:`rolling_reference`.
+``pair_type`` is ``CC`` (inter-station), ``SC`` (single station, cross
+components), ``AC`` (autocorrelation) or ``ALL``; ``comp`` is e.g. ``ZZ`` or
+``ALL`` (see the split parameters). Variables along ``times``: ``mean``,
+``std``, ``n_pairs``, and if enabled ``weighted_mean``, ``weighted_std``,
+``trimmed_mean``, ``trimmed_std``, percentiles. Units: percent if
+:confval:`mwcs_dtt_dvv.dvv_output_percent` is ``Y``. The attribute
+``dvv_reference`` says how the reference was handled (fixed, rolling
+reconstructed or not). The per-pair series that entered the aggregate are kept
+next to it (:meth:`~msnoise.results.MSNoiseResult.get_dvv_pairs`).
 
-The trimmed mean rejects pairs further than ``dvv_trim_limit`` robust
-sigmas from the median, the robust sigma being the scaled median absolute
-deviation (:footcite:t:`RousseeuwCroux1993`) with the small-sample factors
-of Croux & Rousseeuw (1992); with fewer than 5 pairs nothing is rejected.
-When ``dvv_split_components=N``, the pooled components are the Z/E/N ones
-only: rotated components (R/T) are combinations of the same data.
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_dvv(pair_type="CC", components="ZZ", mov_stack=("1D", "1D"))
+    dp = r.get_dvv_pairs("CC", "ZZ", ("1D", "1D"))   # per pair: dvv, err
+
+Check
+-----
+
+- ``msnoise cc dtt dvv plot mwcs_dvv`` (or ``stretching_dvv``,
+  ``wavelet_dvv``): dv/v against time with its spread
+  (:mod:`msnoise.plots.mwcs_dtt_dvv`).
+- Benchmark: :doc:`/notebooks/nb_unit_08_dvv_methods` (three methods on one
+  synthetic change), :doc:`/notebooks/nb_unit_09_rolling_reference`.
+
+How it works
+------------
+
+**Per-pair values.** MWCS: ``-m`` or ``-m0`` per pair type
+(:confval:`mwcs_dtt_dvv.dvv_cc_value` …); stretching: ``Delta − 1``; wavelet:
+mean or median (:confval:`wavelet_dtt_dvv.dvv_freq_agg`) of the dv/v between
+:confval:`wavelet_dtt_dvv.dvv_freqmin` and
+:confval:`wavelet_dtt_dvv.dvv_freqmax`. Values with quality below
+:confval:`mwcs_dtt_dvv.dvv_quality_min` (coherence or correlation coefficient)
+are left out.
+
+**Statistics.** At each time, across the pairs:
+
+- weighted mean with weights :math:`1/\sigma_i^2` (the per-pair errors);
+- trimmed mean: pairs further than :confval:`mwcs_dtt_dvv.dvv_trim_limit`
+  robust sigmas from the median are rejected. The robust sigma is the scaled
+  median absolute deviation (:footcite:t:`RousseeuwCroux1993`) with the
+  small-sample factors of Croux & Rousseeuw (1992); with fewer than 5 pairs
+  nothing is rejected.
+
+**Grouping.** Pairs are split by type with
+:confval:`mwcs_dtt_dvv.dvv_split_pair_type` and by component with
+:confval:`mwcs_dtt_dvv.dvv_split_components`; ``N`` pools them in ``ALL``.
+Pooled components are the Z/E/N ones only: rotated components (R/T) are
+combinations of the same data.
+
+**Rolling reference.** With :confval:`refstack.ref_begin` < 0 each per-pair
+value is a change relative to the mean of previous stacks, not dv/v(t): a
+constant is invisible and a step shows as a pulse. With
+:confval:`mwcs_dtt_dvv.dvv_reconstruct` ``Y`` (default) each pair's series is
+first inverted into a dv/v series (what a fixed reference would give, up to a
+constant fixed by :confval:`mwcs_dtt_dvv.dvv_reconstruct_anchor`), then
+aggregated; ``deconvolve`` also removes the moving-stack smoothing. The
+relative series is kept as ``dvv_relative`` in the per-pair file. See
+:ref:`rolling_reference`.
 
 .. footbibliography::
 """

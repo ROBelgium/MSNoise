@@ -1,23 +1,84 @@
-"""
-This step preprocesses waveforms using the preprocessing.py module and saves
-the resulting Stream objects to disk in a workflow-aware folder structure.
+r""".. _step_preprocess:
 
-For local/SDS sources, waveforms are read from the archive via
-DataAvailability records.  For FDSN/EIDA sources, waveforms are fetched from
-the remote service using ``get_waveforms_bulk`` and optionally cached as raw
-files (``fdsn_keep_raw=Y``) before preprocessing.
+Preprocessing
+=============
 
-Configuration Parameters
-------------------------
+Reads each station's waveforms for a day, merges them, fills small gaps,
+filters, resamples to :confval:`preprocess.cc_sampling_rate` and optionally
+removes the instrument response. The cross-correlation step reads the result.
 
-* |preprocess.preprocess_components|
-* |preprocess.remove_response|
-* |global.response_path|
-* |global.fdsn_keep_raw|
-* |global.hpc|
+Local or SDS archives are read through the data availability table (filled
+by ``msnoise scan_archive``); FDSN/EIDA sources are fetched with
+``get_waveforms_bulk`` and the raw files optionally kept
+(:confval:`global.fdsn_keep_raw`).
 
-.. automodule:: msnoise.core.preprocessing
+Run
+---
 
+.. code-block:: sh
+
+    msnoise cc preprocess                # msnoise -t 4 cc preprocess: 4 workers
+
+Parameters
+----------
+
+.. msnoise-params:: preprocess
+
+Also used: :confval:`global.response_path`, :confval:`global.fdsn_keep_raw`.
+
+Outputs
+-------
+
+One MiniSEED file per station and day::
+
+    <output_folder>/preprocess_N/_output/<YYYY-MM-DD>/<NET.STA.LOC>.mseed
+
+Check
+-----
+
+- Benchmark: :doc:`/notebooks/nb_unit_01_preprocessing` (gaps, resampling
+  and response on a known signal).
+
+How it works
+------------
+Pairs are first split and a station list is created. The database is then
+queried to get file paths. For each station, all files potentially containing
+data for the day are opened. The traces are then merged and split, to obtain
+the most continuous chunks possible. If a chunk is not aligned on the
+sampling grid (its start is not a whole multiple of the sample spacing), it
+is shifted by the fraction of a sample in the frequency domain, without
+taper or demean (:func:`~msnoise.core.signal.check_and_phase_shift`), so the
+chunks join without notches or offset steps. If the gap between two chunks is
+small, compared to
+:confval:`preprocess.preprocess_max_gap`, the gap is filled with interpolated values.
+Larger gaps will not be filled with interpolated values.
+
+Each 1-day long trace is then high-passed (at :confval:`preprocess.preprocess_highpass` Hz), then
+if needed, low-passed (at :confval:`preprocess.preprocess_lowpass` Hz) and decimated/downsampled.
+Decimation/Downsampling are configurable (:confval:`preprocess.resampling_method`) and users are
+advised testing Decimate. One advantage of Downsampling over Decimation is that
+it is able to downsample the data by any factor, not only integer factors.
+``Resample`` uses libsamplerate's ``sinc_fastest`` converter
+(:footcite:t:`DeCastroLopo2013`, through ``scikits.samplerate``); ``Decimate``
+low-passes and keeps every n-th sample (integer factors only).
+
+If configured, each 1-day long trace is corrected for its instrument response.
+Currently, only dataless seed and inventory XML are supported.
+
+
+.. image:: /.static/preprocessing.png
+    :align: center
+    :alt: Flow chart, for each station: read and merge the files, align
+          samples, merge small gaps, drop short traces, demean, detrend and
+          taper, high-pass, then optionally low-pass and resample, and remove
+          the instrument response.
+
+
+The routine itself is :func:`msnoise.core.preprocessing.preprocess`; plugins
+can call it with their own parameters. It returns one Stream with all the
+traces of the day.
+
+.. footbibliography::
 """
 
 import time

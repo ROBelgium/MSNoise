@@ -1,20 +1,58 @@
-"""Rotate stacked CCF tensors into R/T coordinates (post-stack).
+r""".. _step_rotate:
 
-For each station pair and each configured mov_stack, loads the 9 base
-component CCFs (ZZ, ZE, ZN, EZ, EE, EN, NZ, NE, NN) from the stack step,
-rotates the 3x3 tensor with :func:`msnoise.core.rotation.rotate_ccf_tensor`
-and writes the rotated CCFs (ZR, ZT, RR, RT, TT) back into the same
-stack output, so downstream steps select them by component name.
+Rotation to radial and transverse
+=================================
 
-Inter-station pairs use the azimuth from A to B at station A and the
-back-azimuth + 180° at station B, so that R points along the A→B great
-circle at both stations (:footcite:t:`Lin2008`).  Single-station pairs
-(A:A) use ``cc.rotation_azimuth_single_station`` on both sides.
+Rotates the stacked 3×3 CCF tensor (ZZ, ZE, ZN, EZ, EE, EN, NZ, NE, NN) of
+each pair into radial/transverse components (ZR, ZT, RR, RT, TT …), written
+next to the others in the stack output: the dv/v steps select them by name
+like any component. Optional; needs the nine Z/E/N components.
 
-The rotation is only valid when the processing keeps the relative
-amplitudes of Z, E and N (no per-component whitening or normalisation,
-linear stacking); ``msnoise cc rotate`` refuses other configurations unless
-``--force`` is given (see :func:`msnoise.core.rotation.rotation_config_issues`).
+Run
+---
+
+.. code-block:: sh
+
+    msnoise cc rotate                    # after msnoise cc stack
+
+``msnoise cc rotate`` refuses configurations that do not keep the relative
+amplitudes of Z, E and N (per-component whitening or normalisation,
+non-linear stacking) unless ``--force`` is given
+(:func:`~msnoise.core.rotation.rotation_config_issues`).
+
+Parameters
+----------
+
+.. msnoise-params:: cc
+   :only: rotation_components, rotation_azimuth_single_station
+
+Outputs
+-------
+
+The rotated components in the moving stack files (see
+:ref:`step_stack`), e.g. ``<mov_stack>/TT/<sta1>_<sta2>.nc``.
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_ccf(pair="BE.UCC.00:BE.MEM.00", components="TT",
+                   mov_stack=("7D", "1D"))
+
+Check
+-----
+
+- ``msnoise cc plot interferogram STA1 STA2 -c TT``: Love waves on TT,
+  Rayleigh waves on ZR/RR.
+
+How it works
+------------
+
+:func:`msnoise.core.rotation.rotate_ccf_tensor` rotates the tensor with the
+azimuth at each station. Inter-station pairs use the azimuth from A to B at
+station A and the back-azimuth + 180° at station B, so that R points along
+the A→B great circle at both stations (:footcite:t:`Lin2008`). Single-station
+pairs (A:A) use :confval:`cc.rotation_azimuth_single_station` on both sides.
 
 .. footbibliography::
 """

@@ -63,6 +63,12 @@ FDSN / EIDA Data Access
 .. automodule:: msnoise.core.fdsn
    :members:
 
+Rotation
+--------
+
+.. automodule:: msnoise.core.rotation
+   :members:
+
 Project Archive I/O
 --------------------
 

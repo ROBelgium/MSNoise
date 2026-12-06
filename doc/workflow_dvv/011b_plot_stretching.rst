@@ -2,4 +2,3 @@
 ---------------------------
 
 .. automodule:: msnoise.plots.stretching_dvv
-   :no-index:

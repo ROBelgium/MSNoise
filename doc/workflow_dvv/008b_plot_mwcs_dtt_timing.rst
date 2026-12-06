@@ -5,4 +5,3 @@
 
 .. automodule:: msnoise.plots.timing
    :members:
-   :no-index:
