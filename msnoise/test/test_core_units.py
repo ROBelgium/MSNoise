@@ -653,7 +653,7 @@ cc_1:
   after: preprocess_1
   whitening: "N"
   components_to_compute_single_station: "ZZ,EE,NN"
-  cc_type_single_station_AC: PCC
+  cc_type_single_station_AC: CC
 
 filter_1:
   after: cc_1
@@ -722,7 +722,7 @@ mwcs_dtt_1:
         cc = {r["name"]: r["value"]
               for r in get_config_set_details(db, "cc", 1, format="list")}
         assert cc["whitening"] == "N"
-        assert cc["cc_type_single_station_AC"] == "PCC"
+        assert cc["cc_type_single_station_AC"] == "CC"
         assert cc["cc_sampling_rate"] == "20.0"
 
         f1 = {r["name"]: r["value"]
@@ -756,8 +756,8 @@ mwcs_dtt_1:
         src = self.YAML_SRC + "\n  typo_key: bad_value\n"
         # inject typo into cc_1 block
         src = src.replace(
-            "cc_type_single_station_AC: PCC",
-            "cc_type_single_station_AC: PCC\n  not_a_real_key: oops"
+            "cc_type_single_station_AC: CC",
+            "cc_type_single_station_AC: CC\n  not_a_real_key: oops"
         )
         yaml_path = str(tmp / "bad.yaml")
         with open(yaml_path, "w") as f:
@@ -867,7 +867,7 @@ mwcs_dtt_1:
 
         # overridden values round-tripped correctly
         assert doc["cc_1"].get("whitening") == "N"
-        assert doc["cc_1"].get("cc_type_single_station_AC") == "PCC"
+        assert doc["cc_1"].get("cc_type_single_station_AC") == "CC"
         assert doc["filter_1"].get("freqmin") == "1.0"
         assert doc["filter_2"].get("freqmin") == "0.5"
         assert doc["mwcs_dtt_1"].get("dtt_mincoh") == "0.6"
