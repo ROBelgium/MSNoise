@@ -1608,8 +1608,10 @@ class TestDvvAggregation:
                 "/x", ["a"], "a", cat, ("1D", "1D"), "ZZ", "CC",
                 [("A.B.00", "C.D.00")], self._params())
             assert float(ds["mean"][0]) == pytest.approx(0.5), cat
-            # error converted to percent too
-            assert float(dp["err"][0, 0]) == pytest.approx(1e-2), cat
+            # error converted to percent too; the WCT band error is the
+            # mean per-frequency error over sqrt(independent frequencies)
+            nf = (np.log(1.0 / 0.5) / 0.46) if cat == "wavelet_dtt" else 1.0
+            assert float(dp["err"][0, 0]) == pytest.approx(1e-2 / np.sqrt(nf)), cat
 
     def test_all_components_pooled(self, monkeypatch):
         import msnoise.core.io as io

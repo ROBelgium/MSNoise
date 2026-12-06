@@ -85,7 +85,8 @@ def stretching(ref, cur, taxis, distance=0.0, whiten=False, params=None,
     c = apply_coda_mask(np.array(cur, float), mid, start, stop, fs,
                         sides=p.stretching_sides)
     d, _, _, _ = stretching_measure(rs, deltas, c, p.stretching_max,
-                                    p.stretching_nsteps)
+                                    p.stretching_nsteps, band=band,
+                                    sampling_rate=fs)
     return (d[0] - 1) * 100
 
 
@@ -96,7 +97,7 @@ def wct(ref, cur, taxis, distance=0.0, whiten=False, params=None,
     from ..core.compute import compute_wct_dtt_batch
     from ..core.signal import xwt
     pw = _params("wavelet", params)
-    pdt = AttribDict(wavelet_dtt=_params("wavelet_dtt", dtt_params))
+    pdt = AttribDict(wavelet_dtt=_params("wavelet_dtt", dtt_params), wavelet=pw)
     fs = 1.0 / (taxis[1] - taxis[0])
     if whiten:
         ref = _whiten(ref, taxis, (pw.wct_freqmin, pw.wct_freqmax), pw.wct_whiten_smooth)

@@ -18,6 +18,7 @@ The cross-correlation itself and MWCS are in :mod:`msnoise.core.compute`.
 __all__ = [
     "check_and_phase_shift",
     "compute_wct_dtt",
+    "wct_independent_frequencies",
     "find_segments",
     "find_segments_times",
     "getCoherence",
@@ -829,9 +830,27 @@ def _wct_lag_index(tvec, lag_min, lag_max, sides="both"):
     return np.where(sel)[0]
 
 
+#: Decorrelation time of the WCT delays, in periods, for ``nt = 0``:
+#: ``tau = WCT_TAU_PERIODS * sqrt(1 + 4 nt) / f`` (Morlet, ω0 = 6; Monte Carlo
+#: calibration over 0.1–4 Hz, nt 0.25–5, linear and log grids).
+WCT_TAU_PERIODS = 3.3
+
+#: One independent frequency per this width in ln(f) for the band average of
+#: WCT dt/t (Morlet, ω0 = 6; same calibration).
+WCT_LNF_INDEPENDENT = 0.46
+
+
+def wct_independent_frequencies(fmin, fmax):
+    """Number of independent frequencies of a Morlet (ω0 = 6) WCT between
+    *fmin* and *fmax* (at least 1): :math:`\\ln(f_{max}/f_{min}) / 0.46`."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        n = np.log(np.asarray(fmax, float) / np.asarray(fmin, float)) / WCT_LNF_INDEPENDENT
+    return np.maximum(np.nan_to_num(n, nan=1.0), 1.0)
+
+
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
-                    freqmax=2.0, sides="both"):
+                    freqmax=2.0, sides="both", nt=0.25):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
@@ -855,7 +874,17 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     :param min_nonzero: Minimum fraction of valid (non-zero weight) samples required.
     :param freqmin: Lower frequency bound for regression.
     :param freqmax: Upper frequency bound for regression.
+    :param nt: Time smoothing of the WCT (``wavelet.wct_nt``), for the error.
     :returns: Tuple of (dt/t, err, weighting_function).
+
+    **Error.** The regression error assumes independent samples; the WCT
+    delays are correlated over :math:`\\tau = 3.3\\sqrt{1 + 4 n_t}/f`
+    (the wavelet and the time smoothing). The error is multiplied by
+    :math:`\\sqrt{\\min(\\tau f_s,\\ n)}` (:math:`n` samples fitted,
+    :math:`f_s` sampling rate): the regression of :math:`n` samples holds
+    :math:`n / (\\tau f_s)` independent ones. Calibrated by Monte Carlo
+    (reported / actual scatter 0.85–1.06); without it the errors were 5–12×
+    too small.
 
     .. warning::
 
@@ -867,6 +896,8 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     from obspy.signal.regression import linear_regression
 
     inx = np.where((freqs >= freqmin) & (freqs <= freqmax))
+    _tv = np.asarray(tvec, dtype=float)
+    fs_t = 1.0 / abs(_tv[1] - _tv[0]) if _tv.size > 1 else 1.0
     # NaN, not 0: a frequency that is skipped must not pull the band
     # average of dt/t towards zero
     dvv = np.full(len(inx[0]), np.nan)
@@ -941,7 +972,10 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
                     if any(issubclass(warning.category, OptimizeWarning)
                            for warning in w_catcher):
                         problematic_freqs.append(freqs[ifreq])
-                dvv[ii], err[ii] = m, em
+                # correlated samples: n fitted, n / (tau fs) independent
+                tau = WCT_TAU_PERIODS * np.sqrt(1.0 + 4.0 * float(nt)) / freqs[ifreq]
+                infl = np.sqrt(min(tau * fs_t, float(len(fit))))
+                dvv[ii], err[ii] = m, em * infl
             else:
                 dvv[ii], err[ii] = np.nan, np.nan
         else:

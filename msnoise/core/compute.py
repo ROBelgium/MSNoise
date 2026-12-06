@@ -990,6 +990,16 @@ def resolve_wct_lag_min(dtt_params, dist: float) -> float:
                           getattr(fp, "wct_v", 1.0), dist)
 
 
+def _wct_nt(params, default=0.25):
+    """``wavelet.wct_nt`` of a merged params object (the time smoothing the
+    WCT errors depend on); *default* if the wavelet layer is absent."""
+    try:
+        return float(params.wavelet.wct_nt)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        logger.debug("wct_nt not in the params: WCT errors for nt = %g", default)
+        return default
+
+
 def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: float = 0.0):
     """Compute WCT dt/t and average coherence for one time-step.
 
@@ -1026,6 +1036,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         freqmin=freqmin,
         freqmax=freqmax,
         sides=str(getattr(fp, "wct_sides", "both") or "both").lower(),
+        nt=_wct_nt(dtt_params),
     )
     coh_row = get_wct_avgcoh(
         freqs, taxis, Wcoh,

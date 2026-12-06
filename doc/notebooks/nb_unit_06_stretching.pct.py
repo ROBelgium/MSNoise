@@ -31,9 +31,10 @@
    the current CCF (`apply_coda_mask`).
 3. Each stretched reference is correlated with the current CCF (zero-mean,
    unit-variance); the best $\varepsilon_k$ gives
-   `Delta` $= 1 + $ dv/v, its correlation coefficient `Coeff`, and the error is
-   the half width at half maximum of the correlation curve (`Error`, in
-   dv/v units) (`stretching_measure`).
+   `Delta` $= 1 + $ dv/v and its correlation coefficient `Coeff`
+   (`stretching_measure`); the error `Error` (dv/v units) is the standard
+   error of Weaver et al. (2011), from `Coeff`, the band and the lag window
+   (`weaver_error`).
 
 ## The known answer
 
@@ -52,6 +53,7 @@ from msnoise.s10_stretching import (apply_coda_mask, stretch_mat_creation,
 from msnoise.demo import defaults, metrics, synth
 
 fs = 20.0
+BAND = (0.1, 1.0)                      # band of the CCFs (filter band)
 taxis = synth.lag_axis(120.0, fs)
 mid = taxis.size // 2
 ps = defaults("stretching")
@@ -78,7 +80,8 @@ def measure(cur, ref, smax=ps.stretching_max, nsteps=ps.stretching_nsteps,
         _cache[key] = (apply_coda_mask(rs, mid, start, stop, fs, sides=sides), deltas)
     rs, deltas = _cache[key]
     c = apply_coda_mask(np.array(cur, float), mid, start, stop, fs, sides=sides)
-    d, coef, err, corr = stretching_measure(rs, deltas, c, smax, nsteps)
+    d, coef, err, corr = stretching_measure(rs, deltas, c, smax, nsteps,
+                                            band=BAND, sampling_rate=fs)
     return (d[0] - 1) * 100, coef[0], err[0] * 100, deltas, corr[:, 0]
 
 
@@ -101,7 +104,7 @@ ax[0].set_xlabel("lag (s)")
 ax[0].legend(fontsize=8)
 ax[1].plot((deltas - 1) * 100, corr)
 ax[1].axvline(dvv_true, color="k", lw=1, label="truth")
-ax[1].axvspan(dvv - err, dvv + err, color="C1", alpha=.3, label="± Error (HWHM)")
+ax[1].axvspan(dvv - err, dvv + err, color="C1", alpha=.3, label="± Error")
 ax[1].set_xlabel("trial dv/v (%)")
 ax[1].set_ylabel("correlation")
 ax[1].legend(fontsize=8)
@@ -109,11 +112,11 @@ fig.tight_layout()
 
 # %% [markdown]
 """
-`Error` is the half width of the correlation peak: a resolution (set by the
-frequency band and the window length), not the effect of the noise. Here it
-is about 1 %, while the scatter caused by noise at SNR 4 is ~0.02 % (sweep
-below). Use it to compare measurements with each other (weights), not as an
-uncertainty.
+`Error` is the standard error of dv/v caused by the noise (Weaver et al.
+2011): it grows as `Coeff` drops. The width of the correlation peak (about
+1 % here) is a resolution of the grid search, not an uncertainty: it was the
+`Error` before MSNoise 2.0. The sweep below checks `Error` against the
+actual scatter.
 
 ## Parameter sweep 1 — noise: no attenuation
 """
@@ -122,17 +125,20 @@ uncertainty.
 rng = np.random.default_rng(0)
 truth = np.tile([-0.3, -0.1, 0.1, 0.3], 5)
 for snr in (np.inf, 4, 2, 1, 0.7):
-    est = [measure(synth.add_noise(synth.stretch(ref, taxis, d), taxis, snr,
-                                   window=(start, stop), seed=rng), ref)[0]
+    out = [measure(synth.add_noise(synth.stretch(ref, taxis, d), taxis, snr,
+                                   window=(start, stop), seed=rng), ref)
            for d in truth]
+    est = [o[0] for o in out]
     r = metrics.recovery(truth, est, demean=False)
-    print(f"SNR {snr:>4}: slope {r['slope']:.2f}   RMS {r['rms']:.3f} %")
+    print(f"SNR {snr:>4}: slope {r['slope']:.2f}   RMS {r['rms']:.3f} %   "
+          f"median Error {np.median([o[2] for o in out]):.3f} %")
 
 # %% [markdown]
 """
 The scatter grows as the SNR drops, but the slope only fluctuates around 1:
 stretching correlates whole waveforms, and noise does not pull the estimate
-towards zero (compare MWCS, Unit 05).
+towards zero (compare MWCS, Unit 05). The median `Error` follows the RMS
+(it is larger, 1.2–1.7× on synthetic coda: conservative).
 
 ## Parameter sweep 2 — range and number of steps
 

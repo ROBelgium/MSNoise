@@ -86,24 +86,31 @@ correlated with the stack:
 The best :math:`\varepsilon` is kept and stored so that ``Delta − 1`` is the
 signed dv/v (kernel :func:`~msnoise.s10_stretching.stretching_measure`).
 
-**Error.** ``Error`` is the half-width at half-maximum of the
-:math:`CC(\varepsilon)` peak (measured from the minimum of the curve over the
-:math:`\pm\varepsilon_{max}` range, interpolated between stretch steps), in
-dv/v units: a width of the peak, not a standard deviation. It is NaN when the
-peak sits at :math:`\pm\varepsilon_{max}` (raise ``stretching_max``).
-
-For comparison, the theoretical rms error of the stretching estimate in a
-lag window :math:`[t_1, t_2]` is (:footcite:t:`Weaver2011`, eq. 20)
+**Error.** ``Error`` is the standard error of :math:`\varepsilon` (dv/v
+units, fraction), from the correlation coefficient :math:`X` (``Coeff``),
+the band of the CCFs (:confval:`filter.freqmin`–:confval:`filter.freqmax`)
+and the lag window (:footcite:t:`Weaver2011`, eq. 20):
 
 .. math::
 
-    \mathrm{rms}(\varepsilon) = \frac{\sqrt{1 - X^2}}{2X}
-        \sqrt{\frac{6\sqrt{\pi/2}\; T}{\omega_c^2\,(t_2^3 - t_1^3)}},
+    \sigma_\varepsilon = \frac{\sqrt{1 - X^2}}{2X}
+        \sqrt{\frac{6\sqrt{\pi/2}\; T}{\omega_c^2\, I}}, \qquad
+    I = 3 \int_\text{window} t^2\, \frac{e(t)}{\bar e}\, dt,
 
-with :math:`X` the correlation coefficient (``Coeff``), :math:`\omega_c` the
-central angular frequency and :math:`T` the inverse of the bandwidth: the
-error falls with a later, longer window, a higher frequency and a higher
-correlation.
+with :math:`\omega_c` the central angular frequency, :math:`T` the inverse
+of the bandwidth and :math:`e(t)` the energy envelope of the reference
+(:math:`\bar e` its mean in the window). For a single window
+:math:`[t_1, t_2]` of constant energy :math:`I = t_2^3 - t_1^3`, Weaver's
+formula; the envelope weighting accounts for a decaying coda and the sum for
+the two sides (:func:`~msnoise.s10_stretching.weaver_error`). The error
+falls with a later, longer window, a higher frequency and a higher
+correlation. On synthetic coda the reported error is 0.8–1.7 times the
+actual scatter (about 1.2: slightly conservative). It is the weight of each
+pair in :confval:`dvv.dvv_weighted_mean`.
+
+Before 2.0, ``Error`` was the half-width at half-maximum of the
+:math:`CC(\varepsilon)` peak: a resolution of the grid search, 10–300 times
+the scatter, not an uncertainty.
 
 **Sign and physics.** A velocity decrease delays the coda in proportion to
 lag (:math:`\delta t / t = -dv/v`): the current CCF is a dilated reference.
@@ -299,19 +306,75 @@ def stretch_mat_creation(refcc, str_range=0.01, nstr=1001):
     ).reshape(nstr, n)
     return strrefmat, strvec
 
-def stretching_measure(ref_stretched, deltas, current, str_range, nstr):
+def weaver_error(coeff, ref_masked, sampling_rate, band, mid=None):
+    r"""Standard error of a stretching dv/v (:footcite:t:`Weaver2011`, eq. 20).
+
+    .. math::
+
+        \sigma_\varepsilon = \frac{\sqrt{1 - X^2}}{2X}
+            \sqrt{\frac{6\sqrt{\pi/2}\; T}{\omega_c^2\, I}}, \qquad
+        I = 3 \int_\text{window} t^2\, \frac{e(t)}{\bar e}\, dt,
+
+    with :math:`X` the correlation coefficient, :math:`\omega_c = \pi(f_1 +
+    f_2)` and :math:`T = 1/(f_2 - f_1)` for the band :math:`[f_1, f_2]`.
+    For one window :math:`[t_1, t_2]` of constant energy,
+    :math:`I = t_2^3 - t_1^3` (Weaver's formula). Here :math:`I` sums both
+    sides of the lag window and weights each lag by the energy envelope
+    :math:`e(t)` of the reference (squared trace smoothed over one period of
+    :math:`f_1`, :math:`\bar e` its mean in the window): late lags, where a
+    decaying coda holds little energy, carry little information. Monte Carlo
+    (synthetic coda, 0.1–4 Hz, SNR 0.5–10, windows 30–80 s, one or both
+    sides): reported / actual scatter 0.8–1.7, about 1.2 for a flat band;
+    without the envelope weighting the error was 2× too small on long
+    windows.
+
+    :param coeff: correlation coefficient(s) :math:`X` (``Coeff``).
+    :param ref_masked: the reference, masked to the lag window (zeros
+        outside, :func:`apply_coda_mask`).
+    :param sampling_rate: Hz.
+    :param band: ``(f1, f2)`` (Hz): the band of the CCFs (filter band).
+    :param mid: index of zero lag (default ``len(ref_masked) // 2``).
+    :returns: error(s) in dv/v units (fraction), NaN where :math:`X \le 0`.
+    """
+    from scipy.ndimage import uniform_filter1d
+    ref = np.asarray(ref_masked, dtype=float)
+    f1, f2 = float(band[0]), float(band[1])
+    mid = ref.size // 2 if mid is None else int(mid)
+    sel = ref != 0
+    X = np.asarray(coeff, dtype=float)
+    if not sel.any() or f2 <= f1 or f1 <= 0:
+        return np.full(X.shape, np.nan)
+    sr = float(sampling_rate)
+    e = uniform_filter1d(ref ** 2, max(1, int(round(sr / f1))))
+    w = e[sel] / e[sel].mean()
+    t = (np.flatnonzero(sel) - mid) / sr
+    integral = 3.0 * np.sum(t ** 2 * w) / sr
+    wc = np.pi * (f1 + f2)
+    T = 1.0 / (f2 - f1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        out = (np.sqrt(np.clip(1 - X ** 2, 0, None)) / (2 * X)
+               * np.sqrt(6 * np.sqrt(np.pi / 2) * T / (wc ** 2 * integral)))
+    return np.where(X > 0, out, np.nan)
+
+
+def stretching_measure(ref_stretched, deltas, current, str_range, nstr,
+                       band=None, sampling_rate=None):
     """dv/v of each current trace against a matrix of stretched references.
 
     The kernel of the stretching step: normalise each stretched reference and
     each current trace (zero mean, unit variance), correlate them, keep the
-    best stretch per trace, and estimate the error from the half width of the
-    correlation peak (``_hwhm_errors``, converted by
-    ``hwhm_to_dvv``). Both inputs must already be masked to the coda
+    best stretch per trace, and estimate the error: with *band* and
+    *sampling_rate*, the standard error of :func:`weaver_error` (the step
+    does this); without, the half width of the correlation peak
+    (``_hwhm_errors``, converted by ``hwhm_to_dvv``: a resolution, 10–300×
+    the actual scatter). Both inputs must already be masked to the coda
     window (``apply_coda_mask``).
 
     :param ref_stretched: ``(nstr, n)`` from :func:`stretch_mat_creation`.
     :param deltas: ``(nstr,)`` stretch factors from the same call.
     :param current: ``(n,)`` or ``(n_traces, n)``.
+    :param band: ``(f1, f2)`` Hz, band of the CCFs, for the error.
+    :param sampling_rate: Hz, for the error.
     :returns: ``(delta, coeff, error, corr)``: best stretch factor
         (``delta - 1`` = dv/v, fraction), its correlation coefficient, the
         error (dv/v units), per trace; and the ``(nstr, n_traces)``
@@ -334,7 +397,11 @@ def stretching_measure(ref_stretched, deltas, current, str_range, nstr):
         corr = ref_n @ cur_n.T / ref_stretched.shape[1]
     best = np.argmax(corr, axis=0)
     coeff = corr[best, np.arange(cur.shape[0])]
-    err = hwhm_to_dvv(_hwhm_errors(corr), str_range, nstr)
+    if band is not None and sampling_rate is not None:
+        ref0 = ref_stretched[int(np.argmin(np.abs(np.asarray(deltas) - 1.0)))]
+        err = weaver_error(coeff, ref0, sampling_rate, band)
+    else:
+        err = hwhm_to_dvv(_hwhm_errors(corr), str_range, nstr)
     return np.asarray(deltas)[best], coeff, err, corr
 
 
@@ -431,6 +498,8 @@ def main(loglevel="INFO"):
                             mute=minlag if station1 == station2 else None)
                        if params.stretching.stretching_whiten else None)
             nstr = params.stretching.stretching_nsteps
+            # band of the CCFs, for the error (weaver_error)
+            _band = (params.filter.freqmin, params.filter.freqmax)
 
             # flow: ? fixed reference?
             if not rolling_mode:
@@ -537,7 +606,8 @@ def main(loglevel="INFO"):
                                         goal_sampling_rate, sides=sides)
                         d_, c_, e_, _ = stretching_measure(
                             ref_str_row, deltas_row, data_values[i_row],
-                            str_range, nstr)
+                            str_range, nstr, band=_band,
+                            sampling_rate=goal_sampling_rate)
                         alldeltas_list.append(d_[0])
                         allcoefs_list.append(c_[0])
                         allerrs_list.append(e_[0])
@@ -552,9 +622,10 @@ def main(loglevel="INFO"):
                     alldays = data.coords["times"].values
                     # flow: Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure)
                     alldeltas, allcoefs, allerrs, _ = stretching_measure(
-                        ref_stretched, deltas, data_values, str_range, nstr)
+                        ref_stretched, deltas, data_values, str_range, nstr,
+                        band=_band, sampling_rate=goal_sampling_rate)
 
-                # errors are in dv/v units (hwhm_to_dvv in stretching_measure):
+                # errors are in dv/v units (weaver_error in stretching_measure):
                 # aggregate_dvv_pairs reads Error as the error on Delta - 1
 
                 # Build xarray Dataset directly — no DataFrame round-trip
