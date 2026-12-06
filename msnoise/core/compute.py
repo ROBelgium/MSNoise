@@ -761,12 +761,17 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     v = 2 * np.pi * freq_vec[index_range]
     bcorr = mwcs_bin_correlation(padd / wl, smoothing_half_win)
     if delay == "coherent":
-        # grid of delays: ±half a window, at most half a period of freqmin
-        # (beyond, the phase is ambiguous); step 0.1/freqmax resolves the
-        # main lobe, refined by Gauss-Newton below
+        # delays: ±half a window, at most half a period of freqmin (beyond,
+        # the phase is ambiguous), every <= 0.1/freqmax (resolves the main
+        # lobe; refined by Gauss-Newton below). The coherent sum over the
+        # uniform frequency bins is a DFT: one FFT of length nfg per window
+        # gives it on the whole grid, whatever the band and sampling rate.
         dmax = min(0.5 * window_length, 0.5 / freqmin)
-        grid = np.linspace(-dmax, dmax, int(np.ceil(2 * dmax / (0.1 / freqmax))) + 1)
-        steer = np.exp(1j * np.outer(v, grid))          # (n_freq, n_grid)
+        df_bin = df / padd
+        nfg = int(2 ** np.ceil(np.log2(max(padd, 10.0 * freqmax / df_bin))))
+        mg = int(np.floor(dmax * nfg * df_bin))
+        gidx = np.r_[np.arange(nfg - mg, nfg), np.arange(0, mg + 1)]
+        grid = np.arange(-mg, mg + 1) / (nfg * df_bin)
     out_t, out_m, out_e, out_c = [], [], [], []
     count = 0
     start = 0
@@ -811,7 +816,10 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         else:
             # coherent sum of the unit phasors, weighted, on the grid
             z = w2 * np.divide(Xr, dcs, out=np.zeros_like(Xr), where=dcs > 0)
-            S = np.real(z @ steer.conj())    # (n_rows, n_grid)
+            Zg = np.zeros((z.shape[0], nfg), dtype=complex)
+            Zg[:, index_range] = z
+            # sum_k z_k exp(-2i pi f_k d) on the grid d = m / (nfg df_bin)
+            S = np.real(sf.fft(Zg, axis=-1))[:, gidx]    # (n_rows, n_grid)
             k = np.clip(np.argmax(S, axis=-1), 1, grid.size - 2)
             i = np.arange(S.shape[0])
             y0, y1, y2 = S[i, k - 1], S[i, k], S[i, k + 1]

@@ -67,6 +67,12 @@ Highlights
   stored errors. MWCS: window errors ``EM`` account for the correlated
   frequency bins (were 3–4× too small), dt/t errors for overlapping
   windows and few windows (were 1.3–2.5× too small).
+- **Band and sampling rate** (IMPACT with whitening_type PSD or
+  cc_sampling_rate ≠ 20 Hz): the CC whitening taper is 10 % of the filter
+  band (was sampling_rate/200 Hz); PSD whitening now smooths the spectrum
+  (±10 % of the band; it was unsmoothed, i.e. brutal). New config checks
+  for ramn_window, pws_timegate, wiener_nlen and response_prefilt against
+  the filter band.
 - **WCT users (earlier 2.0 versions):** the per-point delay limit is now
   ``wavelet_dtt.wct_maxdtt`` (``|dt/t|``, as MWCS); ``wct_maxdt`` (``|dt|``
   in s) is removed (``msnoise db upgrade`` removes it and prints its old

@@ -141,15 +141,17 @@ For each requested pair :math:`(i, j)` in each filter band:
       X_i = \mathcal{F}\{x_i[n]\},
 
   with :math:`T[k]` the spectral window: 1 in the filter band
-  (``filter.freqmin``–``freqmax``), a :math:`\cos^2` taper on each side, 0
-  outside. The amplitude spectrum is flattened, the phase (which carries the
+  (``filter.freqmin``–``freqmax``), a :math:`\cos^2` taper on each side
+  over 10 % of the band width (at least 3 bins), 0 outside. The amplitude spectrum is flattened, the phase (which carries the
   travel times) is kept. The ``whitening_type`` sets the shape:
 
   - ``B`` (brutal, default) — as above, :math:`|\tilde{X}| = T`;
   - ``HANN`` — :math:`\tilde{X}[k] = w_\text{Hann}[k]\, X[k]/|X[k]|` across
     the band: smoother in frequency, so the CCF has shorter side lobes;
   - ``PSD`` — :math:`\tilde{X}[k] = T[k]\, X[k]/\bar{P}[k]` with
-    :math:`\bar{P}` the smoothed spectrum of the same window, then bins whose
+    :math:`\bar{P}` the amplitude spectrum of the same window smoothed over
+    ±10 % of the band width (boxcar; before 2.0 it was not smoothed, so
+    PSD whitening was the brutal one), then bins whose
     amplitude exceeds the RMS :math:`A` of the 5th–95th percentile bins are
     scaled down to :math:`A` (phase kept): flattens the smooth spectral shape,
     keeps the finer variations, removes narrow peaks.
@@ -524,10 +526,10 @@ def main(loglevel="INFO", chunk_size=0):
             if len(tmp) == 0:
                 continue
 
-            # Spectral end-taper width: ~0.5% of nfft, minimum 50 bins.
-            # Tapers the edges of the FFT output before whitening to
-            # suppress spectral leakage at DC and Nyquist.
-            napod = max(50, nfft // 200)
+            # Width of the cos² taper on each side of the whitening band:
+            # 10 % of the band width (set per filter below). It used to be
+            # max(50, nfft // 200) bins, i.e. sampling_rate / 200 Hz: 0.1 Hz
+            # at 20 Hz but 0.5 Hz at 100 Hz, wider than a 0.1-1 Hz band.
 
             data = np.asarray([tr.data for tr in tmp])
             names = [tr.id.split(".") for tr in tmp]
@@ -671,6 +673,17 @@ def main(loglevel="INFO", chunk_size=0):
                 filterhigh = float(filter.freqmax)
                 # logger.debug("Filter: %s - %s Hz" % (filterlow, filterhigh))
                 freq_sel = np.where((freq_vec >= filterlow) & (freq_vec <= filterhigh))[0]
+                napod = max(3, int(round(0.1 * (filterhigh - filterlow)
+                                         / (freq_vec[1] - freq_vec[0]))))
+                # PSD whitening: the amplitude spectrum of the window
+                # (one periodogram) smoothed over 10 % of the band width,
+                # as whiten_ccf; unsmoothed, X/sqrt(P) was X/|X| (brutal)
+                if params.cc.whitening != "N" and params.cc.whitening_type == "PSD":
+                    from scipy.ndimage import uniform_filter1d as _uf1d
+                    psds_f = _uf1d(psds, max(1, 2 * napod + 1), axis=1,
+                                   mode="nearest")
+                else:
+                    psds_f = psds
                 low = freq_sel[0] - napod
                 if low <= 0:
                     low = 0
@@ -774,7 +787,7 @@ def main(loglevel="INFO", chunk_size=0):
                         # flow: ? whiten this group (whitening = A, or C and different components)?
                         if _do_whiten:
                             # flow: Whiten in the filter band (whitening_type: B, PSD or HANN)
-                            whiten2(ffts, nfft, low, high, p1, p2, psds,
+                            whiten2(ffts, nfft, low, high, p1, p2, psds_f,
                                     params.cc.whitening_type)  # inplace
                         # flow: ? clip_after_whiten?
                         if params.cc.clip_after_whiten:
@@ -804,7 +817,7 @@ def main(loglevel="INFO", chunk_size=0):
                         _data_pcc = _data_bp.copy()
                         if _do_whiten:
                             ffts_pcc = sf.fftn(_data_pcc, [nfft, ], axes=[1, ])
-                            whiten2(ffts_pcc, nfft, low, high, p1, p2, psds,
+                            whiten2(ffts_pcc, nfft, low, high, p1, p2, psds_f,
                                     params.cc.whitening_type)  # inplace
                             _data_pcc = np.real(sf.ifft(ffts_pcc, n=nfft, axis=1)[:, :_data_pcc.shape[1]])
                             del ffts_pcc
@@ -834,7 +847,7 @@ def main(loglevel="INFO", chunk_size=0):
                         _sc_src = _data_raw if params.cc.whitening in ("A", "C") else _data_bp
                         ffts = sf.fftn(_sc_src, [nfft, ], axes=[1, ])
                         if params.cc.whitening in ("A", "C"):
-                            whiten2(ffts, nfft, low, high, p1, p2, psds,
+                            whiten2(ffts, nfft, low, high, p1, p2, psds_f,
                                     params.cc.whitening_type)  # inplace
                         if params.cc.clip_after_whiten:
                             ffts = winsorizing(ffts, params, input="fft", nfft=nfft)
@@ -860,7 +873,7 @@ def main(loglevel="INFO", chunk_size=0):
                         _data_sc_pcc = _data_bp.copy()
                         if params.cc.whitening in ("A", "C"):
                             ffts_sc_pcc = sf.fftn(_data_sc_pcc, [nfft, ], axes=[1, ])
-                            whiten2(ffts_sc_pcc, nfft, low, high, p1, p2, psds,
+                            whiten2(ffts_sc_pcc, nfft, low, high, p1, p2, psds_f,
                                     params.cc.whitening_type)  # inplace
                             _data_sc_pcc = np.real(sf.ifft(ffts_sc_pcc, n=nfft, axis=1)[:, :_data_sc_pcc.shape[1]])
                             del ffts_sc_pcc
