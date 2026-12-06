@@ -17,7 +17,8 @@
 - Claude works on a topic branch, pushes it and opens a PR against `master`; CI must be green.
 - Thomas merges. Never push to `master` directly.
 - Commits are authored as Thomas (`git -c user.name="Thomas Lecocq" -c user.email="thlecocq@gmail.com" commit …`).
-- No `Co-Authored-By` / `Claude-Session` trailers in commits, no "Generated with Claude Code" footer or session link in PRs (public repository).
+- Commits, pushes and PRs are signed solely by Thomas's user (`git -c user.name="Thomas Lecocq" -c user.email="thlecocq@gmail.com"`): never Claude Code in any form — no `Co-Authored-By` / `Claude-Session` trailers, no "Generated with/by Claude Code" footer or session link in PRs (public repository). The session's PR API appends such a footer automatically: push branches only and let Thomas open the PRs.
+- MSNoise 2.0 is new and breaking: no deprecation paths, no `msnoise db upgrade` migration notes, no 1.x-compatibility scaffolding for renamed or removed parameters.
 - Documentation lives in the Python files (§18); `.rst` pages are stubs.
 
 ---

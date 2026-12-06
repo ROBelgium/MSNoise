@@ -389,6 +389,75 @@ and prints their versions, with system information:
 
 Paste its output when you report an issue.
 
+.. _recipe_band:
+
+Work in another frequency band
+------------------------------
+
+The defaults are set for 0.1–1 Hz (microseism) at 20 Hz. The parameters in
+seconds do not follow the band: change them with it. Starting points
+(check them on your CCFs and with the benchmark notebooks):
+
+.. list-table::
+   :header-rows: 1
+
+   * - band (Hz)
+     - ``cc_sampling_rate`` / ``preprocess_lowpass`` (Hz)
+     - ``mwcs_wlen`` / ``mwcs_step`` (s)
+     - ``dtt_minlag`` (s)
+     - ``dtt_width``, ``stretching_width`` (s)
+     - ``ramn_window`` (s)
+   * - 0.02–0.2
+     - 5 / 1.5
+     - 60 / 10
+     - 25
+     - 200
+     - 12–25
+   * - 0.1–1 (defaults)
+     - 20 / 8
+     - 12 / 2
+     - 5
+     - 30
+     - 2.5–5
+   * - 0.5–2
+     - 20 / 8
+     - 6 / 1
+     - 4
+     - 30
+     - 0.5–1
+   * - 1–4
+     - 20 / 8
+     - 4 / 0.7
+     - 2
+     - 20
+     - 0.25–0.5
+   * - 2–8
+     - 40 / 15
+     - 3 / 0.5
+     - 1
+     - 15
+     - 0.1–0.25
+
+Rules behind the table:
+
+- sampling rate ≥ 2.5 × ``freqmax``, ``preprocess_lowpass`` between
+  ``freqmax`` and the Nyquist frequency;
+- ``mwcs_wlen`` ≥ 1 period of ``mwcs.freqmin`` (3 is safer), ``mwcs_step``
+  ≈ ``mwcs_wlen`` / 6;
+- lag window: from about 2 periods after the direct wave (``dtt_minlag``
+  with ``dtt_lag = dynamic``), as long as the coda is above the noise
+  (``msnoise cc plot interferogram``), at least 3 periods of ``freqmin`` and
+  3 MWCS windows;
+- ``ramn_window`` ≈ a quarter to half of the longest period
+  (Bensen et al., 2007);
+- ``maxlag`` ≥ the end of the lag window, ``corr_duration`` ≥ 2 ×
+  ``maxlag``.
+
+What scales by itself: the WCT lag window (``wct_codacycles``, in periods),
+``dtt_maxerr_cycles``, ``dtt_maxdtt`` / ``stretching_max`` (fractions), the
+whitening tapers (fractions of the band) and all error estimates.
+``msnoise config check`` flags the parameters that do not fit the band.
+
 Config-set recipes
 ------------------
 

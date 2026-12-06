@@ -417,6 +417,16 @@ def _rule_mwcs_dtt(p, names, ctx):
                              f"Use dtt_width ≥ {3 * wlen:g} s.",
                              (_step_of(names, "mwcs_dtt"),),
                              ("mwcs_dtt.dtt_width", "mwcs.mwcs_wlen")))
+        fmin = _f(m, "freqmin")
+        if fmin and width and width * fmin < 3:
+            out.append(Issue("info", "mwcs_dtt.periods",
+                             f"dtt_width {width:g} s holds {width * fmin:.1f} periods "
+                             f"of the MWCS freqmin {fmin:g} Hz: few cycles, a "
+                             f"large dt/t error.",
+                             f"Use dtt_width ≥ {3 / fmin:g} s if the coda is above the "
+                             f"noise there, or a higher band.",
+                             (_step_of(names, "mwcs_dtt"),),
+                             ("mwcs_dtt.dtt_width", "mwcs.freqmin")))
     return out
 
 
@@ -431,6 +441,18 @@ def _rule_stretching(p, names, ctx):
                              f"are 0.005–0.05.", "Use e.g. 0.02.",
                              (_step_of(names, "stretching"),),
                              ("stretching.stretching_max",)))
+        flt = _layer(p, "filter")
+        fmin = _f(flt, "freqmin") if flt is not None else None
+        width = _f(s, "stretching_width")
+        if fmin and width and width * fmin < 3:
+            out.append(Issue("info", "stretching.periods",
+                             f"stretching_width {width:g} s holds {width * fmin:.1f} "
+                             f"periods of the filter freqmin {fmin:g} Hz: few cycles, "
+                             f"a large dv/v error.",
+                             f"Use stretching_width ≥ {3 / fmin:g} s if the coda is "
+                             f"above the noise there.",
+                             (_step_of(names, "stretching"),),
+                             ("stretching.stretching_width", "filter.freqmin")))
     return out
 
 

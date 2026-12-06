@@ -8,7 +8,7 @@ from msnoise.core.param_docs import LEVELS, params
 
 CFG = os.path.join(os.path.dirname(msnoise.__file__), "config")
 UNITS = {"", "Hz", "s", "km/s", "fraction", "0–1", "%", "σ", "°", "dB", "octaves",
-         "days", "periods", "timedelta", "× RMS", "× 1/wlen"}
+         "days", "periods", "timedelta", "× RMS", "× 1/wlen", "cycles"}
 
 
 def _cats():

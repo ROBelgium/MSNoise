@@ -149,8 +149,11 @@ Windows used:
   wave); ``start`` is :confval:`mwcs_dtt.dtt_minlag` (``dtt_lag = static``)
   or, by default, distance / :confval:`mwcs_dtt.dtt_v` + ``dtt_minlag``
   (``dynamic``; autocorrelations start at ``dtt_minlag``);
-- coherence ≥ :confval:`mwcs_dtt.dtt_mincoh`, error ≤
-  :confval:`mwcs_dtt.dtt_maxerr`, :math:`|\delta t/t|` ≤
+- coherence ≥ :confval:`mwcs_dtt.dtt_mincoh`, error ``EM`` ≤
+  :confval:`mwcs_dtt.dtt_maxerr_cycles` / :math:`f_c` (a phase error in
+  cycles at the band centre :math:`f_c = (f_{min} + f_{max})/2`: the same
+  value suits any band),
+  :math:`|\delta t/t|` ≤
   :confval:`mwcs_dtt.dtt_maxdtt`.
 
 Kernel: :func:`msnoise.core.compute.mwcs_dtt_fit`.
@@ -283,13 +286,17 @@ def main(loglevel="INFO"):
                                        params.mwcs_dtt.dtt_minlag,
                                        params.mwcs_dtt.dtt_v, dist)
                 # flow: Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit)
+                # dtt_maxerr_cycles: delay error limit as a fraction of a
+                # period at the centre of the MWCS band (a phase error)
+                _fc = 0.5 * (float(params.mwcs.freqmin) + float(params.mwcs.freqmax))
+                maxerr_s = float(params.mwcs_dtt.dtt_maxerr_cycles) / _fc
                 fit = mwcs_dtt_fit(
                     M, EM, MCOH, tArray, start=start,
                     width=params.mwcs_dtt.dtt_width,
                     wlen=float(params.mwcs.mwcs_wlen),
                     sides=params.mwcs_dtt.dtt_sides,
                     mincoh=params.mwcs_dtt.dtt_mincoh,
-                    maxerr=params.mwcs_dtt.dtt_maxerr,
+                    maxerr=maxerr_s,
                     maxdtt=params.mwcs_dtt.dtt_maxdtt,
                     fit=params.mwcs_dtt.dtt_fit)
                 good = fit["good"]
