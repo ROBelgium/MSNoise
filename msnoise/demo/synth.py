@@ -26,11 +26,10 @@ Series and records
 - :func:`ccf_series` — daily CCFs (times × lags) as MSNoise moving stacks,
   from a reference and dv/v(t), with noise, spectral changes and clock
   errors per day: the fast path to test dv/v methods.
-- :func:`ambient_records` — raw records of several stations: independent
-  noise sources at each station, propagated to the others through known
-  Green's functions changing with dv/v(t); local noise, transients
-  (earthquakes) and clock errors. Their cross-correlations converge to the
-  Green's functions, so the whole workflow can be checked against the truth.
+- :func:`ambient_records` — raw records of several stations whose
+  cross-correlations converge to known Green's functions changing with
+  dv/v(t); local noise, transients (earthquakes), clock errors and source
+  spectrum changes: the whole workflow can be checked against the truth.
 - :func:`write_sds` — write records as an SDS archive.
 """
 import numpy as np
@@ -260,19 +259,24 @@ def ambient_records(stations, days, fs=20.0, band=(0.1, 1.0), dvv=0.0,
                     transients=0, transient_amp=50.0, clock=None,
                     source_tilt=None, seed=0, network="SY", channel="HHZ",
                     location="00"):
-    """Raw records of several stations from known Green's functions.
+    r"""Raw records whose cross-correlations converge to known functions.
 
-    Every station ``j`` has its own noise source :math:`s_j` (white, band
-    limited by the Green's functions). Station ``j`` records its source
-    plus every other source propagated to it:
+    Each station pair ``(a, b)`` gets its own white noise source
+    :math:`s_{ab}`, recorded directly at ``a`` and through the two-sided
+    Green's function :math:`h_{ab}` at ``b``:
 
-    .. math:: r_j = s_j + \\sum_{k \\ne j} s_k * g_{kj}
+    .. math::
 
-    so that the cross-correlation of stations ``i`` and ``j`` converges to
-    :math:`g_{ij}` at positive lags and to the time-reverse of
-    :math:`g_{ji}` at negative lags (plus small cross-terms). The Green's
-    functions change with dv/v: on day ``d`` they are
-    ``stretch(g, taxis, dvv[d])``.
+        r_a \mathrel{+}= s_{ab}, \qquad r_b \mathrel{+}= s_{ab} * h_{ab}
+
+    The sources are independent, so the cross-correlation
+    :math:`\sum_t r_a(t)\, r_b(t+\tau)` converges to :math:`h_{ab}(\tau)`
+    (band-limited by the processing) and every other term averages out. It
+    is a statistical model (not wave propagation in a medium), chosen
+    because the answer is exact: ``truth["gf"][(a, b)]``. The Green's
+    functions have a direct arrival at ``±distance/velocity`` and an
+    exponentially decaying coda (:func:`greens_function`). On day ``d``
+    they are stretched by ``dvv[d]``.
 
     :param stations: ``{"STA": (x_km, y_km)}``.
     :param days: list of dates.
@@ -280,13 +284,13 @@ def ambient_records(stations, days, fs=20.0, band=(0.1, 1.0), dvv=0.0,
     :param local_snr: incoherent local noise per station: std(record) /
         std(local noise). None = none.
     :param transients: number of "earthquakes" per day (large wave trains
-        reaching all stations).
-    :param clock: ``{"STA": seconds}`` timing error (record shifted).
+        reaching all stations within 10 s).
+    :param clock: ``{"STA": seconds}`` timing error (the record is delayed).
     :param source_tilt: spectral tilt of the sources per day (list), a
-        model of a seasonal source change.
-    :returns: ``(streams, truth)``: ``{date: obspy.Stream}`` and a dict with
-        the Green's functions per pair (``truth["gf"][(a, b)]``) on
-        ``truth["taxis"]`` and dv/v per day.
+        model of a seasonal source change (no dv/v).
+    :returns: ``(streams, truth)``: ``{date: obspy.Stream}`` and a dict:
+        ``taxis``, ``gf`` (``{(a, b): h_ab}``, with ``(b, a)`` the time
+        reverse), ``dvv`` per day, ``days``, ``stations``, ``band``.
     """
     from obspy import Stream, Trace, UTCDateTime
     from scipy.signal import fftconvolve
@@ -301,43 +305,37 @@ def ambient_records(stations, days, fs=20.0, band=(0.1, 1.0), dvv=0.0,
             else np.broadcast_to(np.asarray(source_tilt, float), (len(days),)))
     taxis = lag_axis(maxlag, fs)
     mid = taxis.size // 2
+    pairs = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]
     gf = {}
-    for a in names:
-        for b in names:
-            if a == b:
-                continue
-            d = np.hypot(*(np.subtract(stations[a], stations[b])))
-            # causal part of g_ab: waves from a recorded at b
-            g = greens_function(taxis, band, distance=d, velocity=velocity,
-                                decay=decay, seed=rng)
-            g[:mid] = 0.0
-            gf[(a, b)] = g
+    for a, b in pairs:
+        d = np.hypot(*(np.subtract(stations[a], stations[b])))
+        gf[(a, b)] = greens_function(taxis, band, distance=d, velocity=velocity,
+                                     decay=decay, seed=rng)
+        gf[(b, a)] = gf[(a, b)][::-1]
     nday = int(round(86400 * fs))
-    pad = mid + 1
+    pad = taxis.size
+    src_band = (band[0] * 0.5, min(band[1] * 2, 0.45 * fs))
     streams = {}
     for i, day in enumerate(days):
-        src = {s: band_noise(nday + pad, fs, (band[0] * 0.5, min(band[1] * 2, 0.45 * fs)), rng)
-               for s in names}
-        if tilt[i]:
-            src = {s: spectral_tilt(v, fs, tilt[i], band=band) for s, v in src.items()}
-        rec = {}
-        for b in names:
-            r = src[b][pad:].copy()
-            for a in names:
-                if a == b:
-                    continue
-                g = stretch(gf[(a, b)], taxis, dvv[i])[mid:]
-                r += fftconvolve(src[a], g, mode="full")[pad:pad + nday]
-            rec[b] = r
+        rec = {s: np.zeros(nday) for s in names}
+        for a, b in pairs:
+            src = band_noise(nday + 2 * pad, fs, src_band, rng)
+            if tilt[i]:
+                src = spectral_tilt(src, fs, tilt[i], band=band)
+            h = stretch(gf[(a, b)], taxis, dvv[i])
+            h = h / np.sqrt(np.sum(h ** 2))       # every source: same power
+            rec[a] += src[pad:pad + nday]
+            # two-sided h: output sample t = sum_k src(t - k) h(k), k = -mid..mid
+            rec[b] += fftconvolve(src, h, mode="full")[pad + mid:pad + mid + nday]
         if transients:
             for _ in range(int(transients)):
-                t0 = rng.integers(0, nday - int(300 * fs))
-                burst = band_noise(int(300 * fs), fs, band, rng) * np.exp(
-                    -np.arange(int(300 * fs)) / (60 * fs))
+                n_tr = int(300 * fs)
+                t0 = rng.integers(0, nday - n_tr - int(10 * fs))
+                burst = band_noise(n_tr, fs, band, rng) * np.exp(
+                    -np.arange(n_tr) / (60 * fs))
                 for b in names:
-                    lag = int(rng.uniform(0, 10) * fs)
-                    j0 = min(t0 + lag, nday - burst.size)
-                    rec[b][j0:j0 + burst.size] += transient_amp * rec[b].std() * burst
+                    j0 = t0 + int(rng.uniform(0, 10) * fs)
+                    rec[b][j0:j0 + n_tr] += transient_amp * rec[b].std() * burst
         st = Stream()
         for b in names:
             r = rec[b]
