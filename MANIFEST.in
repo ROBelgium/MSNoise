@@ -8,4 +8,4 @@ recursive-include msnoise/web/static *
 recursive-include msnoise/config *.csv
 
 include msnoise/_version.py
-include msnoise/default.csv
+include msnoise/default.csvrecursive-include msnoise/demo *.nc

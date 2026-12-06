@@ -748,6 +748,13 @@ def main(loglevel="INFO", chunk_size=0):
 
             nfft = next_fast_len(tmp[0].stats.npts)
             tmp.detrend("demean")
+            # a constant (dead) trace has no signal: whitening it would turn
+            # it into a flat spectrum, and its energy is 0 (POW normalisation)
+            for tr in [tr for tr in tmp if not np.any(tr.data)]:
+                tmp.remove(tr)
+                logger.debug("%s is constant in this window, removing it" % tr.id)
+            if len(tmp) == 0:
+                continue
 
             # Spectral end-taper width: ~0.5% of nfft, minimum 50 bins.
             # Tapers the edges of the FFT output before whitening to

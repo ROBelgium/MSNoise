@@ -1,0 +1,198 @@
+"""MSNoise test datasets and a real cross-correlation shipped with MSNoise.
+
+- :func:`fetch_testdata` downloads (once, with ``pooch``) and returns the
+  folder of one of the datasets the test suite uses:
+
+  - ``"classic"``: network YA (Piton de la Fournaise), stations UV05, UV06,
+    UV10, HHZ, one day (2010-09-01), PDF archive;
+  - ``"3C"``: network PF, stations CSS, FJS, FOR, HHE/HHN/HHZ, three days
+    (2014-06-20 to 06-22), SDS archive, with StationXML responses.
+
+  Set ``MSNOISE_DATA_DIR`` to use (or fill) another cache folder.
+- :func:`reference_ccf` loads real reference cross-correlations computed by
+  MSNoise from the 3C data (see :func:`build_reference_ccf`, which rebuilds
+  them): real waveforms and spectra to test the dv/v units on.
+"""
+import os
+
+
+__all__ = ["REGISTRY", "fetch_testdata", "reference_ccf", "build_reference_ccf",
+           "REFERENCE_FILE"]
+
+VERSION = "1.1"
+BASE_URL = "https://github.com/ROBelgium/msnoise-testdata/raw/{version}/"
+REFERENCE_FILE = os.path.join(os.path.dirname(__file__), "reference_ccf.nc")
+
+#: sha256 of every file of the test datasets
+REGISTRY = {
+    "3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.171":
+        "1b69947c3481db5145864dcba33bf9f846ceff50ede2b0a66df00696a5d589f1",
+    "3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.172":
+        "4b1d1095337f9294180aad9b1ba3fdee40a472b34360ebd8b2f4b4e3b474754e",
+    "3C/data/2014/PF/CSS/HHE.D/PF.CSS.00.HHE.D.2014.173":
+        "cc8568adca6a6bdbc4d12fd8e6c5cfdaf10a0a7c98743262de4544114b30674e",
+    "3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.171":
+        "a0bf6049eb9608b0207308ed02ad555fad2071a1ca2a5415196d084af88d13b8",
+    "3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.172":
+        "d263f8eb19f4aa658eda893206c2affe8c665986e810fec20d7298d00c742661",
+    "3C/data/2014/PF/CSS/HHN.D/PF.CSS.00.HHN.D.2014.173":
+        "5bd1a4836933fa65d832fde70a05ab9f58d0cc763bd01e9cca4e3d059531a32e",
+    "3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.171":
+        "de8a962960517f1a3cff9142104c764a4811d9cd3a13754a2af3550fbc50d25c",
+    "3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.172":
+        "5a4b3da58b63264d5b8458b2e7730c6e15a4594903230e337b0a9064a24f7653",
+    "3C/data/2014/PF/CSS/HHZ.D/PF.CSS.00.HHZ.D.2014.173":
+        "872c7d54bedd34090b58812e39ff6404e537eb67f45cbc55c22dc1515fe49e53",
+    "3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.171":
+        "632273b8ae6f9f4a3905f3fc80e35a0d76b875aa04d47ce232ab9a2370fdf41b",
+    "3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.172":
+        "7177a0df3527282a9c0b701464799210ea9a58bbc9e9062d5da6297a4a25106b",
+    "3C/data/2014/PF/FJS/HHE.D/PF.FJS.00.HHE.D.2014.173":
+        "c5e1e5281fe6a9b6c3dead4d59ac0188b6b09341390cb5f1455cb74541b39dd5",
+    "3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.171":
+        "18f4de5676d9a2dd80dcf6a13b2d5e1c97d6d8901ca13fe9f623f1c2854e367b",
+    "3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.172":
+        "c1fcf39d2525d75cf53351e9d078a963a1680fd0d06eab01d7ada90a384b9c8e",
+    "3C/data/2014/PF/FJS/HHN.D/PF.FJS.00.HHN.D.2014.173":
+        "d185706cd11e55b3da1e9521204662da6a4f1b7f81cfed6f26e4ad626caad7e1",
+    "3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.171":
+        "47f4824f36601b2a569d75054390d539c58bf65ff39749bb9d27cc89991e6925",
+    "3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.172":
+        "1d91a2d1b176874d1f8cc6cf6087efe1bd743f93f16e9196cdb10c6d2befcdc0",
+    "3C/data/2014/PF/FJS/HHZ.D/PF.FJS.00.HHZ.D.2014.173":
+        "6bb3edb2be3b9a5907659345963464f3a22849be0b022475e57596b719f53a97",
+    "3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.171":
+        "ca32402b36c0ec04199e6fb317a64378a71a99b71c72c091ffc47eec0da6f7aa",
+    "3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.172":
+        "aed64ca298be9421887cbdd934078a71ced5806263f72f9f06eabf59aae6b18b",
+    "3C/data/2014/PF/FOR/HHE.D/PF.FOR.00.HHE.D.2014.173":
+        "f29e3e09f3b2b15215f976ef4dea35379b87a01a46dd335e46f29a40a29d2601",
+    "3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.171":
+        "553b67513dcc3a48a746adff68c59952d7af3b347c2bd6f91d62987c18ed05d6",
+    "3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.172":
+        "02bd07cf33bf8f778361de21f9354a1c3f8c51fb488b2fbefb34d53e0a33b312",
+    "3C/data/2014/PF/FOR/HHN.D/PF.FOR.00.HHN.D.2014.173":
+        "b4e9fe2719318f777414b7cc743da0e16e4abdb77c0d5b40ac0368516fbbb11a",
+    "3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.171":
+        "7d09f218e287b9fe5659e23ff10dfa50669ad10d4162ac804d56e528e61eb3b1",
+    "3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.172":
+        "d3707d62eb45bba1400b38c808aaf8a90477cb8be036eee77aadfb613afbadd9",
+    "3C/data/2014/PF/FOR/HHZ.D/PF.FOR.00.HHZ.D.2014.173":
+        "3e15cc7b49c0315fea44e52b848db1dffd65dca6a879cec4e0a2fe8ce8a90f1d",
+    "3C/resp/PF.CSS.xml":
+        "992dcdde5937c40f956d78b2264fb5b11b19dbe30ecf398434aba9af836db540",
+    "3C/resp/PF.FJS.xml":
+        "13d12cb5b46c9bce3b8aad08e89e6216c161d21f84ea213d7bec48e03cb39eca",
+    "3C/resp/PF.FOR.xml":
+        "257474d734adb13a8d64878119aad14c0e3121a4054a2f8e52dbf81983ec5284",
+    "classic/data/2010/UV05/HHZ.D/YA.UV05.00.HHZ.D.2010.244":
+        "17034091285d485f7c2d4797f435228c408d6940db943be63f1769ec09854f4f",
+    "classic/data/2010/UV06/HHZ.D/YA.UV06.00.HHZ.D.2010.244":
+        "51bfd1e735696e83ee6dba136c9e740c59120fac9f74b386eac75062eb9ca382",
+    "classic/data/2010/UV10/HHZ.D/YA.UV10.00.HHZ.D.2010.244":
+        "530cc7f4a57fe69a8a5cedeb18e64773055c146e4ae4676012f6618dd0c92e82",
+    "classic/extra/DATA.RESIF_Jun_10,14_21_05_20264.RESIF":
+        "95a6d007132fc41b6107d258aeee1170614d234cdd3eb4a6d5652e4661a6adcd",
+    "classic/extra/stations.csv":
+        "057152c2823c5457bce879146d78984af422973ab313e1d1cd8baaa7f7a1d6b3",
+    "classic/extra/test_inventory.xml":
+        "48bf3261a9c23f1782e452583306b73643a4d7f205df4338e5525df3c06eccb9",
+}
+
+
+def _pooch():
+    import pooch
+    return pooch.create(path=pooch.os_cache("msnoise-testdata"), base_url=BASE_URL,
+                        version=VERSION, version_dev="main", registry=REGISTRY,
+                        env="MSNOISE_DATA_DIR")
+
+
+def fetch_testdata(name="3C"):
+    """Download (once) a test dataset; returns ``(data_folder, extra_folder)``.
+
+    :param name: ``"classic"`` or ``"3C"``.
+    :returns: the waveform folder (``…/data``) and the folder with the
+        responses / station files (``…/resp`` or ``…/extra``).
+    """
+    if name not in ("classic", "3C"):
+        raise ValueError("name must be 'classic' or '3C'")
+    p = _pooch()
+    for fn in REGISTRY:
+        if fn.startswith(name + "/"):
+            p.fetch(fn)
+    base = os.path.join(str(p.abspath), name)
+    return (os.path.join(base, "data"),
+            os.path.join(base, "resp" if name == "3C" else "extra"))
+
+
+#: what :func:`build_reference_ccf` stores (name → (pair, component))
+REFERENCE_PAIRS = {"CC": ("PF.FJS.00", "PF.FOR.00", "ZZ"),
+                   "AC": ("PF.FOR.00", "PF.FOR.00", "ZZ")}
+
+
+def build_reference_ccf(workdir, out=None, freqmin=0.1, freqmax=1.0,
+                        folders=None):
+    """Rebuild :data:`REFERENCE_FILE` from the 3C test data with MSNoise.
+
+    Creates a project on the 3C data (2014-06-20 to 06-22, default
+    parameters except the filter band and the single-station components),
+    runs the workflow up to the reference stack, and stores the ZZ reference
+    of one station pair (CC) and of one auto-correlation (AC) in a NetCDF
+    file with the parameters in its attributes.
+
+    :param workdir: scratch folder for the project.
+    :param out: output file (default: :data:`REFERENCE_FILE`).
+    :param folders: ``(data, resp)`` folders of the 3C data if already on
+        disk (default: :func:`fetch_testdata`).
+    :returns: the output path.
+    """
+    import glob
+    import xarray as xr
+    from . import project
+    import msnoise
+    data, resp = folders or fetch_testdata("3C")
+    p = project.create(
+        workdir, data, structure="SDS",
+        stationxml=sorted(glob.glob(os.path.join(resp, "*.xml"))),
+        startdate="2014-06-20", enddate="2014-06-22",
+        config={"filter.freqmin": freqmin, "filter.freqmax": freqmax,
+                "filter.AC": "Y",
+                "cc.components_to_compute": "ZZ",
+                "cc.components_to_compute_single_station": "ZZ"})
+    project.msnoise(p, "utils", "run_workflow", "--until", "refstack")
+    out = out or REFERENCE_FILE
+    ds = xr.Dataset()
+    for name, (a, b, comp) in REFERENCE_PAIRS.items():
+        fn = glob.glob(os.path.join(p, "OUTPUT", "**", "_output", "REF", comp,
+                                    f"{a}_{b}.nc"), recursive=True)
+        if not fn:
+            raise RuntimeError(f"no reference for {a}:{b} {comp} in {p}")
+        ref = xr.load_dataset(fn[0])["REF"].astype("float64")
+        ds[name] = (ref / float(abs(ref).max())).astype("float32")
+    ds.attrs.update({
+        "description": "MSNoise reference stacks of the 3C test data "
+                       "(PF, 2014-06-20 to 06-22), ZZ",
+        "CC": "%s:%s" % REFERENCE_PAIRS["CC"][:2],
+        "AC": "%s:%s" % REFERENCE_PAIRS["AC"][:2],
+        "filter_band_hz": f"{freqmin}-{freqmax}",
+        "built_with": f"msnoise {getattr(msnoise, '__version__', '?')}, "
+                      "msnoise.demo.data.build_reference_ccf",
+    })
+    ds.to_netcdf(out)
+    return out
+
+
+def reference_ccf(kind="CC"):
+    """A real reference cross-correlation (shipped with MSNoise).
+
+    :param kind: ``"CC"`` (station pair PF.FJS:PF.FOR, ZZ) or ``"AC"``
+        (auto-correlation PF.FOR, ZZ); 0.1–1 Hz, 20 Hz, ±120 s; normalised to
+        a maximum of 1.
+    :returns: ``(data, taxis)`` numpy arrays; the attributes of the file
+        (provenance) are in ``reference_ccf.attrs`` of the Dataset returned
+        by ``xarray.load_dataset(REFERENCE_FILE)``.
+    """
+    import xarray as xr
+    ds = xr.load_dataset(REFERENCE_FILE)
+    da = ds[kind]
+    return da.values.astype(float), da["taxis"].values.astype(float)

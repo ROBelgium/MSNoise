@@ -632,6 +632,31 @@ Configuration set category: ``mwcs``
 
    Step between MWCS windows (s). Smaller than ``mwcs_wlen`` for overlapping windows.
 
+.. _param-mwcs-mwcs_whiten:
+
+``mwcs_whiten``
+   bool · default ``N`` · one of ``Y/N``
+
+   Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the MWCS band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see :ref:`whitening_dvv`).
+
+.. _param-mwcs-mwcs_whiten_smooth:
+
+``mwcs_whiten_smooth``
+   fraction · float · default ``0.1``
+
+   Width of the spectral smoothing and of the band edges, as a fraction of the MWCS band.
+
+   *Used when mwcs_whiten = Y.*
+
+.. _param-mwcs-mwcs_whiten_mute:
+
+``mwcs_whiten_mute``
+   s · float · default ``5.0``
+
+   Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ ``dtt_minlag``.
+
+   *Used when mwcs_whiten = Y.*
+
 
 .. _mwcs_dtt_params:
 
@@ -645,9 +670,7 @@ Configuration set category: ``mwcs_dtt``
 ``dtt_minlag``
    s · float · default ``5.0`` · essential
 
-   Start of the lag window (s) when ``dtt_lag`` = static. In dynamic mode the window starts at distance / ``dtt_v``.
-
-   *Used when dtt_lag = static.*
+   Start of the lag window (s): with ``dtt_lag`` = dynamic (default), the margin after the direct wave (distance / ``dtt_v`` + this; autocorrelations start here); with static, the start itself.
 
 .. _param-mwcs_dtt-dtt_width:
 
@@ -659,16 +682,16 @@ Configuration set category: ``mwcs_dtt``
 .. _param-mwcs_dtt-dtt_lag:
 
 ``dtt_lag``
-   str · default ``static`` · one of ``static/dynamic`` · essential
+   str · default ``dynamic`` · one of ``static/dynamic`` · essential
 
-   static: window starts at ``dtt_minlag``; dynamic: at the interstation distance / ``dtt_v`` (skips the ballistic waves).
+   dynamic (default): window starts ``dtt_minlag`` after the direct wave, at interstation distance / ``dtt_v`` + ``dtt_minlag``; static: at ``dtt_minlag`` for every pair.
 
 .. _param-mwcs_dtt-dtt_v:
 
 ``dtt_v``
    km/s · float · default ``1.0`` · essential
 
-   What velocity to use to avoid ballistic waves
+   Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.
 
    *Used when dtt_lag = dynamic.*
 
@@ -808,6 +831,31 @@ Configuration set category: ``mwcs_dtt_dvv``
 
    Output dv/v in percent (multiply slope by 100). If N output as fraction.
 
+.. _param-mwcs_dtt_dvv-dvv_reconstruct:
+
+``dvv_reconstruct``
+   str · default ``Y`` · one of ``Y/N/deconvolve`` · essential
+
+   With a rolling reference (refstack.ref_begin < 0): Y = invert the measurements (each made against the mean of previous windows) into a dv/v series, as a fixed reference would give; deconvolve = also remove the moving-stack smoothing (ill-posed, relies on dvv_reconstruct_smooth); N = keep the relative measurements. No effect with a fixed reference.
+
+.. _param-mwcs_dtt_dvv-dvv_reconstruct_smooth:
+
+``dvv_reconstruct_smooth``
+   float · default ``0.01``
+
+   Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
+
+.. _param-mwcs_dtt_dvv-dvv_reconstruct_anchor:
+
+``dvv_reconstruct_anchor``
+   str
+
+   Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
+
 
 .. _stretching_params:
 
@@ -821,9 +869,7 @@ Configuration set category: ``stretching``
 ``stretching_minlag``
    s · float · default ``5.0`` · essential
 
-   Start of the lag window (s) when ``stretching_lag`` = static. In dynamic mode the window starts at distance / ``stretching_v``.
-
-   *Used when stretching_lag = static.*
+   Start of the lag window (s): with ``stretching_lag`` = dynamic (default), the margin after the direct wave (distance / ``stretching_v`` + this; autocorrelations start here); with static, the start itself.
 
 .. _param-stretching-stretching_width:
 
@@ -835,16 +881,16 @@ Configuration set category: ``stretching``
 .. _param-stretching-stretching_lag:
 
 ``stretching_lag``
-   str · default ``static`` · one of ``static/dynamic`` · essential
+   str · default ``dynamic`` · one of ``static/dynamic`` · essential
 
-   static: window starts at ``stretching_minlag``; dynamic: at the interstation distance / ``stretching_v``.
+   dynamic (default): window starts ``stretching_minlag`` after the direct wave, at interstation distance / ``stretching_v`` + ``stretching_minlag``; static: at ``stretching_minlag`` for every pair.
 
 .. _param-stretching-stretching_v:
 
 ``stretching_v``
    km/s · float · default ``1.0`` · essential
 
-   What velocity to use to avoid ballistic waves
+   Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.
 
    *Used when stretching_lag = dynamic.*
 
@@ -868,6 +914,22 @@ Configuration set category: ``stretching``
    int · default ``1000`` · essential
 
    Number of stretching values tested between −max and +max (resolution 2·max/(nsteps−1)).
+
+.. _param-stretching-stretching_whiten:
+
+``stretching_whiten``
+   bool · default ``N`` · one of ``Y/N``
+
+   Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the filter band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum and the spurious dv/v of a change of the noise spectrum (see :ref:`whitening_dvv`).
+
+.. _param-stretching-stretching_whiten_smooth:
+
+``stretching_whiten_smooth``
+   fraction · float · default ``0.1``
+
+   Width of the spectral smoothing and of the band edges, as a fraction of the filter band.
+
+   *Used when stretching_whiten = Y.*
 
 
 .. _stretching_dvv_params:
@@ -934,6 +996,31 @@ Configuration set category: ``stretching_dvv``
    bool · default ``Y`` · one of ``Y/N`` · essential
 
    Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction.
+
+.. _param-stretching_dvv-dvv_reconstruct:
+
+``dvv_reconstruct``
+   str · default ``Y`` · one of ``Y/N/deconvolve`` · essential
+
+   With a rolling reference (refstack.ref_begin < 0): Y = invert the measurements (each made against the mean of previous windows) into a dv/v series, as a fixed reference would give; deconvolve = also remove the moving-stack smoothing (ill-posed, relies on dvv_reconstruct_smooth); N = keep the relative measurements. No effect with a fixed reference.
+
+.. _param-stretching_dvv-dvv_reconstruct_smooth:
+
+``dvv_reconstruct_smooth``
+   float · default ``0.01``
+
+   Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
+
+.. _param-stretching_dvv-dvv_reconstruct_anchor:
+
+``dvv_reconstruct_anchor``
+   str
+
+   Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
 
 
 .. _wavelet_params:
@@ -1017,6 +1104,22 @@ Configuration set category: ``wavelet``
 
    When True (default), compute dt/t inline during the wavelet step using ALL downstream wavelet_dtt config sets, and write only the compact DTT/ERR/COH output — no intermediate WCT files are stored on disk. This eliminates ~14000x of intermediate storage (a WCT file for a single pair/component/year is ~2.5 GB compressed vs ~175 KB for DTT). Set to False to store the full WCT arrays (WXamp, Wcoh, WXdt) for inspection or to re-run wavelet_dtt separately with different parameters without recomputing the CWT.
 
+.. _param-wavelet-wct_whiten:
+
+``wct_whiten``
+   bool · default ``N`` · one of ``Y/N``
+
+   Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the wavelet band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see :ref:`whitening_dvv`).
+
+.. _param-wavelet-wct_whiten_smooth:
+
+``wct_whiten_smooth``
+   fraction · float · default ``0.1``
+
+   Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band.
+
+   *Used when wct_whiten = Y.*
+
 
 .. _wavelet_dtt_params:
 
@@ -1044,23 +1147,21 @@ Configuration set category: ``wavelet_dtt``
 ``wct_minlag``
    s · float · default ``5.0`` · essential
 
-   Start of the lag window (s) when ``wct_lag`` = static. In dynamic mode the window starts at distance / ``wct_v``.
-
-   *Used when wct_lag = static.*
+   Start of the lag window (s): with ``wct_lag`` = dynamic (default), the margin after the direct wave (distance / ``wct_v`` + this; autocorrelations start here); with static, the start itself.
 
 .. _param-wavelet_dtt-wct_lag:
 
 ``wct_lag``
-   str · default ``static`` · one of ``static/dynamic`` · essential
+   str · default ``dynamic`` · one of ``static/dynamic`` · essential
 
-   static: window starts at ``wct_minlag``; dynamic: at the interstation distance / ``wct_v``.
+   dynamic (default): window starts ``wct_minlag`` after the direct wave, at interstation distance / ``wct_v`` + ``wct_minlag``; static: at ``wct_minlag`` for every pair.
 
 .. _param-wavelet_dtt-wct_v:
 
 ``wct_v``
-   km/s · float · default ``1.0``
+   km/s · float · default ``1.0`` · essential
 
-   Velocity parameter used for dynamic lag calculation
+   Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.
 
    *Used when wct_lag = dynamic.*
 
@@ -1185,6 +1286,31 @@ Configuration set category: ``wavelet_dtt_dvv``
    bool · default ``Y`` · one of ``Y/N`` · essential
 
    Y: dv/v in percent; N: as a fraction.
+
+.. _param-wavelet_dtt_dvv-dvv_reconstruct:
+
+``dvv_reconstruct``
+   str · default ``Y`` · one of ``Y/N/deconvolve`` · essential
+
+   With a rolling reference (refstack.ref_begin < 0): Y = invert the measurements (each made against the mean of previous windows) into a dv/v series, as a fixed reference would give; deconvolve = also remove the moving-stack smoothing (ill-posed, relies on dvv_reconstruct_smooth); N = keep the relative measurements. No effect with a fixed reference.
+
+.. _param-wavelet_dtt_dvv-dvv_reconstruct_smooth:
+
+``dvv_reconstruct_smooth``
+   float · default ``0.01``
+
+   Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
+
+.. _param-wavelet_dtt_dvv-dvv_reconstruct_anchor:
+
+``dvv_reconstruct_anchor``
+   str
+
+   Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair's whole series = 0. Use the same period for all pairs to compare them.
+
+   *Used when dvv_reconstruct = Y or deconvolve.*
 
 
 .. _psd_params:
