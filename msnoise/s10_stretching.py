@@ -105,6 +105,7 @@ from .core.stations import get_interstation_distance, get_station
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
 from .core.compute import coda_lag_start
+from .core.signal import whiten_ccf
 from .core.rotation import components_with_rotated, is_rotated_only
 
 import time
@@ -358,6 +359,14 @@ def main(loglevel="INFO"):
             mid = int(round(params.cc.cc_sampling_rate * params.cc.maxlag))
             str_range = params.stretching.stretching_max
             sides = params.stretching.stretching_sides
+            # whitening (stretching_whiten) in the filter band; single-station
+            # pairs: mute the lags before the window (zero-lag peak)
+            _whiten = (dict(taxis=taxis, fs=params.cc.cc_sampling_rate,
+                            freqmin=params.filter.freqmin,
+                            freqmax=params.filter.freqmax,
+                            smooth=params.stretching.stretching_whiten_smooth,
+                            mute=minlag if station1 == station2 else None)
+                       if params.stretching.stretching_whiten else None)
             nstr = params.stretching.stretching_nsteps
 
             if not rolling_mode:
@@ -387,6 +396,8 @@ def main(loglevel="INFO"):
                 # every stretched row (as on the current CCFs).  Masking
                 # first stretched the window edges too and pulled dv/v
                 # towards 0 (about 40 % of the true value recovered).
+                if _whiten is not None:
+                    ref = whiten_ccf(ref, **_whiten)
                 ref_stretched, deltas = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
                 apply_coda_mask(ref_stretched, mid, minlag, maxlag2,
                                 goal_sampling_rate, sides=sides)
@@ -418,8 +429,13 @@ def main(loglevel="INFO"):
                 if not data.sizes['times']:
                     continue
 
-                # Materialise to numpy, then apply zero-lag windowing in-place
+                # Materialise to numpy (whitened if stretching_whiten), then
+                # apply zero-lag windowing in-place
                 data_values = data.values.copy()
+                if _whiten is not None:
+                    data_values = whiten_ccf(data_values, **_whiten)
+                    if rolling_mode:
+                        ref_rolling_full = whiten_ccf(ref_rolling_full, **_whiten)
                 # Same mask as the reference above.  This used to be written
                 # out inline and zeroed a SINGLE column instead of the whole
                 # negative-lag tail, so the current CCFs kept every sample

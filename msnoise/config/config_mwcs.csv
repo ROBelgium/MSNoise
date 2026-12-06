@@ -3,3 +3,6 @@ freqmin,0.1,Low end of the band (Hz) in which MWCS fits the cross-spectrum phase
 freqmax,1.0,High end of the MWCS band (Hz). Inside the filter band.,float,,Hz,essential,
 mwcs_wlen,12.0,"Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of ``freqmin`` (12 s for the default 0.1 Hz).",float,,s,essential,
 mwcs_step,2.0,Step between MWCS windows (s). Smaller than ``mwcs_wlen`` for overlapping windows.,float,,s,essential,
+mwcs_whiten,Y,"Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the MWCS band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see :ref:`whitening_dvv`).",bool,Y/N,,essential,
+mwcs_whiten_smooth,0.1,"Width of the spectral smoothing and of the band edges, as a fraction of the MWCS band.",float,,fraction,advanced,mwcs_whiten=Y
+mwcs_whiten_mute,5.0,Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ ``dtt_minlag``.,float,,s,advanced,mwcs_whiten=Y
