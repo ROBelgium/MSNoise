@@ -60,6 +60,8 @@ taxis = synth.lag_axis(120.0, fs)
 pm, pd_ = defaults("mwcs"), defaults("mwcs_dtt")       # MSNoise defaults
 print("mwcs:", dict(pm))
 print("mwcs_dtt:", dict(pd_))
+# dtt_maxerr_cycles: a phase error, as s at the centre of the MWCS band
+MAXERR = pd_.dtt_maxerr_cycles * 2 / (pm.freqmin + pm.freqmax)
 
 # %% [markdown]
 """
@@ -134,7 +136,7 @@ lag window.
 # %%
 fit = mwcs_dtt_fit(dt[None], err[None], coh[None], tc, start=start,
                    width=pd_.dtt_width, wlen=pm.mwcs_wlen, sides=pd_.dtt_sides,
-                   mincoh=pd_.dtt_mincoh, maxerr=pd_.dtt_maxerr,
+                   mincoh=pd_.dtt_mincoh, maxerr=MAXERR,
                    maxdtt=pd_.dtt_maxdtt, fit=pd_.dtt_fit)
 used = fit["valid"][0]
 print(f"windows used: {used.sum()} of {len(tc)}")
@@ -194,7 +196,7 @@ def measure_mwcs(cur, wlen=pm.mwcs_wlen, step=pm.mwcs_step, mincoh=pd_.dtt_minco
              coh_smoothing=how["coh_smoothing"], delay=how["delay"])
     f = mwcs_dtt_fit(o[None, :, 1], o[None, :, 2], o[None, :, 3], o[:, 0],
                      start=start, width=width, wlen=wlen,
-                     sides="both", mincoh=mincoh, maxerr=pd_.dtt_maxerr,
+                     sides="both", mincoh=mincoh, maxerr=MAXERR,
                      maxdtt=pd_.dtt_maxdtt, fit=how["fit"])
     return -f["m"][0] * 100
 
@@ -285,7 +287,7 @@ fig.tight_layout()
 for s_ in (5.0, 15.0):
     f = mwcs_dtt_fit(o[None, :, 1], o[None, :, 2], o[None, :, 3], o[:, 0],
                      start=s_, width=20.0, wlen=pm.mwcs_wlen, mincoh=pd_.dtt_mincoh,
-                     maxerr=pd_.dtt_maxerr, maxdtt=pd_.dtt_maxdtt, fit=pd_.dtt_fit)
+                     maxerr=MAXERR, maxdtt=pd_.dtt_maxdtt, fit=pd_.dtt_fit)
     print(f"lag {s_:.0f}–{s_ + 20:.0f} s: dv/v = {-f['m'][0] * 100:+.4f} % "
           f"(truth {dvv_true}), a = {f['a'][0]:+.4f} s (truth {clock_true})")
 

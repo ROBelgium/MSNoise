@@ -200,3 +200,11 @@ def test_band_scale_info(project):
     codes = _codes(project, "info")
     assert "cc.ramn_window" in codes
     assert "stack.pws_timegate" in codes
+
+
+def test_lag_window_periods(project):
+    assert "mwcs_dtt.periods" not in _codes(project)
+    _set(project, "filter.freqmin", "0.02")
+    _set(project, "mwcs.freqmin", "0.02")
+    codes = _codes(project, "info")
+    assert "mwcs_dtt.periods" in codes and "stretching.periods" in codes

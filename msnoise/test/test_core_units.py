@@ -688,7 +688,7 @@ mwcs_dtt_1:
   dtt_minlag: 5.0
   dtt_width: 30.0
   dtt_mincoh: 0.6
-  dtt_maxerr: 0.2
+  dtt_maxerr_cycles: 0.3
 """
 
     def _import(self, tmp_path):
@@ -871,7 +871,7 @@ mwcs_dtt_1:
         assert doc["filter_1"].get("freqmin") == "1.0"
         assert doc["filter_2"].get("freqmin") == "0.5"
         assert doc["mwcs_dtt_1"].get("dtt_mincoh") == "0.6"
-        assert doc["mwcs_dtt_1"].get("dtt_maxerr") == "0.2"
+        assert doc["mwcs_dtt_1"].get("dtt_maxerr_cycles") == "0.3"
 
         # after links preserved
         stack_after = doc["stack_1"].get("after", [])

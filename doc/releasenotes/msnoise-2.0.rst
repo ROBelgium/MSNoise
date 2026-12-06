@@ -56,7 +56,7 @@ Highlights
   aligns the phases (``mwcs.mwcs_delay = coherent``, no unwrapping) and
   dt/t is a robust Huber fit (``mwcs_dtt.dtt_fit = huber``): 94 % at SNR 1.
   The 1.x behaviour: ``mwcs_coh_smoothing 0``, ``mwcs_delay unwrap``,
-  ``dtt_fit ls``. Run ``msnoise db upgrade`` to add the parameters.
+  ``dtt_fit ls``.
 - **dv/v errors are standard deviations** (IMPACT on errors and on
   ``dvv_weighted_mean``): stretching ``Error`` is the standard error of
   Weaver et al. (2011) (was the half-width of the correlation peak, 10–300×
@@ -73,6 +73,9 @@ Highlights
   (±10 % of the band; it was unsmoothed, i.e. brutal). New config checks
   for ramn_window, pws_timegate, wiener_nlen and response_prefilt against
   the filter band.
+- **dtt_maxerr_cycles** (MWCS dt/t): the limit on the window delay error
+  is a phase error, in cycles at the centre of the MWCS band (default 0.2 =
+  0.36 s at 0.55 Hz), so it suits any band (replaces ``dtt_maxerr``, s).
 - **WCT users (earlier 2.0 versions):** the per-point delay limit is now
   ``wavelet_dtt.wct_maxdtt`` (``|dt/t|``, as MWCS); ``wct_maxdt`` (``|dt|``
   in s) is removed (``msnoise db upgrade`` removes it and prints its old
