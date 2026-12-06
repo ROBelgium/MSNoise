@@ -86,3 +86,86 @@ def test_insert_new_grid_replaces():
     out = _xr_insert_or_update(old, new)
     assert list(out.frequency.values) == [0.1, 0.2]
     assert out.sizes["times"] == 1 and float(out.DTT.max()) == 2.0
+
+
+# ── whitening before dv/v (whiten_ccf) ──────────────────────────────────────
+
+def _peaked(n_cycles=2.0):
+    """Coda dominated by a narrow 0.17 Hz peak (like a non-whitened CCF)."""
+    from scipy.signal import butter, sosfiltfilt
+    rng = np.random.default_rng(3)
+    x = sosfiltfilt(butter(2, [0.15, 0.2], "bandpass", fs=FS, output="sos"),
+                    rng.standard_normal(T.size))
+    y = sosfiltfilt(butter(4, [0.1, 1.0], "bandpass", fs=FS, output="sos"),
+                    rng.standard_normal(T.size))
+    return (x / x.std() + 0.05 * y / y.std()) * np.exp(-np.abs(T) / 40.0)
+
+
+def _tilt(x, alpha):
+    f = np.fft.rfftfreq(x.size, 1 / FS)
+    g = np.where(f > 0, (np.maximum(f, 1e-3) / 0.3) ** alpha, 0)
+    return np.fft.irfft(np.fft.rfft(x) * g, x.size)
+
+
+def _stretching(ref, cur, lo=10.0, hi=60.0):
+    from msnoise.s10_stretching import apply_coda_mask, stretch_mat_creation
+    mid = T.size // 2
+    mat, d = stretch_mat_creation(ref, 0.02, 2000)
+    apply_coda_mask(mat, mid, lo, hi, FS)
+    c = cur.copy()
+    apply_coda_mask(c, mid, lo, hi, FS)
+    cn = (c - c.mean()) / c.std()
+    mn = (mat - mat.mean(1, keepdims=True)) / mat.std(1, keepdims=True)
+    return d[np.argmax(mn @ cn)] - 1
+
+
+def test_whiten_keeps_delay_and_flattens(coda):
+    from msnoise.core.signal import whiten_ccf
+    cur = np.interp(T - 0.2, T, coda)
+    w = whiten_ccf(np.vstack([coda, cur]), T, FS, 0.2, 1.0)
+    c = np.correlate(w[1], w[0], "full")
+    assert (np.argmax(c) - (T.size - 1)) / FS == pytest.approx(0.2)
+    f = np.fft.rfftfreq(T.size, 1 / FS)
+    a = np.abs(np.fft.rfft(w[0]))
+    assert a[(f < 0.1) | (f > 1.2)].max() < 1e-6 * a.max()   # band-limited
+
+
+def test_whiten_nan_rows_untouched(coda):
+    from msnoise.core.signal import whiten_ccf
+    out = whiten_ccf(np.vstack([coda, np.full(T.size, np.nan)]), T, FS, 0.2, 1.0)
+    assert np.isnan(out[1]).all() and np.isfinite(out[0]).all()
+
+
+def test_whiten_removes_spurious_stretching_from_spectral_change(coda):
+    """No velocity change, only a tilt of the spectrum (Zhan et al. 2013)."""
+    from msnoise.core.signal import whiten_ccf
+    cur = _tilt(coda, 1.0)
+    raw = _stretching(coda, cur)
+    w = whiten_ccf(np.vstack([coda, cur]), T, FS, 0.2, 1.0)
+    assert abs(_stretching(w[0], w[1])) < max(1e-4, abs(raw) / 10)
+
+
+def test_whiten_mwcs_peaked_spectrum():
+    from msnoise.core.signal import whiten_ccf
+    ref = _peaked()
+    cur = np.interp(T - 0.2, T, ref)
+
+    def dt(r, c):
+        out = mwcs(c, r, 0.1, 1.0, FS, T[0], 12.0, 2.0, 5)
+        sel = (np.abs(out[:, 0]) > 15) & (np.abs(out[:, 0]) < 60)
+        return np.median(out[sel, 1])
+
+    w = whiten_ccf(np.vstack([ref, cur]), T, FS, 0.1, 1.0)
+    assert abs(dt(w[0], w[1]) - 0.2) < abs(dt(ref, cur) - 0.2)
+    assert dt(w[0], w[1]) == pytest.approx(0.2, rel=0.05)
+
+
+def test_whiten_mute_zeroes_early_lags(coda):
+    from msnoise.core.signal import whiten_ccf
+    spike = coda.copy()
+    spike[T.size // 2] += 1000 * np.abs(coda).max()          # zero-lag peak
+    w = whiten_ccf(spike, T, FS, 0.2, 1.0, mute=10.0)
+    ref = whiten_ccf(coda, T, FS, 0.2, 1.0, mute=10.0)
+    sel = np.abs(T) > 20
+    # the spike no longer leaks into the coda
+    assert np.corrcoef(w[sel], ref[sel])[0, 1] > 0.999
