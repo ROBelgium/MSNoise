@@ -7,7 +7,8 @@ Example:
 
 ``msnoise plot station_map`` :
 
-.. image:: ../.static/station_map.png
+.. image:: /.static/station_map.png
+    :alt: Example of msnoise plot station_map: stations on a map
 
 It will also generate a HTML file showing the stations on the Leaflet Mapping
 Service:

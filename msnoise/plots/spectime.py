@@ -14,19 +14,22 @@ Example:
 
 ``msnoise cc plot spectime YA.UV05 YA.UV11`` will plot all defaults:
 
-.. image:: ../.static/spectime.png
+.. image:: /.static/spectime.png
+    :alt: Example of msnoise cc plot spectime: spectrum of the CCFs of one pair against time
 
 Zooming in the X-axis and playing with the amplitude:
 
 ``msnoise cc plot spectime YA.UV05 YA.UV11 --xlim=0.08,1.1 --ampli=10``:
 
-.. image:: ../.static/spectime_zoom.png
+.. image:: /.static/spectime_zoom.png
+    :alt: The same spectrum against time, zoomed on a time range
 
 And refiltering to enhance high frequency content:
 
 ``msnoise cc plot spectime YA.UV05 YA.UV11 --xlim=0.5,1.1 --ampli=10 -r0.7:1.0``:
 
-.. image:: ../.static/spectime_refilter.png
+.. image:: /.static/spectime_refilter.png
+    :alt: The same spectrum against time, after refiltering
 
 """
 

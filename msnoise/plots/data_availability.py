@@ -11,7 +11,8 @@ Example:
 
 ``msnoise plot data_availability`` :
 
-.. image:: ../.static/data_availability.png
+.. image:: /.static/data_availability.png
+    :alt: Example of msnoise plot data_availability: data per station and day
 
 """
 

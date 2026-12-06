@@ -14,20 +14,23 @@ Example:
 
 ``msnoise cc plot ccftime YA.UV06 YA.UV11`` will plot all defaults:
 
-.. image:: ../.static/ccftime.png
+.. image:: /.static/ccftime.png
+    :alt: Example of msnoise cc plot ccftime: CCFs of one pair against time, as wiggles
 
 For zooming in the CCFs:
 
 ``msnoise cc plot ccftime YA.UV05 YA.UV11 --xlim=-10,10 --ampli=15``:
 
-.. image:: ../.static/ccftime_zoom.png
+.. image:: /.static/ccftime_zoom.png
+    :alt: The same CCFs against time, zoomed on a lag range
 
 
 It is sometimes useful to refilter the CCFs on the fly:
 
 ``msnoise cc plot ccftime YA.UV05 YA.UV11 -r 0.5:1.0``:
 
-.. image:: ../.static/ccftime_refilter.png
+.. image:: /.static/ccftime_refilter.png
+    :alt: The same CCFs against time, after refiltering
 
 
 

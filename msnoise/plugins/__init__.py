@@ -1,6 +1,7 @@
-r'''******************************
+r'''.. _plugins:
+
 Extending MSNoise with Plugins
-******************************
+==============================
 
 .. versionadded:: 1.4
 .. versionchanged:: 2.0 New entry point groups for workflow topology, config sets,
@@ -122,7 +123,7 @@ msnoise.plugins.workflow_chains
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Adds new categories to the workflow DAG.  The callable must return a dict
-with the same schema as :data:`msnoise.core.workflow._BUILTIN_WORKFLOW_CHAINS`.
+with the same schema as ``msnoise.core.workflow._BUILTIN_WORKFLOW_CHAINS``.
 Once registered, the category is automatically valid in ``msnoise new_jobs
 --after``, in job propagation, ``MSNoiseResult``, and
 ``msnoise utils run_workflow``:

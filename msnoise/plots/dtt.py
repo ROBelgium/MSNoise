@@ -11,7 +11,8 @@ Example:
 ``msnoise cc dtt plot mwcs_dtt_day BE.UCC.-- BE.MEM.-- 2023-06-15 -f 1 -w 1 -d 1``
 will plot MWCS scatter + DTT regression for that day:
 
-.. image:: .static/dtt.png
+.. image:: /.static/dtt.png
+    :alt: Example of msnoise cc dtt plot mwcs_dtt_day: MWCS delays against lag and the fitted line
 
 """
 

@@ -3,7 +3,7 @@ r""".. _step_dvv:
 dv/v aggregate: one curve from all pairs
 ========================================
 
-Combines the per-pair dv/v of one method (``mwcs_dtt``, ``stretching`` or
+Combines the per-pair :term:`dv/v` of one method (``mwcs_dtt``, ``stretching`` or
 ``wavelet_dtt``) into network statistics at each time: mean, standard
 deviation, weighted and trimmed means, percentiles, number of pairs. Last step
 of each dv/v chain; one worker serves the three methods.

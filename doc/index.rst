@@ -111,6 +111,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :maxdepth: 2
     :caption: Reference
 
+    glossary
     config_reference
     clickhelp/msnoise
     core

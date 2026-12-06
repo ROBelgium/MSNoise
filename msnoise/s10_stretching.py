@@ -3,7 +3,7 @@ r""".. _step_stretching:
 Stretching: dv/v from the dilation of the coda
 ==============================================
 
-Finds, for each moving stack, the uniform dilation of the reference coda that
+Finds, for each moving stack, the uniform dilation of the reference :term:`coda` that
 best matches the stack (:footcite:t:`LobkisWeaver2003`;
 :footcite:t:`SensSchoenfelder2006`). One dv/v, a correlation coefficient and
 an error per stack and pair, no separate dt/t step.
