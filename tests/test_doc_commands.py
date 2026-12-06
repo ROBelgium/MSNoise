@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 _CMD_RE = re.compile(r"(?<![\w/.-])msnoise((?:\s+[a-z][a-z0-9_-]*)+)")
 _SKIP_DIRS = ("releasenotes", "_build", ".build", "unused", "notebooks")
 # pages that quote MSNoise 1.x commands on purpose
-_SKIP_FILES = ("migration_1x.rst",)
+_SKIP_FILES = ("migration_1x.rst", "migration_1x.py")
 
 
 def _files():
