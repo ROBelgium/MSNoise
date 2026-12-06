@@ -8,11 +8,13 @@
 :root {
     --blue: #2563a8;
     --blue-soft: #4a7ab5;
-    /* --blue-pale: #e8f0fa; */
-    /* --blue-ghost: #f4f7fd; */
-    /* --navy: #4c6cbc; */
-    /* --teal: #0e7a8a; */
-    /* --green: #276727; */
+    /* used below: they were commented out, so the rules using them
+       (current nav item, admonitions, headings, hovers) silently did nothing */
+    --blue-pale: #e8f0fa;
+    --blue-ghost: #f4f7fd;
+    --navy: #24467f;
+    --teal: #0e7a8a;
+    --green: #276727;
     --text: #1c2733;
     --muted: #555e6d;
     --border: #dde4ed;
@@ -23,7 +25,9 @@
 body { font-size: 15px; color: var(--text); -webkit-font-smoothing: antialiased; }
 
 .wy-nav-content-wrap { background: #fff; }
-.wy-nav-content      { background: #fff; max-width: none; }
+/* readable measure: ~80–90 characters per line of body text (it was
+   unlimited: ~150 characters on a laptop screen) */
+.wy-nav-content      { background: #fff; max-width: 56rem; }
 
 /* ── Sidebar — keep RTD structure, refine colours ───────────────────────────── */
 .wy-nav-side       { background: #f8f9fc; border-right: 1px solid var(--border); }
@@ -268,3 +272,15 @@ div .third_footer { max-width: 33%; float: left; padding-bottom: 40px; text-alig
 .wy-side-nav-search {
     background-color: #fff ;
 }
+
+/* ── Landing page: "start here" paths ─────────────────────────────────────── */
+.start-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+               gap: 0.8rem; margin: 1.2rem 0 1.6rem; }
+.start-paths .path { border: 1px solid var(--border); border-radius: 6px;
+                     padding: 0.8rem 1rem; background: var(--blue-ghost); }
+.start-paths .path p { margin: 0 0 0.3rem; }
+.start-paths .path p:first-child { font-weight: 600; color: var(--navy); }
+
+/* configuration values (config reference): name in the heading line */
+.rst-content dl.std.confval > dt { font-family: var(--mono); font-size: 0.95em;
+                                    background: var(--blue-ghost); border-top: 2px solid var(--blue-soft); }

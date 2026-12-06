@@ -1,7 +1,7 @@
 .. _how_tos:
 
-How To's - Recipes
-==================
+How-to recipes
+==============
 
 Run MSNoise only to have Power Spectral Densities
 -------------------------------------------------
