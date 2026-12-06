@@ -1,0 +1,30 @@
+name: Docs branch squash
+
+# Every published docs build is a commit on gh-pages: squash the branch to a
+# single commit once a month so the repository does not grow forever.
+on:
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - name: Squash to one commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan squashed
+          git commit -qm "docs: squashed $(date -u +%F)"
+          git push -f origin squashed:gh-pages
