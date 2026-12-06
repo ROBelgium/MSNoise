@@ -1778,7 +1778,9 @@ def config_set(ctx, key, value):
             n_done, n_steps, cmd = outdated_after_change(db, category, set_number)
             if cmd and str(_prev) != str(stored):
                 click.echo(f"   {n_done} Done job(s) in {n_steps} step(s) were computed "
-                           f"with the old value. To recompute: {cmd}")
+                           f"with the old value. To recompute: {cmd} (add --clear "
+                           f"to delete their results first: needed when the change "
+                           f"can remove times, e.g. reference, moving stack, period)")
         except Exception:
             pass
     finally:
@@ -2410,7 +2412,11 @@ def create_workflow_links(verbose, all_to_all):
               help='Also reset all steps reachable downstream from JOBTYPE.')
 @click.option('-r', '--rule', help="Only jobs matching this SQL condition, e.g. "
                                    "\"day>='2019-01-01'\".")
-def reset(jobtype, alljobs, downstream, rule):
+@click.option('--clear', is_flag=True,
+              help='Also delete the results of the reset steps (needs -a, '
+                   'not with --rule), so nothing of the previous run remains.')
+@click.option('-y', '--yes', is_flag=True, help='With --clear: do not ask.')
+def reset(jobtype, alljobs, downstream, rule, clear, yes):
     """Reset jobs to "T"odo.
 
     JOBTYPE can be a step name (e.g. cc_1) or a category (e.g. cc, stack).
@@ -2426,6 +2432,12 @@ def reset(jobtype, alljobs, downstream, rule):
       msnoise reset cc_1 -a       # reset all cc_1 jobs (any flag)
       msnoise reset cc_1 -a -d    # reset cc_1 and everything downstream
       msnoise reset cc -a -d      # reset all cc_N and everything downstream
+      msnoise reset refstack_1 -a -d --clear   # also delete their results
+
+    Results are merged into the existing files: a change that writes fewer
+    times (another reference, moving stack or period) leaves the old values
+    of the other times. --clear deletes the results of the reset steps
+    first.
     """
     from ..core.db import connect, read_db_inifile
     from ..core.workflow import reset_jobs
@@ -2440,6 +2452,10 @@ def reset(jobtype, alljobs, downstream, rule):
         click.echo(f"{n} data availability row(s) marked Modified: "
                    f"'msnoise new_jobs' re-queues their days.")
         return
+    if clear and (not alljobs or rule):
+        session.close()
+        raise click.UsageError("--clear needs -a and no --rule: it deletes all "
+                               "the results of the steps.")
     counts = {}
     try:
         reset_steps = reset_jobs(session, jobtype, alljobs=alljobs,
@@ -2453,6 +2469,26 @@ def reset(jobtype, alljobs, downstream, rule):
         by_step = get_workflow_job_counts(session, by_step=True)
     except Exception:
         by_step = {}
+    if clear:
+        import shutil
+        from ..core.actions import step_output_dirs
+        from ..core.config import get_config
+        root = get_config(session, "output_folder")
+        dirs = step_output_dirs(root, reset_steps)
+        if dirs:
+            click.echo(f"Results to delete ({len(dirs)} folder(s)):")
+            for d in dirs[:20]:
+                click.echo(f"  {d}")
+            if len(dirs) > 20:
+                click.echo(f"  … and {len(dirs) - 20} more")
+            if yes or click.confirm("Delete them?", default=False):
+                for d in dirs:
+                    shutil.rmtree(d)
+                click.echo(f"Deleted {len(dirs)} folder(s).")
+            else:
+                click.echo("Results kept (jobs are reset).")
+        else:
+            click.echo("No results to delete.")
     session.close()
     total = sum(counts.values())
     for name in reset_steps:

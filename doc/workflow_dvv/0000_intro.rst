@@ -60,4 +60,16 @@ WCT → dt/t → dv/v aggregate
    ../workflow_dvv/010d_compute_wct_dtt_dvv
    ../workflow_dvv/010c_plot_wct
 
+Rolling references
+------------------
+
+A rolling reference (``refstack.ref_begin`` < 0) measures changes relative to
+the previous windows; the dv/v aggregation steps turn them back into a dv/v
+series.
+
+.. toctree::
+   :maxdepth: 1
+
+   ../workflow_dvv/012_rolling_reference
+
 .. footbibliography::

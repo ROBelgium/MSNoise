@@ -582,6 +582,44 @@ def _rule_dvv_columns(p, names, ctx):
     return out
 
 
+def _rule_dvv_reconstruct(p, names, ctx):
+    """Rolling reference: the dv/v aggregation must reconstruct the series."""
+    r = _layer(p, "refstack")
+    if r is None or not str(_s(r, "ref_begin")).strip().startswith("-"):
+        return []
+    out = []
+    for cat in ("mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"):
+        lay = _layer(p, cat)
+        if lay is None:
+            continue
+        v = str(_s(lay, "dvv_reconstruct", "Y")).strip()
+        if v.lower() != "deconvolve" and not _yes(v):
+            out.append(Issue("warning", f"{cat}.reconstruct",
+                             "Rolling reference with dvv_reconstruct=N: the dv/v "
+                             "files hold changes relative to the previous windows "
+                             "(a constant is invisible, a step shows as a pulse), "
+                             "not a dv/v time series.",
+                             f"Set {cat}.dvv_reconstruct=Y.",
+                             (_step_of(names, cat), _step_of(names, "refstack")),
+                             (f"{cat}.dvv_reconstruct", "refstack.ref_begin")))
+        anc = str(_s(lay, "dvv_reconstruct_anchor", "")).strip()
+        if anc:
+            try:
+                from .dvv_reconstruct import parse_anchor
+                a = parse_anchor(anc)
+                bad = a is not None and a[0] > a[1]
+            except Exception:
+                bad = True
+            if bad:
+                out.append(Issue("error", f"{cat}.reconstruct_anchor",
+                                 f"dvv_reconstruct_anchor={anc!r} is not a period "
+                                 f"'YYYY-MM-DD,YYYY-MM-DD' (start before end).",
+                                 "Fix it, or leave it empty.",
+                                 (_step_of(names, cat),),
+                                 (f"{cat}.dvv_reconstruct_anchor",)))
+    return out
+
+
 # parameters that must be > 0 (category, name, label)
 _POSITIVE = [
     ("preprocess", "cc_sampling_rate"), ("cc", "cc_sampling_rate"), ("cc", "maxlag"),
@@ -726,6 +764,8 @@ LINEAGE_RULES = [
     ("stretching", _rule_reference),
     ("wavelet", _rule_reference),
     ("mwcs_dtt_dvv", _rule_dvv_columns),
+    ("mwcs_dtt_dvv", _rule_dvv_reconstruct), ("stretching_dvv", _rule_dvv_reconstruct),
+    ("wavelet_dtt_dvv", _rule_dvv_reconstruct),
 ]
 
 
