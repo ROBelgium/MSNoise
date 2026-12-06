@@ -140,9 +140,13 @@ of 0.25 or 0.6 octave; 8 per octave is 4–7× faster and 4–6× smaller than t
 100-point linear grid of earlier versions (whose lower scatter at high SNR
 came from weighting the high frequencies, not from more information).
 
-The band dv/v (aggregate step) is the mean or median over the grid
+The band dv/v (aggregate step) is the median (default) or mean over the grid
 (:confval:`wavelet_dtt_dvv.dvv_freq_agg`): on a log grid, every octave counts
-the same.
+the same. The per-frequency dv/v of noisy stacks has heavy tails (a few
+frequencies far off), so the median is the default: on Ridgecrest 1-day
+stacks it recovered 0.95 of an injected dv/v, the mean 0.84 (MWCS 0.94,
+stretching 0.96 in the same test). Autocorrelations of 1-day stacks are too
+noisy for any method there (correlation with the REF ≈ 0.26).
 
 **Phase wrap.** The delay is unambiguous while :math:`|\delta t| =
 |dv/v|\, t < 1/(2f)`: at high frequency and late lag a moderate dv/v wraps
