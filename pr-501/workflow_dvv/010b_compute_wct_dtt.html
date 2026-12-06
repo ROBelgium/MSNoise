@@ -170,6 +170,7 @@ arrays.</p>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a> — WCT points with abs(dt/t) above this are left out of the dt/t fit (fraction; 0.02 = 2 %), as mwcs_dtt.dtt_maxdtt for MWCS. A larger dv/v is rejected: raise it for large changes. (default <code class="docutils literal notranslate"><span class="pre">0.02</span></code>, fraction)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a> — Width of the lag window in periods of each frequency: lag_min … lag_min + N·period. (default <code class="docutils literal notranslate"><span class="pre">5</span></code>, periods)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_min_nonzero"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_min_nonzero</span></code></a> — Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %). (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, fraction)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> — Fit of the delays against lag at each frequency: huber (robust: points far from the line, e.g. phases wrapped at low coherence, lose weight) or ls (weighted least squares). The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)). (default <code class="docutils literal notranslate"><span class="pre">huber</span></code>)</p></li>
 </ul>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
 </section>
@@ -199,12 +200,12 @@ is made by the <a class="reference internal" href="009_compute_dvv.html#step-dvv
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id4">
-<div class="graphviz"><object data="../_images/graphviz-7a5d8cc4ccf6aeb8459832b180c3cbff6df6df99.svg" type="image/svg+xml" class="graphviz">
+<figure class="align-center" id="id5">
+<div class="graphviz"><object data="../_images/graphviz-25331b99aaca3813f4e96e3befe801aca0d497b2.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt); Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><strong>Lag window.</strong> At frequency <span class="math notranslate nohighlight">\(f\)</span> (period <span class="math notranslate nohighlight">\(T = 1/f\)</span>), lags
@@ -214,18 +215,31 @@ distance / <a class="reference internal" href="../config_reference.html#confval-
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_lag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_lag</span></code></a> is <code class="docutils literal notranslate"><span class="pre">dynamic</span></code>) and <span class="math notranslate nohighlight">\(N\)</span> =
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a>. The extra period keeps the wavelet
 (about one period long) in the coda; the window shortens with frequency.</p>
-<p><strong>Weights.</strong> From the cross-wavelet amplitude, log-scaled to [0, 1]:</p>
+<p><strong>Weights.</strong> The cross-wavelet amplitude, log-scaled to [0, 1]
+(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>), times a coherence weight (as the MWCS weights):</p>
 <div class="math notranslate nohighlight">
-\[w(f, t) = \frac{\ln|W_{rc}| - \min \ln|W_{rc}|}{\max \ln|W_{rc}| - \min \ln|W_{rc}|},\]</div>
+\[w(f, t) = \frac{\ln|W_{rc}| - \min \ln|W_{rc}|}{\max \ln|W_{rc}| - \min \ln|W_{rc}|}
+    \;\sqrt{\frac{R^2}{1 - R^2}}\]</div>
+<p>(<span class="math notranslate nohighlight">\(R^2\)</span> capped at 0.99),</p>
 <p>set to 0 where <span class="math notranslate nohighlight">\(R^2 &lt;\)</span> <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_mincoh</span></code></a> or
 <span class="math notranslate nohighlight">\(|\delta t| &gt; \epsilon_{max} |t|\)</span> (<span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> =
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a>). A frequency with less than
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_min_nonzero"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_min_nonzero</span></code></a> of its window weighted gives NaN.</p>
 <p><strong>Fit.</strong> At each frequency, through the origin, with <span class="math notranslate nohighlight">\(w\)</span> as inverse
-standard deviations (as the MWCS fit):</p>
+standard deviations (as the MWCS fit), robustly by default
+(<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">huber</span></code>: the fit below is repeated with
+the weights multiplied by the Huber factor, as in
+<a class="reference internal" href="008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>):</p>
 <div class="math notranslate nohighlight">
 \[\frac{\delta t}{t}(f) = \frac{\sum_j w_j^2\, t_j\, \delta t_j}{\sum_j w_j^2\, t_j^2},
 \qquad \frac{dv}{v}(f) = -\frac{\delta t}{t}(f).\]</div>
+<p><strong>Why coherence weights and a robust fit.</strong> At low coherence the phase of a
+point is nearly uniform: a delay change moves some points across
+<span class="math notranslate nohighlight">\(\pm\pi\)</span>, so on average they do not follow the change and they pull
+dv/v towards zero. With amplitude weights and least squares, a dv/v injected
+into Ridgecrest 1-day stacks (0.5–2 Hz) was recovered at 0.72 (0.93 on 5-day
+stacks); with coherence weights and the Huber fit, 0.84 (0.98). On
+synthetics both are unbiased (the noise there is not heavy-tailed).</p>
 <p><strong>Error.</strong> The standard error of the slope, scaled by the scatter of the
 residuals (the weights are relative), assumes independent samples. The WCT
 delays are correlated over about</p>
@@ -238,19 +252,21 @@ of the aggregate step is the mean (median) of the per-frequency errors over
 <span class="math notranslate nohighlight">\(\sqrt{N_f}\)</span>, <span class="math notranslate nohighlight">\(N_f = \ln(f_{max}/f_{min})/0.46\)</span> the number of
 independent frequencies of a Morlet (<span class="math notranslate nohighlight">\(\omega_0 = 6\)</span>) WCT. Both
 constants come from a Monte Carlo calibration (0.1–8 Hz, <span class="math notranslate nohighlight">\(n_t\)</span>
-0.25–5, linear and log grids): reported / actual scatter 0.9–1.1 per
-frequency, 1.1–1.5 for the band (slightly conservative); 1.4 on pre-event
-Ridgecrest 1-day stacks. Before 2.0 the errors were 5–12 times too small.
+0.25–5, linear and log grids). With the default Huber fit, reported /
+actual scatter is 0.75–1.1 per frequency and for the band (about 2 at
+2–8 Hz and high SNR: conservative). With the Huber fit, the error is the larger of the
+sandwich error and the least-squares one at the Huber slope. Before 2.0 the
+errors were 5–12 times too small.
 Kernel: <a class="reference internal" href="../core.html#msnoise.core.signal.compute_wct_dtt" title="msnoise.core.signal.compute_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.compute_wct_dtt()</span></code></a>.</p>
 <p><strong>Frequency and depth.</strong> Lower frequencies sample deeper (surface-wave
 sensitivity grows with wavelength): dv/v against frequency separates shallow
 from deeper changes, which is the point of the wavelet method
-(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>).</p>
-<div class="docutils container" id="id3">
+(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>).</p>
+<div class="docutils container" id="id4">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-mao2020" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id2">2</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id2">2</a>,<a role="doc-backlink" href="#id3">3</a>)</span>
 <p>Shujuan Mao, Aurélien Mordret, Michel Campillo, Hongjian Fang, and Robert D. van der Hilst. On the measurement of seismic traveltime changes in the time–frequency domain with wavelet cross-spectrum analysis. <em>Geophysical Journal International</em>, 221(1):550–568, 2020. <a class="reference external" href="https://doi.org/10.1093/gji/ggz495">doi:10.1093/gji/ggz495</a>.</p>
 </aside>
 </aside>
@@ -270,7 +286,7 @@ from deeper changes, which is the point of the wavelet method
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 22:01.
+      <span class="lastupdated">Last updated on 2026-12-06 22:14.
       </span></p>
   </div>
 

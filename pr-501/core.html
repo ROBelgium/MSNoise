@@ -2372,12 +2372,12 @@ and there is no amplitude notch at the joins between chunks.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.compute_wct_dtt">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">compute_wct_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tvec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coda_cycles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mincoh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxdtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_nonzero</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.compute_wct_dtt" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">compute_wct_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tvec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coda_cycles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mincoh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxdtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_nonzero</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'huber'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.compute_wct_dtt" title="Link to this definition"></a></dt>
 <dd><p>Compute dv/v and associated errors from WCT results following
 Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
-<p>For each frequency band, fits a weighted linear regression
-<code class="docutils literal notranslate"><span class="pre">delta_t(t)</span> <span class="pre">=</span> <span class="pre">-(dv/v)</span> <span class="pre">*</span> <span class="pre">t</span></code> using log-amplitude weights from the
-cross-wavelet spectrum (their eq. 3–4).</p>
+<p>For each frequency band, fits <code class="docutils literal notranslate"><span class="pre">delta_t(t)</span> <span class="pre">=</span> <span class="pre">-(dv/v)</span> <span class="pre">*</span> <span class="pre">t</span></code> through the
+origin with log-amplitude (their eq. 3–4) and coherence weights, robustly
+by default (see Weights below).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2397,12 +2397,21 @@ the lag, so early and late lags are judged alike for a given dv/v.</p></li>
 <li><p><strong>freqmin</strong> – Lower frequency bound for regression.</p></li>
 <li><p><strong>freqmax</strong> – Upper frequency bound for regression.</p></li>
 <li><p><strong>nt</strong> – Time smoothing of the WCT (<code class="docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code>), for the error.</p></li>
+<li><p><strong>fit</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;huber&quot;</span></code> (default): robust fit (Huber IRLS, sandwich
+error); <code class="docutils literal notranslate"><span class="pre">&quot;ls&quot;</span></code>: weighted least squares.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Tuple of (dt/t, err, weighting_function).</p>
-</dd>
 </dl>
+<p><strong>Weights.</strong> <span class="math notranslate nohighlight">\(w = a \sqrt{R^2/(1-R^2)}\)</span>: the log-amplitude weight
+<span class="math notranslate nohighlight">\(a\)</span> of Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> (min-max normalised) times a coherence
+weight (<span class="math notranslate nohighlight">\(R^2\)</span> = <code class="docutils literal notranslate"><span class="pre">Wcoh</span></code>, capped at 0.99), as the MWCS weights. At low
+coherence the phase of a point is nearly uniform: a delay change moves
+some points across <span class="math notranslate nohighlight">\(\pm\pi\)</span>, so their mean response is ~0 and they
+pull dv/v towards zero. Down-weighting them (coherence weight) and the
+wrapped outliers (Huber) recovered 0.84 of a dv/v injected into Ridgecrest
+1-day stacks (0.72 with amplitude weights and least squares) and 0.98 on
+5-day stacks (0.93).
+:returns: Tuple of (dt/t, err, weighting_function).</p>
 <p><strong>Error.</strong> The regression error assumes independent samples; the WCT
 delays are correlated over <span class="math notranslate nohighlight">\(\tau = 3.3\sqrt{1 + 4 n_t}/f\)</span>
 (the wavelet and the time smoothing). The error is multiplied by
@@ -2732,8 +2741,8 @@ shared state between parallel workers.</p>
 width proportional to the (dt-normalised) scale of <em>that</em> row.  Scale-axis
 smoothing is a length-<code class="docutils literal notranslate"><span class="pre">ns</span></code> moving average across rows.  Port of MATLAB
 <code class="docutils literal notranslate"><span class="pre">wcoherence</span></code>’s <code class="docutils literal notranslate"><span class="pre">smoothCFS</span></code>; the smoothing needed for a meaningful
-wavelet coherence is discussed by Torrence and Webster<a class="footnote-reference brackets" href="#footcite-torrencewebster1999" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> and
-Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.</p>
+wavelet coherence is discussed by Torrence and Webster<a class="footnote-reference brackets" href="#footcite-torrencewebster1999" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> and
+Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">exp(-nt·(s/dt)²·ω²)</span></code> in the Fourier domain the time smoothing is
 a Gaussian of standard deviation <code class="docutils literal notranslate"><span class="pre">sqrt(2·nt)·s</span></code> (Torrence &amp; Webster
 use <code class="docutils literal notranslate"><span class="pre">s</span></code>, i.e. <code class="docutils literal notranslate"><span class="pre">nt</span> <span class="pre">=</span> <span class="pre">0.5</span></code>); the scale smoothing is a boxcar of <code class="docutils literal notranslate"><span class="pre">ns</span></code>
@@ -2770,7 +2779,7 @@ transparent, but offers no protection against high-amplitude
 transients (earthquakes, instrumental glitches) that survive
 pre-processing.</p>
 </dd>
-<dt><strong>Phase-weighted stack</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;pws&quot;</span></code>)</dt><dd><p>Introduced by Schimmel &amp; Paulssen (1997) <a class="footnote-reference brackets" href="#footcite-schimmel1997" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.
+<dt><strong>Phase-weighted stack</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;pws&quot;</span></code>)</dt><dd><p>Introduced by Schimmel &amp; Paulssen (1997) <a class="footnote-reference brackets" href="#footcite-schimmel1997" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.
 Each sample is weighted by the instantaneous phase coherence
 <span class="math notranslate nohighlight">\(c(t)\)</span> of the analytic signal across all traces:</p>
 <div class="math notranslate nohighlight">
@@ -2789,7 +2798,7 @@ traces, so <span class="math notranslate nohighlight">\(c(t) \approx 0\)</span> 
 arrivals have <span class="math notranslate nohighlight">\(c(t) \approx 1\)</span> and are preserved.</p>
 </dd>
 <dt><strong>Time-frequency phase-weighted stack</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;tfpws&quot;</span></code>)</dt><dd><p>The TF extension of PWS by Schimmel &amp; Gallart (2007)
-<a class="footnote-reference brackets" href="#footcite-schimmel2007" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>.  Phase coherence is computed in the
+<a class="footnote-reference brackets" href="#footcite-schimmel2007" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>.  Phase coherence is computed in the
 time-frequency domain via a continuous wavelet transform (CWT)
 with a complex Morlet wavelet, giving a coherence map
 <span class="math notranslate nohighlight">\(c(a, t)\)</span> that is both scale- and time-dependent.
@@ -2811,7 +2820,7 @@ evaluated independently at each scale, tf-PWS is more sensitive
 to narrow-band coherent arrivals than time-domain PWS.  It is
 particularly effective for noise autocorrelations where body-wave
 reflections occupy a limited frequency band
-(Romero &amp; Schimmel 2018 <a class="footnote-reference brackets" href="#footcite-romero2018" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>).</p>
+(Romero &amp; Schimmel 2018 <a class="footnote-reference brackets" href="#footcite-romero2018" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Memory scales as <span class="math notranslate nohighlight">\(O(N \times A \times T)\)</span> complex128.
@@ -2887,8 +2896,8 @@ local mean is not pulled towards zero at segment/lag ends.</p>
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wiener_filt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">M</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'scipy'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row_spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segment_by_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wiener_filt" title="Link to this definition"></a></dt>
 <dd><p>Apply a 2-D Wiener filter to the CCF dataset, segment by segment.</p>
 <p>Denoising of the (time × lag) CCF matrix with an adaptive 2-D Wiener
-filter, following Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2011" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>; see also the
-SVD-based Wiener filter of Moreau <em>et al.</em><a class="footnote-reference brackets" href="#footcite-moreau2017" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>.</p>
+filter, following Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2011" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>; see also the
+SVD-based Wiener filter of Moreau <em>et al.</em><a class="footnote-reference brackets" href="#footcite-moreau2017" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>.</p>
 <p>Operates only on continuous (non-NaN) segments of the time axis to avoid
 smearing across data gaps.</p>
 <dl class="field-list simple">
@@ -2946,7 +2955,7 @@ time domain, processed, then re-transformed.</p>
 <dt class="sig sig-object py" id="msnoise.core.signal.xwt">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">xwt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trace_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trace_current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vpo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('Morlet',</span> <span class="pre">6.0)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.xwt" title="Link to this definition"></a></dt>
 <dd><p>Wavelet Coherence Transform (WCT) between two time series
-(Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>; traveltime estimation: Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>).</p>
+(Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>; traveltime estimation: Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>).</p>
 <p>Convenience wrapper around <a class="reference internal" href="#msnoise.core.signal.prepare_ref_wct" title="msnoise.core.signal.prepare_ref_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_ref_wct()</span></code></a> + <a class="reference internal" href="#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_wct()</span></code></a>.
 Use those two functions directly in hot loops (Mode A fixed-REF) to avoid
 recomputing the reference CWT on every call.</p>
@@ -2974,9 +2983,9 @@ recomputing the reference CWT on every call.</p>
 <dt class="sig sig-object py" id="msnoise.core.signal.apply_wct">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">apply_wct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref_wct_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trace_current</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.apply_wct" title="Link to this definition"></a></dt>
 <dd><p>Compute WCT for one current-day trace given pre-computed reference data.</p>
-<p>Implements the wavelet cross-spectrum following Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.
+<p>Implements the wavelet cross-spectrum following Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.
 The time-delay <code class="docutils literal notranslate"><span class="pre">WXdt</span> <span class="pre">=</span> <span class="pre">phase(WXspec)</span> <span class="pre">/</span> <span class="pre">(2πf)</span></code> follows
-Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> (their eq. 1). The smoothing is the one given to
+Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> (their eq. 1). The smoothing is the one given to
 <a class="reference internal" href="#msnoise.core.signal.prepare_ref_wct" title="msnoise.core.signal.prepare_ref_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_ref_wct()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2996,7 +3005,7 @@ Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao202
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wct_frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vpo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">12</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wct_frequencies" title="Link to this definition"></a></dt>
 <dd><p>WCT frequency grid: <em>vpo</em> frequencies per octave, log-spaced from
 <em>freqmax</em> down to <em>freqmin</em> (both included), as MATLAB <code class="docutils literal notranslate"><span class="pre">wcoherence</span></code> and
-Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
+Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <p>The grid only samples a continuous transform: the number of independent
 frequencies of a band is set by the wavelet and the scale smoothing
 (about <code class="docutils literal notranslate"><span class="pre">ln(fmax/fmin)/0.46</span></code>, <a class="reference internal" href="#msnoise.core.signal.wct_independent_frequencies" title="msnoise.core.signal.wct_independent_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">wct_independent_frequencies()</span></code></a>), not
@@ -3128,8 +3137,8 @@ maximises the weighted coherent sum
 <span class="math notranslate nohighlight">\(\mathrm{Re}\sum_j w_j^2\, e^{i(\phi_j - \nu_j \delta t)}\)</span> (grid
 search, then Gauss-Newton on the wrapped residuals: no unwrapping, robust
 at low coherence); with <code class="docutils literal notranslate"><span class="pre">delay=&quot;unwrap&quot;</span></code> the phase is unwrapped and
-fitted by weighted least squares (Clarke <em>et al.</em><a class="footnote-reference brackets" href="#footcite-clarke2011" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>, extending
-Poupinet <em>et al.</em><a class="footnote-reference brackets" href="#footcite-poupinet1984" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>). Weights incorporate both cross-spectral
+fitted by weighted least squares (Clarke <em>et al.</em><a class="footnote-reference brackets" href="#footcite-clarke2011" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>, extending
+Poupinet <em>et al.</em><a class="footnote-reference brackets" href="#footcite-poupinet1984" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>). Weights incorporate both cross-spectral
 amplitude and coherence. The slope error is:</p>
 <div class="math notranslate nohighlight">
 \[e_m = \sqrt{
@@ -3184,48 +3193,48 @@ frequencies (multiples of <code class="docutils literal notranslate"><span class
 <dd class="field-odd"><p><p>[time_axis,delta_t,delta_err,delta_mcoh]. time_axis contains the
 central times of the windows. The three other columns contain dt, error and
 mean coherence for each window.</p>
-<div class="docutils container" id="id16">
+<div class="docutils container" id="id17">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-mao2020" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id10">2</a>,<a role="doc-backlink" href="#id12">3</a>,<a role="doc-backlink" href="#id13">4</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id2">2</a>,<a role="doc-backlink" href="#id11">3</a>,<a role="doc-backlink" href="#id13">4</a>,<a role="doc-backlink" href="#id14">5</a>)</span>
 <p>Shujuan Mao, Aurélien Mordret, Michel Campillo, Hongjian Fang, and Robert D. van der Hilst. On the measurement of seismic traveltime changes in the time–frequency domain with wavelet cross-spectrum analysis. <em>Geophysical Journal International</em>, 221(1):550–568, 2020. <a class="reference external" href="https://doi.org/10.1093/gji/ggz495">doi:10.1093/gji/ggz495</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-torrencewebster1999" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">2</a><span class="fn-bracket">]</span></span>
 <p>Christopher Torrence and Peter J. Webster. Interdecadal changes in the ENSO–monsoon system. <em>Journal of Climate</em>, 12:2679–2690, 1999. <a class="reference external" href="https://doi.org/10.1175/1520-0442(1999)012&lt;2679:ICITEM&gt;2.0.CO;2">doi:10.1175/1520-0442(1999)012&lt;2679:ICITEM&gt;2.0.CO;2</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-grinsted2004" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id9">2</a>,<a role="doc-backlink" href="#id11">3</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id4">1</a>,<a role="doc-backlink" href="#id10">2</a>,<a role="doc-backlink" href="#id12">3</a>)</span>
 <p>A. Grinsted, J. C. Moore, and S. Jevrejeva. Application of the cross wavelet transform and wavelet coherence to geophysical time series. <em>Nonlinear Processes in Geophysics</em>, 11(5/6):561–566, 2004. <a class="reference external" href="https://doi.org/10.5194/npg-11-561-2004">doi:10.5194/npg-11-561-2004</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-schimmel1997" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">4</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">4</a><span class="fn-bracket">]</span></span>
 <p>M. Schimmel and H. Paulssen. Noise reduction and detection of weak, coherent signals through phase-weighted stacks. <em>Geophysical Journal International</em>, 130(2):497–505, 1997. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.1997.tb05664.x">doi:10.1111/j.1365-246X.1997.tb05664.x</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-schimmel2007" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">5</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">5</a><span class="fn-bracket">]</span></span>
 <p>M. Schimmel and J. Gallart. Frequency-dependent phase coherence for noise suppression in seismic array data. <em>Journal of Geophysical Research</em>, 112(B4):B04303, 2007. <a class="reference external" href="https://doi.org/10.1029/2006JB004680">doi:10.1029/2006JB004680</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-romero2018" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">6</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">6</a><span class="fn-bracket">]</span></span>
 <p>Paula Romero and Martin Schimmel. Mapping the basement of the Ebro basin in Spain with seismic ambient noise autocorrelations. <em>Journal of Geophysical Research: Solid Earth</em>, 123(6):5052–5067, 2018. <a class="reference external" href="https://doi.org/10.1029/2018JB015498">doi:10.1029/2018JB015498</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-hadziioannou2011" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">7</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">7</a><span class="fn-bracket">]</span></span>
 <p>C. Hadziioannou, E. Larose, A. Baig, P. Roux, and M. Campillo. Improving temporal resolution in ambient noise monitoring of seismic wave speed. <em>Journal of Geophysical Research</em>, 116(B7):B07304, 2011. <a class="reference external" href="https://doi.org/10.1029/2011JB008200">doi:10.1029/2011JB008200</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-moreau2017" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">8</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">8</a><span class="fn-bracket">]</span></span>
 <p>L. Moreau, L. Stehly, P. Boué, Y. Lu, E. Larose, and M. Campillo. Improving ambient noise correlation functions with an SVD-based Wiener filter. <em>Geophysical Journal International</em>, 211(1):418–426, 2017. <a class="reference external" href="https://doi.org/10.1093/gji/ggx306">doi:10.1093/gji/ggx306</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-clarke2011" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">9</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">9</a><span class="fn-bracket">]</span></span>
 <p>D. Clarke, L. Zaccarelli, N. M. Shapiro, and F. Brenguier. Assessment of resolution and accuracy of the moving window cross spectral technique for monitoring crustal temporal variations using ambient seismic noise. <em>Geophysical Journal International</em>, 186(2):867–882, 2011. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2011.05074.x">doi:10.1111/j.1365-246X.2011.05074.x</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-poupinet1984" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">10</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">10</a><span class="fn-bracket">]</span></span>
 <p>G. Poupinet, W. L. Ellsworth, and J. Frechet. Monitoring velocity variations in the crust using earthquake doublets: an application to the Calaveras fault, California. <em>Journal of Geophysical Research</em>, 89(B7):5719–5731, 1984. <a class="reference external" href="https://doi.org/10.1029/JB089iB07p05719">doi:10.1029/JB089iB07p05719</a>.</p>
 </aside>
 </aside>
@@ -3289,7 +3298,7 @@ amplitudes.</p>
 <dd><p>Phase Cross-Correlation v=2 (PCC2) — pure NumPy/SciPy implementation.</p>
 <p>Replaces the former dependency on the unmaintained <code class="docutils literal notranslate"><span class="pre">phasecorr</span></code> package
 with a self-contained translation of the FFT-accelerated <code class="docutils literal notranslate"><span class="pre">pcc2_set</span></code>
-routine from FastPCC (Ventosa <em>et al.</em><a class="footnote-reference brackets" href="#footcite-ventosa2019" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>; Ventosa and Schimmel<a class="footnote-reference brackets" href="#footcite-ventosa2023" id="id18" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a>).</p>
+routine from FastPCC (Ventosa <em>et al.</em><a class="footnote-reference brackets" href="#footcite-ventosa2019" id="id18" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>; Ventosa and Schimmel<a class="footnote-reference brackets" href="#footcite-ventosa2023" id="id19" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a>).</p>
 <p><strong>Algorithm</strong> (matches FastPCC <code class="docutils literal notranslate"><span class="pre">pcc2_set</span></code>):</p>
 <ol class="arabic simple">
 <li><p>Compute the amplitude-normalised analytic signal (phase signal)
@@ -3367,7 +3376,7 @@ to reduce boundary effects, then convolves with a normalised window.</p>
 passband <code class="docutils literal notranslate"><span class="pre">[freqmin,</span> <span class="pre">freqmax]</span></code>, and returns the result.  A 100-sample
 cosine taper transitions smoothly to zero outside the passband, ensuring
 no sharp spectral edges.  This is the “brutal” whitening described by
-Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id19" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a> (their Section 2.2).</p>
+Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id20" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a> (their Section 2.2).</p>
 <div class="math notranslate nohighlight">
 \[\tilde{X}[k] = \exp\!\left(i\,\arg X[k]\right)
 \qquad \text{for } \nu_k \in [f_\text{low},\, f_\text{high}]\]</div>
@@ -3404,7 +3413,7 @@ corresponding real time-domain signal if <em>returntime</em> is True.</p>
 <p>Operates on the one-sided positive-frequency half of each FFT row and
 enforces Hermitian symmetry afterward. Three modes are available via
 <em>whiten_type</em>, corresponding to the normalisation strategies described
-by Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id20" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a>:</p>
+by Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id21" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a>:</p>
 <ul>
 <li><p><strong>brutal</strong> (default) — one-bit normalisation: amplitude set to unity
 inside the passband with a cosine taper at both edges:</p>
@@ -3609,19 +3618,19 @@ dt/t = <code class="docutils literal notranslate"><span class="pre">m</span></co
 </section>
 <section id="preprocessing">
 <h2>Preprocessing<a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h2>
-<div class="docutils container" id="id21">
+<div class="docutils container" id="id22">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-ventosa2019" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">11</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id18">11</a><span class="fn-bracket">]</span></span>
 <p>S. Ventosa, M. Schimmel, and E. Stutzmann. Towards the processing of large data volumes with phase cross-correlation. <em>Seismological Research Letters</em>, 90(4):1663–1669, 2019. <a class="reference external" href="https://doi.org/10.1785/0220190022">doi:10.1785/0220190022</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-ventosa2023" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id18">12</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id19">12</a><span class="fn-bracket">]</span></span>
 <p>S. Ventosa and M. Schimmel. Broadband empirical Green’s function extraction with data adaptive phase correlations. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 61:1–17, 2023. <a class="reference external" href="https://doi.org/10.1109/TGRS.2023.3294302">doi:10.1109/TGRS.2023.3294302</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-bensen2007" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id19">1</a>,<a role="doc-backlink" href="#id20">2</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id20">1</a>,<a role="doc-backlink" href="#id21">2</a>)</span>
 <p>G. D. Bensen, M. H. Ritzwoller, M. P. Barmin, A. L. Levshin, F. Lin, M. P. Moschetti, N. M. Shapiro, and Y. Yang. Processing seismic ambient noise data to obtain reliable broad-band surface wave dispersion measurements. <em>Geophysical Journal International</em>, 169(3):1239–1260, 2007. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2007.03374.x">doi:10.1111/j.1365-246X.2007.03374.x</a>.</p>
 </aside>
 </aside>
@@ -4511,11 +4520,11 @@ along the great circle from A toward B (azimuth A-&gt;B at A, back-azimuth
 + 180 deg at B; identical on a flat Earth).  For a single-station pair A:A both sides use the same
 reference azimuth (config <code class="docutils literal notranslate"><span class="pre">cc.rotation_azimuth_single_station</span></code>).
 This is the convention used for the ambient-noise correlation tensor by
-Lin <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lin2008" id="id22" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a> (Z, R, T with R along the inter-station great circle).</p>
-<div class="docutils container" id="id23">
+Lin <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lin2008" id="id23" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a> (Z, R, T with R along the inter-station great circle).</p>
+<div class="docutils container" id="id24">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-lin2008" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id22">14</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id23">14</a><span class="fn-bracket">]</span></span>
 <p>Fan-Chi Lin, Morgan P. Moschetti, and Michael H. Ritzwoller. Surface wave tomography of the western United States from ambient seismic noise: Rayleigh and Love wave phase velocity maps. <em>Geophysical Journal International</em>, 173(1):281–298, 2008. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2008.03720.x">doi:10.1111/j.1365-246X.2008.03720.x</a>.</p>
 </aside>
 </aside>
@@ -5301,7 +5310,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 22:01.
+      <span class="lastupdated">Last updated on 2026-12-06 22:14.
       </span></p>
   </div>
 

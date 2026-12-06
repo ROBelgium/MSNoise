@@ -1347,6 +1347,14 @@ Configuration set category: ``wavelet_dtt``
 
    Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %).
 
+.. _param-wavelet_dtt-wct_fit:
+
+.. confval:: wavelet_dtt.wct_fit
+
+   str · default ``huber`` · one of ``huber/ls``
+
+   Fit of the delays against lag at each frequency: huber (robust: points far from the line, e.g. phases wrapped at low coherence, lose weight) or ls (weighted least squares). The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).
+
 
 .. _wavelet_dtt_dvv_params:
 

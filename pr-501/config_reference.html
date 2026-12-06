@@ -1266,6 +1266,13 @@ Grouped by workflow category in pipeline order.</p>
 <p>Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %).</p>
 </dd></dl>
 
+<dl class="std confval" id="param-wavelet-dtt-wct-fit">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_fit">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_fit</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_fit" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">huber</span></code> · one of <code class="docutils literal notranslate"><span class="pre">huber/ls</span></code></p>
+<p>Fit of the delays against lag at each frequency: huber (robust: points far from the line, e.g. phases wrapped at low coherence, lose weight) or ls (weighted least squares). The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).</p>
+</dd></dl>
+
 </section>
 <section id="wavelet-dv-v-aggregate">
 <span id="wavelet-dtt-dvv-params"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Wavelet dv/v Aggregate</a><a class="headerlink" href="#wavelet-dv-v-aggregate" title="Link to this heading"></a></h2>
@@ -1457,7 +1464,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 22:01.
+      <span class="lastupdated">Last updated on 2026-12-06 22:14.
       </span></p>
   </div>
 
