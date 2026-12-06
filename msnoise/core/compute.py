@@ -771,6 +771,108 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
 # ── WCT-DTT helpers (shared between s08 fused mode and s09) ─────────────────
 
 
+
+def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
+                 mincoh=0.65, maxerr=0.1, maxdtt=0.1):
+    """dt/t of each row from MWCS delays: the kernel of the ``mwcs_dtt`` step.
+
+    1. **Lag window**: keep the MWCS windows (centres *taxis*, length
+       *wlen*) lying entirely in ``[start, start + width]`` on the chosen
+       *sides* (``both``, ``left`` = negative lags, ``right``).
+    2. **Rejection**: windows with coherence < *mincoh*, error > *maxerr*
+       (if > 0), or ``|dt / t| > maxdtt``.
+    3. **Weighted least squares** of ``dt`` against ``t`` with weights
+       ``w = 1/error`` (ObsPy ``linear_regression`` convention: minimises
+       :math:`\\sum w^2 r^2`): through the origin (``m0``) and with an
+       intercept (``m``, ``a``; an intercept absorbs a clock error).
+
+    :param M, EM, MCOH: ``(n_times, n_windows)`` delays (s), errors,
+        coherences from :func:`mwcs`.
+    :param taxis: ``(n_windows,)`` window centres (s).
+    :returns: dict of ``(n_times,)`` arrays: ``m, em, a, ea, m0, em0, mcoh``
+        and ``good`` (at least 2 valid windows), plus ``tindex`` (windows in
+        the lag window) and ``valid`` (``(n_times, n_windows)`` mask used).
+        dt/t = ``m`` (dv/v = ``-m``).
+    """
+    M = np.array(M, dtype=float)
+    EM = np.array(EM, dtype=float)
+    MCOH = np.array(MCOH, dtype=float)
+    tArray = np.asarray(taxis, dtype=float)
+    n_times = M.shape[0]
+
+    # windows entirely inside [start, start + width]
+    half = float(wlen) / 2.0
+    rmlag = start + half
+    rMlag = start + width - half
+    lmlag, lMlag = -rmlag, -rMlag
+    if sides == "both":
+        tindex = np.where(((tArray >= lMlag) & (tArray <= lmlag)) |
+                          ((tArray >= rmlag) & (tArray <= rMlag)))[0]
+    elif sides == "left":
+        tindex = np.where((tArray >= lMlag) & (tArray <= lmlag))[0]
+    else:
+        tindex = np.where((tArray >= rmlag) & (tArray <= rMlag))[0]
+    tmp = np.setdiff1d(np.arange(len(tArray)), tindex)
+    EM[:, tmp] = 1.0
+    MCOH[:, tmp] = 0.0
+
+    MCOH[MCOH < mincoh] = 0.0
+    if maxerr > 0:
+        EM[EM > maxerr] = 1.0
+    # |dt/t| > maxdtt rejected (zero-lag windows: inf, rejected too)
+    dtt_values = np.abs(np.divide(M, tArray, where=tArray != 0,
+                                  out=np.full_like(M, np.inf)))
+    bad = dtt_values > maxdtt
+    EM[bad] = 1.0
+    MCOH[bad] = 0.0
+
+    valid = (EM != 1.0) & (MCOH != 0.0)
+    # weights 1/EM; EM == 0 (perfect fit) gets the largest weight, via the
+    # smallest positive EM
+    _pos = EM[valid & (EM > 0) & np.isfinite(EM)]
+    _em_floor = float(np.min(_pos)) if _pos.size else 1e-12
+    w_raw = np.where(valid, 1.0 / np.maximum(np.where(np.isfinite(EM), EM, np.inf),
+                                             _em_floor), 0.0) * valid
+    n_valid = valid.sum(axis=1)
+    good = n_valid >= 2
+
+    t = tArray
+    y = np.where(valid, M, 0.0)
+    w2 = w_raw ** 2
+    # through the origin: m0 = sum(w²ty)/sum(w²t²)
+    Sw2t2 = (w2 * t[None, :] ** 2).sum(axis=1)
+    Sw2ty = (w2 * t[None, :] * y).sum(axis=1)
+    m0 = np.where(Sw2t2 != 0, Sw2ty / np.where(Sw2t2 != 0, Sw2t2, 1), np.nan)
+    res0 = y - m0[:, None] * t[None, :]
+    chi20 = (w2 * res0 ** 2).sum(axis=1)
+    em0 = np.where((Sw2t2 != 0) & (n_valid > 1),
+                   np.sqrt(np.abs(chi20) / np.maximum(n_valid - 1, 1)
+                           / np.maximum(Sw2t2, 1e-30)), np.nan)
+    # with intercept: 2×2 normal equations; an intercept fit through 2 points
+    # is exact (no error): NaN
+    Sw2 = w2.sum(axis=1)
+    Sw2t = (w2 * t[None, :]).sum(axis=1)
+    Sw2y = (w2 * y).sum(axis=1)
+    denom = Sw2 * Sw2t2 - Sw2t ** 2
+    dsafe = np.where(denom != 0, denom, 1)
+    m = np.where((denom != 0) & (n_valid > 2), (Sw2 * Sw2ty - Sw2t * Sw2y) / dsafe, np.nan)
+    a = np.where(denom != 0, (Sw2t2 * Sw2y - Sw2t * Sw2ty) / dsafe, np.nan)
+    res1 = y - m[:, None] * t[None, :] - a[:, None]
+    chi21 = (w2 * res1 ** 2).sum(axis=1)
+    scale = np.where((denom != 0) & (n_valid > 2),
+                     np.abs(chi21) / np.maximum(n_valid - 2, 1), np.nan)
+    em = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2t2 / np.maximum(denom, 1e-30))), np.nan)
+    ea = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2 / np.maximum(denom, 1e-30))), np.nan)
+
+    if len(tindex):
+        coh_sum = MCOH[:, tindex].sum(axis=1)
+        coh_cnt = np.maximum((MCOH[:, tindex] != 0).sum(axis=1), 1)
+        mcoh = coh_sum / coh_cnt
+    else:
+        mcoh = np.zeros(n_times)
+    return {"m": m, "em": em, "a": a, "ea": ea, "m0": m0, "em0": em0,
+            "mcoh": mcoh, "good": good, "tindex": tindex, "valid": valid}
+
 def coda_lag_start(mode, minlag, v=None, dist=0.0) -> float:
     """Start of the coda (lag) window, in s, shared by MWCS, stretching
     and WCT.

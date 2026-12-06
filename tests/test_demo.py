@@ -1,0 +1,149 @@
+"""msnoise.demo: synthetics with ground truth, metrics, step kernels."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from msnoise.demo import metrics, synth
+
+T = synth.lag_axis(60.0, 20.0)
+FS = 20.0
+
+
+def test_lag_axis_is_msnoise_axis():
+    from types import SimpleNamespace as NS
+    from msnoise.core.workflow import get_t_axis
+    p = NS(cc=NS(maxlag=60.0, cc_sampling_rate=20.0))
+    np.testing.assert_array_equal(synth.lag_axis(60.0, 20.0), get_t_axis(p))
+
+
+@pytest.mark.parametrize("kind", synth.SCENARIOS)
+def test_scenarios(kind):
+    t = pd.date_range("2020-01-01", periods=100)
+    x = synth.scenario(kind, t, amplitude=-0.3, t0="2020-02-01")
+    assert x.shape == (100,) and np.isfinite(x).all()
+    if kind in ("step", "drop", "step_recovery"):
+        assert x[0] == 0 and x[31] == pytest.approx(-0.3)
+    with pytest.raises(ValueError):
+        synth.scenario("nope", t)
+
+
+def test_stretch_sign_and_shift():
+    g = synth.greens_function(T, distance=20, velocity=2.0, seed=1)
+    # dv/v > 0: arrivals earlier by t·dv/v
+    k = np.argmax(np.where(T > 0, np.abs(g), 0))
+    t0 = T[k]
+    gs = synth.stretch(g, T, 1.0)
+    k2 = np.argmax(np.where(T > 0, np.abs(gs), 0))
+    assert T[k2] == pytest.approx(t0 / 1.01, abs=1 / FS)
+    # shift: exact delay
+    x = np.exp(-((T - 1.0) / 0.5) ** 2)
+    xs = synth.shift(x, FS, 0.37)
+    np.testing.assert_allclose(xs, np.exp(-((T - 1.37) / 0.5) ** 2), atol=1e-6)
+
+
+def test_add_noise_snr():
+    g = synth.greens_function(T, seed=2)
+    y = synth.add_noise(g, T, 2.0, window=(5, 30), seed=3)
+    sel = (np.abs(T) >= 5) & (np.abs(T) <= 30)
+    assert g[sel].std() / (y - g)[sel].std() == pytest.approx(2.0, rel=1e-6)
+    np.testing.assert_array_equal(synth.add_noise(g, T, None), g)
+
+
+def test_spectral_tilt_zero_phase():
+    g = synth.greens_function(T, seed=4, symmetric=True)
+    gt = synth.spectral_tilt(g, FS, 1.0, band=(0.1, 1.0))
+    # symmetric input stays symmetric: no delay introduced
+    np.testing.assert_allclose(gt, gt[::-1], atol=1e-4 * np.abs(gt).max())
+
+
+def test_ccf_series_and_stretching_kernel():
+    from msnoise.s10_stretching import (apply_coda_mask, stretch_mat_creation,
+                                        stretching_measure)
+    ref = synth.greens_function(T, distance=10, seed=5)
+    t = pd.date_range("2020-01-01", periods=5)
+    dvv = np.array([0, 0.1, -0.2, 0.3, -0.05])
+    da = synth.ccf_series(ref, T, t, dvv)
+    assert da.dims == ("times", "taxis")
+    np.testing.assert_array_equal(da["dvv"].values, dvv)
+    mid = T.size // 2
+    rs, deltas = stretch_mat_creation(ref, 0.03, 1201)
+    apply_coda_mask(rs, mid, 5, 40, FS)
+    cur = da.values.copy()
+    apply_coda_mask(cur, mid, 5, 40, FS)
+    delta, coeff, err, corr = stretching_measure(rs, deltas, cur, 0.03, 1201)
+    np.testing.assert_allclose((delta - 1) * 100, dvv, atol=0.005)
+    assert (coeff > 0.99).all() and corr.shape == (1201, 5) and np.all(err > 0)
+
+
+def test_mwcs_dtt_fit_matches_weighted_polyfit():
+    from msnoise.core.compute import mwcs_dtt_fit
+    rng = np.random.default_rng(0)
+    tc = np.arange(-50, 51, 2.0)
+    m_true, a_true = -0.002, 0.03
+    M = np.array([m_true * tc + a_true + 0.005 * rng.standard_normal(tc.size)
+                  for _ in range(3)])
+    EM = np.full_like(M, 0.005) * rng.uniform(0.5, 2, M.shape)
+    MCOH = np.full_like(M, 0.9)
+    fit = mwcs_dtt_fit(M, EM, MCOH, tc, start=10, width=30, wlen=10,
+                       mincoh=0.5, maxerr=0.1, maxdtt=0.1)
+    sel = ((np.abs(tc) >= 15) & (np.abs(tc) <= 35))
+    np.testing.assert_array_equal(np.sort(fit["tindex"]), np.flatnonzero(sel))
+    for i in range(3):
+        w = 1 / EM[i, sel]
+        m, a = np.polyfit(tc[sel], M[i, sel], 1, w=w)
+        assert fit["m"][i] == pytest.approx(m, rel=1e-9)
+        assert fit["a"][i] == pytest.approx(a, rel=1e-9)
+        m0 = np.sum(w**2 * tc[sel] * M[i, sel]) / np.sum(w**2 * tc[sel]**2)
+        assert fit["m0"][i] == pytest.approx(m0, rel=1e-9)
+    assert fit["good"].all() and np.allclose(fit["mcoh"], 0.9)
+    # one side only, and rejection by coherence
+    MCOH[:, tc > 0] = 0.1
+    fit = mwcs_dtt_fit(M, EM, MCOH, tc, start=10, width=30, wlen=10,
+                       sides="right", mincoh=0.5)
+    assert not fit["good"].any()
+
+
+def test_ambient_records_converge_to_greens_function():
+    sta = {"A": (0.0, 0.0), "B": (20.0, 0.0)}
+    streams, truth = synth.ambient_records(sta, ["2020-01-01"], fs=5.0,
+                                           maxlag=30.0, velocity=2.0, seed=1)
+    st = streams[pd.Timestamp("2020-01-01")]
+    a, b = st.select(station="A")[0].data, st.select(station="B")[0].data
+    n = a.size
+    cc = np.fft.irfft(np.conj(np.fft.rfft(a, 2 * n)) * np.fft.rfft(b, 2 * n))
+    lags = np.r_[np.arange(0, 151), np.arange(-150, 0)] / 5.0
+    cc = np.r_[cc[:151], cc[-150:]]
+    o = np.argsort(lags)
+    lags, cc = lags[o], cc[o]
+    # direct wave A→B at +distance/velocity = +10 s, B→A at -10 s
+    pos = lags[np.argmax(np.where(lags > 0, np.abs(cc), 0))]
+    neg = lags[np.argmax(np.where(lags < 0, np.abs(cc), 0))]
+    assert pos == pytest.approx(10.0, abs=1.0) and neg == pytest.approx(-10.0, abs=1.0)
+    assert truth["gf"][("A", "B")].shape == truth["taxis"].shape
+
+
+def test_write_sds(tmp_path):
+    streams, _ = synth.ambient_records({"A": (0, 0), "B": (5, 0)},
+                                       ["2020-01-01"], fs=4.0, maxlag=10.0)
+    paths = synth.write_sds(streams, tmp_path)
+    assert len(paths) == 2
+    assert paths[0].endswith("2020/SY/A/HHZ.D/SY.A.00.HHZ.D.2020.001")
+    from obspy import read
+    assert read(paths[0])[0].stats.npts == 4 * 86400
+
+
+def test_metrics():
+    t = np.linspace(-1, 1, 50)
+    r = metrics.recovery(t, 0.8 * t + 5)
+    assert r["slope"] == pytest.approx(0.8) and r["corr"] == pytest.approx(1)
+    assert r["bias"] == pytest.approx(5)
+    df = metrics.compare(t, a=t, b=0.5 * t)
+    assert list(df.index) == ["a", "b"] and df.loc["b", "slope"] == pytest.approx(0.5)
+
+
+def test_reference_ccf_shipped():
+    from msnoise.demo.data import reference_ccf
+    x, t = reference_ccf("CC")
+    assert x.shape == t.shape == (4801,) and np.abs(x).max() == pytest.approx(1)
+    x, _ = reference_ccf("AC")
+    assert np.argmax(x) == 2400
