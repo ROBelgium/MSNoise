@@ -1,0 +1,381 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSNoise 2.0 &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="MSNoise 1.6.1" href="msnoise-1.6.1.html" />
+    <link rel="prev" title="Release Notes" href="../releasenotes.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../releasenotes.html">Release Notes</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">MSNoise 2.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.1.html">MSNoise 1.6.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.html">MSNoise 1.6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.5.html">MSNoise 1.5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.4.html">MSNoise 1.4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.3.1.html">MSNoise 1.3.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.3.html">MSNoise 1.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.5.html">MSNoise 1.2.5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.4.html">MSNoise 1.2.4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.3.html">MSNoise 1.2.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.2.html">MSNoise 1.2.2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.1.html">MSNoise 1.2.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.html">MSNoise 1.2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.0.html">MSNoise 1.0</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../releasenotes.html">Release Notes</a></li>
+      <li class="breadcrumb-item active">MSNoise 2.0</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/releasenotes/msnoise-2.0.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="msnoise-2-0">
+<h1>MSNoise 2.0<a class="headerlink" href="#msnoise-2-0" title="Link to this heading"></a></h1>
+<p>Release type: <strong>major</strong></p>
+<p>MSNoise 2.0 is a complete architectural overhaul.  The processing pipeline
+is now driven by a <strong>workflow DAG</strong> of config sets, steps, and lineages,
+replacing the 1.x single-branch flat-file approach.</p>
+<p>1.x projects are not upgraded in place: create a 2.x project and follow
+<a class="reference internal" href="../migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a> (command map, pitfalls) and <a class="reference internal" href="../getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a>.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#highlights" id="id1">Highlights</a></p></li>
+<li><p><a class="reference internal" href="#config-sets-and-workflow-lineages" id="id2">Config Sets and Workflow Lineages</a></p></li>
+<li><p><a class="reference internal" href="#new-cli-commands" id="id3">New CLI commands</a></p></li>
+<li><p><a class="reference internal" href="#psd-pipeline-new" id="id4">PSD pipeline (new)</a></p></li>
+<li><p><a class="reference internal" href="#wct-fused-mode" id="id5">WCT fused mode</a></p></li>
+<li><p><a class="reference internal" href="#datasource-abstraction" id="id6">DataSource abstraction</a></p></li>
+<li><p><a class="reference internal" href="#plugin-api" id="id7">Plugin API</a></p></li>
+<li><p><a class="reference internal" href="#removed-renamed" id="id8">Removed / renamed</a></p></li>
+</ul>
+</nav>
+<section id="highlights">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Highlights</a><a class="headerlink" href="#highlights" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Config sets and a workflow graph</strong>: several bands, moving stacks,
+references and dv/v methods in one project, each lineage stored
+separately; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span></code>; link scopes.</p></li>
+<li><p><strong>New steps</strong>: preprocessing (cached per day), reference stack (fixed or
+rolling), rotation to R/T (<code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">rotate</span></code>), stretching, wavelet coherence
+dt/t, network dv/v aggregation (mean, weighted, trimmed, percentiles, per
+pair type and component), PSD and PSD-RMS.</p></li>
+<li><p><strong>NetCDF/xarray results</strong>, sub-daily CCFs and moving stacks
+(<code class="docutils literal notranslate"><span class="pre">mov_stack</span></code> as <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code> pairs), read with
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>.</p></li>
+<li><p><strong>Location codes</strong> everywhere; <strong>data sources</strong> (local archives,
+FDSN/EIDA) per station; SQLite, MySQL/MariaDB, PostgreSQL and MSNoiseDB.</p></li>
+<li><p><strong>One command for the whole workflow</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code>
+(dry run, partial runs, HPC mode, shell-script export). Failed batches
+are marked Failed and the run goes on; new or modified data re-queue
+exactly the results that depend on them (cron).</p></li>
+<li><p><strong>Checks and a web interface</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> / <code class="docutils literal notranslate"><span class="pre">explain</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code> with live checks and previews.</p></li>
+<li><p><strong>Parameters documented in one place</strong> (the config CSVs): description,
+unit, level and when each parameter is used; parameters without effect
+for the current values are greyed out in the web forms and flagged by
+the CLI (see <a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration Parameter Reference</span></a>).</p></li>
+<li><p><strong>Stations from the command line</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span> <span class="pre">list|add|set|remove</span></code>
+(scan only a few stations of a large archive) and filters for
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">import-stationxml</span></code>.</p></li>
+<li><p><strong>Revised defaults and methods</strong> (IMPACT on results): MWCS dt/t limits
+back to their 1.6 values, WCT time smoothing (<code class="docutils literal notranslate"><span class="pre">wct_nt</span></code> 0.25) and a
+choice of linear or log WCT frequency grid, RAMN window, sub-sample
+alignment without taper. Details in the changelog.</p></li>
+<li><p><strong>MWCS at low SNR</strong> (IMPACT on results): dv/v was underestimated on
+noisy stacks (about 2/3 recovered at SNR 1 on a long lag window). The
+coherence is now smoothed over 7 independent frequencies
+(<code class="docutils literal notranslate"><span class="pre">mwcs.mwcs_coh_smoothing</span></code>: pure noise ≈ 0.4 instead of 0.8, so
+<code class="docutils literal notranslate"><span class="pre">dtt_mincoh</span></code> 0.65 rejects noise windows), the delay is the one that best
+aligns the phases (<code class="docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span> <span class="pre">=</span> <span class="pre">coherent</span></code>, no unwrapping) and
+dt/t is a robust Huber fit (<code class="docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span> <span class="pre">=</span> <span class="pre">huber</span></code>): 94 % at SNR 1.
+The 1.x behaviour: <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">unwrap</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">ls</span></code>. Run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> to add the parameters.</p></li>
+<li><p><strong>WCT users (earlier 2.0 versions):</strong> the per-point delay limit is now
+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code> (<code class="docutils literal notranslate"><span class="pre">|dt/t|</span></code>, as MWCS); <code class="docutils literal notranslate"><span class="pre">wct_maxdt</span></code> (<code class="docutils literal notranslate"><span class="pre">|dt|</span></code>
+in s) is removed (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> removes it and prints its old
+value). See <a class="reference internal" href="../workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>.</p></li>
+<li><p><strong>Projects as files</strong>: project YAML (<code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">init</span> <span class="pre">--from-yaml</span></code>,
+<code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">export-yaml</span></code>), project archives, reproducible-paper bundles.</p></li>
+<li><p>Python &gt;= 3.10.</p></li>
+</ul>
+</section>
+<section id="config-sets-and-workflow-lineages">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Config Sets and Workflow Lineages</a><a class="headerlink" href="#config-sets-and-workflow-lineages" title="Link to this heading"></a></h2>
+<p>The central innovation in 2.0 is the <strong>config set</strong> system.  Every processing
+category (<code class="docutils literal notranslate"><span class="pre">cc</span></code>, <code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">stack</span></code>, …) can have multiple
+parameterised instances running in parallel.  Each unique path through the DAG
+is a <em>lineage</em> — encoded as a <code class="docutils literal notranslate"><span class="pre">/</span></code>-separated string of step names — and
+becomes the folder hierarchy under <code class="docutils literal notranslate"><span class="pre">OUTPUT/</span></code>.</p>
+<p>See <a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow Concepts (MSNoise 2.x)</span></a> for a full explanation.</p>
+<p>A new <strong>web interface</strong> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code>, see <a class="reference internal" href="../web_interface.html#web-interface"><span class="std std-ref">The web interface</span></a>) shows
+the parameters as the workflow tree, checks them while you type and previews
+their effect with interactive plots. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> runs the same
+checks from the command line (and before <code class="docutils literal notranslate"><span class="pre">run_workflow</span></code>);
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">explain</span> <span class="pre">NAME</span></code> documents one parameter.</p>
+<p>Key consequences:</p>
+<ul class="simple">
+<li><p><strong>Multiple filter bands</strong> in one project: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span> <span class="pre">FMIN</span>
+<span class="pre">FMAX</span></code> adds a filter and the steps after it.  Both branches are processed
+and stored independently.</p></li>
+<li><p><strong>Link scopes</strong>: a link can be limited to some lineages
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">link</span> <span class="pre">mwcs_1</span> <span class="pre">mwcs_dtt_2</span> <span class="pre">--via</span> <span class="pre">stack_2</span></code>, YAML <code class="docutils literal notranslate"><span class="pre">via:</span></code>),
+so reusing a set does not multiply every combination.</p></li>
+<li><p><strong>Multiple MWCS parameters</strong>: create a second <code class="docutils literal notranslate"><span class="pre">mwcs</span></code> config set.</p></li>
+<li><p><strong>Output paths</strong>: <code class="docutils literal notranslate"><span class="pre">OUTPUT/preprocess_1/cc_1/filter_1/stack_1/mwcs_1/_output/…</span></code>
+— the lineage IS the path.</p></li>
+</ul>
+</section>
+<section id="new-cli-commands">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">New CLI commands</a><a class="headerlink" href="#new-cli-commands" title="Link to this heading"></a></h2>
+<p>Config management:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>list-sets
+msnoise<span class="w"> </span>config<span class="w"> </span>create-set<span class="w"> </span>stack
+msnoise<span class="w"> </span>config<span class="w"> </span>copy-set<span class="w"> </span>mwcs<span class="w"> </span><span class="m">1</span><span class="w"> </span>mwcs<span class="w"> </span><span class="m">2</span>
+msnoise<span class="w"> </span>config<span class="w"> </span>delete-set<span class="w"> </span>mwcs<span class="w"> </span><span class="m">2</span><span class="w"> </span>--cascade
+msnoise<span class="w"> </span>config<span class="w"> </span>show-set<span class="w"> </span>mwcs<span class="w"> </span><span class="m">1</span>
+msnoise<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>cc.cc_sampling_rate
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>mwcs.2.freqmin<span class="w"> </span><span class="m">1</span>.0
+msnoise<span class="w"> </span>config<span class="w"> </span>reset<span class="w"> </span>mwcs.2.freqmin
+msnoise<span class="w"> </span>config<span class="w"> </span>add-band<span class="w"> </span><span class="m">1</span>.0<span class="w"> </span><span class="m">5</span>.0
+msnoise<span class="w"> </span>config<span class="w"> </span>check
+msnoise<span class="w"> </span>config<span class="w"> </span>explain<span class="w"> </span>mwcs_wlen
+msnoise<span class="w"> </span>config<span class="w"> </span>link<span class="w"> </span>mwcs_1<span class="w"> </span>mwcs_dtt_2<span class="w"> </span>--via<span class="w"> </span>stack_2
+</pre></div>
+</div>
+<p>Station management:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>import-stationxml<span class="w"> </span>inventory.xml
+msnoise<span class="w"> </span>utils<span class="w"> </span>import-stationxml<span class="w"> </span>https://fdsn.org/.../query
+msnoise<span class="w"> </span>utils<span class="w"> </span>import-stationxml<span class="w"> </span>big.xml<span class="w"> </span>-s<span class="w"> </span><span class="s2">"BE.UCC,BE.M*"</span><span class="w"> </span>-c<span class="w"> </span><span class="s2">"HH?"</span>
+msnoise<span class="w"> </span>station<span class="w"> </span>add<span class="w"> </span>BE.UCC<span class="w"> </span>BE.MEM<span class="w"> </span>--chan<span class="w"> </span>HHZ,HHE,HHN
+msnoise<span class="w"> </span>station<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="s2">"BE.*"</span><span class="w"> </span><span class="nv">used</span><span class="o">=</span>N
+msnoise<span class="w"> </span>station<span class="w"> </span>list
+</pre></div>
+</div>
+<p>Job utilities:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>create_preprocess_jobs<span class="w"> </span>--date<span class="w"> </span><span class="m">2024</span>-01-01
+msnoise<span class="w"> </span>utils<span class="w"> </span>create_psd_jobs<span class="w"> </span>--date_range<span class="w"> </span><span class="m">2024</span>-01-01<span class="w"> </span><span class="m">2024</span>-01-31
+</pre></div>
+</div>
+</section>
+<section id="psd-pipeline-new">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">PSD pipeline (new)</a><a class="headerlink" href="#psd-pipeline-new" title="Link to this heading"></a></h2>
+<p>MSNoise 2.0 adds a dedicated PSD quality-control pipeline, independent
+of the CC pipeline:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../workflow_psd/009_compute_psd.html#module-msnoise.s20_psd_compute" title="msnoise.s20_psd_compute"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s20_psd_compute</span></code></a> — per-day PSD using ObsPy PPSD</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise.s21_psd_compute_rms</span></code> — per-frequency-band RMS</p></li>
+</ul>
+</section>
+<section id="wct-fused-mode">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">WCT fused mode</a><a class="headerlink" href="#wct-fused-mode" title="Link to this heading"></a></h2>
+<p>The Wavelet Coherence Transform step (<a class="reference internal" href="../workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>) now
+supports a <strong>fused mode</strong> (<code class="docutils literal notranslate"><span class="pre">wavelet.wct_compute_dtt</span></code> = <code class="docutils literal notranslate"><span class="pre">True</span></code>, default):
+dt/t results are computed and written directly inline, skipping intermediate
+WCT file storage (~2000× storage reduction per pair/year).  The standalone
+<code class="docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code> step remains available for reprocessing
+existing WCT files.</p>
+</section>
+<section id="datasource-abstraction">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">DataSource abstraction</a><a class="headerlink" href="#datasource-abstraction" title="Link to this heading"></a></h2>
+<p>Stations can now be associated with individual data sources (local SDS archive
+or FDSN/EIDA remote service) via the <code class="docutils literal notranslate"><span class="pre">DataSource</span></code> table.  This enables
+mixed local+remote network processing in a single project.</p>
+</section>
+<section id="plugin-api">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Plugin API</a><a class="headerlink" href="#plugin-api" title="Link to this heading"></a></h2>
+<p>The plugin system is now fully topology-aware.  Plugins can:</p>
+<ul class="simple">
+<li><p>Register new workflow categories via <code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_chains</span></code>
+and <code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_order</span></code> entry points.  New categories are
+automatically valid in <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span></code>, in job propagation,
+and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code>.</p></li>
+<li><p>Import from the stable <a class="reference internal" href="../plugins.html#module-msnoise.plugins" title="msnoise.plugins"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plugins</span></code></a> surface instead of
+<code class="docutils literal notranslate"><span class="pre">msnoise.core.*</span></code>.</p></li>
+</ul>
+<p>See <a class="reference internal" href="../plugins.html"><span class="doc">Extending MSNoise with Plugins</span></a> for the full guide.</p>
+</section>
+<section id="removed-renamed">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Removed / renamed</a><a class="headerlink" href="#removed-renamed" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise/move2obspy.py</span></code> → <code class="docutils literal notranslate"><span class="pre">msnoise/core/compute.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise/preprocessing.py</span></code> → <code class="docutils literal notranslate"><span class="pre">msnoise/core/preprocessing.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise/default.py</span></code> → per-category CSV files in <code class="docutils literal notranslate"><span class="pre">msnoise/config/</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise/psd_compute.py</span></code> → <code class="docutils literal notranslate"><span class="pre">msnoise/s20_psd_compute.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise/psd_compute_rms.py</span></code> → <code class="docutils literal notranslate"><span class="pre">msnoise/s21_psd_compute_rms.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LayeredParams</span></code> class renamed to <code class="docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../releasenotes.html" class="btn btn-neutral float-left" title="Release Notes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="msnoise-1.6.1.html" class="btn btn-neutral float-right" title="MSNoise 1.6.1" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-06 19:33.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
