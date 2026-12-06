@@ -41,29 +41,51 @@ Check
 
 How it works
 ------------
-Pairs are first split and a station list is created. The database is then
-queried to get file paths. For each station, all files potentially containing
-data for the day are opened. The traces are then merged and split, to obtain
-the most continuous chunks possible. If a chunk is not aligned on the
-sampling grid (its start is not a whole multiple of the sample spacing), it
-is shifted by the fraction of a sample in the frequency domain, without
-taper or demean (:func:`~msnoise.core.signal.check_and_phase_shift`), so the
-chunks join without notches or offset steps. If the gap between two chunks is
-small, compared to
-:confval:`preprocess.preprocess_max_gap`, the gap is filled with interpolated values.
-Larger gaps will not be filled with interpolated values.
 
-Each 1-day long trace is then high-passed (at :confval:`preprocess.preprocess_highpass` Hz), then
-if needed, low-passed (at :confval:`preprocess.preprocess_lowpass` Hz) and decimated/downsampled.
-Decimation/Downsampling are configurable (:confval:`preprocess.resampling_method`) and users are
-advised testing Decimate. One advantage of Downsampling over Decimation is that
-it is able to downsample the data by any factor, not only integer factors.
-``Resample`` uses libsamplerate's ``sinc_fastest`` converter
-(:footcite:t:`DeCastroLopo2013`, through ``scikits.samplerate``); ``Decimate``
-low-passes and keeps every n-th sample (integer factors only).
+The operations, in order (the flow charts are at the end of the page):
 
-If configured, each 1-day long trace is corrected for its instrument response.
-Currently, only dataless seed and inventory XML are supported.
+**Merge and align.** The files of a station and day are read, overlapping
+traces merged and the result split at gaps. A chunk that does not start on the
+sample grid (start time not a whole multiple of :math:`\Delta t`) is shifted
+by the fraction of a sample :math:`\tau` (:math:`|\tau| \le \Delta t/2`) in
+the frequency domain:
+
+.. math::
+
+    x(t + \tau) = \mathcal{F}^{-1}\{X(f)\, e^{2\pi i f \tau}\},
+
+after removing the linear trend (put back, shifted) and extending the ends by
+odd reflection, so the chunks join without notch or step
+(:func:`~msnoise.core.signal.check_and_phase_shift`). Gaps up to
+:confval:`preprocess.preprocess_max_gap` seconds are filled by interpolation;
+longer gaps stay (the CC step drops the windows that contain them).
+
+**Filter and resample.** Traces shorter than four tapers or sampled below
+:confval:`preprocess.cc_sampling_rate` are dropped; the others are
+linearly detrended and tapered (:confval:`preprocess.preprocess_taper_length`).
+Then, zero-phase (forward and backward):
+
+- a Butterworth high-pass of order 4 at
+  :confval:`preprocess.preprocess_highpass` (removes long-period drift);
+- if the sampling rate differs from ``cc_sampling_rate``: a Butterworth
+  low-pass of order 8 at :confval:`preprocess.preprocess_lowpass`
+  (anti-alias: keep it below ``cc_sampling_rate``/2), then resampling
+  (:confval:`preprocess.resampling_method`): ``Decimate`` keeps every
+  :math:`n`-th sample (integer ratio), ``Resample`` uses libsamplerate's
+  ``sinc_fastest`` (:footcite:t:`DeCastroLopo2013`), ``Lanczos`` interpolates
+  (any ratio);
+- the samples are put back on the new grid (same fractional shift).
+
+**Instrument response.** With :confval:`preprocess.remove_response`, the
+response (StationXML, :confval:`global.response_path`) is deconvolved in the
+frequency domain, :math:`X(f)/I(f)`, within the cosine pre-filter
+:confval:`preprocess.response_prefilt` (four corner frequencies) that keeps
+the division away from the frequencies where :math:`I(f)` is small. The
+output is ground velocity (m/s, ObsPy's default), whatever the sensor.
+
+The days are written as ``float32`` MiniSEED.
+
+
 
 
 .. msnoise-flow:: msnoise.s02_preprocessing.main

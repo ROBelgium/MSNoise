@@ -67,9 +67,49 @@ How it works
    :caption: The worker, drawn from the ``# flow:`` comments in the code
       (:mod:`msnoise.core.flowchart`).
 
-The cross-wavelet transform of stack and reference gives, at each frequency
-and lag, a coherence and a phase; the phase divided by :math:`2\pi f` is the
-delay ``WXdt``. Kernel: :func:`msnoise.core.signal.apply_wct`.
+**Wavelet transform.** Each trace :math:`x(t)` (reference :math:`r`,
+current stack :math:`c`) is transformed with a Morlet wavelet
+(:footcite:t:`TorrenceCompo1998`, computed in the Fourier domain):
+
+.. math::
+
+    W_x(s, t) = \mathcal{F}^{-1}\!\left\{\sqrt{\frac{2\pi s}{\Delta t}}\;
+        \hat{x}(\omega)\, \hat{\psi}^*(s\,\omega)\right\}(t),
+    \qquad
+    \hat{\psi}(s\omega) = \pi^{-1/4}\, e^{-(s\omega - \omega_0)^2/2},
+
+with :math:`\Delta t` the sampling interval and :math:`\omega_0 = 6`
+(:confval:`wavelet.wavelet_type`). The scale of
+frequency :math:`f` is :math:`s = 1/(\lambda f)`, the Fourier factor
+:math:`\lambda = 4\pi/(\omega_0 + \sqrt{2+\omega_0^2})` (:math:`s \approx
+1/(1.03 f)`).
+
+**Cross-spectrum and coherence** (:footcite:t:`Grinsted2004`;
+:footcite:t:`TorrenceWebster1999`):
+
+.. math::
+
+    W_{rc}(s, t) = W_r(s, t)\, W_c^*(s, t),
+    \qquad
+    R^2(s, t) = \frac{\left|S\!\left(s^{-1} W_{rc}\right)\right|^2}
+        {S\!\left(s^{-1}|W_r|^2\right)\, S\!\left(s^{-1}|W_c|^2\right)},
+
+where :math:`S` smooths along time (a Gaussian of standard deviation
+:math:`\sqrt{2 n_t}\,s`, :math:`n_t` = :confval:`wavelet.wct_nt`) and along
+scale (a mean over :confval:`wavelet.wct_ns` neighbouring frequencies).
+:math:`0 \le R^2 \le 1` is ``Wcoh``; :math:`|W_{rc}|` is ``WXamp``.
+
+**Delay.** The phase of the smoothed cross-spectrum gives the delay of the
+current trace at every frequency and lag (:footcite:t:`Mao2020`, eq. 1):
+
+.. math::
+
+    \delta t(f, t) = \frac{\arg S\!\left(s^{-1} W_{rc}\right)}{2\pi f},
+
+``WXdt``. A phase is only defined within :math:`\pm\pi`: the delay is
+unambiguous for :math:`|\delta t| < 1/(2f)`. Kernel:
+:func:`msnoise.core.signal.apply_wct`; smoothing:
+:func:`msnoise.core.signal.smoothCFS`.
 
 **Frequency grid.** Frequencies between :confval:`wavelet.wct_freqmin` and
 :confval:`wavelet.wct_freqmax` (:func:`~msnoise.core.signal.wct_frequencies`).

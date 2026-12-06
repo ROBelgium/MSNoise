@@ -48,6 +48,7 @@ Start here
 
 - **Want to understand a step?**
 
+  :doc:`physics` explains what the processing assumes;
   :doc:`workflow_concepts` explains config sets, lineages and jobs;
   :doc:`benchmarks` shows what each step does to a known input.
 
@@ -81,6 +82,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     getting_started
     migration_1x
     workflow_concepts
+    physics
     web_interface
 
 .. toctree::

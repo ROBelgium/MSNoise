@@ -61,6 +61,9 @@ How it works
    :caption: The worker, drawn from the ``# flow:`` comments in the code
       (:mod:`msnoise.core.flowchart`).
 
+Why the correlation of noise gives the waves between two stations, and what
+that assumes: :ref:`physics`.
+
 The worker operates on 2-D arrays of shape ``(n_stations, N)`` — one row per
 pre-processed trace, one column per sample — and processes all station pairs
 simultaneously for each time window.  Two independent correlation algorithms
@@ -87,10 +90,25 @@ The classic ambient-noise cross-correlation (:footcite:t:`ShapiroCampillo2004`;
 
 **Shared pre-processing per time window** (CC and SC modes — NOT AC):
 
-1. **Temporal normalisation** — optional Winsorising (clipping to
-   ``winsorizing`` × RMS) or running absolute mean normalisation
-   (``winsorizing = -2``, RAMN, Bensen et al. 2007) applied either
-   *before* whitening (default) or *after* (``clip_after_whiten = Y``).
+1. **Temporal normalisation** (:footcite:t:`Bensen2007`), to keep
+   earthquakes and glitches from dominating the correlation, *before*
+   whitening (default) or *after* (``clip_after_whiten = Y``); set by
+   :confval:`cc.winsorizing`:
+
+   - :math:`k > 0` — clipping at :math:`\pm k\,\sigma_x` (:math:`\sigma_x`
+     the standard deviation of the window);
+   - :math:`-1` — one-bit: :math:`\tilde{x} = \operatorname{sign}(x)`;
+   - :math:`-2` — running absolute mean normalisation (RAMN):
+
+     .. math::
+
+         \tilde{x}_n = \frac{x_n}{w_n}, \qquad
+         w_n = \frac{1}{2N+1} \sum_{j=n-N}^{n+N} |d_j|,
+
+     with :math:`N` samples in :confval:`cc.ramn_window` and :math:`d` the
+     trace, or its copy band-passed in the earthquake band
+     :confval:`cc.ramn_eqfilt` (Bensen et al. 2007, eq. 2);
+   - 0 — none.
 
 2. **Time-domain taper** — a cosine (Hann) taper of width
    ``cc_taper_fraction × N`` is applied symmetrically to both ends to
@@ -119,15 +137,28 @@ For each requested pair :math:`(i, j)` in each filter band:
 
   .. math::
 
-      \tilde{X}_i[k] = \operatorname{whiten2}(\mathcal{F}\{x_i[n]\})
+      \tilde{X}_i[k] = T[k]\; \frac{X_i[k]}{|X_i[k]|}, \qquad
+      X_i = \mathcal{F}\{x_i[n]\},
 
-  Three whitening shapes are available via ``whitening_type``:
+  with :math:`T[k]` the spectral window: 1 in the filter band
+  (``filter.freqmin``–``freqmax``), a :math:`\cos^2` taper on each side, 0
+  outside. The amplitude spectrum is flattened, the phase (which carries the
+  travel times) is kept. The ``whitening_type`` sets the shape:
 
-  - *Brutal* (default) — ``|\tilde{X}[k]| = 1`` inside the passband
-    with a cosine-tapered transition.
-  - *HANN* — Hann-weighted one-bit normalisation inside the passband.
-  - *PSD* — divide by smoothed PSD, then clip outlier bins at the
-    5th–95th percentile.
+  - ``B`` (brutal, default) — as above, :math:`|\tilde{X}| = T`;
+  - ``HANN`` — :math:`\tilde{X}[k] = w_\text{Hann}[k]\, X[k]/|X[k]|` across
+    the band: smoother in frequency, so the CCF has shorter side lobes;
+  - ``PSD`` — :math:`\tilde{X}[k] = T[k]\, X[k]/\bar{P}[k]` with
+    :math:`\bar{P}` the smoothed spectrum of the same window, then bins whose
+    amplitude exceeds the RMS :math:`A` of the 5th–95th percentile bins are
+    scaled down to :math:`A` (phase kept): flattens the smooth spectral shape,
+    keeps the finer variations, removes narrow peaks.
+
+  Whitening each trace separately makes the CCF depend on the phase only
+  (:footcite:t:`Bensen2007`): monochromatic sources and the microseism peak
+  no longer dominate the band. ``B`` and ``HANN`` change the relative
+  amplitudes of Z, E and N, so they are not compatible with rotation
+  (:mod:`msnoise.s04_rotate`).
 
 The IFFT, folding and optional normalisation follow in all cases:
 

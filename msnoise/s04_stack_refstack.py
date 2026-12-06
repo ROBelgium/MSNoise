@@ -58,14 +58,31 @@ How it works
    :caption: The worker, drawn from the ``# flow:`` comments in the code
       (:mod:`msnoise.core.flowchart`).
 
-The daily CCFs in the window are stacked with
-:confval:`refstack.stack_method` (see :ref:`stacking_methods`), optionally
-after the Wiener filter (:confval:`refstack.wienerfilt`). For a rolling
-reference, row :math:`i` of the moving stacks is compared with the mean of
-rows :math:`i + b \ldots i + e`, :math:`b` = ``ref_begin``, :math:`e` =
-``ref_end`` (both negative, fewer rows at the start); the first :math:`|e|` rows
-have no reference and
-are not measured.
+**Fixed reference.** The daily CCFs :math:`d_j` with
+:math:`t_j \in` [:confval:`refstack.ref_begin`, :confval:`refstack.ref_end`]
+are stacked with :confval:`refstack.stack_method` (see :ref:`stacking_methods`),
+optionally after the Wiener filter (:confval:`refstack.wienerfilt`):
+
+.. math::
+
+    R(\tau) = \operatorname{stack}\{\, d_j(\tau) : t_j \in [t_b, t_e] \,\}.
+
+dv/v is then relative to that period: choose a quiet, well-covered one
+(``msnoise config check`` warns when it has no data).
+
+**Rolling reference.** Row :math:`i` of the moving stacks :math:`s_i` is
+compared with the mean of earlier rows,
+
+.. math::
+
+    R_i(\tau) = \frac{1}{|W_i|} \sum_{k \in W_i} s_k(\tau), \qquad
+    W_i = \{\max(0, i+b), \dots, i+e\},
+
+:math:`b` = ``ref_begin``, :math:`e` = ``ref_end`` (both negative; fewer rows
+at the start). The first :math:`|e|` rows have no reference and are not
+measured. The measurements are then changes relative to the recent past, not
+dv/v(t): see :ref:`rolling_reference` for what that implies and how the
+aggregate step reconstructs dv/v.
 """
 
 import glob

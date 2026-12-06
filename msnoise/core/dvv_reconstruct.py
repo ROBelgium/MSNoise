@@ -53,6 +53,11 @@ misinterpretation.
 Inversion
 ~~~~~~~~~
 
+We know of no published method for this inversion; the derivation below is
+MSNoise's own, and it is checked on synthetic series in
+:doc:`/notebooks/nb_unit_09_rolling_reference` and ``tests/test_dvv_reconstruct.py``.
+The regularised least squares is standard (Tikhonov).
+
 :math:`\mathbf I - \mathbf K_{ref}` is lower triangular with a unit diagonal,
 so a complete, noise-free series is inverted exactly by forward substitution
 (:func:`~msnoise.core.dvv_reconstruct.recursive`):

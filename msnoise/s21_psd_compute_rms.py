@@ -51,15 +51,32 @@ How it works
       (:mod:`msnoise.core.flowchart`).
 
 For each band :math:`[f_1, f_2]` of :confval:`psd_rms.psd_rms_frequency_ranges`
-the PSD (converted to the requested unit) is integrated:
+the PSD, stored in dB relative to 1 (m/s²)²/Hz, is converted to linear
+units and to the requested quantity, then integrated over frequency
+(trapezoids on the PSD bins):
 
-.. math:: \mathrm{RMS} = \sqrt{\int_{f_1}^{f_2} \mathrm{PSD}(f)\, df}
+.. math::
+
+    P_a(f) = 10^{\,\mathrm{dB}/10}, \qquad
+    P_v(f) = \frac{P_a(f)}{(2\pi f)^2}, \qquad
+    P_d(f) = \frac{P_a(f)}{(2\pi f)^4},
+
+.. math::
+
+    \mathrm{RMS} = \sqrt{\int_{f_1}^{f_2} P(f)\, df}
+
+in m/s² (``ACC``), m/s (``VEL``) or m (``DISP``), one value per PSD window
+(Parseval: the RMS of the ground motion filtered in the band). This is the
+method used to follow the seismic noise of human activity
+(:footcite:t:`Lecocq2020`).
 
 The PSD stops at the Nyquist frequency of the raw data. A band reaching above
 it is integrated up to Nyquist and keeps its label (the default bands are made
 for 100 Hz data: with 20 Hz data, 4–14 and 4–40 Hz give the same RMS); a
 band entirely above it gives no RMS. ``msnoise config check`` and the worker
 log say so.
+
+.. footbibliography::
 """
 
 import time
