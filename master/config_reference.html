@@ -1,0 +1,1502 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configuration Parameter Reference &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Command reference" href="clickhelp/msnoise.html" />
+    <link rel="prev" title="Project checks" href="checks.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Configuration Parameter Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#global">Global</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#preprocessing">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#cross-correlation">Cross-Correlation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#filters">Filters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#moving-stack">Moving Stack</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reference-stack">Reference Stack</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#mwcs">MWCS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#mwcs-dt-t">MWCS dt/t</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#mwcs-dv-v-aggregate">MWCS dv/v Aggregate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#stretching">Stretching</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#stretching-dv-v-aggregate">Stretching dv/v Aggregate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#wavelet-coherence">Wavelet Coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#wavelet-dt-t">Wavelet dt/t</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#wavelet-dv-v-aggregate">Wavelet dv/v Aggregate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#psd">PSD</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#psd-rms">PSD RMS</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Configuration Parameter Reference</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/config_reference.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="configuration-parameter-reference">
+<span id="config-reference"></span><h1>Configuration Parameter Reference<a class="headerlink" href="#configuration-parameter-reference" title="Link to this heading"></a></h1>
+<p>All MSNoise configuration parameters, auto-generated from
+<code class="docutils literal notranslate"><span class="pre">msnoise/config/config_*.csv</span></code> at documentation build time.
+Grouped by workflow category in pipeline order.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#global" id="id1">Global</a></p></li>
+<li><p><a class="reference internal" href="#preprocessing" id="id2">Preprocessing</a></p></li>
+<li><p><a class="reference internal" href="#cross-correlation" id="id3">Cross-Correlation</a></p></li>
+<li><p><a class="reference internal" href="#filters" id="id4">Filters</a></p></li>
+<li><p><a class="reference internal" href="#moving-stack" id="id5">Moving Stack</a></p></li>
+<li><p><a class="reference internal" href="#reference-stack" id="id6">Reference Stack</a></p></li>
+<li><p><a class="reference internal" href="#mwcs" id="id7">MWCS</a></p></li>
+<li><p><a class="reference internal" href="#mwcs-dt-t" id="id8">MWCS dt/t</a></p></li>
+<li><p><a class="reference internal" href="#mwcs-dv-v-aggregate" id="id9">MWCS dv/v Aggregate</a></p></li>
+<li><p><a class="reference internal" href="#stretching" id="id10">Stretching</a></p></li>
+<li><p><a class="reference internal" href="#stretching-dv-v-aggregate" id="id11">Stretching dv/v Aggregate</a></p></li>
+<li><p><a class="reference internal" href="#wavelet-coherence" id="id12">Wavelet Coherence</a></p></li>
+<li><p><a class="reference internal" href="#wavelet-dt-t" id="id13">Wavelet dt/t</a></p></li>
+<li><p><a class="reference internal" href="#wavelet-dv-v-aggregate" id="id14">Wavelet dv/v Aggregate</a></p></li>
+<li><p><a class="reference internal" href="#psd" id="id15">PSD</a></p></li>
+<li><p><a class="reference internal" href="#psd-rms" id="id16">PSD RMS</a></p></li>
+</ul>
+</nav>
+<section id="global">
+<span id="global-params"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Global</a><a class="headerlink" href="#global" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">global</span></code></p>
+<dl class="std confval" id="param-global-response-path">
+<dt class="sig sig-object std" id="confval-global.response_path">
+<span class="sig-name descname"><span class="pre">global.response_path</span></span><a class="headerlink" href="#confval-global.response_path" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">inventory</span></code> · essential</p>
+<p>Instrument correction file(s) location (path relative to db.ini), defaults to ‘./inventory’, i.e. a subfolder in the current project folder. All files in that folder will be parsed.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-startdate">
+<dt class="sig sig-object std" id="confval-global.startdate">
+<span class="sig-name descname"><span class="pre">global.startdate</span></span><a class="headerlink" href="#confval-global.startdate" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code> · essential</p>
+<p>Start Date to process: [1970-01-01]=’since beginning of the archive’</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-enddate">
+<dt class="sig sig-object std" id="confval-global.enddate">
+<span class="sig-name descname"><span class="pre">global.enddate</span></span><a class="headerlink" href="#confval-global.enddate" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code> · essential</p>
+<p>Last day to process (YYYY-MM-DD). 2100-01-01 = no end.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-crondays">
+<dt class="sig sig-object std" id="confval-global.crondays">
+<span class="sig-name descname"><span class="pre">global.crondays</span></span><a class="headerlink" href="#confval-global.crondays" title="Link to this definition"></a></dt>
+<dd><p>days · str · default <code class="docutils literal notranslate"><span class="pre">1</span></code></p>
+<p>Number of days to monitor with scan_archive, typically used in cron (should be a float representing a number of days, or a string designating weeks, days, and/or hours using the format ‘Xw Xd Xh’)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-plugins">
+<dt class="sig sig-object std" id="confval-global.plugins">
+<span class="sig-name descname"><span class="pre">global.plugins</span></span><a class="headerlink" href="#confval-global.plugins" title="Link to this definition"></a></dt>
+<dd><p>str</p>
+<p>Comma separated list of plugin names. Plugins names should be importable Python modules.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-hpc">
+<dt class="sig sig-object std" id="confval-global.hpc">
+<span class="sig-name descname"><span class="pre">global.hpc</span></span><a class="headerlink" href="#confval-global.hpc" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Y: workers do not create the jobs of the next step; run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> between steps (<code class="docutils literal notranslate"><span class="pre">run_workflow</span> <span class="pre">--hpc</span></code> does it). For schedulers that run each step as a separate job.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-output-folder">
+<dt class="sig sig-object std" id="confval-global.output_folder">
+<span class="sig-name descname"><span class="pre">global.output_folder</span></span><a class="headerlink" href="#confval-global.output_folder" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">OUTPUT</span></code> · essential</p>
+<p>Folder in which all the results will be output (base of the folder structure)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-fdsn-retries">
+<dt class="sig sig-object std" id="confval-global.fdsn_retries">
+<span class="sig-name descname"><span class="pre">global.fdsn_retries</span></span><a class="headerlink" href="#confval-global.fdsn_retries" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">3</span></code></p>
+<p>Number of retry attempts for transient FDSN/EIDA network errors (timeout etc)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-fdsn-min-coverage">
+<dt class="sig sig-object std" id="confval-global.fdsn_min_coverage">
+<span class="sig-name descname"><span class="pre">global.fdsn_min_coverage</span></span><a class="headerlink" href="#confval-global.fdsn_min_coverage" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p>
+<p>Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-fdsn-keep-raw">
+<dt class="sig sig-object std" id="confval-global.fdsn_keep_raw">
+<span class="sig-name descname"><span class="pre">global.fdsn_keep_raw</span></span><a class="headerlink" href="#confval-global.fdsn_keep_raw" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Y: cache raw fetched waveforms to _output/raw/&lt;date&gt;/ for re-use by other preprocess configsets without re-fetching</p>
+</dd></dl>
+
+</section>
+<section id="preprocessing">
+<span id="preprocess-params"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">Preprocessing</a><a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">preprocess</span></code></p>
+<dl class="std confval" id="param-preprocess-cc-sampling-rate">
+<dt class="sig sig-object std" id="confval-preprocess.cc_sampling_rate">
+<span class="sig-name descname"><span class="pre">preprocess.cc_sampling_rate</span></span><a class="headerlink" href="#confval-preprocess.cc_sampling_rate" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">20.0</span></code> · essential</p>
+<p>Sampling Rate for the CrossCorrelation (in Hz)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-resampling-method">
+<dt class="sig sig-object std" id="confval-preprocess.resampling_method">
+<span class="sig-name descname"><span class="pre">preprocess.resampling_method</span></span><a class="headerlink" href="#confval-preprocess.resampling_method" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">Decimate</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Lanczos/Decimate</span></code> · essential</p>
+<p>How the data are brought to <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code>: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-preprocess-lowpass">
+<dt class="sig sig-object std" id="confval-preprocess.preprocess_lowpass">
+<span class="sig-name descname"><span class="pre">preprocess.preprocess_lowpass</span></span><a class="headerlink" href="#confval-preprocess.preprocess_lowpass" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">8.0</span></code> · essential</p>
+<p>Anti-alias low-pass before resampling (Hz); below <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code>/2.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-preprocess-highpass">
+<dt class="sig sig-object std" id="confval-preprocess.preprocess_highpass">
+<span class="sig-name descname"><span class="pre">preprocess.preprocess_highpass</span></span><a class="headerlink" href="#confval-preprocess.preprocess_highpass" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">0.01</span></code> · essential</p>
+<p>High-pass applied in preprocessing (Hz); removes long-period drift before correlating.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-preprocess-max-gap">
+<dt class="sig sig-object std" id="confval-preprocess.preprocess_max_gap">
+<span class="sig-name descname"><span class="pre">preprocess.preprocess_max_gap</span></span><a class="headerlink" href="#confval-preprocess.preprocess_max_gap" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">10.0</span></code></p>
+<p>Preprocessing maximum gap length that will be filled by interpolation (in seconds)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-preprocess-taper-length">
+<dt class="sig sig-object std" id="confval-preprocess.preprocess_taper_length">
+<span class="sig-name descname"><span class="pre">preprocess.preprocess_taper_length</span></span><a class="headerlink" href="#confval-preprocess.preprocess_taper_length" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">20.0</span></code></p>
+<p>Duration of the taper applied at the beginning and end of trace during the preprocessing, to allow highpass filtering (in seconds)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-remove-response">
+<dt class="sig sig-object std" id="confval-preprocess.remove_response">
+<span class="sig-name descname"><span class="pre">preprocess.remove_response</span></span><a class="headerlink" href="#confval-preprocess.remove_response" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Y: remove the instrument response (files in <code class="docutils literal notranslate"><span class="pre">global.response_path</span></code>, or the stations’ StationXML).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-response-prefilt">
+<dt class="sig sig-object std" id="confval-preprocess.response_prefilt">
+<span class="sig-name descname"><span class="pre">preprocess.response_prefilt</span></span><a class="headerlink" href="#confval-preprocess.response_prefilt" title="Link to this definition"></a></dt>
+<dd><p>Hz · eval · default <code class="docutils literal notranslate"><span class="pre">(0.005,</span> <span class="pre">0.006,</span> <span class="pre">30.0,</span> <span class="pre">35.0)</span></code></p>
+<p>Remove instrument correction pre-filter (in Hz, see &lt;a href=’<a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html">https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html</a>’ target=”_blank”&gt;ObsPy Doc&lt;/a&gt; for what it means.)</p>
+<p><em>Used when remove_response = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-preprocess-preprocess-components">
+<dt class="sig sig-object std" id="confval-preprocess.preprocess_components">
+<span class="sig-name descname"><span class="pre">preprocess.preprocess_components</span></span><a class="headerlink" href="#confval-preprocess.preprocess_components" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code> · essential</p>
+<p>Components to preprocess: <code class="docutils literal notranslate"><span class="pre">Z</span></code> only is enough for ZZ Cross-Correlation (CC) jobs, while <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code> is needed if e.g. SC jobs are desired.</p>
+</dd></dl>
+
+</section>
+<section id="cross-correlation">
+<span id="cc-params"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">Cross-Correlation</a><a class="headerlink" href="#cross-correlation" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">cc</span></code></p>
+<dl class="std confval" id="param-cc-cc-sampling-rate">
+<dt class="sig sig-object std" id="confval-cc.cc_sampling_rate">
+<span class="sig-name descname"><span class="pre">cc.cc_sampling_rate</span></span><a class="headerlink" href="#confval-cc.cc_sampling_rate" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">20.0</span></code></p>
+<p>Sampling Rate for the CrossCorrelation (in Hz)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-cc-normalisation">
+<dt class="sig sig-object std" id="confval-cc.cc_normalisation">
+<span class="sig-name descname"><span class="pre">cc.cc_normalisation</span></span><a class="headerlink" href="#confval-cc.cc_normalisation" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">NO</span></code> · one of <code class="docutils literal notranslate"><span class="pre">NO/POW/MAX/ABSMAX</span></code> · essential</p>
+<p>Normalisation method for individual <cite>corr_duration</cite>) CCFs, default is not normalized (NO), but can be normalized based on the power of the two traces (POW), or by the maximum (MAX) or absolute maximum (ABSMAX) of the CCF</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-maxlag">
+<dt class="sig sig-object std" id="confval-cc.maxlag">
+<span class="sig-name descname"><span class="pre">cc.maxlag</span></span><a class="headerlink" href="#confval-cc.maxlag" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">120.0</span></code> · essential</p>
+<p>Lags kept in the CCFs: −maxlag…+maxlag (s). Must cover the coda windows used by the dv/v steps.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-corr-duration">
+<dt class="sig sig-object std" id="confval-cc.corr_duration">
+<span class="sig-name descname"><span class="pre">cc.corr_duration</span></span><a class="headerlink" href="#confval-cc.corr_duration" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">1800.0</span></code> · essential</p>
+<p>Length of the windows a day is cut into before correlating (s); 1800 gives 48 windows per day, stacked into the daily CCF.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-overlap">
+<dt class="sig sig-object std" id="confval-cc.overlap">
+<span class="sig-name descname"><span class="pre">cc.overlap</span></span><a class="headerlink" href="#confval-cc.overlap" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code> · essential</p>
+<p>Overlap between consecutive windows, as a fraction of <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> (0 = none, 0.5 = half).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-winsorizing">
+<dt class="sig sig-object std" id="confval-cc.winsorizing">
+<span class="sig-name descname"><span class="pre">cc.winsorizing</span></span><a class="headerlink" href="#confval-cc.winsorizing" title="Link to this definition"></a></dt>
+<dd><p>× RMS · float · default <code class="docutils literal notranslate"><span class="pre">3.0</span></code> · essential</p>
+<p>Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-ramn-window">
+<dt class="sig sig-object std" id="confval-cc.ramn_window">
+<span class="sig-name descname"><span class="pre">cc.ramn_window</span></span><a class="headerlink" href="#confval-cc.ramn_window" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">2.5</span></code></p>
+<p>RAMN window half-length in seconds (used when winsorizing=-2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.</p>
+<p><em>Used when winsorizing = -2.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-ramn-eqfilt">
+<dt class="sig sig-object std" id="confval-cc.ramn_eqfilt">
+<span class="sig-name descname"><span class="pre">cc.ramn_eqfilt</span></span><a class="headerlink" href="#confval-cc.ramn_eqfilt" title="Link to this definition"></a></dt>
+<dd><p>Hz · str</p>
+<p>Optional earthquake-band filter ‘fmin,fmax’ in Hz: RAMN weights are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace</p>
+<p><em>Used when winsorizing = -2.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-whitening">
+<dt class="sig sig-object std" id="confval-cc.whitening">
+<span class="sig-name descname"><span class="pre">cc.whitening</span></span><a class="headerlink" href="#confval-cc.whitening" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">A</span></code> · one of <code class="docutils literal notranslate"><span class="pre">A/N/C</span></code> · essential</p>
+<p>Whiten Traces before cross-correlation: [A]ll (except for autocorr), [N]one, or only if [C]omponents are different</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-whitening-type">
+<dt class="sig sig-object std" id="confval-cc.whitening_type">
+<span class="sig-name descname"><span class="pre">cc.whitening_type</span></span><a class="headerlink" href="#confval-cc.whitening_type" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">B</span></code> · one of <code class="docutils literal notranslate"><span class="pre">B/PSD/HANN</span></code> · essential</p>
+<p>Type of spectral whitening function to use: [B]rutal (amplitude to 1.0), divide spectrum by its [PSD] or by band-passing the white spectrum with a hanning-window [HANN]. B and HANN normalise each component separately: for rotated components (msnoise cc rotate) use whitening=N.</p>
+<p><em>Used when whitening ≠ N.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-clip-after-whiten">
+<dt class="sig sig-object std" id="confval-cc.clip_after_whiten">
+<span class="sig-name descname"><span class="pre">cc.clip_after_whiten</span></span><a class="headerlink" href="#confval-cc.clip_after_whiten" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Do the clipping (winsorizing) after whitening?</p>
+<p><em>Used when winsorizing ≠ 0.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-stack-method">
+<dt class="sig sig-object std" id="confval-cc.stack_method">
+<span class="sig-name descname"><span class="pre">cc.stack_method</span></span><a class="headerlink" href="#confval-cc.stack_method" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">linear</span></code> · one of <code class="docutils literal notranslate"><span class="pre">linear/pws/tfpws</span></code></p>
+<p>Stack Method: Linear Mean or Phase Weighted Stack or Time-Frequency Phase Weighted Stack</p>
+<p><em>Used when keep_days = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-pws-timegate">
+<dt class="sig sig-object std" id="confval-cc.pws_timegate">
+<span class="sig-name descname"><span class="pre">cc.pws_timegate</span></span><a class="headerlink" href="#confval-cc.pws_timegate" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">10.0</span></code></p>
+<p>If <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> =’pws’, width of the smoothing (in seconds)</p>
+<p><em>Used when stack_method = pws.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-pws-power">
+<dt class="sig sig-object std" id="confval-cc.pws_power">
+<span class="sig-name descname"><span class="pre">cc.pws_power</span></span><a class="headerlink" href="#confval-cc.pws_power" title="Link to this definition"></a></dt>
+<dd><p>float · default <code class="docutils literal notranslate"><span class="pre">2.0</span></code></p>
+<p>If <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> is <code class="docutils literal notranslate"><span class="pre">pws</span></code> or <code class="docutils literal notranslate"><span class="pre">tfpws</span></code>, power of the coherence weight</p>
+<p><em>Used when stack_method = pws or tfpws.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-tfpws-nscales">
+<dt class="sig sig-object std" id="confval-cc.tfpws_nscales">
+<span class="sig-name descname"><span class="pre">cc.tfpws_nscales</span></span><a class="headerlink" href="#confval-cc.tfpws_nscales" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">20</span></code></p>
+<p>Number of log-spaced CWT scales for tf-PWS daily stacking (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = tfpws only)</p>
+<p><em>Used when stack_method = tfpws.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-components-to-compute">
+<dt class="sig sig-object std" id="confval-cc.components_to_compute">
+<span class="sig-name descname"><span class="pre">cc.components_to_compute</span></span><a class="headerlink" href="#confval-cc.components_to_compute" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">ZZ</span></code> · essential</p>
+<p>Components correlated between two stations, comma separated (ZZ, ZE, …, NN). For R/T, compute all 9 Z/E/N pairs and set <code class="docutils literal notranslate"><span class="pre">rotation_components</span></code>.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-cc-type">
+<dt class="sig sig-object std" id="confval-cc.cc_type">
+<span class="sig-name descname"><span class="pre">cc.cc_type</span></span><a class="headerlink" href="#confval-cc.cc_type" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">CC</span></code> · one of <code class="docutils literal notranslate"><span class="pre">CC/PCC</span></code></p>
+<p>Correlation type: CC, classical FFT correlation; PCC, phase cross-correlation (FastPCC PCC2, Ventosa et al.), amplitude-independent.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-components-to-compute-single-station">
+<dt class="sig sig-object std" id="confval-cc.components_to_compute_single_station">
+<span class="sig-name descname"><span class="pre">cc.components_to_compute_single_station</span></span><a class="headerlink" href="#confval-cc.components_to_compute_single_station" title="Link to this definition"></a></dt>
+<dd><p>str · essential</p>
+<p>Components correlated within one station: ZZ, EE, NN are autocorrelations, ZE, ZN, EN… cross-components. Empty: no single-station correlation.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-cc-type-single-station-ac">
+<dt class="sig sig-object std" id="confval-cc.cc_type_single_station_AC">
+<span class="sig-name descname"><span class="pre">cc.cc_type_single_station_AC</span></span><a class="headerlink" href="#confval-cc.cc_type_single_station_AC" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">CC</span></code> · one of <code class="docutils literal notranslate"><span class="pre">CC/PCC</span></code></p>
+<p>Correlation type for auto-correlations (same choices as <code class="docutils literal notranslate"><span class="pre">cc_type</span></code>).</p>
+<p><em>Used when components_to_compute_single_station is set.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-cc-type-single-station-sc">
+<dt class="sig sig-object std" id="confval-cc.cc_type_single_station_SC">
+<span class="sig-name descname"><span class="pre">cc.cc_type_single_station_SC</span></span><a class="headerlink" href="#confval-cc.cc_type_single_station_SC" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">CC</span></code> · one of <code class="docutils literal notranslate"><span class="pre">CC/PCC</span></code></p>
+<p>Cross-Correlation type for Cross-Components (same as for cc_type: CC or PCC)</p>
+<p><em>Used when components_to_compute_single_station is set.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-keep-all">
+<dt class="sig sig-object std" id="confval-cc.keep_all">
+<span class="sig-name descname"><span class="pre">cc.keep_all</span></span><a class="headerlink" href="#confval-cc.keep_all" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Keep all cross-corr (length: <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code>)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-keep-days">
+<dt class="sig sig-object std" id="confval-cc.keep_days">
+<span class="sig-name descname"><span class="pre">cc.keep_days</span></span><a class="headerlink" href="#confval-cc.keep_days" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Write the daily CCFs (all windows of a day stacked). The stack and reference steps read them: keep Y.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-cc-taper-fraction">
+<dt class="sig sig-object std" id="confval-cc.cc_taper_fraction">
+<span class="sig-name descname"><span class="pre">cc.cc_taper_fraction</span></span><a class="headerlink" href="#confval-cc.cc_taper_fraction" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.04</span></code></p>
+<p>Fraction of each trace to taper (cosine) before cross-correlation. Applied symmetrically to both ends. Standard seismological convention is 0.04 (4%). Range: 0.0 (no taper) to 0.5 (full Hann window).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-rotation-components">
+<dt class="sig sig-object std" id="confval-cc.rotation_components">
+<span class="sig-name descname"><span class="pre">cc.rotation_components</span></span><a class="headerlink" href="#confval-cc.rotation_components" title="Link to this definition"></a></dt>
+<dd><p>str</p>
+<p>Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-rotation-azimuth-single-station">
+<dt class="sig sig-object std" id="confval-cc.rotation_azimuth_single_station">
+<span class="sig-name descname"><span class="pre">cc.rotation_azimuth_single_station</span></span><a class="headerlink" href="#confval-cc.rotation_azimuth_single_station" title="Link to this definition"></a></dt>
+<dd><p>° · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p>
+<p>Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation</p>
+<p><em>Used when rotation_components is set.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-whitening-psd-share">
+<dt class="sig sig-object std" id="confval-cc.whitening_psd_share">
+<span class="sig-name descname"><span class="pre">cc.whitening_psd_share</span></span><a class="headerlink" href="#confval-cc.whitening_psd_share" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">ZEN</span></code> · one of <code class="docutils literal notranslate"><span class="pre">ZEN/EN</span></code></p>
+<p>Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing)</p>
+<p><em>Used when whitening ≠ N and whitening_type = PSD.</em></p>
+</dd></dl>
+
+</section>
+<section id="filters">
+<span id="filter-params"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Filters</a><a class="headerlink" href="#filters" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">filter</span></code></p>
+<dl class="std confval" id="param-filter-freqmin">
+<dt class="sig sig-object std" id="confval-filter.freqmin">
+<span class="sig-name descname"><span class="pre">filter.freqmin</span></span><a class="headerlink" href="#confval-filter.freqmin" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code> · essential</p>
+<p>Low corner of the band (Hz). The CCFs are whitened and filtered in this band; MWCS / wavelet bands must lie inside it.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-filter-freqmax">
+<dt class="sig sig-object std" id="confval-filter.freqmax">
+<span class="sig-name descname"><span class="pre">filter.freqmax</span></span><a class="headerlink" href="#confval-filter.freqmax" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">1.0</span></code> · essential</p>
+<p>High corner of the band (Hz); below <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code>/2.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-filter-cc">
+<dt class="sig sig-object std" id="confval-filter.CC">
+<span class="sig-name descname"><span class="pre">filter.CC</span></span><a class="headerlink" href="#confval-filter.CC" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Compute cross-correlation between different stations</p>
+</dd></dl>
+
+<dl class="std confval" id="param-filter-sc">
+<dt class="sig sig-object std" id="confval-filter.SC">
+<span class="sig-name descname"><span class="pre">filter.SC</span></span><a class="headerlink" href="#confval-filter.SC" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Compute cross-correlation between different components of same station</p>
+</dd></dl>
+
+<dl class="std confval" id="param-filter-ac">
+<dt class="sig sig-object std" id="confval-filter.AC">
+<span class="sig-name descname"><span class="pre">filter.AC</span></span><a class="headerlink" href="#confval-filter.AC" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Compute auto-correlation from single station components</p>
+</dd></dl>
+
+</section>
+<section id="moving-stack">
+<span id="stack-params"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">Moving Stack</a><a class="headerlink" href="#moving-stack" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">stack</span></code></p>
+<dl class="std confval" id="param-stack-stack-method">
+<dt class="sig sig-object std" id="confval-stack.stack_method">
+<span class="sig-name descname"><span class="pre">stack.stack_method</span></span><a class="headerlink" href="#confval-stack.stack_method" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">linear</span></code> · one of <code class="docutils literal notranslate"><span class="pre">linear/pws/tfpws</span></code> · essential</p>
+<p>Stack Method: Linear Mean or Phase Weighted Stack</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stack-pws-timegate">
+<dt class="sig sig-object std" id="confval-stack.pws_timegate">
+<span class="sig-name descname"><span class="pre">stack.pws_timegate</span></span><a class="headerlink" href="#confval-stack.pws_timegate" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">10.0</span></code></p>
+<p>If <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> =’pws’, width of the smoothing (in seconds)</p>
+<p><em>Used when stack_method = pws.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-stack-pws-power">
+<dt class="sig sig-object std" id="confval-stack.pws_power">
+<span class="sig-name descname"><span class="pre">stack.pws_power</span></span><a class="headerlink" href="#confval-stack.pws_power" title="Link to this definition"></a></dt>
+<dd><p>float · default <code class="docutils literal notranslate"><span class="pre">2.0</span></code></p>
+<p>If <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> =”pws”, Power of the Weighting</p>
+<p><em>Used when stack_method = pws or tfpws.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-stack-mov-stack">
+<dt class="sig sig-object std" id="confval-stack.mov_stack">
+<span class="sig-name descname"><span class="pre">stack.mov_stack</span></span><a class="headerlink" href="#confval-stack.mov_stack" title="Link to this definition"></a></dt>
+<dd><p>timedelta · eval · default <code class="docutils literal notranslate"><span class="pre">(('1D','1D'))</span></code> · essential</p>
+<p>A list of two parameters: the time to “roll” over (default 1 day) and the granularity (step) of the resulting stacked CCFs (default 1 day) to stack for the Moving-window stacks. This can be a list of tuples, e.g. ((‘1d’,’1d’),(‘2d’,’1d’)) corresponds to the MSNoise 1.6 “1,2” before. Time deltas can be anything pandas can interpret (“d”, “min”, “sec”, etc).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stack-wienerfilt">
+<dt class="sig sig-object std" id="confval-stack.wienerfilt">
+<span class="sig-name descname"><span class="pre">stack.wienerfilt</span></span><a class="headerlink" href="#confval-stack.wienerfilt" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Y: 2-D Wiener filter on the CCF image (date × lag) before stacking, to reduce incoherent noise.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stack-wiener-mlen">
+<dt class="sig sig-object std" id="confval-stack.wiener_mlen">
+<span class="sig-name descname"><span class="pre">stack.wiener_mlen</span></span><a class="headerlink" href="#confval-stack.wiener_mlen" title="Link to this definition"></a></dt>
+<dd><p>timedelta · str · default <code class="docutils literal notranslate"><span class="pre">24h</span></code></p>
+<p>Wiener smoothing length along the dates (time delta, e.g. 24h).</p>
+<p><em>Used when wienerfilt = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-stack-wiener-nlen">
+<dt class="sig sig-object std" id="confval-stack.wiener_nlen">
+<span class="sig-name descname"><span class="pre">stack.wiener_nlen</span></span><a class="headerlink" href="#confval-stack.wiener_nlen" title="Link to this definition"></a></dt>
+<dd><p>timedelta · str · default <code class="docutils literal notranslate"><span class="pre">0.5s</span></code></p>
+<p>Wiener smoothing length along the lags (time delta, e.g. 0.5s).</p>
+<p><em>Used when wienerfilt = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-stack-tfpws-nscales">
+<dt class="sig sig-object std" id="confval-stack.tfpws_nscales">
+<span class="sig-name descname"><span class="pre">stack.tfpws_nscales</span></span><a class="headerlink" href="#confval-stack.tfpws_nscales" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">20</span></code></p>
+<p>Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = tfpws only)</p>
+<p><em>Used when stack_method = tfpws.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-stack-wiener-mode">
+<dt class="sig sig-object std" id="confval-stack.wiener_mode">
+<span class="sig-name descname"><span class="pre">stack.wiener_mode</span></span><a class="headerlink" href="#confval-stack.wiener_mode" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">scipy</span></code> · one of <code class="docutils literal notranslate"><span class="pre">scipy/adaptive</span></code></p>
+<p>Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)</p>
+<p><em>Used when wienerfilt = Y.</em></p>
+</dd></dl>
+
+</section>
+<section id="reference-stack">
+<span id="refstack-params"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Reference Stack</a><a class="headerlink" href="#reference-stack" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">refstack</span></code></p>
+<dl class="std confval" id="param-refstack-ref-begin">
+<dt class="sig sig-object std" id="confval-refstack.ref_begin">
+<span class="sig-name descname"><span class="pre">refstack.ref_begin</span></span><a class="headerlink" href="#confval-refstack.ref_begin" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code> · essential</p>
+<p>Start of REF period. Absolute date (YYYY-MM-DD) OR negative integer for rolling-index mode (e.g. -5 means 5 windows before current)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-refstack-ref-end">
+<dt class="sig sig-object std" id="confval-refstack.ref_end">
+<span class="sig-name descname"><span class="pre">refstack.ref_end</span></span><a class="headerlink" href="#confval-refstack.ref_end" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code> · essential</p>
+<p>End of REF period. Absolute date (YYYY-MM-DD) OR negative integer, inclusive (-1 = previous window; 0 is treated as -1). With moving stacks longer than their step, use ref_end &lt;= -(window/step) to keep the current days out of the reference. Must be &gt;= ref_begin.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-refstack-stack-method">
+<dt class="sig sig-object std" id="confval-refstack.stack_method">
+<span class="sig-name descname"><span class="pre">refstack.stack_method</span></span><a class="headerlink" href="#confval-refstack.stack_method" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">linear</span></code> · one of <code class="docutils literal notranslate"><span class="pre">linear/pws/tfpws</span></code> · essential</p>
+<p>Stack method for REF computation (Mode A only)</p>
+<p><em>Used when ref_begin is not negative.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-refstack-pws-timegate">
+<dt class="sig sig-object std" id="confval-refstack.pws_timegate">
+<span class="sig-name descname"><span class="pre">refstack.pws_timegate</span></span><a class="headerlink" href="#confval-refstack.pws_timegate" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">10.0</span></code></p>
+<p>If stack_method=pws: smoothing width in seconds (Mode A only)</p>
+<p><em>Used when stack_method = pws.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-refstack-pws-power">
+<dt class="sig sig-object std" id="confval-refstack.pws_power">
+<span class="sig-name descname"><span class="pre">refstack.pws_power</span></span><a class="headerlink" href="#confval-refstack.pws_power" title="Link to this definition"></a></dt>
+<dd><p>float · default <code class="docutils literal notranslate"><span class="pre">2.0</span></code></p>
+<p>If stack_method=pws: power of the weighting (Mode A only)</p>
+<p><em>Used when stack_method = pws or tfpws.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-refstack-wienerfilt">
+<dt class="sig sig-object std" id="confval-refstack.wienerfilt">
+<span class="sig-name descname"><span class="pre">refstack.wienerfilt</span></span><a class="headerlink" href="#confval-refstack.wienerfilt" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Apply Wiener filter to daily CCFs before REF stacking (Mode A only). Y/N</p>
+<p><em>Used when ref_begin is not negative.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-refstack-wiener-mlen">
+<dt class="sig sig-object std" id="confval-refstack.wiener_mlen">
+<span class="sig-name descname"><span class="pre">refstack.wiener_mlen</span></span><a class="headerlink" href="#confval-refstack.wiener_mlen" title="Link to this definition"></a></dt>
+<dd><p>timedelta · str · default <code class="docutils literal notranslate"><span class="pre">24h</span></code></p>
+<p>Wiener smoothing along date axis (time delta, e.g. 24h)</p>
+<p><em>Used when wienerfilt = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-refstack-wiener-nlen">
+<dt class="sig sig-object std" id="confval-refstack.wiener_nlen">
+<span class="sig-name descname"><span class="pre">refstack.wiener_nlen</span></span><a class="headerlink" href="#confval-refstack.wiener_nlen" title="Link to this definition"></a></dt>
+<dd><p>timedelta · str · default <code class="docutils literal notranslate"><span class="pre">0.5s</span></code></p>
+<p>Wiener smoothing along lag-time axis (time delta, e.g. 0.5s)</p>
+<p><em>Used when wienerfilt = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-refstack-tfpws-nscales">
+<dt class="sig sig-object std" id="confval-refstack.tfpws_nscales">
+<span class="sig-name descname"><span class="pre">refstack.tfpws_nscales</span></span><a class="headerlink" href="#confval-refstack.tfpws_nscales" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">20</span></code></p>
+<p>Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = tfpws only)</p>
+<p><em>Used when stack_method = tfpws.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-refstack-wiener-mode">
+<dt class="sig sig-object std" id="confval-refstack.wiener_mode">
+<span class="sig-name descname"><span class="pre">refstack.wiener_mode</span></span><a class="headerlink" href="#confval-refstack.wiener_mode" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">scipy</span></code> · one of <code class="docutils literal notranslate"><span class="pre">scipy/adaptive</span></code></p>
+<p>Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)</p>
+<p><em>Used when wienerfilt = Y.</em></p>
+</dd></dl>
+
+</section>
+<section id="mwcs">
+<span id="mwcs-params"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">MWCS</a><a class="headerlink" href="#mwcs" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">mwcs</span></code></p>
+<dl class="std confval" id="param-mwcs-freqmin">
+<dt class="sig sig-object std" id="confval-mwcs.freqmin">
+<span class="sig-name descname"><span class="pre">mwcs.freqmin</span></span><a class="headerlink" href="#confval-mwcs.freqmin" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code> · essential</p>
+<p>Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-freqmax">
+<dt class="sig sig-object std" id="confval-mwcs.freqmax">
+<span class="sig-name descname"><span class="pre">mwcs.freqmax</span></span><a class="headerlink" href="#confval-mwcs.freqmax" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">1.0</span></code> · essential</p>
+<p>High end of the MWCS band (Hz). Inside the filter band.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-mwcs-wlen">
+<dt class="sig sig-object std" id="confval-mwcs.mwcs_wlen">
+<span class="sig-name descname"><span class="pre">mwcs.mwcs_wlen</span></span><a class="headerlink" href="#confval-mwcs.mwcs_wlen" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">12.0</span></code> · essential</p>
+<p>Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-mwcs-step">
+<dt class="sig sig-object std" id="confval-mwcs.mwcs_step">
+<span class="sig-name descname"><span class="pre">mwcs.mwcs_step</span></span><a class="headerlink" href="#confval-mwcs.mwcs_step" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">2.0</span></code> · essential</p>
+<p>Step between MWCS windows (s). Smaller than <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> for overlapping windows.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-mwcs-whiten">
+<dt class="sig sig-object std" id="confval-mwcs.mwcs_whiten">
+<span class="sig-name descname"><span class="pre">mwcs.mwcs_whiten</span></span><a class="headerlink" href="#confval-mwcs.mwcs_whiten" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the MWCS band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see <a class="reference internal" href="workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-mwcs-whiten-smooth">
+<dt class="sig sig-object std" id="confval-mwcs.mwcs_whiten_smooth">
+<span class="sig-name descname"><span class="pre">mwcs.mwcs_whiten_smooth</span></span><a class="headerlink" href="#confval-mwcs.mwcs_whiten_smooth" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code></p>
+<p>Width of the spectral smoothing and of the band edges, as a fraction of the MWCS band.</p>
+<p><em>Used when mwcs_whiten = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-mwcs-whiten-mute">
+<dt class="sig sig-object std" id="confval-mwcs.mwcs_whiten_mute">
+<span class="sig-name descname"><span class="pre">mwcs.mwcs_whiten_mute</span></span><a class="headerlink" href="#confval-mwcs.mwcs_whiten_mute" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code></p>
+<p>Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>.</p>
+<p><em>Used when mwcs_whiten = Y.</em></p>
+</dd></dl>
+
+</section>
+<section id="mwcs-dt-t">
+<span id="mwcs-dtt-params"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">MWCS dt/t</a><a class="headerlink" href="#mwcs-dt-t" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code></p>
+<dl class="std confval" id="param-mwcs-dtt-dtt-minlag">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_minlag">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_minlag</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_minlag" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code> · essential</p>
+<p>Start of the lag window (s): with <code class="docutils literal notranslate"><span class="pre">dtt_lag</span></code> = dynamic (default), the margin after the direct wave (distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + this; autocorrelations start here); with static, the start itself.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dtt-width">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_width">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_width</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_width" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">30.0</span></code> · essential</p>
+<p>Length of the lag window (s), from its start.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dtt-lag">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_lag">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_lag</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_lag" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> · one of <code class="docutils literal notranslate"><span class="pre">static/dynamic</span></code> · essential</p>
+<p>dynamic (default): window starts <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code> after the direct wave, at interstation distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code> for every pair.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dtt-v">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_v">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_v</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_v" title="Link to this definition"></a></dt>
+<dd><p>km/s · float · default <code class="docutils literal notranslate"><span class="pre">1.0</span></code> · essential</p>
+<p>Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.</p>
+<p><em>Used when dtt_lag = dynamic.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dtt-sides">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_sides">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_sides</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_sides" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">both</span></code> · one of <code class="docutils literal notranslate"><span class="pre">both/left/right</span></code> · essential</p>
+<p>Lags used for the fit: both, left (negative lags) or right (positive lags).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dtt-mincoh">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_mincoh">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_mincoh</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_mincoh" title="Link to this definition"></a></dt>
+<dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.65</span></code> · essential</p>
+<p>MWCS windows with a lower coherence are left out of the dt/t fit (0–1).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dtt-maxerr">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_maxerr">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_maxerr</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_maxerr" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code> · essential</p>
+<p>MWCS windows with a larger delay error are left out of the dt/t fit (s).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dtt-maxdtt">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_maxdtt">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_maxdtt</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_maxdtt" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.02</span></code> · essential</p>
+<p>MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).</p>
+</dd></dl>
+
+</section>
+<section id="mwcs-dv-v-aggregate">
+<span id="mwcs-dtt-dvv-params"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">MWCS dv/v Aggregate</a><a class="headerlink" href="#mwcs-dv-v-aggregate" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">mwcs_dtt_dvv</span></code></p>
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-split-pair-type">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_split_pair_type">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_split_pair_type</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_split_pair_type" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-split-components">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_split_components">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_split_components</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_split_components" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Split dv/v by component pair (ZZ/RR/TT/etc) separately.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-cc-value">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_cc_value">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_cc_value</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_cc_value" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">m</span></code> · one of <code class="docutils literal notranslate"><span class="pre">m/m0</span></code></p>
+<p>dv/v column to use for CC (inter-station) pairs. m=free-intercept slope; m0=forced-through-zero slope.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-cc-error">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_cc_error">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_cc_error</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_cc_error" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">em</span></code> · one of <code class="docutils literal notranslate"><span class="pre">em/em0</span></code></p>
+<p>Error column for CC pairs. Must match dvv_cc_value: em for m; em0 for m0.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-sc-value">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_sc_value">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_sc_value</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_sc_value" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">m0</span></code> · one of <code class="docutils literal notranslate"><span class="pre">m/m0</span></code></p>
+<p>dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-sc-error">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_sc_error">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_sc_error</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_sc_error" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">em0</span></code> · one of <code class="docutils literal notranslate"><span class="pre">em/em0</span></code></p>
+<p>Error column for SC (cross-component, same station) pairs: em for m, em0 for m0.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-ac-value">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_ac_value">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_ac_value</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_ac_value" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">m0</span></code> · one of <code class="docutils literal notranslate"><span class="pre">m/m0</span></code></p>
+<p>dv/v column for AC (autocorrelation) pairs. m0 recommended: no clock error expected.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-ac-error">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_ac_error">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_ac_error</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_ac_error" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">em0</span></code> · one of <code class="docutils literal notranslate"><span class="pre">em/em0</span></code></p>
+<p>Error column for AC (autocorrelation) pairs: em for m, em0 for m0.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-quality-min">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_quality_min">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_quality_min</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_quality_min" title="Link to this definition"></a></dt>
+<dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code> · essential</p>
+<p>Minimum mean coherence (mcoh) to include a pair at a given time step. Set to 0 to disable.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-weighted-mean">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_weighted_mean">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_weighted_mean</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_weighted_mean" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Compute 1/error^2 weighted mean across pairs.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-trimmed-mean">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_trimmed_mean">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_trimmed_mean</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_trimmed_mean" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-trim-limit">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_trim_limit">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_trim_limit</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_trim_limit" title="Link to this definition"></a></dt>
+<dd><p>σ · float · default <code class="docutils literal notranslate"><span class="pre">3.0</span></code></p>
+<p>Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.</p>
+<p><em>Used when dvv_trimmed_mean = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-percentiles">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_percentiles">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_percentiles</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_percentiles" title="Link to this definition"></a></dt>
+<dd><p>% · str · default <code class="docutils literal notranslate"><span class="pre">5,25,75,95</span></code></p>
+<p>Comma-separated list of percentiles to save (e.g. 5,25,75,95).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-output-percent">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_output_percent">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_output_percent</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_output_percent" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Output dv/v in percent (multiply slope by 100). If N output as fraction.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-reconstruct">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_reconstruct">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_reconstruct" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N/deconvolve</span></code> · essential</p>
+<p>With a rolling reference (refstack.ref_begin &lt; 0): Y = invert the measurements (each made against the mean of previous windows) into a dv/v series, as a fixed reference would give; deconvolve = also remove the moving-stack smoothing (ill-posed, relies on dvv_reconstruct_smooth); N = keep the relative measurements. No effect with a fixed reference.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-reconstruct-smooth">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_reconstruct_smooth">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_smooth</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_reconstruct_smooth" title="Link to this definition"></a></dt>
+<dd><p>float · default <code class="docutils literal notranslate"><span class="pre">0.01</span></code></p>
+<p>Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical.</p>
+<p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-reconstruct-anchor">
+<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_reconstruct_anchor">
+<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_anchor</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_reconstruct_anchor" title="Link to this definition"></a></dt>
+<dd><p>str</p>
+<p>Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair’s whole series = 0. Use the same period for all pairs to compare them.</p>
+<p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
+</dd></dl>
+
+</section>
+<section id="stretching">
+<span id="stretching-params"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">Stretching</a><a class="headerlink" href="#stretching" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">stretching</span></code></p>
+<dl class="std confval" id="param-stretching-stretching-minlag">
+<dt class="sig sig-object std" id="confval-stretching.stretching_minlag">
+<span class="sig-name descname"><span class="pre">stretching.stretching_minlag</span></span><a class="headerlink" href="#confval-stretching.stretching_minlag" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code> · essential</p>
+<p>Start of the lag window (s): with <code class="docutils literal notranslate"><span class="pre">stretching_lag</span></code> = dynamic (default), the margin after the direct wave (distance / <code class="docutils literal notranslate"><span class="pre">stretching_v</span></code> + this; autocorrelations start here); with static, the start itself.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-stretching-width">
+<dt class="sig sig-object std" id="confval-stretching.stretching_width">
+<span class="sig-name descname"><span class="pre">stretching.stretching_width</span></span><a class="headerlink" href="#confval-stretching.stretching_width" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">30.0</span></code> · essential</p>
+<p>Length of the lag window (s), from its start.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-stretching-lag">
+<dt class="sig sig-object std" id="confval-stretching.stretching_lag">
+<span class="sig-name descname"><span class="pre">stretching.stretching_lag</span></span><a class="headerlink" href="#confval-stretching.stretching_lag" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> · one of <code class="docutils literal notranslate"><span class="pre">static/dynamic</span></code> · essential</p>
+<p>dynamic (default): window starts <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code> after the direct wave, at interstation distance / <code class="docutils literal notranslate"><span class="pre">stretching_v</span></code> + <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code> for every pair.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-stretching-v">
+<dt class="sig sig-object std" id="confval-stretching.stretching_v">
+<span class="sig-name descname"><span class="pre">stretching.stretching_v</span></span><a class="headerlink" href="#confval-stretching.stretching_v" title="Link to this definition"></a></dt>
+<dd><p>km/s · float · default <code class="docutils literal notranslate"><span class="pre">1.0</span></code> · essential</p>
+<p>Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.</p>
+<p><em>Used when stretching_lag = dynamic.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-stretching-sides">
+<dt class="sig sig-object std" id="confval-stretching.stretching_sides">
+<span class="sig-name descname"><span class="pre">stretching.stretching_sides</span></span><a class="headerlink" href="#confval-stretching.stretching_sides" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">both</span></code> · one of <code class="docutils literal notranslate"><span class="pre">both/left/right</span></code> · essential</p>
+<p>Lags compared: both, left (negative lags) or right (positive lags).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-stretching-max">
+<dt class="sig sig-object std" id="confval-stretching.stretching_max">
+<span class="sig-name descname"><span class="pre">stretching.stretching_max</span></span><a class="headerlink" href="#confval-stretching.stretching_max" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.02</span></code> · essential</p>
+<p>Largest stretching tested, ± fraction (0.01 = ±1 %). A dv/v beyond it is not found.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-stretching-nsteps">
+<dt class="sig sig-object std" id="confval-stretching.stretching_nsteps">
+<span class="sig-name descname"><span class="pre">stretching.stretching_nsteps</span></span><a class="headerlink" href="#confval-stretching.stretching_nsteps" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">1000</span></code> · essential</p>
+<p>Number of stretching values tested between −max and +max (resolution 2·max/(nsteps−1)).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-stretching-whiten">
+<dt class="sig sig-object std" id="confval-stretching.stretching_whiten">
+<span class="sig-name descname"><span class="pre">stretching.stretching_whiten</span></span><a class="headerlink" href="#confval-stretching.stretching_whiten" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the filter band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum and the spurious dv/v of a change of the noise spectrum (see <a class="reference internal" href="workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-stretching-whiten-smooth">
+<dt class="sig sig-object std" id="confval-stretching.stretching_whiten_smooth">
+<span class="sig-name descname"><span class="pre">stretching.stretching_whiten_smooth</span></span><a class="headerlink" href="#confval-stretching.stretching_whiten_smooth" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code></p>
+<p>Width of the spectral smoothing and of the band edges, as a fraction of the filter band.</p>
+<p><em>Used when stretching_whiten = Y.</em></p>
+</dd></dl>
+
+</section>
+<section id="stretching-dv-v-aggregate">
+<span id="stretching-dvv-params"></span><h2><a class="toc-backref" href="#id11" role="doc-backlink">Stretching dv/v Aggregate</a><a class="headerlink" href="#stretching-dv-v-aggregate" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">stretching_dvv</span></code></p>
+<dl class="std confval" id="param-stretching-dvv-dvv-split-pair-type">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_split_pair_type">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_split_pair_type</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_split_pair_type" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-split-components">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_split_components">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_split_components</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_split_components" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Split dv/v by component pair (ZZ/RR/TT/etc) separately.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-quality-min">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_quality_min">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_quality_min</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_quality_min" title="Link to this definition"></a></dt>
+<dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.65</span></code> · essential</p>
+<p>Minimum cross-correlation coefficient (Coeff) between stretched reference and data. Pairs below this threshold at a given time step are excluded.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-weighted-mean">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_weighted_mean">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_weighted_mean</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_weighted_mean" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Compute 1/Error^2 weighted mean across pairs. Error is the half-width at full maximum of the Gaussian fit.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-trimmed-mean">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_trimmed_mean">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_trimmed_mean</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_trimmed_mean" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-trim-limit">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_trim_limit">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_trim_limit</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_trim_limit" title="Link to this definition"></a></dt>
+<dd><p>σ · float · default <code class="docutils literal notranslate"><span class="pre">3.0</span></code></p>
+<p>Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.</p>
+<p><em>Used when dvv_trimmed_mean = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-percentiles">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_percentiles">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_percentiles</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_percentiles" title="Link to this definition"></a></dt>
+<dd><p>% · str · default <code class="docutils literal notranslate"><span class="pre">5,25,75,95</span></code></p>
+<p>Comma-separated list of percentiles to save (e.g. 5,25,75,95).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-output-percent">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_output_percent">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_output_percent</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_output_percent" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Output dv/v in percent: dv/v(%) = (Delta-1)*100. If N output as raw Delta-1 fraction.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-reconstruct">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_reconstruct">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_reconstruct</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_reconstruct" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N/deconvolve</span></code> · essential</p>
+<p>With a rolling reference (refstack.ref_begin &lt; 0): Y = invert the measurements (each made against the mean of previous windows) into a dv/v series, as a fixed reference would give; deconvolve = also remove the moving-stack smoothing (ill-posed, relies on dvv_reconstruct_smooth); N = keep the relative measurements. No effect with a fixed reference.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-reconstruct-smooth">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_reconstruct_smooth">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_reconstruct_smooth</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_reconstruct_smooth" title="Link to this definition"></a></dt>
+<dd><p>float · default <code class="docutils literal notranslate"><span class="pre">0.01</span></code></p>
+<p>Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical.</p>
+<p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-dvv-dvv-reconstruct-anchor">
+<dt class="sig sig-object std" id="confval-stretching_dvv.dvv_reconstruct_anchor">
+<span class="sig-name descname"><span class="pre">stretching_dvv.dvv_reconstruct_anchor</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_reconstruct_anchor" title="Link to this definition"></a></dt>
+<dd><p>str</p>
+<p>Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair’s whole series = 0. Use the same period for all pairs to compare them.</p>
+<p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
+</dd></dl>
+
+</section>
+<section id="wavelet-coherence">
+<span id="wavelet-params"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Wavelet Coherence</a><a class="headerlink" href="#wavelet-coherence" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">wavelet</span></code></p>
+<dl class="std confval" id="param-wavelet-wct-freqmin">
+<dt class="sig sig-object std" id="confval-wavelet.wct_freqmin">
+<span class="sig-name descname"><span class="pre">wavelet.wct_freqmin</span></span><a class="headerlink" href="#confval-wavelet.wct_freqmin" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code> · essential</p>
+<p>Low end of the wavelet band (Hz). Inside the filter band.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-freqmax">
+<dt class="sig sig-object std" id="confval-wavelet.wct_freqmax">
+<span class="sig-name descname"><span class="pre">wavelet.wct_freqmax</span></span><a class="headerlink" href="#confval-wavelet.wct_freqmax" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">1.0</span></code> · essential</p>
+<p>High end of the wavelet band (Hz). Inside the filter band.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-ns">
+<dt class="sig sig-object std" id="confval-wavelet.wct_ns">
+<span class="sig-name descname"><span class="pre">wavelet.wct_ns</span></span><a class="headerlink" href="#confval-wavelet.wct_ns" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">5</span></code> · essential</p>
+<p>Smoothing of the coherence across frequency: number of neighbouring frequencies of the grid averaged (linear grid: a fixed width in Hz; log grid: 1/wct_vpo octave each).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-nt">
+<dt class="sig sig-object std" id="confval-wavelet.wct_nt">
+<span class="sig-name descname"><span class="pre">wavelet.wct_nt</span></span><a class="headerlink" href="#confval-wavelet.wct_nt" title="Link to this definition"></a></dt>
+<dd><p>float · default <code class="docutils literal notranslate"><span class="pre">0.25</span></code> · essential</p>
+<p>Smoothing of the coherence along time: Gaussian of standard deviation √(2·nt) × scale (0.25 as MATLAB wcoherence). Larger is smoother but mixes neighbouring lags: nt = 5 underestimated dv/v by ~20 % on synthetic tests.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-vpo">
+<dt class="sig sig-object std" id="confval-wavelet.wct_vpo">
+<span class="sig-name descname"><span class="pre">wavelet.wct_vpo</span></span><a class="headerlink" href="#confval-wavelet.wct_vpo" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">12</span></code></p>
+<p>Voices per octave of the log frequency grid (10–16 are usual for ambient-noise WCT).</p>
+<p><em>Used when wct_freq_grid = log.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-freq-grid">
+<dt class="sig sig-object std" id="confval-wavelet.wct_freq_grid">
+<span class="sig-name descname"><span class="pre">wavelet.wct_freq_grid</span></span><a class="headerlink" href="#confval-wavelet.wct_freq_grid" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">linear</span></code> · one of <code class="docutils literal notranslate"><span class="pre">linear/log</span></code></p>
+<p>Frequency grid of the WCT: linear (wct_nptsfreq points) or log (wct_vpo per octave, as MATLAB/Mao et al. 2020). The wavelet dv/v averages over these frequencies: linear puts most points at high frequency, which scatter less, so the averaged dv/v is smoother; log weights every octave the same, so the noisier low frequencies count more (consider dvv_freq_agg = median).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-nptsfreq">
+<dt class="sig sig-object std" id="confval-wavelet.wct_nptsfreq">
+<span class="sig-name descname"><span class="pre">wavelet.wct_nptsfreq</span></span><a class="headerlink" href="#confval-wavelet.wct_nptsfreq" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">100</span></code></p>
+<p>Number of evenly spaced frequencies of the linear grid between wct_freqmin and wct_freqmax.</p>
+<p><em>Used when wct_freq_grid = linear.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-norm">
+<dt class="sig sig-object std" id="confval-wavelet.wct_norm">
+<span class="sig-name descname"><span class="pre">wavelet.wct_norm</span></span><a class="headerlink" href="#confval-wavelet.wct_norm" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>If the REF and CCF are normalized before computing wavelet</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wavelet-type">
+<dt class="sig sig-object std" id="confval-wavelet.wavelet_type">
+<span class="sig-name descname"><span class="pre">wavelet.wavelet_type</span></span><a class="headerlink" href="#confval-wavelet.wavelet_type" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">('Morlet',6.)</span></code></p>
+<p>Mother wavelet and its parameter, e.g. (‘Morlet’, 6.) (6 = non-dimensional central angular frequency ω0; Torrence &amp; Compo tabulate their constants for 6).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-compute-dtt">
+<dt class="sig sig-object std" id="confval-wavelet.wct_compute_dtt">
+<span class="sig-name descname"><span class="pre">wavelet.wct_compute_dtt</span></span><a class="headerlink" href="#confval-wavelet.wct_compute_dtt" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>When True (default), compute dt/t inline during the wavelet step using ALL downstream wavelet_dtt config sets, and write only the compact DTT/ERR/COH output — no intermediate WCT files are stored on disk. This eliminates ~14000x of intermediate storage (a WCT file for a single pair/component/year is ~2.5 GB compressed vs ~175 KB for DTT). Set to False to store the full WCT arrays (WXamp, Wcoh, WXdt) for inspection or to re-run wavelet_dtt separately with different parameters without recomputing the CWT.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-whiten">
+<dt class="sig sig-object std" id="confval-wavelet.wct_whiten">
+<span class="sig-name descname"><span class="pre">wavelet.wct_whiten</span></span><a class="headerlink" href="#confval-wavelet.wct_whiten" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the wavelet band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see <a class="reference internal" href="workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-wct-whiten-smooth">
+<dt class="sig sig-object std" id="confval-wavelet.wct_whiten_smooth">
+<span class="sig-name descname"><span class="pre">wavelet.wct_whiten_smooth</span></span><a class="headerlink" href="#confval-wavelet.wct_whiten_smooth" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code></p>
+<p>Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band.</p>
+<p><em>Used when wct_whiten = Y.</em></p>
+</dd></dl>
+
+</section>
+<section id="wavelet-dt-t">
+<span id="wavelet-dtt-params"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">Wavelet dt/t</a><a class="headerlink" href="#wavelet-dt-t" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code></p>
+<dl class="std confval" id="param-wavelet-dtt-wct-dtt-freqmin">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_dtt_freqmin">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_dtt_freqmin</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_dtt_freqmin" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code> · essential</p>
+<p>The lower frequency bound to compute the dv/v from the WCT</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-dtt-freqmax">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_dtt_freqmax">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_dtt_freqmax</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_dtt_freqmax" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">1.0</span></code> · essential</p>
+<p>The upper frequency bound to compute the dv/v from the WCT</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-minlag">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_minlag">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_minlag</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_minlag" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code> · essential</p>
+<p>Start of the lag window (s): with <code class="docutils literal notranslate"><span class="pre">wct_lag</span></code> = dynamic (default), the margin after the direct wave (distance / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> + this; autocorrelations start here); with static, the start itself.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-lag">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_lag">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_lag</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_lag" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> · one of <code class="docutils literal notranslate"><span class="pre">static/dynamic</span></code> · essential</p>
+<p>dynamic (default): window starts <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code> after the direct wave, at interstation distance / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> + <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code> for every pair.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-v">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_v">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_v</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_v" title="Link to this definition"></a></dt>
+<dd><p>km/s · float · default <code class="docutils literal notranslate"><span class="pre">1.0</span></code> · essential</p>
+<p>Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.</p>
+<p><em>Used when wct_lag = dynamic.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-sides">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_sides">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_sides</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_sides" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">both</span></code> · one of <code class="docutils literal notranslate"><span class="pre">both/left/right</span></code> · essential</p>
+<p>Which lags to use: both, left (negative lags) or right (positive lags)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-mincoh">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_mincoh">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_mincoh</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_mincoh" title="Link to this definition"></a></dt>
+<dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code> · essential</p>
+<p>Points with a lower wavelet coherence are left out of the dt/t fit (0–1).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-maxdtt">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_maxdtt">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_maxdtt</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_maxdtt" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.02</span></code> · essential</p>
+<p>WCT points with abs(dt/t) above this are left out of the dt/t fit (fraction; 0.02 = 2 %), as mwcs_dtt.dtt_maxdtt for MWCS. A larger dv/v is rejected: raise it for large changes.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-codacycles">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_codacycles">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_codacycles</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_codacycles" title="Link to this definition"></a></dt>
+<dd><p>periods · int · default <code class="docutils literal notranslate"><span class="pre">5</span></code> · essential</p>
+<p>Width of the lag window in periods of each frequency: lag_min … lag_min + N·period.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-min-nonzero">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_min_nonzero">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_min_nonzero</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_min_nonzero" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code></p>
+<p>Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %).</p>
+</dd></dl>
+
+</section>
+<section id="wavelet-dv-v-aggregate">
+<span id="wavelet-dtt-dvv-params"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Wavelet dv/v Aggregate</a><a class="headerlink" href="#wavelet-dv-v-aggregate" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv</span></code></p>
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-freqmin">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_freqmin">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_freqmin" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code> · essential</p>
+<p>Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-freqmax">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_freqmax">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_freqmax</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_freqmax" title="Link to this definition"></a></dt>
+<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">1.0</span></code> · essential</p>
+<p>Upper frequency bound (Hz) for dv/v extraction. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-freq-agg">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_freq_agg">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_freq_agg" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">mean</span></code> · one of <code class="docutils literal notranslate"><span class="pre">mean/median</span></code> · essential</p>
+<p>How to collapse the frequency dimension to a scalar dv/v time series: mean or median over the selected band.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-quality-min">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_quality_min">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_quality_min</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_quality_min" title="Link to this definition"></a></dt>
+<dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p>
+<p>Minimum wavelet coherence (coh) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-split-pair-type">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_split_pair_type">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_split_pair_type</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_split_pair_type" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-split-components">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_split_components">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_split_components</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_split_components" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Split dv/v by component pair (ZZ/RR/TT/etc) separately.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-weighted-mean">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_weighted_mean">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_weighted_mean</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_weighted_mean" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Compute 1/err^2 weighted mean across pairs after frequency averaging.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-trimmed-mean">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_trimmed_mean">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_trimmed_mean</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_trimmed_mean" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-trim-limit">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_trim_limit">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_trim_limit</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_trim_limit" title="Link to this definition"></a></dt>
+<dd><p>σ · float · default <code class="docutils literal notranslate"><span class="pre">3.0</span></code></p>
+<p>Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.</p>
+<p><em>Used when dvv_trimmed_mean = Y.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-percentiles">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_percentiles">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_percentiles</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_percentiles" title="Link to this definition"></a></dt>
+<dd><p>% · str · default <code class="docutils literal notranslate"><span class="pre">5,25,75,95</span></code></p>
+<p>Comma-separated list of percentiles to save (e.g. 5,25,75,95).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-output-percent">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_output_percent">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_output_percent</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_output_percent" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
+<p>Y: dv/v in percent; N: as a fraction.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-reconstruct">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_reconstruct">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_reconstruct</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_reconstruct" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N/deconvolve</span></code> · essential</p>
+<p>With a rolling reference (refstack.ref_begin &lt; 0): Y = invert the measurements (each made against the mean of previous windows) into a dv/v series, as a fixed reference would give; deconvolve = also remove the moving-stack smoothing (ill-posed, relies on dvv_reconstruct_smooth); N = keep the relative measurements. No effect with a fixed reference.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-reconstruct-smooth">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_reconstruct_smooth">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_reconstruct_smooth</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_reconstruct_smooth" title="Link to this definition"></a></dt>
+<dd><p>float · default <code class="docutils literal notranslate"><span class="pre">0.01</span></code></p>
+<p>Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical.</p>
+<p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-dvv-dvv-reconstruct-anchor">
+<dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_reconstruct_anchor">
+<span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_reconstruct_anchor</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_reconstruct_anchor" title="Link to this definition"></a></dt>
+<dd><p>str</p>
+<p>Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair’s whole series = 0. Use the same period for all pairs to compare them.</p>
+<p><em>Used when dvv_reconstruct = Y or deconvolve.</em></p>
+</dd></dl>
+
+</section>
+<section id="psd">
+<span id="psd-params"></span><h2><a class="toc-backref" href="#id15" role="doc-backlink">PSD</a><a class="headerlink" href="#psd" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">psd</span></code></p>
+<dl class="std confval" id="param-psd-psd-components">
+<dt class="sig sig-object std" id="confval-psd.psd_components">
+<span class="sig-name descname"><span class="pre">psd.psd_components</span></span><a class="headerlink" href="#confval-psd.psd_components" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code> · essential</p>
+<p>Components to process for PSD, defaults to [E,N,Z], but can be any comma separated list (e.g. ‘Z,E,N’)</p>
+</dd></dl>
+
+<dl class="std confval" id="param-psd-psd-ppsd-length">
+<dt class="sig sig-object std" id="confval-psd.psd_ppsd_length">
+<span class="sig-name descname"><span class="pre">psd.psd_ppsd_length</span></span><a class="headerlink" href="#confval-psd.psd_ppsd_length" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">3600.0</span></code> · essential</p>
+<p>Length of data segments passed to psd in seconds. In the paper by McNamara et al (2004) a value of 3600 (1 hour) was chosen. Longer segments increase the upper limit of analyzed periods but decrease the number of analyzed segments.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-psd-psd-ppsd-overlap">
+<dt class="sig sig-object std" id="confval-psd.psd_ppsd_overlap">
+<span class="sig-name descname"><span class="pre">psd.psd_ppsd_overlap</span></span><a class="headerlink" href="#confval-psd.psd_ppsd_overlap" title="Link to this definition"></a></dt>
+<dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p>
+<p>Overlap of segments passed to psd. Overlap may take values between 0 and 1 and is given as fraction of the length of one segment, e.g. <cite>psd_ppsd_length=3600</cite> and <cite>psd_ppsd_overlap=0.5</cite> result in an overlap of 1800s of the segments.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-psd-psd-ppsd-period-smoothing-width-octaves">
+<dt class="sig sig-object std" id="confval-psd.psd_ppsd_period_smoothing_width_octaves">
+<span class="sig-name descname"><span class="pre">psd.psd_ppsd_period_smoothing_width_octaves</span></span><a class="headerlink" href="#confval-psd.psd_ppsd_period_smoothing_width_octaves" title="Link to this definition"></a></dt>
+<dd><p>octaves · float · default <code class="docutils literal notranslate"><span class="pre">0.125</span></code></p>
+<p>Width of the smoothing around each central period, in octaves (1 = one full octave). Finer than ObsPy’s default (1) on purpose.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-psd-psd-ppsd-period-step-octaves">
+<dt class="sig sig-object std" id="confval-psd.psd_ppsd_period_step_octaves">
+<span class="sig-name descname"><span class="pre">psd.psd_ppsd_period_step_octaves</span></span><a class="headerlink" href="#confval-psd.psd_ppsd_period_step_octaves" title="Link to this definition"></a></dt>
+<dd><p>octaves · float · default <code class="docutils literal notranslate"><span class="pre">0.0125</span></code></p>
+<p>Step between central periods, in octaves (0.125 = one value every 1/8 octave). Finer than ObsPy’s default (0.125) on purpose.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-psd-psd-ppsd-period-limits">
+<dt class="sig sig-object std" id="confval-psd.psd_ppsd_period_limits">
+<span class="sig-name descname"><span class="pre">psd.psd_ppsd_period_limits</span></span><a class="headerlink" href="#confval-psd.psd_ppsd_period_limits" title="Link to this definition"></a></dt>
+<dd><p>s · eval · default <code class="docutils literal notranslate"><span class="pre">(0.01,100)</span></code> · essential</p>
+<p>Set custom lower and upper end of period range (e.g. <code class="docutils literal notranslate"><span class="pre">(0.01,</span> <span class="pre">100)</span></code> seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. The upper end is limited to (2^(w/2) − 2^(−w/2)) × T_seg, with w the smoothing width (octaves) and T_seg ≈ psd_ppsd_length/4 to /8 (ObsPy’s FFT segments): beyond, no FFT bin falls in the smoothing interval (~70 s for the defaults at 20 Hz). The PSD step uses the smaller of the two.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-psd-psd-ppsd-db-bins">
+<dt class="sig sig-object std" id="confval-psd.psd_ppsd_db_bins">
+<span class="sig-name descname"><span class="pre">psd.psd_ppsd_db_bins</span></span><a class="headerlink" href="#confval-psd.psd_ppsd_db_bins" title="Link to this definition"></a></dt>
+<dd><p>dB · eval · default <code class="docutils literal notranslate"><span class="pre">(-200,</span> <span class="pre">-50,</span> <span class="pre">1.)</span></code></p>
+<p>Specify the lower and upper boundary and the width of the db bins. The bin width might get adjusted to fit a number of equally spaced bins in between the given boundaries.</p>
+</dd></dl>
+
+</section>
+<section id="psd-rms">
+<span id="psd-rms-params"></span><h2><a class="toc-backref" href="#id16" role="doc-backlink">PSD RMS</a><a class="headerlink" href="#psd-rms" title="Link to this heading"></a></h2>
+<p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">psd_rms</span></code></p>
+<dl class="std confval" id="param-psd-rms-psd-rms-frequency-ranges">
+<dt class="sig sig-object std" id="confval-psd_rms.psd_rms_frequency_ranges">
+<span class="sig-name descname"><span class="pre">psd_rms.psd_rms_frequency_ranges</span></span><a class="headerlink" href="#confval-psd_rms.psd_rms_frequency_ranges" title="Link to this definition"></a></dt>
+<dd><p>Hz · eval · default <code class="docutils literal notranslate"><span class="pre">[(1.0,</span> <span class="pre">20.0),</span> <span class="pre">(4.0,</span> <span class="pre">14.0),</span> <span class="pre">(4.0,</span> <span class="pre">40.0),</span> <span class="pre">(4.0,</span> <span class="pre">9.0)]</span></code> · essential</p>
+<p>Specify the frequency bounds (in Hz) to compute the RMS from PSDs</p>
+</dd></dl>
+
+<dl class="std confval" id="param-psd-rms-psd-rms-type">
+<dt class="sig sig-object std" id="confval-psd_rms.psd_rms_type">
+<span class="sig-name descname"><span class="pre">psd_rms.psd_rms_type</span></span><a class="headerlink" href="#confval-psd_rms.psd_rms_type" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">DISP</span></code> · one of <code class="docutils literal notranslate"><span class="pre">DISP/VEL/ACC</span></code> · essential</p>
+<p>Ground-motion unit of the RMS: DISP (displacement), VEL (velocity) or ACC (acceleration).</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="checks.html" class="btn btn-neutral float-left" title="Project checks" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="clickhelp/msnoise.html" class="btn btn-neutral float-right" title="Command reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-06 17:45.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

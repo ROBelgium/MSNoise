@@ -1,0 +1,270 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan the archive &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Plot: data availability" href="003b_plot_data_availability.html" />
+    <link rel="prev" title="Bulk Waveform Download (FDSN/EIDA)" href="002c_fdsn_download.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Project Initialization</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="000_installer.html">Initialise a project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="005_configsets.html">Setting up a Multi-Branch Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="001_msnoise_admin.html">MSNoise Admin (Web Interface)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="002_populate.html">Managing Stations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="002b_plot_station_map.html">Plot: station map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="002c_fdsn_download.html">Bulk Waveform Download (FDSN/EIDA)</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Scan the archive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="003b_plot_data_availability.html">Plot: data availability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="004_new_jobs.html">New jobs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Project Initialization</a></li>
+      <li class="breadcrumb-item active">Scan the archive</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflow_000/003_scan_archive.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="scan-the-archive">
+<span id="step-scan-archive"></span><span id="module-msnoise.s01_scan_archive"></span><h1>Scan the archive<a class="headerlink" href="#scan-the-archive" title="Link to this heading"></a></h1>
+<p>Finds the waveform files of the stations in the local archives and records
+what each holds (station, channel, start, end, sampling rate, gaps) in the
+<a class="reference internal" href="../glossary.html#term-data-availability"><span class="xref std std-term">data availability</span></a> table. New or modified files are flagged so that
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code> creates their jobs. FDSN / EIDA <a class="reference internal" href="../glossary.html#term-data-source"><span class="xref std std-term">data sources</span></a> are not scanned (their data are fetched by the preprocessing).</p>
+<section id="run">
+<h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--init<span class="w">          </span><span class="c1"># first time: every file</span>
+msnoise<span class="w"> </span>-t<span class="w"> </span><span class="m">2</span><span class="w"> </span>scan_archive<span class="w">            </span><span class="c1"># then (e.g. nightly): files modified</span>
+<span class="w">                                     </span><span class="c1"># in the last crondays, 2 processes</span>
+</pre></div>
+</div>
+<p>Options: <code class="docutils literal notranslate"><span class="pre">--crondays</span></code> overrides <a class="reference internal" href="../config_reference.html#confval-global.crondays"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.crondays</span></code></a> for one run
+(a number of days, or <code class="docutils literal notranslate"><span class="pre">'Xw</span> <span class="pre">Xd</span> <span class="pre">Xh'</span></code>); <code class="docutils literal notranslate"><span class="pre">--path</span> <span class="pre">DIR</span></code> scans a folder instead
+of the archives (<code class="docutils literal notranslate"><span class="pre">-r</span></code>: its subfolders too).</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../config_reference.html#confval-global.startdate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.startdate</span></code></a> — Start Date to process: [1970-01-01]=’since beginning of the archive’ (default <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-global.enddate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.enddate</span></code></a> — Last day to process (YYYY-MM-DD). 2100-01-01 = no end. (default <code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-global.crondays"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.crondays</span></code></a> — Number of days to monitor with scan_archive, typically used in cron (should be a float representing a number of days, or a string designating weeks, days, and/or hours using the format ‘Xw Xd Xh’) (default <code class="docutils literal notranslate"><span class="pre">1</span></code>, days)</p></li>
+</ul>
+<p>The archive of each data source: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span></code> (path, structure such
+as SDS, format).</p>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<p>Rows of the <code class="docutils literal notranslate"><span class="pre">data_availability</span></code> table, flagged <code class="docutils literal notranslate"><span class="pre">N</span></code> (new) or <code class="docutils literal notranslate"><span class="pre">M</span></code>
+(modified); <code class="docutils literal notranslate"><span class="pre">new_jobs</span></code> sets them to <code class="docutils literal notranslate"><span class="pre">A</span></code> (archived) once jobs exist.</p>
+</section>
+<section id="check">
+<h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">data_availability</span></code>: data per station and day
+(<a class="reference internal" href="003b_plot_data_availability.html#module-msnoise.plots.data_availability" title="msnoise.plots.data_availability"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.data_availability</span></code></a>).</p></li>
+</ul>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<figure class="align-center" id="id1">
+<div class="graphviz"><object data="../_images/graphviz-6a628838063572b4e2f87c4b7993c514614f1111.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s01_scan_archive.main: --init?; Scan every file; Only files modified in the last crondays; archives of the data sources (no --path)?; List the station folders of each local data source (archive structure SDS, BUD…; years of startdate…enddate); each data source; Read the files, update the data availability (scan_data_files); Scan the files under --path (and subfolders with -r); Read the files, update the data availability (scan_data_files)</p></object></div>
+<figcaption>
+<p><span class="caption-text">The scan, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<div class="graphviz"><object data="../_images/graphviz-33dd0e26aaf893aa60933da6ac1208ca157b8d0c.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s01_scan_archive.scan_data_files: each file (in parallel processes with -t); Read the headers only; each trace id; location not used by the station?; Insert or update its data availability row (start, end, sampling rate, gaps); flag N(ew) or M(odified)</p></object></div>
+<figcaption>
+<p><span class="caption-text">What is done with each file.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Only the headers are read (<code class="docutils literal notranslate"><span class="pre">headonly</span></code>), so a scan is fast. Files are
+selected by their modification time (<code class="docutils literal notranslate"><span class="pre">mtime</span></code>): a file of a station that was
+offline can bring data for a month ago, and is still found the next night.</p>
+<section id="scanning-any-folder">
+<span id="scan-archive-expert"></span><h3>Scanning any folder<a class="headerlink" href="#scanning-any-folder" title="Link to this heading"></a></h3>
+<p>To process a few files that are not in an archive structure:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--path<span class="w"> </span>/path/to/files<span class="w"> </span>--init
+msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--path<span class="w"> </span>/path/to/archive<span class="w"> </span>--recursively<span class="w"> </span>--init
+</pre></div>
+</div>
+<p>Any file ObsPy reads works, if its headers have the network, station and
+channel codes. Then add the stations from the data availability
+(<a class="reference internal" href="002_populate.html#populate-expert"><span class="std std-ref">“populate from DataAvailability”</span></a>).</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="002c_fdsn_download.html" class="btn btn-neutral float-left" title="Bulk Waveform Download (FDSN/EIDA)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="003b_plot_data_availability.html" class="btn btn-neutral float-right" title="Plot: data availability" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-06 17:45.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
