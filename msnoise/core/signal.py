@@ -109,6 +109,61 @@ def nextpow2(x):
 
 
 
+def whiten_ccf(data, taxis, fs, freqmin, freqmax, smooth=0.1, mute=None):
+    """Whiten correlation functions before a dv/v measurement.
+
+    Each trace (row) is divided, in the frequency domain, by its own
+    amplitude spectrum smoothed over ``smooth * (freqmax - freqmin)`` Hz,
+    and band-limited to ``[freqmin, freqmax]`` with cosine edges of the same
+    width. The operator is real and positive (zero phase): delays and
+    dilations are kept, only the spectral shape is removed. MWCS and WCT
+    then see a flat spectrum (no leakage of a spectral peak into other
+    frequencies, which biases dt towards 0), and stretching no longer reads
+    a change of the noise spectrum as a dilation (Zhan et al. 2013).
+
+    :param data: 1-D trace or 2-D array (one trace per row) on *taxis*.
+        Rows with NaN are returned unchanged.
+    :param taxis: Lag axis (s), zero lag in the middle.
+    :param fs: Sampling rate (Hz).
+    :param freqmin: Low end of the measurement band (Hz).
+    :param freqmax: High end of the measurement band (Hz).
+    :param smooth: Smoothing width and edge width, as a fraction of the band.
+    :param mute: For single-station correlations: lags ``|lag| < mute`` (s)
+        are muted first (cosine ramp over ``min(mute, 2 / freqmin)`` s,
+        ending at *mute*), so that the zero-lag peak (source and instrument
+        spectrum, not coda) neither sets the spectrum nor rings into the
+        lag window. Keep *mute* at or before the start of the lag window.
+        ``None``: whole trace (cross-correlations).
+    :returns: Array of the shape of *data*.
+    """
+    x = np.array(data, dtype=float, copy=True)
+    one = x.ndim == 1
+    x = np.atleast_2d(x)
+    good = np.isfinite(x).all(axis=1)
+    if not good.any():
+        return x[0] if one else x
+    t = np.asarray(taxis, dtype=float)
+    if mute:
+        ramp = min(float(mute), 2.0 / float(freqmin))
+        w = np.clip((np.abs(t) - (float(mute) - ramp)) / ramp, 0.0, 1.0)
+        x[good] *= 0.5 - 0.5 * np.cos(np.pi * w)
+    n = x.shape[1]
+    f = np.fft.rfftfreq(n, 1.0 / fs)
+    width = float(smooth) * (float(freqmax) - float(freqmin))
+    # band with cosine edges of `width`, outside the band
+    lo, hi = float(freqmin), float(freqmax)
+    edge = np.clip(np.minimum((f - lo + width) / width,
+                              (hi + width - f) / width), 0.0, 1.0)
+    band = 0.5 - 0.5 * np.cos(np.pi * edge)
+    X = np.fft.rfft(x[good], axis=1)
+    nbin = max(1, int(round(width / (f[1] - f[0]))))
+    from scipy.ndimage import uniform_filter1d
+    amp = uniform_filter1d(np.abs(X), nbin, axis=1, mode="nearest")
+    floor = 1e-12 * amp.max(axis=1, keepdims=True)
+    x[good] = np.fft.irfft(X * band / np.maximum(amp, floor), n, axis=1)
+    return x[0] if one else x
+
+
 def check_and_phase_shift(trace, pad_seconds=10.0):
     """Shift a trace by a fraction of a sample so its samples fall on
     whole multiples of ``delta`` (needed before merging and decimating).
