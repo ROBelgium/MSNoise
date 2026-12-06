@@ -64,7 +64,9 @@ Highlights
   lag (were 5–12× too small) and the band error for the independent
   frequencies. Checked by Monte Carlo and on Ridgecrest stacks (reported /
   actual scatter 0.8–1.5). Re-run the stretching and wavelet steps to update
-  stored errors.
+  stored errors. MWCS: window errors ``EM`` account for the correlated
+  frequency bins (were 3–4× too small), dt/t errors for overlapping
+  windows and few windows (were 1.3–2.5× too small).
 - **WCT users (earlier 2.0 versions):** the per-point delay limit is now
   ``wavelet_dtt.wct_maxdtt`` (``|dt/t|``, as MWCS); ``wct_maxdt`` (``|dt|``
   in s) is removed (``msnoise db upgrade`` removes it and prints its old

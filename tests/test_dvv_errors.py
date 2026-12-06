@@ -75,3 +75,24 @@ def test_wct_independent_frequencies():
     from msnoise.core.signal import wct_independent_frequencies
     assert wct_independent_frequencies(0.1, 1.0) == pytest.approx(np.log(10) / 0.46)
     assert wct_independent_frequencies(1.0, 1.1) == 1.0
+
+
+def test_mwcs_errors_match_scatter(stacks):
+    from msnoise.core.compute import mwcs_dtt_fit, mwcs_windows
+    g, curs = stacks
+    t, M, E, C = mwcs_windows(curs, g, BAND[0], BAND[1], FS, TAXIS[0], 6.0, 1.0)
+    sel = np.flatnonzero((np.abs(t) >= L + 3) & (np.abs(t) <= L + W - 3))
+    rsd = [1.4826 * np.nanmedian(np.abs(M[:, j] - np.nanmedian(M[:, j]))) for j in sel]
+    ratio_w = np.nanmedian(np.nanmedian(E[:, sel], 0) / rsd)
+    assert 0.7 < ratio_w < 1.5
+    f = mwcs_dtt_fit(M, E, C, t, start=L, width=W, wlen=6.0, mincoh=0.65,
+                     maxerr=1e9, maxdtt=0.1)
+    ratio = np.sqrt(np.nanmean(f["em0"] ** 2)) / np.nanstd(f["m0"])
+    assert 0.7 < ratio < 1.6
+
+
+def test_mwcs_window_overlap():
+    from msnoise.core.compute import mwcs_window_overlap
+    assert mwcs_window_overlap(12, 12) == 1.0
+    assert mwcs_window_overlap(12, 24) == 1.0
+    assert 3.0 < mwcs_window_overlap(12, 2) < 4.0

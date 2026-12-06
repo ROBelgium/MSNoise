@@ -99,7 +99,23 @@ residuals :math:`\chi^2 = \sum_j w_j^2 r_j^2` over :math:`n` windows,
     \sigma_a = \sqrt{\frac{\chi^2}{n-2}\,\frac{S_{tt}}{D}}
 
 (``em0``, ``em``, ``ea``). A fit through two windows is exact: ``m`` and
-``em`` are then NaN.
+``em`` are then NaN. Two corrections make them standard deviations:
+
+- **floor**: with few windows the residuals underestimate the scatter, so
+  each error is at least the one propagated from the window errors
+  ``EM`` (calibrated, :mod:`msnoise.s05_compute_mwcs`), e.g.
+  :math:`\sigma_{m_0} \ge S_{tt}^{-1/2}`;
+- **overlap**: windows every :confval:`mwcs.mwcs_step` overlap when the
+  step is shorter than :confval:`mwcs.mwcs_wlen` and share data: the errors
+  are multiplied by :math:`\sqrt{F}`, :math:`F = \sum_k \rho(k\,\Delta)`
+  with :math:`\rho` the overlap of the squared tapers of two windows
+  :math:`k` steps apart (:math:`F` = 1 without overlap, 3.4 for the
+  default 12-s windows every 2 s;
+  :func:`~msnoise.core.compute.mwcs_window_overlap`).
+
+Monte Carlo (0.1–8 Hz, SNR 1–10, steps of 1/6 and 1/2 window): reported /
+actual scatter 0.9–1.4 (``huber``); before, 0.4–0.8. On pre-event Ridgecrest
+1-day stacks: 0.96.
 
 **Robust fit** (:confval:`mwcs_dtt.dtt_fit` = ``huber``, default). The two
 fits are repeated ten times with the weights :math:`w_j^2 h_j`, with the
@@ -110,7 +126,9 @@ Huber factor (:footcite:t:`Huber1964`)
     h_j = \min\left(1,\; \frac{k\, s}{|w_j r_j|}\right), \qquad k = 1.345,
     \qquad s = 1.4826\ \mathrm{median}_j\, |w_j r_j|,
 
-and the errors are computed with the last weights. A window far from the
+and the errors are the sandwich (M-estimator) errors
+:math:`s^2 A^{-1} B A^{-1}`, :math:`A = \sum \psi'(u) x x^T`,
+:math:`B = \sum \psi(u)^2 x x^T`. A window far from the
 line — a late window near the noise level, a cycle slip — loses weight
 instead of pulling the slope; the late windows have the largest lever arm
 :math:`t_j^2`, so with ``ls`` a few of them bias dv/v towards zero at low SNR.

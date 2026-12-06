@@ -94,8 +94,15 @@ def test_mwcs_dtt_fit_matches_weighted_polyfit():
         assert fit["m"][i] == pytest.approx(m, rel=1e-9)
         assert fit["a"][i] == pytest.approx(a, rel=1e-9)
         _, cov = np.polyfit(tc[sel], M[i, sel], 1, w=w, cov=True)
-        assert fit["em"][i] == pytest.approx(np.sqrt(cov[0, 0]), rel=1e-6)
-        assert fit["ea"][i] == pytest.approx(np.sqrt(cov[1, 1]), rel=1e-6)
+        # errors: at least the propagated ones, times sqrt(window overlap)
+        from msnoise.core.compute import mwcs_window_overlap
+        F = mwcs_window_overlap(10, 2.0)
+        S, St, Stt = np.sum(w**2), np.sum(w**2 * tc[sel]), np.sum(w**2 * tc[sel]**2)
+        det = S * Stt - St**2
+        assert fit["em"][i] == pytest.approx(
+            max(np.sqrt(cov[0, 0]), np.sqrt(S / det)) * np.sqrt(F), rel=1e-6)
+        assert fit["ea"][i] == pytest.approx(
+            max(np.sqrt(cov[1, 1]), np.sqrt(Stt / det)) * np.sqrt(F), rel=1e-6)
         m0 = np.sum(w**2 * tc[sel] * M[i, sel]) / np.sum(w**2 * tc[sel]**2)
         assert fit["m0"][i] == pytest.approx(m0, rel=1e-9)
     assert fit["good"].all() and np.allclose(fit["mcoh"], 0.9)

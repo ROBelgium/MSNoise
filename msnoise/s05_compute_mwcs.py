@@ -133,10 +133,18 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
 
    .. math::
 
-       \sigma_{\delta t} = \sqrt{\frac{\sum_k w_k^2\, r_k^2}
-           {(n-1)\sum_k w_k^2\, \nu_k^2}};
+       \sigma_{\delta t} = \sqrt{B'\,\frac{\sum_k w_k^2\, r_k^2}
+           {(n-1)\sum_k w_k^2\, \nu_k^2}}, \qquad
+       B' = \min(B, n), \quad B = \sqrt{(1.5\,p)^2 + (2.8\,h)^2}.
 
-   ``MCOH`` is the mean of :math:`\gamma` in the band.
+   The :math:`n` bins are not independent: the zero padding puts
+   :math:`p` bins (``padd / window samples``, 4–8) per independent
+   frequency, and the phase smoothing (half-width :math:`h` = 5 bins)
+   correlates neighbours; :math:`B` bins share one error
+   (:func:`~msnoise.core.compute.mwcs_bin_correlation`, Monte Carlo
+   calibration: reported / actual scatter 0.86–1.25; without :math:`B'` the
+   error was 3–4 times too small). ``MCOH`` is the mean of :math:`\gamma`
+   in the band.
 
 On a synthetic coda with noise (0.5–2 Hz, 6-s windows, 15–95 s lag window,
 150 noise realisations), the defaults recover 94 % of the dv/v at SNR 1 and

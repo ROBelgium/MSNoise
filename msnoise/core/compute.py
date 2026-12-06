@@ -668,6 +668,36 @@ def _smooth_spectrum(a, win):
     return convolve1d(a, win, axis=-1, mode="wrap")
 
 
+def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win):
+    """Number of FFT bins over which the MWCS phase residuals are
+    correlated: :math:`B = \\sqrt{(1.5\\,p)^2 + (2.8\\,h)^2}`, *p* the bins per
+    independent frequency (``padd / window samples``, the zero padding) and
+    *h* the half-width of the phase smoothing. Monte Carlo calibration
+    (windows 5–12 s, *h* 0–10, *p* 4.3–7.3): within ±10 %."""
+    return float(np.sqrt((1.5 * bins_per_frequency) ** 2
+                         + (2.8 * float(smoothing_half_win or 0)) ** 2))
+
+
+def mwcs_window_overlap(window_length, step):
+    """Variance inflation of a mean over MWCS windows that overlap:
+    :math:`F = \\sum_k \\rho(k\\,\\mathrm{step})`, :math:`\\rho` the overlap of
+    the squared tapers (cosine taper 85 %, as :func:`mwcs_windows`) of two
+    windows *k* steps apart. 1 without overlap, about ``window/step`` with
+    a large overlap."""
+    if not step or step <= 0 or window_length <= 0:
+        return 1.0
+    n = 1000
+    w = cosine_taper(n, 0.85) ** 2
+    tot = np.sum(w * w)
+    st = step / window_length * n
+    F, k = 1.0, 1
+    while k * st < n:
+        s = int(round(k * st))
+        F += 2.0 * np.sum(w[s:] * w[:n - s]) / tot
+        k += 1
+    return float(F)
+
+
 def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
                  window_length, step, smoothing_half_win=5, coh_smoothing=7,
                  delay="coherent"):
@@ -729,6 +759,7 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         win_c = win
     tp = cosine_taper(wl, 0.85)
     v = 2 * np.pi * freq_vec[index_range]
+    bcorr = mwcs_bin_correlation(padd / wl, smoothing_half_win)
     if delay == "coherent":
         # grid of delays: ±half a window, at most half a period of freqmin
         # (beyond, the phase is ambiguous); step 0.1/freqmax resolves the
@@ -795,6 +826,9 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         chi2 = (w2 * res ** 2).sum(axis=-1)
         e = np.full(sw2v2.shape, np.nan)
         e[ok] = np.sqrt(chi2[ok] / (n_eff[ok] - 1) / sw2v2[ok])
+        # the bins are correlated (zero padding, phase smoothing): about
+        # n / B independent ones (see mwcs_bin_correlation)
+        e *= np.sqrt(np.minimum(bcorr, np.maximum(n_eff, 1)))
         out_t.append(tmin + (count * st + (wl - 1) / 2.) / df)
         out_m.append(m)                 # slope of phi(2πf): the delay (s)
         out_e.append(e)
@@ -821,6 +855,63 @@ def _huber_factor(r, valid, k=1.345):
     s = np.where(np.isfinite(s) & (s > 0), s, np.inf)[:, None]
     return np.where(valid, np.minimum(1.0, np.divide(k * s, ra, out=np.ones_like(ra),
                                                      where=ra > 0)), 0.0)
+
+
+def _dtt_propagated(w2, t, n_valid):
+    """Errors of the slope (through the origin; with intercept) and of the
+    intercept propagated from the per-window errors, ``w2 = 1/EM²``."""
+    S = w2.sum(1)
+    St = (w2 * t[None, :]).sum(1)
+    Stt = (w2 * t[None, :] ** 2).sum(1)
+    det = S * Stt - St ** 2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        pm0 = np.where((Stt > 0) & (n_valid >= 1), 1 / np.sqrt(Stt), np.nan)
+        pm = np.where((det > 0) & (n_valid > 2), np.sqrt(S / det), np.nan)
+        pa = np.where((det > 0) & (n_valid > 2), np.sqrt(Stt / det), np.nan)
+    return pm0, pm, pa
+
+
+def _huber_se(w2, t, r, valid, n_valid, intercept, k=1.345):
+    """Sandwich standard errors of a Huber fit of *r* (residuals) against
+    *t* with weights *w2* (``w²``): :math:`s^2 A^{-1} B A^{-1}\\,n/(n-p)`,
+    :math:`A = \\sum \\psi'(u) x x^T`, :math:`B = \\sum \\psi(u)^2 x x^T`,
+    :math:`u = w r / s`, :math:`x = w\\,(t[, 1])`. Returns ``(e_slope,
+    e_intercept)`` (the second NaN without intercept)."""
+    import warnings
+    w = np.sqrt(w2)
+    wr = np.where(valid, w * r, np.nan)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        s = 1.4826 * np.nanmedian(np.abs(wr), axis=1)
+    s = np.where(np.isfinite(s) & (s > 0), s, np.nan)[:, None]
+    u = np.nan_to_num(wr / s)
+    psi = np.clip(u, -k, k) * valid
+    dpsi = (np.abs(u) <= k) * valid
+    x1 = w * t[None, :]
+    p = 2 if intercept else 1
+    corr = n_valid / np.maximum(n_valid - p, 1)
+    s2 = s[:, 0] ** 2
+    if not intercept:
+        A = (dpsi * x1 ** 2).sum(1)
+        B = (psi ** 2 * x1 ** 2).sum(1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            v = s2 * B / A ** 2 * corr
+        return np.sqrt(np.where(n_valid > 1, v, np.nan)), np.full(len(v), np.nan)
+    x2 = w
+    A11, A12, A22 = ((dpsi * x1 * x1).sum(1), (dpsi * x1 * x2).sum(1),
+                     (dpsi * x2 * x2).sum(1))
+    B11, B12, B22 = ((psi ** 2 * x1 * x1).sum(1), (psi ** 2 * x1 * x2).sum(1),
+                     (psi ** 2 * x2 * x2).sum(1))
+    det = A11 * A22 - A12 ** 2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        i11, i12, i22 = A22 / det, -A12 / det, A11 / det
+        # cov = Ainv B Ainv
+        c11 = i11 * (B11 * i11 + B12 * i12) + i12 * (B12 * i11 + B22 * i12)
+        c22 = i12 * (B11 * i12 + B12 * i22) + i22 * (B12 * i12 + B22 * i22)
+        v1, v2 = s2 * c11 * corr, s2 * c22 * corr
+    ok = n_valid > 2
+    return (np.sqrt(np.where(ok, np.abs(v1), np.nan)),
+            np.sqrt(np.where(ok, np.abs(v2), np.nan)))
 
 
 def _dtt_fit0(w2, t, y, n_valid):
@@ -945,8 +1036,25 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
             r1 = y - np.nan_to_num(m)[:, None] * t[None, :] - np.nan_to_num(a)[:, None]
             h1 = _huber_factor(np.sqrt(w2) * r1, valid)
             m, em, a, ea, _ = _dtt_fit1(w2 * h1, t, y, n_valid)
+        # errors of the M-estimator (sandwich), not of the reweighted LS
+        em0 = _huber_se(w2, t, y - np.nan_to_num(m0)[:, None] * t[None, :],
+                        valid, n_valid, intercept=False)[0]
+        em, ea = _huber_se(w2, t, y - np.nan_to_num(m)[:, None] * t[None, :]
+                           - np.nan_to_num(a)[:, None], valid, n_valid,
+                           intercept=True)
+        em = np.where(np.isfinite(m), em, np.nan)
+        ea = np.where(np.isfinite(m), ea, np.nan)
+        em0 = np.where(np.isfinite(m0), em0, np.nan)
     elif fit != "ls":
         raise ValueError(f"mwcs_dtt_fit: fit must be 'huber' or 'ls', not {fit!r}")
+    # Floor: the errors propagated from the per-window errors (calibrated,
+    # see mwcs_windows): with few windows the residuals underestimate them
+    pm0, pm, pa = _dtt_propagated(w2, t, n_valid)
+    em0, em, ea = np.fmax(em0, pm0), np.fmax(em, pm), np.fmax(ea, pa)
+    # overlapping windows share data: the residuals are correlated
+    if len(tArray) > 1:
+        F = mwcs_window_overlap(float(wlen), float(np.median(np.diff(np.sort(tArray)))))
+        em0, em, ea = em0 * np.sqrt(F), em * np.sqrt(F), ea * np.sqrt(F)
 
     if len(tindex):
         coh_sum = MCOH[:, tindex].sum(axis=1)
