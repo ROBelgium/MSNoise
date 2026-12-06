@@ -1,7 +1,7 @@
 name,default,definition,type,possible_values,unit,level,depends
 wct_freqmin,0.1,Low end of the wavelet band (Hz). Inside the filter band.,float,,Hz,essential,
 wct_freqmax,1.0,High end of the wavelet band (Hz). Inside the filter band.,float,,Hz,essential,
-wct_ns_octaves,0.25,"Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.25 = 3 frequencies at 12 per octave, as MATLAB wcoherence). Wider: fewer independent frequencies, smoother dv/v(f).",float,,octaves,essential,
+wct_ns_octaves,0.6,"Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). On Ridgecrest 1-day stacks 0.6 recovered more of an injected dv/v than 0.25 (0.72 vs 0.65).",float,,octaves,essential,
 wct_nt,0.25,Smoothing of the coherence along time: Gaussian of standard deviation √(2·nt) × scale (0.25 as MATLAB wcoherence). Larger is smoother but mixes neighbouring lags: nt = 5 underestimated dv/v by ~20 % on synthetic tests.,float,,,essential,
 wct_vpo,12,"Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo; 8–12 are enough, more costs time and storage.",int,,,advanced,
 wct_norm,Y,If the REF and CCF are normalized before computing wavelet,bool,Y/N,,advanced,

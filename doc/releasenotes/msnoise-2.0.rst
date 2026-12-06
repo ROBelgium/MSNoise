@@ -78,7 +78,7 @@ Highlights
   0.36 s at 0.55 Hz), so it suits any band (replaces ``dtt_maxerr``, s).
 - **WCT in periods and octaves** (IMPACT on WCT results): log frequency grid
   only (``wct_vpo`` per octave; ``wct_freq_grid`` and ``wct_nptsfreq``
-  removed), scale smoothing in octaves (``wct_ns_octaves``, 0.25; replaces
+  removed), scale smoothing in octaves (``wct_ns_octaves``, 0.6; replaces
   ``wct_ns``, in grid rows) with reflected edges: results no longer depend on
   the band, the sampling rate or the grid density; 3–7× faster and smaller
   than the 100-point linear grid at the same accuracy. New check: the largest

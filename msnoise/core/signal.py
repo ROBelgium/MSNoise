@@ -688,7 +688,7 @@ def wct_frequencies(freqmin, freqmax, vpo=12):
     return np.geomspace(fmax, fmin, num=n)
 
 
-def prepare_ref_wct(trace_ref, fs, ns=0.25, nt=0.25, vpo=12,
+def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=12,
                     freqmin=0.1, freqmax=8.0, mother=None):
     """Pre-compute the CWT and smoothed power of the **reference** trace.
 
@@ -780,7 +780,7 @@ def apply_wct(ref_wct_data, trace_current):
     return WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi
 
 
-def xwt(trace_ref, trace_current, fs, ns=0.25, nt=0.25, vpo=12,
+def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=12,
         freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.)):
     """Wavelet Coherence Transform (WCT) between two time series
     (:footcite:t:`Grinsted2004`; traveltime estimation: :footcite:t:`Mao2020`).

@@ -541,7 +541,7 @@ def preview_wavelet(p, ctx):
     shapes = [_vband(a, b, C["band"]), _vband(fa, fb, C["band2"])]
     vpo = _f(w, "wct_vpo", 12)
     nfreq = int(round(np.log2(b / a) * vpo)) + 1 if a and b and b > a else 0
-    _ns = _f(w, "wct_ns_octaves", 0.25)
+    _ns = _f(w, "wct_ns_octaves", 0.6)
     _how = f"{vpo:g} per octave, smoothed over {_ns:g} octave"
     return [_fig([{"x": f.tolist(), "y": [0] * len(f), "showlegend": False,
                    "line": {"width": 0}, "hoverinfo": "skip"}],
