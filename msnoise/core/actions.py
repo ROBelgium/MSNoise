@@ -4,6 +4,7 @@ Each action changes several config sets / workflow steps at once, the way a
 user thinks about it ("add a frequency band"), instead of the raw
 "create a set, create a step, link it" operations.
 """
+import os
 
 # Parameters that hold the analysis band in each downstream category:
 # (freqmin name, freqmax name)
@@ -148,6 +149,28 @@ def outdated_after_change(session, category, set_number):
     if not n:
         return 0, len(ids), None
     return n, len(ids), f"msnoise reset {seed.step_name} -a -d"
+
+
+def step_output_dirs(root, step_names):
+    """Output folders written by the steps *step_names* (all lineages).
+
+    Every step writes to ``<root>/<lineage>/<step>/_output``, except CC,
+    which writes to ``<lineage>/<cc_N>/<filter_M>/_output``; a filter step
+    has no results of its own (its ``_output`` holds the CC results and is
+    only returned with its CC step).
+
+    :returns: sorted list of existing directories.
+    """
+    import glob
+    out = set()
+    for name in step_names:
+        cat = name.rsplit("_", 1)[0]
+        if cat == "filter":
+            continue
+        pat = (os.path.join(root, "**", name, "filter_*", "_output") if cat == "cc"
+               else os.path.join(root, "**", name, "_output"))
+        out.update(d for d in glob.glob(pat, recursive=True) if os.path.isdir(d))
+    return sorted(out)
 
 
 def getting_started(session, issues=None):
