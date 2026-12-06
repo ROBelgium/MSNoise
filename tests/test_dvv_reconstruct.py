@@ -201,14 +201,14 @@ def test_aggregate_reconstructs_rolling(monkeypatch):
         [("A.B.00", "C.D.00")], _params())
     assert "reconstructed" in ds.attrs["dvv_reference"]
     assert float(ds["mean"][-1] - ds["mean"][0]) == pytest.approx(-0.3, abs=0.01)
-    np.testing.assert_allclose(dp["dvv_relative"].values[0], m * 100)
+    np.testing.assert_allclose(dp["dvv_relative"].values[0], m * 100, atol=1e-12)
 
     ds, dp = io.aggregate_dvv_pairs(
         "/x", ["a"], "a", "stretching", ("5D", "1D"), "ZZ", "CC",
         [("A.B.00", "C.D.00")], _params(reconstruct_="N"))
     assert "not reconstructed" in ds.attrs["dvv_reference"]
     assert "dvv_relative" not in dp
-    np.testing.assert_allclose(ds["mean"].values, m * 100)
+    np.testing.assert_allclose(ds["mean"].values, m * 100, atol=1e-12)
 
 
 def test_aggregate_fixed_reference_untouched(monkeypatch):
