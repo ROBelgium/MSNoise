@@ -3104,7 +3104,7 @@ lag window. Keep <em>mute</em> at or before the start of the lag window.
 <p>Moved from <code class="docutils literal notranslate"><span class="pre">msnoise/move2obspy.py</span></code>.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.compute.mwcs">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh_smoothing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'coherent'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs" title="Link to this definition"></a></dt>
 <dd><p>Moving Window Cross-Spectrum (MWCS) time-delay measurement.</p>
 <blockquote>
 <div><p>Both time series are sliced into overlapping windows. Each window is
@@ -3123,13 +3123,23 @@ by convolution with a Hanning window. Cross-coherency is then:</p>
         \overline{\left|F_\text{cur}(\nu)\right|^2}
     }
 }\]</div>
-<p>where the over-bar denotes smoothing. The mean coherence per window is the
-mean of <span class="math notranslate nohighlight">\(C(\nu)\)</span> over the frequency band.</p>
-<p>The unwrapped phase of <span class="math notranslate nohighlight">\(X(\nu)\)</span> is linearly proportional to frequency:</p>
+<p>where the over-bar denotes smoothing. The phase of <span class="math notranslate nohighlight">\(X\)</span> is smoothed
+over <code class="docutils literal notranslate"><span class="pre">smoothing_half_win</span></code> bins; the coherence over <code class="docutils literal notranslate"><span class="pre">coh_smoothing</span></code>
+independent frequencies (<span class="math notranslate nohighlight">\(1/T\)</span>, <span class="math notranslate nohighlight">\(T\)</span> the window length) on each
+side, so that it is low for noise (with 5 bins of a 4×-padded spectrum,
+about one independent frequency, pure noise gives <span class="math notranslate nohighlight">\(C \approx 0.8\)</span>).
+The mean coherence per window is the mean of <span class="math notranslate nohighlight">\(C(\nu)\)</span> over the
+frequency band.</p>
+<p>The phase of <span class="math notranslate nohighlight">\(X(\nu)\)</span> is linearly proportional to frequency:</p>
 <div class="math notranslate nohighlight">
 \[\phi_j = 2\pi\,\delta t\,\nu_j\]</div>
-<p>so the time delay <span class="math notranslate nohighlight">\(\delta t\)</span> is the slope of a weighted linear
-regression over the frequency band (Clarke <em>et al.</em><a class="footnote-reference brackets" href="#footcite-clarke2011" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>, extending
+<p>so the time delay <span class="math notranslate nohighlight">\(\delta t\)</span> is the slope of a weighted line
+through the origin over the frequency band. With <code class="docutils literal notranslate"><span class="pre">delay=&quot;coherent&quot;</span></code> it
+maximises the weighted coherent sum
+<span class="math notranslate nohighlight">\(\mathrm{Re}\sum_j w_j^2\, e^{i(\phi_j - \nu_j \delta t)}\)</span> (grid
+search, then Gauss-Newton on the wrapped residuals: no unwrapping, robust
+at low coherence); with <code class="docutils literal notranslate"><span class="pre">delay=&quot;unwrap&quot;</span></code> the phase is unwrapped and
+fitted by weighted least squares (Clarke <em>et al.</em><a class="footnote-reference brackets" href="#footcite-clarke2011" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>, extending
 Poupinet <em>et al.</em><a class="footnote-reference brackets" href="#footcite-poupinet1984" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>). Weights incorporate both cross-spectral
 amplitude and coherence. The slope error is:</p>
 <div class="math notranslate nohighlight">
@@ -3171,7 +3181,11 @@ spurious <code class="docutils literal notranslate"><span class="pre">dt</span><
 <li><p><strong>window_length</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – The moving window length (in seconds)</p></li>
 <li><p><strong>step</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – The step to jump for the moving window (in seconds)</p></li>
 <li><p><strong>smoothing_half_win</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – If different from 0, defines the half length of
-the smoothing hanning window.</p></li>
+the smoothing hanning window (bins) of the cross-spectrum phase.</p></li>
+<li><p><strong>coh_smoothing</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – Half length of the coherence smoothing, in independent
+frequencies (multiples of <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">window_length</span></code>). 0: the phase smoothing
+(MSNoise &lt; 2.0).</p></li>
+<li><p><strong>delay</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – <code class="docutils literal notranslate"><span class="pre">&quot;coherent&quot;</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">&quot;unwrap&quot;</span></code> (MSNoise &lt; 2.0).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -3536,7 +3550,7 @@ and dims <code class="docutils literal notranslate"><span class="pre">(times,</s
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.compute.mwcs_windows">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs_windows" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh_smoothing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'coherent'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs_windows" title="Link to this definition"></a></dt>
 <dd><p>MWCS of many current traces at once: the kernel of the <code class="docutils literal notranslate"><span class="pre">mwcs</span></code> step.</p>
 <p>Same measurement as <a class="reference internal" href="#msnoise.core.compute.mwcs" title="msnoise.core.compute.mwcs"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs()</span></code></a> (which calls this function with one
 trace), vectorised over traces.</p>
@@ -3546,6 +3560,14 @@ trace), vectorised over traces.</p>
 <li><p><strong>current</strong> – <code class="docutils literal notranslate"><span class="pre">(n_times,</span> <span class="pre">n)</span></code> (or <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>) current CCFs.</p></li>
 <li><p><strong>reference</strong> – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> reference, or <code class="docutils literal notranslate"><span class="pre">(n_times,</span> <span class="pre">n)</span></code> one reference
 per trace (rolling reference).</p></li>
+<li><p><strong>smoothing_half_win</strong> – Hann half-width (bins) of the cross-spectrum
+smoothing used for the phase.</p></li>
+<li><p><strong>coh_smoothing</strong> – Hann half-width of the coherence smoothing, in
+independent frequencies (<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">window_length</span></code>); 0 uses
+<em>smoothing_half_win</em> (MSNoise &lt; 2.0, coherence ≈ 0.8 on pure noise).</p></li>
+<li><p><strong>delay</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;coherent&quot;</span></code>: delay maximising the weighted coherent sum
+of the phases (no unwrapping); <code class="docutils literal notranslate"><span class="pre">&quot;unwrap&quot;</span></code>: least squares on the
+unwrapped phase (MSNoise &lt; 2.0).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -3559,7 +3581,7 @@ zeros) gives <code class="docutils literal notranslate"><span class="pre">M</spa
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.compute.mwcs_dtt_fit">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs_dtt_fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">M</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">EM</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">MCOH</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wlen</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mincoh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.65</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxerr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxdtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs_dtt_fit" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs_dtt_fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">M</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">EM</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">MCOH</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wlen</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mincoh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.65</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxerr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxdtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'huber'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">huber_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs_dtt_fit" title="Link to this definition"></a></dt>
 <dd><p>dt/t of each row from MWCS delays: the kernel of the <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> step.</p>
 <ol class="arabic simple">
 <li><p><strong>Lag window</strong>: keep the MWCS windows (centres <em>taxis</em>, length
@@ -3571,6 +3593,12 @@ zeros) gives <code class="docutils literal notranslate"><span class="pre">M</spa
 <code class="docutils literal notranslate"><span class="pre">w</span> <span class="pre">=</span> <span class="pre">1/error</span></code> (ObsPy <code class="docutils literal notranslate"><span class="pre">linear_regression</span></code> convention: minimises
 <span class="math notranslate nohighlight">\(\sum w^2 r^2\)</span>): through the origin (<code class="docutils literal notranslate"><span class="pre">m0</span></code>) and with an
 intercept (<code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span></code>; an intercept absorbs a clock error).</p></li>
+<li><p><strong>Robust</strong> (<code class="docutils literal notranslate"><span class="pre">fit=&quot;huber&quot;</span></code>, default): the fits are repeated
+(<em>huber_iter</em> times) with the weights multiplied by the Huber factor
+<span class="math notranslate nohighlight">\(\min(1, k s / |w r|)\)</span>, <span class="math notranslate nohighlight">\(k = 1.345\)</span>, <span class="math notranslate nohighlight">\(s\)</span> the scaled
+MAD of the weighted residuals: windows far from the line (late
+windows near the noise level, cycle slips) lose weight instead of
+pulling the slope. <code class="docutils literal notranslate"><span class="pre">fit=&quot;ls&quot;</span></code>: plain least squares (MSNoise &lt; 2.0).</p></li>
 </ol>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -5284,7 +5312,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:11.
+      <span class="lastupdated">Last updated on 2026-12-06 20:31.
       </span></p>
   </div>
 

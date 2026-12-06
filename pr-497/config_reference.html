@@ -755,6 +755,20 @@ Grouped by workflow category in pipeline order.</p>
 <p><em>Used when mwcs_whiten = Y.</em></p>
 </dd></dl>
 
+<dl class="std confval" id="param-mwcs-mwcs-coh-smoothing">
+<dt class="sig sig-object std" id="confval-mwcs.mwcs_coh_smoothing">
+<span class="sig-name descname"><span class="pre">mwcs.mwcs_coh_smoothing</span></span><a class="headerlink" href="#confval-mwcs.mwcs_coh_smoothing" title="Link to this definition"></a></dt>
+<dd><p>× 1/wlen · float · default <code class="docutils literal notranslate"><span class="pre">7.0</span></code></p>
+<p>Half-width of the coherence smoothing, in independent frequencies (<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">mwcs_wlen</span></code> Hz each). With 7, pure noise gives a coherence of 0.4 on average (95 % below 0.63), so <a class="reference internal" href="#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> = 0.65 keeps the windows above the noise. 0: the 5-bin smoothing of the phase (MSNoise &lt; 2.0: pure noise has a coherence of about 0.8, its windows pass and dv/v is underestimated at low SNR).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-mwcs-delay">
+<dt class="sig sig-object std" id="confval-mwcs.mwcs_delay">
+<span class="sig-name descname"><span class="pre">mwcs.mwcs_delay</span></span><a class="headerlink" href="#confval-mwcs.mwcs_delay" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">coherent</span></code> · one of <code class="docutils literal notranslate"><span class="pre">coherent/unwrap</span></code></p>
+<p>How the delay of a window is measured: coherent (the delay that best aligns the phases over the band, no unwrapping; unbiased down to a low SNR) or unwrap (least squares on the unwrapped phase, MSNoise &lt; 2.0).</p>
+</dd></dl>
+
 </section>
 <section id="mwcs-dt-t">
 <span id="mwcs-dtt-params"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">MWCS dt/t</a><a class="headerlink" href="#mwcs-dt-t" title="Link to this heading"></a></h2>
@@ -814,6 +828,13 @@ Grouped by workflow category in pipeline order.</p>
 <span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_maxdtt</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_maxdtt" title="Link to this definition"></a></dt>
 <dd><p>fraction · float · default <code class="docutils literal notranslate"><span class="pre">0.02</span></code> · essential</p>
 <p>MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dtt-fit">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_fit">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_fit</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_fit" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">huber</span></code> · one of <code class="docutils literal notranslate"><span class="pre">huber/ls</span></code></p>
+<p>Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise &lt; 2.0).</p>
 </dd></dl>
 
 </section>
@@ -1452,7 +1473,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:11.
+      <span class="lastupdated">Last updated on 2026-12-06 20:31.
       </span></p>
   </div>
 

@@ -24,14 +24,17 @@ delays).  **Functions used** (the ones the steps run):
 
 1. **MWCS.** The reference and the current CCF are cut in windows of
    `mwcs_wlen` seconds every `mwcs_step` seconds. In each window, the
-   cross-spectrum $X(\nu) = F_{ref}(\nu)\,F^*_{cur}(\nu)$ is smoothed, its
-   phase unwrapped in `[freqmin, freqmax]`, and the delay is the slope of a
-   weighted fit $\phi(\nu) = 2\pi\,\delta t\,\nu$. Each window gives
+   cross-spectrum $X(\nu) = F_{ref}(\nu)\,F^*_{cur}(\nu)$ is smoothed and
+   the delay is the slope of $\phi(\nu) = 2\pi\,\delta t\,\nu$ in
+   `[freqmin, freqmax]`, found as the delay that best aligns the weighted
+   phases (`mwcs_delay = coherent`). The coherence is smoothed over
+   `mwcs_coh_smoothing` independent frequencies. Each window gives
    $\delta t$, its error and the mean coherence.
 2. **dt/t.** The windows lying entirely inside the lag window (start
    `= distance/dtt_v + dtt_minlag`, length `dtt_width`, both sides) and with
-   enough coherence are kept, and $\delta t(t)$ is fitted by a weighted line,
-   with an intercept ($m$, $a$) and through the origin ($m_0$).
+   enough coherence are kept, and $\delta t(t)$ is fitted by a weighted,
+   robust (`dtt_fit = huber`) line, with an intercept ($m$, $a$) and through
+   the origin ($m_0$).
 
 ## The known answer
 
@@ -98,7 +101,7 @@ fig.tight_layout()
 
 # %%
 out = mwcs(cur, ref, pm.freqmin, pm.freqmax, fs, taxis[0], pm.mwcs_wlen,
-           pm.mwcs_step)
+           pm.mwcs_step, coh_smoothing=pm.mwcs_coh_smoothing, delay=pm.mwcs_delay)
 tc, dt, err, coh = out[:, 0], out[:, 1], out[:, 2], out[:, 3]
 
 fig, ax = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
@@ -132,7 +135,7 @@ lag window.
 fit = mwcs_dtt_fit(dt[None], err[None], coh[None], tc, start=start,
                    width=pd_.dtt_width, wlen=pm.mwcs_wlen, sides=pd_.dtt_sides,
                    mincoh=pd_.dtt_mincoh, maxerr=pd_.dtt_maxerr,
-                   maxdtt=pd_.dtt_maxdtt)
+                   maxdtt=pd_.dtt_maxdtt, fit=pd_.dtt_fit)
 used = fit["valid"][0]
 print(f"windows used: {used.sum()} of {len(tc)}")
 print(f"truth      : m = {-dvv_true / 100:+.5f}   a = {clock_true:+.4f} s")
@@ -164,43 +167,79 @@ other than `both`). This is why inter-station pairs use `m`
 (`dvv_cc_value=m`) and single-station pairs, which have no clock error, the
 better-constrained `m0`.
 
-## Parameter sweep 1 — noise: MWCS underestimates dv/v at low SNR
+## Parameter sweep 1 — noise: dv/v at low SNR, defaults vs MSNoise < 2.0
 
-Noise is added to the current CCF (SNR measured in the lag window), 20
-realisations per SNR; the slope of the recovered against the true dv/v is
-the attenuation (1 = exact).
+Noise is added to the current CCF over all lags (SNR measured in the lag
+window), 40 realisations per SNR; the slope of the recovered against the
+true dv/v is the attenuation (1 = exact). Two lag windows: the default
+(30 s) and a long one (80 s) whose end is in the noise.
+
+Two settings:
+
+- **defaults**: coherence over `mwcs_coh_smoothing` = 7 independent
+  frequencies, `mwcs_delay = coherent`, `dtt_fit = huber`;
+- **MSNoise < 2.0**: `mwcs_coh_smoothing = 0` (coherence from the 5-bin
+  phase smoothing), `mwcs_delay = unwrap`, `dtt_fit = ls`.
 """
 
 # %%
-def measure_mwcs(cur, wlen=pm.mwcs_wlen, step=pm.mwcs_step, mincoh=pd_.dtt_mincoh):
-    o = mwcs(cur, ref, pm.freqmin, pm.freqmax, fs, taxis[0], wlen, step)
+LEGACY = dict(coh_smoothing=0, delay="unwrap", fit="ls")
+DEFAULT = dict(coh_smoothing=pm.mwcs_coh_smoothing, delay=pm.mwcs_delay,
+               fit=pd_.dtt_fit)
+
+
+def measure_mwcs(cur, wlen=pm.mwcs_wlen, step=pm.mwcs_step, mincoh=pd_.dtt_mincoh,
+                 width=pd_.dtt_width, how=DEFAULT):
+    o = mwcs(cur, ref, pm.freqmin, pm.freqmax, fs, taxis[0], wlen, step,
+             coh_smoothing=how["coh_smoothing"], delay=how["delay"])
     f = mwcs_dtt_fit(o[None, :, 1], o[None, :, 2], o[None, :, 3], o[:, 0],
-                     start=start, width=pd_.dtt_width, wlen=wlen,
+                     start=start, width=width, wlen=wlen,
                      sides="both", mincoh=mincoh, maxerr=pd_.dtt_maxerr,
-                     maxdtt=pd_.dtt_maxdtt)
+                     maxdtt=pd_.dtt_maxdtt, fit=how["fit"])
     return -f["m"][0] * 100
 
 
-rng = np.random.default_rng(0)
-truth = np.tile([-0.3, -0.1, 0.1, 0.3], 5)
-rows = []
-for snr in (np.inf, 4, 2, 1, 0.7):
-    est = [measure_mwcs(synth.add_noise(synth.stretch(ref, taxis, d), taxis, snr,
-                                        window=(start, stop), seed=rng))
-           for d in truth]
-    r = metrics.recovery(truth, est, demean=False)
-    rows.append((snr, r["slope"], r["rms"]))
-    print(f"SNR {snr:>4}: slope {r['slope']:.2f}   RMS {r['rms']:.3f} %")
-snrs, slopes, _ = zip(*rows)
+truth = np.tile([-0.3, -0.1, 0.1, 0.3], 10)
+snr_list = (np.inf, 4, 2, 1, 0.7)
+slopes = {}
+for name, how in (("defaults", DEFAULT), ("MSNoise < 2.0", LEGACY)):
+    for width in (pd_.dtt_width, 80.0):
+        rng = np.random.default_rng(0)          # same noise for both settings
+        sl = []
+        for snr in snr_list:
+            est = [measure_mwcs(synth.add_noise(synth.stretch(ref, taxis, d), taxis,
+                                                snr, window=(start, start + width),
+                                                seed=rng), width=width, how=how)
+                   for d in truth]
+            sl.append(metrics.recovery(truth, est, demean=False)["slope"])
+        slopes[(name, width)] = sl
+        print(f"{name:14s} lag window {width:3.0f} s: " +
+              "  ".join(f"SNR {s}: {v:.2f}" for s, v in zip(snr_list, sl)))
+
+fig, ax = plt.subplots(figsize=(7, 3.5))
+x = np.arange(len(snr_list))
+for (name, width), sl in slopes.items():
+    ax.plot(x, sl, "o-" if name == "defaults" else "s--",
+            label=f"{name}, {width:.0f} s lag window")
+ax.axhline(1, color="k", lw=0.8)
+ax.set_xticks(x, [str(s) for s in snr_list])
+ax.set_xlabel("SNR in the lag window")
+ax.set_ylabel("recovered / true dv/v")
+ax.set_ylim(0, 1.2)
+ax.legend(fontsize=8)
+fig.tight_layout()
 
 # %% [markdown]
 """
-As the SNR drops, the slope falls below 1: the delays of noisy windows
-scatter, and the weighted fit of noisy points is pulled towards 0 (regression
-dilution). The attenuation grows with fewer or shorter windows and with
-narrower bands (Unit 08). Stretching does not have this bias: **use stacks
-long enough for a coherence ≳ 0.8 in the lag window**, or compare the methods
-on your data.
+With the MSNoise < 2.0 settings the slope falls well below 1 as the SNR
+drops, worst for the long lag window: with a 5-bin smoothing of a 4×-padded
+spectrum (about one independent frequency), pure noise has a coherence near
+0.8, so windows where the coda is below the noise pass `dtt_mincoh`, add
+delays near zero and pull the fit towards 0. The defaults measure the
+coherence over 7 independent frequencies (noise ≈ 0.4), find the delay
+without unwrapping, and fit robustly: the bias stays small at low SNR.
+Some attenuation remains at very low SNR: stack longer, or compare with
+stretching (Unit 08).
 
 ## Parameter sweep 2 — window length and step
 """
@@ -208,6 +247,7 @@ on your data.
 # %%
 for wlen in (6.0, 12.0, 24.0):
     for step in (wlen / 4, wlen / 2):
+        rng = np.random.default_rng(1)
         est = [measure_mwcs(synth.add_noise(synth.stretch(ref, taxis, d), taxis, 2,
                                             window=(start, stop), seed=rng),
                             wlen=wlen, step=step) for d in truth]
@@ -234,7 +274,8 @@ from msnoise.demo.data import reference_ccf
 
 real, t_real = reference_ccf("CC")
 cur_r = synth.shift(synth.stretch(real, t_real, dvv_true), fs, clock_true)
-o = mwcs(cur_r, real, pm.freqmin, pm.freqmax, fs, t_real[0], pm.mwcs_wlen, pm.mwcs_step)
+o = mwcs(cur_r, real, pm.freqmin, pm.freqmax, fs, t_real[0], pm.mwcs_wlen, pm.mwcs_step,
+         coh_smoothing=pm.mwcs_coh_smoothing, delay=pm.mwcs_delay)
 fig, ax = plt.subplots(figsize=(10, 3))
 ax.plot(o[:, 0], o[:, 3], ".")
 ax.set_xlabel("window centre (s)")
@@ -244,7 +285,7 @@ fig.tight_layout()
 for s_ in (5.0, 15.0):
     f = mwcs_dtt_fit(o[None, :, 1], o[None, :, 2], o[None, :, 3], o[:, 0],
                      start=s_, width=20.0, wlen=pm.mwcs_wlen, mincoh=pd_.dtt_mincoh,
-                     maxerr=pd_.dtt_maxerr, maxdtt=pd_.dtt_maxdtt)
+                     maxerr=pd_.dtt_maxerr, maxdtt=pd_.dtt_maxdtt, fit=pd_.dtt_fit)
     print(f"lag {s_:.0f}–{s_ + 20:.0f} s: dv/v = {-f['m'][0] * 100:+.4f} % "
           f"(truth {dvv_true}), a = {f['a'][0]:+.4f} s (truth {clock_true})")
 
@@ -255,5 +296,6 @@ for s_ in (5.0, 15.0):
 - Change `dvv_true`, `clock_true`, the band (`pm.freqmin/freqmax`) or the
   lag window (`pd_.dtt_minlag`, `pd_.dtt_width`, `pd_.dtt_v`).
 - Set `pd_.dtt_sides = "right"` with a clock error and compare `m` and `m0`.
-- Lower `pd_.dtt_mincoh` at SNR 1 and watch the slope.
+- Lower `pd_.dtt_mincoh` at SNR 1 and watch the slope; then set
+  `how=LEGACY` in `measure_mwcs`.
 """

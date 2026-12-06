@@ -167,6 +167,7 @@ ambient noise by Brenguier <em>et al.</em><a class="footnote-reference brackets"
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> — MWCS windows with a lower coherence are left out of the dt/t fit (0–1). (default <code class="docutils literal notranslate"><span class="pre">0.65</span></code>, 0–1)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr</span></code></a> — MWCS windows with a larger delay error are left out of the dt/t fit (s). (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, s)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a> — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (default <code class="docutils literal notranslate"><span class="pre">0.02</span></code>, fraction)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a> — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise &lt; 2.0). (default <code class="docutils literal notranslate"><span class="pre">huber</span></code>)</p></li>
 </ul>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
 </section>
@@ -198,12 +199,12 @@ dt/t against time (<a class="reference internal" href="008b_plot_mwcs_dtt_timing
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id8">
-<div class="graphviz"><object data="../_images/graphviz-ffeb002ecf599d04980f413a3768025a5dd15460.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width; Keep windows inside it with coherence, error and |dt/t| within limits; weighted fits with and without intercept (mwcs_dtt_fit); Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
+<figure class="align-center" id="id9">
+<div class="graphviz"><object data="../_images/graphviz-804406146f2fca365fca60dbfdb80d9527dcbb9a.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width; Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit); Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>For a homogeneous velocity change the delay grows linearly with lag
@@ -237,13 +238,23 @@ residuals <span class="math notranslate nohighlight">\(\chi^2 = \sum_j w_j^2 r_j
 \sigma_a = \sqrt{\frac{\chi^2}{n-2}\,\frac{S_{tt}}{D}}\]</div>
 <p>(<code class="docutils literal notranslate"><span class="pre">em0</span></code>, <code class="docutils literal notranslate"><span class="pre">em</span></code>, <code class="docutils literal notranslate"><span class="pre">ea</span></code>). A fit through two windows is exact: <code class="docutils literal notranslate"><span class="pre">m</span></code> and
 <code class="docutils literal notranslate"><span class="pre">em</span></code> are then NaN.</p>
+<p><strong>Robust fit</strong> (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">huber</span></code>, default). The two
+fits are repeated ten times with the weights <span class="math notranslate nohighlight">\(w_j^2 h_j\)</span>, with the
+Huber factor (Huber<a class="footnote-reference brackets" href="#footcite-huber1964" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>)</p>
+<div class="math notranslate nohighlight">
+\[h_j = \min\left(1,\; \frac{k\, s}{|w_j r_j|}\right), \qquad k = 1.345,
+\qquad s = 1.4826\ \mathrm{median}_j\, |w_j r_j|,\]</div>
+<p>and the errors are computed with the last weights. A window far from the
+line — a late window near the noise level, a cycle slip — loses weight
+instead of pulling the slope; the late windows have the largest lever arm
+<span class="math notranslate nohighlight">\(t_j^2\)</span>, so with <code class="docutils literal notranslate"><span class="pre">ls</span></code> a few of them bias dv/v towards zero at low SNR.</p>
 <p><strong>Physics.</strong> The linear growth of <span class="math notranslate nohighlight">\(\delta t\)</span> with lag assumes a
 velocity change that is the same everywhere the coda waves travel. A local
 change gives a delay growing with the time the waves spend in the changed
 zone. A clock error translates the whole CCF, direct waves included: the
 delay is the same constant at every lag (the intercept <span class="math notranslate nohighlight">\(a\)</span>), while a
 velocity change stretches both sides of the CCF symmetrically
-(Stehly <em>et al.</em><a class="footnote-reference brackets" href="#footcite-stehly2007" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>). A large <code class="docutils literal notranslate"><span class="pre">a</span></code>, or <code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">m0</span></code> that differ,
+(Stehly <em>et al.</em><a class="footnote-reference brackets" href="#footcite-stehly2007" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>). A large <code class="docutils literal notranslate"><span class="pre">a</span></code>, or <code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">m0</span></code> that differ,
 point to a clock problem.</p>
 <p>Windows used:</p>
 <ul class="simple">
@@ -257,7 +268,7 @@ or, by default, distance / <a class="reference internal" href="../config_referen
 <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a>.</p></li>
 </ul>
 <p>Kernel: <a class="reference internal" href="../core.html#msnoise.core.compute.mwcs_dtt_fit" title="msnoise.core.compute.mwcs_dtt_fit"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.compute.mwcs_dtt_fit()</span></code></a>.</p>
-<div class="docutils container" id="id7">
+<div class="docutils container" id="id8">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-clarke2011" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
@@ -279,8 +290,12 @@ or, by default, distance / <a class="reference internal" href="../config_referen
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">5</a><span class="fn-bracket">]</span></span>
 <p>Roel Snieder. The theory of coda wave interferometry. <em>Pure and Applied Geophysics</em>, 163:455–473, 2006. <a class="reference external" href="https://doi.org/10.1007/s00024-005-0026-6">doi:10.1007/s00024-005-0026-6</a>.</p>
 </aside>
-<aside class="footnote brackets" id="footcite-stehly2007" role="doc-footnote">
+<aside class="footnote brackets" id="footcite-huber1964" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">6</a><span class="fn-bracket">]</span></span>
+<p>Peter J. Huber. Robust estimation of a location parameter. <em>The Annals of Mathematical Statistics</em>, 35(1):73–101, 1964. <a class="reference external" href="https://doi.org/10.1214/aoms/1177703732">doi:10.1214/aoms/1177703732</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-stehly2007" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">7</a><span class="fn-bracket">]</span></span>
 <p>L. Stehly, M. Campillo, and N. M. Shapiro. Traveltime measurements from noise correlation: stability and detection of instrumental time-shifts. <em>Geophysical Journal International</em>, 171(1):223–230, 2007. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2007.03492.x">doi:10.1111/j.1365-246X.2007.03492.x</a>.</p>
 </aside>
 </aside>
@@ -300,7 +315,7 @@ or, by default, distance / <a class="reference internal" href="../config_referen
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:11.
+      <span class="lastupdated">Last updated on 2026-12-06 20:31.
       </span></p>
   </div>
 

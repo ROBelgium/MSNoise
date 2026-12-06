@@ -48,6 +48,15 @@ Highlights
   back to their 1.6 values, WCT time smoothing (``wct_nt`` 0.25) and a
   choice of linear or log WCT frequency grid, RAMN window, sub-sample
   alignment without taper. Details in the changelog.
+- **MWCS at low SNR** (IMPACT on results): dv/v was underestimated on
+  noisy stacks (about 2/3 recovered at SNR 1 on a long lag window). The
+  coherence is now smoothed over 7 independent frequencies
+  (``mwcs.mwcs_coh_smoothing``: pure noise ≈ 0.4 instead of 0.8, so
+  ``dtt_mincoh`` 0.65 rejects noise windows), the delay is the one that best
+  aligns the phases (``mwcs.mwcs_delay = coherent``, no unwrapping) and
+  dt/t is a robust Huber fit (``mwcs_dtt.dtt_fit = huber``): 94 % at SNR 1.
+  The 1.x behaviour: ``mwcs_coh_smoothing 0``, ``mwcs_delay unwrap``,
+  ``dtt_fit ls``. Run ``msnoise db upgrade`` to add the parameters.
 - **dv/v errors are standard deviations** (IMPACT on errors and on
   ``dvv_weighted_mean``): stretching ``Error`` is the standard error of
   Weaver et al. (2011) (was the half-width of the correlation peak, 10–300×

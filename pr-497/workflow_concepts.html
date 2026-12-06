@@ -463,14 +463,19 @@ weight: keep the band where the correlations have signal. Cross-correlations
 are often whitened already at the CC step (<code class="docutils literal notranslate"><span class="pre">whitening</span></code>); whitening the
 stacks again keeps them flat after stacking and is needed for
 autocorrelations, which are never whitened at the CC step.</p>
-<p><em>Low signal-to-noise.</em> MWCS underestimates dv/v when the moving stacks are
-noisy: noise uncorrelated with the REF adds its own random delay to the
-phase slope of each window, and the estimate is pulled towards 0 (synthetic
-coda, true dv/v 0.3 %: exact down to SNR 3, 97 % at SNR 1.5, 81 % at SNR 1,
-57 % at SNR 0.7; on real one-day stacks at Ridgecrest, about 65 %).
-Stretching stays unbiased at all these SNRs, WCT within about 10 %.
-With MWCS, use moving stacks long enough for a high coherence, or a
-higher <code class="docutils literal notranslate"><span class="pre">dtt_mincoh</span></code> (0.8 instead of 0.65: 88 % instead of 81 % at SNR 1).</p>
+<p><em>Low signal-to-noise.</em> Where the coda is below the noise, an MWCS window
+holds a random delay of zero mean. If such windows pass
+<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a>, they pull the dt/t fit towards 0, most with
+long lag windows, whose late windows have the largest weight. Before 2.0 the
+coherence of pure noise was about 0.8 (smoothed over about one independent
+frequency): dv/v was underestimated at low SNR (synthetic coda, true dv/v
+0.3 %, 15–95 s lag window: 68 % recovered at SNR 1, 37 % at SNR 0.5; on real
+one-day stacks at Ridgecrest, about 65 %). The defaults now measure the
+coherence over 7 independent frequencies (<a class="reference internal" href="config_reference.html#confval-mwcs.mwcs_coh_smoothing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_coh_smoothing</span></code></a>;
+noise ≈ 0.4), the delay without unwrapping (<a class="reference internal" href="config_reference.html#confval-mwcs.mwcs_delay"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span></code></a>) and
+fit robustly (<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a>): 94 % at SNR 1, 82 % at SNR 0.5
+(<a class="reference internal" href="workflow_dvv/007_compute_mwcs.html#step-mwcs"><span class="std std-ref">MWCS: delays between moving stacks and the reference</span></a>). Stretching stays unbiased at these SNRs. At very low
+SNR, stack longer.</p>
 <div class="docutils container" id="id3">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-zhan2013" role="doc-footnote">
@@ -504,7 +509,7 @@ lineage, <code class="docutils literal notranslate"><span class="pre">get_*</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 20:11.
+      <span class="lastupdated">Last updated on 2026-12-06 20:31.
       </span></p>
   </div>
 
