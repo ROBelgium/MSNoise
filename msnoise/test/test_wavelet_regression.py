@@ -440,9 +440,26 @@ class TestWctDttScience:
         _, _, wf = compute_wct_dtt(freqs, taxis, WXamp, np.ones_like(Wcoh),
                                    delta, lag_min=5, coda_cycles=20,
                                    mincoh=0.0, maxdtt=0.02, min_nonzero=0.0,
-                                   freqmin=0.8, freqmax=3.0)
+                                   freqmin=0.8, freqmax=3.0, fit="huber")
         assert np.count_nonzero(wf[:, :half]) == 0
         assert np.count_nonzero(wf[:, half:]) == 0
+
+    def test_phasor_fit_beyond_wrap(self):
+        """The phasor fit recovers dt/t where the delays wrap; Huber does not."""
+        from ..core.signal import compute_wct_dtt
+        fs, f = 20.0, np.array([2.0])
+        taxis = np.arange(-120, 120 + 1 / fs, 1 / fs)
+        dtt = 0.01                       # wraps beyond |t| = 25 s at 2 Hz
+        rng = np.random.default_rng(0)
+        phase = 2 * np.pi * f[0] * dtt * taxis + rng.normal(0, 0.3, taxis.size)
+        delta = (np.angle(np.exp(1j * phase)) / (2 * np.pi * f[0]))[None, :]
+        A, C = np.ones_like(delta), np.full_like(delta, 0.9)
+        kw = dict(lag_min=5, coda_cycles=150, mincoh=0, maxdtt=0.02,
+                  min_nonzero=0.1, freqmin=1.0, freqmax=3.0)
+        d, e, _ = compute_wct_dtt(f, taxis, A, C, delta, **kw)
+        assert abs(d[0] - dtt) < 3 * e[0] and e[0] < 1e-3
+        dh, _, _ = compute_wct_dtt(f, taxis, A, C, delta, fit="huber", **kw)
+        assert abs(dh[0] - dtt) > 0.3 * dtt
 
     def test_does_not_mutate_the_delay_array(self):
         from ..core.signal import compute_wct_dtt
@@ -542,7 +559,7 @@ class TestWctMaxDtt:
         dvv = 0.015                                   # 1.5 %: dt = 0.015 t
         delta = np.tile(dvv * taxis, (freqs.size, 1))
         kw = dict(lag_min=5, coda_cycles=40, mincoh=0.0, min_nonzero=0.0,
-                  freqmin=0.5, freqmax=1.0)
+                  freqmin=0.5, freqmax=1.0, fit="huber")
         _, _, wf = compute_wct_dtt(freqs, taxis, amp, coh, delta, maxdtt=0.02, **kw)
         late = np.abs(taxis) > 40                     # |dt| > 0.6 s there
         assert np.count_nonzero(wf[:, late]) > 0      # kept: |dt/t| = 1.5 % < 2 %

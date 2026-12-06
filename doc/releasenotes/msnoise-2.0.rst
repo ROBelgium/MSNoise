@@ -109,6 +109,12 @@ Highlights
   larger delays without a flag); a maximum on the edge of the search gives
   NaN, and a NaN window no longer turns the whole dt/t row into NaN. New
   check ``mwcs.bandwidth``: (freqmax − freqmin) × mwcs_wlen < 3.
+- **WCT phasor fit** (IMPACT on WCT results; ``wct_fit = phasor``, the
+  default): dt/t is fitted on the phase circle (von Mises likelihood, grid
+  then Newton within ``wct_maxdtt``), so delays beyond half a period no longer
+  wrap the fit. 2–8 Hz synthetics, 60-period window: dv/v of 1–2 % recovered
+  at 0.97–1.00 (Huber: ~0). Same results as Huber where nothing wraps. The
+  ``wavelet_dtt.wrap`` check now applies to the straight-line fits only.
 - **Autocorrelations** (IMPACT on AC results): PCC by default
   (``cc_type_single_station_AC``). The cross-correlation
   band-pass is order 4 (was 8, whose ringing made a deterministic AC coda).

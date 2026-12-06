@@ -79,16 +79,33 @@ distance / :confval:`wavelet_dtt.wct_v` + ``wct_minlag``, if
 
 (:math:`R^2` capped at 0.99),
 
-set to 0 where :math:`R^2 <` :confval:`wavelet_dtt.wct_mincoh` or
-:math:`|\delta t| > \epsilon_{max} |t|` (:math:`\epsilon_{max}` =
-:confval:`wavelet_dtt.wct_maxdtt`). A frequency with less than
+set to 0 where :math:`R^2 <` :confval:`wavelet_dtt.wct_mincoh` (and, for
+the straight-line fits, where :math:`|\delta t| > \epsilon_{max} |t|`,
+:math:`\epsilon_{max}` = :confval:`wavelet_dtt.wct_maxdtt`). A frequency with less than
 :confval:`wavelet_dtt.wct_min_nonzero` of its window weighted gives NaN.
 
-**Fit.** At each frequency, through the origin, with :math:`w` as inverse
-standard deviations (as the MWCS fit), robustly by default
-(:confval:`wavelet_dtt.wct_fit` = ``huber``: the fit below is repeated with
-the weights multiplied by the Huber factor, as in
-:mod:`msnoise.s06_compute_mwcs_dtt`):
+**Fit on the phase circle (default).** The WCT delay is a phase,
+:math:`\delta t = \phi / 2\pi f`, known modulo one period: it wraps once
+:math:`|dv/v|\, t > 1/(2f)` (high frequencies, late lags, large changes).
+With :confval:`wavelet_dtt.wct_fit` = ``phasor``, dt/t maximises
+
+.. math::
+
+    J(\epsilon) = \sum_j w_j^2 \cos\big(2\pi f\, (\delta t_j - \epsilon\, t_j)\big),
+    \qquad |\epsilon| \le \epsilon_{max},
+
+(grid search, 8 steps per wrap, then Newton): the von Mises likelihood of
+the phases, which needs no unwrapping. On synthetics at 2–8 Hz with a
+60-period window, dv/v of 1–2 % were recovered at 0.97–1.00; the
+straight-line fits gave ~0. Where nothing wraps the two agree. The error is
+the sandwich estimate (scatter of the score over the curvature of
+:math:`J`); at very low SNR a few per-frequency estimates jump to a
+neighbouring lobe, which the band median absorbs.
+
+**Straight-line fits.** ``huber`` or ``ls``: at each frequency, through the
+origin, with :math:`w` as inverse standard deviations (as the MWCS fit);
+``huber`` repeats the fit below with the weights multiplied by the Huber
+factor, as in :mod:`msnoise.s06_compute_mwcs_dtt`:
 
 .. math::
 

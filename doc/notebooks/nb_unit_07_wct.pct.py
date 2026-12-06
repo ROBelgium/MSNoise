@@ -244,9 +244,35 @@ fig.tight_layout()
 """
 The delay is a phase: it is unambiguous only while
 $|\delta t| = |dv/v|\, t < 1/(2f)$. At 1 Hz and 20 s of lag that is
-2.5 %; at 8 Hz and 15 s, 0.4 %: a larger dv/v wraps and is measured wrong.
-`msnoise config check` reports the largest measurable dv/v of a
-`wavelet_dtt` lag window (code `wavelet_dtt.wrap`).
+2.5 %; at 8 Hz and 15 s, 0.4 %. Beyond, the delays wrap and a straight-line
+fit (`wct_fit = huber` or `ls`) is pulled towards zero. The default fit,
+`wct_fit = phasor`, fits on the phase circle (maximises
+$\sum w^2 \cos 2\pi f(\delta t - \epsilon t)$ over $|\epsilon| \le$
+`wct_maxdtt`) and has no such limit. Below, dv/v = 3 % over a 40-period
+window (`wct_codacycles = 40`):
+"""
+
+# %%
+cur3 = synth.add_noise(synth.stretch(ref, taxis, 3.0), taxis, 4.0,
+                       window=(lag0, lag0 + 30), seed=1)
+fig, ax = plt.subplots(figsize=(8, 3))
+for fit in ["phasor", "huber"]:
+    p3 = AttribDict(wavelet_dtt=AttribDict(dict(pdt.wavelet_dtt, wct_fit=fit,
+                                                wct_maxdtt=0.05,
+                                                wct_codacycles=40)), wavelet=pw)
+    f3, dvv3, err3, _, _ = dvv_per_freq(ref, cur3, params=p3)
+    ax.errorbar(f3, dvv3, err3, fmt=".", label=fit)
+ax.axhline(3.0, color="k", lw=1, label="truth")
+ax.set_xscale("log")
+ax.set_xlabel("frequency (Hz)")
+ax.set_ylabel("dv/v (%)")
+ax.legend()
+fig.tight_layout()
+
+# %% [markdown]
+"""
+With a straight-line fit, `msnoise config check` reports the largest
+measurable dv/v of a `wavelet_dtt` lag window (code `wavelet_dtt.wrap`).
 
 ## Try it
 
