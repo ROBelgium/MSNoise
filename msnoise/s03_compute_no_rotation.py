@@ -737,14 +737,19 @@ def main(loglevel="INFO", chunk_size=0):
                         # CC+whiten: whiten2 applies the spectral window, so
                         # feed raw data into FFT (no prior bandpass needed).
                         # CC+no-whiten: use the pre-bandpassed copy.
-                        # flow: Whiten (whitening_type), clip if clip_after_whiten; correlate in the frequency domain (myCorr2)
+                        # flow: FFT of the raw data (to be whitened) or of the band-passed copy
                         _cc_src = _data_raw if _do_whiten else _data_bp
                         ffts = sf.fftn(_cc_src, [nfft, ], axes=[1, ])
+                        # flow: ? whiten this group (whitening = A, or C and different components)?
                         if _do_whiten:
+                            # flow: Whiten in the filter band (whitening_type: B, PSD or HANN)
                             whiten2(ffts, nfft, low, high, p1, p2, psds,
                                     params.cc.whitening_type)  # inplace
+                        # flow: ? clip_after_whiten?
                         if params.cc.clip_after_whiten:
+                            # flow: Winsorize the whitened traces
                             ffts = winsorizing(ffts, params, input="fft", nfft=nfft)
+                        # flow: Correlate in the frequency domain, normalise (cc_normalisation) (myCorr2)
                         energy = np.real(np.sqrt(np.mean(
                             sf.ifft(ffts, n=nfft, axis=1) ** 2, axis=1)))
                         corr = myCorr2(ffts,
