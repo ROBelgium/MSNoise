@@ -700,6 +700,24 @@ def _rule_psd(p, names, ctx):
                                  f"data) cannot be measured; the range starts at {a:g} s.",
                                  f"Use a first period ≥ {2 / sr:g} s.",
                                  (_step_of(names, "psd"),), ("psd.psd_ppsd_period_limits",)))
+            from .signal import ppsd_max_period
+            length = float(_s(lay, "psd_ppsd_length", 3600.0))
+            smooth = float(_s(lay, "psd_ppsd_period_smoothing_width_octaves", 0.125))
+            # raw rate known: exact; else the PPSD segment is > length/8
+            pmax = (ppsd_max_period(length, sr, smooth) if sr
+                    else (2 ** (smooth / 2) - 2 ** (-smooth / 2)) * length / 8)
+            if a < b and b > pmax:
+                out.append(Issue("info", "psd.periods_long",
+                                 f"psd_ppsd_period_limits ends at {b:g} s, but "
+                                 f"{length:g}-s segments with {smooth:g}-octave smoothing "
+                                 f"resolve periods up to ~{pmax:.0f} s"
+                                 + (f" at {sr:g} Hz" if sr else "")
+                                 + "; the PSD step stops there.",
+                                 f"Lengthen psd_ppsd_length (×{b / pmax:.1f}), widen the "
+                                 f"smoothing, or end the range at {pmax:.0f} s.",
+                                 (_step_of(names, "psd"),),
+                                 ("psd.psd_ppsd_period_limits", "psd.psd_ppsd_length",
+                                  "psd.psd_ppsd_period_smoothing_width_octaves")))
         except (ValueError, SyntaxError, TypeError):
             pass
     lay = _layer(p, "psd_rms")
