@@ -283,6 +283,8 @@ nbsphinx_custom_formats = {
 }
 nbsphinx_allow_errors = True
 nbsphinx_execute = 'always'
+# a cell running longer than this fails (and the build goes on): no hung builds
+nbsphinx_timeout = 600
 nbsphinx_execute_arguments = ["--InlineBackend.figure_formats={'svg', 'pdf'}"]
 
 bibtex_bibfiles = ['refs.bib']
