@@ -873,31 +873,49 @@ def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10):
     return float(m), float(em)
 
 
-def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, newton_iter=8):
+def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
+                    newton_iter=8):
     """Slope of the delays *y* (s) against *t* at frequency *f*, fitted on the
-    phase circle: maximise :math:`\\sum w^2 \\cos 2\\pi f (y - m t)` over
-    :math:`|m| \\le` *maxdtt* (grid, then Newton). No wrap limit: a delay
-    beyond half a period, wrapped by the WCT, still fits. Returns
-    ``(slope, sandwich standard error)``."""
+    phase circle: maximise :math:`J(m) = \\sum w^2 \\cos 2\\pi f (y - m t)`
+    over :math:`|m| \\le` *maxdtt*. No wrap limit: a delay beyond half a
+    period, wrapped by the WCT, still fits.
+
+    Two candidates: the maximum nearest *m_start* (Newton from it; the
+    straight-line estimate) and the global one (grid, 8 steps per wrap, then
+    Newton). The global one is kept only if :math:`J` is higher by more than
+    *z_jump* noise standard deviations, :math:`\\sqrt{\\sum w^4/2}` times
+    *infl* (correlated samples): at low coherence noise makes many maxima of
+    similar height, the straight-line one is the safe choice there.
+    Returns ``(slope, sandwich standard error)``."""
     k2 = w ** 2
     om = 2 * np.pi * f
+    tmax = np.max(np.abs(t))
     if not maxdtt:
-        maxdtt = 0.5 / (f * np.max(np.abs(t)))    # one wrap over the window
-    # the objective varies over 1 / (f |t|max): 8 grid steps per wrap
-    step = 1.0 / (8 * f * np.max(np.abs(t)))
+        maxdtt = 0.5 / (f * tmax)            # one wrap over the window
+
+    def J(m):
+        return np.cos(om * (y[None, :] - np.atleast_1d(m)[:, None] * t[None, :])) @ k2
+
+    def newton(m):
+        for _ in range(newton_iter):
+            r = om * (y - m * t)
+            g1 = np.sum(k2 * np.sin(r) * om * t)          # dJ/dm
+            g2 = -np.sum(k2 * np.cos(r) * (om * t) ** 2)  # d2J/dm2
+            if g2 >= 0:
+                break
+            dm = -g1 / g2
+            m = float(np.clip(m + dm, -maxdtt, maxdtt))
+            if abs(dm) < 1e-9:
+                break
+        return m
+
+    m_loc = newton(float(np.clip(m_start if np.isfinite(m_start) else 0.0,
+                                 -maxdtt, maxdtt)))
+    step = 1.0 / (8 * f * tmax)
     grid = np.arange(-maxdtt, maxdtt + step / 2, step)
-    J = np.cos(om * (y[None, :] - grid[:, None] * t[None, :])) @ k2
-    m = grid[np.argmax(J)]
-    for _ in range(newton_iter):
-        r = om * (y - m * t)
-        g1 = np.sum(k2 * np.sin(r) * om * t)          # dJ/dm
-        g2 = -np.sum(k2 * np.cos(r) * (om * t) ** 2)  # d2J/dm2
-        if g2 >= 0:
-            break
-        dm = -g1 / g2
-        m = float(np.clip(m + dm, -maxdtt, maxdtt))
-        if abs(dm) < 1e-9:
-            break
+    m_g = newton(float(grid[np.argmax(J(grid))]))
+    j_loc, j_g = J(m_loc)[0], J(m_g)[0]
+    m = m_g if j_g - j_loc > z_jump * infl * np.sqrt(np.sum(k2 ** 2) / 2) else m_loc
     r = om * (y - m * t)
     H = np.sum(k2 * np.cos(r) * (om * t) ** 2)
     if H <= 0:
@@ -944,13 +962,16 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     known modulo one period. A straight-line fit of :math:`\\delta t` against
     lag fails once :math:`|dv/v|\\,t > 1/(2f)`: the delays wrap. The phasor fit
     maximises :math:`\\sum_i w_i^2 \\cos 2\\pi f(\\delta t_i - m\\, t_i)` over
-    :math:`|m| \\le` *maxdtt* (grid of 8 steps per wrap, then Newton): the von
-    Mises likelihood of the phases. No wrap limit; *maxdtt* bounds the search
-    instead of rejecting points. On synthetics at 2–8 Hz with a 60-period
-    window, dv/v of 1–2 % gave 0.97–1.00 recovery (straight-line fits: ~0).
-    Same results as Huber where nothing wraps. Error: sandwich (score scatter
-    over curvature); at very low SNR (0.3) up to ~10 % of the per-frequency
-    estimates jump to a neighbouring lobe, the band median absorbs them.
+    :math:`|m| \\le` *maxdtt*: the von Mises likelihood of the phases. Two
+    candidates: the maximum nearest the Huber fit of the unwrapped points
+    (Newton from it) and the global one (grid, 8 steps per wrap, then
+    Newton); the global one is kept only if it is higher by more than the
+    noise of the sum. No wrap limit; *maxdtt* bounds the search instead of
+    rejecting points. 2–8 Hz synthetics, 60-period window: dv/v of 1–2 %
+    recovered at 0.97–1.00 (straight-line fits: ~0). Injection into
+    Ridgecrest 1-day CC stacks: 0.97 (Huber 0.89). The global search alone
+    jumped to wrong lobes at low coherence there (0.72). Error: sandwich
+    (score scatter over curvature).
 
     **Weights.** :math:`w = a \\sqrt{R^2/(1-R^2)}`: the log-amplitude weight
     :math:`a` of :footcite:t:`Mao2020` (min-max normalised) times a coherence
@@ -1053,9 +1074,15 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
             sel = tindex[w[tindex] > 0]
             if nzc_perc >= min_nonzero and len(sel) > 2:
                 if fit == "phasor":
-                    m, em = _wct_fit_phasor(np.asarray(tvec, float)[sel],
-                                            delta_t[ifreq][sel], w[sel],
-                                            freqs[ifreq], maxdtt)
+                    # start: the Huber fit of the points that do not wrap
+                    tt_, yy_ = np.asarray(tvec, float)[sel], delta_t[ifreq][sel]
+                    ok_ = (np.abs(yy_) <= maxdtt * np.abs(tt_)) if maxdtt else slice(None)
+                    m0 = (_wct_fit_slope(tt_[ok_], yy_[ok_], w[sel][ok_], "huber")[0]
+                          if np.count_nonzero(ok_) > 2 else 0.0)
+                    tau = WCT_TAU_PERIODS * np.sqrt(1.0 + 4.0 * float(nt)) / freqs[ifreq]
+                    m, em = _wct_fit_phasor(tt_, yy_, w[sel], freqs[ifreq], maxdtt,
+                                            m_start=m0,
+                                            infl=np.sqrt(min(tau * fs_t, float(len(sel)))))
                 else:
                     m, em = _wct_fit_slope(np.asarray(tvec, float)[sel],
                                            delta_t[ifreq][sel], w[sel], fit)

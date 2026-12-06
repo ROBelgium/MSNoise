@@ -110,10 +110,11 @@ Highlights
   NaN, and a NaN window no longer turns the whole dt/t row into NaN. New
   check ``mwcs.bandwidth``: (freqmax − freqmin) × mwcs_wlen < 3.
 - **WCT phasor fit** (IMPACT on WCT results; ``wct_fit = phasor``, the
-  default): dt/t is fitted on the phase circle (von Mises likelihood, grid
-  then Newton within ``wct_maxdtt``), so delays beyond half a period no longer
-  wrap the fit. 2–8 Hz synthetics, 60-period window: dv/v of 1–2 % recovered
-  at 0.97–1.00 (Huber: ~0). Same results as Huber where nothing wraps. The
+  default): dt/t is fitted on the phase circle (von Mises likelihood within
+  ``wct_maxdtt``; Newton from the Huber fit, a distant maximum only when
+  clearly higher), so delays beyond half a period no longer wrap the fit.
+  2–8 Hz synthetics, 60-period window: dv/v of 1–2 % recovered at 0.97–1.00
+  (Huber: ~0). Ridgecrest 1-day CC injection: 0.97 (Huber 0.89). The
   ``wavelet_dtt.wrap`` check now applies to the straight-line fits only.
 - **Autocorrelations** (IMPACT on AC results): PCC by default
   (``cc_type_single_station_AC``). The cross-correlation

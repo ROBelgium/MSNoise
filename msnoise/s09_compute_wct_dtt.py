@@ -94,13 +94,18 @@ With :confval:`wavelet_dtt.wct_fit` = ``phasor``, dt/t maximises
     J(\epsilon) = \sum_j w_j^2 \cos\big(2\pi f\, (\delta t_j - \epsilon\, t_j)\big),
     \qquad |\epsilon| \le \epsilon_{max},
 
-(grid search, 8 steps per wrap, then Newton): the von Mises likelihood of
-the phases, which needs no unwrapping. On synthetics at 2–8 Hz with a
-60-period window, dv/v of 1–2 % were recovered at 0.97–1.00; the
-straight-line fits gave ~0. Where nothing wraps the two agree. The error is
-the sandwich estimate (scatter of the score over the curvature of
-:math:`J`); at very low SNR a few per-frequency estimates jump to a
-neighbouring lobe, which the band median absorbs.
+the von Mises likelihood of the phases, which needs no unwrapping. Two
+candidates: the maximum nearest the Huber fit of the points that do not wrap
+(Newton from it), and the global maximum (grid, 8 steps per wrap, then
+Newton). The global one is kept only if :math:`J` is higher by more than its
+noise, :math:`\sqrt{\sum w^4/2}` times the correlated-samples factor below:
+at low coherence noise makes many maxima of similar height.
+
+On synthetics at 2–8 Hz with a 60-period window, dv/v of 1–2 % were
+recovered at 0.97–1.00; the straight-line fits gave ~0. A dv/v injected into
+Ridgecrest 1-day CC stacks (0.5–2 Hz) was recovered at 0.97 (Huber 0.89);
+the global search alone, 0.72 (wrong lobes). The error is the sandwich
+estimate (scatter of the score over the curvature of :math:`J`).
 
 **Straight-line fits.** ``huber`` or ``ls``: at each frequency, through the
 origin, with :math:`w` as inverse standard deviations (as the MWCS fit);
