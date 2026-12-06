@@ -88,7 +88,7 @@ from .core.stations import get_interstation_distance, get_station_pairs
 from .core.workflow import (resilient_worker, extend_days, labels_for_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.io import xr_get_mwcs, xr_save_dtt
 from .core.compute import coda_lag_start
-from .core.rotation import components_with_rotated
+from .core.rotation import components_with_rotated, is_rotated_only
 
 
 @resilient_worker
@@ -168,7 +168,12 @@ def main(loglevel="INFO"):
                     ds = xr_get_mwcs(params.global_.output_folder, lineage_names,
                                      station1, station2, components, mov_stack)
                 except FileNotFoundError as fullpath:
-                    logger.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
+                    if is_rotated_only(params, components):
+                        logger.warning("%s:%s %s %s: no MWCS (no rotated stack); "
+                                       "skipped." % (station1, station2,
+                                                     components, mov_stack))
+                    else:
+                        logger.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
                     continue
 
                 # ── Time filtering ───────────────────────────────────────
