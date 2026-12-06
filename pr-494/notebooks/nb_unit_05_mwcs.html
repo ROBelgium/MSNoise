@@ -1,0 +1,522 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 05 · MWCS and dt/t — known delays in, dv/v out &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Unit 06 · Stretching — a known dilation in, dv/v out" href="nb_unit_06_stretching.html" />
+    <link rel="prev" title="Unit 04 · Moving stacks — which data is in which stack, and its time label" href="nb_unit_04_moving_stacks.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example Notebooks</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nb_cc_vs_pcc.html">CC vs PCC — Side-by-side Comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_stack_methods.html">Stack Method Comparison — linear / pws / tf-PWS Reference Stacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_01_preprocessing.html">Unit 01 · Preprocessing — alignment, gaps, resampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_02_cross_correlation.html">Unit 02 · Cross-correlation — records in, Green’s functions out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_03_stacking.html">Unit 03 · Stacking — linear, phase-weighted, time-frequency PWS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_04_moving_stacks.html">Unit 04 · Moving stacks — which data is in which stack, and its time label</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Unit 05 · MWCS and dt/t — known delays in, dv/v out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_06_stretching.html">Unit 06 · Stretching — a known dilation in, dv/v out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_07_wct.html">Unit 07 · Wavelet coherence (WCT) — dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_08_dvv_methods.html">Unit 08 · Three dv/v methods on the same input — noise, source changes, whitening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_09_rolling_reference.html">Unit 09 · Rolling references — what is measured, and how to get dv/v back</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_10_psd.html">Unit 10 · PSD and RMS — a known signal, its level in dB and its RMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_99_end_to_end.html">Unit 99 · End to end — a known dv/v in raw records, dv/v out of the workflow</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Example Notebooks</a></li>
+      <li class="breadcrumb-item active">Unit 05 · MWCS and dt/t — known delays in, dv/v out</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_unit_05_mwcs.pct.py.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Unit-05-·-MWCS-and-dt/t-—-known-delays-in,-dv/v-out">
+<h1>Unit 05 · MWCS and dt/t — known delays in, dv/v out<a class="headerlink" href="#Unit-05-·-MWCS-and-dt/t-—-known-delays-in,-dv/v-out" title="Link to this heading"></a></h1>
+<p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">mwcs</span></code> (delay in moving windows) → <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> (dt/t from the delays). <strong>Functions used</strong> (the ones the steps run): <code class="docutils literal notranslate"><span class="pre">msnoise.core.compute.mwcs</span></code> and <code class="docutils literal notranslate"><span class="pre">msnoise.core.compute.mwcs_dtt_fit</span></code>.</p>
+<section id="What-the-unit-does">
+<h2>What the unit does<a class="headerlink" href="#What-the-unit-does" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>MWCS.</strong> The reference and the current CCF are cut in windows of <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> seconds every <code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code> seconds. In each window, the cross-spectrum <span class="math notranslate nohighlight">\(X(\nu) = F_{ref}(\nu)\,F^*_{cur}(\nu)\)</span> is smoothed, its phase unwrapped in <code class="docutils literal notranslate"><span class="pre">[freqmin,</span> <span class="pre">freqmax]</span></code>, and the delay is the slope of a weighted fit <span class="math notranslate nohighlight">\(\phi(\nu) = 2\pi\,\delta t\,\nu\)</span>. Each window gives <span class="math notranslate nohighlight">\(\delta t\)</span>, its error and the mean coherence.</p></li>
+<li><p><strong>dt/t.</strong> The windows lying entirely inside the lag window (start <code class="docutils literal notranslate"><span class="pre">=</span> <span class="pre">distance/dtt_v</span> <span class="pre">+</span> <span class="pre">dtt_minlag</span></code>, length <code class="docutils literal notranslate"><span class="pre">dtt_width</span></code>, both sides) and with enough coherence are kept, and <span class="math notranslate nohighlight">\(\delta t(t)\)</span> is fitted by a weighted line, with an intercept (<span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(a\)</span>) and through the origin (<span class="math notranslate nohighlight">\(m_0\)</span>).</p></li>
+</ol>
+</section>
+<section id="The-known-answer">
+<h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
+<p>A homogeneous velocity change <span class="math notranslate nohighlight">\(\varepsilon\)</span> = dv/v delays every arrival by <span class="math notranslate nohighlight">\(\delta t = -\varepsilon\,t\)</span>; a clock error <span class="math notranslate nohighlight">\(\tau\)</span> adds <span class="math notranslate nohighlight">\(\tau\)</span> at every lag:</p>
+<div class="math notranslate nohighlight">
+\[\delta t(t) = -\varepsilon\,t + \tau \quad\Rightarrow\quad
+m = -\varepsilon,\; a = \tau .\]</div>
+<p>Here <span class="math notranslate nohighlight">\(\varepsilon = +0.2\,\%\)</span> and <span class="math notranslate nohighlight">\(\tau = 0.05\)</span> s.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="k">matplotlib</span> inline
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.compute</span><span class="w"> </span><span class="kn">import</span> <span class="n">coda_lag_start</span><span class="p">,</span> <span class="n">mwcs</span><span class="p">,</span> <span class="n">mwcs_dtt_fit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaults</span><span class="p">,</span> <span class="n">metrics</span><span class="p">,</span> <span class="n">synth</span>
+
+<span class="n">fs</span> <span class="o">=</span> <span class="mf">20.0</span>
+<span class="n">taxis</span> <span class="o">=</span> <span class="n">synth</span><span class="o">.</span><span class="n">lag_axis</span><span class="p">(</span><span class="mf">120.0</span><span class="p">,</span> <span class="n">fs</span><span class="p">)</span>
+<span class="n">pm</span><span class="p">,</span> <span class="n">pd_</span> <span class="o">=</span> <span class="n">defaults</span><span class="p">(</span><span class="s2">"mwcs"</span><span class="p">),</span> <span class="n">defaults</span><span class="p">(</span><span class="s2">"mwcs_dtt"</span><span class="p">)</span>       <span class="c1"># MSNoise defaults</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"mwcs:"</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">pm</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"mwcs_dtt:"</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">pd_</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+mwcs: {&#39;freqmin&#39;: 0.1, &#39;freqmax&#39;: 1.0, &#39;mwcs_wlen&#39;: 12.0, &#39;mwcs_step&#39;: 2.0, &#39;mwcs_whiten&#39;: False, &#39;mwcs_whiten_smooth&#39;: 0.1, &#39;mwcs_whiten_mute&#39;: 5.0}
+mwcs_dtt: {&#39;dtt_minlag&#39;: 5.0, &#39;dtt_width&#39;: 30.0, &#39;dtt_lag&#39;: &#39;dynamic&#39;, &#39;dtt_v&#39;: 1.0, &#39;dtt_sides&#39;: &#39;both&#39;, &#39;dtt_mincoh&#39;: 0.65, &#39;dtt_maxerr&#39;: 0.1, &#39;dtt_maxdtt&#39;: 0.02}
+</pre></div></div>
+</div>
+</section>
+<section id="Input">
+<h2>Input<a class="headerlink" href="#Input" title="Link to this heading"></a></h2>
+<p>A synthetic Green’s function (0.1–1 Hz, stations 10 km apart, 1 km/s, coda decaying over 30 s) is the reference; the current CCF is the same waveform after the velocity change and the clock error, plus noise (SNR 4 in the lag window, flat over all lags, like the noise of a real stack).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">dvv_true</span><span class="p">,</span> <span class="n">clock_true</span> <span class="o">=</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.05</span>            <span class="c1"># percent, seconds</span>
+<span class="n">distance</span> <span class="o">=</span> <span class="mf">10.0</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">synth</span><span class="o">.</span><span class="n">greens_function</span><span class="p">(</span><span class="n">taxis</span><span class="p">,</span> <span class="n">band</span><span class="o">=</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">distance</span><span class="o">=</span><span class="n">distance</span><span class="p">,</span>
+                            <span class="n">velocity</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">decay</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">coda_lag_start</span><span class="p">(</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_lag</span><span class="p">,</span> <span class="n">pd_</span><span class="o">.</span><span class="n">dtt_minlag</span><span class="p">,</span> <span class="n">pd_</span><span class="o">.</span><span class="n">dtt_v</span><span class="p">,</span> <span class="n">distance</span><span class="p">)</span>
+<span class="n">stop</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">pd_</span><span class="o">.</span><span class="n">dtt_width</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lag window: </span><span class="si">{</span><span class="n">start</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> – </span><span class="si">{</span><span class="n">stop</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s (both sides)"</span><span class="p">)</span>
+<span class="n">cur</span> <span class="o">=</span> <span class="n">synth</span><span class="o">.</span><span class="n">add_noise</span><span class="p">(</span><span class="n">synth</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">synth</span><span class="o">.</span><span class="n">stretch</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">taxis</span><span class="p">,</span> <span class="n">dvv_true</span><span class="p">),</span> <span class="n">fs</span><span class="p">,</span> <span class="n">clock_true</span><span class="p">),</span>
+                      <span class="n">taxis</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">xl</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">80</span><span class="p">,</span> <span class="mi">80</span><span class="p">),</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">34</span><span class="p">)]):</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">taxis</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"reference"</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">taxis</span><span class="p">,</span> <span class="n">cur</span><span class="p">,</span> <span class="s2">"C3"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"current"</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">xl</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="o">*</span><span class="nb">sorted</span><span class="p">((</span><span class="n">s</span> <span class="o">*</span> <span class="n">start</span><span class="p">,</span> <span class="n">s</span> <span class="o">*</span> <span class="n">stop</span><span class="p">)),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C2"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">.15</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"zoom: the current arrives earlier (faster medium)"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"lag (s)"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+lag window: 15.0 – 45.0 s (both sides)
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_unit_05_mwcs_3_1.png" src="../_images/notebooks_nb_unit_05_mwcs_3_1.png" />
+</div>
+</div>
+</section>
+<section id="Step-1-—-MWCS:-one-delay-per-window">
+<h2>Step 1 — MWCS: one delay per window<a class="headerlink" href="#Step-1-—-MWCS:-one-delay-per-window" title="Link to this heading"></a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">out</span> <span class="o">=</span> <span class="n">mwcs</span><span class="p">(</span><span class="n">cur</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">pm</span><span class="o">.</span><span class="n">freqmin</span><span class="p">,</span> <span class="n">pm</span><span class="o">.</span><span class="n">freqmax</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">taxis</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">pm</span><span class="o">.</span><span class="n">mwcs_wlen</span><span class="p">,</span>
+           <span class="n">pm</span><span class="o">.</span><span class="n">mwcs_step</span><span class="p">)</span>
+<span class="n">tc</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">err</span><span class="p">,</span> <span class="n">coh</span> <span class="o">=</span> <span class="n">out</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">out</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">out</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">out</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">errorbar</span><span class="p">(</span><span class="n">tc</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">err</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"MWCS δt"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tc</span><span class="p">,</span> <span class="o">-</span><span class="n">dvv_true</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">tc</span> <span class="o">+</span> <span class="n">clock_true</span><span class="p">,</span> <span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+           <span class="n">label</span><span class="o">=</span><span class="s2">"truth −ε·t + τ"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"δt (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tc</span><span class="p">,</span> <span class="n">coh</span><span class="p">,</span> <span class="s2">"."</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_mincoh</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"dtt_mincoh"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"coherence"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"window centre (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">ax</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">a</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="o">*</span><span class="nb">sorted</span><span class="p">((</span><span class="n">s</span> <span class="o">*</span> <span class="n">start</span><span class="p">,</span> <span class="n">s</span> <span class="o">*</span> <span class="n">stop</span><span class="p">)),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C2"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">.15</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_unit_05_mwcs_5_0.png" src="../_images/notebooks_nb_unit_05_mwcs_5_0.png" />
+</div>
+</div>
+<p>Where the coda has decayed into the noise the coherence drops and the delays scatter; around zero lag the windows mix both sides and the direct waves. That is why the dt/t step keeps only the coherent windows inside the green lag window.</p>
+</section>
+<section id="Step-2-—-dt/t:-lag-window,-rejection,-weighted-fits">
+<h2>Step 2 — dt/t: lag window, rejection, weighted fits<a class="headerlink" href="#Step-2-—-dt/t:-lag-window,-rejection,-weighted-fits" title="Link to this heading"></a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fit</span> <span class="o">=</span> <span class="n">mwcs_dtt_fit</span><span class="p">(</span><span class="n">dt</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">err</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">coh</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">tc</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span>
+                   <span class="n">width</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_width</span><span class="p">,</span> <span class="n">wlen</span><span class="o">=</span><span class="n">pm</span><span class="o">.</span><span class="n">mwcs_wlen</span><span class="p">,</span> <span class="n">sides</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_sides</span><span class="p">,</span>
+                   <span class="n">mincoh</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_mincoh</span><span class="p">,</span> <span class="n">maxerr</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxerr</span><span class="p">,</span>
+                   <span class="n">maxdtt</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxdtt</span><span class="p">)</span>
+<span class="n">used</span> <span class="o">=</span> <span class="n">fit</span><span class="p">[</span><span class="s2">"valid"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"windows used: </span><span class="si">{</span><span class="n">used</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">tc</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"truth      : m = </span><span class="si">{</span><span class="o">-</span><span class="n">dvv_true</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">+.5f</span><span class="si">}</span><span class="s2">   a = </span><span class="si">{</span><span class="n">clock_true</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"with a     : m = </span><span class="si">{</span><span class="n">fit</span><span class="p">[</span><span class="s1">'m'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+.5f</span><span class="si">}</span><span class="s2"> ± </span><span class="si">{</span><span class="n">fit</span><span class="p">[</span><span class="s1">'em'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">   "</span>
+      <span class="sa">f</span><span class="s2">"a = </span><span class="si">{</span><span class="n">fit</span><span class="p">[</span><span class="s1">'a'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> ± </span><span class="si">{</span><span class="n">fit</span><span class="p">[</span><span class="s1">'ea'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"through 0  : m0 = </span><span class="si">{</span><span class="n">fit</span><span class="p">[</span><span class="s1">'m0'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+.5f</span><span class="si">}</span><span class="s2"> ± </span><span class="si">{</span><span class="n">fit</span><span class="p">[</span><span class="s1">'em0'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dv/v = -m  : </span><span class="si">{</span><span class="o">-</span><span class="n">fit</span><span class="p">[</span><span class="s1">'m'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> %   (truth </span><span class="si">{</span><span class="n">dvv_true</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> %)"</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tc</span><span class="p">[</span><span class="n">used</span><span class="p">],</span> <span class="n">dt</span><span class="p">[</span><span class="n">used</span><span class="p">],</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"windows used"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tc</span><span class="p">[</span><span class="o">~</span><span class="n">used</span><span class="p">],</span> <span class="n">dt</span><span class="p">[</span><span class="o">~</span><span class="n">used</span><span class="p">],</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.7"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"rejected"</span><span class="p">)</span>
+<span class="n">tt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="n">stop</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tt</span><span class="p">,</span> <span class="n">fit</span><span class="p">[</span><span class="s2">"m"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">tt</span> <span class="o">+</span> <span class="n">fit</span><span class="p">[</span><span class="s2">"a"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"C3"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"fit m·t + a"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tt</span><span class="p">,</span> <span class="n">fit</span><span class="p">[</span><span class="s2">"m0"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">tt</span><span class="p">,</span> <span class="s2">"C1--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"fit m0·t (through 0)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="n">stop</span> <span class="o">-</span> <span class="mi">10</span><span class="p">,</span> <span class="n">stop</span> <span class="o">+</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"lag (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"δt (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+windows used: 18 of 115
+truth      : m = -0.00200   a = +0.0500 s
+with a     : m = -0.00175 ± 0.00012   a = +0.0447 ± 0.0032 s
+through 0  : m0 = -0.00195 ± 0.00041
+dv/v = -m  : +0.1746 %   (truth +0.2000 %)
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_unit_05_mwcs_7_1.png" src="../_images/notebooks_nb_unit_05_mwcs_7_1.png" />
+</div>
+</div>
+<p>The clock error is the intercept <code class="docutils literal notranslate"><span class="pre">a</span></code>, and <code class="docutils literal notranslate"><span class="pre">m</span></code> recovers dv/v. The through-origin slope <code class="docutils literal notranslate"><span class="pre">m0</span></code> cannot represent a constant: a clock error cancels in it only if the windows of the two sides weigh exactly the same, and leaks into it otherwise (one side rejected, different coherences, <code class="docutils literal notranslate"><span class="pre">dtt_sides</span></code> other than <code class="docutils literal notranslate"><span class="pre">both</span></code>). This is why inter-station pairs use <code class="docutils literal notranslate"><span class="pre">m</span></code> (<code class="docutils literal notranslate"><span class="pre">dvv_cc_value=m</span></code>) and single-station pairs, which have no clock error, the better-constrained <code class="docutils literal notranslate"><span class="pre">m0</span></code>.</p>
+</section>
+<section id="Parameter-sweep-1-—-noise:-MWCS-underestimates-dv/v-at-low-SNR">
+<h2>Parameter sweep 1 — noise: MWCS underestimates dv/v at low SNR<a class="headerlink" href="#Parameter-sweep-1-—-noise:-MWCS-underestimates-dv/v-at-low-SNR" title="Link to this heading"></a></h2>
+<p>Noise is added to the current CCF (SNR measured in the lag window), 20 realisations per SNR; the slope of the recovered against the true dv/v is the attenuation (1 = exact).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">measure_mwcs</span><span class="p">(</span><span class="n">cur</span><span class="p">,</span> <span class="n">wlen</span><span class="o">=</span><span class="n">pm</span><span class="o">.</span><span class="n">mwcs_wlen</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="n">pm</span><span class="o">.</span><span class="n">mwcs_step</span><span class="p">,</span> <span class="n">mincoh</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_mincoh</span><span class="p">):</span>
+    <span class="n">o</span> <span class="o">=</span> <span class="n">mwcs</span><span class="p">(</span><span class="n">cur</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">pm</span><span class="o">.</span><span class="n">freqmin</span><span class="p">,</span> <span class="n">pm</span><span class="o">.</span><span class="n">freqmax</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">taxis</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">wlen</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">mwcs_dtt_fit</span><span class="p">(</span><span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">o</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
+                     <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_width</span><span class="p">,</span> <span class="n">wlen</span><span class="o">=</span><span class="n">wlen</span><span class="p">,</span>
+                     <span class="n">sides</span><span class="o">=</span><span class="s2">"both"</span><span class="p">,</span> <span class="n">mincoh</span><span class="o">=</span><span class="n">mincoh</span><span class="p">,</span> <span class="n">maxerr</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxerr</span><span class="p">,</span>
+                     <span class="n">maxdtt</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxdtt</span><span class="p">)</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">f</span><span class="p">[</span><span class="s2">"m"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">truth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="o">-</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">snr</span> <span class="ow">in</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">):</span>
+    <span class="n">est</span> <span class="o">=</span> <span class="p">[</span><span class="n">measure_mwcs</span><span class="p">(</span><span class="n">synth</span><span class="o">.</span><span class="n">add_noise</span><span class="p">(</span><span class="n">synth</span><span class="o">.</span><span class="n">stretch</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">taxis</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">taxis</span><span class="p">,</span> <span class="n">snr</span><span class="p">,</span>
+                                        <span class="n">window</span><span class="o">=</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="n">rng</span><span class="p">))</span>
+           <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">truth</span><span class="p">]</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">metrics</span><span class="o">.</span><span class="n">recovery</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">est</span><span class="p">,</span> <span class="n">demean</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">snr</span><span class="p">,</span> <span class="n">r</span><span class="p">[</span><span class="s2">"slope"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"rms"</span><span class="p">]))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SNR </span><span class="si">{</span><span class="n">snr</span><span class="si">:</span><span class="s2">&gt;4</span><span class="si">}</span><span class="s2">: slope </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'slope'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">   RMS </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'rms'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> %"</span><span class="p">)</span>
+<span class="n">snrs</span><span class="p">,</span> <span class="n">slopes</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">rows</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+SNR  inf: slope 0.98   RMS 0.004 %
+SNR    4: slope 1.01   RMS 0.020 %
+SNR    2: slope 0.87   RMS 0.066 %
+SNR    1: slope 0.94   RMS 0.095 %
+SNR  0.7: slope 0.86   RMS 0.127 %
+</pre></div></div>
+</div>
+<p>As the SNR drops, the slope falls below 1: the delays of noisy windows scatter, and the weighted fit of noisy points is pulled towards 0 (regression dilution). The attenuation grows with fewer or shorter windows and with narrower bands (Unit 08). Stretching does not have this bias: <strong>use stacks long enough for a coherence ≳ 0.8 in the lag window</strong>, or compare the methods on your data.</p>
+</section>
+<section id="Parameter-sweep-2-—-window-length-and-step">
+<h2>Parameter sweep 2 — window length and step<a class="headerlink" href="#Parameter-sweep-2-—-window-length-and-step" title="Link to this heading"></a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">wlen</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">6.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">,</span> <span class="mf">24.0</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="p">(</span><span class="n">wlen</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="n">wlen</span> <span class="o">/</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="n">est</span> <span class="o">=</span> <span class="p">[</span><span class="n">measure_mwcs</span><span class="p">(</span><span class="n">synth</span><span class="o">.</span><span class="n">add_noise</span><span class="p">(</span><span class="n">synth</span><span class="o">.</span><span class="n">stretch</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">taxis</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span> <span class="n">taxis</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span>
+                                            <span class="n">window</span><span class="o">=</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="n">rng</span><span class="p">),</span>
+                            <span class="n">wlen</span><span class="o">=</span><span class="n">wlen</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">truth</span><span class="p">]</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">metrics</span><span class="o">.</span><span class="n">recovery</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">est</span><span class="p">,</span> <span class="n">demean</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"wlen </span><span class="si">{</span><span class="n">wlen</span><span class="si">:</span><span class="s2">4.1f</span><span class="si">}</span><span class="s2"> s, step </span><span class="si">{</span><span class="n">step</span><span class="si">:</span><span class="s2">4.1f</span><span class="si">}</span><span class="s2"> s: slope </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'slope'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">  "</span>
+              <span class="sa">f</span><span class="s2">"RMS </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'rms'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> %"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+wlen  6.0 s, step  1.5 s: slope 0.91  RMS 0.051 %
+wlen  6.0 s, step  3.0 s: slope 0.98  RMS 0.050 %
+wlen 12.0 s, step  3.0 s: slope 1.01  RMS 0.056 %
+wlen 12.0 s, step  6.0 s: slope 0.98  RMS 0.070 %
+wlen 24.0 s, step  6.0 s: slope nan  RMS nan %
+wlen 24.0 s, step 12.0 s: slope nan  RMS nan %
+</pre></div></div>
+</div>
+<p>Longer windows average more cycles (less scatter) but fewer of them fit in the lag window: with <code class="docutils literal notranslate"><span class="pre">dtt_width</span> <span class="pre">=</span> <span class="pre">30</span></code> s, 24-s windows leave fewer than three points per side and no fit (NaN). A step larger than half the window skips data (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns).</p>
+</section>
+<section id="Real-waveform">
+<h2>Real waveform<a class="headerlink" href="#Real-waveform" title="Link to this heading"></a></h2>
+<p>The same measurement on a real reference (3C test data, PF.FJS–PF.FOR, ZZ, 3 days): the coda is short, so coherence drops quickly with lag — the lag window must sit where the CCF has energy.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">reference_ccf</span>
+
+<span class="n">real</span><span class="p">,</span> <span class="n">t_real</span> <span class="o">=</span> <span class="n">reference_ccf</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">)</span>
+<span class="n">cur_r</span> <span class="o">=</span> <span class="n">synth</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">synth</span><span class="o">.</span><span class="n">stretch</span><span class="p">(</span><span class="n">real</span><span class="p">,</span> <span class="n">t_real</span><span class="p">,</span> <span class="n">dvv_true</span><span class="p">),</span> <span class="n">fs</span><span class="p">,</span> <span class="n">clock_true</span><span class="p">)</span>
+<span class="n">o</span> <span class="o">=</span> <span class="n">mwcs</span><span class="p">(</span><span class="n">cur_r</span><span class="p">,</span> <span class="n">real</span><span class="p">,</span> <span class="n">pm</span><span class="o">.</span><span class="n">freqmin</span><span class="p">,</span> <span class="n">pm</span><span class="o">.</span><span class="n">freqmax</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">t_real</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">pm</span><span class="o">.</span><span class="n">mwcs_wlen</span><span class="p">,</span> <span class="n">pm</span><span class="o">.</span><span class="n">mwcs_step</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">o</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">o</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">],</span> <span class="s2">"."</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"window centre (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"coherence (noise-free)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">80</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">s_</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">):</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">mwcs_dtt_fit</span><span class="p">(</span><span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">o</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span>
+                     <span class="n">start</span><span class="o">=</span><span class="n">s_</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">wlen</span><span class="o">=</span><span class="n">pm</span><span class="o">.</span><span class="n">mwcs_wlen</span><span class="p">,</span> <span class="n">mincoh</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_mincoh</span><span class="p">,</span>
+                     <span class="n">maxerr</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxerr</span><span class="p">,</span> <span class="n">maxdtt</span><span class="o">=</span><span class="n">pd_</span><span class="o">.</span><span class="n">dtt_maxdtt</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lag </span><span class="si">{</span><span class="n">s_</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">–</span><span class="si">{</span><span class="n">s_</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">20</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s: dv/v = </span><span class="si">{</span><span class="o">-</span><span class="n">f</span><span class="p">[</span><span class="s1">'m'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> % "</span>
+          <span class="sa">f</span><span class="s2">"(truth </span><span class="si">{</span><span class="n">dvv_true</span><span class="si">}</span><span class="s2">), a = </span><span class="si">{</span><span class="n">f</span><span class="p">[</span><span class="s1">'a'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> s (truth </span><span class="si">{</span><span class="n">clock_true</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+lag 5–25 s: dv/v = +0.1911 % (truth 0.2), a = +0.0501 s (truth 0.05)
+lag 15–35 s: dv/v = +0.2000 % (truth 0.2), a = +0.0500 s (truth 0.05)
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_unit_05_mwcs_13_1.png" src="../_images/notebooks_nb_unit_05_mwcs_13_1.png" />
+</div>
+</div>
+</section>
+<section id="Try-it">
+<h2>Try it<a class="headerlink" href="#Try-it" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Change <code class="docutils literal notranslate"><span class="pre">dvv_true</span></code>, <code class="docutils literal notranslate"><span class="pre">clock_true</span></code>, the band (<code class="docutils literal notranslate"><span class="pre">pm.freqmin/freqmax</span></code>) or the lag window (<code class="docutils literal notranslate"><span class="pre">pd_.dtt_minlag</span></code>, <code class="docutils literal notranslate"><span class="pre">pd_.dtt_width</span></code>, <code class="docutils literal notranslate"><span class="pre">pd_.dtt_v</span></code>).</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">pd_.dtt_sides</span> <span class="pre">=</span> <span class="pre">&quot;right&quot;</span></code> with a clock error and compare <code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">m0</span></code>.</p></li>
+<li><p>Lower <code class="docutils literal notranslate"><span class="pre">pd_.dtt_mincoh</span></code> at SNR 1 and watch the slope.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nb_unit_04_moving_stacks.html" class="btn btn-neutral float-left" title="Unit 04 · Moving stacks — which data is in which stack, and its time label" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_unit_06_stretching.html" class="btn btn-neutral float-right" title="Unit 06 · Stretching — a known dilation in, dv/v out" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-06 17:42.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

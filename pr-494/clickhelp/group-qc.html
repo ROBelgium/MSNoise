@@ -1,0 +1,332 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>msnoise qc &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="msnoise station" href="group-station.html" />
+    <link rel="prev" title="msnoise project" href="group-project.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="msnoise.html">Command reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="single-commands.html">msnoise (single commands)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-cc.html">msnoise cc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-cc-dtt.html">msnoise cc dtt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-config.html">msnoise config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-datasource.html">msnoise datasource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-db.html">msnoise db</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-plot.html">msnoise plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-plugin.html">msnoise plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-project.html">msnoise project</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">msnoise qc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-station.html">msnoise station</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-utils.html">msnoise utils</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="msnoise.html">Command reference</a></li>
+      <li class="breadcrumb-item active">msnoise qc</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/clickhelp/group-qc.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="msnoise-qc">
+<span id="cli-qc"></span><h1>msnoise qc<a class="headerlink" href="#msnoise-qc" title="Link to this heading"></a></h1>
+<p>Commands for computing PSD, RMS, etc…</p>
+<nav class="contents local" id="commands">
+<p class="topic-title">Commands</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#msnoise-qc-compute-psd" id="id1">msnoise qc compute_psd</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-qc-compute-psd-rms" id="id2">msnoise qc compute_psd_rms</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-qc-plot-psd" id="id3">msnoise qc plot_psd</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-qc-plot-psd-rms" id="id4">msnoise qc plot_psd_rms</a></p></li>
+</ul>
+</nav>
+<section id="msnoise-qc-compute-psd">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise qc compute_psd</a><a class="headerlink" href="#msnoise-qc-compute-psd" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc compute_psd --help
+
+Usage: msnoise qc compute_psd [OPTIONS]
+
+  Compute the PSD jobs (psd_N), saved as NetCDF files.
+
+  Probabilistic PSDs (ObsPy PPSD) per station, channel and day, from the days
+  that new_jobs found new or modified. Documentation:
+  https://docs.msnoise.org/latest/workflow_psd/009_compute_psd.html
+
+Options:
+  --chunk-size INTEGER  Max stations to process per worker per day (0 = all,
+                        default). Set &gt;0 to share a day across multiple
+                        parallel workers without write conflicts (recommended
+                        for &gt;50 stations).
+  --help                Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-qc-compute-psd-rms">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise qc compute_psd_rms</a><a class="headerlink" href="#msnoise-qc-compute-psd-rms" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc compute_psd_rms --help
+
+Usage: msnoise qc compute_psd_rms [OPTIONS]
+
+  Compute the RMS in frequency bands from the PSDs (psd_rms_N).
+
+  Documentation:
+  https://docs.msnoise.org/latest/workflow_psd/010_compute_psd_rms.html
+
+Options:
+  --help  Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-qc-plot-psd">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise qc plot_psd</a><a class="headerlink" href="#msnoise-qc-plot-psd" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot_psd --help
+
+Usage: msnoise qc plot_psd [OPTIONS] SEED_ID
+
+  Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN) from
+  the psd_N NetCDF outputs.
+
+Options:
+  --psd-id INTEGER    psd config set number  [default: 1]
+  --period-lim TEXT   Period range MIN:MAX in seconds (default: the data
+                      range)
+  -o, --outfile TEXT  Save the figure to this file
+  --show / --no-show  Open the figure in a window.  [default: show]
+  --help              Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-qc-plot-psd-rms">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise qc plot_psd_rms</a><a class="headerlink" href="#msnoise-qc-plot-psd-rms" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot_psd_rms --help
+
+Usage: msnoise qc plot_psd_rms [OPTIONS] [SEED_ID...]
+
+  Plot PSD-RMS results: time-series, clock plots, hour-maps, grid-maps.
+
+  SEED_ID can be zero or more SEED identifiers (NET.STA.LOC.CHAN).  When
+  omitted, all stations found on disk for the given psd/psd_rms lineage are
+  plotted.  Uses MSNoiseResult for lineage-correct path resolution.
+
+      msnoise qc plot_psd_rms BE.UCC..HHZ
+      msnoise qc plot_psd_rms                           # all stations
+      msnoise qc plot_psd_rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
+      msnoise qc plot_psd_rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
+      msnoise qc plot_psd_rms BE.UCC..HHZ --type all --outfile noise.pdf
+      msnoise qc plot_psd_rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
+      msnoise qc plot_psd_rms BE.UCC..HHZ --day-start 8 --day-end 20
+      msnoise qc plot_psd_rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
+      msnoise qc plot_psd_rms BE.UCC..HHZ --resample-freq 1h --agg-func median
+      msnoise qc plot_psd_rms BE.UCC..HHZ -R 15min -A max
+
+Options:
+  --psd-id INTEGER                Config-set number for the psd step (matches
+                                  psd_N in workflow)  [default: 1]
+  --psd-rms-id INTEGER            Config-set number for the psd_rms step
+                                  (matches psd_rms_N in workflow)  [default:
+                                  1]
+  -t, --type [timeseries|clockplot|hourmap|gridmap|dailyplot|all]
+                                  Plot type to produce  [default: timeseries]
+  -b, --band TEXT                 Frequency band label, e.g. "1.0-10.0"
+                                  (default: first available)
+  --scale FLOAT                   Amplitude scale factor applied before
+                                  display  [default: 1000000000.0]
+  -u, --unit TEXT                 Amplitude unit label for axis/colorbar
+                                  [default: nm]
+  -z, --timezone TEXT             Time zone for local-time plots (e.g.
+                                  Europe/Brussels)  [default: UTC]
+  --day-start FLOAT               Start of daytime in decimal hours (local
+                                  time), e.g. 7.0 = 07:00  [default: 7.0]
+  --day-end FLOAT                 End of daytime in decimal hours (local
+                                  time), e.g. 19.0 = 19:00  [default: 19.0]
+  --split-date TEXT               ISO date (YYYY-MM-DD) for before/after split
+                                  (clockplot, dailyplot)
+  -a, --annotate TEXT             Event annotations as DATE=LABEL,DATE=LABEL
+  -R, --resample-freq TEXT        Pandas offset string for time-bin resampling
+                                  (e.g. "15min", "1h", "2h").  Default: 30min
+                                  [default: 30min]
+  -A, --agg-func TEXT             Aggregation method for each resampled bin:
+                                  mean, median, max, min, std, sum, or any
+                                  pandas agg string.  Default: mean  [default:
+                                  mean]
+  -o, --outfile TEXT              Base filename for saved figure(s). Type
+                                  suffix is appended.
+  --no-show                       Do not call plt.show() (useful in non-
+                                  interactive environments)
+  --help                          Show this message and exit.
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="group-project.html" class="btn btn-neutral float-left" title="msnoise project" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="group-station.html" class="btn btn-neutral float-right" title="msnoise station" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-06 17:42.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
