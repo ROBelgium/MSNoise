@@ -79,7 +79,10 @@ def test_least_squares_equals_exact_recursion(b, e):
     t, m, lead = measure(eps_s, b, e)
     xr_ = recursive(m, b, e)
     r, _ = reconstruct(t, m, np.full(len(m), 1e-3), b, e, smooth=1e-9)
-    np.testing.assert_allclose(r - r.mean(), xr_ - xr_.mean(), atol=5e-4)
+    # the first rows depend on the unmeasured leading rows (set to 0 by the
+    # recursion, to the smoothest values by least squares): compare after them
+    r, x2 = r[lead:], xr_[lead:]
+    np.testing.assert_allclose(r - r.mean(), x2 - x2.mean(), atol=5e-4)
     np.testing.assert_allclose(xr_ - xr_[0], eps_s[lead:] - eps_s[lead], atol=1e-3)
 
 
