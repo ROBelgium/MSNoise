@@ -449,8 +449,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-cc-cc-type-single-station-ac">
 <dt class="sig sig-object std" id="confval-cc.cc_type_single_station_AC">
 <span class="sig-name descname"><span class="pre">cc.cc_type_single_station_AC</span></span><a class="headerlink" href="#confval-cc.cc_type_single_station_AC" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">CC</span></code> · one of <code class="docutils literal notranslate"><span class="pre">CC/PCC</span></code></p>
-<p>Correlation type for auto-correlations (same choices as <code class="docutils literal notranslate"><span class="pre">cc_type</span></code>).</p>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">PCC</span></code> · one of <code class="docutils literal notranslate"><span class="pre">CC/PCC</span></code></p>
+<p>Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (Ridgecrest 1-day stacks, 0.5–2 Hz: correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC; injected dv/v recovered 1.00 vs 0.28 by stretching).</p>
 <p><em>Used when components_to_compute_single_station is set.</em></p>
 </dd></dl>
 
@@ -1464,7 +1464,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 23:35.
+      <span class="lastupdated">Last updated on 2026-12-06 23:50.
       </span></p>
   </div>
 
