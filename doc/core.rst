@@ -74,8 +74,7 @@ Benchmarks and synthetics (``msnoise.demo``)
 
 See :ref:`benchmarks`.
 
-.. automodule:: msnoise.demo
-   :members: defaults
+.. autofunction:: msnoise.demo.defaults
 
 .. automodule:: msnoise.demo.synth
    :members:
