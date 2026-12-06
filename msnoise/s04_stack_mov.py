@@ -64,17 +64,19 @@ from .core.signal import wiener_filt
 def sample_rolled_stack(xx, mov_sample):
     """Sample a rolled (moving-window) stack every *mov_sample*.
 
-    *xx* holds one row per CC window (or day), each row being the stack of
-    the ``mov_rolling`` period that **ends** with that window. The output at
-    label ``L`` is the last row of the bin ``[L - mov_sample, L)``, i.e. the
-    stack of the ``mov_rolling`` period ending at ``L`` — the same labelling
-    as the ``mov_rolling == mov_sample`` branch.
+    *xx* holds one row per CC window (or day), labelled by the window END,
+    each row being the stack of the ``mov_rolling`` period that ends there.
+    The output at label ``L`` is the last row of the bin
+    ``(L - mov_sample, L]``, i.e. the stack of the ``mov_rolling`` period
+    ending at ``L`` — the same labelling as the ``mov_rolling ==
+    mov_sample`` branch.
 
     (``resample(...).asfreq()`` must not be used here: when downsampling,
     xarray returns the *mean* of each bin, which widens the effective window
     to ``mov_rolling + mov_sample`` and shifts it earlier.)
     """
-    return (xx.resample(times=mov_sample, label="right", origin="epoch")
+    return (xx.resample(times=mov_sample, label="right", closed="right",
+                        origin="epoch")
               .last(skipna=False)
               .dropna("times", how="all"))
 
@@ -225,7 +227,9 @@ def main(stype, loglevel="INFO"):
                     logger.warning("No data found for %s-%s" % (sta1, sta2))
                     continue
                 _t0 = time.time()
+                # rows labelled by window END (s03): bins (b - cd, b]
                 dr = c.resample(times="%is" % params.cc.corr_duration,
+                                label="right", closed="right",
                                 origin="epoch").mean()
                 c.close()
                 del c  # free raw CCF data — dr is all we need from here
@@ -244,6 +248,9 @@ def main(stype, loglevel="INFO"):
                 logger.debug(f"  [timing] load CCF keep_days ({len(all_days)} days): {time.time()-_t0:.2f}s")
                 _t0 = time.time()
                 dr = c.resample(times="1D", origin="epoch").mean()
+                # daily files are labelled by their day (start): relabel by
+                # the day's END, like the windows of the keep_all path
+                dr = dr.assign_coords(times=dr.times + np.timedelta64(1, "D"))
                 c.close()
                 del c  # free raw CCF data — dr is all we need from here
                 dr = dr.compute()
@@ -284,7 +291,8 @@ def main(stype, loglevel="INFO"):
                     # (start_day) anchors the bins at the first loaded day,
                     # so steps longer than a day ('5D') got another grid in
                     # every job batch, and both were merged in one file.
-                    xx = dr.resample(times=mov_sample, label="right", skipna=True,
+                    xx = dr.resample(times=mov_sample, label="right",
+                                     closed="right", skipna=True,
                                      origin="epoch").mean().dropna("times", how="all")
                 else:
                     mov_rolling = pd.to_timedelta(mov_rolling).total_seconds()
@@ -315,7 +323,9 @@ def main(stype, loglevel="INFO"):
                     xx = sample_rolled_stack(xx, mov_sample)
 
                 logger.debug(f"  [timing] rolling/resample {mov_stack}: {time.time()-_t0:.2f}s  shape={xx['CCF'].shape}")
-                mask = xx.times.dt.floor('D').isin(excess_dates)
+                # a label is the END of its window: its data belong to the
+                # day of (L - 1 ns); drop labels ending in a padding day
+                mask = (xx.times - np.timedelta64(1, "ns")).dt.floor('D').isin(excess_dates)
                 xx_cleaned = xx.where(~mask, drop=True)
 
                 _t0 = time.time()

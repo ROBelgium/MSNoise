@@ -349,7 +349,10 @@ def main(loglevel="INFO"):
                     data = xr_get_ccf(root, lineage_names_mov, station1, station2,
                                       component, mov_stack, taxis)
                 except FileNotFoundError as fp:
-                    logger.error(f"FILE DOES NOT EXIST: {fp}, skipping")
+                    if is_rotated_only(params, component):
+                        logger.warning("%s:%s %s %s: no rotated stack (run 'msnoise cc rotate' for this moving stack); skipped." % (station1, station2, component, mov_stack))
+                    else:
+                        logger.error(f"FILE DOES NOT EXIST: {fp}, skipping")
                     continue
 
                 # ── Time filtering ───────────────────────────────────────
