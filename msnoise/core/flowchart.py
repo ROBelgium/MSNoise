@@ -83,7 +83,7 @@ class _Builder:
 
 
 def _wrap(text, width=24):
-    return r"\n".join(textwrap.wrap(text, width)) or text
+    return r"\n".join(textwrap.wrap(text, width, break_long_words=False, break_on_hyphens=False)) or text
 
 
 class _Flow:

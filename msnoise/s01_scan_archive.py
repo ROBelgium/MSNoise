@@ -1,63 +1,77 @@
-"""
-One advantage of MSNoise is its ability to be used as an automated monitoring
-tool. In order to run every night on the data acquired during the previous day,
-MSNoise needs to check the data archive for new or modified files.
+r""".. _step_scan_archive:
 
-Those files could have been acquired during the last day, but be data of a
-previously offline station and contain useful information for, say, a month ago.
-The time to search for is defined in the config from the 'crondays' value. For
-convenience, this parameter can be temporarily redefined on the command line
-using the `--crondays` option of the `scan_archive` sub-command. In both cases,
-it can be a float designating a number of days in the past, or a string
-designating a number of weeks, days, and/or hours in the format 'Xw Xd Xh'
-(each group being optional, as well as the separating blanks).
+Scan the archive
+================
 
-The scan_archive script inspects the modified time attribute ('mtime') of files
-in the archives to locate new or modified files. Once located, they are inserted
-(if new) or updated (if modified) in the data availability table.
+Finds the waveform files of the stations in the local archives and records
+what each holds (station, channel, start, end, sampling rate, gaps) in the
+:term:`data availability` table. New or modified files are flagged so that
+``msnoise new_jobs`` creates their jobs. FDSN / EIDA :term:`data sources
+<data source>` are not scanned (their data are fetched by the preprocessing).
 
-To run the code on two Process, execute the following in console:
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise -t 2 scan_archive
+    msnoise scan_archive --init          # first time: every file
+    msnoise -t 2 scan_archive            # then (e.g. nightly): files modified
+                                         # in the last crondays, 2 processes
 
-Compulsory Special case: first run
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Options: ``--crondays`` overrides :confval:`global.crondays` for one run
+(a number of days, or ``'Xw Xd Xh'``); ``--path DIR`` scans a folder instead
+of the archives (``-r``: its subfolders too).
 
-This script is the same as for the routine, but one has to pass the --init
-option. The ``scan_archive`` will scan all files in the data folders,
-regardless of their modification time.
+Parameters
+----------
 
-.. code-block:: sh
+.. msnoise-params:: global
+   :only: crondays, startdate, enddate
 
-    $ msnoise -t 2 scan_archive --init
+The archive of each data source: ``msnoise datasource`` (path, structure such
+as SDS, format).
 
-This will scan the data_archive folder the configured stations and will insert
-all files found in the data_availability table in the database. As usual,
-calling the script with a --help argument will show its usage.
+Outputs
+-------
+
+Rows of the ``data_availability`` table, flagged ``N`` (new) or ``M``
+(modified); ``new_jobs`` sets them to ``A`` (archived) once jobs exist.
+
+Check
+-----
+
+- ``msnoise plot data_availability``: data per station and day
+  (:mod:`msnoise.plots.data_availability`).
+
+How it works
+------------
+
+.. msnoise-flow:: msnoise.s01_scan_archive.main
+   :caption: The scan, drawn from the ``# flow:`` comments in the code.
+
+.. msnoise-flow:: msnoise.s01_scan_archive.scan_data_files
+   :title: files of a folder
+   :caption: What is done with each file.
+
+Only the headers are read (``headonly``), so a scan is fast. Files are
+selected by their modification time (``mtime``): a file of a station that was
+offline can bring data for a month ago, and is still found the next night.
 
 .. _scan-archive-expert:
 
-Expert (lazy) mode:
+Scanning any folder
 ~~~~~~~~~~~~~~~~~~~
 
-Sometimes, you only want to scan a few files and run MSNoise on them. To do this
-simply run:
+To process a few files that are not in an archive structure:
 
 .. code-block:: sh
 
-    $ msnoise scan_archive --path /path/to/where/files/are --init
+    msnoise scan_archive --path /path/to/files --init
+    msnoise scan_archive --path /path/to/archive --recursively --init
 
-and MSNoise will read anything ObsPy can (provided the files have a proper
-header (network code, station code and channel code). Then, once done, simply
-run the :ref:`"populate from DataAvailability"<populate-expert>` procedure.
-
-This command can also scan folders recursively:
-
-.. code-block:: sh
-
-    $ msnoise scan_archive --path /path/to/archive --recursively --init
+Any file ObsPy reads works, if its headers have the network, station and
+channel codes. Then add the stations from the data availability
+(:ref:`"populate from DataAvailability" <populate-expert>`).
 """
 
 import datetime
@@ -187,13 +201,16 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
         stations = api.get_stations(db)
     if station_map is None:
         station_map = {(s.net.upper(), s.sta.upper()): s for s in stations}
+    # flow: ? each file (in parallel processes with -t)
     for basename in files:
         pathname = os.path.join(folder, basename)
         # logger.debug('reading file %s' % pathname)
         try:
             # Note: if format is None or unknown, obspy will use auto-detection.
+            # flow: Read the headers only
             stream = obspy.core.read(pathname, headonly=True,
                                      format=archive_format or None)
+            # flow: ? each trace id
             for id in set([t.id for t in stream]):
                 net, sta, loc, chan = id.split('.')
                 logger.debug("read file %s, id: %s" % (pathname, id))
@@ -209,11 +226,13 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
                         location_codes = ["*"]
                     if "--" in location_codes:
                         location_codes.append("")
+                    # flow: ? location not used by the station?
                     if location_codes != ["*"] and loc not in location_codes:
                         logger.debug("%s not desired, from station configuration" % id)
                         continue
 
 
+                # flow: Insert or update its data availability row (start, end, sampling rate, gaps); flag N(ew) or M(odified)
                 update_rv = process_stream(db, folder, basename, stream, id,
                                            startdate, enddate,
                                            goal_sampling_rate)
@@ -543,11 +562,14 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
     #     threads = 1
     logger.info('Will work on %i thread(s)' % threads)
 
+    # flow: ? --init?
     if init:
+        # flow: Scan every file
         logger.info('Initializing: updating availability using the whole'
                     ' archive (should be run only once)')
         modification_delta = 0
     else:
+        # flow: Only files modified in the last crondays
         if crondays is None:
             crondays = api.get_config(db, 'crondays')
         modification_delta = parse_crondays(crondays)
@@ -580,6 +602,7 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
         # (See the official doc for datetime.timestamp())
         mintime = (datetime.datetime.now(datetime.timezone.utc) - modification_delta
                    - datetime.datetime(1970, 1, 1, 0, 0, tzinfo=datetime.timezone.utc)).total_seconds()
+    # flow: ? archives of the data sources (no --path)?
     if forced_path is None:
         # ── Multi-DataSource scan ─────────────────────────────────────────
         # Iterate over ALL local (non-remote) DataSources, not just ref=1.
@@ -609,6 +632,7 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
 
             # Build scan plan for each local DataSource while db is still open
             scan_plans = []   # list of (ds, data_folder, archive_format, folders)
+            # flow: List the station folders of each local data source (archive structure SDS, BUD…; years of startdate…enddate)
             for ds in local_ds:
                 ds_uri       = ds.uri or ""
                 data_folder  = os.path.realpath(ds_uri) if ds_uri else os.getcwd()
@@ -652,12 +676,14 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
             db.close()
 
             global _data_source_root, _data_source_id
+            # flow: ? each data source
             for ds, data_folder, ds_format, folders_to_glob in scan_plans:
                 # Update globals before forking — workers inherit correct values
                 _data_source_root = data_folder
                 _data_source_id   = ds.ref
                 logger.info("Scanning DataSource %r ..." % ds.name)
                 try:
+                    # flow: Read the files, update the data availability (scan_data_files)
                     scan_archive(folders_to_glob, threads, mintime, startdate,
                                  enddate, goal_sampling_rate, ds_format)
                 except Exception as e:
@@ -666,6 +692,8 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
                     traceback.print_exc()
 
     elif forced_path_recursive:
+        # flow: Scan the files under --path (and subfolders with -r)
+        # flow: Read the files, update the data availability (scan_data_files)
         db.close()
         folders_to_glob = [d[0] for d in walk(forced_path)]
         try:

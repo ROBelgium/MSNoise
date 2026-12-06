@@ -17,6 +17,7 @@ code they describe (``help(msnoise.guide.concepts)``):
 - :mod:`~msnoise.guide.web_interface` — the web interface.
 - :mod:`~msnoise.guide.database` — databases and performance.
 - :mod:`~msnoise.guide.glossary` — the terms used everywhere.
+- :mod:`~msnoise.guide.writing_docs` — where the documentation lives, how to write it.
 
 The pages are reStructuredText rendered by Sphinx (``doc/`` holds one-line
 ``automodule`` stubs).

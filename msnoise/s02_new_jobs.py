@@ -1,55 +1,52 @@
-""" This script searches the database for files flagged "N"ew or "M"odified.
-For each date in the configured range, it checks if other stations are
-available and defines the new jobs to be processed.  Only jobs within the
-configured ``startdate`` and ``enddate`` are considered avoiding unnecessary
-job creation. Those are inserted in the
-*jobs* table of the database.
+r""".. _step_new_jobs:
 
-To run it from the console:
+New jobs
+========
 
-.. code-block:: sh
+Turns new or modified data into :term:`jobs <job>`: one preprocess (and PSD)
+job per station and day covered by the files that ``scan_archive`` flagged.
+The later steps create their own jobs as they finish, except in :term:`hpc`
+mode, where this command does it between steps (``--after``).
 
-    $ msnoise new_jobs
-
-Upon first run, if you expect the number of jobs to be large (many days,
-many stations), pass the ``--init`` parameter to optimize the insert. Only use
-this flag once, otherwise problems will arise from duplicate entries in the
-jobs table.
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise new_jobs --init
+    msnoise new_jobs --init              # first time: bulk insert
+    msnoise new_jobs                     # then, after each scan_archive
+    msnoise new_jobs --after cc          # hpc mode: stack and refstack jobs
+                                         # from the Done cc jobs
 
-Running the full workflow
-~~~~~~~~~~~~~~~~~~~~~~~~~
+``--init`` only once: it inserts without checking for existing jobs.
+``--after`` takes a step category (``cc``, ``stack``, ``refstack``, ``mwcs``,
+``psd``…). ``msnoise utils run_workflow`` runs every step in order, and with
+``--hpc`` inserts the ``new_jobs --after`` calls between them (options:
+``--from``, ``--until``, ``--dry-run``, ``--export-script``,
+``--on-failure``).
 
-To run every step in the right order automatically:
+Parameters
+----------
 
-.. code-block:: sh
+.. msnoise-params:: global
+   :only: startdate, enddate, hpc
 
-    $ msnoise utils run_workflow -t 8
+Outputs
+-------
 
-See ``msnoise utils run_workflow --help`` for options (``--from``, ``--until``,
-``--dry-run``, ``--export-script``, ``--on-failure``).
+Rows of the ``jobs`` table, flag ``T`` (to do); jobs that already existed are
+set back to ``T``. The files are flagged ``A`` in the data availability.
 
-Performance / running on HPC
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Check
+-----
 
-By setting the ``hpc`` configuration parameter to ``Y``, you will disable the
-automatic creation of jobs during the workflow, to avoid numerous
-interactions with the database (select & update or insert). The jobs then
-need to be inserted manually between steps:
+- ``msnoise info -j``: number of jobs per step and flag.
 
-.. code-block:: sh
+How it works
+------------
 
-    $ msnoise new_jobs --after cc
-
-should be run after the ``msnoise cc compute_cc`` step in order to create the
-stack and refstack jobs.  All ``--after`` values correspond to workflow
-category names (e.g. ``cc``, ``stack``, ``refstack``, ``mwcs``, ``psd``).
-
-In HPC mode, ``msnoise utils run_workflow --hpc`` inserts these propagation
-calls automatically between steps.
+.. msnoise-flow:: msnoise.s02_new_jobs.main
+   :caption: Drawn from the ``# flow:`` comments in the code.
 """
 from .msnoise_table_def import Lineage
 
@@ -1366,10 +1363,12 @@ def main(init=False, nocc=False, after=False):
     db = connect()
     # params = get_params(db)
 
+    # flow: ? --after <category> (hpc mode)?
     if after:
         source_category = str(after).strip().lower()
 
         params = get_params(db)
+        # flow: Create the next step's jobs from the Done jobs of that category, then stop
         if not params.global_.hpc:
             logger.debug(
                 f"new_jobs --after {source_category}: hpc=False, propagation is "
@@ -1532,6 +1531,7 @@ def main(init=False, nocc=False, after=False):
 
     # Get all workflow steps with category "preprocess"
     workflow_steps = get_workflow_steps(db)
+    # flow: Find the preprocess and psd steps
     preprocess_steps = [step for step in workflow_steps if step.category in ["preprocess", "psd"]]
 
     logger.info('Entry steps (jobs from the data): '
@@ -1562,6 +1562,7 @@ def main(init=False, nocc=False, after=False):
     start_date, end_date, datelist = build_movstack_datelist(db)
     count = 0
     # Create jobs for single-station workflow steps (PSD, etc.)
+    # flow: ? each file flagged N(ew) or M(odified) in the data availability
     for nf in nfs:
         tmp = "%s.%s.%s" % (nf.net, nf.sta, nf.loc)
         if tmp not in stations_to_analyse:
@@ -1573,6 +1574,7 @@ def main(init=False, nocc=False, after=False):
                 and (_end.hour, _end.minute, _end.second, _end.microsecond) == (0, 0, 0, 0)):
             _end = _end - datetime.timedelta(microseconds=1)
         start, end = nf.starttime.date(), _end.date()
+        # flow: One job per station and day it covers (inside startdate…enddate), for each preprocess and psd step
         for date in pd.date_range(start, end, freq="D"):
             if filter_within_daterange(date.date(), start_date, end_date):
                 updated_days.append(date.date())
@@ -1604,6 +1606,7 @@ def main(init=False, nocc=False, after=False):
                 all_jobs = []
 
 
+    # flow: Insert the jobs (bulk with --init), or set existing ones back to To do
     if len(all_jobs) != 0:
         logger.debug('Inserting/Updating %i jobs' % len(all_jobs))
         if init:
@@ -1619,6 +1622,7 @@ def main(init=False, nocc=False, after=False):
                                     commit=False, force=True)
     db.commit()
 
+    # flow: Flag the files A(rchived)
     for sta in get_stations(db, all=True):
         mark_data_availability(db, sta.net, sta.sta, flag='A')
 
@@ -1629,10 +1633,12 @@ def main(init=False, nocc=False, after=False):
 
     # In hpc=True mode: propagate preprocess→cc explicitly.
     # In hpc=False mode: preprocess workers call propagate_downstream() inline.
+    # flow: ? hpc and not --nocc?
     if not nocc:
         _params = get_params(db)
         if _params.global_.hpc:
             logger.info('Creating CC jobs from completed preprocess jobs')
+            # flow: Create the cc jobs from the Done preprocess jobs
             cc_jobs, cc_count = create_cc_jobs_from_preprocess(db)
             if cc_jobs:
                 logger.debug(f'Inserting/Updating {len(cc_jobs)} CC jobs')

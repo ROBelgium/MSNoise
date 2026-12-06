@@ -124,6 +124,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :maxdepth: 2
     :caption: Development
 
+    writing_docs
     about_db_performances
     references
     contributors
