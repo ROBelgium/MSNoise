@@ -77,7 +77,38 @@ variance :math:`1/e_j^2`:
       \frac{\delta t}{t} = \frac{\sum_j w_j^2\, t_j\, \delta t_j}{\sum_j w_j^2\, t_j^2}
 
 - with a free intercept :math:`a` (``m``, ``a``), which absorbs a constant
-  clock error or instrumental offset.
+  clock error or instrumental offset:
+
+  .. math::
+
+      m = \frac{S\,S_{t\delta} - S_t\,S_\delta}{D}, \quad
+      a = \frac{S_{tt}\,S_\delta - S_t\,S_{t\delta}}{D}, \quad
+      D = S\,S_{tt} - S_t^2,
+
+  with :math:`S = \sum w_j^2`, :math:`S_t = \sum w_j^2 t_j`,
+  :math:`S_{tt} = \sum w_j^2 t_j^2`, :math:`S_\delta = \sum w_j^2 \delta t_j`,
+  :math:`S_{t\delta} = \sum w_j^2 t_j \delta t_j`.
+
+**Errors.** The weights are relative: the errors are scaled by the weighted
+residuals :math:`\chi^2 = \sum_j w_j^2 r_j^2` over :math:`n` windows,
+
+.. math::
+
+    \sigma_{m_0} = \sqrt{\frac{\chi_0^2}{(n-1)\, S_{tt}}}, \qquad
+    \sigma_m = \sqrt{\frac{\chi^2}{n-2}\,\frac{S}{D}}, \qquad
+    \sigma_a = \sqrt{\frac{\chi^2}{n-2}\,\frac{S_{tt}}{D}}
+
+(``em0``, ``em``, ``ea``). A fit through two windows is exact: ``m`` and
+``em`` are then NaN.
+
+**Physics.** The linear growth of :math:`\delta t` with lag assumes a
+velocity change that is the same everywhere the coda waves travel. A local
+change gives a delay growing with the time the waves spend in the changed
+zone. A clock error translates the whole CCF, direct waves included: the
+delay is the same constant at every lag (the intercept :math:`a`), while a
+velocity change stretches both sides of the CCF symmetrically
+(:footcite:t:`Stehly2007`). A large ``a``, or ``m`` and ``m0`` that differ,
+point to a clock problem.
 
 Windows used:
 
