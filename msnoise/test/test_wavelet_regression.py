@@ -407,14 +407,16 @@ class TestWctDttScience:
         freqs, taxis, WXamp, Wcoh, WXdt = self._wct(0.01)
         # CCF-scale amplitudes: every |WXamp| far below 1
         WXamp = WXamp * 1e-12 / np.abs(WXamp).max()
-        _, _, wf = compute_wct_dtt(freqs, taxis, WXamp, Wcoh, WXdt,
+        # constant coherence: the weight is the amplitude weight (in [0, 1])
+        # times the coherence weight sqrt(0.99 / 0.01)
+        _, _, wf = compute_wct_dtt(freqs, taxis, WXamp, np.ones_like(Wcoh), WXdt,
                                    lag_min=5, coda_cycles=20, mincoh=0.0,
                                    maxdtt=None, min_nonzero=0.0,
                                    freqmin=0.8, freqmax=3.0)
         good = np.isfinite(wf) & (wf > 0)
         corr = np.corrcoef(np.log(np.abs(WXamp))[good], wf[good])[0, 1]
         assert corr > 0.99
-        assert wf.min() >= 0.0 and wf.max() <= 1.0
+        assert wf.min() >= 0.0 and wf.max() <= np.sqrt(0.99 / 0.01) + 1e-9
 
     def test_weight_is_invariant_to_amplitude_scale(self):
         from ..core.signal import compute_wct_dtt

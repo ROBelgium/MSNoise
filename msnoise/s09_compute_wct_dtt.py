@@ -69,11 +69,15 @@ distance / :confval:`wavelet_dtt.wct_v` + ``wct_minlag``, if
 :confval:`wavelet_dtt.wct_codacycles`. The extra period keeps the wavelet
 (about one period long) in the coda; the window shortens with frequency.
 
-**Weights.** From the cross-wavelet amplitude, log-scaled to [0, 1]:
+**Weights.** The cross-wavelet amplitude, log-scaled to [0, 1]
+(:footcite:t:`Mao2020`), times a coherence weight (as the MWCS weights):
 
 .. math::
 
-    w(f, t) = \frac{\ln|W_{rc}| - \min \ln|W_{rc}|}{\max \ln|W_{rc}| - \min \ln|W_{rc}|},
+    w(f, t) = \frac{\ln|W_{rc}| - \min \ln|W_{rc}|}{\max \ln|W_{rc}| - \min \ln|W_{rc}|}
+        \;\sqrt{\frac{R^2}{1 - R^2}}
+
+(:math:`R^2` capped at 0.99),
 
 set to 0 where :math:`R^2 <` :confval:`wavelet_dtt.wct_mincoh` or
 :math:`|\delta t| > \epsilon_{max} |t|` (:math:`\epsilon_{max}` =
@@ -81,12 +85,23 @@ set to 0 where :math:`R^2 <` :confval:`wavelet_dtt.wct_mincoh` or
 :confval:`wavelet_dtt.wct_min_nonzero` of its window weighted gives NaN.
 
 **Fit.** At each frequency, through the origin, with :math:`w` as inverse
-standard deviations (as the MWCS fit):
+standard deviations (as the MWCS fit), robustly by default
+(:confval:`wavelet_dtt.wct_fit` = ``huber``: the fit below is repeated with
+the weights multiplied by the Huber factor, as in
+:mod:`msnoise.s06_compute_mwcs_dtt`):
 
 .. math::
 
     \frac{\delta t}{t}(f) = \frac{\sum_j w_j^2\, t_j\, \delta t_j}{\sum_j w_j^2\, t_j^2},
     \qquad \frac{dv}{v}(f) = -\frac{\delta t}{t}(f).
+
+**Why coherence weights and a robust fit.** At low coherence the phase of a
+point is nearly uniform: a delay change moves some points across
+:math:`\pm\pi`, so on average they do not follow the change and they pull
+dv/v towards zero. With amplitude weights and least squares, a dv/v injected
+into Ridgecrest 1-day stacks (0.5–2 Hz) was recovered at 0.72 (0.93 on 5-day
+stacks); with coherence weights and the Huber fit, 0.84 (0.98). On
+synthetics both are unbiased (the noise there is not heavy-tailed).
 
 **Error.** The standard error of the slope, scaled by the scatter of the
 residuals (the weights are relative), assumes independent samples. The WCT
@@ -103,9 +118,11 @@ of the aggregate step is the mean (median) of the per-frequency errors over
 :math:`\sqrt{N_f}`, :math:`N_f = \ln(f_{max}/f_{min})/0.46` the number of
 independent frequencies of a Morlet (:math:`\omega_0 = 6`) WCT. Both
 constants come from a Monte Carlo calibration (0.1–8 Hz, :math:`n_t`
-0.25–5, linear and log grids): reported / actual scatter 0.9–1.1 per
-frequency, 1.1–1.5 for the band (slightly conservative); 1.4 on pre-event
-Ridgecrest 1-day stacks. Before 2.0 the errors were 5–12 times too small.
+0.25–5, linear and log grids). With the default Huber fit, reported /
+actual scatter is 0.75–1.1 per frequency and for the band (about 2 at
+2–8 Hz and high SNR: conservative). With the Huber fit, the error is the larger of the
+sandwich error and the least-squares one at the Huber slope. Before 2.0 the
+errors were 5–12 times too small.
 Kernel: :func:`msnoise.core.signal.compute_wct_dtt`.
 
 **Frequency and depth.** Lower frequencies sample deeper (surface-wave

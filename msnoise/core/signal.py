@@ -842,15 +842,46 @@ def wct_independent_frequencies(fmin, fmax):
     return np.maximum(np.nan_to_num(n, nan=1.0), 1.0)
 
 
+def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10):
+    """Slope through the origin of *y* against *t*, weights *w* (1/σ):
+    least squares or Huber IRLS; returns ``(slope, standard error)``."""
+    from .compute import _huber_factor, _huber_se
+    w2 = (w ** 2)[None, :]
+    tt, yy = t, y[None, :]
+    valid = np.ones_like(w2, dtype=bool)
+    n = np.array([y.size])
+    S = np.sum(w2 * tt ** 2)
+    if S <= 0:
+        return np.nan, np.nan
+    m = np.sum(w2 * tt * yy) / S
+    if fit == "huber":
+        for _ in range(huber_iter):
+            h = _huber_factor(np.sqrt(w2) * (yy - m * tt), valid)
+            Sh = np.sum(w2 * h * tt ** 2)
+            if Sh <= 0:
+                break
+            m = np.sum(w2 * h * tt * yy) / Sh
+        # sandwich error, at least the least-squares one at the Huber slope
+        # (the sandwich alone was ~0.7x the scatter at SNR 1)
+        em = max(_huber_se(w2, tt, yy - m * tt, valid, n, intercept=False)[0][0],
+                 np.sqrt(np.sum(w2 * (yy - m * tt) ** 2) / max(y.size - 1, 1) / S))
+    elif fit == "ls":
+        chi2 = np.sum(w2 * (yy - m * tt) ** 2)
+        em = np.sqrt(chi2 / max(y.size - 1, 1) / S)
+    else:
+        raise ValueError(f"compute_wct_dtt: fit must be 'huber' or 'ls', not {fit!r}")
+    return float(m), float(em)
+
+
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
-                    freqmax=2.0, sides="both", nt=0.25):
+                    freqmax=2.0, sides="both", nt=0.25, fit="huber"):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
-    For each frequency band, fits a weighted linear regression
-    ``delta_t(t) = -(dv/v) * t`` using log-amplitude weights from the
-    cross-wavelet spectrum (their eq. 3–4).
+    For each frequency band, fits ``delta_t(t) = -(dv/v) * t`` through the
+    origin with log-amplitude (their eq. 3–4) and coherence weights, robustly
+    by default (see Weights below).
 
 
     :param freqs: Frequency values from the WCT.
@@ -869,6 +900,18 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     :param freqmin: Lower frequency bound for regression.
     :param freqmax: Upper frequency bound for regression.
     :param nt: Time smoothing of the WCT (``wavelet.wct_nt``), for the error.
+    :param fit: ``"huber"`` (default): robust fit (Huber IRLS, sandwich
+        error); ``"ls"``: weighted least squares.
+
+    **Weights.** :math:`w = a \\sqrt{R^2/(1-R^2)}`: the log-amplitude weight
+    :math:`a` of :footcite:t:`Mao2020` (min-max normalised) times a coherence
+    weight (:math:`R^2` = ``Wcoh``, capped at 0.99), as the MWCS weights. At low
+    coherence the phase of a point is nearly uniform: a delay change moves
+    some points across :math:`\\pm\\pi`, so their mean response is ~0 and they
+    pull dv/v towards zero. Down-weighting them (coherence weight) and the
+    wrapped outliers (Huber) recovered 0.84 of a dv/v injected into Ridgecrest
+    1-day stacks (0.72 with amplitude weights and least squares) and 0.98 on
+    5-day stacks (0.93).
     :returns: Tuple of (dt/t, err, weighting_function).
 
     **Error.** The regression error assumes independent samples; the WCT
@@ -885,9 +928,6 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
         The first element returned is **dt/t**, not dv/v.  Callers must
         negate it (``dv/v = -dt/t``), exactly as the ``mwcs_dtt`` path does.
     """
-    import warnings
-    from scipy.optimize import OptimizeWarning
-    from obspy.signal.regression import linear_regression
 
     inx = np.where((freqs >= freqmin) & (freqs <= freqmax))
     _tv = np.asarray(tvec, dtype=float)
@@ -926,6 +966,10 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     else:
         wf = np.ones_like(log_amp)
     wf = np.nan_to_num(wf, nan=0.0, posinf=0.0, neginf=0.0)
+    # coherence weight sqrt(R²/(1-R²)) (see Weights above)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        _c = np.clip(np.nan_to_num(np.real(np.asarray(Wcoh, dtype=complex)), nan=0.0), 0.0, 0.99)
+    wf = wf * np.sqrt(_c / (1.0 - _c))
     # |delta_t|, not delta_t: the one-sided test let arbitrarily large
     # NEGATIVE delays through with full weight while rejecting positive ones,
     # biasing dt/t (and hence dv/v) towards one sign.
@@ -957,18 +1001,15 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
             nzc_perc = np.count_nonzero(w[tindex] > 0) / len(tindex)
             # fit on weighted samples only: zero-weight samples would count
             # as degrees of freedom and shrink em
-            fit = tindex[w[tindex] > 0]
-            if nzc_perc >= min_nonzero and len(fit) > 2:
-                with warnings.catch_warnings(record=True) as w_catcher:
-                    warnings.simplefilter("always", OptimizeWarning)
-                    m, em = linear_regression(tvec[fit], delta_t[ifreq][fit],
-                                              w[fit], intercept_origin=True)
-                    if any(issubclass(warning.category, OptimizeWarning)
-                           for warning in w_catcher):
-                        problematic_freqs.append(freqs[ifreq])
+            sel = tindex[w[tindex] > 0]
+            if nzc_perc >= min_nonzero and len(sel) > 2:
+                m, em = _wct_fit_slope(np.asarray(tvec, float)[sel],
+                                       delta_t[ifreq][sel], w[sel], fit)
+                if not np.isfinite(em):
+                    problematic_freqs.append(freqs[ifreq])
                 # correlated samples: n fitted, n / (tau fs) independent
                 tau = WCT_TAU_PERIODS * np.sqrt(1.0 + 4.0 * float(nt)) / freqs[ifreq]
-                infl = np.sqrt(min(tau * fs_t, float(len(fit))))
+                infl = np.sqrt(min(tau * fs_t, float(len(sel))))
                 dvv[ii], err[ii] = m, em * infl
             else:
                 dvv[ii], err[ii] = np.nan, np.nan
