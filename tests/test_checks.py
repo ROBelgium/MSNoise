@@ -218,3 +218,14 @@ def test_wct_phase_wrap(project):
     _set(project, "wavelet_dtt.wct_lag", "static")
     _set(project, "wavelet_dtt.wct_minlag", "40")
     assert "wavelet_dtt.wrap" in _codes(project, "warning")
+
+
+def test_filter_allows_pair_types(project):
+    """REF/stack jobs only for the pair types a filter computes."""
+    from msnoise.s02_new_jobs import _filter_allows_pair
+    _set(project, "filter.CC", "N")
+    _set(project, "filter.AC", "Y")
+    names = ["preprocess_1", "cc_1", "filter_1", "refstack_1"]
+    assert not _filter_allows_pair(project, {}, names, is_auto=False)
+    assert _filter_allows_pair(project, {}, names, is_auto=True)
+    assert _filter_allows_pair(project, {}, ["preprocess_1", "cc_1"], is_auto=False)

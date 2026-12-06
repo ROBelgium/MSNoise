@@ -93,6 +93,34 @@ def _newer_upstream(existing_rows, up_time, existing_keys):
     return refs
 
 
+def _filter_allows_pair(session, cache, lineage_step_names, is_auto):
+    """Filter applicability (``filter.CC``, ``AC``, ``SC``) of a pair type for
+    a lineage: True if the last ``filter_N`` of *lineage_step_names* computes
+    single-station pairs (*is_auto*) or inter-station pairs; True without a
+    filter step. *cache* maps filter step name -> (allow_cross, allow_auto)."""
+    filter_name = None
+    for name in reversed(lineage_step_names):
+        if name.startswith("filter_"):
+            filter_name = name
+            break
+    if not filter_name:
+        return True
+    if filter_name not in cache:
+        filt_step = (session.query(_WorkflowStep)
+                     .filter(_WorkflowStep.step_name == filter_name).first())
+        if filt_step is None:
+            raise ValueError(f"Lineage references filter step '{filter_name}' "
+                             "which cannot be resolved")
+        filt_cfg = get_config_set_details(session, filt_step.category,
+                                          filt_step.set_number, format="AttribDict")
+        allow_cc = bool(getattr(filt_cfg, "CC", False))
+        allow_ac = bool(getattr(filt_cfg, "AC", False))
+        allow_sc = bool(getattr(filt_cfg, "SC", False))
+        cache[filter_name] = (allow_cc, allow_ac or allow_sc)
+    allow_cross, allow_auto = cache[filter_name]
+    return allow_auto if is_auto else allow_cross
+
+
 def propagate_stack_jobs_from_cc_done(session, days=None):
     """
     From DONE CC jobs, create/update TODO MOV STACK jobs only:
@@ -135,39 +163,11 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
         a, b = pair_str.split(":")
         return a == b
 
-    # --- Hoist invariant per-filter-step queries out of the pair loop ----------
-    # Cache: filter_step_name -> (allow_cross, allow_auto)
     _filter_allowed_cache: dict = {}
 
     def _lineage_allowed_for_pair(lineage_step_names, is_auto):
-        """
-        Enforce filter step applicability (CC/AC/SC) based on pair type.
-        If no filter step exists in the lineage, allow.
-        """
-        filter_name = None
-        for name in reversed(lineage_step_names):
-            if name.startswith("filter_"):
-                filter_name = name
-                break
-        if not filter_name:
-            return True
-
-        if filter_name not in _filter_allowed_cache:
-            filt_step = (
-                session.query(WorkflowStep)
-                .filter(WorkflowStep.step_name == filter_name)
-                .first()
-            )
-            if filt_step is None:
-                raise ValueError(f"Lineage references filter step '{filter_name}' which cannot be resolved")
-            filt_cfg = get_config_set_details(session, filt_step.category, filt_step.set_number, format="AttribDict")
-            allow_cc = bool(getattr(filt_cfg, "CC", False))
-            allow_ac = bool(getattr(filt_cfg, "AC", False))
-            allow_sc = bool(getattr(filt_cfg, "SC", False))
-            _filter_allowed_cache[filter_name] = (allow_cc, allow_ac or allow_sc)
-
-        allow_cross, allow_auto = _filter_allowed_cache[filter_name]
-        return allow_auto if is_auto else allow_cross
+        return _filter_allows_pair(session, _filter_allowed_cache,
+                                   lineage_step_names, is_auto)
 
     # --- Pre-resolve all stack lineage strings and lineage_ids ----------------
     # Build: cc_lineage_prefix -> list of (lineage_to_stack, stack_step, lineage_id)
@@ -459,6 +459,7 @@ def propagate_refstack_jobs_from_cc_done(session, days=None):
     # desired: (ref_step_id, "REF", pair, lineage_id) -> (jobtype, lineage_str)
     desired: dict = {}
     triggers: dict = {}   # desired key -> {(pair, cc_lineage_id)}
+    _ref_filter_cache: dict = {}
 
     for ref_step in refstack_steps:
         # All DAG paths from root to this refstack step
@@ -482,6 +483,12 @@ def propagate_refstack_jobs_from_cc_done(session, days=None):
                 # reach it through a stack step (legacy stack -> refstack
                 # links), they are not lineages refstack writes to
                 if any(n.startswith("stack_") for n in path_names[:-1]):
+                    continue
+                # pair types the filter does not compute (filter.CC/AC/SC
+                # = N) have no stacks: no REF job for them
+                _a, _b = pair.split(":") if ":" in pair else (pair, None)
+                if not _filter_allows_pair(session, _ref_filter_cache, path_names,
+                                           _a == _b):
                     continue
                 # This path extends the cc lineage to refstack_M
                 refstack_lineage = "/".join(path_names)
