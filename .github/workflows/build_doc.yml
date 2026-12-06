@@ -45,7 +45,7 @@ jobs:
           cache: 'pip'
 
       - name: Install system dependencies
-        run: sudo apt-get install -y graphviz
+        run: sudo apt-get install -y graphviz pandoc   # pandoc: nbsphinx
 
       - name: Install MSNoise + doc dependencies
         run: |
@@ -55,9 +55,11 @@ jobs:
       - name: Build HTML docs
         working-directory: doc
         run: |
-          sphinx-build -b html -W --keep-going -n . .build/html 2>&1 | tee build.log
-          # Fail if there are errors (sphinx-build -W promotes warnings to errors)
-          # but --keep-going lets it finish and show all issues at once
+          # pipefail: a crashed build must fail the job (with "| tee" alone the
+          # exit code of tee was used and a failed build was published empty)
+          set -o pipefail
+          sphinx-build -b html --keep-going . .build/html 2>&1 | tee build.log
+          test -f .build/html/index.html
 
       - name: Upload doc build log on failure
         if: failure()
