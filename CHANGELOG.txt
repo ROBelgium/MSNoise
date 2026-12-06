@@ -53,6 +53,23 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
+Rolling references: dv/v reconstructed (2026-12-06):
+
+* IMPACT: with a rolling reference (refstack.ref_begin < 0), the *_dvv steps
+  now invert each pair's measurements (changes relative to the previous
+  windows: a constant is invisible, a trend is a constant, a step is a
+  pulse) into a dv/v series, as a fixed reference would give, then
+  aggregate. Weighted least squares of the exact reference operator, with
+  smoothing and an anchor period: dvv_reconstruct (Y default, N,
+  deconvolve = also remove the moving-stack smoothing),
+  dvv_reconstruct_smooth, dvv_reconstruct_anchor. Per-pair files keep the
+  measurements (dvv_relative); attribute dvv_reference on all dv/v files.
+  No effect with a fixed reference. Cumulative sums are only right for
+  ref_begin = ref_end = -1.
+* Check: rolling reference with dvv_reconstruct=N (warning); bad anchor
+  period (error).
+* Docs: "Rolling references" (equations) and a notebook with synthetics.
+
 No compatibility layer (2026-12-05):
 
 * Removed: cc preprocess -t/-v (use msnoise -t N -v cc preprocess);

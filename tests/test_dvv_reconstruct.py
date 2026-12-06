@@ -1,0 +1,231 @@
+"""dv/v against a rolling reference → reconstructed dv/v series."""
+from types import SimpleNamespace as NS
+
+import numpy as np
+import pytest
+
+from msnoise.core.dvv_reconstruct import (
+    moving_stack_operator, n_rows_without_ref, parse_anchor, reconstruct, recursive,
+    rolling_ref_operator)
+from msnoise.core.workflow import compute_rolling_ref
+
+N = 120
+DAY = np.arange(N)
+T = np.datetime64("2020-01-01", "ns") + DAY * np.timedelta64(1, "D")
+
+
+def scenario(name):
+    e = np.zeros(N)
+    if name == "trend":
+        e = 0.004 * DAY
+    elif name == "drop":
+        e[60:] = -0.3
+    elif name == "recovery":
+        e[60:] = -0.3 * np.exp(-(DAY[60:] - 60) / 15.0)
+    return e
+
+
+def stack(eps, R):
+    return moving_stack_operator(T, T, f"{R}D") @ eps
+
+
+def measure(x, b, e):
+    """Relative measurements as written by the dv/v steps (first rows dropped)."""
+    H, _ = rolling_ref_operator(N, b, e)
+    lead = n_rows_without_ref(e)
+    return T[lead:], (H @ x)[lead:], lead
+
+
+def rms(a, b):
+    return np.sqrt(np.mean((a - a.mean() - (b - b.mean())) ** 2))
+
+
+@pytest.mark.parametrize("b,e", [(-1, -1), (-5, -1), (-10, -6), (-3, 0)])
+def test_operator_matches_compute_rolling_ref(b, e):
+    rng = np.random.default_rng(0)
+    data = rng.standard_normal((30, 4))
+    H, has_ref = rolling_ref_operator(30, b, e)
+    ref = compute_rolling_ref(data, b, e)
+    ok = np.isfinite(ref).all(1)
+    np.testing.assert_array_equal(ok, has_ref)
+    np.testing.assert_allclose((H @ data)[ok], (data - ref)[ok], atol=1e-12)
+    assert (~ok).sum() == n_rows_without_ref(e)
+
+
+def test_previous_window_is_cumsum():
+    x = scenario("recovery")
+    t, m, lead = measure(x, -1, -1)
+    r, _ = reconstruct(t, m, np.full(len(m), 1e-3), -1, -1, smooth=1e-6)
+    np.testing.assert_allclose(r - r.mean(), np.cumsum(m) - np.cumsum(m).mean(),
+                               atol=1e-6)
+
+
+@pytest.mark.parametrize("scen", ["trend", "drop", "recovery"])
+@pytest.mark.parametrize("R,b,e", [(5, -5, -1), (5, -10, -6), (5, -10, -5)])
+def test_recovers_fixed_reference_series(scen, R, b, e):
+    eps_s = stack(scenario(scen), R)
+    t, m, lead = measure(eps_s, b, e)
+    r, err = reconstruct(t, m, np.full(len(m), 1e-3), b, e)
+    assert rms(r, eps_s[lead:]) < 0.002
+    # the naive cumsum is wrong when the reference is not the previous window
+    assert rms(np.cumsum(m), eps_s[lead:]) > 0.1
+
+
+@pytest.mark.parametrize("b,e", [(-1, -1), (-2, -1), (-10, -6)])
+def test_least_squares_equals_exact_recursion(b, e):
+    """Noise-free: the least squares solution is the forward substitution
+    x_i = m_i + mean(previous x it was compared with)."""
+    eps_s = stack(scenario("recovery"), 5)
+    t, m, lead = measure(eps_s, b, e)
+    xr_ = recursive(m, b, e)
+    r, _ = reconstruct(t, m, np.full(len(m), 1e-3), b, e, smooth=1e-9)
+    np.testing.assert_allclose(r - r.mean(), xr_ - xr_.mean(), atol=5e-4)
+    np.testing.assert_allclose(xr_ - xr_[0], eps_s[lead:] - eps_s[lead], atol=1e-3)
+
+
+def test_drop_level_is_kept():
+    eps_s = stack(scenario("drop"), 5)
+    t, m, lead = measure(eps_s, -10, -6)
+    assert abs(m[-1]) < 1e-12           # the relative measurement forgot the drop
+    r, _ = reconstruct(t, m, np.full(len(m), 1e-3), -10, -6)
+    assert r[-1] - r[0] == pytest.approx(-0.3, abs=0.005)
+
+
+def test_rejected_rows_and_errors():
+    rng = np.random.default_rng(3)
+    eps_s = stack(scenario("recovery"), 5)
+    t, m, lead = measure(eps_s, -10, -6)
+    sig = 0.02
+    res = []
+    for k in range(20):
+        mn = m + sig * rng.standard_normal(len(m))
+        mn[40:45] = np.nan                       # quality-rejected rows
+        r, err = reconstruct(t, mn, np.full(len(m), sig), -10, -6)
+        assert np.isfinite(r).all()
+        res.append((r - r.mean()) - (eps_s[lead:] - eps_s[lead:].mean()))
+        assert np.all(err > 0)
+    # posterior errors are of the right size (not calibrated to the anchor
+    # convention exactly: allow a factor 2)
+    z = np.std(res, axis=0) / err
+    assert 0.5 < np.median(z) < 2.0
+
+
+def test_anchor_period():
+    eps_s = stack(scenario("drop"), 5)
+    t, m, lead = measure(eps_s, -10, -6)
+    anc = parse_anchor("2020-03-15,2020-04-15")
+    r, _ = reconstruct(t, m, np.full(len(m), 1e-3), -10, -6, anchor=anc)
+    sel = (t >= anc[0]) & (t <= anc[1])
+    assert abs(r[sel].mean()) < 1e-6
+    assert r[0] == pytest.approx(0.3, abs=0.005)
+    assert parse_anchor("") is None
+    with pytest.raises(ValueError):
+        parse_anchor("2020-01-01")
+
+
+def test_deconvolve_moving_stack():
+    eps = scenario("drop")
+    t, m, lead = measure(stack(eps, 5), -10, -6)
+    full, _ = reconstruct(t, m, np.full(len(m), 1e-3), -10, -6,
+                          smooth=1e-3, mov_stack=("5D", "1D"), deconvolve=True)
+    stage1, _ = reconstruct(t, m, np.full(len(m), 1e-3), -10, -6)
+    assert rms(full, eps[lead:]) < rms(stage1, eps[lead:])
+
+
+def test_waveform_level_stretching():
+    """Moving stacks of stretched waveforms, rolling reference, stretching."""
+    from msnoise.s10_stretching import stretch_mat_creation
+    rng = np.random.default_rng(5)
+    fs, n = 10.0, 801
+    t = (np.arange(n) - n // 2) / fs
+    from scipy.signal import butter, sosfiltfilt
+    ref = sosfiltfilt(butter(4, [0.2, 1.0], "bandpass", fs=fs, output="sos"),
+                      rng.standard_normal(n)) * np.exp(-np.abs(t) / 20)
+    eps = scenario("recovery")
+    daily = np.array([np.interp(t * (1 + x / 100), t, ref) for x in eps])
+    S = moving_stack_operator(T, T, "5D") @ daily
+    b, e = -10, -6
+    R = compute_rolling_ref(S, b, e)
+    lag = (np.abs(t) > 5) & (np.abs(t) < 35)
+    m = np.full(N, np.nan)
+    for i in range(N):
+        if not np.isfinite(R[i]).all():
+            continue
+        mat, d = stretch_mat_creation(R[i], 0.01, 400)
+        c = S[i, lag] - S[i, lag].mean()
+        mm = mat[:, lag] - mat[:, lag].mean(1, keepdims=True)
+        cc = mm @ c / np.linalg.norm(mm, axis=1) / np.linalg.norm(c)
+        m[i] = (d[np.argmax(cc)] - 1) * 100
+    lead = n_rows_without_ref(e)
+    r, _ = reconstruct(T[lead:], m[lead:], np.full(N - lead, 0.005), b, e)
+    eps_s = moving_stack_operator(T, T, "5D") @ eps
+    assert rms(r, eps_s[lead:]) < 0.02          # 0.3 % step
+
+
+# ── aggregation step ───────────────────────────────────────────────────
+
+def _params(reconstruct_="Y", ref_begin="-10", ref_end="-6", anchor=""):
+    return NS(refstack=NS(ref_begin=ref_begin, ref_end=ref_end),
+              category_layer=NS(
+                  dvv_quality_min=0.0, dvv_weighted_mean="Y", dvv_trimmed_mean="N",
+                  dvv_trim_limit=3.0, dvv_output_percent="Y", dvv_percentiles="",
+                  dvv_reconstruct=reconstruct_, dvv_reconstruct_smooth=0.01,
+                  dvv_reconstruct_anchor=anchor))
+
+
+def _patch(monkeypatch, delta):
+    import xarray as xr
+    import msnoise.core.io as io
+    lead = len(T) - len(delta)
+
+    def str_ds(*a, **k):
+        v = np.stack([1 + delta, np.full(len(delta), 0.9),
+                      np.full(len(delta), 1e-5)], axis=1)
+        return xr.Dataset({"STR": (("times", "keys"), v)},
+                          coords={"times": T[lead:], "keys": ["Delta", "Coeff", "Error"]})
+    monkeypatch.setattr(io, "_xr_get_stretching", str_ds)
+
+
+def test_aggregate_reconstructs_rolling(monkeypatch):
+    import msnoise.core.io as io
+    eps_s = stack(scenario("drop"), 5) / 100            # fraction
+    t, m, lead = measure(eps_s, -10, -6)
+    _patch(monkeypatch, m)
+    ds, dp = io.aggregate_dvv_pairs(
+        "/x", ["a"], "a", "stretching", ("5D", "1D"), "ZZ", "CC",
+        [("A.B.00", "C.D.00")], _params())
+    assert "reconstructed" in ds.attrs["dvv_reference"]
+    assert float(ds["mean"][-1] - ds["mean"][0]) == pytest.approx(-0.3, abs=0.01)
+    np.testing.assert_allclose(dp["dvv_relative"].values[0], m * 100)
+
+    ds, dp = io.aggregate_dvv_pairs(
+        "/x", ["a"], "a", "stretching", ("5D", "1D"), "ZZ", "CC",
+        [("A.B.00", "C.D.00")], _params(reconstruct_="N"))
+    assert "not reconstructed" in ds.attrs["dvv_reference"]
+    assert "dvv_relative" not in dp
+    np.testing.assert_allclose(ds["mean"].values, m * 100)
+
+
+def test_aggregate_fixed_reference_untouched(monkeypatch):
+    import msnoise.core.io as io
+    _patch(monkeypatch, np.full(N, 0.002))
+    ds, dp = io.aggregate_dvv_pairs(
+        "/x", ["a"], "a", "stretching", ("1D", "1D"), "ZZ", "CC",
+        [("A.B.00", "C.D.00")], _params(ref_begin="2020-01-01", ref_end="2020-02-01"))
+    assert ds.attrs["dvv_reference"].startswith("fixed")
+    np.testing.assert_allclose(ds["mean"].values, 0.2)
+
+
+# ── checks ─────────────────────────────────────────────────────────────
+
+def test_check_warns_without_reconstruction():
+    from msnoise.core.checks import _rule_dvv_reconstruct
+    p = NS(_layers={"refstack": NS(ref_begin="-5", ref_end="-1"),
+                    "stretching_dvv": NS(dvv_reconstruct="N", dvv_reconstruct_anchor="")})
+    codes = [i.code for i in _rule_dvv_reconstruct(p, ["stretching_dvv_1"], {})]
+    assert codes == ["stretching_dvv.reconstruct"]
+    p._layers["stretching_dvv"] = NS(dvv_reconstruct="Y", dvv_reconstruct_anchor="2020-02-01,2020-01-01")
+    codes = [i.code for i in _rule_dvv_reconstruct(p, ["stretching_dvv_1"], {})]
+    assert codes == ["stretching_dvv.reconstruct_anchor"]
+    p._layers["refstack"] = NS(ref_begin="2020-01-01", ref_end="2020-02-01")
+    assert _rule_dvv_reconstruct(p, ["stretching_dvv_1"], {}) == []

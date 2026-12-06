@@ -1073,6 +1073,29 @@ def _is_yes(value):
     return str(value).strip().upper() in ("Y", "YES", "TRUE", "1")
 
 
+def _reconstruct_mode(params):
+    """``(mode, description)`` of the rolling-reference reconstruction.
+
+    *mode* is ``None`` (fixed reference, or ``dvv_reconstruct=N``), ``"Y"``
+    or ``"deconvolve"``; *description* goes to the ``dvv_reference``
+    attribute of the outputs.
+    """
+    try:
+        rb = str(params.refstack.ref_begin).strip()
+        re_ = str(params.refstack.ref_end).strip()
+    except (AttributeError, KeyError):
+        return None, "fixed"
+    if not rb.startswith("-"):
+        return None, f"fixed ({rb} to {re_})"
+    v = str(getattr(params.category_layer, "dvv_reconstruct", "Y")).strip()
+    rolling = f"rolling (rows {rb} to {re_})"
+    if v.lower() == "deconvolve":
+        return "deconvolve", rolling + ", reconstructed and moving stack deconvolved"
+    if _is_yes(v):
+        return "Y", rolling + ", reconstructed"
+    return None, rolling + ", relative to the rolling reference (not reconstructed)"
+
+
 def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                         parent_category: str, mov_stack, component: str,
                         pair_type: str, pairs, params,
@@ -1231,6 +1254,27 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             f"in folder={dtt_lineage}"
         )
 
+    # ── 1b. Rolling reference: relative measurements → dv/v series ─────
+    recon_mode, recon_desc = _reconstruct_mode(params)
+    pair_rel = None
+    if recon_mode:
+        from .dvv_reconstruct import reconstruct, parse_anchor
+        b, e = int(params.refstack.ref_begin), int(params.refstack.ref_end)
+        smooth = float(getattr(params.category_layer,
+                               "dvv_reconstruct_smooth", 0.01))
+        anchor = parse_anchor(getattr(params.category_layer,
+                                      "dvv_reconstruct_anchor", ""))
+        pair_rel, rec = [], []
+        for times, dv, err in pair_dvv:
+            o = np.argsort(times)
+            times, dv, err = times[o], dv[o], err[o]
+            pair_rel.append((times, dv, err))
+            x, xe = reconstruct(times, dv, err, b, e, smooth=smooth,
+                                anchor=anchor, mov_stack=mov_stack,
+                                deconvolve=recon_mode == "deconvolve")
+            rec.append((times, x, xe))
+        pair_dvv = rec
+
     # ── 2. Build (pairs × times) arrays on a common time axis ───────────
     all_times_sorted = np.array(sorted({t for times, _, _ in pair_dvv
                                          for t in times}),
@@ -1238,17 +1282,20 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     n_t = len(all_times_sorted)
     n_p = len(pair_dvv)
 
-    dv_mat  = np.full((n_p, n_t), np.nan)
-    err_mat = np.full((n_p, n_t), np.nan)
-
     time_idx = {t: i for i, t in enumerate(all_times_sorted)}
-    for p, (times, dv, err) in enumerate(pair_dvv):
-        for ti, t in enumerate(times):
-            key = np.datetime64(t, "ns")
-            if key in time_idx:
-                j = time_idx[key]
-                dv_mat[p, j]  = dv[ti]
-                err_mat[p, j] = err[ti]
+
+    def _to_mat(series):
+        dm = np.full((n_p, n_t), np.nan)
+        em = np.full((n_p, n_t), np.nan)
+        for p, (times, dv, err) in enumerate(series):
+            for ti, t in enumerate(times):
+                j = time_idx.get(np.datetime64(t, "ns"))
+                if j is not None:
+                    dm[p, j] = dv[ti]
+                    em[p, j] = err[ti]
+        return dm, em
+
+    dv_mat, err_mat = _to_mat(pair_dvv)
 
     # ── 3. Compute statistics across pairs at each time step ─────────────
     # n_pairs: count of non-NaN pairs per time step
@@ -1326,6 +1373,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             "component":       component,
             "mov_stack":       "%s_%s" % (mov_stack[0], mov_stack[1]),
             "dvv_unit":        "percent" if out_percent else "fraction",
+            "dvv_reference":   recon_desc,
             "created":         str(np.datetime64("now")),
         }
     )
@@ -1352,9 +1400,20 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             "component":       component,
             "mov_stack":       "%s_%s" % (mov_stack[0], mov_stack[1]),
             "dvv_unit":        "percent" if out_percent else "fraction",
+            "dvv_reference":   recon_desc,
             "created":         str(np.datetime64("now")),
         },
     )
+    if pair_rel is not None:
+        rel_mat, rel_err = _to_mat(pair_rel)
+        ds_pairs["dvv_relative"] = xr.DataArray(
+            rel_mat, dims=["pair", "times"],
+            coords={"pair": pair_coords, "times": all_times_sorted},
+            attrs={"long_name": "dv/v per pair, measured against the rolling "
+                                "reference (before reconstruction)"})
+        ds_pairs["err_relative"] = xr.DataArray(
+            rel_err, dims=["pair", "times"],
+            coords={"pair": pair_coords, "times": all_times_sorted})
     return ds_out, ds_pairs
 
 # ============================================================

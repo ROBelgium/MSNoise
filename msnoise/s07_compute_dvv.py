@@ -60,9 +60,20 @@ Configuration Parameters
 * |stretching_dvv.dvv_split_components|
 * |wavelet_dtt_dvv.dvv_split_pair_type|
 * |wavelet_dtt_dvv.dvv_split_components|
+* |mwcs_dtt_dvv.dvv_reconstruct|
+* |mwcs_dtt_dvv.dvv_reconstruct_smooth|
+* |mwcs_dtt_dvv.dvv_reconstruct_anchor|
 * |stack.mov_stack|
 * |cc.components_to_compute|
 * |cc.components_to_compute_single_station|
+
+With a **rolling reference** (``refstack.ref_begin`` < 0) each per-pair
+measurement is a change relative to the mean of previous moving stacks, not
+dv/v(t): a constant is invisible and a step shows as a pulse. With
+``dvv_reconstruct=Y`` (default) each pair's series is first inverted into a
+dv/v series (what a fixed reference would give, up to a constant fixed by
+``dvv_reconstruct_anchor``), then aggregated; ``deconvolve`` also removes the
+moving-stack smoothing. See :ref:`rolling_reference`.
 
 The trimmed mean rejects pairs further than ``dvv_trim_limit`` robust
 sigmas from the median, the robust sigma being the scaled median absolute
