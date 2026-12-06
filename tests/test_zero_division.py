@@ -83,3 +83,30 @@ def test_aggregation_single_pair_std_is_nan():
                                     "ZZ", "CC", [("A.B.00", "C.D.00")], p)
     mp.undo()
     assert np.isnan(out["std"].values).all()
+
+
+def test_ppsd_max_period_no_empty_bins():
+    from obspy import Trace, UTCDateTime
+    from obspy.signal import PPSD
+    from msnoise.core.signal import ppsd_max_period
+    fs, L, w = 20.0, 3600.0, 0.125
+    pmax = ppsd_max_period(L, fs, w)
+    assert 60 < pmax < 80
+    tr = Trace(np.random.default_rng(0).standard_normal(int(2 * L * fs)))
+    tr.stats.update(dict(sampling_rate=fs, starttime=UTCDateTime(2024, 1, 1)))
+    p = PPSD(tr.stats, metadata={"gain": 1., "poles": [], "zeros": [],
+                                 "sensitivity": 1.}, ppsd_length=L,
+             period_smoothing_width_octaves=w, period_step_octaves=0.0125,
+             period_limits=(0.1, pmax))
+    p.add(tr)                                # warnings are errors here
+
+
+def test_check_flags_unresolved_long_periods():
+    from types import SimpleNamespace as NS
+    from msnoise.core.checks import _rule_psd
+    p = NS(_layers={"psd": NS(psd_ppsd_period_limits="(0.01,100)", psd_ppsd_length=3600.0,
+                              psd_ppsd_period_smoothing_width_octaves=0.125)})
+    codes = [i.code for i in _rule_psd(p, ["psd_1"], {"raw_sr": 20.0})]
+    assert "psd.periods_long" in codes
+    p._layers["psd"].psd_ppsd_period_limits = "(0.01,50)"
+    assert "psd.periods_long" not in [i.code for i in _rule_psd(p, ["psd_1"], {"raw_sr": 20.0})]

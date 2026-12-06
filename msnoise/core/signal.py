@@ -1151,6 +1151,28 @@ def get_preprocessed_stream(output_dir, step_name, goal_day, stations):
 
 # ── PSD computation helpers ──────────────────────────────────────────────────
 
+def ppsd_max_period(ppsd_length, sampling_rate, smoothing_octaves):
+    """Longest period at which ObsPy's PPSD smoothing interval holds an FFT bin.
+
+    The PPSD (McNamara & Buland, 2004) averages 13 segments of
+    ``prev_pow_2(ppsd_length·fs/4)`` samples, i.e. a frequency resolution
+    :math:`\\delta f = 1/T_{seg}`. At period :math:`P` it averages the
+    frequencies in :math:`[2^{-w/2}, 2^{w/2}]/P` (:math:`w` = smoothing width,
+    octaves), an interval of width :math:`(2^{w/2} - 2^{-w/2})/P`. Above
+
+    .. math:: P_{max} = (2^{w/2} - 2^{-w/2})\\,T_{seg}
+
+    the interval may hold no bin: the PSD is NaN there ("Mean of empty slice").
+    With the defaults (3600 s, 1/8 octave) :math:`P_{max}` is ~70 s at 20 Hz,
+    ~57 s at 100 Hz.
+    """
+    from obspy.signal.util import prev_pow_2
+    nfft = prev_pow_2(ppsd_length * sampling_rate / 4.0)
+    t_seg = nfft / float(sampling_rate)
+    w = float(smoothing_octaves)
+    return (2 ** (w / 2) - 2 ** (-w / 2)) * t_seg
+
+
 def psd_rms(s, f):
     """Compute RMS from a power spectrum array and frequency array.
 

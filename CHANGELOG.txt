@@ -80,8 +80,13 @@ Benchmarks: known input, known output (2026-12-06):
   - WCT: NaN current traces give NaN coherence/delays (was a crash);
     no warnings on all-NaN slices;
   - dv/v aggregation: std of a single pair is NaN without warning.
-  Remaining warning: ObsPy PPSD "Mean of empty slice" at periods > ~60 s with
-  psd_ppsd_length 3600 s and 1/8-octave smoothing (NaN PSD there).
+* PSD: the upper period limit is tied to the segment length and the
+  smoothing width, P_max = (2^(w/2) − 2^(−w/2)) × T_seg (ObsPy FFT segment,
+  ~psd_ppsd_length/4–/8): beyond it no FFT bin falls in the smoothing
+  interval and the PSD was NaN ("Mean of empty slice", ~70 s for the
+  defaults at 20 Hz). The PSD step uses min(psd_ppsd_period_limits[1],
+  P_max) and says so; msnoise config check reports it.
+  (core.signal.ppsd_max_period)
 * IMPACT: MWCS dt/t, the errors of the slope (em) and of the intercept (ea)
   were swapped: em was about sqrt(mean(t^2)) too large, and the 1/em^2
   weighted mean of the dv/v aggregation used wrong weights.

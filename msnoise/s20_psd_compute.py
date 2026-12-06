@@ -74,7 +74,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_data_availability, get_station, resolve_data_source, read_waveforms_from_availability
 from .core.fdsn import is_remote_source, fetch_raw_waveforms
 from .core.workflow import resilient_worker, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream
-from .core.signal import preload_instrument_responses
+from .core.signal import ppsd_max_period, preload_instrument_responses
 from .core.stations import to_sds
 from .core.io import psd_ppsd_to_dataset, xr_save_psd
 
@@ -210,6 +210,19 @@ def main(loglevel="INFO", chunk_size=0):
                     continue
                 tr = sel[0]
 
+                # periods beyond what the segment length resolves at this
+                # smoothing width would be NaN: clip the upper limit
+                pmax = ppsd_max_period(ppsd_length, tr.stats.sampling_rate,
+                                       period_smooth)
+                limits = tuple(period_limits)
+                if limits[1] > pmax:
+                    logger.info(
+                        f"{tr.id}: psd_ppsd_period_limits upper end "
+                        f"{limits[1]:g} s > {pmax:.1f} s, the longest period "
+                        f"psd_ppsd_length={ppsd_length:g} s resolves with "
+                        f"{period_smooth:g}-octave smoothing; using {pmax:.1f} s.")
+                    limits = (limits[0], pmax)
+
                 ppsd = PPSD(
                     tr.stats,
                     metadata=responses,
@@ -217,7 +230,7 @@ def main(loglevel="INFO", chunk_size=0):
                     overlap=ppsd_overlap,
                     period_smoothing_width_octaves=period_smooth,
                     period_step_octaves=period_step,
-                    period_limits=period_limits,
+                    period_limits=limits,
                     db_bins=db_bins,
                 )
                 try:
