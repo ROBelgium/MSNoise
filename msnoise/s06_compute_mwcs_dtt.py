@@ -32,14 +32,17 @@ Two fits are produced at each time step:
 - **With intercept** (``m / em / a / ea``): free :math:`a` accounts for a
   constant clock drift or instrumental offset.
 
-Before fitting, lag windows outside ``[minlag, minlag + width]`` are masked,
+Before fitting, MWCS windows not entirely inside the lag window
+``[start, start + width]`` are masked (a window reaching back across zero
+lag mixes delays of the opposite sign and the direct wave),
 values with coherence below ``mwcs_dtt.dtt_mincoh`` or error above
 ``mwcs_dtt.dtt_maxerr`` are excluded, and values where
 ``|delta_t / t| > mwcs_dtt.dtt_maxdtt`` are removed.
 
-The lag window is either static (``mwcs_dtt.dtt_lag`` = ``"static"``,
-using ``mwcs_dtt.dtt_minlag``) or dynamic (lag derived from interstation
-distance and a surface-wave velocity ``mwcs_dtt.dtt_v``).
+The window starts at ``dtt_minlag`` (``dtt_lag = static``) or, by default,
+``dtt_minlag`` after the direct wave: interstation distance / ``dtt_v`` +
+``dtt_minlag`` (``dtt_lag = dynamic``; autocorrelations start at
+``dtt_minlag``).
 
 Output columns in the DTT NetCDF file:
 ``m, em, a, ea, m0, em0, mcoh`` (slope, error, intercept, intercept error,
@@ -84,6 +87,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
 from .core.workflow import (resilient_worker, extend_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.io import xr_get_mwcs, xr_save_dtt
+from .core.compute import coda_lag_start
 from .core.rotation import components_with_rotated
 
 
@@ -187,14 +191,17 @@ def main(loglevel="INFO"):
                 ds.close()  # release lazy file handle — all needed data is now in numpy
 
                 # ── Lag window masking ───────────────────────────────────
-                if params.mwcs_dtt.dtt_lag == "static":
-                    lmlag = -params.mwcs_dtt.dtt_minlag
-                    rmlag = params.mwcs_dtt.dtt_minlag
-                else:
-                    lmlag = -dist / params.mwcs_dtt.dtt_v
-                    rmlag = dist / params.mwcs_dtt.dtt_v
-                lMlag = lmlag - params.mwcs_dtt.dtt_width
-                rMlag = rmlag + params.mwcs_dtt.dtt_width
+                # taxis holds the window CENTRES: keep only windows that lie
+                # entirely in [start, start + width] (a window reaching back
+                # across zero lag mixes dt of the opposite sign and the
+                # direct wave, and pulls dv/v towards 0)
+                start = coda_lag_start(params.mwcs_dtt.dtt_lag,
+                                       params.mwcs_dtt.dtt_minlag,
+                                       params.mwcs_dtt.dtt_v, dist)
+                half = float(params.mwcs.mwcs_wlen) / 2.0
+                rmlag = start + half
+                rMlag = start + params.mwcs_dtt.dtt_width - half
+                lmlag, lMlag = -rmlag, -rMlag
 
                 if params.mwcs_dtt.dtt_sides == "both":
                     tindex = np.where(

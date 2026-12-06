@@ -771,7 +771,8 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     :param WXamp: Cross-wavelet amplitude array (freqs × taxis).
     :param Wcoh: Wavelet coherence array (freqs × taxis).
     :param delta_t: Time delay array (freqs × taxis).
-    :param lag_min: Minimum coda lag in seconds.
+    :param lag_min: Start of the coda window (s); each frequency starts one
+        period later, so that its wavelet lies in the coda.
     :param coda_cycles: Number of periods to use as coda window width.
     :param mincoh: Minimum coherence threshold.
     :param maxdtt: Points with ``abs(dt / t)`` above this are left out (fraction),
@@ -836,8 +837,11 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     problematic_freqs = []
     for ii, ifreq in enumerate(inx[0]):
         period = 1.0 / freqs[ifreq]
-        lag_max = lag_min + (period * coda_cycles)
-        tindex = _wct_lag_index(tvec, lag_min, lag_max, sides)
+        # one period after lag_min: the wavelet (about one period long)
+        # stays in the coda, away from zero lag and the direct wave
+        f_lag_min = lag_min + period
+        lag_max = f_lag_min + (period * coda_cycles)
+        tindex = _wct_lag_index(tvec, f_lag_min, lag_max, sides)
         # len(tindex), not len(tvec): the coda window can be empty (or nearly
         # so) when lag_min exceeds the lag axis — with dynamic lag and a long
         # interstation distance, for instance — and the nzc_perc division
@@ -892,8 +896,11 @@ def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=2
     coh = np.zeros(inx[0].shape)
     for ii, ifreq in enumerate(inx[0]):
         period = 1.0 / freqs[ifreq]
-        lag_max = lag_min + (period * coda_cycles)
-        tindex = _wct_lag_index(tvec, lag_min, lag_max, sides)
+        # one period after lag_min: the wavelet (about one period long)
+        # stays in the coda, away from zero lag and the direct wave
+        f_lag_min = lag_min + period
+        lag_max = f_lag_min + (period * coda_cycles)
+        tindex = _wct_lag_index(tvec, f_lag_min, lag_max, sides)
         if len(tindex) > 2:   # was len(tvec) — see compute_wct_dtt
             if not np.any(wcoh[ifreq]) or wcoh[ifreq][tindex].size == 0:
                 coh[ii] = np.nan
