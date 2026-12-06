@@ -228,7 +228,12 @@ def _grid_changed(dataset, new):
         if not (np.issubdtype(a.dtype, np.number)
                 and np.issubdtype(b.dtype, np.number)):
             continue          # labels (pairs, keys): merged, not a grid
-        if a.shape != b.shape or not np.allclose(a, b, rtol=1e-9, atol=0):
+        if a.shape != b.shape:
+            return True
+        # tolerance: a millionth of the grid spacing (float rounding of an
+        # axis built another way is not a grid change)
+        step = np.abs(np.diff(a.astype(float))).max() if a.size > 1 else 1.0
+        if not np.allclose(a, b, rtol=0, atol=1e-6 * step):
             return True
     return False
 
@@ -246,6 +251,14 @@ def _xr_insert_or_update(dataset, new):
                        "(parameter change): replaced, not merged. Recompute "
                        "every day of this step (msnoise reset <step> -a).")
         return new
+    # same grid up to float rounding (axis built another way): use the
+    # stored values, or the outer join below keeps both sets of lags
+    snap = {d: dataset[d].values for d in new.dims
+            if d != "times" and d in dataset.dims
+            and np.issubdtype(new[d].dtype, np.number)
+            and not np.array_equal(new[d].values, dataset[d].values)}
+    if snap:
+        new = new.assign_coords(snap)
     tt = new.merge(dataset, compat='override', combine_attrs="drop_conflicts", join='outer')
     return tt.combine_first(dataset)
 
