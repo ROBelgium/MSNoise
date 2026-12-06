@@ -441,13 +441,15 @@ def _rule_wavelet(p, names, ctx):
         maxlag = _f(cc, "maxlag") if cc is not None else None
         if fmin and cyc and minlag is not None and maxlag and \
                 str(_s(wd, "wct_lag", "static")).lower() == "static" and \
-                minlag + (1 + cyc) / fmin > maxlag:
+                minlag + (2 + cyc) / fmin > maxlag:
             out.append(Issue("warning", "wavelet_dtt.lag",
                              f"At {fmin:g} Hz the WCT lag window "
-                             f"({minlag:g} s + 1 + {cyc:g} periods = "
-                             f"{minlag + (1 + cyc) / fmin:g} s) exceeds maxlag "
-                             f"{maxlag:g} s: low frequencies get few samples.",
-                             f"Raise wct_dtt_freqmin to ≥ {(1 + cyc) / max(maxlag - minlag, 1e-9):.3g} Hz "
+                             f"({minlag:g} s + 1 + {cyc:g} periods, plus one "
+                             f"period before the trace edge = "
+                             f"{minlag + (2 + cyc) / fmin:g} s) exceeds maxlag "
+                             f"{maxlag:g} s: low frequencies get few samples, "
+                             f"or samples distorted by the edge of the trace.",
+                             f"Raise wct_dtt_freqmin to ≥ {(2 + cyc) / max(maxlag - minlag, 1e-9):.3g} Hz "
                              f"or lower wct_codacycles.",
                              (_step_of(names, "wavelet_dtt"),),
                              ("wavelet_dtt.wct_dtt_freqmin", "wavelet_dtt.wct_codacycles")))
