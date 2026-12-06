@@ -279,6 +279,38 @@ def stretch_mat_creation(refcc, str_range=0.01, nstr=1001):
     ).reshape(nstr, n)
     return strrefmat, strvec
 
+def stretching_measure(ref_stretched, deltas, current, str_range, nstr):
+    """dv/v of each current trace against a matrix of stretched references.
+
+    The kernel of the stretching step: normalise each stretched reference and
+    each current trace (zero mean, unit variance), correlate them, keep the
+    best stretch per trace, and estimate the error from the half width of the
+    correlation peak (:func:`_hwhm_errors`, converted by
+    :func:`hwhm_to_dvv`). Both inputs must already be masked to the coda
+    window (:func:`apply_coda_mask`).
+
+    :param ref_stretched: ``(nstr, n)`` from :func:`stretch_mat_creation`.
+    :param deltas: ``(nstr,)`` stretch factors from the same call.
+    :param current: ``(n,)`` or ``(n_traces, n)``.
+    :returns: ``(delta, coeff, error, corr)``: best stretch factor
+        (``delta - 1`` = dv/v, fraction), its correlation coefficient, the
+        error (dv/v units), per trace; and the ``(nstr, n_traces)``
+        correlation matrix.
+    """
+    cur = np.atleast_2d(np.asarray(current, dtype=float))
+    c_std = cur.std(axis=1, keepdims=True)
+    c_std = np.where(c_std != 0, c_std, 1.0)
+    cur_n = (cur - cur.mean(axis=1, keepdims=True)) / c_std
+    r_std = ref_stretched.std(axis=1, keepdims=True)
+    r_std = np.where(r_std != 0, r_std, 1.0)
+    ref_n = (ref_stretched - ref_stretched.mean(axis=1, keepdims=True)) / r_std
+    corr = ref_n @ cur_n.T / ref_stretched.shape[1]
+    best = np.argmax(corr, axis=0)
+    coeff = corr[best, np.arange(cur.shape[0])]
+    err = hwhm_to_dvv(_hwhm_errors(corr), str_range, nstr)
+    return np.asarray(deltas)[best], coeff, err, corr
+
+
 @resilient_worker
 def main(loglevel="INFO"):
     """Worker of ``msnoise cc dtt compute_stretching``: finds, for each moving stack, the stretching factor that best matches the reference in the coda windows; writes dv/v, its error and the correlation coefficient.
@@ -453,12 +485,6 @@ def main(loglevel="INFO"):
                     # ── Mode B: vectorise masking + normalisation, keep
                     # per-row stretch call (each row has a different rolling ref)
 
-                    # Normalise current data (all rows at once)
-                    cur_mean = data_values.mean(axis=1, keepdims=True)
-                    cur_std  = data_values.std(axis=1, keepdims=True)
-                    cur_std  = np.where(cur_std != 0, cur_std, 1.0)
-                    data_norm_all = (data_values - cur_mean) / cur_std  # (n_days, n_samples)
-
                     alldeltas_list = []
                     allcoefs_list  = []
                     allerrs_list   = []
@@ -470,16 +496,12 @@ def main(loglevel="INFO"):
                         )
                         apply_coda_mask(ref_str_row, mid, minlag, maxlag2,
                                         goal_sampling_rate, sides=sides)
-                        ref_std = ref_str_row.std(axis=1, keepdims=True)
-                        ref_std = np.where(ref_std != 0, ref_std, 1.0)
-                        ref_str_norm = (ref_str_row - ref_str_row.mean(axis=1, keepdims=True)) / ref_std
-
-                        cc_row = ref_str_norm @ data_norm_all[i_row] / ref_str_row.shape[1]
-                        best   = int(np.argmax(cc_row))
-
-                        alldeltas_list.append(deltas_row[best])
-                        allcoefs_list.append(cc_row[best])
-                        allerrs_list.append(_hwhm_errors(cc_row.reshape(nstr, 1))[0])
+                        d_, c_, e_, _ = stretching_measure(
+                            ref_str_row, deltas_row, data_values[i_row],
+                            str_range, nstr)
+                        alldeltas_list.append(d_[0])
+                        allcoefs_list.append(c_[0])
+                        allerrs_list.append(e_[0])
 
                     alldays   = data.coords["times"].values
                     alldeltas = np.array(alldeltas_list)
@@ -487,35 +509,13 @@ def main(loglevel="INFO"):
                     allerrs   = np.array(allerrs_list)
 
                 else:
-                    # ── Mode A: vectorised matrix correlation ─────────────────
-                    data_std = data_values.std(axis=1, keepdims=True)
-                    data_std = np.where(data_std != 0, data_std, 1.0)
-                    data_norm = (data_values - data_values.mean(axis=1, keepdims=True)) / data_std
-                    ref_std = ref_stretched.std(axis=1, keepdims=True)
-                    ref_std = np.where(ref_std != 0, ref_std, 1.0)
-                    ref_stretched_norm = (ref_stretched - ref_stretched.mean(axis=1, keepdims=True)) / ref_std
+                    # ── Mode A: one matrix product for all traces ─────────
+                    alldays = data.coords["times"].values
+                    alldeltas, allcoefs, allerrs, _ = stretching_measure(
+                        ref_stretched, deltas, data_values, str_range, nstr)
 
-                    # Compute the correlation coefficients
-                    corr_coeffs = np.dot(ref_stretched_norm, data_norm.T) / ref_stretched.shape[1]
-
-                    max_corr_indices = np.argmax(corr_coeffs, axis=0)
-                    max_corr_values  = corr_coeffs[max_corr_indices, np.arange(num_days)]
-
-                    alldays   = data.coords["times"].values
-                    alldeltas = deltas[max_corr_indices]
-                    allcoefs  = max_corr_values
-                    # Vectorized error estimate: direct HWHM scan on the
-                    # correlation-coefficient curve, ~134x faster than curve_fit.
-                    allerrs   = _hwhm_errors(corr_coeffs)
-
-                # _hwhm_errors returns a half-width in STRETCH-INDEX units
-                # (0 .. nstr-1).  The Delta column is a stretch factor and
-                # aggregate_dvv_pairs reads Error as the error on
-                # ``Delta - 1``, i.e. in dv/v units, so the two must share a
-                # unit.  Without this conversion the stored error was
-                # (nstr-1)/(2*stretching_max) times too large — 25000x for
-                # the defaults (nstr=1001, stretching_max=0.02).
-                allerrs = hwhm_to_dvv(allerrs, str_range, nstr)
+                # errors are in dv/v units (hwhm_to_dvv in stretching_measure):
+                # aggregate_dvv_pairs reads Error as the error on Delta - 1
 
                 # Build xarray Dataset directly — no DataFrame round-trip
                 ds_out = xr.Dataset(

@@ -87,7 +87,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
 from .core.workflow import (resilient_worker, extend_days, labels_for_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.io import xr_get_mwcs, xr_save_dtt
-from .core.compute import coda_lag_start
+from .core.compute import coda_lag_start, mwcs_dtt_fit
 from .core.rotation import components_with_rotated, is_rotated_only
 
 
@@ -193,113 +193,23 @@ def main(loglevel="INFO"):
                 times  = ds.coords["times"].values
                 ds.close()  # release lazy file handle — all needed data is now in numpy
 
-                # ── Lag window masking ───────────────────────────────────
-                # taxis holds the window CENTRES: keep only windows that lie
-                # entirely in [start, start + width] (a window reaching back
-                # across zero lag mixes dt of the opposite sign and the
-                # direct wave, and pulls dv/v towards 0)
+                # ── Lag window + weighted regressions (core kernel) ──────
                 start = coda_lag_start(params.mwcs_dtt.dtt_lag,
                                        params.mwcs_dtt.dtt_minlag,
                                        params.mwcs_dtt.dtt_v, dist)
-                half = float(params.mwcs.mwcs_wlen) / 2.0
-                rmlag = start + half
-                rMlag = start + params.mwcs_dtt.dtt_width - half
-                lmlag, lMlag = -rmlag, -rMlag
-
-                if params.mwcs_dtt.dtt_sides == "both":
-                    tindex = np.where(
-                        ((tArray >= lMlag) & (tArray <= lmlag)) |
-                        ((tArray >= rmlag) & (tArray <= rMlag)))[0]
-                elif params.mwcs_dtt.dtt_sides == "left":
-                    tindex = np.where((tArray >= lMlag) & (tArray <= lmlag))[0]
-                else:
-                    tindex = np.where((tArray >= rmlag) & (tArray <= rMlag))[0]
-
-                tmp = np.setdiff1d(np.arange(len(tArray)), tindex)
-                EM[:, tmp]   = 1.0
-                MCOH[:, tmp] = 0.0
-
-                MCOH[MCOH < params.mwcs_dtt.dtt_mincoh] = 0.0
-                if params.mwcs_dtt.dtt_maxerr > 0:
-                    EM[EM > params.mwcs_dtt.dtt_maxerr] = 1.0
-
-                # Exclude values exceeding dtt_maxdtt
-                # dv/v = -dt/t; division by zero at zero-lag windows gives inf,
-                # which is immediately excluded by the dtt_maxdtt filter below.
-                # Use np.divide with where= to avoid the RuntimeWarning.
-                dtt_values = np.abs(
-                    np.divide(M, tArray,
-                              where=tArray != 0,
-                              out=np.full_like(M, np.inf))
-                )
-                row_indices, col_indices = np.where(dtt_values > params.mwcs_dtt.dtt_maxdtt)
-                EM[row_indices, col_indices]   = 1.0
-                MCOH[row_indices, col_indices] = 0.0
-
-                # ── Vectorized WLS regression (all times at once) ────────
-                # ObsPy linear_regression minimises sum(w² * residuals²) where
-                # w = weights = 1/sigma.  Closed-form matching that exactly:
-                #   origin-forced:  m0 = sum(w²·t·y) / sum(w²·t²)
-                #   with intercept: solved via 2×2 normal equations
-                # Valid mask: EM != 1.0 (not flagged) AND MCOH != 0.0 (coherent)
-                valid_mask = (EM != 1.0) & (MCOH != 0.0)   # (n_times, n_lag)
-
-                # Weight matrix: w = 1/EM where valid, 0 elsewhere. EM == 0
-                # (perfect fit) gets the largest weight, via the smallest
-                # positive EM, not weight 1.
-                _pos = EM[valid_mask & (EM > 0) & np.isfinite(EM)]
-                _em_floor = float(np.min(_pos)) if _pos.size else 1e-12
-                w_raw = np.where(valid_mask,
-                                 1.0 / np.maximum(np.where(np.isfinite(EM), EM, np.inf),
-                                                  _em_floor), 0.0)
-                # Zero out invalid entries so they do not contribute to sums
-                w_raw = w_raw * valid_mask
-
-                # Require at least 2 valid lag samples per time step
-                n_valid = valid_mask.sum(axis=1)             # (n_times,)
-                good = n_valid >= 2
-
-                t = tArray                                    # (n_lag,)
-                y = M                                         # (n_times, n_lag)
-                w2 = w_raw ** 2                              # (n_times, n_lag)
-
-                # ── Origin-forced: m0 = sum(w²·t·y) / sum(w²·t²) ──────
-                Sw2t2 = (w2 * t[None, :] ** 2).sum(axis=1)  # (n_times,)
-                Sw2ty = (w2 * t[None, :] * y).sum(axis=1)
-                m0_all = np.where(Sw2t2 != 0, Sw2ty / Sw2t2, np.nan)
-                # Error: sqrt(chi2 / ((n-1) * Sw2t2))
-                res0   = y - m0_all[:, None] * t[None, :]
-                chi20  = (w2 * res0 ** 2).sum(axis=1)
-                em0_all = np.where(
-                    (Sw2t2 != 0) & (n_valid > 1),
-                    np.sqrt(np.abs(chi20) / np.maximum(n_valid - 1, 1) / np.maximum(Sw2t2, 1e-30)),
-                    np.nan,
-                )
-
-                # ── With intercept: 2×2 normal equations ─────────────
-                Sw2   = w2.sum(axis=1)
-                Sw2t  = (w2 * t[None, :]).sum(axis=1)
-                Sw2y  = (w2 * y).sum(axis=1)
-                denom = Sw2 * Sw2t2 - Sw2t ** 2
-                # an intercept fit through 2 points is exact (no error):
-                # report NaN rather than an unweighted, error-less slope
-                m_all  = np.where((denom != 0) & (n_valid > 2),
-                                  (Sw2 * Sw2ty - Sw2t * Sw2y) / denom, np.nan)
-                a_all  = np.where(denom != 0, (Sw2t2 * Sw2y - Sw2t * Sw2ty) / denom, np.nan)
-                res1   = y - m_all[:, None] * t[None, :] - a_all[:, None]
-                chi21  = (w2 * res1 ** 2).sum(axis=1)
-                scale  = np.where(
-                    (denom != 0) & (n_valid > 2),
-                    np.abs(chi21) / np.maximum(n_valid - 2, 1),
-                    np.nan,
-                )
-                em_all  = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2t2 / np.maximum(denom, 1e-30))), np.nan)
-                ea_all  = np.where(denom != 0, np.sqrt(np.abs(scale * Sw2   / np.maximum(denom, 1e-30))), np.nan)
-
-                # ── Mean coherence over valid lag window ──────────────
-                coh_sum = MCOH[:, tindex].sum(axis=1) if len(tindex) else np.zeros(len(times))
-                coh_cnt = np.maximum((MCOH[:, tindex] != 0).sum(axis=1), 1) if len(tindex) else np.ones(len(times))
-                mcoh_all = coh_sum / coh_cnt
+                fit = mwcs_dtt_fit(
+                    M, EM, MCOH, tArray, start=start,
+                    width=params.mwcs_dtt.dtt_width,
+                    wlen=float(params.mwcs.mwcs_wlen),
+                    sides=params.mwcs_dtt.dtt_sides,
+                    mincoh=params.mwcs_dtt.dtt_mincoh,
+                    maxerr=params.mwcs_dtt.dtt_maxerr,
+                    maxdtt=params.mwcs_dtt.dtt_maxdtt)
+                good = fit["good"]
+                m_all, em_all = fit["m"], fit["em"]
+                a_all, ea_all = fit["a"], fit["ea"]
+                m0_all, em0_all = fit["m0"], fit["em0"]
+                mcoh_all = fit["mcoh"]
 
                 # ── Collect results for valid time steps ──────────────
                 out_mask   = good
@@ -313,23 +223,8 @@ def main(loglevel="INFO"):
                 mcoh_vals  = mcoh_all[out_mask]
 
                 if len(out_times) == 0:
-                    # Free all intermediates before continuing
-                    del M, EM, MCOH, tArray, times, dtt_values, tmp, tindex
-                    del valid_mask, w_raw, w2, n_valid, good, t, y
-                    del Sw2t2, Sw2ty, m0_all, res0, chi20, em0_all
-                    del Sw2, Sw2t, Sw2y, denom, m_all, a_all
-                    del res1, chi21, scale, em_all, ea_all
-                    del coh_sum, coh_cnt, mcoh_all
-                    del out_mask, out_times
                     continue
-
-                # Free large intermediates — only the _vals arrays are still needed
-                del M, EM, MCOH, tArray, times, dtt_values, tmp, tindex
-                del valid_mask, w_raw, w2, n_valid, good, t, y
-                del Sw2t2, Sw2ty, m0_all, res0, chi20, em0_all
-                del Sw2, Sw2t, Sw2y, denom, m_all, a_all
-                del res1, chi21, scale, em_all, ea_all
-                del coh_sum, coh_cnt, mcoh_all, out_mask
+                del M, EM, MCOH, fit
 
                 # ── Build output Dataset ─────────────────────────────────
                 out_times = np.array(out_times)
