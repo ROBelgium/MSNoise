@@ -100,4 +100,5 @@ from ..core.compute import (                                       # noqa: F401
     compute_wct_dtt_batch,
     build_wct_dtt_dataset,
     resolve_wct_lag_min,
+    coda_lag_start,
 )

@@ -149,6 +149,20 @@ Stations from the command line (2026-12-05):
   --only-existing``: import part of a large inventory; the saved inventory
   is filtered the same way. ``-d`` was ignored for new stations (fixed).
 
+Lag windows (2026-12-06):
+
+* dtt_lag, stretching_lag, wct_lag default to dynamic. Dynamic now starts
+  *_minlag after the direct wave (distance / *_v + *_minlag; was
+  distance / v, i.e. 0 s for autocorrelations): *_minlag is the margin.
+  Existing sets keep their value.
+* MWCS dt/t uses only MWCS windows entirely inside the lag window (was:
+  window centres inside, so the first windows reached back across zero
+  lag). WCT: each frequency starts one period after the lag start, so
+  its wavelet lies in the coda.
+* config check: mwcs_wlen under 3 periods of freqmin (info: dt
+  underestimated for peaked spectra), mwcs_step > mwcs_wlen/2, dtt_width
+  < mwcs_wlen (error); minlag limits apply to both lag modes.
+
 dv/v amplitude checks on synthetic CCFs (2026-12-05):
 
 * Outputs saved after a lag-axis or frequency-grid change (e.g.

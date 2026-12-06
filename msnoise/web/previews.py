@@ -448,10 +448,12 @@ def _lag_preview(p, ctx, cat, prefix, title, extra=None):
     if mode == "dynamic":
         d = ctx.get("distances") or []
         dist = float(np.median(d)) if d else 0.0
-        minlag = dist / v if v else minlag
-        note = (f"Dynamic lag: the window starts at distance / v = "
-                f"{dist:.1f} km / {v:g} km/s = {minlag:.1f} s for the median "
-                f"pair ({len(d)} pairs). ")
+        start = dist / v + minlag if v else minlag
+        note = (f"Dynamic lag: the window starts {minlag:g} s after the direct "
+                f"wave, {dist:.1f} km / {v:g} km/s + {minlag:g} s = {start:.1f} s "
+                f"for the median pair ({len(d)} pairs; autocorrelations: "
+                f"{minlag:g} s). ")
+        minlag = start
     shapes, ann = [], []
     for x0, x1 in _windows(minlag, width, _s(lay, f"{prefix}_sides", "both")):
         shapes.append(_vband(x0, x1, C["band2"]))
@@ -567,24 +569,28 @@ def preview_wavelet_dtt(p, ctx):
         d = ctx.get("distances") or []
         v = _f(wd, "wct_v", 1.0)
         dist = float(np.median(d)) if d else 0.0
-        minlag = dist / v if v else minlag
-        note = f"Dynamic lag: start at {dist:.1f} km / {v:g} km/s = {minlag:.1f} s. "
+        start = dist / v + minlag if v else minlag
+        note = (f"Dynamic lag: {dist:.1f} km / {v:g} km/s + {minlag:g} s = "
+                f"{start:.1f} s for the median pair. ")
+        minlag = start
     f = np.logspace(np.log10(a), np.log10(b), 60)
-    end = minlag + cyc / f
+    begin = minlag + 1 / f          # one period later: wavelet in the coda
+    end = begin + cyc / f
     sides = str(_s(wd, "wct_sides", "both")).lower()
     data = []
     if sides in ("both", "right"):
-        data.append({"x": np.r_[np.full(len(f), minlag), end[::-1]].tolist(),
+        data.append({"x": np.r_[begin, end[::-1]].tolist(),
                      "y": np.r_[f, f[::-1]].tolist(), "fill": "toself",
                      "fillcolor": C["band2"], "line": {"color": C["ok"]},
                      "name": "lag window per frequency"})
     if sides in ("both", "left"):
-        data.append({"x": np.r_[np.full(len(f), -minlag), -end[::-1]].tolist(),
+        data.append({"x": np.r_[-begin, -end[::-1]].tolist(),
                      "y": np.r_[f, f[::-1]].tolist(), "fill": "toself",
                      "fillcolor": C["band2"], "line": {"color": C["ok"]},
                      "showlegend": sides == "left", "name": "lag window per frequency"})
     shapes = [_vline(-maxlag, C["alt"]), _vline(maxlag, C["alt"])]
-    note += (f"The window is {cyc:g} periods long: long at low frequencies. Parts "
+    note += (f"Each frequency starts one period after the lag start and lasts "
+             f"{cyc:g} periods: long at low frequencies. Parts "
              f"beyond ±maxlag (red) are lost.")
     return [_fig(data, "Wavelet dt/t windows", {"title": {"text": "Lag time (s)"},
                                                 "range": [-maxlag * 1.1, maxlag * 1.1]},

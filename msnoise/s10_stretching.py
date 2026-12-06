@@ -104,6 +104,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
+from .core.compute import coda_lag_start
 from .core.rotation import components_with_rotated, is_rotated_only
 
 import time
@@ -344,15 +345,18 @@ def main(loglevel="INFO"):
             rolling_mode = refstack_is_rolling(params)
 
             # ── Lag window parameters (same for Mode A and Mode B) ───────────
-            if params.stretching.stretching_lag == "static":
-                minlag = params.stretching.stretching_minlag
-            else:
+            dist = 0.0
+            if (params.stretching.stretching_lag == "dynamic"
+                    and station1 != station2):
                 SS1 = station1.split(".")
                 SS2 = station2.split(".")
                 SS1 = get_station(db, SS1[0], SS1[1])
                 SS2 = get_station(db, SS2[0], SS2[1])
-                minlag = get_interstation_distance(SS1, SS2,
-                                                   SS1.coordinates) / params.stretching.stretching_v
+                dist = get_interstation_distance(SS1, SS2, SS1.coordinates)
+            # dynamic: stretching_minlag after the direct wave
+            minlag = coda_lag_start(params.stretching.stretching_lag,
+                                    params.stretching.stretching_minlag,
+                                    params.stretching.stretching_v, dist)
             maxlag2 = minlag + params.stretching.stretching_width
             mid = int(params.cc.cc_sampling_rate * params.cc.maxlag)
             str_range = params.stretching.stretching_max

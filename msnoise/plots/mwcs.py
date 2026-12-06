@@ -81,19 +81,13 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
     maxDt     = dtt_params.mwcs_dtt.dtt_maxdtt
     maxlag    = dtt_params.cc.maxlag
 
-    if dtt_lag == "dynamic":
-        if not dtt_v or float(dtt_v) <= 0:
-            logger.warning(
-                "dtt_lag='dynamic' but dtt_v is not set (mwcs_dtt.dtt_v); "
-                "falling back to static dtt_minlag.")
-            minlag = dtt_minlag
-        else:
-            st1 = get_station(db, *sta1.split(".")[:2])
-            st2 = get_station(db, *sta2.split(".")[:2])
-            minlag = get_interstation_distance(st1, st2,
-                                               st1.coordinates) / float(dtt_v)
-    else:
-        minlag = dtt_minlag
+    dist = 0.0
+    if dtt_lag == "dynamic" and sta1 != sta2:
+        st1 = get_station(db, *sta1.split(".")[:2])
+        st2 = get_station(db, *sta2.split(".")[:2])
+        dist = get_interstation_distance(st1, st2, st1.coordinates)
+    from ..core.compute import coda_lag_start
+    minlag = coda_lag_start(dtt_lag, dtt_minlag, dtt_v, dist)
     maxlag2 = minlag + dtt_width
 
     def plot_lags(mn, mx):
