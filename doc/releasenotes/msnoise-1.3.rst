@@ -206,6 +206,7 @@ Same as above, sub-commands have their own ``--help``:
 
 
 .. image:: ../.static/13newplots.png
+    :alt: Examples of the plots added in MSNoise 1.3
 
 New functionality: Dynamic time lags
 ------------------------------------

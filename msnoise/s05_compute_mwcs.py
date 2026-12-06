@@ -4,7 +4,7 @@ MWCS: delays between moving stacks and the reference
 ====================================================
 
 Measures, in sliding lag windows, the time delay :math:`\delta t` between each
-moving stack ("current") and the reference, with the Moving-Window
+:term:`moving stack` ("current") and the :term:`reference <REF>`, with the Moving-Window
 Cross-Spectral method (:footcite:t:`RatdomopurboPoupinet1995`,
 :footcite:t:`Clarke2011`). The next step, :mod:`msnoise.s06_compute_mwcs_dtt`,
 fits :math:`\delta t / t` to these delays.

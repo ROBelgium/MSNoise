@@ -3,7 +3,7 @@ r""".. _step_refstack:
 Reference stack
 ===============
 
-Builds the reference CCF each moving stack is compared with. Two kinds, set
+Builds the :term:`reference <REF>` CCF each :term:`moving stack` is compared with. Two kinds, set
 by :confval:`refstack.ref_begin`:
 
 - **fixed** (a date, or ``1970-01-01`` for the whole archive): the daily CCFs

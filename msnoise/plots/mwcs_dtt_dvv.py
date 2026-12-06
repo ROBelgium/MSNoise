@@ -11,7 +11,8 @@ Example:
 ``msnoise cc dtt dvv plot mwcs_dvv -f 2 -m 1 -c ZZ`` will plot filter 2, mov_stack 1,
 component ZZ.
 
-.. image:: ../.static/dvv.png
+.. image:: /.static/dvv.png
+    :alt: Example dv/v plot: dv/v of the network against time, with the spread across pairs
 """
 import traceback
 

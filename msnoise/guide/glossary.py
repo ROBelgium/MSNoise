@@ -1,0 +1,155 @@
+# Documentation module: the text below is the page "Glossary" of the MSNoise
+# documentation (rendered by Sphinx automodule). Edit it here.
+r'''.. _glossary:
+
+Glossary
+========
+
+The terms used across MSNoise, its documentation and its outputs. Link to one
+with ``:term:`CCF```.
+
+.. glossary::
+   :sorted:
+
+   CCF
+   cross-correlation function
+      The correlation of the noise recorded at two stations (or two components
+      of one station) as a function of lag time. Its coda is used to measure
+      :term:`dv/v`. Computed per window by :mod:`msnoise.s03_compute_no_rotation`
+      and stacked per day.
+
+   pair type
+      ``CC``: two stations (inter-station); ``SC``: two components of one
+      station (single-station cross-component); ``AC``: a component with itself
+      (autocorrelation). Set per :term:`filter` (``filter.CC``, ``SC``,
+      ``AC``); the :term:`dv/v` aggregate can keep them apart.
+
+   AC
+   autocorrelation
+      A trace correlated with itself: see :term:`pair type`.
+
+   SC
+      Single-station cross-component correlation: see :term:`pair type`.
+
+   component
+      Two letters for the two traces correlated, e.g. ``ZZ``, ``ZE``, ``RT``
+      (R/T after :mod:`rotation <msnoise.s04_rotate>`).
+
+   lag
+   lag time
+      Time axis of a :term:`CCF`, from ``-maxlag`` to ``+maxlag``. Positive
+      lags: waves from station 1 to station 2.
+
+   coda
+   lag window
+      The later part of a :term:`CCF` (multiply scattered waves), where a
+      velocity change gives a delay growing with lag. The dv/v methods measure
+      in a lag window that starts after the direct wave (``dynamic``) or at a
+      fixed lag (``static``).
+
+   dv/v
+      Relative change of seismic velocity, in percent or fraction. A
+      homogeneous change gives :math:`\delta t / t = -dv/v` in the coda.
+
+   dt/t
+      Delay divided by lag time, :math:`-dv/v`; the slope fitted by
+      :mod:`msnoise.s06_compute_mwcs_dtt` and :mod:`msnoise.s09_compute_wct_dtt`.
+
+   MWCS
+      Moving-Window Cross-Spectral method: delays between a stack and the
+      :term:`REF` in sliding lag windows, from the cross-spectrum phase
+      (:mod:`msnoise.s05_compute_mwcs`).
+
+   stretching
+      dv/v from the dilation of the :term:`REF` coda that best matches a stack
+      (:mod:`msnoise.s10_stretching`).
+
+   WCT
+   wavelet coherence
+      Wavelet coherence transform: delays per frequency and lag
+      (:mod:`msnoise.s08_compute_wct`).
+
+   moving stack
+   mov_stack
+      Mean of the daily CCFs over a window, sampled every step: ``('7D',
+      '1D')`` is a 7-day stack every day (``stack.mov_stack``,
+      :mod:`msnoise.s04_stack_mov`).
+
+   REF
+   reference
+      The CCF every moving stack is compared with
+      (:mod:`msnoise.s04_stack_refstack`). See :term:`fixed reference`,
+      :term:`rolling reference`.
+
+   fixed reference
+      A REF stacked over a date range (``refstack.ref_begin`` …
+      ``ref_end``); dv/v is relative to that period.
+
+   rolling reference
+      Each stack is compared with the mean of earlier stacks (negative
+      ``ref_begin``/``ref_end``). The measurements are relative changes; the
+      aggregate step reconstructs dv/v (:ref:`rolling_reference`).
+
+   time label
+      The time of a moving stack: the end of its window
+      (:ref:`concepts_time_labels`).
+
+   whitening
+      Dividing a spectrum by its (smoothed) amplitude, keeping the phase.
+      Before correlation (``cc.whitening``) it balances frequencies; before
+      dv/v (``mwcs_whiten`` …) it removes the bias of a peaked spectrum
+      (:ref:`whitening_dvv`).
+
+   PCC
+      Phase cross-correlation (PCC2): a correlation of the instantaneous
+      phases, insensitive to amplitude transients (``cc.cc_type``).
+
+   filter
+      A frequency band (``filter.freqmin``–``freqmax``) and the pair types to
+      compute in it. A :term:`config set` of category ``filter``.
+
+   config set
+      A numbered set of parameters for one step category, e.g. ``mwcs_1``,
+      ``mwcs_2`` (:ref:`concepts_configsets`).
+
+   step
+      One config set placed in the workflow, e.g. ``stack_1``; steps are
+      linked into a graph (:ref:`concepts_steps_links`).
+
+   lineage
+      The chain of steps from preprocessing to a result, e.g.
+      ``preprocess_1/cc_1/filter_1/stack_1``; it is also the output path
+      (:ref:`concepts_lineages`).
+
+   job
+      One unit of work for one step: a day, a pair and day, a station and day…
+      Its flag is ``T`` (to do), ``I`` (in progress), ``D`` (done) or ``F``
+      (failed) (:ref:`concepts_jobs`).
+
+   batch
+      The jobs a worker claims together (e.g. all days of one pair).
+
+   worker
+      A process running one step: ``msnoise -t 4 cc stack`` starts four.
+
+   hpc
+      ``global.hpc = Y``: Done jobs do not create the next step's jobs;
+      ``msnoise new_jobs --after <category>`` does, between steps (clusters).
+
+   data source
+      Where waveforms are read: a local archive (SDS, …) or an FDSN / EIDA
+      service (``msnoise datasource``).
+
+   data availability
+      The table of waveform files found by ``msnoise scan_archive``; the
+      preprocessing reads through it.
+
+   PPSD
+   PSD
+      Probabilistic power spectral density (McNamara & Buland): a noise
+      spectrum per window, per station and channel (:mod:`msnoise.s20_psd_compute`).
+
+   MSNoiseResult
+      The Python object that reads the outputs of a lineage
+      (:ref:`msnoise_result`).
+'''

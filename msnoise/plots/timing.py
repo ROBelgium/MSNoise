@@ -10,7 +10,8 @@ Example:
 
 ``msnoise cc dtt plot mwcs_dtt_timing`` will plot all defaults:
 
-.. image:: ../.static/dvv.png
+.. image:: /.static/dvv.png
+    :alt: Example dv/v plot: dv/v of the network against time, with the spread across pairs
 """
 
 import matplotlib.pyplot as plt

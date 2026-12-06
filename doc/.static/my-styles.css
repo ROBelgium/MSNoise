@@ -62,7 +62,7 @@ body { font-size: 15px; color: var(--text); -webkit-font-smoothing: antialiased;
 /* Top-level sections — small caps labels */
 .wy-menu-vertical p.caption,
 .wy-menu-vertical p.caption > span {
-    color: var(--blue-soft) !important;
+    color: #2f5f99 !important;   /* 5.9:1 on the sidebar (WCAG AA) */
     font-size: 1.0em;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -125,6 +125,11 @@ a:hover, .rst-content a:hover { color: var(--teal); text-decoration: underline; 
     border: 1px solid var(--blue-pale);
     border-radius: 3px;
     padding: 1px 5px;
+}
+
+/* the theme colours literals red (#e74c3c: 3.8:1 on white, below WCAG AA) */
+.rst-content code.literal, .rst-content tt.literal {
+    color: #1a3a5c;
 }
 
 /* ── Code blocks — light, not dark ─────────────────────────────────────────── */
@@ -289,3 +294,42 @@ div .third_footer { max-width: 33%; float: left; padding-bottom: 40px; text-alig
 .rst-content div.graphviz { overflow-x: auto; }
 .rst-content div.graphviz > object, .rst-content div.graphviz > img,
 .rst-content div.graphviz > svg { min-width: 38rem; }
+
+/* version menu (versions.js) */
+.wy-side-nav-search .msnoise-version {
+  display: block; margin-top: .6em; color: #24467f; font-size: 90%;
+}
+.wy-side-nav-search .msnoise-version select {
+  margin-left: .3em; padding: .1em .3em; border-radius: 3px; border: 1px solid #9bb3d1;
+  font-size: 100%; color: #24467f; background: #fff;
+}
+
+/* ── Accessibility: WCAG AA contrast (checked with axe-core) ────────────────── */
+/* sidebar captions, current entry at any depth */
+.wy-menu-vertical p.caption, .wy-menu-vertical p.caption > span { color: #2f5f99; }
+.wy-menu-vertical li[class*="toctree-l"].current > a,
+.wy-menu-vertical li[class*="toctree-l"].current > a:hover {
+    background: var(--blue-pale); color: var(--navy);
+}
+/* admonition titles: the theme's coloured bars fail AA under our text */
+.rst-content [class*="admonition"] > .admonition-title,
+.rst-content .note > .admonition-title, .rst-content .warning > .admonition-title,
+.rst-content .seealso > .admonition-title, .rst-content .tip > .admonition-title,
+.rst-content .important > .admonition-title {
+    background: transparent !important; color: var(--navy);
+}
+/* references and footnotes */
+aside.footnote-list, aside.footnote-list p, .rst-content .citation { color: #4d4d4d; }
+/* code highlighting: comments and module names */
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .ch, .highlight .cs,
+.highlight .cp { color: #3b6470; }
+.highlight .nn { color: #0a5f82; }
+/* links inside text are underlined (colour alone is not enough) */
+.rst-content p a.reference, .rst-content li a.reference, .rst-content dd a.reference {
+    text-decoration: underline; text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+.rst-content a.reference code, .rst-content .start-paths a { text-decoration: none; }
+/* footer */
+footer, footer p, footer .lastupdated { color: #555; }
+footer a { text-decoration: underline; }

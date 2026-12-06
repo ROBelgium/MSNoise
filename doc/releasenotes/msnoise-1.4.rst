@@ -74,6 +74,7 @@ present, and *more* !
 Example view:
 
 .. image:: ../.static/msnoise_admin_home.png
+    :alt: Home page of the MSNoise 1.4 web interface
     :align: center
 
 
@@ -185,6 +186,7 @@ To obtain an LIN-LIN or PWS-PWS stack, simply set ``stack_method`` = 'linear' or
 And for mixed cases LIN-PWS or PWS-LIN, edit the config between the two steps!
 
 .. image:: ../.static/pws.png
+    :alt: Comparison of a linear and a phase-weighted stack
 
 Instrument Response Correction
 ------------------------------

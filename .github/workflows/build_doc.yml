@@ -114,10 +114,36 @@ jobs:
           cname: ${{ env.DOCS_DOMAIN }}
           commit_message: "docs: ${{ steps.target.outputs.dir }}"
 
-      - name: Root redirect
+      - name: Read the published versions
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v7
+        continue-on-error: true    # no gh-pages branch on the very first run
+        with:
+          ref: gh-pages
+          path: pages
+          fetch-depth: 1
+
+      - name: Root redirect and versions.json
         if: github.event_name != 'pull_request'
         run: |
           mkdir -p root
+          # versions.json feeds the version menu of every page (doc/.static/versions.js)
+          python3 - <<'PY'
+          import json, os, re
+          dirs = set(os.listdir("pages")) if os.path.isdir("pages") else set()
+          dirs.add("${{ steps.target.outputs.dir }}")
+          if "${{ steps.target.outputs.latest }}" == "true":
+              dirs.add("latest")
+          tags = sorted((d for d in dirs if re.fullmatch(r"v\d+(\.\d+)*\w*", d)),
+                        key=lambda t: [int(x) if x.isdigit() else x
+                                       for x in re.split(r"[.v]", t) if x], reverse=True)
+          out = [{"name": n, "url": f"/{d}/"} for d, n in
+                 (("latest", "latest release"), ("master", "master (development)"))
+                 if d in dirs]
+          out += [{"name": t, "url": f"/{t}/"} for t in tags]
+          json.dump(out, open("root/versions.json", "w"), indent=1)
+          print(json.dumps(out))
+          PY
           cat > root/index.html <<HTML
           <!doctype html><meta charset="utf-8">
           <meta http-equiv="refresh" content="0; url=${DOCS_DEFAULT}/">

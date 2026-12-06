@@ -13,7 +13,8 @@ Example:
 ``msnoise cc plot interferogram YA.UV06 YA.UV11 -m5`` will plot the ZZ component
 (default), filter 1 (default) and mov_stack 5:
 
-.. image:: ../.static/interferogram.png
+.. image:: /.static/interferogram.png
+    :alt: Example of msnoise cc plot interferogram: moving stacks of one pair against time, lag on the vertical axis
 
 """
 # plot interferogram

@@ -14,7 +14,8 @@ Example:
 ``msnoise cc dtt plot mwcs BE.UCC.-- BE.MEM.-- -f 1 -w 1 -mi 1`` will plot
 MWCS for filter 1, mwcs set 1, first mov_stack:
 
-.. image:: ../.static/mwcs.png
+.. image:: /.static/mwcs.png
+    :alt: Example of msnoise cc dtt plot mwcs: delay and coherence per lag window and time
 """
 
 import matplotlib.gridspec as gridspec

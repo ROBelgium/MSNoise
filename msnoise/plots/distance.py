@@ -12,7 +12,8 @@ Example:
 
 ``msnoise cc plot distance`` will plot all defaults:
 
-.. image:: ../.static/distance.png
+.. image:: /.static/distance.png
+    :alt: Example of msnoise cc plot distance: reference CCFs of all pairs against interstation distance
 
 """
 

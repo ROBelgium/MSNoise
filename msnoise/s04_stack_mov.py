@@ -3,7 +3,7 @@ r""".. _step_stack:
 Moving stacks
 =============
 
-Averages the daily CCFs over moving windows: for each ``(window, step)`` in
+Averages the daily :term:`CCFs <CCF>` over moving windows: for each ``(window, step)`` in
 :confval:`stack.mov_stack`, e.g. ``('7D', '1D')``, a 7-day stack every day.
 These stacks are what the dv/v steps compare with the reference (built by
 :mod:`msnoise.s04_stack_refstack`, a sibling step).

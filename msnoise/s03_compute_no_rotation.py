@@ -5,7 +5,8 @@ Cross-correlation: daily CCFs
 
 Correlates the preprocessed traces of every station pair (and, for single
 stations, components with each other or a trace with itself) in sliding
-windows, for each filter, and stacks the windows into one CCF per day.
+windows, for each :term:`filter`, and stacks the windows into one
+:term:`CCF` per day.
 Inter-station: :footcite:t:`ShapiroCampillo2004`, :footcite:t:`Bensen2007`;
 phase cross-correlation (PCC2) as a transient-robust alternative.
 
