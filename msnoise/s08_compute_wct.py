@@ -95,7 +95,7 @@ from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_wit
                              get_step_successors, get_t_axis, is_next_job_for_step,
                              massive_update_job, propagate_downstream,
                              refstack_is_rolling, resolve_lineage_params)
-from .core.signal import xwt, prepare_ref_wct, apply_wct, get_wavelet_type
+from .core.signal import xwt, prepare_ref_wct, apply_wct, get_wavelet_type, whiten_ccf
 from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_wct, xr_save_wct_dtt
 
@@ -272,6 +272,19 @@ def main(loglevel="INFO"):
                 except Exception as _e:
                     logger.debug(f"Could not compute interstation distance: {_e}")
 
+        # whitening (wct_whiten) in the wavelet band; single-station pairs:
+        # mute the lags before the earliest WCT lag window (zero-lag peak)
+        _whiten = None
+        if params.wavelet.wct_whiten:
+            _mute = None
+            if station1 == station2:
+                _starts = [float(d[1].wavelet_dtt.wct_minlag) for d in
+                           (dtt_configs or []) if hasattr(d[1], "wavelet_dtt")]
+                _mute = min(_starts) if _starts else 5.0
+            _whiten = dict(taxis=taxis, fs=goal_sampling_rate,
+                           freqmin=freqmin, freqmax=freqmax,
+                           smooth=params.wavelet.wct_whiten_smooth, mute=_mute)
+
         for component in components_to_compute:
             # Skip component types not enabled in filter config
             if station1 == station2:
@@ -293,6 +306,8 @@ def main(loglevel="INFO"):
                         ref_da = xr_get_ref(root, lineage_names_ref, station1, station2,
                                             component, taxis, ignore_network=True)
                         ref = ref_da.values
+                        if _whiten is not None:
+                            ref = whiten_ccf(ref, **_whiten)
                         if wct_norm:
                             ori_waveform = ref / ref.max()
                         else:
@@ -374,6 +389,10 @@ def main(loglevel="INFO"):
                 # Materialise the full CCF array once before the time loop —
                 # avoids a disk read per iteration now that data is lazy.
                 data_np = data.values  # shape: (times, taxis)
+                if _whiten is not None:
+                    data_np = whiten_ccf(data_np, **_whiten)
+                    if rolling_mode:
+                        ref_rolling = whiten_ccf(ref_rolling, **_whiten)
 
                 for _i_row, date in enumerate(data.coords["times"].values):
                     waveform = data_np[_i_row]
