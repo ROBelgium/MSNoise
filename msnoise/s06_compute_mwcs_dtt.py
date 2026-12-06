@@ -1,80 +1,92 @@
-r"""Compute dt/t from MWCS measurements using weighted linear regression.
+r""".. _step_mwcs_dtt:
 
-Reads the per-pair MWCS NetCDF files written by :mod:`msnoise.s05_compute_mwcs`
-and, for each time step, fits a weighted linear regression of the measured delay
-``delta_t`` against lag time ``t``, following :footcite:t:`Clarke2011` (which
-extends :footcite:t:`Poupinet1984`; applied to ambient noise by
-:footcite:t:`Brenguier2008`). For a homogeneous velocity change the delay
-grows linearly with lag time, :math:`\delta t / t = -dv/v`
-(coda-wave interferometry, :footcite:t:`Snieder2002`,
-:footcite:t:`Snieder2006`):
+MWCS dt/t: dv/v from the MWCS delays
+====================================
+
+Fits, for each moving stack, a line to the MWCS delays against lag time in
+the coda window: the slope is :math:`\delta t/t = -dv/v`
+(:footcite:t:`Clarke2011`, extending :footcite:t:`Poupinet1984`; applied to
+ambient noise by :footcite:t:`Brenguier2008`). Follows
+:mod:`msnoise.s05_compute_mwcs`; the pairs are then combined by the
+:ref:`dv/v aggregate step <step_dvv>`.
+
+Run
+---
+
+.. code-block:: sh
+
+    msnoise cc dtt compute_mwcs_dtt      # msnoise -t 4 ...: 4 workers
+
+Parameters
+----------
+
+.. msnoise-params:: mwcs_dtt
+
+Also used: :confval:`stack.mov_stack`, :confval:`cc.components_to_compute`.
+
+Outputs
+-------
+
+One NetCDF per pair, component and moving stack::
+
+    <output_folder>/<lineage>/mwcs_dtt_N/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
+
+Variable with dimensions ``(times, keys)``, keys ``m, em`` (slope and error,
+free intercept), ``a, ea`` (intercept and error), ``m0, em0`` (slope and
+error through the origin) and ``mcoh`` (mean coherence). dv/v is ``-m`` (or
+``-m0``), chosen in the aggregate step by
+:confval:`mwcs_dtt_dvv.dvv_cc_value` and its siblings.
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_mwcs_dtt(pair="BE.UCC.00:BE.MEM.00", components="ZZ",
+                        mov_stack=("1D", "1D"))
+
+Check
+-----
+
+- ``msnoise cc dtt plot mwcs_dtt_day``: delays against lag and the fitted
+  line for one day; ``msnoise cc dtt plot mwcs_dtt_timing``: network-mean
+  dt/t against time (:mod:`msnoise.plots.timing`).
+- Benchmark: :doc:`/notebooks/nb_unit_05_mwcs`.
+
+How it works
+------------
+
+For a homogeneous velocity change the delay grows linearly with lag
+(coda-wave interferometry, :footcite:t:`Snieder2002`, :footcite:t:`Snieder2006`):
 
 .. math::
 
     \delta t(t) = -\frac{dv}{v}\, t + a
 
-Two fits are produced at each time step:
+Two weighted least-squares fits are made at each time step, with weights
+:math:`w_j = 1/e_j` (the MWCS error ``EM`` of window *j*), i.e. inverse
+variance :math:`1/e_j^2`:
 
-- **Origin-forced** (``m0 / em0``): intercept :math:`a = 0`, giving the
-  purest estimate of :math:`-dv/v`:
+- through the origin (``m0``), the purest estimate of :math:`-dv/v`:
 
   .. math::
 
-      \frac{dv}{v} = -\frac{
-          \sum_j w_j^2\, t_j\, \delta t_j
-      }{
-          \sum_j w_j^2\, t_j^2
-      }
+      \frac{\delta t}{t} = \frac{\sum_j w_j^2\, t_j\, \delta t_j}{\sum_j w_j^2\, t_j^2}
 
-  with :math:`w_j = 1/e_j` (the MWCS error of window *j*), i.e. the usual
-  inverse-variance weights :math:`1/e_j^2`.
+- with a free intercept :math:`a` (``m``, ``a``), which absorbs a constant
+  clock error or instrumental offset.
 
-- **With intercept** (``m / em / a / ea``): free :math:`a` accounts for a
-  constant clock drift or instrumental offset.
+Windows used:
 
-Before fitting, MWCS windows not entirely inside the lag window
-``[start, start + width]`` are masked (a window reaching back across zero
-lag mixes delays of the opposite sign and the direct wave),
-values with coherence below ``mwcs_dtt.dtt_mincoh`` or error above
-``mwcs_dtt.dtt_maxerr`` are excluded, and values where
-``|delta_t / t| > mwcs_dtt.dtt_maxdtt`` are removed.
+- entirely inside the lag window ``[start, start + dtt_width]`` (a window
+  reaching back across zero lag mixes delays of opposite sign and the direct
+  wave); ``start`` is :confval:`mwcs_dtt.dtt_minlag` (``dtt_lag = static``)
+  or, by default, distance / :confval:`mwcs_dtt.dtt_v` + ``dtt_minlag``
+  (``dynamic``; autocorrelations start at ``dtt_minlag``);
+- coherence ≥ :confval:`mwcs_dtt.dtt_mincoh`, error ≤
+  :confval:`mwcs_dtt.dtt_maxerr`, :math:`|\delta t/t|` ≤
+  :confval:`mwcs_dtt.dtt_maxdtt`.
 
-The window starts at ``dtt_minlag`` (``dtt_lag = static``) or, by default,
-``dtt_minlag`` after the direct wave: interstation distance / ``dtt_v`` +
-``dtt_minlag`` (``dtt_lag = dynamic``; autocorrelations start at
-``dtt_minlag``).
-
-Output columns in the DTT NetCDF file:
-``m, em, a, ea, m0, em0, mcoh`` (slope, error, intercept, intercept error,
-origin-forced slope, origin-forced error, mean coherence).
-
-To run this step:
-
-.. code-block:: sh
-
-    $ msnoise cc dtt compute_mwcs_dtt
-
-Parallel processing:
-
-.. code-block:: sh
-
-    $ msnoise -t 4 cc dtt compute_mwcs_dtt
-
-Configuration Parameters
-------------------------
-
-* |mwcs_dtt.dtt_minlag|
-* |mwcs_dtt.dtt_width|
-* |mwcs_dtt.dtt_lag|
-* |mwcs_dtt.dtt_v|
-* |mwcs_dtt.dtt_sides|
-* |mwcs_dtt.dtt_mincoh|
-* |mwcs_dtt.dtt_maxerr|
-* |mwcs_dtt.dtt_maxdtt|
-* |stack.mov_stack|
-* |cc.components_to_compute|
-* |cc.components_to_compute_single_station|
-* |global.hpc|
+Kernel: :func:`msnoise.core.compute.mwcs_dtt_fit`.
 
 .. footbibliography::
 """

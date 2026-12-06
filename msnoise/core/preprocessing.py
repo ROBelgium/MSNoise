@@ -1,40 +1,5 @@
-"""
-Waveform Pre-processing
------------------------
-Pairs are first split and a station list is created. The database is then
-queried to get file paths. For each station, all files potentially containing
-data for the day are opened. The traces are then merged and split, to obtain
-the most continuous chunks possible. If a chunk is not aligned on the
-sampling grid (its start is not a whole multiple of the sample spacing), it
-is shifted by the fraction of a sample in the frequency domain, without
-taper or demean (:func:`~msnoise.core.signal.check_and_phase_shift`), so the
-chunks join without notches or offset steps. If the gap between two chunks is
-small, compared to
-``preprocess_max_gap``, the gap is filled with interpolated values.
-Larger gaps will not be filled with interpolated values.
-
-Each 1-day long trace is then high-passed (at ``preprocess_highpass`` Hz), then
-if needed, low-passed (at ``preprocess_lowpass`` Hz) and decimated/downsampled.
-Decimation/Downsampling are configurable (``resampling_method``) and users are
-advised testing Decimate. One advantage of Downsampling over Decimation is that
-it is able to downsample the data by any factor, not only integer factors.
-``Resample`` uses libsamplerate's ``sinc_fastest`` converter
-(:footcite:t:`DeCastroLopo2013`, through ``scikits.samplerate``); ``Decimate``
-low-passes and keeps every n-th sample (integer factors only).
-
-If configured, each 1-day long trace is corrected for its instrument response.
-Currently, only dataless seed and inventory XML are supported.
-
-
-.. image:: /.static/preprocessing.png
-    :align: center
-
-
-As from MSNoise 1.5, the preprocessing routine is separated from the compute_cc
-and can be used by plugins with their own parameters. The routine returns a
-Stream object containing all the traces for all the stations/components.
-
-.. footbibliography::
+"""Waveform preprocessing routine (one day, all stations): see
+:mod:`msnoise.s02_preprocessing` for what it does and its parameters.
 """
 
 __all__ = [

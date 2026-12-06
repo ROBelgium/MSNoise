@@ -49,7 +49,7 @@ for _fn in sorted(_glob.glob(os.path.join(_config_dir, "config_*.csv"))):
             _unit = (_row.get("unit") or "").strip()
             _alias = f"{_cat}.{_name}"
             _alias_lines.append(
-                f".. |{_alias}| replace:: ``{_alias}`` : {_defn}"
+                f".. |{_alias}| replace:: :confval:`{_alias}` — {_defn}"
                 + (f" ({_unit}" if _unit else " (")
                 + (f", default={_dflt})" if _dflt and _unit else
                    f"default={_dflt})" if _dflt else ")" if _unit else "")
@@ -573,3 +573,49 @@ texinfo_documents = [
 # # See https://github.com/ryan-roemer/sphinx-bootstrap-theme
 # def setup(app):
 #     app.add_stylesheet('my-styles.css')
+
+
+# ── `.. msnoise-params:: <category> [<category> …]` ──────────────────────────
+# Lists the parameters of config categories as links to their definitions
+# (essential first). Used by the step docstrings so the parameter lists stay
+# complete and in sync with the config CSVs.
+from docutils.parsers.rst import Directive as _Directive
+from docutils.statemachine import StringList as _StringList
+from docutils import nodes as _nodes
+
+
+def _param_rows(cat):
+    fn = os.path.join(_config_dir, f"config_{cat}.csv")
+    with open(fn, encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+class _ParamsDirective(_Directive):
+    required_arguments = 1
+    optional_arguments = 20
+    option_spec = {"only": lambda s: [x.strip() for x in s.split(",") if x.strip()]}
+
+    def run(self):
+        only = self.options.get("only")
+        lines = []
+        for cat in self.arguments:
+            rows = _param_rows(cat)
+            if only:
+                rows = [r for r in rows if f"{cat}.{r['name'].strip()}" in only
+                        or r["name"].strip() in only]
+            rows.sort(key=lambda r: (r.get("level") or "") != "essential")
+            for r in rows:
+                name = r["name"].strip()
+                dflt = (r.get("default") or "").strip()
+                unit = (r.get("unit") or "").strip()
+                defn = (r.get("definition") or "").strip().replace("<br>", " ")
+                tail = ", ".join(x for x in (f"default ``{dflt}``" if dflt else "", unit) if x)
+                lines.append(f"* :confval:`{cat}.{name}` — {defn}" + (f" ({tail})" if tail else ""))
+        node = _nodes.container()
+        self.state.nested_parse(_StringList(lines, source="msnoise-params"),
+                                self.content_offset, node)
+        return node.children
+
+
+def setup(app):
+    app.add_directive("msnoise-params", _ParamsDirective)

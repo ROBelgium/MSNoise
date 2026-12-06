@@ -1,61 +1,68 @@
-"""
-Compute Power Spectral Densities and save results as NetCDF files.
+r""".. _step_psd:
 
-PSD windows are estimated using the Probabilistic Power Spectral Density
-(PPSD) method of :footcite:t:`McNamara2004`, as implemented by ObsPy
-(:footcite:t:`Beyreuther2010`).  Reference noise models
-(NLNM / NHNM) are from :footcite:t:`Peterson1993`.
+PSD: noise spectra per station
+==============================
 
-This step processes **psd** workflow jobs — one job per station per day —
-and writes a single NetCDF file per station-channel-day containing all
-individual PSD window estimates.  The file layout is::
+Computes probabilistic power spectral densities (PPSD, :footcite:t:`McNamara2004`,
+as implemented in ObsPy, :footcite:t:`Beyreuther2010`) for each station,
+channel and day, and keeps every window's PSD. Independent of the
+cross-correlation workflow; the reference noise models (NLNM / NHNM) are
+those of :footcite:t:`Peterson1993`.
 
-    <output_folder>/<psd_step_name>/_output/daily/<NET.STA.LOC.CHAN>/<YYYY-MM-DD>.nc
-
-The NetCDF file has two dimensions: ``times`` (UTC datetimes of each PPSD
-window used) and ``periods`` (period bin centres in seconds).  The single
-data variable is ``PSD`` with units dB.
-
-Concurrency is safe: each worker processes a different (station, day) job
-selected atomically from the database, and each worker writes to a
-distinct file path.
-
-Configuration Parameters (from ``psd`` config set)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-* ``psd_components``
-* ``psd_ppsd_length``
-* ``psd_ppsd_overlap``
-* ``psd_ppsd_period_smoothing_width_octaves``
-* ``psd_ppsd_period_step_octaves``
-* ``psd_ppsd_period_limits``
-* ``psd_ppsd_db_bins``
-
-To run this step:
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise qc compute_psd
+    msnoise qc compute_psd               # msnoise -t 4 qc compute_psd: 4 workers
 
-Parallel execution:
+One job per station and day.
 
-.. code-block:: sh
+Parameters
+----------
 
-    $ msnoise -t 4 qc compute_psd
+.. msnoise-params:: psd
 
-Configuration Parameters
-------------------------
+Outputs
+-------
 
-* |psd.psd_components|
-* |psd.psd_ppsd_length|
-* |psd.psd_ppsd_overlap|
-* |psd.psd_ppsd_period_smoothing_width_octaves|
-* |psd.psd_ppsd_period_step_octaves|
-* |psd.psd_ppsd_period_limits|
-* |psd.psd_ppsd_db_bins|
-* |global.hpc|
+One NetCDF per station-channel and day::
 
-.. versionadded:: 2.0
+    <output_folder>/psd_N/_output/daily/<NET.STA.LOC.CHAN>/<YYYY-MM-DD>.nc
+
+Variable ``PSD`` (dB) with dimensions ``times`` (start of each PPSD window)
+and ``periods`` (bin centres, s).
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_psd(seed_id="BE.UCC..HHZ", day="2023-06-15")
+
+Check
+-----
+
+- ``msnoise qc plot_psd BE.UCC..HHZ``: percentiles against the noise models
+  and the spectrogram (:mod:`msnoise.plots.ppsd`).
+- Benchmark on a known spectrum: :doc:`/notebooks/nb_unit_10_psd`.
+
+How it works
+------------
+
+Each :confval:`psd.psd_ppsd_length` window (overlap
+:confval:`psd.psd_ppsd_overlap`) is cut into 13 segments of
+:math:`n` = ``prev_pow_2(length·fs/4)`` samples, which are averaged
+(:math:`T_{seg} = n/f_s`). The spectrum is then smoothed over
+:math:`w` = :confval:`psd.psd_ppsd_period_smoothing_width_octaves` around
+periods spaced by :confval:`psd.psd_ppsd_period_step_octaves`. Above
+
+.. math:: P_{max} = (2^{w/2} - 2^{-w/2})\,T_{seg}
+
+the smoothing interval may hold no frequency bin: longer periods in
+:confval:`psd.psd_ppsd_period_limits` are clipped to :math:`P_{max}` (logged,
+and reported by ``msnoise config check``). With the defaults (3600 s, 1/8
+octave) :math:`P_{max}` is about 70 s at 20 Hz and 57 s at 100 Hz
+(:func:`~msnoise.core.signal.ppsd_max_period`).
 
 .. footbibliography::
 """

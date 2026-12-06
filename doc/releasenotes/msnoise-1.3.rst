@@ -242,7 +242,7 @@ New parameters have been added to the configuration:
 * ``dtt_maxdt``
 
 
-.. seealso:: The description of the :ref:`workflowcomputedtt` step in the
+.. seealso:: The description of the :ref:`step_mwcs_dtt` step in the
    workflow.
 
 Math updates & bugfixes

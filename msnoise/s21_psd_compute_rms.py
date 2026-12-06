@@ -1,57 +1,61 @@
-"""
-Compute per-frequency-band RMS from PSD NetCDF files.
+r""".. _step_psd_rms:
 
-Reads the PPSD-based (:footcite:t:`McNamara2004`) per-day PSD NetCDF
-files written by :mod:`msnoise.s20_psd_compute`,
-concatenates all requested days for each station-channel, and for each
-configured frequency band computes the **RMS amplitude in displacement,
-velocity, or acceleration** (controlled by ``psd_rms.psd_rms_type``).
+PSD RMS: noise level in frequency bands
+=======================================
 
-The RMS is derived by integrating the PSD over the frequency band::
+Integrates the PSDs of :mod:`msnoise.s20_psd_compute` over frequency bands
+and gives, for every PSD window, the RMS amplitude in displacement, velocity
+or acceleration (:confval:`psd_rms.psd_rms_type`): seismic noise levels
+against time (traffic, wind, lockdowns…).
 
-    RMS = sqrt(integral(PSD(f) df, f_min, f_max))
-
-converted to the requested physical unit.
-
-Frequency bands are configured via ``psd_rms.psd_rms_frequency_ranges``
-as a list of ``(f_min, f_max)`` tuples, e.g.
-``[(1.0, 10.0), (4.0, 14.0)]``.
-
-The PSD stops at the Nyquist frequency of the raw data. A band reaching
-above it is integrated up to Nyquist and keeps its label (the default bands
-are made for 100 Hz data: with 20 Hz data, 4–14 and 4–40 Hz give the same
-RMS); a band entirely above it gives no RMS. ``msnoise config check`` and
-the worker log say so.
-
-Output is written as a NetCDF file per station-channel under the lineage
-output path::
-
-    <output_folder>/<psd_step>/<psd_rms_step>/_output/<NET.STA.LOC.CHAN>/RMS.nc
-
-The NetCDF file has two dimensions: ``times`` (one row per PPSD window)
-and ``bands`` (one column per configured frequency band).
-
-To run this step:
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise qc compute_psd_rms
+    msnoise qc compute_psd_rms           # msnoise -t 4 ...: 4 workers
 
-Parallel processing:
+Parameters
+----------
 
-.. code-block:: sh
+.. msnoise-params:: psd_rms
 
-    $ msnoise -t 4 qc compute_psd_rms
+Outputs
+-------
 
-Configuration Parameters
-------------------------
+One NetCDF per station-channel::
 
-* |psd_rms.psd_rms_frequency_ranges|
-* |psd_rms.psd_rms_type|
-* |psd.psd_components|
+    <output_folder>/psd_N/psd_rms_M/_output/<NET.STA.LOC.CHAN>/RMS.nc
 
+Dimensions ``times`` (one row per PSD window) and ``bands`` (one column per
+band).
 
-.. footbibliography::
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ds = r.get_psd_rms(seed_id="BE.UCC..HHZ")
+
+Check
+-----
+
+- ``msnoise qc plot_psd_rms BE.UCC..HHZ``: time series, clock plots,
+  hour maps (:mod:`msnoise.plots.psd_rms`).
+- Benchmark: :doc:`/notebooks/nb_unit_10_psd`.
+
+How it works
+------------
+
+For each band :math:`[f_1, f_2]` of :confval:`psd_rms.psd_rms_frequency_ranges`
+the PSD (converted to the requested unit) is integrated:
+
+.. math:: \mathrm{RMS} = \sqrt{\int_{f_1}^{f_2} \mathrm{PSD}(f)\, df}
+
+The PSD stops at the Nyquist frequency of the raw data. A band reaching above
+it is integrated up to Nyquist and keeps its label (the default bands are made
+for 100 Hz data: with 20 Hz data, 4–14 and 4–40 Hz give the same RMS); a
+band entirely above it gives no RMS. ``msnoise config check`` and the worker
+log say so.
 """
 
 import time

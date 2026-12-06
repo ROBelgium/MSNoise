@@ -1,63 +1,67 @@
-"""
-Reference Stack computation for MSNoise 2.x configsets workflow.
+r""".. _step_refstack:
 
-This step computes (or validates) the REF stack for a ``refstack`` configset.
-Refstack is a **sibling** of ``stack`` — both are children of the ``filter``
-pass-through node.  It is a prerequisite for ``mwcs`` / ``stretching`` /
-``wavelet``, which are only created once both a Done refstack REF sentinel
-and Done stack days exist for the pair.
+Reference stack
+===============
 
-Two modes are supported, determined by ``ref_begin`` in the refstack configset:
+Builds the reference CCF each moving stack is compared with. Two kinds, set
+by :confval:`refstack.ref_begin`:
 
-**Mode A — Fixed REF** (``ref_begin`` is a date or ``"1970-01-01"``)
-    Reads daily CCFs from the filter-level output folder, stacks the windows
-    falling within ``[ref_begin, ref_end]``, and writes a single REF NetCDF
-    file under the ``refstack_M`` step folder::
+- **fixed** (a date, or ``1970-01-01`` for the whole archive): the daily CCFs
+  between :confval:`refstack.ref_begin` and :confval:`refstack.ref_end` are
+  stacked into one REF file per pair and component;
+- **rolling** (a negative number of days, e.g. ``-5``): each stack is compared
+  with the mean of earlier stacks; nothing is written here, the dv/v steps
+  compute the reference on the fly
+  (:func:`~msnoise.core.workflow.compute_rolling_ref`) and the aggregate step
+  reconstructs dv/v (:ref:`rolling_reference`).
 
-        OUTPUT/.../filter_N/refstack_M/_output/REF/<components>/sta1_sta2.nc
+A sibling of the :ref:`moving stack step <step_stack>` (both follow
+``filter``); the dv/v jobs start once both are done for a pair.
 
-**Mode B — Rolling REF** (``ref_begin`` is a negative integer string, e.g. ``"-5"``)
-    No file is written.  The job validates that MOV data exists for the pair
-    and marks itself Done immediately.  The actual rolling reference is
-    computed on-the-fly inside the mwcs / stretching / wavelet workers via
-    :func:`~msnoise.api.compute_rolling_ref`.
-
-Configuration parameters (from the ``refstack`` configset):
-
-* ``ref_begin``
-* ``ref_end``
-* ``stack_method``
-* ``pws_timegate`` / ``pws_power``  (Mode A + pws only)
-
-To run this step:
+Run
+---
 
 .. code-block:: sh
 
-    $ msnoise cc stack_refstack
+    msnoise cc stack_refstack            # msnoise -t 4 ...: 4 workers
 
-This step also supports parallel processing:
+Parameters
+----------
 
-.. code-block:: sh
+.. msnoise-params:: refstack
 
-    $ msnoise -t 4 cc stack_refstack
+Outputs
+-------
 
-Configuration Parameters
-------------------------
+Fixed reference only::
 
-* |refstack.ref_begin|
-* |refstack.ref_end|
-* |refstack.stack_method|
-* |refstack.pws_timegate|
-* |refstack.pws_power|
-* |refstack.wienerfilt|
-* |refstack.wiener_mlen|
-* |refstack.wiener_nlen|
-* |cc.keep_all|
-* |cc.corr_duration|
-* |cc.cc_sampling_rate|
-* |cc.components_to_compute|
-* |cc.components_to_compute_single_station|
-* |global.hpc|
+    <output_folder>/<lineage>/refstack_N/_output/REF/<comp>/<sta1>_<sta2>.nc
+
+In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
+
+.. code-block:: python
+
+    ref = r.get_ref(pair="BE.UCC.00:BE.MEM.00", components="ZZ")
+
+Check
+-----
+
+- ``msnoise cc plot distance``: all references against interstation
+  distance; the direct waves should line up (:mod:`msnoise.plots.distance`).
+- Benchmark: :doc:`/notebooks/nb_unit_03_stacking`,
+  :doc:`/notebooks/nb_unit_09_rolling_reference`.
+
+How it works
+------------
+
+The daily CCFs in the window are stacked with
+:confval:`refstack.stack_method` (see :ref:`stacking_methods`), optionally
+after the Wiener filter (:confval:`refstack.wienerfilt`). For a rolling
+reference, row :math:`i` of the moving stacks is compared with the mean of
+rows :math:`i + b \ldots i + e`, :math:`b` = ``ref_begin``, :math:`e` =
+``ref_end`` (both negative, fewer rows at the start); the first :math:`|e|` rows
+have no reference and
+are not measured.
 """
 
 import glob

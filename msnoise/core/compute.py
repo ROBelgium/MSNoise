@@ -14,6 +14,8 @@ __all__ = [
     "resolve_wct_lag_min",
     "coda_lag_start",
     "build_wct_dtt_dataset",
+    "mwcs_windows",
+    "mwcs_dtt_fit",
 ]
 
 import logging
