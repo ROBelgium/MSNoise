@@ -1704,6 +1704,7 @@ def config_set(ctx, key, value):
       msnoise config set mwcs.2.mwcs_wlen 10
       msnoise config set global.hpc Y
       msnoise config set refstack.ref_begin -5    (negative values work)
+      msnoise config set refstack.ref_begin -5D   (rolling, time span)
     """
     from ..core.config import parse_config_key, set_config_value
     from ..core.db import connect

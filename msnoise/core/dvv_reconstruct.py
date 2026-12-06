@@ -4,8 +4,9 @@ Rolling references: from relative measurements to dv/v
 ------------------------------------------------------
 
 The reference stack can be fixed (``refstack.ref_begin``/``ref_end`` are
-dates) or rolling (negative integers, e.g. ``-10``/``-6``). The two do not
-measure the same thing.
+dates) or rolling (negative integers, e.g. ``-10``/``-6`` windows, or
+negative time spans, e.g. ``-10D``/``-6D``; spans are converted to windows of
+the moving-stack step here). The two do not measure the same thing.
 
 Notation
 ~~~~~~~~

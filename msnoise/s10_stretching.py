@@ -566,7 +566,7 @@ def main(loglevel="INFO"):
                 data = data.dropna('times', how='all')
                 _keep = labels_for_days(data.times.values, days, mov_stack)
                 ref_rolling_full = (compute_rolling_ref(
-                    data, int(params.refstack.ref_begin), int(params.refstack.ref_end))[_keep]
+                    data, params.refstack.ref_begin, params.refstack.ref_end)[_keep]
                     if rolling_mode else None)
                 data = data.isel(times=_keep)
                 if rolling_mode:

@@ -2888,66 +2888,131 @@ def drop_rows_without_ref(data, ref_rolling, label=""):
     return data, ref_rolling
 
 
-def compute_rolling_ref(data, ref_begin, ref_end):
+def parse_rolling_ref(ref_begin, ref_end):
+    """Offsets of a rolling reference: ``("rows", b, e)`` for negative
+    integers (moving-stack windows) or ``("span", b, e)`` for negative time
+    spans (:class:`pandas.Timedelta`, e.g. ``"-5D"``, ``"-12h"``).
+
+    :raises ValueError: mixed kinds, non-negative ``ref_begin`` or
+        ``ref_begin > ref_end``.
+    """
+    import pandas as pd
+    vals = []
+    for v in (ref_begin, ref_end):
+        v = str(v).strip()
+        if v.lstrip("-").isdigit():
+            vals.append(("rows", int(v)))
+        else:
+            try:
+                vals.append(("span", pd.Timedelta(v)))
+            except (ValueError, TypeError):
+                raise ValueError(f"Rolling reference: {v!r} is neither an integer "
+                                 f"nor a time span (e.g. -5 or '-5D').")
+    (kb, b), (ke, e) = vals
+    if kb != ke:
+        raise ValueError(f"Rolling reference: ref_begin={ref_begin!r} and "
+                         f"ref_end={ref_end!r} must both be integers or both "
+                         f"time spans.")
+    zero = 0 if kb == "rows" else pd.Timedelta(0)
+    if b >= zero:
+        raise ValueError(f"Rolling reference: ref_begin={ref_begin!r} must be negative.")
+    if b > e:
+        raise ValueError(f"Rolling reference: ref_begin={ref_begin!r} must be "
+                         f"<= ref_end={ref_end!r}.")
+    return kb, b, e
+
+
+def rolling_ref_rows(ref_begin, ref_end, step):
+    """Rolling-reference offsets in moving-stack windows of *step*
+    (``"1D"``, ``"6h"``…): integers as they are, time spans converted
+    (``-5D … -1D`` with step ``1D`` → ``(-5, -1)``). Exact on a regular row
+    grid (the dv/v reconstruction assumes one)."""
+    import math
+    import pandas as pd
+    if str(ref_end).strip() == "0":           # "up to now", either kind
+        ref_end = "-1" if str(ref_begin).strip().lstrip("-").isdigit() else "0D"
+    kind, b, e = parse_rolling_ref(ref_begin, ref_end)
+    if kind == "rows":
+        return b, min(e, -1)
+    S = pd.to_timedelta(step)
+    return math.ceil(b / S), min(-1, math.floor(e / S))
+
+
+def compute_rolling_ref(data, ref_begin, ref_end, times=None):
     """Compute a per-index rolling reference from CCF data.
 
-    For each time index ``i``, the reference is the mean of rows
-    ``i + ref_begin`` … ``i + ref_end`` **inclusive**::
+    Two kinds of offsets (:func:`parse_rolling_ref`):
 
-        mean(data[i + ref_begin : i + ref_end + 1])
+    - **windows** (negative integers): the reference of row ``i`` is the
+      mean of rows ``i + ref_begin`` … ``i + ref_end`` **inclusive**,
+      ``(-5, -1)`` = the 5 windows before the current one;
+    - **time spans** (negative :class:`pandas.Timedelta` strings, e.g.
+      ``("-5D", "-1D")`` or ``("-12h", "-1h")``): the mean of the rows whose
+      time lies in ``[t_i + ref_begin, t_i + ref_end]``. Independent of the
+      moving-stack step and of data gaps: a gap leaves fewer rows in the
+      reference, never older ones.
 
-    Both ``ref_begin`` and ``ref_end`` are negative integers with
-    ``ref_begin <= ref_end <= -1``: ``(-5, -1)`` averages the 5 windows
-    before the current one (the current window is excluded).
-
-    Uses ``min_periods=1`` semantics: the first few steps receive whatever
-    partial window is available rather than NaN.
+    The current row is never part of its own reference (``ref_end >= 0``
+    is read as "up to the previous row", with a warning). Uses
+    ``min_periods=1`` semantics: the first steps receive whatever partial
+    window is available; rows with none get NaN.
 
     :type data: :class:`pandas.DataFrame` or :class:`xarray.DataArray`
         Shape ``(n_times, n_lag_samples)``.
-    :type ref_begin: int
-        Negative offset for the start of the rolling window (e.g. ``-5``).
-    :type ref_end: int
-        Negative offset for the end of the rolling window (e.g. ``-1``).
-        Must satisfy ``ref_begin <= ref_end <= -1``; ``0`` is replaced by
-        ``-1`` with a warning.
+    :param ref_begin: Start offset: negative int (windows) or time span.
+    :param ref_end: End offset, same kind, ``>= ref_begin``.
+    :param times: Row times (time spans only); default: ``data.times`` or
+        the DataFrame index.
 
     .. note::
 
-       Offsets count rows (moving-stack samples), not days, and rows are
-       taken after removing empty ones, so the window can reach across data
-       gaps. With a moving stack longer than its step (e.g. ``('5D','1D')``)
-       the previous rows share days with the current one: use
-       ``ref_end <= -5`` there to keep the current days out of the
-       reference.
+       Window offsets count rows (moving-stack samples), not days, and rows
+       are taken after removing empty ones, so the window can reach across
+       data gaps; time spans do not. With a moving stack longer than its step
+       (e.g. ``('5D','1D')``) the previous rows share days with the current
+       one: use ``ref_end <= -5`` (or ``-5D``) to keep the current days out
+       of the reference.
 
     :rtype: :class:`numpy.ndarray`
         Shape ``(n_times, n_lag_samples)``.  Row ``i`` is the reference for
         time step ``i``.
     """
-    if ref_end >= 0:
-        # 0 would put the current window into its own reference (dv/v
-        # biased to 0); before 2.x-audit it meant "up to the previous row"
+    import pandas as pd
+    rows = str(ref_begin).strip().lstrip("-").isdigit()
+    if not rows and str(ref_end).strip().lstrip("-").isdigit() and int(ref_end) == 0:
+        ref_end = "0D"                   # 0 with a time-span begin
+    kind, b, e = parse_rolling_ref(ref_begin, ref_end)
+    if kind == "rows" and e >= 0:
         logger.warning("Rolling reference: ref_end=%s includes the current "
                        "window; using -1." % ref_end)
-        ref_end = -1
-    if ref_begin > ref_end:
-        raise ValueError(f"Rolling reference: ref_begin={ref_begin} must be "
-                         f"<= ref_end={ref_end}.")
+        e = -1
     arr = data.values if hasattr(data, "values") else np.asarray(data)
     n = arr.shape[0]
     refs = np.full_like(arr, np.nan, dtype=float)
 
-    for i in range(n):
-        start_idx = i + ref_begin   # e.g. i - 5
-        end_idx   = i + ref_end + 1  # e.g. i (exclusive) -> rows up to i-1
-        if end_idx <= 0:
-            continue                # not enough history yet
-        start_idx = max(0, start_idx)
-        if start_idx >= end_idx:
-            continue
-        refs[i] = np.nanmean(arr[start_idx:end_idx], axis=0)
+    if kind == "rows":
+        for i in range(n):
+            start_idx = max(0, i + b)
+            end_idx = i + e + 1          # exclusive
+            if end_idx <= 0 or start_idx >= end_idx:
+                continue                 # not enough history yet
+            refs[i] = np.nanmean(arr[start_idx:end_idx], axis=0)
+        return refs
 
+    if times is None:
+        if hasattr(data, "times"):
+            times = data.times.values
+        elif hasattr(data, "index"):
+            times = data.index.values
+        else:
+            raise ValueError("compute_rolling_ref: time spans need the row times.")
+    t = pd.DatetimeIndex(times)
+    lo = t.searchsorted(t + b, side="left")
+    hi = t.searchsorted(t + e, side="right")
+    for i in range(n):
+        h = min(hi[i], i)                # never the current row or later
+        if lo[i] < h:
+            refs[i] = np.nanmean(arr[lo[i]:h], axis=0)
     return refs
 
 

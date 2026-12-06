@@ -69,6 +69,21 @@ def test_rolling_reference_overlap(project):
     _set(project, "refstack.ref_begin", "-5")
     _set(project, "refstack.ref_end", "-1")
     assert "refstack.rolling_overlap" in _codes(project, "warning")
+    # time spans: -5D keeps the current days out
+    _set(project, "refstack.ref_begin", "-10D")
+    _set(project, "refstack.ref_end", "-1D")
+    assert "refstack.rolling_overlap" in _codes(project, "warning")
+    _set(project, "refstack.ref_end", "-5D")
+    assert "refstack.rolling_overlap" not in _codes(project, "warning")
+    assert not [c for c in _codes(project, "error") if c.startswith("refstack")]
+
+
+def test_rolling_reference_span_errors(project):
+    _set(project, "refstack.ref_begin", "-6h")
+    _set(project, "refstack.ref_end", "-1h")
+    assert "refstack.rolling_empty" in _codes(project, "error")   # 1D steps
+    _set(project, "refstack.ref_end", "-1")
+    assert "refstack.rolling" in _codes(project, "error")         # mixed kinds
 
 
 def test_sampling_rate_mismatch(project):

@@ -421,7 +421,7 @@ def main(loglevel="INFO"):
                 mask = labels_for_days(data.coords["times"].values, days, mov_stack)
                 if rolling_mode:
                     ref_rolling = compute_rolling_ref(
-                        data, int(params.refstack.ref_begin), int(params.refstack.ref_end)
+                        data, params.refstack.ref_begin, params.refstack.ref_end
                     )[mask]
                 data = data.isel(times=mask)
                 if rolling_mode:

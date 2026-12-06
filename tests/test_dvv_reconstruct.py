@@ -2,6 +2,7 @@
 from types import SimpleNamespace as NS
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from msnoise.core.dvv_reconstruct import (
@@ -234,3 +235,31 @@ def test_check_warns_without_reconstruction():
     assert codes == ["stretching_dvv.reconstruct_anchor"]
     p._layers["refstack"] = NS(ref_begin="2020-01-01", ref_end="2020-02-01")
     assert _rule_dvv_reconstruct(p, ["stretching_dvv_1"], {}) == []
+
+
+def test_rolling_ref_time_span():
+    """Time-span rolling reference: same as windows on a regular grid,
+    and a gap leaves fewer rows, never older ones."""
+    import xarray as xr
+    from msnoise.core.workflow import compute_rolling_ref, rolling_ref_rows
+    t = pd.date_range("2020-01-01", periods=12, freq="1D")
+    a = np.random.default_rng(0).normal(size=(12, 4))
+    d = xr.DataArray(a, dims=("times", "taxis"), coords={"times": t})
+    np.testing.assert_allclose(compute_rolling_ref(d, "-5D", "-2D"),
+                               compute_rolling_ref(d, -5, -2))
+    assert rolling_ref_rows("-5D", "-2D", "1D") == (-5, -2)
+    assert rolling_ref_rows("-36h", "0", "12h") == (-3, -1)
+    assert rolling_ref_rows(-4, 0, "1D") == (-4, -1)
+    g = d.isel(times=[0, 1, 2, 6, 7])                # days 3-5 missing
+    r = compute_rolling_ref(g, "-2D", "-1D")
+    assert np.isnan(r[3]).all()                      # day 6: days 4-5 empty
+    np.testing.assert_allclose(r[4], a[6])           # day 7: day 6 only
+    r_rows = compute_rolling_ref(g, -2, -1)
+    np.testing.assert_allclose(r_rows[3], a[1:3].mean(0))   # reaches across
+
+
+def test_rolling_ref_parse_errors():
+    from msnoise.core.workflow import parse_rolling_ref
+    for b, e in [(-2, "-1D"), ("-1D", "-2D"), ("5D", "6D"), ("x", "-1")]:
+        with pytest.raises(ValueError):
+            parse_rolling_ref(b, e)

@@ -1280,7 +1280,9 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     if recon_mode:
         # flow: Reconstruct each pair's dv/v series (anchor: dvv_reconstruct_anchor)
         from .dvv_reconstruct import reconstruct, parse_anchor
-        b, e = int(params.refstack.ref_begin), int(params.refstack.ref_end)
+        from .workflow import rolling_ref_rows
+        b, e = rolling_ref_rows(params.refstack.ref_begin, params.refstack.ref_end,
+                                mov_stack[1])
         smooth = float(getattr(params.category_layer,
                                "dvv_reconstruct_smooth", 0.01))
         anchor = parse_anchor(getattr(params.category_layer,
