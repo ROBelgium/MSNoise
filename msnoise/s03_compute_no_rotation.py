@@ -300,7 +300,8 @@ The algorithm (CC or PCC2) is selected independently for AC via
 ``cc_type_single_station_AC``.  PCC2 is strongly recommended for AC because
 it suppresses the zero-lag spike inherent to the classical autocorrelogram
 and is insensitive to amplitude transients without requiring explicit
-temporal normalisation.
+temporal normalisation. Noise floor, filter ringing and transients:
+:doc:`/notebooks/nb_unit_11_autocorrelation`.
 
 .. note::
 
