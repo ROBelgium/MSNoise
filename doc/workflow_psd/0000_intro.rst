@@ -3,11 +3,11 @@
 .. _workflow_qc:
 
 **********************************
-Workflow: Power Spectral Densities
+Workflow: power spectral densities
 **********************************
 
-This section presents the PSD quality-control pipeline, which runs
-independently of the CC/dv/v workflow.
+The PSD steps compute noise spectra and noise levels for quality control.
+They run separately from the CCF and dv/v steps.
 
 .. toctree::
    :maxdepth: 1

@@ -8,7 +8,7 @@ stations, components with each other or a trace with itself) in sliding
 windows, for each :term:`filter`, and stacks the windows into one
 :term:`CCF` per day.
 Inter-station: :footcite:t:`ShapiroCampillo2004`, :footcite:t:`Bensen2007`;
-phase cross-correlation (PCC2) as a transient-robust alternative.
+phase cross-correlation (PCC2), which is less sensitive to transients.
 
 Run
 ---
@@ -134,17 +134,18 @@ Order of the steps, per filter, for each kind of pair:
      - ``clip_after_whiten = N`` (default)
      - ``clip_after_whiten = Y``
    * - CC and SC, ``cc_type`` CC
-     - normalise (broadband) → whiten → correlate
-     - whiten → normalise → band-limit → correlate
+     - normalise (broadband), whiten, correlate
+     - whiten, normalise, band-limit, correlate
    * - CC and SC, ``cc_type`` PCC
-     - normalise (broadband) → band-pass → whiten if asked → PCC
-     - band-pass → whiten if asked → normalise → PCC
+     - normalise (broadband), band-pass, whiten if asked, PCC
+     - band-pass, whiten if asked, normalise, PCC
    * - AC (never whitened)
-     - normalise (broadband) → band-pass → CC or PCC
-     - band-pass → normalise → CC or PCC
+     - normalise (broadband), band-pass, CC or PCC
+     - band-pass, normalise, CC or PCC
 
-Without whitening, "whiten" is the band-pass. Band-pass → one-bit →
-whiten, in that order, is not available: whiten → one-bit did as well in
+Without whitening, "whiten" is the band-pass. Band-pass, then one-bit,
+then whiten, in that order, is not available: whiten then one-bit did as
+well in
 the test above (stacked SNR 140 against 115 with a microseism 30 times
 stronger than the signal).
 

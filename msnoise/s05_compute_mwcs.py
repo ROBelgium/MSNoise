@@ -71,7 +71,7 @@ Check
 -----
 
 - ``msnoise cc dtt plot mwcs STA1 STA2``: delay and coherence images (lag ×
-  time) — the delays should grow linearly with lag where the coherence is
+  time). The delays should grow linearly with lag where the coherence is
   high (:mod:`msnoise.plots.mwcs`).
 - Benchmark on a known delay: :doc:`/notebooks/nb_unit_05_mwcs`.
 
