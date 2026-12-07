@@ -1294,15 +1294,15 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-freqmin">
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_freqmin">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_freqmin" title="Link to this definition"></a></dt>
-<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">0.1</span></code> · essential</p>
-<p>Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.</p>
+<dd><p>Hz · float · essential</p>
+<p>Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-freqmax">
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_freqmax">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_freqmax</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_freqmax" title="Link to this definition"></a></dt>
-<dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">1.0</span></code> · essential</p>
-<p>Upper frequency bound (Hz) for dv/v extraction. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step.</p>
+<dd><p>Hz · float · essential</p>
+<p>Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-freq-agg">
@@ -1315,8 +1315,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-quality-min">
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_quality_min">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_quality_min</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_quality_min" title="Link to this definition"></a></dt>
-<dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p>
-<p>Minimum wavelet coherence (coh) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked.</p>
+<dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p>
+<p>Minimum wavelet coherence (coh) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-split-pair-type">
@@ -1478,7 +1478,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 19:10.
+      <span class="lastupdated">Last updated on 2026-12-07 21:11.
       </span></p>
   </div>
 

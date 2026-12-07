@@ -200,7 +200,7 @@ dt/t against time (<a class="reference internal" href="008b_plot_mwcs_dtt_timing
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-9431bad35cce47fef1accc52027609198402694f.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-053ece70e02ba26a5f7e628edf3b4f1cfaab66ba.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width; Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit); Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -270,6 +270,64 @@ Huber factor (Huber<a class="footnote-reference brackets" href="#footcite-huber1
 line — a late window near the noise level, a cycle slip — loses weight
 instead of pulling the slope; the late windows have the largest lever arm
 <span class="math notranslate nohighlight">\(t_j^2\)</span>, so with <code class="docutils literal notranslate"><span class="pre">ls</span></code> a few of them bias dv/v towards zero at low SNR.</p>
+<p><strong>Low SNR: dv/v slightly attenuated.</strong> Measured / true dv/v with the
+defaults, on synthetic codas (dv/v 0.1 %, noise in the current only, SNR =
+std(coda) / std(noise) in the lag window; 8 codas × 150 traces, the same
+noise for +dv/v and −dv/v; ±0.02 at SNR 0.5, ±0.01 at 1, ±0.004 above):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>band (Hz)</p></th>
+<th class="head"><p>SNR 0.5</p></th>
+<th class="head"><p>1</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>5</p></th>
+<th class="head"><p>no noise</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0.1–1</p></td>
+<td><p>0.78</p></td>
+<td><p>0.97</p></td>
+<td><p>0.99</p></td>
+<td><p>0.99</p></td>
+<td><p>1.00</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.5–2</p></td>
+<td><p>0.88</p></td>
+<td><p>0.97</p></td>
+<td><p>0.99</p></td>
+<td><p>0.99</p></td>
+<td><p>1.00</p></td>
+</tr>
+<tr class="row-even"><td><p>2–8</p></td>
+<td><p>0.95</p></td>
+<td><p>0.99</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+</tr>
+</tbody>
+</table>
+<p>At a given noise, the delay of a window follows a dv/v only partly: its
+coherent maximum is partly held by the noise, which does not move. Paired
+(+/−) response of the windows, against their mean coherence: 0.98–1.0 above
+0.85, 0.92–1.0 at 0.8, 0.8–0.97 at 0.7, 0.64–0.90 at 0.6 (it depends on the
+band) — as the phase of a noisy phasor, which follows a change by
+<span class="math notranslate nohighlight">\(1 - e^{-\rho}\)</span> on average (<span class="math notranslate nohighlight">\(\rho\)</span> the signal-to-noise power).
+Over many noise draws the delay is still unbiased, but only through rare
+large jumps (cycle slips, a jump to another noise maximum); the delay search
+(±half a window), <code class="docutils literal notranslate"><span class="pre">dtt_maxdtt</span></code>, the thresholds and the Huber fit remove
+these jumps, and what is left is biased towards zero. The weights
+<span class="math notranslate nohighlight">\(1/e_j^2\)</span> put the fit on the coherent windows: with equal weights,
+0.94 at SNR 1 (0.5–2 Hz; 0.84 with <code class="docutils literal notranslate"><span class="pre">ls</span></code>). A higher <code class="docutils literal notranslate"><span class="pre">dtt_mincoh</span></code> does
+not help (0.8: 0.96): a window coherent by chance is one where the noise
+holds the maximum. Looser thresholds (<code class="docutils literal notranslate"><span class="pre">dtt_maxdtt</span></code> 0.1, no <code class="docutils literal notranslate"><span class="pre">maxerr</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mincoh</span></code> 0.5) give 0.87 instead of 0.78 at 0.1–1 Hz, SNR 0.5, with 13 %
+more scatter and errors 0.73 of it. No correction is applied: a factor
+from the coherence depends on the band and the window (above), and a
+coherence lost to a waveform change is not noise. Below SNR 1 (mean window
+coherence below about 0.7), read dv/v amplitudes as 0.8–0.95 of the true
+ones.</p>
 <p><strong>Physics.</strong> The linear growth of <span class="math notranslate nohighlight">\(\delta t\)</span> with lag assumes a
 velocity change that is the same everywhere the coda waves travel. A local
 change gives a delay growing with the time the waves spend in the changed
@@ -340,7 +398,7 @@ value suits any band),
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 19:10.
+      <span class="lastupdated">Last updated on 2026-12-07 21:11.
       </span></p>
   </div>
 

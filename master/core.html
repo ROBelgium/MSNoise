@@ -3648,7 +3648,9 @@ synthetics the delay of a dv/v was 0.95–1.08 of that at the centre,
 0.99 on average). <em>t</em> is therefore the lag at which the delay of a
 dv/v is measured: the delay of the reference stretched by 0.01 %,
 divided by 0.01 % (the mean of the references for a rolling reference).
-A constant delay (clock error) is measured the same either way.</p>
+A constant delay (clock error) is measured the same either way.
+A window keeps its centre where the effective lag is not within 0.5–2×
+the centre, within one window of zero lag, or would make <em>t</em> decrease.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -5393,7 +5395,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 19:10.
+      <span class="lastupdated">Last updated on 2026-12-07 21:11.
       </span></p>
   </div>
 

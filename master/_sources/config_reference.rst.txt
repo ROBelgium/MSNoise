@@ -1383,17 +1383,17 @@ Configuration set category: ``wavelet_dtt_dvv``
 
 .. confval:: wavelet_dtt_dvv.dvv_freqmin
 
-   Hz · float · default ``0.1`` · essential
+   Hz · float · essential
 
-   Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.
+   Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.
 
 .. _param-wavelet_dtt_dvv-dvv_freqmax:
 
 .. confval:: wavelet_dtt_dvv.dvv_freqmax
 
-   Hz · float · default ``1.0`` · essential
+   Hz · float · essential
 
-   Upper frequency bound (Hz) for dv/v extraction. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step.
+   Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step.
 
 .. _param-wavelet_dtt_dvv-dvv_freq_agg:
 
@@ -1407,9 +1407,9 @@ Configuration set category: ``wavelet_dtt_dvv``
 
 .. confval:: wavelet_dtt_dvv.dvv_quality_min
 
-   0–1 · float · default ``0.5``
+   0–1 · float · default ``0.0``
 
-   Minimum wavelet coherence (coh) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked.
+   Minimum wavelet coherence (coh) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter.
 
 .. _param-wavelet_dtt_dvv-dvv_split_pair_type:
 

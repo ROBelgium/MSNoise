@@ -427,6 +427,10 @@ at run time.</p>
 <li><p><strong>info</strong> — Step … has no downstream link: its results are not used further.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">workflow.no_lineage</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — …: no valid lineage reaches this step, its parameters are not checked (missing link, e.g. stack → refstack?). <em>Fix:</em> Link the steps as msnoise db init does (msnoise admin, Workflow).</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">workflow.orphan</span></code></dt><dd><ul class="simple">
 <li><p><strong>warning</strong> — Step … has no upstream link: it never gets jobs. <em>Fix:</em> Link it in the workflow (or delete it).</p></li>
 </ul>
@@ -539,7 +543,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 19:10.
+      <span class="lastupdated">Last updated on 2026-12-07 21:11.
       </span></p>
   </div>
 

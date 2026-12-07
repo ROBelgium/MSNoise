@@ -302,8 +302,10 @@ from the Done stack days).</p></li>
 </tbody>
 </table>
 <p>Typing an old command name (<code class="docutils literal notranslate"><span class="pre">compute_cc</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span> <span class="pre">dvv</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">gui</span></code>…)
-prints its 2.x equivalent and exits with code 2. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span>
-<span class="pre">name=value</span></code> (1.x form) still works; negative values need no quoting
+prints its 2.x equivalent and exits with code 2. Parameters are set with
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">NAME</span> <span class="pre">VALUE</span></code>, where NAME is <code class="docutils literal notranslate"><span class="pre">name</span></code>,
+<code class="docutils literal notranslate"><span class="pre">category.name</span></code> or <code class="docutils literal notranslate"><span class="pre">category.N.name</span></code> (config set N); the 1.x form
+<code class="docutils literal notranslate"><span class="pre">name=value</span></code> is no longer accepted. Negative values need no quoting
 (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">refstack.ref_begin</span> <span class="pre">-5</span></code>).</p>
 </section>
 <section id="pitfalls">
@@ -352,7 +354,7 @@ opening files by path (see <a class="reference internal" href="results.html"><sp
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 19:10.
+      <span class="lastupdated">Last updated on 2026-12-07 21:11.
       </span></p>
   </div>
 
