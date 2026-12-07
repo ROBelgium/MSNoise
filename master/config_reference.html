@@ -450,7 +450,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.cc_type_single_station_AC">
 <span class="sig-name descname"><span class="pre">cc.cc_type_single_station_AC</span></span><a class="headerlink" href="#confval-cc.cc_type_single_station_AC" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">PCC</span></code> · one of <code class="docutils literal notranslate"><span class="pre">CC/PCC</span></code></p>
-<p>Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (Ridgecrest 1-day stacks, 0.5–2 Hz: correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC; injected dv/v recovered 1.00 vs 0.28 by stretching).</p>
+<p>Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (on real 1-day stacks at 0.5–2 Hz, correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC).</p>
 <p><em>Used when components_to_compute_single_station is set.</em></p>
 </dd></dl>
 
@@ -1138,7 +1138,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet.wct_ns_octaves">
 <span class="sig-name descname"><span class="pre">wavelet.wct_ns_octaves</span></span><a class="headerlink" href="#confval-wavelet.wct_ns_octaves" title="Link to this definition"></a></dt>
 <dd><p>octaves · float · default <code class="docutils literal notranslate"><span class="pre">0.6</span></code> · essential</p>
-<p>Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). On Ridgecrest 1-day stacks 0.6 recovered more of an injected dv/v than 0.25 (0.72 vs 0.65).</p>
+<p>Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-wct-nt">
@@ -1151,8 +1151,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-wct-vpo">
 <dt class="sig sig-object std" id="confval-wavelet.wct_vpo">
 <span class="sig-name descname"><span class="pre">wavelet.wct_vpo</span></span><a class="headerlink" href="#confval-wavelet.wct_vpo" title="Link to this definition"></a></dt>
-<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">12</span></code></p>
-<p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo; 8–12 are enough, more costs time and storage.</p>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">8</span></code></p>
+<p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo; 8 is enough, more costs time and storage.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-wct-norm">
@@ -1256,7 +1256,14 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_codacycles">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_codacycles</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_codacycles" title="Link to this definition"></a></dt>
 <dd><p>periods · int · default <code class="docutils literal notranslate"><span class="pre">5</span></code> · essential</p>
-<p>Width of the lag window in periods of each frequency: lag_min … lag_min + N·period.</p>
+<p>Shortest lag window, in periods of each frequency (it sets the window at low frequencies, where wct_width holds few periods).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-width">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_width">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_width</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_width" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">30.0</span></code> · essential</p>
+<p>Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-wct-min-nonzero">
@@ -1295,7 +1302,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_freq_agg">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_freq_agg" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">median</span></code> · one of <code class="docutils literal notranslate"><span class="pre">mean/median</span></code> · essential</p>
-<p>How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): on Ridgecrest 1-day stacks the median recovered 0.95 of an injected dv/v, the mean 0.84.</p>
+<p>How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): the median is less sensitive to them.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-quality-min">
@@ -1464,7 +1471,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 11:06.
+      <span class="lastupdated">Last updated on 2026-12-07 15:40.
       </span></p>
   </div>
 

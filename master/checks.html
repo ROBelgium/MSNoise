@@ -406,7 +406,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt.lag</span></code></dt><dd><ul class="simple">
-<li><p><strong>warning</strong> — At … Hz the WCT lag window (… s + 1 + … periods, plus one period before the trace edge = … s) exceeds maxlag … s: low frequencies get few samples, or samples distorted by the edge of the trace. <em>Fix:</em> Raise wct_dtt_freqmin to ≥ … Hz or lower wct_codacycles.</p></li>
+<li><p><strong>warning</strong> — At … Hz the WCT lag window (… s + 1 period + … s, plus one period before the trace edge = … s) exceeds maxlag … s: low frequencies get few samples, or samples distorted by the edge of the trace. <em>Fix:</em> Raise wct_dtt_freqmin, raise maxlag, or lower wct_codacycles / wct_width.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code></dt><dd><ul class="simple">
@@ -535,7 +535,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 11:06.
+      <span class="lastupdated">Last updated on 2026-12-07 15:40.
       </span></p>
   </div>
 
