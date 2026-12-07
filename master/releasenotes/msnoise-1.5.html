@@ -155,38 +155,38 @@
 <p>Release notes:</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#introduction" id="id3">Introduction</a></p></li>
-<li><p><a class="reference internal" href="#requirements" id="id4">Requirements</a></p></li>
-<li><p><a class="reference internal" href="#web-based-admin-interface-changes" id="id5">Web-based Admin Interface Changes</a></p>
+<li><p><a class="reference internal" href="#introduction" id="id5">Introduction</a></p></li>
+<li><p><a class="reference internal" href="#requirements" id="id6">Requirements</a></p></li>
+<li><p><a class="reference internal" href="#web-based-admin-interface-changes" id="id7">Web-based Admin Interface Changes</a></p>
 <ul>
-<li><p><a class="reference internal" href="#configuration-parameters" id="id6">Configuration Parameters</a></p></li>
+<li><p><a class="reference internal" href="#configuration-parameters" id="id8">Configuration Parameters</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#populate-station-table-and-scan-archive" id="id7">Populate Station Table and Scan Archive</a></p>
+<li><p><a class="reference internal" href="#populate-station-table-and-scan-archive" id="id9">Populate Station Table and Scan Archive</a></p>
 <ul>
-<li><p><a class="reference internal" href="#expert-lazy-mode" id="id8">Expert/Lazy mode</a></p></li>
+<li><p><a class="reference internal" href="#expert-lazy-mode" id="id10">Expert/Lazy mode</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#new-jobs" id="id9">New Jobs</a></p></li>
-<li><p><a class="reference internal" href="#preprocessing-and-cross-correlation" id="id10">Preprocessing and Cross-Correlation</a></p>
+<li><p><a class="reference internal" href="#new-jobs" id="id11">New Jobs</a></p></li>
+<li><p><a class="reference internal" href="#preprocessing-and-cross-correlation" id="id12">Preprocessing and Cross-Correlation</a></p>
 <ul>
-<li><p><a class="reference internal" href="#preprocessing" id="id11">Preprocessing</a></p></li>
-<li><p><a class="reference internal" href="#cross-correlation" id="id12">Cross-Correlation</a></p></li>
+<li><p><a class="reference internal" href="#preprocessing" id="id13">Preprocessing</a></p></li>
+<li><p><a class="reference internal" href="#cross-correlation" id="id14">Cross-Correlation</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#command-line-changes" id="id13">Command Line changes</a></p></li>
-<li><p><a class="reference internal" href="#api-changes" id="id14">API Changes</a></p></li>
-<li><p><a class="reference internal" href="#plugin-support" id="id15">Plugin support</a></p></li>
-<li><p><a class="reference internal" href="#other-bugfixes" id="id16">Other Bugfixes</a></p></li>
-<li><p><a class="reference internal" href="#plot-updates" id="id17">Plot Updates</a></p></li>
-<li><p><a class="reference internal" href="#performance-and-code-improvements" id="id18">Performance and Code improvements</a></p></li>
-<li><p><a class="reference internal" href="#documentation" id="id19">Documentation</a></p></li>
-<li><p><a class="reference internal" href="#upgrading-an-existing-project-to-msnoise-1-5" id="id20">Upgrading an existing project to MSNoise 1.5</a></p></li>
-<li><p><a class="reference internal" href="#a-final-note-about-development-pace-and-choices" id="id21">A final note about development pace and choices</a></p></li>
+<li><p><a class="reference internal" href="#command-line-changes" id="id15">Command Line changes</a></p></li>
+<li><p><a class="reference internal" href="#api-changes" id="id16">API Changes</a></p></li>
+<li><p><a class="reference internal" href="#plugin-support" id="id17">Plugin support</a></p></li>
+<li><p><a class="reference internal" href="#other-bugfixes" id="id18">Other Bugfixes</a></p></li>
+<li><p><a class="reference internal" href="#plot-updates" id="id19">Plot Updates</a></p></li>
+<li><p><a class="reference internal" href="#performance-and-code-improvements" id="id20">Performance and Code improvements</a></p></li>
+<li><p><a class="reference internal" href="#documentation" id="id21">Documentation</a></p></li>
+<li><p><a class="reference internal" href="#upgrading-an-existing-project-to-msnoise-1-5" id="id22">Upgrading an existing project to MSNoise 1.5</a></p></li>
+<li><p><a class="reference internal" href="#a-final-note-about-development-pace-and-choices" id="id23">A final note about development pace and choices</a></p></li>
 </ul>
 </nav>
 <section id="introduction">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Introduction</a><a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Introduction</a><a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
 <p>About 1 year after the last major release (<a class="reference internal" href="msnoise-1.4.html"><span class="doc">MSNoise 1.4</span></a>) we are proud
 to announce the new <a class="reference internal" href="#"><span class="doc">MSNoise 1.5</span></a>. It is a <strong>major</strong> release, with a
 massive amount of work since the last one: in <a class="reference external" href="https://github.com/ROBelgium/MSNoise/graphs/contributors?from=2016-06-02&amp;to=2017-04-28&amp;type=c">GitHub numbers</a>
@@ -243,7 +243,7 @@ consider citing it</strong>:</p>
 </div>
 </section>
 <section id="requirements">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">Requirements</a><a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Requirements</a><a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
 <p>If you have any package older than those mentioned here, some things might not
 work as expected.</p>
 <ul class="simple">
@@ -257,7 +257,7 @@ work as expected.</p>
 </ul>
 </section>
 <section id="web-based-admin-interface-changes">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Web-based Admin Interface Changes</a><a class="headerlink" href="#web-based-admin-interface-changes" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Web-based Admin Interface Changes</a><a class="headerlink" href="#web-based-admin-interface-changes" title="Link to this heading"></a></h2>
 <ul>
 <li><p>Bugfix: Stations can now be added manually</p></li>
 <li><p>Bugfix: Bulk operations on Job based on their jobtype is now possible</p></li>
@@ -275,7 +275,7 @@ variable with a name and the HTML tag of the logo image:</p>
 </li>
 </ul>
 <section id="configuration-parameters">
-<h3><a class="toc-backref" href="#id6" role="doc-backlink">Configuration Parameters</a><a class="headerlink" href="#configuration-parameters" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">Configuration Parameters</a><a class="headerlink" href="#configuration-parameters" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>REMOVED: <code class="docutils literal notranslate"><span class="pre">decimation_factor</span></code>: it’s now computed automatically from the
 stream’s sampling rate. If the decimation factor is non-integer, the routine
@@ -289,7 +289,7 @@ cases.</p></li>
 </section>
 </section>
 <section id="populate-station-table-and-scan-archive">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">Populate Station Table and Scan Archive</a><a class="headerlink" href="#populate-station-table-and-scan-archive" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Populate Station Table and Scan Archive</a><a class="headerlink" href="#populate-station-table-and-scan-archive" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Because of platform-dependent issues, we dropped the need for the “find”
 command to be present on each machine. The “cron” scan_archive procedure is
@@ -309,7 +309,7 @@ a little more efficiently than before.</p></li>
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">upgrade_db</span></code> every project!</p>
 </div>
 <section id="expert-lazy-mode">
-<h3><a class="toc-backref" href="#id8" role="doc-backlink">Expert/Lazy mode</a><a class="headerlink" href="#expert-lazy-mode" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id10" role="doc-backlink">Expert/Lazy mode</a><a class="headerlink" href="#expert-lazy-mode" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Added an Expert/Lazy mode to scan files directly by passing the path of their
 containing folder to <code class="docutils literal notranslate"><span class="pre">scan_archive</span> <span class="pre">--path</span></code>
@@ -334,7 +334,7 @@ or using FDSN webservices in ObsPy or else.</p></li>
 </section>
 </section>
 <section id="new-jobs">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">New Jobs</a><a class="headerlink" href="#new-jobs" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">New Jobs</a><a class="headerlink" href="#new-jobs" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>The <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code> routine has been rewritten to correct a few bugs
 linked to start/end dates (missed days if a file of day 2 begins on day 1 and
@@ -353,9 +353,9 @@ jobs.</p></li>
 </div>
 </section>
 <section id="preprocessing-and-cross-correlation">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">Preprocessing and Cross-Correlation</a><a class="headerlink" href="#preprocessing-and-cross-correlation" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">Preprocessing and Cross-Correlation</a><a class="headerlink" href="#preprocessing-and-cross-correlation" title="Link to this heading"></a></h2>
 <section id="preprocessing">
-<h3><a class="toc-backref" href="#id11" role="doc-backlink">Preprocessing</a><a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id13" role="doc-backlink">Preprocessing</a><a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>A complete rewrite of the preprocessing function to avoid padding and merging
 with zeros. The preprocessing function is now separated from the
@@ -370,7 +370,7 @@ scikits.samplerate is no longer needed.</p></li>
 </ul>
 </section>
 <section id="cross-correlation">
-<h3><a class="toc-backref" href="#id12" role="doc-backlink">Cross-Correlation</a><a class="headerlink" href="#cross-correlation" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id14" role="doc-backlink">Cross-Correlation</a><a class="headerlink" href="#cross-correlation" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>It is now possible to do the Cross-Correlation (classic “CC”), the Auto-
 Correlation (“AC”) or the Cross-Components within the same station (“SC”).
@@ -394,7 +394,7 @@ spatial autocorrelation issues.</p></li>
 </section>
 </section>
 <section id="command-line-changes">
-<h2><a class="toc-backref" href="#id13" role="doc-backlink">Command Line changes</a><a class="headerlink" href="#command-line-changes" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">Command Line changes</a><a class="headerlink" href="#command-line-changes" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">--sync</span></code> will try to parse the dataless files for existing
 stations in the Station table and, if found, will input the coordinates.</p></li>
@@ -409,7 +409,7 @@ threads (using -t)</p></li>
 <p>Note, all commands are documented: <a class="reference internal" href="../clickhelp/msnoise.html"><span class="doc">Command reference</span></a>.</p>
 </section>
 <section id="api-changes">
-<h2><a class="toc-backref" href="#id14" role="doc-backlink">API Changes</a><a class="headerlink" href="#api-changes" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">API Changes</a><a class="headerlink" href="#api-changes" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>New <code class="docutils literal notranslate"><span class="pre">make_same_length</span></code> API method to return common data for two traces, this
 is necessary to compute the rotation of the horizontal traces to Radial/
@@ -420,7 +420,7 @@ scipy’s automatic caching of FFT arrays.</p></li>
 <p>See <a class="reference internal" href="../api.html"><span class="doc">MSNoise API</span></a>.</p>
 </section>
 <section id="plugin-support">
-<h2><a class="toc-backref" href="#id15" role="doc-backlink">Plugin support</a><a class="headerlink" href="#plugin-support" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id17" role="doc-backlink">Plugin support</a><a class="headerlink" href="#plugin-support" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Plugins can now declare their own templates using the
 <cite>msnoise.plugins.templates</cite> entry point.</p></li>
@@ -430,7 +430,7 @@ API <cite>get_components_to_compute(session, plugin=None)</cite> works like <cit
 <p>See <a class="reference internal" href="../plugins.html"><span class="doc">Extending MSNoise with Plugins</span></a>.</p>
 </section>
 <section id="other-bugfixes">
-<h2><a class="toc-backref" href="#id16" role="doc-backlink">Other Bugfixes</a><a class="headerlink" href="#other-bugfixes" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id18" role="doc-backlink">Other Bugfixes</a><a class="headerlink" href="#other-bugfixes" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Removed the call to <code class="docutils literal notranslate"><span class="pre">scipy.stats.nanmean</span></code> and replaced by <code class="docutils literal notranslate"><span class="pre">numpy.nanmean</span></code></p></li>
 <li><p>Better error message in compute_cc when the content of the slice is only zeros
@@ -441,7 +441,7 @@ or smaller than <code class="docutils literal notranslate"><span class="pre">rms
 </ul>
 </section>
 <section id="plot-updates">
-<h2><a class="toc-backref" href="#id17" role="doc-backlink">Plot Updates</a><a class="headerlink" href="#plot-updates" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id19" role="doc-backlink">Plot Updates</a><a class="headerlink" href="#plot-updates" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">ccftime</span></code> now accepts -e (–envelope) and will plot the
 envelope of the ccfs.</p></li>
@@ -458,7 +458,7 @@ separated values.</p></li>
 <p>See Plotting.</p>
 </section>
 <section id="performance-and-code-improvements">
-<h2><a class="toc-backref" href="#id18" role="doc-backlink">Performance and Code improvements</a><a class="headerlink" href="#performance-and-code-improvements" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id20" role="doc-backlink">Performance and Code improvements</a><a class="headerlink" href="#performance-and-code-improvements" title="Link to this heading"></a></h2>
 <p>Improvements in terms of performances have also been done for MSNoise 1.5:</p>
 <ul class="simple">
 <li><p>Added fftpack optimized nfft (scipy’s next_fast_len). This could lead to some
@@ -472,7 +472,7 @@ copies.</p></li>
 </ul>
 </section>
 <section id="documentation">
-<h2><a class="toc-backref" href="#id19" role="doc-backlink">Documentation</a><a class="headerlink" href="#documentation" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id21" role="doc-backlink">Documentation</a><a class="headerlink" href="#documentation" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>New tutorial for installing and configuring MySQL and MySQL workbench.</p></li>
 <li><p>The Workflow is separated in steps (See <a class="reference internal" href="../workflow_000/0000_intro.html#workflow"><span class="std std-ref">Project Initialization</span></a>))</p></li>
@@ -480,7 +480,7 @@ copies.</p></li>
 </ul>
 </section>
 <section id="upgrading-an-existing-project-to-msnoise-1-5">
-<h2><a class="toc-backref" href="#id20" role="doc-backlink">Upgrading an existing project to MSNoise 1.5</a><a class="headerlink" href="#upgrading-an-existing-project-to-msnoise-1-5" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id22" role="doc-backlink">Upgrading an existing project to MSNoise 1.5</a><a class="headerlink" href="#upgrading-an-existing-project-to-msnoise-1-5" title="Link to this heading"></a></h2>
 <p>Some users will want to keep their current project without recomputing
 everything. This requires adding a few configuration parameters to the database</p>
 <p>Running the following command will take care of the upgrade from 1.4 to 1.5:</p>
@@ -495,7 +495,7 @@ parameter if anything else than <code class="docutils literal notranslate"><span
 </div>
 </section>
 <section id="a-final-note-about-development-pace-and-choices">
-<h2><a class="toc-backref" href="#id21" role="doc-backlink">A final note about development pace and choices</a><a class="headerlink" href="#a-final-note-about-development-pace-and-choices" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id23" role="doc-backlink">A final note about development pace and choices</a><a class="headerlink" href="#a-final-note-about-development-pace-and-choices" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>MSNoise team is</p>
 <ul>
@@ -537,7 +537,7 @@ paid-developments.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 02:32.
+      <span class="lastupdated">Last updated on 2026-12-07 02:52.
       </span></p>
   </div>
 

@@ -109,6 +109,15 @@ Highlights
   larger delays without a flag); a maximum on the edge of the search gives
   NaN, and a NaN window no longer turns the whole dt/t row into NaN. New
   check ``mwcs.bandwidth``: (freqmax − freqmin) × mwcs_wlen < 3.
+- **WCT fit on the phase circle** (IMPACT on WCT results;
+  ``wct_fit = auto``, the default): where a delay within ``wct_maxdtt`` can
+  exceed half a period, dt/t maximises the von Mises likelihood of the
+  phases (from the Huber fit; a distant maximum only when clearly higher;
+  NaN on the bound or for an alias), so wrapped delays no longer pull dv/v
+  to zero. Huber elsewhere. Synthetics 2–8 Hz, 60-period window, dv/v 1 %:
+  0.98–1.00 (Huber ~0); Ridgecrest 1-day CC injection: 0.98 (Huber 0.89).
+  The ``wavelet_dtt.wrap`` check applies to ``huber``/``ls`` only. The WCT
+  time smoothing no longer wraps +maxlag onto −maxlag (zero padding).
 - **Autocorrelations** (IMPACT on AC results): PCC by default
   (``cc_type_single_station_AC``). The cross-correlation
   band-pass is order 4 (was 8, whose ringing made a deterministic AC coda).

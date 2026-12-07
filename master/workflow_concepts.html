@@ -141,43 +141,43 @@ This page explains the key concepts — <strong>config sets</strong>, <strong>wo
 <strong>lineages</strong>, and <strong>jobs</strong> — that underpin everything else.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#config-sets" id="id4">Config Sets</a></p>
+<li><p><a class="reference internal" href="#config-sets" id="id6">Config Sets</a></p>
 <ul>
-<li><p><a class="reference internal" href="#creating-and-inspecting-config-sets" id="id5">Creating and inspecting config sets</a></p></li>
-<li><p><a class="reference internal" href="#practical-example-two-filter-bands" id="id6">Practical example: two filter bands</a></p></li>
+<li><p><a class="reference internal" href="#creating-and-inspecting-config-sets" id="id7">Creating and inspecting config sets</a></p></li>
+<li><p><a class="reference internal" href="#practical-example-two-filter-bands" id="id8">Practical example: two filter bands</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#workflow-steps-and-links" id="id7">Workflow Steps and Links</a></p>
+<li><p><a class="reference internal" href="#workflow-steps-and-links" id="id9">Workflow Steps and Links</a></p>
 <ul>
-<li><p><a class="reference internal" href="#lineages-and-link-scopes" id="id8">Lineages and link scopes</a></p></li>
-<li><p><a class="reference internal" href="#pass-through-categories" id="id9">Pass-through categories</a></p></li>
+<li><p><a class="reference internal" href="#lineages-and-link-scopes" id="id10">Lineages and link scopes</a></p></li>
+<li><p><a class="reference internal" href="#pass-through-categories" id="id11">Pass-through categories</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#lineages" id="id10">Lineages</a></p>
+<li><p><a class="reference internal" href="#lineages" id="id12">Lineages</a></p>
 <ul>
-<li><p><a class="reference internal" href="#reading-lineages" id="id11">Reading lineages</a></p></li>
+<li><p><a class="reference internal" href="#reading-lineages" id="id13">Reading lineages</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#jobs" id="id12">Jobs</a></p>
+<li><p><a class="reference internal" href="#jobs" id="id14">Jobs</a></p>
 <ul>
-<li><p><a class="reference internal" href="#job-lifecycle" id="id13">Job lifecycle</a></p></li>
-<li><p><a class="reference internal" href="#hpc-mode" id="id14">HPC mode</a></p></li>
+<li><p><a class="reference internal" href="#job-lifecycle" id="id15">Job lifecycle</a></p></li>
+<li><p><a class="reference internal" href="#hpc-mode" id="id16">HPC mode</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#output-paths" id="id15">Output Paths</a></p></li>
-<li><p><a class="reference internal" href="#time-labels-and-lag-windows" id="id16">Time labels and lag windows</a></p></li>
-<li><p><a class="reference internal" href="#whitening-before-dv-v" id="id17">Whitening before dv/v</a></p></li>
-<li><p><a class="reference internal" href="#reading-the-results" id="id18">Reading the results</a></p></li>
+<li><p><a class="reference internal" href="#output-paths" id="id17">Output Paths</a></p></li>
+<li><p><a class="reference internal" href="#time-labels-and-lag-windows" id="id18">Time labels and lag windows</a></p></li>
+<li><p><a class="reference internal" href="#whitening-before-dv-v" id="id19">Whitening before dv/v</a></p></li>
+<li><p><a class="reference internal" href="#reading-the-results" id="id20">Reading the results</a></p></li>
 </ul>
 </nav>
 <section id="config-sets">
-<span id="concepts-configsets"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Config Sets</a><a class="headerlink" href="#config-sets" title="Link to this heading"></a></h2>
+<span id="concepts-configsets"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Config Sets</a><a class="headerlink" href="#config-sets" title="Link to this heading"></a></h2>
 <p>A <em>config set</em> is a named collection of parameters for one processing category.
 Every category (<code class="docutils literal notranslate"><span class="pre">cc</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">stack</span></code>, …) can have <strong>one or more</strong>
 config sets, numbered starting at 1.</p>
 <p>You can think of a config set as “one specific parameterisation of one processing step”.</p>
 <section id="creating-and-inspecting-config-sets">
-<h3><a class="toc-backref" href="#id5" role="doc-backlink">Creating and inspecting config sets</a><a class="headerlink" href="#creating-and-inspecting-config-sets" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">Creating and inspecting config sets</a><a class="headerlink" href="#creating-and-inspecting-config-sets" title="Link to this heading"></a></h3>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># List all config sets</span>
 msnoise<span class="w"> </span>config<span class="w"> </span>list-sets
 
@@ -211,7 +211,7 @@ effect”, <code class="docutils literal notranslate"><span class="pre">config</
 (not negative); <code class="docutils literal notranslate"><span class="pre">;</span></code> joins conditions that must all hold.</p>
 </section>
 <section id="practical-example-two-filter-bands">
-<h3><a class="toc-backref" href="#id6" role="doc-backlink">Practical example: two filter bands</a><a class="headerlink" href="#practical-example-two-filter-bands" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">Practical example: two filter bands</a><a class="headerlink" href="#practical-example-two-filter-bands" title="Link to this heading"></a></h3>
 <p>A frequency band is more than a filter: the MWCS and wavelet sets after it
 have their own band too. <code class="docutils literal notranslate"><span class="pre">add-band</span></code> copies the filter <strong>and every step after
 it</strong>, sets the new band on the copies and wires them as a new branch:</p>
@@ -226,7 +226,7 @@ interface does the same from its Workflow page (“Add a frequency band”).</p>
 </section>
 </section>
 <section id="workflow-steps-and-links">
-<span id="concepts-steps-links"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Workflow Steps and Links</a><a class="headerlink" href="#workflow-steps-and-links" title="Link to this heading"></a></h2>
+<span id="concepts-steps-links"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">Workflow Steps and Links</a><a class="headerlink" href="#workflow-steps-and-links" title="Link to this heading"></a></h2>
 <p>Every config set becomes a <strong>WorkflowStep</strong> in the database (table
 <code class="docutils literal notranslate"><span class="pre">WorkflowStep</span></code>).  Steps are then wired together by <strong>WorkflowLinks</strong>
 (table <code class="docutils literal notranslate"><span class="pre">WorkflowLink</span></code>), which form the processing DAG.</p>
@@ -246,7 +246,7 @@ stacks of stack_N with the reference of refstack_M”. The dv/v steps then
 work on that pair, and their results are stored under
 <code class="docutils literal notranslate"><span class="pre">…/filter_1/stack_1/refstack_1/mwcs_1/…</span></code>.</p>
 <section id="lineages-and-link-scopes">
-<h3><a class="toc-backref" href="#id8" role="doc-backlink">Lineages and link scopes</a><a class="headerlink" href="#lineages-and-link-scopes" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id10" role="doc-backlink">Lineages and link scopes</a><a class="headerlink" href="#lineages-and-link-scopes" title="Link to this heading"></a></h3>
 <p>A <strong>lineage</strong> is one path through the graph, e.g.
 <code class="docutils literal notranslate"><span class="pre">preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1</span></code>. Results
 are stored per lineage, so branches never overwrite each other.</p>
@@ -269,14 +269,14 @@ scope excludes are deleted when the scope is set; result files stay on disk.</p>
 (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code>) lets you view and edit the workflow graph.</p>
 </section>
 <section id="pass-through-categories">
-<h3><a class="toc-backref" href="#id9" role="doc-backlink">Pass-through categories</a><a class="headerlink" href="#pass-through-categories" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">Pass-through categories</a><a class="headerlink" href="#pass-through-categories" title="Link to this heading"></a></h3>
 <p>Some categories (<code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">global</span></code>) are <em>pass-through</em> nodes: they have
 no worker script and no jobs.  They exist purely as parameter namespaces.
 <code class="docutils literal notranslate"><span class="pre">propagate_downstream</span></code> recurses through them transparently.</p>
 </section>
 </section>
 <section id="lineages">
-<span id="concepts-lineages"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">Lineages</a><a class="headerlink" href="#lineages" title="Link to this heading"></a></h2>
+<span id="concepts-lineages"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Lineages</a><a class="headerlink" href="#lineages" title="Link to this heading"></a></h2>
 <p>A <em>lineage</em> encodes the full path from the root of the DAG to the current step.
 It is stored as a <code class="docutils literal notranslate"><span class="pre">/</span></code>-separated string of step names:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>preprocess_1/cc_1/filter_1/refstack_1          ← refstack (sibling of stack)
@@ -303,7 +303,7 @@ object.  <code class="docutils literal notranslate"><span class="pre">params.mwc
 config set for this particular branch.</p></li>
 </ol>
 <section id="reading-lineages">
-<h3><a class="toc-backref" href="#id11" role="doc-backlink">Reading lineages</a><a class="headerlink" href="#reading-lineages" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id13" role="doc-backlink">Reading lineages</a><a class="headerlink" href="#reading-lineages" title="Link to this heading"></a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span><span class="p">,</span> <span class="n">get_next_lineage_batch</span>
 
 <span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
@@ -316,7 +316,7 @@ config set for this particular branch.</p></li>
 </section>
 </section>
 <section id="jobs">
-<span id="concepts-jobs"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Jobs</a><a class="headerlink" href="#jobs" title="Link to this heading"></a></h2>
+<span id="concepts-jobs"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Jobs</a><a class="headerlink" href="#jobs" title="Link to this heading"></a></h2>
 <p>A <em>job</em> is one unit of work: <code class="docutils literal notranslate"><span class="pre">(day,</span> <span class="pre">pair,</span> <span class="pre">step,</span> <span class="pre">lineage)</span></code>.  Jobs are stored
 in the <code class="docutils literal notranslate"><span class="pre">Job</span></code> table with a flag:</p>
 <table class="docutils align-default">
@@ -345,7 +345,7 @@ in the <code class="docutils literal notranslate"><span class="pre">Job</span></
 </tbody>
 </table>
 <section id="job-lifecycle">
-<h3><a class="toc-backref" href="#id13" role="doc-backlink">Job lifecycle</a><a class="headerlink" href="#job-lifecycle" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id15" role="doc-backlink">Job lifecycle</a><a class="headerlink" href="#job-lifecycle" title="Link to this heading"></a></h3>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise new_jobs          →  creates T jobs for preprocess and psd
 worker claims job         →  T → I   (atomic, safe for parallel workers)
 worker finishes           →  I → D
@@ -371,7 +371,7 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span cl
 </section>
 </section>
 <section id="hpc-mode">
-<h3><a class="toc-backref" href="#id14" role="doc-backlink">HPC mode</a><a class="headerlink" href="#hpc-mode" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id16" role="doc-backlink">HPC mode</a><a class="headerlink" href="#hpc-mode" title="Link to this heading"></a></h3>
 <p>When <code class="docutils literal notranslate"><span class="pre">global.hpc</span></code> is <code class="docutils literal notranslate"><span class="pre">Y</span></code>, <code class="docutils literal notranslate"><span class="pre">propagate_downstream</span></code> is <strong>not</strong> called
 inline by workers.  Instead, the operator runs <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">X</span></code>
 manually between steps to trigger downstream job creation.
@@ -379,7 +379,7 @@ manually between steps to trigger downstream job creation.
 </section>
 </section>
 <section id="output-paths">
-<span id="concepts-output-paths"></span><h2><a class="toc-backref" href="#id15" role="doc-backlink">Output Paths</a><a class="headerlink" href="#output-paths" title="Link to this heading"></a></h2>
+<span id="concepts-output-paths"></span><h2><a class="toc-backref" href="#id17" role="doc-backlink">Output Paths</a><a class="headerlink" href="#output-paths" title="Link to this heading"></a></h2>
 <p>All output files follow a predictable hierarchy:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">OUTPUT</span> <span class="o">/</span> <span class="n">lineage_names_upstream</span> <span class="o">/</span> <span class="n">step_name</span> <span class="o">/</span> <span class="n">_output</span> <span class="o">/</span> <span class="n">mov_stack</span> <span class="o">/</span> <span class="n">component</span> <span class="o">/</span> <span class="n">pair</span><span class="o">.</span><span class="n">nc</span>
 </pre></div>
@@ -396,7 +396,7 @@ OUTPUT/psd_1/psd_rms_1/_output/YA.UV05.00.HHZ.nc
 </div>
 </section>
 <section id="time-labels-and-lag-windows">
-<span id="concepts-time-labels"></span><h2><a class="toc-backref" href="#id16" role="doc-backlink">Time labels and lag windows</a><a class="headerlink" href="#time-labels-and-lag-windows" title="Link to this heading"></a></h2>
+<span id="concepts-time-labels"></span><h2><a class="toc-backref" href="#id18" role="doc-backlink">Time labels and lag windows</a><a class="headerlink" href="#time-labels-and-lag-windows" title="Link to this heading"></a></h2>
 <p><strong>CC windows.</strong> Each day is cut into windows of exactly <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code>
 seconds of samples (<code class="docutils literal notranslate"><span class="pre">overlap</span></code> sets the step). A window is labelled by its
 nominal <strong>end</strong> (start + <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code>) and stored in the file of the
@@ -426,7 +426,7 @@ of <code class="docutils literal notranslate"><span class="pre">1/cc_sampling_ra
 are simultaneous.</p>
 </section>
 <section id="whitening-before-dv-v">
-<span id="whitening-dvv"></span><h2><a class="toc-backref" href="#id17" role="doc-backlink">Whitening before dv/v</a><a class="headerlink" href="#whitening-before-dv-v" title="Link to this heading"></a></h2>
+<span id="whitening-dvv"></span><h2><a class="toc-backref" href="#id19" role="doc-backlink">Whitening before dv/v</a><a class="headerlink" href="#whitening-before-dv-v" title="Link to this heading"></a></h2>
 <p>With <code class="docutils literal notranslate"><span class="pre">mwcs_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_whiten</span></code> or <code class="docutils literal notranslate"><span class="pre">wct_whiten</span></code> = Y (off by
 default), the REF and every moving stack are whitened just before the dv/v
 measurement: each trace is divided, in the frequency domain, by its own
@@ -490,7 +490,7 @@ SNR, stack longer.</p>
 </div>
 </section>
 <section id="reading-the-results">
-<span id="concepts-reading-results"></span><h2><a class="toc-backref" href="#id18" role="doc-backlink">Reading the results</a><a class="headerlink" href="#reading-the-results" title="Link to this heading"></a></h2>
+<span id="concepts-reading-results"></span><h2><a class="toc-backref" href="#id20" role="doc-backlink">Reading the results</a><a class="headerlink" href="#reading-the-results" title="Link to this heading"></a></h2>
 <p>Read every output with <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a> (one object per
 lineage, <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods returning xarray objects): see
 <a class="reference internal" href="results.html#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>.</p>
@@ -509,7 +509,7 @@ lineage, <code class="docutils literal notranslate"><span class="pre">get_*</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 02:32.
+      <span class="lastupdated">Last updated on 2026-12-07 02:52.
       </span></p>
   </div>
 

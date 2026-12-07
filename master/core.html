@@ -2388,7 +2388,7 @@ and there is no amplitude notch at the joins between chunks.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.compute_wct_dtt">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">compute_wct_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tvec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coda_cycles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mincoh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxdtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_nonzero</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'huber'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.compute_wct_dtt" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">compute_wct_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tvec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta_t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coda_cycles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mincoh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxdtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_nonzero</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'both'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.compute_wct_dtt" title="Link to this definition"></a></dt>
 <dd><p>Compute dv/v and associated errors from WCT results following
 Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <p>For each frequency band, fits <code class="docutils literal notranslate"><span class="pre">delta_t(t)</span> <span class="pre">=</span> <span class="pre">-(dv/v)</span> <span class="pre">*</span> <span class="pre">t</span></code> through the
@@ -2406,18 +2406,37 @@ by default (see Weights below).</p>
 period later, so that its wavelet lies in the coda.</p></li>
 <li><p><strong>coda_cycles</strong> – Number of periods to use as coda window width.</p></li>
 <li><p><strong>mincoh</strong> – Minimum coherence threshold.</p></li>
-<li><p><strong>maxdtt</strong> – Points with <code class="docutils literal notranslate"><span class="pre">abs(dt</span> <span class="pre">/</span> <span class="pre">t)</span></code> above this are left out (fraction),
-as <code class="docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code> for MWCS; <code class="docutils literal notranslate"><span class="pre">None</span></code>: no limit. Relative to
+<li><p><strong>maxdtt</strong> – Largest <code class="docutils literal notranslate"><span class="pre">abs(dt/t)</span></code> (fraction), as <code class="docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code>
+for MWCS: the search range of the phasor fit; for the straight-line
+fits, points with a larger <code class="docutils literal notranslate"><span class="pre">abs(dt</span> <span class="pre">/</span> <span class="pre">t)</span></code> are left out; <code class="docutils literal notranslate"><span class="pre">None</span></code>: no limit. Relative to
 the lag, so early and late lags are judged alike for a given dv/v.</p></li>
 <li><p><strong>min_nonzero</strong> – Minimum fraction of valid (non-zero weight) samples required.</p></li>
 <li><p><strong>freqmin</strong> – Lower frequency bound for regression.</p></li>
 <li><p><strong>freqmax</strong> – Upper frequency bound for regression.</p></li>
 <li><p><strong>nt</strong> – Time smoothing of the WCT (<code class="docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code>), for the error.</p></li>
-<li><p><strong>fit</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;huber&quot;</span></code> (default): robust fit (Huber IRLS, sandwich
-error); <code class="docutils literal notranslate"><span class="pre">&quot;ls&quot;</span></code>: weighted least squares.</p></li>
+<li><p><strong>fit</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (default): <code class="docutils literal notranslate"><span class="pre">&quot;phasor&quot;</span></code> at the frequencies where a
+delay within <em>maxdtt</em> can wrap (<code class="docutils literal notranslate"><span class="pre">maxdtt</span> <span class="pre">·</span> <span class="pre">t_max</span> <span class="pre">·</span> <span class="pre">f</span> <span class="pre">≥</span> <span class="pre">0.5</span></code>),
+<code class="docutils literal notranslate"><span class="pre">&quot;huber&quot;</span></code> elsewhere; <code class="docutils literal notranslate"><span class="pre">&quot;phasor&quot;</span></code>: fit on the phase circle (below);
+<code class="docutils literal notranslate"><span class="pre">&quot;huber&quot;</span></code>: robust straight-line fit (Huber IRLS, sandwich error);
+<code class="docutils literal notranslate"><span class="pre">&quot;ls&quot;</span></code>: weighted least squares.</p></li>
 </ul>
 </dd>
 </dl>
+<p><strong>Phasor fit.</strong> The WCT delay is a phase, <span class="math notranslate nohighlight">\(\delta t = \phi / 2\pi f\)</span>,
+known modulo one period. A straight-line fit of <span class="math notranslate nohighlight">\(\delta t\)</span> against
+lag fails once <span class="math notranslate nohighlight">\(|dv/v|\,t &gt; 1/(2f)\)</span>: the delays wrap. The phasor fit
+maximises <span class="math notranslate nohighlight">\(\sum_i w_i^2 \cos 2\pi f(\delta t_i - m\, t_i)\)</span> over
+<span class="math notranslate nohighlight">\(|m| \le\)</span> <em>maxdtt</em>: the von Mises likelihood of the phases. Two
+candidates: the maximum nearest the Huber fit of the unwrapped points
+(Newton from it) and the global one (grid, 8 steps per wrap, then
+Newton); the global one is kept only if it is higher by more than the
+noise of the difference. <em>maxdtt</em> bounds the search instead of
+rejecting points; a maximum on the bound, or residual phases that agree
+much worse than the coherence says (an alias of a dv/v beyond <em>maxdtt</em>),
+give NaN. Tested on synthetics (2–8 Hz, 60-period window: dv/v of 1 %
+recovered at 0.98–1.00, straight-line fits ~0) and one dataset (dv/v
+injected into Ridgecrest 1-day CC stacks, 0.5–2 Hz: 0.98, Huber 0.89).
+Error: sandwich (score scatter over curvature).</p>
 <p><strong>Weights.</strong> <span class="math notranslate nohighlight">\(w = a \sqrt{R^2/(1-R^2)}\)</span>: the log-amplitude weight
 <span class="math notranslate nohighlight">\(a\)</span> of Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> (min-max normalised) times a coherence
 weight (<span class="math notranslate nohighlight">\(R^2\)</span> = <code class="docutils literal notranslate"><span class="pre">Wcoh</span></code>, capped at 0.99), as the MWCS weights. At low
@@ -5337,7 +5356,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 02:32.
+      <span class="lastupdated">Last updated on 2026-12-07 02:52.
       </span></p>
   </div>
 

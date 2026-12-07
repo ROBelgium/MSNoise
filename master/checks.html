@@ -410,7 +410,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code></dt><dd><ul class="simple">
-<li><p><strong>warning / info</strong> — At … Hz and lag … s (end of its window…), the WCT phase wraps for |dv/v| &gt; … %: larger changes are measured wrong (the delay exceeds half a period). <em>Fix:</em> Lower wct_dtt_freqmax or wct_minlag, or set wct_maxdtt ≤ … to reject such points.</p></li>
+<li><p><strong>warning / info</strong> — At … Hz and lag … s (end of its window…), the WCT phase wraps for |dv/v| &gt; … %: larger changes are measured wrong (the delay exceeds half a period). <em>Fix:</em> Set wct_fit = phasor, lower wct_dtt_freqmax or wct_minlag, or set wct_maxdtt ≤ … to reject such points.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.band</span></code></dt><dd><ul class="simple">
@@ -535,7 +535,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 02:32.
+      <span class="lastupdated">Last updated on 2026-12-07 02:52.
       </span></p>
   </div>
 
