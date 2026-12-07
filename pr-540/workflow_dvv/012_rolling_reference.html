@@ -1,0 +1,475 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rolling references: from relative measurements to dv/v &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Workflow: power spectral densities" href="../workflow_psd/0000_intro.html" />
+    <link rel="prev" title="Plot: dv/v (MWCS)" href="009b_plot_dvv.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: dv/v</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="007_compute_mwcs.html">MWCS: delays between moving stacks and the reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="007b_plot_mwcs.html">Plot: MWCS delays and coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008_compute_dtt.html">MWCS dt/t: dv/v from the MWCS delays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008b_plot_mwcs_dtt_timing.html">Plots of the MWCS dt/t</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011_compute_stretching.html">Stretching: dv/v from the dilation of the coda</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011b_plot_stretching.html">Plot: dv/v (stretching)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010_compute_wct.html">Wavelet coherence: delays per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010b_compute_wct_dtt.html">Wavelet dt/t: dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010c_plot_wct.html">Plot: dv/v (wavelet coherence)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009_compute_dvv.html">dv/v aggregate: one curve from all pairs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009b_plot_dvv.html">Plot: dv/v (MWCS)</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Rolling references: from relative measurements to dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#functions">Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: dv/v</a></li>
+      <li class="breadcrumb-item active">Rolling references: from relative measurements to dv/v</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflow_dvv/012_rolling_reference.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rolling-references-from-relative-measurements-to-dv-v">
+<span id="rolling-reference"></span><span id="module-msnoise.core.dvv_reconstruct"></span><h1>Rolling references: from relative measurements to dv/v<a class="headerlink" href="#rolling-references-from-relative-measurements-to-dv-v" title="Link to this heading"></a></h1>
+<p>The reference stack can be fixed (<code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code> are
+dates) or rolling (negative integers, e.g. <code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code> windows, or
+negative time spans, e.g. <code class="docutils literal notranslate"><span class="pre">-10D</span></code>/<code class="docutils literal notranslate"><span class="pre">-6D</span></code>; then the operator below averages
+the rows present in each time window, gaps included). The two do not measure the same thing.</p>
+<section id="notation">
+<h2>Notation<a class="headerlink" href="#notation" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\varepsilon_d\)</span>: true dv/v of day (or step window) <span class="math notranslate nohighlight">\(d\)</span>.</p></li>
+<li><p>Moving stack <code class="docutils literal notranslate"><span class="pre">(R,</span> <span class="pre">s)</span></code>: row <span class="math notranslate nohighlight">\(i\)</span>, labelled at the <strong>end</strong> of its
+window (see <a class="reference internal" href="../workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>), holds the windows of
+<span class="math notranslate nohighlight">\((L_i - R, L_i]\)</span>. Its dv/v is the mean over that window,
+<span class="math notranslate nohighlight">\(x_i = (\mathbf K_R\,\boldsymbol\varepsilon)_i\)</span>.</p></li>
+<li><p>Fixed reference: <span class="math notranslate nohighlight">\(m_i = x_i - \bar x_{ref}\)</span>: the dv/v of the moving
+stacks, up to a constant.</p></li>
+<li><p>Rolling reference <code class="docutils literal notranslate"><span class="pre">(b,</span> <span class="pre">e)</span></code>, <span class="math notranslate nohighlight">\(b \le e \le -1\)</span>
+(<a class="reference internal" href="../core.html#msnoise.core.workflow.compute_rolling_ref" title="msnoise.core.workflow.compute_rolling_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_rolling_ref()</span></code></a>): the reference of row
+<span class="math notranslate nohighlight">\(i\)</span> is the mean of rows <span class="math notranslate nohighlight">\(W_i = \{\max(0, i+b), \dots, i+e\}\)</span>.
+Rows count the non-empty moving stacks, not days.</p></li>
+</ul>
+</section>
+<section id="what-a-rolling-reference-measures">
+<h2>What a rolling reference measures<a class="headerlink" href="#what-a-rolling-reference-measures" title="Link to this heading"></a></h2>
+<p>For small dv/v the stretch of a mean waveform is the mean of the stretches
+(checked at waveform level in the notebook below, error &lt; 0.01 % for 0.3 %
+changes), so</p>
+<div class="math notranslate nohighlight">
+\[m_i = x_i - \frac{1}{|W_i|}\sum_{k\in W_i} x_k
+\qquad\Longleftrightarrow\qquad
+\mathbf m = (\mathbf I - \mathbf K_{ref})\,\mathbf x .\]</div>
+<p><span class="math notranslate nohighlight">\(\mathbf I - \mathbf K_{ref}\)</span> has <strong>zero gain at zero frequency</strong> and
+behaves like a derivative at low frequency (gain <span class="math notranslate nohighlight">\(\approx \omega\,c\)</span>,
+with <span class="math notranslate nohighlight">\(c = -(b+e)/2\)</span> the delay, in rows, between the current stack and
+the centre of its reference):</p>
+<ul class="simple">
+<li><p>a <strong>trend</strong> <span class="math notranslate nohighlight">\(a\)</span> per row gives a constant <span class="math notranslate nohighlight">\(m = a\,c\)</span>;</p></li>
+<li><p>a <strong>drop between two flat epochs</strong> gives a pulse lasting
+<span class="math notranslate nohighlight">\(R/s + |b|\)</span> rows, then <span class="math notranslate nohighlight">\(m = 0\)</span>: the new level is invisible;</p></li>
+<li><p>a <strong>step with exponential recovery</strong> gives a pulse and a damped tail of the
+opposite sign.</p></li>
+</ul>
+<p>The measurement is a <em>change relative to the recent past</em>, not dv/v(t).
+Plotting it, or averaging it over pairs, as dv/v is a common
+misinterpretation.</p>
+</section>
+<section id="inversion">
+<h2>Inversion<a class="headerlink" href="#inversion" title="Link to this heading"></a></h2>
+<p>The inversion is closely related to that of measurements made against
+several references, by least squares with a constraint on the constant
+(Sens-Schönfelder et al. 2014; Brenguier et al. 2014). The derivation below
+is written for the MSNoise rolling reference and checked on synthetic series
+in
+<a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Unit 09: rolling references, what they measure</span></a> and <code class="docutils literal notranslate"><span class="pre">tests/test_dvv_reconstruct.py</span></code>.
+The regularised least squares is standard (Tikhonov).</p>
+<p><span class="math notranslate nohighlight">\(\mathbf I - \mathbf K_{ref}\)</span> is lower triangular with a unit diagonal,
+so a complete, noise-free series is inverted exactly by forward substitution
+(<a class="reference internal" href="#msnoise.core.dvv_reconstruct.recursive" title="msnoise.core.dvv_reconstruct.recursive"><code class="xref py py-func docutils literal notranslate"><span class="pre">recursive()</span></code></a>):</p>
+<div class="math notranslate nohighlight">
+\[x_i = m_i + \frac{1}{|W_i|}\sum_{k\in W_i} x_k .\]</div>
+<p>Only for <code class="docutils literal notranslate"><span class="pre">ref_begin</span> <span class="pre">=</span> <span class="pre">ref_end</span> <span class="pre">=</span> <span class="pre">-1</span></code> (previous window) is this the
+cumulative sum <span class="math notranslate nohighlight">\(x_i = x_{i-1} + m_i\)</span>. In every other case the
+cumulative sum is wrong (for the trend above, by the factor <span class="math notranslate nohighlight">\(c\)</span>).
+The recursion integrates every measurement error (a random walk) and breaks
+at the first missing value, so the <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> steps solve instead
+(<a class="reference internal" href="#msnoise.core.dvv_reconstruct.reconstruct" title="msnoise.core.dvv_reconstruct.reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reconstruct()</span></code></a>), per pair:</p>
+<div class="math notranslate nohighlight">
+\[\hat{\mathbf x} = \arg\min_{\mathbf x}
+  \bigl\|\mathbf W^{1/2}(\mathbf H\mathbf x - \mathbf m)\bigr\|^2
+  + \lambda\,\bar w\,\bigl\|\mathbf D_2\mathbf x\bigr\|^2
+\quad\text{subject to}\quad \mathbf a^T\mathbf x = 0,\]</div>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\mathbf H = \mathbf I - \mathbf K_{ref}\)</span>, built on the stack rows,
+with the partial references of the first rows exactly as
+<a class="reference internal" href="../core.html#msnoise.core.workflow.compute_rolling_ref" title="msnoise.core.workflow.compute_rolling_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_rolling_ref()</span></code></a>; the first
+<span class="math notranslate nohighlight">\(|e|\)</span> rows have no reference and are unknowns without a
+measurement, as are rows rejected by <code class="docutils literal notranslate"><span class="pre">dvv_quality_min</span></code> (they are
+solved for, because later rows were compared with them, but reported as
+NaN);</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf W = \mathrm{diag}(1/\sigma_i^2)\)</span> (measurement errors),
+<span class="math notranslate nohighlight">\(\bar w\)</span> the median weight, <span class="math notranslate nohighlight">\(\lambda\)</span> =
+<code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_smooth</span></code> (dimensionless);</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf D_2\)</span>: second difference (smoothness);</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf a\)</span>: the anchor, mean of <span class="math notranslate nohighlight">\(\mathbf x\)</span> over
+<code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_anchor</span></code> (a period) or over the whole series = 0. A
+rolling reference cannot see a constant; the anchor chooses it.</p></li>
+</ul>
+<p>Errors are the measurement errors propagated through the inverse,
+<span class="math notranslate nohighlight">\(\mathrm{diag}(\mathbf G\mathbf A^T\mathbf W\mathbf A\mathbf G)^{1/2}\)</span>,
+<span class="math notranslate nohighlight">\(\mathbf G\)</span> the regularised inverse. They grow away from the anchor
+like a random walk: the slow part of the series is only constrained through
+differences. A reference further back (<code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code> rather than
+<code class="docutils literal notranslate"><span class="pre">-5</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) compares stacks further apart and drifts less; the previous
+window (<code class="docutils literal notranslate"><span class="pre">-1</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) drifts most.</p>
+</section>
+<section id="removing-the-moving-stack">
+<h2>Removing the moving stack<a class="headerlink" href="#removing-the-moving-stack" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">dvv_reconstruct=deconvolve</span></code> solves for the dv/v of each step window,
+<span class="math notranslate nohighlight">\(\mathbf H = (\mathbf I - \mathbf K_{ref})\,\mathbf K_R\)</span>. The boxcar
+<span class="math notranslate nohighlight">\(\mathbf K_R\)</span> has spectral zeros at periods <span class="math notranslate nohighlight">\(R/k\)</span>, so this
+relies on the regularisation: sharp changes are recovered better than by the
+moving stack, but rounded. With a fixed reference nothing is reconstructed.</p>
+</section>
+<section id="choosing-the-reference">
+<h2>Choosing the reference<a class="headerlink" href="#choosing-the-reference" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ref_end</span></code> must not reach into the current stack: with <code class="docutils literal notranslate"><span class="pre">(R,</span> <span class="pre">s)</span></code> moving
+stacks use <code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">&lt;=</span> <span class="pre">-R/s</span></code> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns), otherwise
+the reference contains the current data and the change is damped.</p></li>
+<li><p>Changing an existing reference set from fixed to rolling (or the
+offsets): recompute with <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">refstack_1</span> <span class="pre">-a</span> <span class="pre">-d</span> <span class="pre">--clear</span></code>. The
+first <code class="docutils literal notranslate"><span class="pre">|ref_end|</span></code> rows get no rolling reference, so without <code class="docutils literal notranslate"><span class="pre">--clear</span></code>
+the old fixed-reference values of those rows stay in the files and are
+taken as measurements.</p></li>
+<li><p>Data added or recomputed later (a late station day, a re-run of the
+preprocessing) change the reference of the rows after it, up to
+<code class="docutils literal notranslate"><span class="pre">|ref_begin|</span></code> windows later. Only the rows of the new days are
+recomputed: reset the dv/v step from that day on, e.g. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span>
+<span class="pre">mwcs_1</span> <span class="pre">-a</span> <span class="pre">-d</span> <span class="pre">-r</span> <span class="pre">&quot;day&gt;='2024-03-01'&quot;</span></code> (or the stretching/WCT step), so
+that the later rows are measured against the new reference.</p></li>
+<li><p>Every row of the stack must be in the dt/t files, NaN when nothing was
+measured: the reconstruction counts rows. The dv/v steps write them all.</p></li>
+<li><p>Long series: anchor on a quiet period, and compare pairs with the same
+anchor (without an anchor period, the network statistics use the period
+common to all pairs).</p></li>
+<li><p>The λ of <code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_smooth</span></code> is per row: the same value smooths
+over a shorter time with hourly than with daily steps. Slow changes (seasonal, multi-year) are better measured with a
+fixed reference; a rolling reference follows waveform changes that are not
+dv/v (source, instrument) and gives sharper relative measurements.</p></li>
+</ul>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<p>With a rolling reference and <code class="docutils literal notranslate"><span class="pre">dvv_reconstruct=Y</span></code> (default) or
+<code class="docutils literal notranslate"><span class="pre">deconvolve</span></code>, the network statistics are computed on the reconstructed
+pair series. The per-pair file keeps the measurements as well
+(<code class="docutils literal notranslate"><span class="pre">dvv_relative</span></code>, <code class="docutils literal notranslate"><span class="pre">err_relative</span></code>), and both files carry the attribute
+<code class="docutils literal notranslate"><span class="pre">dvv_reference</span></code> (<code class="docutils literal notranslate"><span class="pre">fixed</span> <span class="pre">(…)</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling</span> <span class="pre">(…),</span> <span class="pre">reconstructed</span></code>, …). With
+<code class="docutils literal notranslate"><span class="pre">dvv_reconstruct=N</span></code> the files hold the relative measurements.</p>
+<p>Parameters: <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_smooth</span></code></a>,
+<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_anchor"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_anchor</span></code></a> (same in <code class="docutils literal notranslate"><span class="pre">stretching_dvv</span></code> and
+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv</span></code>).</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The notebook <em>Rolling references</em> (Example Notebooks): the three scenarios,
+noise and smoothing, deconvolution, and the waveform-level check.</p>
+</div>
+</section>
+</section>
+<section id="functions">
+<h1>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h1>
+<ul class="simple">
+<li><p><a class="reference internal" href="#msnoise.core.dvv_reconstruct.reconstruct" title="msnoise.core.dvv_reconstruct.reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reconstruct()</span></code></a> — the inversion used by the <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> steps.</p></li>
+<li><p><a class="reference internal" href="#msnoise.core.dvv_reconstruct.recursive" title="msnoise.core.dvv_reconstruct.recursive"><code class="xref py py-func docutils literal notranslate"><span class="pre">recursive()</span></code></a> — the exact noise-free inverse.</p></li>
+<li><p><a class="reference internal" href="#msnoise.core.dvv_reconstruct.rolling_ref_operator" title="msnoise.core.dvv_reconstruct.rolling_ref_operator"><code class="xref py py-func docutils literal notranslate"><span class="pre">rolling_ref_operator()</span></code></a>, <a class="reference internal" href="#msnoise.core.dvv_reconstruct.moving_stack_operator" title="msnoise.core.dvv_reconstruct.moving_stack_operator"><code class="xref py py-func docutils literal notranslate"><span class="pre">moving_stack_operator()</span></code></a> — the operators.</p></li>
+</ul>
+</section>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.rolling_ref_operator">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">rolling_ref_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.rolling_ref_operator" title="Link to this definition"></a></dt>
+<dd><p>Matrix <code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">-</span> <span class="pre">K_ref</span></code> of the rolling reference on <code class="docutils literal notranslate"><span class="pre">n</span></code> rows.</p>
+<p>Row <code class="docutils literal notranslate"><span class="pre">i</span></code> is <code class="docutils literal notranslate"><span class="pre">e_i</span> <span class="pre">-</span> <span class="pre">mean(e_k,</span> <span class="pre">k</span> <span class="pre">=</span> <span class="pre">max(0,</span> <span class="pre">i+b)</span> <span class="pre">…</span> <span class="pre">i+e)</span></code>, the same
+partial windows at the start as
+<a class="reference internal" href="../core.html#msnoise.core.workflow.compute_rolling_ref" title="msnoise.core.workflow.compute_rolling_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_rolling_ref()</span></code></a>. Rows without a
+reference are all zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dense</strong> – return a dense array (default) or a sparse CSR matrix.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">has_ref)</span></code>: <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code> matrix and boolean mask.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.rolling_span_operator">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">rolling_span_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">present</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.rolling_span_operator" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">-</span> <span class="pre">K_ref</span></code> for a rolling reference over time spans.</p>
+<p>Row <code class="docutils literal notranslate"><span class="pre">i</span></code> is <code class="docutils literal notranslate"><span class="pre">e_i</span> <span class="pre">-</span> <span class="pre">mean(e_k)</span></code> over the earlier rows <code class="docutils literal notranslate"><span class="pre">k</span></code> that are
+<em>present</em> (hold a stack) with <code class="docutils literal notranslate"><span class="pre">t_i</span> <span class="pre">+</span> <span class="pre">ref_begin</span> <span class="pre">&lt;=</span> <span class="pre">t_k</span> <span class="pre">&lt;=</span> <span class="pre">t_i</span> <span class="pre">+</span> <span class="pre">ref_end</span></code>,
+as <a class="reference internal" href="../core.html#msnoise.core.workflow.compute_rolling_ref" title="msnoise.core.workflow.compute_rolling_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_rolling_ref()</span></code></a> does on the stacks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>row_times</strong> – regular <code class="docutils literal notranslate"><span class="pre">datetime64</span></code> grid.</p></li>
+<li><p><strong>present</strong> – boolean mask, rows that hold a stack.</p></li>
+<li><p><strong>ref_end</strong> (<em>ref_begin</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">timedelta64</span></code> offsets (negative).</p></li>
+<li><p><strong>dense</strong> – return a dense array (default) or a sparse CSR matrix.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">has_ref)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.moving_stack_operator">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">moving_stack_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.moving_stack_operator" title="Link to this definition"></a></dt>
+<dd><p>Matrix <code class="docutils literal notranslate"><span class="pre">K_R</span></code>: each row (label = end of its window) is the mean of
+the grid points (step windows, also end-labelled) with
+<code class="docutils literal notranslate"><span class="pre">label</span> <span class="pre">-</span> <span class="pre">window</span> <span class="pre">&lt;</span> <span class="pre">t</span> <span class="pre">&lt;=</span> <span class="pre">label</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.reconstruct">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">reconstruct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">err</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">anchor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deconvolve</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.reconstruct" title="Link to this definition"></a></dt>
+<dd><p>dv/v series from measurements against a rolling reference.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>times</strong> – Row labels of the measured series (moving-stack rows in
+order; all rows of the stack after the first <code class="docutils literal notranslate"><span class="pre">-ref_end</span></code>).
+Rows rejected by quality filtering are kept with <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">NaN</span></code>.</p></li>
+<li><p><strong>m</strong> – Measured dv/v (any unit), NaN = no measurement.</p></li>
+<li><p><strong>err</strong> – Measurement errors (same unit); NaN/0 → median error.</p></li>
+<li><p><strong>ref_end</strong> (<em>ref_begin</em><em>,</em>) – Rolling reference offsets: integers (rows)
+or time spans (<code class="docutils literal notranslate"><span class="pre">&quot;-5D&quot;</span></code>…), as <code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>.</p></li>
+<li><p><strong>smooth</strong> – Regularisation λ (dimensionless, see module doc).</p></li>
+<li><p><strong>anchor</strong> – <code class="docutils literal notranslate"><span class="pre">None</span></code> (mean of the result over the measured rows = 0)
+or <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>: mean over that period = 0.</p></li>
+<li><p><strong>mov_stack</strong> – <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code>; needed for <em>deconvolve</em>.</p></li>
+<li><p><strong>deconvolve</strong> – Also remove the moving stack.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">x_err)</span></code> at <em>times</em>; NaN where <em>m</em> is NaN.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.recursive">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">recursive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.recursive" title="Link to this definition"></a></dt>
+<dd><p>Exact recursion <code class="docutils literal notranslate"><span class="pre">x_i</span> <span class="pre">=</span> <span class="pre">m_i</span> <span class="pre">+</span> <span class="pre">mean(x_k,</span> <span class="pre">k</span> <span class="pre">in</span> <span class="pre">W_i)</span></code> (no noise handling).</p>
+<p><code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">-</span> <span class="pre">K_ref</span></code> is lower triangular with a unit diagonal, so a complete,
+noise-free series is inverted by forward substitution: each value is
+the measurement plus the mean of the previous values it was compared
+with. <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">e</span> <span class="pre">=</span> <span class="pre">-1</span></code> gives the cumulative sum. The leading rows without a
+reference are set to 0 (the unknown constant). Measurement noise is
+integrated like a random walk and a missing value breaks the chain: use
+<a class="reference internal" href="#msnoise.core.dvv_reconstruct.reconstruct" title="msnoise.core.dvv_reconstruct.reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reconstruct()</span></code></a> on real data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>m</strong> – Measurements of the rows that have a reference, in order (as
+written by the dv/v steps).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">x</span></code> at the same rows.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.n_rows_without_ref">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">n_rows_without_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.n_rows_without_ref" title="Link to this definition"></a></dt>
+<dd><p>Number of leading rows with no rolling reference (never measured).</p>
+<p><a class="reference internal" href="../core.html#msnoise.core.workflow.compute_rolling_ref" title="msnoise.core.workflow.compute_rolling_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_rolling_ref()</span></code></a> gives row <code class="docutils literal notranslate"><span class="pre">i</span></code> no
+reference when <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">ref_end</span> <span class="pre">&lt;</span> <span class="pre">0</span></code>; <code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code> is read as <code class="docutils literal notranslate"><span class="pre">-1</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.parse_anchor">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">parse_anchor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.parse_anchor" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> → <code class="docutils literal notranslate"><span class="pre">None</span></code>; <code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD,YYYY-MM-DD&quot;</span></code> → two datetime64, the
+end day included in full.</p>
+</dd></dl>
+
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="009b_plot_dvv.html" class="btn btn-neutral float-left" title="Plot: dv/v (MWCS)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../workflow_psd/0000_intro.html" class="btn btn-neutral float-right" title="Workflow: power spectral densities" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 23:12.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
