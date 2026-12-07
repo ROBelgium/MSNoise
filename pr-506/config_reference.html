@@ -626,14 +626,14 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-refstack.ref_begin">
 <span class="sig-name descname"><span class="pre">refstack.ref_begin</span></span><a class="headerlink" href="#confval-refstack.ref_begin" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code> · essential</p>
-<p>Start of REF period. Absolute date (YYYY-MM-DD) OR negative integer for rolling-index mode (e.g. -5 means 5 windows before current)</p>
+<p>Start of REF period. Absolute date (YYYY-MM-DD) OR, for a rolling reference, a negative integer (windows: -5 = 5 moving-stack windows before the current one) or a negative time span (-5D, -12h: from 5 days / 12 hours before the current window; independent of the moving-stack step and of data gaps).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-refstack-ref-end">
 <dt class="sig sig-object std" id="confval-refstack.ref_end">
 <span class="sig-name descname"><span class="pre">refstack.ref_end</span></span><a class="headerlink" href="#confval-refstack.ref_end" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code> · essential</p>
-<p>End of REF period. Absolute date (YYYY-MM-DD) OR negative integer, inclusive (-1 = previous window; 0 is treated as -1). With moving stacks longer than their step, use ref_end &lt;= -(window/step) to keep the current days out of the reference. Must be &gt;= ref_begin.</p>
+<p>End of REF period. Absolute date (YYYY-MM-DD) OR, rolling, same kind as ref_begin, inclusive: -1 = previous window (0 is treated as -1), or a time span (-1D, 0D; the current window is always left out). With moving stacks longer than their step, use ref_end &lt;= -(window/step) (or -window, e.g. -5D) to keep the current days out of the reference. Must be &gt;= ref_begin.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-refstack-stack-method">
@@ -1464,7 +1464,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:14.
+      <span class="lastupdated">Last updated on 2026-12-07 02:35.
       </span></p>
   </div>
 

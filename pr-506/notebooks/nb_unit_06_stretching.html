@@ -96,6 +96,7 @@
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_08_dvv_methods.html">Unit 08 · Three dv/v methods on the same input — noise, source changes, whitening</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_09_rolling_reference.html">Unit 09 · Rolling references — what is measured, and how to get dv/v back</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_10_psd.html">Unit 10 · PSD and RMS — a known signal, its level in dB and its RMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_11_autocorrelation.html">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_99_end_to_end.html">Unit 99 · End to end — a known dv/v in raw records, dv/v out of the workflow</a></li>
 </ul>
 </li>
@@ -316,7 +317,7 @@ SNR  0.7: slope 1.11   RMS 0.109 %   median Error 0.163 %
 max 2.0 %, 1000 steps (spacing 0.0040 %): measured [-0.302 -0.102  0.098  0.298]  (truth [-0.3 -0.1  0.1  0.3])
 max 2.0 %,  100 steps (spacing 0.0404 %): measured [-0.303 -0.101  0.101  0.303]  (truth [-0.3 -0.1  0.1  0.3])
 max 0.5 %, 1000 steps (spacing 0.0010 %): measured [-0.301 -0.101  0.1    0.299]  (truth [-0.3 -0.1  0.1  0.3])
-max 0.1 %, 1000 steps (spacing 0.0002 %): measured [-0.1 -0.1  0.1  0.1]  (truth [-0.3 -0.1  0.1  0.3])
+max 0.1 %, 1000 steps (spacing 0.0002 %): measured [nan nan nan nan]  (truth [-0.3 -0.1  0.1  0.3])
 </pre></div></div>
 </div>
 </section>
@@ -405,7 +406,7 @@ window 15–35 s: slope 1.01  RMS 0.019 %
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:14.
+      <span class="lastupdated">Last updated on 2026-12-07 02:35.
       </span></p>
   </div>
 

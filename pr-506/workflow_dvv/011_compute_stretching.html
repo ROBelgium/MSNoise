@@ -202,7 +202,7 @@ reference the first stacks (no reference yet) are not written.</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id8">
-<div class="graphviz"><object data="../_images/graphviz-12265e47e778d9f7607d2a5d6fad387db494ae26.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-9a61c3c8b9460cbed3295a046b965377eb2b4513.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width; fixed reference?; Read the REF; Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window; each moving stack; Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure); Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -349,7 +349,9 @@ window (<code class="docutils literal notranslate"><span class="pre">apply_coda_
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(delta,</span> <span class="pre">coeff,</span> <span class="pre">error,</span> <span class="pre">corr)</span></code>: best stretch factor
 (<code class="docutils literal notranslate"><span class="pre">delta</span> <span class="pre">-</span> <span class="pre">1</span></code> = dv/v, fraction), its correlation coefficient, the
 error (dv/v units), per trace; and the <code class="docutils literal notranslate"><span class="pre">(nstr,</span> <span class="pre">n_traces)</span></code>
-correlation matrix.</p>
+correlation matrix. A maximum on the first or last stretch (edge of
+the search: dv/v beyond <code class="docutils literal notranslate"><span class="pre">str_range</span></code>, or a peak wider than it) gives
+NaN delta and error.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -367,7 +369,7 @@ correlation matrix.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:14.
+      <span class="lastupdated">Last updated on 2026-12-07 02:35.
       </span></p>
   </div>
 

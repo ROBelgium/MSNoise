@@ -862,28 +862,41 @@ obtained by <code class="xref py py-func docutils literal notranslate"><span cla
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.compute_rolling_ref">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">compute_rolling_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.compute_rolling_ref" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">compute_rolling_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">times</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.compute_rolling_ref" title="Link to this definition"></a></dt>
 <dd><p>Compute a per-index rolling reference from CCF data.</p>
-<p>For each time index <code class="docutils literal notranslate"><span class="pre">i</span></code>, the reference is the mean of rows
-<code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">ref_begin</span></code> … <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">ref_end</span></code> <strong>inclusive</strong>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mean</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="n">ref_begin</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">ref_end</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
-</pre></div>
-</div>
-<p>Both <code class="docutils literal notranslate"><span class="pre">ref_begin</span></code> and <code class="docutils literal notranslate"><span class="pre">ref_end</span></code> are negative integers with
-<code class="docutils literal notranslate"><span class="pre">ref_begin</span> <span class="pre">&lt;=</span> <span class="pre">ref_end</span> <span class="pre">&lt;=</span> <span class="pre">-1</span></code>: <code class="docutils literal notranslate"><span class="pre">(-5,</span> <span class="pre">-1)</span></code> averages the 5 windows
-before the current one (the current window is excluded).</p>
-<p>Uses <code class="docutils literal notranslate"><span class="pre">min_periods=1</span></code> semantics: the first few steps receive whatever
-partial window is available rather than NaN.</p>
+<p>Two kinds of offsets (<code class="xref py py-func docutils literal notranslate"><span class="pre">parse_rolling_ref()</span></code>):</p>
+<ul class="simple">
+<li><p><strong>windows</strong> (negative integers): the reference of row <code class="docutils literal notranslate"><span class="pre">i</span></code> is the
+mean of rows <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">ref_begin</span></code> … <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">ref_end</span></code> <strong>inclusive</strong>,
+<code class="docutils literal notranslate"><span class="pre">(-5,</span> <span class="pre">-1)</span></code> = the 5 windows before the current one;</p></li>
+<li><p><strong>time spans</strong> (negative <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timedelta.html#pandas.Timedelta" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.Timedelta</span></code></a> strings, e.g.
+<code class="docutils literal notranslate"><span class="pre">(&quot;-5D&quot;,</span> <span class="pre">&quot;-1D&quot;)</span></code> or <code class="docutils literal notranslate"><span class="pre">(&quot;-12h&quot;,</span> <span class="pre">&quot;-1h&quot;)</span></code>): the mean of the rows whose
+time lies in <code class="docutils literal notranslate"><span class="pre">[t_i</span> <span class="pre">+</span> <span class="pre">ref_begin,</span> <span class="pre">t_i</span> <span class="pre">+</span> <span class="pre">ref_end]</span></code>. Independent of the
+moving-stack step; a gap leaves fewer rows in the reference, never
+older ones, and a gap longer than <code class="docutils literal notranslate"><span class="pre">-ref_begin</span></code> leaves none.</p></li>
+</ul>
+<p>The current row is never part of its own reference (<code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>
+is read as “up to the previous row”, with a warning). Uses
+<code class="docutils literal notranslate"><span class="pre">min_periods=1</span></code> semantics: the first steps receive whatever partial
+window is available; rows with none get NaN.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ref_begin</strong> – Start offset: negative int (windows) or time span.</p></li>
+<li><p><strong>ref_end</strong> – End offset, same kind, <code class="docutils literal notranslate"><span class="pre">&gt;=</span> <span class="pre">ref_begin</span></code>.</p></li>
+<li><p><strong>times</strong> – Row times (time spans only); default: <code class="docutils literal notranslate"><span class="pre">data.times</span></code> or
+the DataFrame index.</p></li>
+</ul>
+</dd>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Offsets count rows (moving-stack samples), not days, and rows are
-taken after removing empty ones, so the window can reach across data
-gaps. With a moving stack longer than its step (e.g. <code class="docutils literal notranslate"><span class="pre">('5D','1D')</span></code>)
-the previous rows share days with the current one: use
-<code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">&lt;=</span> <span class="pre">-5</span></code> there to keep the current days out of the
-reference.</p>
+<p>Window offsets count rows (moving-stack samples), not days, and rows
+are taken after removing empty ones, so the window can reach across
+data gaps; time spans do not. With a moving stack longer than its step
+(e.g. <code class="docutils literal notranslate"><span class="pre">('5D','1D')</span></code>) the previous rows share days with the current
+one: use <code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">&lt;=</span> <span class="pre">-5</span></code> (or <code class="docutils literal notranslate"><span class="pre">-5D</span></code>) to keep the current days out
+of the reference.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2057,7 +2070,7 @@ code).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_load_ccf_for_stack">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_load_ccf_for_stack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dates</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_load_ccf_for_stack" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_load_ccf_for_stack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_times</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_load_ccf_for_stack" title="Link to this definition"></a></dt>
 <dd><p>Load per-day CCF data for stacking — the higher-level replacement for <code class="docutils literal notranslate"><span class="pre">get_results_all</span></code>.</p>
 <p>Reads the daily CCF NetCDF files written by <a class="reference internal" href="workflow_ccf/005_compute_cc.html#module-msnoise.s03_compute_no_rotation" title="msnoise.s03_compute_no_rotation"><code class="xref py py-func docutils literal notranslate"><span class="pre">s03_compute_no_rotation()</span></code></a>
 for the requested station pair, component and date list.  Tries <code class="docutils literal notranslate"><span class="pre">keep_all</span></code>
@@ -2080,6 +2093,9 @@ e.g. <code class="docutils literal notranslate"><span class="pre">[&quot;preproc
 <li><p><strong>station2</strong> – Second station SEED id <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code>.</p></li>
 <li><p><strong>components</strong> – Component pair string e.g. <code class="docutils literal notranslate"><span class="pre">&quot;ZZ&quot;</span></code>.</p></li>
 <li><p><strong>dates</strong> – Iterable of <code class="docutils literal notranslate"><span class="pre">datetime.date</span></code> or ISO date strings.</p></li>
+<li><p><strong>keep_times</strong> – Optional array of <code class="docutils literal notranslate"><span class="pre">datetime64</span></code>: keep only these
+rows (the windows common to all Z/E/N components, for rotation; see
+<code class="xref py py-func docutils literal notranslate"><span class="pre">ccf_common_times()</span></code>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -3179,9 +3195,11 @@ interest beforehand.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>The phase is unwrapped <strong>inside</strong> <code class="docutils literal notranslate"><span class="pre">[freqmin,</span> <span class="pre">freqmax]</span></code> only. This is
-valid as long as <span class="math notranslate nohighlight">\(|\delta t| &lt; 1 / (2\,f_\text{min})\)</span>, which holds
-by many orders of magnitude for dv/v monitoring. Before MSNoise 2.0 the
+<p>With <code class="docutils literal notranslate"><span class="pre">delay=&quot;unwrap&quot;</span></code> the phase is unwrapped <strong>inside</strong>
+<code class="docutils literal notranslate"><span class="pre">[freqmin,</span> <span class="pre">freqmax]</span></code> only. This is valid as long as
+<span class="math notranslate nohighlight">\(|\delta t| &lt; 1 / (2\,f_\text{min})\)</span>: 0.25 s at 2 Hz, reached by a
+1 % dv/v at 25 s of lag. The coherent search (default) covers ±half a
+window and gives NaN when the maximum is on its edge. Before MSNoise 2.0 the
 unwrap started at DC, which let cycle slips in the incoherent sub-<code class="docutils literal notranslate"><span class="pre">freqmin</span></code>
 bins add a constant <span class="math notranslate nohighlight">\(2\pi k\)</span> to the whole band and produce isolated
 spurious <code class="docutils literal notranslate"><span class="pre">dt</span></code> values.</p>
@@ -4603,6 +4621,15 @@ every component keeps its relative amplitude through the processing.</p>
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.rotation.rotation_base_comps">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.rotation.</span></span><span class="sig-name descname"><span class="pre">rotation_base_comps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components_to_compute</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.rotation.rotation_base_comps" title="Link to this definition"></a></dt>
+<dd><p>The nine Z/E/N component pairs when rotation is on
+(<code class="docutils literal notranslate"><span class="pre">cc.rotation_components</span></code> set) and all nine are computed, else <code class="docutils literal notranslate"><span class="pre">[]</span></code>.</p>
+<p>The stack and reference steps then average only the windows present on
+all nine, so the rotated tensor combines the same time spans.</p>
+</dd></dl>
+
 </section>
 <section id="module-msnoise.core.flowchart">
 <span id="flow-charts"></span><h2>Flow charts<a class="headerlink" href="#module-msnoise.core.flowchart" title="Link to this heading"></a></h2>
@@ -5329,7 +5356,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:14.
+      <span class="lastupdated">Last updated on 2026-12-07 02:35.
       </span></p>
   </div>
 

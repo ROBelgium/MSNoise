@@ -261,6 +261,10 @@ at run time.</p>
 <li><p><strong>error / warning</strong> — … …–… Hz does not overlap … …–… Hz. <em>Fix:</em> Set it inside …–… Hz.…</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">mwcs.bandwidth</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — Band …–… Hz × mwcs_wlen … s = … independent frequencies: the coherence of pure noise often passes dtt_mincoh, the errors are too small and dv/v is underestimated (0.6–0.7 on synthetics below 2). <em>Fix:</em> Use mwcs_wlen ≥ … s or a wider band.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">mwcs.step</span></code></dt><dd><ul class="simple">
 <li><p><strong>warning</strong> — mwcs_step … s &gt; mwcs_wlen/2 (… s): windows barely overlap, parts of the coda weigh little in the fit. <em>Fix:</em> Use mwcs_step ≤ … s (wlen/4–wlen/6 usual).</p></li>
 </ul>
@@ -329,7 +333,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">refstack.dates</span></code></dt><dd><ul class="simple">
-<li><p><strong>error</strong> — ref_begin/ref_end must be dates (YYYY-MM-DD) or negative integers, got …/…. <em>Fix:</em> Fix the dates.</p></li>
+<li><p><strong>error</strong> — ref_begin/ref_end must be dates (YYYY-MM-DD), negative integers or negative time spans, got …/…. <em>Fix:</em> Fix the dates.</p></li>
 <li><p><strong>error</strong> — ref_begin … is after ref_end …. <em>Fix:</em> Swap them.</p></li>
 </ul>
 </dd>
@@ -338,13 +342,16 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">refstack.rolling</span></code></dt><dd><ul class="simple">
-<li><p><strong>error</strong> — ref_begin … &gt; ref_end …. <em>Fix:</em> Swap them.</p></li>
-<li><p><strong>error</strong> — Rolling reference needs two integers, got ref_begin=…, ref_end=…. <em>Fix:</em> Use e.g. ref_begin=-5, ref_end=-1.</p></li>
+<li><p><strong>error</strong> — … <em>Fix:</em> Use e.g. ref_begin=-5, ref_end=-1 (windows) or ref_begin=-5D, ref_end=-1D (time spans).</p></li>
 <li><p><strong>warning</strong> — ref_end=… would include the current window; it is read as -1. <em>Fix:</em> Use ref_end=-1.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">refstack.rolling_empty</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — Moving stack …/…: the rolling reference … … … holds no window (step …). <em>Fix:</em> Widen it to at least one step (…).</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">refstack.rolling_overlap</span></code></dt><dd><ul class="simple">
-<li><p><strong>warning</strong> — Moving stack …/…: the … previous windows share days with the current one, so the rolling reference (ref_end=…) contains the current data and damps dv/v. <em>Fix:</em> Use ref_end ≤ ….</p></li>
+<li><p><strong>warning</strong> — Moving stack …/…: the … previous windows share days with the current one, so the rolling reference (ref_end=…) contains the current data and damps dv/v. <em>Fix:</em> …</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">refstack.rolling_short</span></code></dt><dd><ul class="simple">
@@ -370,8 +377,16 @@ at run time.</p>
 <li><p><strong>warning</strong> — stretching_max … (fraction): typical values are 0.005–0.05. <em>Fix:</em> Use e.g. 0.02.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">stretching.nsteps</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — Stretching step … % is more than a tenth of the peak half width (… %): dv/v is quantised. <em>Fix:</em> Use stretching_nsteps ≥ ….</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stretching.periods</span></code></dt><dd><ul class="simple">
 <li><p><strong>info</strong> — stretching_width … s holds … periods of the filter freqmin … Hz: few cycles, a large dv/v error. <em>Fix:</em> Use stretching_width ≥ … s if the coda is above the noise there.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">stretching.resolution</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — The correlation peak is about ±… % wide (half width; band …–… Hz, lags …–… s), wider than the search range ±… %: the maximum often lands on the edges (NaN) and dv/v is poorly resolved. <em>Fix:</em> Raise stretching_max to ≥ …, or use later / longer lag windows or a higher band.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet.band</span></code></dt><dd><ul class="simple">
@@ -520,7 +535,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:14.
+      <span class="lastupdated">Last updated on 2026-12-07 02:35.
       </span></p>
   </div>
 
