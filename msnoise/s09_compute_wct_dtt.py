@@ -348,6 +348,8 @@ def main(loglevel="INFO"):
                         dtt, err, coh, freqs_subset = compute_wct_dtt_batch(
                             freqs, taxis, WXamp_i, Wcoh_i, WXdt_i,
                             params, dist=dist,
+                            autocorrelation=(station1 == station2
+                                             and component[0] == component[-1]),
                         )
                     except Exception as e:
                         logger.error(

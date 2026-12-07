@@ -174,7 +174,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
 from .core.workflow import (resilient_worker, extend_days, labels_for_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.io import xr_get_mwcs, xr_save_dtt
-from .core.compute import coda_lag_start, mwcs_dtt_fit
+from .core.compute import coda_lag_start, mwcs_dtt_fit, lag_sides
 from .core.rotation import components_with_rotated, is_rotated_only
 
 
@@ -299,7 +299,8 @@ def main(loglevel="INFO"):
                     M, EM, MCOH, tArray, start=start,
                     width=params.mwcs_dtt.dtt_width,
                     wlen=float(params.mwcs.mwcs_wlen),
-                    sides=params.mwcs_dtt.dtt_sides,
+                    sides=lag_sides(params.mwcs_dtt.dtt_sides, station1,
+                                    station2, components),
                     mincoh=params.mwcs_dtt.dtt_mincoh,
                     maxerr=maxerr_s,
                     maxdtt=params.mwcs_dtt.dtt_maxdtt,

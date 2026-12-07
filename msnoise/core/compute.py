@@ -1013,6 +1013,18 @@ def _dtt_fit1(w2, t, y, n_valid):
     return m, em, a, ea, chi21
 
 
+def lag_sides(sides, station1, station2, components):
+    """Lag sides of the dv/v window for a pair: ``both`` becomes ``right``
+    for an autocorrelation (same station, same component, e.g. ``ZZ``),
+    whose two sides are the same samples. Measured on both, the
+    measurement was the same but its error √2 too small."""
+    sides = str(sides or "both").lower()
+    if (sides == "both" and station1 == station2 and len(components) >= 2
+            and components[0] == components[-1]):
+        return "right"
+    return sides
+
+
 def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
                  mincoh=0.65, maxerr=0.1, maxdtt=0.1, fit="huber", huber_iter=10):
     """dt/t of each row from MWCS delays: the kernel of the ``mwcs_dtt`` step.
@@ -1184,7 +1196,8 @@ def _wct_nt(params, default=0.25):
         return default
 
 
-def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: float = 0.0):
+def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: float = 0.0,
+                          autocorrelation: bool = False):
     """Compute WCT dt/t and average coherence for one time-step.
 
     Shared implementation used by both the fused path in s08 (where WXamp/Wcoh/WXdt
@@ -1198,6 +1211,8 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
     :param WXdt: 2-D time-delay array ``(freqs, taxis)``.
     :param dtt_params: Merged params object containing ``wavelet_dtt.*`` attributes.
     :param dist: Interstation distance in km (for dynamic lag). Default 0.
+    :param autocorrelation: ``wct_sides = both`` then uses the positive lags
+        only (:func:`lag_sides`).
     :returns: Tuple ``(dtt_row, err_row, coh_row, freqs_subset)`` where
         *dtt_row* and *err_row* are 1-D arrays over the DTT frequency subset
         and *coh_row* is the average coherence per frequency bin.
@@ -1210,6 +1225,9 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
     freqmax = fp.wct_dtt_freqmax
     coda_cycles = int(fp.wct_codacycles)
     width = float(getattr(fp, "wct_width", 0.0) or 0.0)
+    _sides = str(getattr(fp, "wct_sides", "both") or "both").lower()
+    if autocorrelation and _sides == "both":
+        _sides = "right"
 
     dtt_row, err_row, _ = compute_wct_dtt(
         freqs, taxis, WXamp, Wcoh, WXdt,
@@ -1221,7 +1239,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         min_nonzero=fp.wct_min_nonzero,
         freqmin=freqmin,
         freqmax=freqmax,
-        sides=str(getattr(fp, "wct_sides", "both") or "both").lower(),
+        sides=_sides,
         nt=_wct_nt(dtt_params),
         fit=str(getattr(fp, "wct_fit", "auto") or "auto").lower(),
     )
@@ -1232,7 +1250,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         lag_min=lag_min,
         coda_cycles=coda_cycles,
         width=width,
-        sides=str(getattr(fp, "wct_sides", "both") or "both").lower(),
+        sides=_sides,
     )
     mask = (freqs >= freqmin) & (freqs <= freqmax)
     freqs_subset = freqs[mask]

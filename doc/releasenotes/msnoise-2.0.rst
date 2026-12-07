@@ -141,6 +141,13 @@ Highlights
   later added its own constant: 0.06 % on a 0.3 % step); the anchor end
   day is included in full; MWCS dt/t files keep every row (NaN), so the
   reconstruction does not shift after a failed fit.
+- **Time labels** (IMPACT when comparing with 1.x): a moving stack is
+  labelled at the end of its window; the daily stack of 2024-01-01 is
+  labelled 2024-01-02 00:00 (1.x: 2024-01-01), so 2.0 series are one day
+  later than 1.x ones. See :ref:`concepts_time_labels`.
+- **Autocorrelations on one lag side** (IMPACT on AC errors): with ``*_sides = both``,
+  MWCS, stretching and WCT use the positive lags only; both sides are the
+  same samples, so the errors were √2 too small.
 - **Fixes from a code review**: the network weighted mean no longer counts
   a pair without dv/v as 0; Lanczos resampling uses 20 lobes (was 1: ~13 %
   error and aliases at 50 → 20 Hz); MULTIPLEX archives are read again (the
