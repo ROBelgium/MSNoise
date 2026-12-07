@@ -2035,6 +2035,7 @@ def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1) -> "n
 def rolling_stack(arr: "np.ndarray", window: int,
                   stack_method: str = "linear",
                   min_periods: int = 1,
+                  rows=None,
                   **stack_kwargs) -> "np.ndarray":
     """Rolling stack along axis 0 using the requested stacking method.
 
@@ -2050,6 +2051,10 @@ def rolling_stack(arr: "np.ndarray", window: int,
     :param stack_method: ``"linear"``, ``"pws"``, or ``"tfpws"``.
     :param min_periods:  Minimum valid (non-NaN) traces required; positions
                          with fewer yield NaN.
+    :param rows:         For ``pws``/``tfpws``: compute only these rows (the
+                         ones kept by the sampling every ``mov_sample``);
+                         the others are NaN. With 30-min windows and a
+                         daily step this divides the cost by 48.
     :param stack_kwargs: Extra keyword arguments forwarded to :func:`stack`
                          (``pws_timegate``, ``pws_power``, ``freqmin``, …).
     :returns:            Array of same shape and dtype as *arr*.
@@ -2062,7 +2067,7 @@ def rolling_stack(arr: "np.ndarray", window: int,
     T, F = arr.shape
     result = np.full_like(arr, np.nan)
 
-    for i in range(T):
+    for i in (range(T) if rows is None else rows):
         start = max(0, i - window + 1)
         window_data = arr[start:i + 1]
         # Drop whole-trace NaN rows (days with no data)

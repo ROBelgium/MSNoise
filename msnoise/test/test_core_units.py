@@ -1934,3 +1934,18 @@ class TestLagSides:
         assert lag_sides("both", "A.B.00", "A.B.00", "ZE") == "both"
         assert lag_sides("both", "A.B.00", "C.D.00", "ZZ") == "both"
         assert lag_sides("left", "A.B.00", "A.B.00", "ZZ") == "left"
+
+
+class TestRollingStackRows:
+    def test_rows_subset_equals_full(self):
+        from ..core.signal import rolling_stack
+        rng = np.random.default_rng(0)
+        a = rng.standard_normal((30, 201)).astype(np.float32)
+        a[5] = np.nan
+        kw = dict(stack_method="pws", min_periods=1, pws_timegate=1.0,
+                  pws_power=2.0, goal_sampling_rate=20.0)
+        full = rolling_stack(a, 6, **kw)
+        rows = np.array([3, 11, 29])
+        part = rolling_stack(a, 6, rows=rows, **kw)
+        np.testing.assert_allclose(part[rows], full[rows])
+        assert np.isnan(part[0]).all()

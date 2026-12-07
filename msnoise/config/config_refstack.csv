@@ -8,4 +8,4 @@ wienerfilt,N,Apply Wiener filter to daily CCFs before REF stacking (Mode A only)
 wiener_mlen,24h,"Wiener smoothing along date axis (time delta, e.g. 24h)",str,,timedelta,advanced,wienerfilt=Y
 wiener_nlen,0.5s,"Wiener smoothing along lag-time axis (time delta, e.g. 0.5s)",str,,timedelta,advanced,wienerfilt=Y
 tfpws_nscales,20,Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (``stack_method`` = tfpws only),int,,,advanced,stack_method=tfpws
-wiener_mode,scipy,"Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)",str,scipy/adaptive,,advanced,wienerfilt=Y
+wiener_mode,adaptive,"Wiener filter implementation: adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) or scipy (MSNoise 1.x: an even box shifts the output by half a cell, +0.025 s and 15 min with the defaults; zero-padded edges)",str,scipy/adaptive,,advanced,wienerfilt=Y

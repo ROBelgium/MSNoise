@@ -105,7 +105,18 @@ in time to keep earthquakes and glitches from dominating
 
 One-bit and RAMN act on the broadband trace, before the band-pass: if the
 microseism dominates the record, they shape the window after it, and a
-higher band loses signal-to-noise ratio. Then the window is tapered
+higher band loses signal-to-noise ratio. This is the order of
+:footcite:t:`Bensen2007` and NoisePy (a broad band-pass, the normalisation,
+then the whitening) and of MSNoise 1.x, with one normalisation for all the
+filters. On synthetics (a coherent 1–5 Hz signal, whitened in that band, 24
+windows of 30 min), with a microseism 3, 10 and 30 times stronger than the
+signal, one-bit gave a stacked SNR 2, 7 and 24 times lower than one-bit
+after a 1–5 Hz band-pass; RAMN 1.1–1.2 times lower. Clipping at 3σ (the
+default) lost nothing, and one-bit with :confval:`cc.clip_after_whiten` did
+as well as one-bit after the band-pass. For bands far
+above the microseism, use one of these, or raise
+:confval:`preprocess.preprocess_highpass` (``msnoise config check`` flags
+the case). Then the window is tapered
 (cosine, :confval:`cc.cc_taper_fraction` of its length at each end) and
 band-passed once per filter (Butterworth, order 4). With
 :confval:`cc.clip_after_whiten`, the normalisation acts on the whitened
