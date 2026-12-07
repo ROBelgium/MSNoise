@@ -1293,7 +1293,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         freqmax=freqmax,
         sides=_sides,
         nt=_wct_nt(dtt_params),
-        fit=str(getattr(fp, "wct_fit", "auto") or "auto").lower(),
+        fit=str(getattr(fp, "wct_fit", "phasor") or "phasor").lower(),
         kappa=kappa,
     )
     coh_row = get_wct_avgcoh(

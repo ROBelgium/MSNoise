@@ -246,7 +246,7 @@ The delay is a phase: it is unambiguous only while
 $|\delta t| = |dv/v|\, t < 1/(2f)$. At 1 Hz and 20 s of lag that is
 2.5 %; at 8 Hz and 15 s, 0.4 %. Beyond, the delays wrap and a straight-line
 fit (`wct_fit = huber` or `ls`) is pulled towards zero. The default,
-`wct_fit = auto`, fits on the phase circle where delays can wrap (maximises
+`wct_fit = phasor`, fits on the phase circle at every frequency (maximises
 $\sum w^2 \cos 2\pi f(\delta t - \epsilon t)$ over $|\epsilon| \le$
 `wct_maxdtt`), until the delay is so large that the waveforms decorrelate. Below, dv/v = 3 % over a 40-period
 window (`wct_codacycles = 40`):
