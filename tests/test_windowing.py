@@ -183,3 +183,61 @@ def test_phase_shift_grid_not_dividing_a_second():
     tr.stats.starttime = UTCDateTime("2020-01-01T00:00:01.03")
     check_and_phase_shift(tr)
     assert tr.stats.starttime.ns % 80_000_000 == 0
+
+
+def test_decimate_tolerates_header_rate_offset():
+    from obspy import Stream
+    from msnoise.core.preprocessing import apply_preprocessing_to_stream
+    x = np.random.default_rng(0).standard_normal(360010).astype(np.float32)
+    pp = NS(preprocess_highpass=0.01, preprocess_lowpass=8.0,
+            cc_sampling_rate=20.0, preprocess_taper_length=20,
+            preprocess_max_gap=10, resampling_method="Decimate",
+            remove_response=False, response_prefilt=None)
+    tr = _trace(x, 0, 100.0001, "A")
+    st = apply_preprocessing_to_stream(
+        Stream([tr]), NS(preprocess=pp, global_=NS()), None,
+        logger=logging.getLogger("t"))
+    assert len(st) == 1 and st[0].stats.sampling_rate == 20.0
+
+
+def test_one_channel_per_component():
+    from obspy import Stream
+    from msnoise.core.preprocessing import one_channel
+    x = np.zeros(360010, dtype=np.float32)
+    a, b = _trace(x, 0, 100., "A"), _trace(x, 0, 40., "A")
+    b.stats.channel = "BHZ"
+    st, chans, best = one_channel(Stream([b, a]))
+    assert chans == ["BHZ", "HHZ"] and best == "HHZ"
+    assert [tr.stats.channel for tr in st] == ["HHZ"]
+    st, chans, best = one_channel(Stream([a]))
+    assert chans == ["HHZ"] and len(st) == 1
+
+
+def test_parse_rolling_ref_float_windows():
+    from msnoise.core.workflow import parse_rolling_ref
+    assert parse_rolling_ref("-5.0", "-1") == ("rows", -5, -1)
+    with pytest.raises(ValueError):
+        parse_rolling_ref("-5.5", "-1")
+
+
+def test_band_window_after_one_bit():
+    import scipy.fft as sf
+    from types import SimpleNamespace as N
+    from msnoise.core.compute import whiten2, band_window
+    from msnoise.core.signal import winsorizing
+    fs, n = 20.0, 36000
+    nfft = sf.next_fast_len(n)
+    F = sf.fft(np.random.default_rng(1).standard_normal((2, n)), nfft, axis=1)
+    fv = sf.fftfreq(nfft, 1 / fs)[:nfft // 2]
+    sel = np.where((fv >= 0.5) & (fv <= 1.0))[0]
+    nap = max(3, int(round(0.1 * 0.5 / (fv[1] - fv[0]))))
+    low, p1, p2, high = sel[0] - nap, sel[0], sel[-1], sel[-1] + nap
+    whiten2(F, nfft, low, high, p1, p2, np.zeros(1), "B")
+    G = winsorizing(F.copy(), N(cc=N(winsorizing=-1)), input="fft", nfft=nfft)
+    P = np.abs(G[0, :nfft // 2]) ** 2
+    out = 1 - P[(fv >= 0.45) & (fv <= 1.05)].sum() / P.sum()
+    assert out > 0.1                       # one-bit spreads power out of band
+    G *= band_window(nfft, low, high, p1, p2)[None, :]
+    P = np.abs(G[0, :nfft // 2]) ** 2
+    assert 1 - P[(fv >= 0.45) & (fv <= 1.05)].sum() / P.sum() < 1e-9
+    assert np.abs(sf.ifft(G, axis=1).imag).max() < 1e-9   # still real

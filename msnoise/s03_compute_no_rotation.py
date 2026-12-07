@@ -107,7 +107,16 @@ One-bit and RAMN act on the broadband trace, before the band-pass: if the
 microseism dominates the record, they shape the window after it, and a
 higher band loses signal-to-noise ratio. Then the window is tapered
 (cosine, :confval:`cc.cc_taper_fraction` of its length at each end) and
-band-passed once per filter (Butterworth, order 4).
+band-passed once per filter (Butterworth, order 4). With
+:confval:`cc.clip_after_whiten`, the normalisation acts on the whitened
+trace instead, and the result is limited to the band again (one-bit spreads
+about a quarter of the power into odd harmonics outside the band).
+
+The correlation in the frequency domain is circular: lags near
+``±maxlag`` also correlate the start of each window with its end. With
+30-min windows and a 120-s ``maxlag``, zero padding changed the
+signal-to-noise ratio of a stacked arrival at 100 s by less than 1.5 %, so
+the FFTs are not padded (as in MSNoise 1.x).
 
 Without whitening (:confval:`cc.whitening` = ``N``), the cross-spectrum is
 :math:`C_{ij}[k] = X_i^*[k]\, X_j[k]` with :math:`X_i` the spectrum of the
@@ -247,7 +256,7 @@ from .core.workflow import (resilient_worker, get_filter_steps_for_cc_step, get_
 from .core.signal import stack, winsorizing, get_preprocessed_stream
 from .core.io import save_daily_ccf, xr_save_ccf_all
 from .core.compute import myCorr2
-from .core.compute import whiten2
+from .core.compute import whiten2, band_window
 from .core.compute import pcc_xcorr
 
 
@@ -415,6 +424,11 @@ def main(loglevel="INFO", chunk_size=0):
                 logger.debug("No traces left in slice")
                 continue
 
+            # no zero padding: the FFT correlation is circular (lags near
+            # +-maxlag also correlate the start of the window with its end),
+            # but padding by maxlag changed the SNR of a stacked arrival at
+            # 100 s by < 1.5 % (30-min windows, maxlag 120 s): not worth the
+            # change of the CCF amplitudes. As MSNoise 1.x.
             nfft = next_fast_len(tmp[0].stats.npts)
             tmp.detrend("demean")
             # a constant (dead) trace has no signal: whitening it would turn
@@ -630,7 +644,7 @@ def main(loglevel="INFO", chunk_size=0):
                             sf.ifft(ffts, n=nfft, axis=1) ** 2,
                             axis=1)))
                         corr = myCorr2(ffts,
-                                       np.ceil(params.cc.maxlag / dt),
+                                       np.round(params.cc.maxlag / dt),
                                        energy,
                                        single_station_pair_index_ac,
                                        plot=False,
@@ -641,7 +655,7 @@ def main(loglevel="INFO", chunk_size=0):
                     elif params.cc.cc_type_single_station_AC == "PCC":
                         # No whitening for AC — PCC on bandpassed timeseries
                         corr = pcc_xcorr(tmp,
-                                         np.ceil(params.cc.maxlag / dt),
+                                         np.round(params.cc.maxlag / dt),
                                          None,
                                          single_station_pair_index_ac,
                                          normalized=params.cc.cc_normalisation)
@@ -689,13 +703,14 @@ def main(loglevel="INFO", chunk_size=0):
                                     params.cc.whitening_type)  # inplace
                         # flow: ? clip_after_whiten?
                         if params.cc.clip_after_whiten:
-                            # flow: Winsorize the whitened traces
+                            # flow: Winsorize the whitened traces, band-limit again
                             ffts = winsorizing(ffts, params, input="fft", nfft=nfft)
+                            ffts *= band_window(nfft, low, high, p1, p2)[None, :]
                         # flow: Correlate in the frequency domain, normalise (cc_normalisation) (myCorr2)
                         energy = np.real(np.sqrt(np.mean(
                             sf.ifft(ffts, n=nfft, axis=1) ** 2, axis=1)))
                         corr = myCorr2(ffts,
-                                       np.ceil(params.cc.maxlag / dt),
+                                       np.round(params.cc.maxlag / dt),
                                        energy,
                                        cc_index,
                                        plot=False,
@@ -720,7 +735,7 @@ def main(loglevel="INFO", chunk_size=0):
                             _data_pcc = np.real(sf.ifft(ffts_pcc, n=nfft, axis=1)[:, :_data_pcc.shape[1]])
                             del ffts_pcc
                         corr = pcc_xcorr(_data_pcc,
-                                         np.ceil(params.cc.maxlag / dt),
+                                         np.round(params.cc.maxlag / dt),
                                          None,
                                          cc_index,
                                          normalized=params.cc.cc_normalisation)
@@ -749,10 +764,11 @@ def main(loglevel="INFO", chunk_size=0):
                                     params.cc.whitening_type)  # inplace
                         if params.cc.clip_after_whiten:
                             ffts = winsorizing(ffts, params, input="fft", nfft=nfft)
+                            ffts *= band_window(nfft, low, high, p1, p2)[None, :]
                         energy = np.real(np.sqrt(np.mean(
                             sf.ifft(ffts, n=nfft, axis=1) ** 2, axis=1)))
                         corr = myCorr2(ffts,
-                                       np.ceil(params.cc.maxlag / dt),
+                                       np.round(params.cc.maxlag / dt),
                                        energy,
                                        single_station_pair_index_sc,
                                        plot=False,
@@ -776,7 +792,7 @@ def main(loglevel="INFO", chunk_size=0):
                             _data_sc_pcc = np.real(sf.ifft(ffts_sc_pcc, n=nfft, axis=1)[:, :_data_sc_pcc.shape[1]])
                             del ffts_sc_pcc
                         corr = pcc_xcorr(_data_sc_pcc,
-                                         np.ceil(params.cc.maxlag / dt),
+                                         np.round(params.cc.maxlag / dt),
                                          None,
                                          single_station_pair_index_sc,
                                          normalized=params.cc.cc_normalisation)

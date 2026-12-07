@@ -164,6 +164,9 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                     "sinc_fastest")
             elif resamp_method == "Decimate":
                 factor = trace.stats.sampling_rate / cc_sr
+                # a header rate of 100.0001 Hz is 100 Hz: tolerate 1e-4
+                if abs(factor - round(factor)) <= 1e-4 * factor:
+                    factor = round(factor)
                 if int(factor) != factor:
                     # skip only this trace, not the whole station/day job
                     logger.error(
@@ -218,6 +221,23 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
             tr.stats.location = "--"
 
     return stream
+
+def one_channel(stream):
+    """Keep one channel code in *stream* (the traces of one station and
+    component): several (HHZ and BHZ at the same location) would all become
+    the same component and overwrite each other in the CC step. The choice
+    is the same every day: highest sampling rate, then the channel code.
+
+    :returns: ``(stream, channel codes found, channel kept)``.
+    """
+    chans = sorted({tr.stats.channel for tr in stream})
+    if len(chans) <= 1:
+        return stream, chans, chans[0] if chans else None
+    best = sorted(chans, key=lambda c: (
+        -max(tr.stats.sampling_rate for tr in stream if tr.stats.channel == c),
+        c))[0]
+    return Stream([tr for tr in stream if tr.stats.channel == best]), chans, best
+
 
 def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO", logger='msnoise.compute_cc_norot_child'):
     """
@@ -351,6 +371,14 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                 # flow: Read the day from the files
                 stream = Stream(traces=traces)
                 del traces
+                # several channels for this component (HHZ and BHZ)?
+                stream, chans, best = one_channel(stream)
+                if len(chans) > 1:
+                    logger.warning(
+                        "%s.%s %s: several channels (%s), using %s only. Set "
+                        "the station's used_channel_names or the data "
+                        "source's channels to choose." % (
+                            station, comp, goal_day, ",".join(chans), best))
                 # flow: ? no data?
                 if not(len(stream)):
                     continue

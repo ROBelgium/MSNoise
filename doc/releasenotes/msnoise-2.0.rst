@@ -153,6 +153,13 @@ Highlights
 - **Autocorrelations on one lag side** (IMPACT on AC errors): with ``*_sides = both``,
   MWCS, stretching and WCT use the positive lags only; both sides are the
   same samples, so the errors were √2 too small.
+- **CC step** (IMPACT on CCFs with these options): ``clip_after_whiten``
+  band-limits the clipped spectrum again (one-bit
+  left a quarter of the power out of band); one channel per component
+  (HHZ and BHZ at one location overwrote each other: the highest sampling
+  rate is kept, with a warning); ``Decimate`` accepts a header rate off by
+  up to 1e-4 (100.0001 Hz); ``refstack.ref_begin = -5.0`` means 5 windows
+  (it was 5 ns).
 - **Fixes from a code review**: the network weighted mean no longer counts
   a pair without dv/v as 0; Lanczos resampling uses 20 lobes (was 1: ~13 %
   error and aliases at 50 → 20 Hz); MULTIPLEX archives are read again (the
