@@ -138,6 +138,40 @@ line — a late window near the noise level, a cycle slip — loses weight
 instead of pulling the slope; the late windows have the largest lever arm
 :math:`t_j^2`, so with ``ls`` a few of them bias dv/v towards zero at low SNR.
 
+**Low SNR: dv/v slightly attenuated.** Measured / true dv/v with the
+defaults, on synthetic codas (dv/v 0.1 %, noise in the current only, SNR =
+std(coda) / std(noise) in the lag window; 8 codas × 150 traces, the same
+noise for +dv/v and −dv/v; ±0.02 at SNR 0.5, ±0.01 at 1, ±0.004 above):
+
+=========  =======  =====  =====  =====  ========
+band (Hz)  SNR 0.5  1      2      5      no noise
+=========  =======  =====  =====  =====  ========
+0.1–1      0.78     0.97   0.99   0.99   1.00
+0.5–2      0.88     0.97   0.99   0.99   1.00
+2–8        0.95     0.99   1.00   1.00   1.00
+=========  =======  =====  =====  =====  ========
+
+At a given noise, the delay of a window follows a dv/v only partly: its
+coherent maximum is partly held by the noise, which does not move. Paired
+(+/−) response of the windows, against their mean coherence: 0.98–1.0 above
+0.85, 0.92–1.0 at 0.8, 0.8–0.97 at 0.7, 0.64–0.90 at 0.6 (it depends on the
+band) — as the phase of a noisy phasor, which follows a change by
+:math:`1 - e^{-\rho}` on average (:math:`\rho` the signal-to-noise power).
+Over many noise draws the delay is still unbiased, but only through rare
+large jumps (cycle slips, a jump to another noise maximum); the delay search
+(±half a window), ``dtt_maxdtt``, the thresholds and the Huber fit remove
+these jumps, and what is left is biased towards zero. The weights
+:math:`1/e_j^2` put the fit on the coherent windows: with equal weights,
+0.94 at SNR 1 (0.5–2 Hz; 0.84 with ``ls``). A higher ``dtt_mincoh`` does
+not help (0.8: 0.96): a window coherent by chance is one where the noise
+holds the maximum. Looser thresholds (``dtt_maxdtt`` 0.1, no ``maxerr``,
+``mincoh`` 0.5) give 0.87 instead of 0.78 at 0.1–1 Hz, SNR 0.5, with 13 %
+more scatter and errors 0.73 of it. No correction is applied: a factor
+from the coherence depends on the band and the window (above), and a
+coherence lost to a waveform change is not noise. Below SNR 1 (mean window
+coherence below about 0.7), read dv/v amplitudes as 0.8–0.95 of the true
+ones.
+
 **Physics.** The linear growth of :math:`\delta t` with lag assumes a
 velocity change that is the same everywhere the coda waves travel. A local
 change gives a delay growing with the time the waves spend in the changed
