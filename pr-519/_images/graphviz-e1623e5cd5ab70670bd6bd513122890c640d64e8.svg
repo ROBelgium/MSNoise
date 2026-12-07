@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:208&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:224&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="199.68,-503.33 149.76,-528.85 49.92,-528.85 0,-503.33 49.92,-477.81 149.76,-477.81 199.68,-503.33"/>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-506.58" font-family="Helvetica,sans-Serif" font-size="10.00">next batch To do (one</text>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-493.83" font-family="Helvetica,sans-Serif" font-size="10.00">pair, a set of days)</text>
@@ -46,7 +46,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:210&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:226&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M242.73,-444.56C242.73,-444.56 130.95,-444.56 130.95,-444.56 124.95,-444.56 118.95,-438.56 118.95,-432.56 118.95,-432.56 118.95,-420.56 118.95,-420.56 118.95,-414.56 124.95,-408.56 130.95,-408.56 130.95,-408.56 242.73,-408.56 242.73,-408.56 248.73,-408.56 254.73,-414.56 254.73,-420.56 254.73,-420.56 254.73,-432.56 254.73,-432.56 254.73,-438.56 248.73,-444.56 242.73,-444.56"/>
 <text xml:space="preserve" text-anchor="middle" x="186.84" y="-429.81" font-family="Helvetica,sans-Serif" font-size="10.00">Claim the batch, mark it</text>
 <text xml:space="preserve" text-anchor="middle" x="186.84" y="-417.06" font-family="Helvetica,sans-Serif" font-size="10.00">In progress</text>
@@ -63,7 +63,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:260&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:276&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="265,-367.56 231.92,-385.56 165.76,-385.56 132.68,-367.56 165.76,-349.56 231.92,-349.56 265,-367.56"/>
 <text xml:space="preserve" text-anchor="middle" x="198.84" y="-364.43" font-family="Helvetica,sans-Serif" font-size="10.00">each component</text>
 </a>
@@ -78,7 +78,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:269&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:285&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="272.57,-298.31 235.71,-316.31 161.98,-316.31 125.11,-298.31 161.98,-280.31 235.71,-280.31 272.57,-298.31"/>
 <text xml:space="preserve" text-anchor="middle" x="198.84" y="-295.18" font-family="Helvetica,sans-Serif" font-size="10.00">each moving stack</text>
 </a>
@@ -94,7 +94,7 @@
 <!-- n9 -->
 <g id="node11" class="node">
 <title>n9</title>
-<g id="a_node11"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:377&#39;)">
+<g id="a_node11"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:393&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M408.86,-316.31C408.86,-316.31 306.83,-316.31 306.83,-316.31 300.83,-316.31 294.83,-310.31 294.83,-304.31 294.83,-304.31 294.83,-292.31 294.83,-292.31 294.83,-286.31 300.83,-280.31 306.83,-280.31 306.83,-280.31 408.86,-280.31 408.86,-280.31 414.86,-280.31 420.86,-286.31 420.86,-292.31 420.86,-292.31 420.86,-304.31 420.86,-304.31 420.86,-310.31 414.86,-316.31 408.86,-316.31"/>
 <text xml:space="preserve" text-anchor="middle" x="357.84" y="-301.56" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done, create the</text>
 <text xml:space="preserve" text-anchor="middle" x="357.84" y="-288.81" font-family="Helvetica,sans-Serif" font-size="10.00">dv/v aggregate jobs</text>
@@ -118,7 +118,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:272&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:288&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M250.98,-247.06C250.98,-247.06 146.7,-247.06 146.7,-247.06 140.7,-247.06 134.7,-241.06 134.7,-235.06 134.7,-235.06 134.7,-223.06 134.7,-223.06 134.7,-217.06 140.7,-211.06 146.7,-211.06 146.7,-211.06 250.98,-211.06 250.98,-211.06 256.98,-211.06 262.98,-217.06 262.98,-223.06 262.98,-223.06 262.98,-235.06 262.98,-235.06 262.98,-241.06 256.98,-247.06 250.98,-247.06"/>
 <text xml:space="preserve" text-anchor="middle" x="198.84" y="-232.31" font-family="Helvetica,sans-Serif" font-size="10.00">Read the stored WCT</text>
 <text xml:space="preserve" text-anchor="middle" x="198.84" y="-219.56" font-family="Helvetica,sans-Serif" font-size="10.00">(WXamp, Wcoh, WXdt)</text>
@@ -135,7 +135,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:321&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:337&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="281.54,-162.53 240.19,-188.06 157.49,-188.06 116.15,-162.53 157.49,-137.01 240.19,-137.01 281.54,-162.53"/>
 <text xml:space="preserve" text-anchor="middle" x="198.84" y="-165.78" font-family="Helvetica,sans-Serif" font-size="10.00">each stack of the</text>
 <text xml:space="preserve" text-anchor="middle" x="198.84" y="-153.03" font-family="Helvetica,sans-Serif" font-size="10.00">batch&#39;s days</text>
@@ -151,7 +151,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:331&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:347&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M242.23,-103.76C242.23,-103.76 127.45,-103.76 127.45,-103.76 121.45,-103.76 115.45,-97.76 115.45,-91.76 115.45,-91.76 115.45,-59 115.45,-59 115.45,-53 121.45,-47 127.45,-47 127.45,-47 242.23,-47 242.23,-47 248.23,-47 254.23,-53 254.23,-59 254.23,-59 254.23,-91.76 254.23,-91.76 254.23,-97.76 248.23,-103.76 242.23,-103.76"/>
 <text xml:space="preserve" text-anchor="middle" x="184.84" y="-91.38" font-family="Helvetica,sans-Serif" font-size="10.00">dt/t per frequency:</text>
 <text xml:space="preserve" text-anchor="middle" x="184.84" y="-78.63" font-family="Helvetica,sans-Serif" font-size="10.00">weighted fit of the</text>
@@ -170,7 +170,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:362&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s09_compute_wct_dtt.py:378&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M401.86,-93.38C401.86,-93.38 287.83,-93.38 287.83,-93.38 281.83,-93.38 275.83,-87.38 275.83,-81.38 275.83,-81.38 275.83,-69.38 275.83,-69.38 275.83,-63.38 281.83,-57.38 287.83,-57.38 287.83,-57.38 401.86,-57.38 401.86,-57.38 407.86,-57.38 413.86,-63.38 413.86,-69.38 413.86,-69.38 413.86,-81.38 413.86,-81.38 413.86,-87.38 407.86,-93.38 401.86,-93.38"/>
 <text xml:space="preserve" text-anchor="middle" x="344.84" y="-78.63" font-family="Helvetica,sans-Serif" font-size="10.00">Write DTT, ERR, COH per</text>
 <text xml:space="preserve" text-anchor="middle" x="344.84" y="-65.88" font-family="Helvetica,sans-Serif" font-size="10.00">frequency</text>

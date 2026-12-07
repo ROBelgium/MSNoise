@@ -213,7 +213,7 @@ The 1.x behaviour: <code class="docutils literal notranslate"><span class="pre">
 Weaver et al. (2011) (was the half-width of the correlation peak, 10–300×
 the scatter); WCT errors account for the correlation of the samples along
 lag (were 5–12× too small) and the band error for the independent
-frequencies. Checked by Monte Carlo and on Ridgecrest stacks (reported /
+frequencies. Checked by Monte Carlo and on real stacks (reported /
 actual scatter 0.8–1.5). Re-run the stretching and wavelet steps to update
 stored errors. MWCS: window errors <code class="docutils literal notranslate"><span class="pre">EM</span></code> account for the correlated
 frequency bins (were 3–4× too small), dt/t errors for overlapping
@@ -236,7 +236,7 @@ than the 100-point linear grid at the same accuracy. New check: the largest
 dv/v measurable before the WCT phase wraps (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code>).</p></li>
 <li><p><strong>WCT dt/t weights and fit</strong> (IMPACT on WCT results): coherence weights
 sqrt(R²/(1−R²)) on top of the log-amplitude ones and a robust Huber fit
-(<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code>): an injected dv/v on Ridgecrest 1-day stacks is
+(<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code>): a dv/v added to real 1-day stacks is
 recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93); with the
 band median (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code>, now the default) at 0.95.</p></li>
 <li><p><strong>Stretching edges</strong>: a correlation maximum on the first or last stretch
@@ -267,9 +267,24 @@ exceed half a period, dt/t maximises the von Mises likelihood of the
 phases (from the Huber fit; a distant maximum only when clearly higher;
 NaN on the bound or for an alias), so wrapped delays no longer pull dv/v
 to zero. Huber elsewhere. Synthetics 2–8 Hz, 60-period window, dv/v 1 %:
-0.98–1.00 (Huber ~0); Ridgecrest 1-day CC injection: 0.98 (Huber 0.89).
+0.98–1.00 (Huber ~0).
 The <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code> check applies to <code class="docutils literal notranslate"><span class="pre">huber</span></code>/<code class="docutils literal notranslate"><span class="pre">ls</span></code> only. The WCT
 time smoothing no longer wraps +maxlag onto −maxlag (zero padding).</p></li>
+<li><p><strong>WCT lag window in seconds</strong> (IMPACT on WCT results): new
+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_width</span></code> (30 s, as <code class="docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_width</span></code>); the window
+is at least <code class="docutils literal notranslate"><span class="pre">wct_codacycles</span></code> periods. The 5-period window was 2.5 s of
+coda at 2 Hz: the dv/v scatter was 2–8× that of MWCS and the errors
+0.5–0.8 of the scatter. Now the scatter is 1–1.5× that of MWCS and the
+errors 0.8–1.1 of the scatter (synthetics, 0.1–8 Hz, SNR 0.5–10).
+<code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> default 8 (was 12): same results, faster.</p></li>
+<li><p><strong>dt/t needs three degrees of freedom</strong> (IMPACT on MWCS results): <code class="docutils literal notranslate"><span class="pre">m0</span></code>
+needs 4 valid windows, <code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">a</span></code> 5, otherwise NaN (with fewer, on
+1-day stacks, <code class="docutils literal notranslate"><span class="pre">m</span></code> was far off and its error 5× too small). The Huber
+error with intercept falls back to least squares when the inliers are
+too few or bunched in lag.</p></li>
+<li><p><strong>Faster MWCS and WCT</strong>: the robust fits use a faster median, the WCT
+smooths all frequencies at once, MWCS smooths only the bins of the band:
+WCT about 2×, MWCS 1.2–2.4× faster at the same settings, same results.</p></li>
 <li><p><strong>Network dv/v</strong> (IMPACT on rolling-reference results and errors): new
 <code class="docutils literal notranslate"><span class="pre">mean_err</span></code> and <code class="docutils literal notranslate"><span class="pre">weighted_mean_err</span></code> (errors of the mean, with the
 Birge ratio for the weighted one; lower bounds, since pairs sharing a
@@ -413,7 +428,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 11:56.
+      <span class="lastupdated">Last updated on 2026-12-07 15:42.
       </span></p>
   </div>
 

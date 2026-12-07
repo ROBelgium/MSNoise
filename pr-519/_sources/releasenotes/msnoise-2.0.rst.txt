@@ -61,7 +61,7 @@ Highlights
   Weaver et al. (2011) (was the half-width of the correlation peak, 10–300×
   the scatter); WCT errors account for the correlation of the samples along
   lag (were 5–12× too small) and the band error for the independent
-  frequencies. Checked by Monte Carlo and on Ridgecrest stacks (reported /
+  frequencies. Checked by Monte Carlo and on real stacks (reported /
   actual scatter 0.8–1.5). Re-run the stretching and wavelet steps to update
   stored errors. MWCS: window errors ``EM`` account for the correlated
   frequency bins (were 3–4× too small), dt/t errors for overlapping
@@ -84,7 +84,7 @@ Highlights
   dv/v measurable before the WCT phase wraps (``wavelet_dtt.wrap``).
 - **WCT dt/t weights and fit** (IMPACT on WCT results): coherence weights
   sqrt(R²/(1−R²)) on top of the log-amplitude ones and a robust Huber fit
-  (``wavelet_dtt.wct_fit``): an injected dv/v on Ridgecrest 1-day stacks is
+  (``wavelet_dtt.wct_fit``): a dv/v added to real 1-day stacks is
   recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93); with the
   band median (``wavelet_dtt_dvv.dvv_freq_agg``, now the default) at 0.95.
 - **Stretching edges**: a correlation maximum on the first or last stretch
@@ -115,9 +115,24 @@ Highlights
   phases (from the Huber fit; a distant maximum only when clearly higher;
   NaN on the bound or for an alias), so wrapped delays no longer pull dv/v
   to zero. Huber elsewhere. Synthetics 2–8 Hz, 60-period window, dv/v 1 %:
-  0.98–1.00 (Huber ~0); Ridgecrest 1-day CC injection: 0.98 (Huber 0.89).
+  0.98–1.00 (Huber ~0).
   The ``wavelet_dtt.wrap`` check applies to ``huber``/``ls`` only. The WCT
   time smoothing no longer wraps +maxlag onto −maxlag (zero padding).
+- **WCT lag window in seconds** (IMPACT on WCT results): new
+  ``wavelet_dtt.wct_width`` (30 s, as ``mwcs_dtt.dtt_width``); the window
+  is at least ``wct_codacycles`` periods. The 5-period window was 2.5 s of
+  coda at 2 Hz: the dv/v scatter was 2–8× that of MWCS and the errors
+  0.5–0.8 of the scatter. Now the scatter is 1–1.5× that of MWCS and the
+  errors 0.8–1.1 of the scatter (synthetics, 0.1–8 Hz, SNR 0.5–10).
+  ``wct_vpo`` default 8 (was 12): same results, faster.
+- **dt/t needs three degrees of freedom** (IMPACT on MWCS results): ``m0``
+  needs 4 valid windows, ``m`` and ``a`` 5, otherwise NaN (with fewer, on
+  1-day stacks, ``m`` was far off and its error 5× too small). The Huber
+  error with intercept falls back to least squares when the inliers are
+  too few or bunched in lag.
+- **Faster MWCS and WCT**: the robust fits use a faster median, the WCT
+  smooths all frequencies at once, MWCS smooths only the bins of the band:
+  WCT about 2×, MWCS 1.2–2.4× faster at the same settings, same results.
 - **Network dv/v** (IMPACT on rolling-reference results and errors): new
   ``mean_err`` and ``weighted_mean_err`` (errors of the mean, with the
   Birge ratio for the weighted one; lower bounds, since pairs sharing a

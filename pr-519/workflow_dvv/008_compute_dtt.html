@@ -200,7 +200,7 @@ dt/t against time (<a class="reference internal" href="008b_plot_mwcs_dtt_timing
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-bb6ac2b572eba638003b708ce9ac228a8edaf04b.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-b5d7f5afb1c674933bc0a33b91ef1de3e659501f.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width; Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit); Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -252,8 +252,12 @@ default 12-s windows every 2 s;
 <code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_window_overlap()</span></code>).</p></li>
 </ul>
 <p>Monte Carlo (0.1–8 Hz, SNR 1–10, steps of 1/6 and 1/2 window): reported /
-actual scatter 0.9–1.4 (<code class="docutils literal notranslate"><span class="pre">huber</span></code>); before, 0.4–0.8. On pre-event Ridgecrest
-1-day stacks: 0.96.</p>
+actual scatter 0.9–1.4 (<code class="docutils literal notranslate"><span class="pre">huber</span></code>); before, 0.4–0.8.</p>
+<p>A fit needs at least three degrees of freedom: <code class="docutils literal notranslate"><span class="pre">m0</span></code> at least 4 valid
+windows, <code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">a</span></code> at least 5; otherwise NaN. With fewer windows the
+residuals say nothing about the noise and one window decides the slope: on
+real 1-day stacks where only 1–3 windows passed the coherence threshold,
+<code class="docutils literal notranslate"><span class="pre">m</span></code> was far off and its error 5 times too small.</p>
 <p><strong>Robust fit</strong> (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">huber</span></code>, default). The two
 fits are repeated ten times with the weights <span class="math notranslate nohighlight">\(w_j^2 h_j\)</span>, with the
 Huber factor (Huber<a class="footnote-reference brackets" href="#footcite-huber1964" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>)</p>
@@ -336,7 +340,7 @@ value suits any band),
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 11:56.
+      <span class="lastupdated">Last updated on 2026-12-07 15:42.
       </span></p>
   </div>
 
