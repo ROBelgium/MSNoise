@@ -311,6 +311,16 @@ band (was sampling_rate/200 Hz); PSD whitening now smooths the spectrum
 (±10 % of the band; it was unsmoothed, i.e. brutal). New config checks
 for ramn_window, pws_timegate, wiener_nlen and response_prefilt against
 the filter band.</p></li>
+<li><p><strong>MWCS window error: bin correlation</strong> (IMPACT on <code class="docutils literal notranslate"><span class="pre">EM</span></code>): the
+zero-padding term is the bandwidth of the squared taper, 1.74 <em>p</em> bins
+(was 1.5 <em>p</em>); the smoothing term is that of the Hann kernel, 4 <em>h</em> / 3
+(was 2.8 <em>h</em>, fitted to the median error; <em>h</em> = 1 does not smooth); the
+residual variance of <em>n</em> correlated bins is corrected by
+(n − 1)/(n − B), at most 2 (was B’ = min(B, n)). Calibrated on the mean
+squared error (reported / actual variance 1.04, 0.55–1.28). <code class="docutils literal notranslate"><span class="pre">EM</span></code>
+changes by −15 to +15 % at the defaults, and is up to 2× larger for
+short windows or strong smoothing (<em>n</em> &lt; 2 <em>B</em>), where it was too small.
+dt/t errors: within 8 % of before on synthetics (0.70–1.15 of the scatter).</p></li>
 <li><p><strong>dtt_maxerr_cycles</strong> (MWCS dt/t): the limit on the window delay error
 is a phase error, in cycles at the centre of the MWCS band (default 0.2 =
 0.36 s at 0.55 Hz), so it suits any band (replaces <code class="docutils literal notranslate"><span class="pre">dtt_maxerr</span></code>, s).</p></li>
@@ -896,7 +906,7 @@ Hong-Mao Huang.
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:52.
+      <span class="lastupdated">Last updated on 2026-12-07 22:24.
       </span></p>
   </div>
 

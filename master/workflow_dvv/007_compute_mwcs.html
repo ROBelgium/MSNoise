@@ -220,7 +220,7 @@ high (<a class="reference internal" href="007b_plot_mwcs.html#module-msnoise.plo
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-b449b88fb60619d1d9e2ee3bc56fefca2072eb22.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-efc37175a5e22b59e4d7ad6ab0d54e756c079f65.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the stacks of the batch's days; rolling reference?; Reference of each stack: mean of earlier stacks; stacks without one are dropped; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -280,13 +280,19 @@ the <span class="math notranslate nohighlight">\(n\)</span> frequencies of the b
 <div class="math notranslate nohighlight">
 \[\sigma_{\delta t} = \sqrt{B'\,\frac{\sum_k w_k^2\, r_k^2}
     {(n-1)\sum_k w_k^2\, \nu_k^2}}, \qquad
-B' = \min(B, n), \quad B = \sqrt{(1.5\,p)^2 + (2.8\,h)^2}.\]</div>
+B' = B\,\min\!\left(\frac{n-1}{n-B}, 2\right), \quad
+B = \sqrt{(1.74\,p)^2 + (4h/3)^2}.\]</div>
 <p>The <span class="math notranslate nohighlight">\(n\)</span> bins are not independent: the zero padding puts
 <span class="math notranslate nohighlight">\(p\)</span> bins (<code class="docutils literal notranslate"><span class="pre">padd</span> <span class="pre">/</span> <span class="pre">window</span> <span class="pre">samples</span></code>, 4–8) per independent
-frequency, and the phase smoothing (half-width <span class="math notranslate nohighlight">\(h\)</span> = 5 bins)
-correlates neighbours; <span class="math notranslate nohighlight">\(B\)</span> bins share one error
-(<code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_bin_correlation()</span></code>, Monte Carlo
-calibration: reported / actual scatter 0.86–1.25; without <span class="math notranslate nohighlight">\(B'\)</span> the
+frequency, correlated over <span class="math notranslate nohighlight">\(1.74\,p\)</span> bins (the bandwidth of the
+squared taper), and the phase smoothing (half-width <span class="math notranslate nohighlight">\(h\)</span> = 5 bins)
+over <span class="math notranslate nohighlight">\(4h/3\)</span> bins (the bandwidth of the Hann kernel); <span class="math notranslate nohighlight">\(B\)</span> bins share one error, and the
+residuals of correlated bins underestimate their variance by
+<span class="math notranslate nohighlight">\((n-B)/(n-1)\)</span>
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_bin_correlation()</span></code>,
+<code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_error_inflation()</span></code>; Monte Carlo,
+windows 4–30 s, <span class="math notranslate nohighlight">\(h\)</span> 0–20, <span class="math notranslate nohighlight">\(p\)</span> 2–10: mean reported /
+actual variance 1.04, 0.55–1.28; without <span class="math notranslate nohighlight">\(B'\)</span> the
 error was 3–4 times too small). <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> is the mean of <span class="math notranslate nohighlight">\(\gamma\)</span>
 in the band.</p>
 </li>
@@ -332,7 +338,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:52.
+      <span class="lastupdated">Last updated on 2026-12-07 22:24.
       </span></p>
   </div>
 
