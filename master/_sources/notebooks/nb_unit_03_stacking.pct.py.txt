@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 03 · Stacking — linear, phase-weighted, time-frequency PWS
+# Unit 03: stacking, linear and phase-weighted
 
 **Steps:** `stack` (moving stacks, `stack.stack_method`) and `refstack`
 (reference, `refstack.stack_method`). **Function used:**

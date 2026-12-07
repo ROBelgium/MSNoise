@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 99 · End to end — a known dv/v in raw records, dv/v out of the workflow
+# Unit 99: a known dv/v through the whole workflow
 
 The whole workflow, run by MSNoise (`msnoise utils run_workflow`) on a
 synthetic archive whose answer is known: preprocessing, cross-correlation,

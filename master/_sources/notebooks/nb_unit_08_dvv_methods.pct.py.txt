@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 08 · Three dv/v methods on the same input — noise, source changes, whitening
+# Unit 08: three dv/v methods on the same input
 
 **Steps:** `mwcs`+`mwcs_dtt`, `stretching`, `wavelet`+`wavelet_dtt`, each
 with the option `*_whiten`. **Functions used:** `msnoise.demo.dvv.mwcs`,

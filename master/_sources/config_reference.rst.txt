@@ -1237,7 +1237,7 @@ Configuration set category: ``wavelet``
 
    bool · default ``Y`` · one of ``Y/N`` · essential
 
-   When True (default), compute dt/t inline during the wavelet step using ALL downstream wavelet_dtt config sets, and write only the compact DTT/ERR/COH output — no intermediate WCT files are stored on disk. This eliminates ~14000x of intermediate storage (a WCT file for a single pair/component/year is ~2.5 GB compressed vs ~175 KB for DTT). Set to False to store the full WCT arrays (WXamp, Wcoh, WXdt) for inspection or to re-run wavelet_dtt separately with different parameters without recomputing the CWT.
+   Y: compute dt/t during the wavelet step and write only dt/t, error and coherence (about 175 kB instead of 2.5 GB per pair, component and year). N: also write the WCT arrays, to inspect them or to rerun wavelet_dtt with other parameters.
 
 .. _param-wavelet-wct_whiten:
 

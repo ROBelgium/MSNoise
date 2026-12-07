@@ -106,7 +106,7 @@
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
 <li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
 <li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release Notes</a></li>
@@ -156,8 +156,9 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>bugreport<span class
 </section>
 <section id="create-the-project">
 <h2>2. Create the project<a class="headerlink" href="#create-the-project" title="Link to this heading"></a></h2>
-<p>One folder per project. SQLite is fine to start with (use PostgreSQL or
-MySQL for many stations or parallel workers, see <a class="reference internal" href="installation.html"><span class="doc">Installation</span></a>).</p>
+<p>One folder per project. SQLite is fine to start with; for many stations or
+parallel workers use MSNoiseDB (see <a class="reference internal" href="installation.html"><span class="doc">Installation</span></a> and
+<a class="reference internal" href="about_db_performances.html#aboutdbandperformances"><span class="std std-ref">Databases and performance</span></a>).</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>myproject<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>myproject
 msnoise<span class="w"> </span>db<span class="w"> </span>init<span class="w"> </span>--tech<span class="w"> </span><span class="m">1</span><span class="w"> </span>-y
 </pre></div>
@@ -309,7 +310,7 @@ options such as whitening are refused).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 03:49.
+      <span class="lastupdated">Last updated on 2026-12-07 04:04.
       </span></p>
   </div>
 

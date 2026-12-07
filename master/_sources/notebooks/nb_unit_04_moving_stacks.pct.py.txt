@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 04 · Moving stacks — which data is in which stack, and its time label
+# Unit 04: moving stacks, which data and which time label
 
 **Steps:** `cc` (windows of `corr_duration`) → `stack` (moving stacks,
 `stack.mov_stack`), run by MSNoise on a synthetic archive.

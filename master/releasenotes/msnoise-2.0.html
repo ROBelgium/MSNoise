@@ -94,7 +94,7 @@
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../releasenotes.html">Release Notes</a><ul class="current">
@@ -358,7 +358,7 @@ of the CC pipeline:</p>
 <p>The Wavelet Coherence Transform step (<a class="reference internal" href="../workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>) now
 supports a <strong>fused mode</strong> (<code class="docutils literal notranslate"><span class="pre">wavelet.wct_compute_dtt</span></code> = <code class="docutils literal notranslate"><span class="pre">True</span></code>, default):
 dt/t results are computed and written directly inline, skipping intermediate
-WCT file storage (~2000× storage reduction per pair/year).  The standalone
+WCT file storage (about 175 kB instead of 2.5 GB per pair, component and year).  The standalone
 <code class="docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code> step remains available for reprocessing
 existing WCT files.</p>
 </section>
@@ -405,7 +405,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 03:49.
+      <span class="lastupdated">Last updated on 2026-12-07 04:04.
       </span></p>
   </div>
 

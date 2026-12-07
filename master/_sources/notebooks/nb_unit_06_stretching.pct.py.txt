@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 06 · Stretching — a known dilation in, dv/v out
+# Unit 06: stretching on a known dilation
 
 **Step:** `stretching`. **Functions used** (the ones the step runs):
 `stretch_mat_creation`, `apply_coda_mask` and `stretching_measure` from
