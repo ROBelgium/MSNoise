@@ -106,7 +106,7 @@ the two sides (:func:`~msnoise.s10_stretching.weaver_error`). The error
 falls with a later, longer window, a higher frequency and a higher
 correlation. On synthetic coda the reported error is 0.8–1.7 times the
 actual scatter (about 1.2: slightly conservative). It is the weight of each
-pair in :confval:`dvv.dvv_weighted_mean`.
+pair in :confval:`stretching_dvv.dvv_weighted_mean`.
 
 Before 2.0, ``Error`` was the half-width at half-maximum of the
 :math:`CC(\varepsilon)` peak: a resolution of the grid search, 10–300 times
@@ -117,7 +117,7 @@ lag (:math:`\delta t / t = -dv/v`): the current CCF is a dilated reference.
 The stretch factor is reported so that ``Delta - 1`` is the signed dv/v.
 Stretching assumes the same relative change at every lag of the window; it
 is robust to decorrelation (shape changes) but biased if the frequency
-content of the noise changes between reference and current — whitening
+content of the noise changes between reference and current. Whitening
 (:confval:`stretching.stretching_whiten`) reduces that bias.
 
 With :confval:`stretching.stretching_whiten` the stack and reference are first

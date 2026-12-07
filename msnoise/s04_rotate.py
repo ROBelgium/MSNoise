@@ -78,7 +78,7 @@ rotated tensor is
 
 (:func:`msnoise.core.rotation.rotate_ccf_tensor`). :math:`\theta_A` is the
 azimuth from A to B; :math:`\theta_B` is the back-azimuth at B + 180°, so that
-R points along the A→B great circle at both stations (:footcite:t:`Lin2008`).
+R points along the great circle from A to B at both stations (:footcite:t:`Lin2008`).
 Single-station pairs (A:A) use :confval:`cc.rotation_azimuth_single_station`
 on both sides.
 

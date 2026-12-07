@@ -1,4 +1,4 @@
-Example Notebooks
+Example notebooks
 =================
 
 .. nbgallery::

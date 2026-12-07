@@ -2,11 +2,11 @@
 # MSNoise documentation (rendered by Sphinx automodule). Edit it here.
 r'''.. _fdsn_download:
 
-Bulk Waveform Download (FDSN/EIDA)
-===================================
+Bulk waveform download (FDSN/EIDA)
+==================================
 
-When your project uses a remote FDSN or EIDA :class:`DataSource`, there are
-two ways to get waveforms into the pipeline:
+When your project uses a remote FDSN or EIDA data source, there are two ways
+to get the waveforms:
 
 .. list-table::
    :header-rows: 1
@@ -15,20 +15,20 @@ two ways to get waveforms into the pipeline:
    * - Mode
      - How it works
      - When to use
-   * - **Bulk download**
-     - ``msnoise utils download`` fetches all waveforms up-front into a local
-       SDS archive using ObsPy's MassDownloader.  Subsequent steps read from
-       disk — no network access during processing.
-     - Large date ranges, HPC clusters, reproducible paper datasets, slow or
+   * - Bulk download
+     - ``msnoise utils download`` fetches all waveforms first, into a local
+       SDS archive, with ObsPy's MassDownloader. The next steps read from
+       disk, with no network access during processing.
+     - Long periods, HPC clusters, datasets of a paper to reproduce, slow or
        unreliable FDSN connections.
-   * - **On-the-fly (stream)**
-     - The preprocess step fetches each day's waveforms directly from FDSN
-       during processing.  No local archive needed.
+   * - On demand (stream)
+     - The preprocess step fetches the waveforms of each day from FDSN
+       during processing. No local archive is needed.
      - Short date ranges, fast reliable connections, interactive exploration.
 
 
-Bulk download workflow
------------------------
+Bulk download
+-------------
 
 .. code-block:: sh
 
@@ -46,19 +46,19 @@ Bulk download workflow
     # 4. Scan the archive to populate data availability
     msnoise scan_archive --init
 
-    # 5. Run the full pipeline
+    # 5. Run the whole workflow
     msnoise utils run_workflow
 
-The SDS write root is resolved automatically in this order:
+The SDS folder to write to is chosen in this order:
 
-1. ``--sds-path PATH`` option (explicit override).
-2. The single unambiguous local SDS :class:`DataSource` URI from the database.
-3. ``./SDS`` (with a warning when no local SDS DataSource is found, or when
-   multiple local SDS sources are configured).
+1. The ``--sds-path PATH`` option.
+2. The URI of the local SDS data source, if the project has exactly one.
+3. ``./SDS``, with a warning, when the project has no local SDS data source
+   or more than one.
 
-StationXML files are stored under ``<sds_root>/../stationxml/`` and are never
-overwritten if already present.  Traces are never discarded for missing
-instrument response (``sanitize=False``).
+StationXML files are saved in ``<sds_root>/../stationxml/``. An existing file
+is not overwritten. Traces without an instrument response are kept
+(``sanitize=False``).
 
 .. code-block:: sh
 
@@ -67,8 +67,8 @@ instrument response (``sanitize=False``).
     msnoise utils download --startdate 2013-06-01 --enddate 2013-06-30
 
 
-On-the-fly (stream) workflow
-------------------------------
+On-demand download (stream)
+---------------------------
 
 .. code-block:: sh
 
@@ -78,15 +78,15 @@ On-the-fly (stream) workflow
     # 2. Create preprocess jobs directly (no scan_archive needed)
     msnoise utils create_preprocess_jobs --date_range 2013-04-01 2014-10-31
 
-    # 3. Run the pipeline — preprocess fetches from FDSN on demand
+    # 3. Run the workflow: preprocess fetches the data from FDSN on demand
     msnoise utils run_workflow
 
 
 Prompt at ``db init``
-----------------------
+---------------------
 
-When ``msnoise db init --from-yaml`` detects a remote DataSource **and** the
-project has explicit ``startdate``/``enddate`` values, it prompts:
+When ``msnoise db init --from-yaml`` finds a remote data source and the
+project sets ``startdate`` and ``enddate``, it asks:
 
 .. code-block:: text
 

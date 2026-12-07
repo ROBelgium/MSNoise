@@ -12,8 +12,8 @@ equations of each step are on its page (:ref:`workflow_ccf`,
 Correlations of noise
 ---------------------
 
-In a diffuse wavefield — waves arriving from all directions with equal energy,
-as after many scatterings or from sources all around — the correlation of the
+In a diffuse wavefield (waves arriving from all directions with equal energy,
+as after many scatterings or from sources all around), the correlation of the
 records at two stations A and B converges to the waves that would travel
 between them: its time derivative is, up to an amplitude factor and the sign
 convention, the difference of the causal and acausal Green's functions,
@@ -31,7 +31,7 @@ the direct waves can be biased. Long averages, temporal normalisation and
 whitening (:ref:`step_cc`) make the CCF closer to the Green's function
 (:footcite:t:`ShapiroCampillo2004`, :footcite:t:`Bensen2007`).
 
-For monitoring, the CCF only needs to be **stable**: the same sources give the
+For monitoring, the CCF only needs to be stable: the same sources give the
 same CCF, and a change of the medium changes it. The coda (late lags) is
 more stable than the direct waves when the noise sources move
 (:footcite:t:`Hadziioannou2009`), which is why the dv/v steps measure in a lag
@@ -62,7 +62,7 @@ this relative delay:
 They agree when the assumptions hold and differ in noise and bias
 (:footcite:t:`Yuan2021`, :doc:`/notebooks/nb_unit_08_dvv_methods`).
 
-A **local** change gives a delay that is not proportional to lag: it grows
+A local change gives a delay that is not proportional to lag: it grows
 with the time the waves spend in the changed zone. The measured dv/v is then
 an average weighted by the sensitivity of the coda to each place, which
 depends on lag, frequency and the scattering of the medium. Early coda is

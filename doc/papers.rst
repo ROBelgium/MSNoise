@@ -1,8 +1,8 @@
 .. _msnoise_papers:
 
-*************************************
-Reproducible Papers client (MRP)
-*************************************
+*****************************************
+MSNoise Reproducible Papers (MRP) client
+*****************************************
 
 .. automodule:: msnoise.papers
    :members:

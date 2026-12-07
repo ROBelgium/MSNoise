@@ -1,6 +1,6 @@
 .. _webadmin:
 
-MSNoise Admin (Web Interface)
+MSNoise admin (web interface)
 =============================
 
 ``msnoise admin`` opens the web interface: parameters with live checks and

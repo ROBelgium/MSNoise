@@ -123,8 +123,8 @@ with ``:term:`CCF```.
 
    job
       One unit of work for one step: a day, a pair and day, a station and day…
-      Its flag is ``T`` (to do), ``I`` (in progress), ``D`` (done) or ``F``
-      (failed) (:ref:`concepts_jobs`).
+      Its flag is ``T`` (Todo), ``I`` (In progress), ``D`` (Done) or ``F``
+      (Failed) (:ref:`concepts_jobs`).
 
    batch
       The jobs a worker claims together (e.g. all days of one pair).

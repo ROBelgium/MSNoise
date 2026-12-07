@@ -1,11 +1,11 @@
-Table Definitions
-==================
+Table definitions
+=================
 
 .. module:: msnoise
    :no-index:
 
-The following SQLAlchemy ORM classes represent the MSNoise database schema.
-Column attributes are described in each class docstring.
+These SQLAlchemy ORM classes define the MSNoise database tables. Each class
+describes its columns.
 
 Job
 ---

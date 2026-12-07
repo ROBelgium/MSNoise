@@ -9,7 +9,7 @@ Start with these two commands. They answer most questions:
 
 .. code-block:: sh
 
-    msnoise info -j          # jobs per step: To do / In progress / Done / Failed
+    msnoise info -j          # jobs per step: Todo / In progress / Done / Failed
     msnoise config check     # parameters that do not work together
 
 Every issue ``config check`` can report, with its fix: :ref:`project_checks`.
@@ -18,7 +18,7 @@ A step reports Failed jobs
 --------------------------
 
 ``run_workflow`` prints ``⚠ … N job(s) Failed``. The worker log above that
-line says why. Fix the cause, then put the jobs back to To do and run again:
+line says why. Fix the cause, then put the jobs back to Todo and run again:
 
 .. code-block:: sh
 
@@ -33,7 +33,7 @@ Jobs stay In progress
 
 A worker was killed (Ctrl-C, out of memory, end of an HPC allocation) while it
 held jobs. ``run_workflow`` says ``N job(s) left In progress``. When no worker
-is running, ``msnoise reset <step>`` puts them back to To do. The web Jobs page
+is running, ``msnoise reset <step>`` puts them back to Todo. The web Jobs page
 does the same with *Retry failed/stuck*.
 
 "No REF for …" / refstack jobs Failed
@@ -50,12 +50,12 @@ Then ``msnoise reset refstack`` and run again.
 "Nothing to do"
 ---------------
 
-No job is To do. What to run depends on what changed:
+No job is Todo. What to run depends on what changed:
 
-* **New data:** ``msnoise scan_archive`` then ``msnoise new_jobs``.
-* **A parameter changed:** ``msnoise reset <step> -a -d``. ``config set``
+* New data: ``msnoise scan_archive`` then ``msnoise new_jobs``.
+* A parameter changed: ``msnoise reset <step> -a -d``. ``config set``
   prints this command, with the number of jobs it concerns.
-* **A new set or band:** ``msnoise reset <upstream step> -a -d``. For
+* A new set or band: ``msnoise reset <upstream step> -a -d``. For
   example, ``msnoise reset cc -a -d`` after ``config add-band``, or
   ``msnoise reset refstack -a -d`` after copying an MWCS set.
 
@@ -69,7 +69,7 @@ for parallel processing.
 A dv/v curve in the web Results looks old
 -----------------------------------------
 
-The Results page says *Not up to date* when jobs are still To do or Failed
+The Results page says *Not up to date* when jobs are still Todo or Failed
 in the dv/v step or before it. Run the workflow, or fix the failed jobs.
 
 The modified data of a day are not reprocessed

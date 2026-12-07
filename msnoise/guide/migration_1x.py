@@ -12,7 +12,7 @@ stretching, dv/v) but organises a project differently. This page maps the
 .. important::
 
    A 1.x database cannot be upgraded in place: ``msnoise db upgrade`` only
-   upgrades 2.x projects. Create a **new project in a new folder**
+   upgrades 2.x projects. Create a new project in a new folder
    (:doc:`getting_started`), set the same parameters with
    ``msnoise config set`` (table below) and import the stations again. Keep
    the 1.x folder to compare results.
@@ -83,7 +83,7 @@ Command map
      -
    * - ``msnoise stack -r``
      - ``msnoise cc stack_refstack``
-     - **after** ``cc stack``
+     - after ``cc stack``
    * - ``msnoise compute_mwcs``
      - ``msnoise cc dtt compute_mwcs``
      -
@@ -140,8 +140,10 @@ Command map
      - parallel workers need PostgreSQL/MySQL
 
 Typing an old command name (``compute_cc``, ``plot dvv``, ``config gui``…)
-prints its 2.x equivalent and exits with code 2. ``msnoise config set
-name=value`` (1.x form) still works; negative values need no quoting
+prints its 2.x equivalent and exits with code 2. Parameters are set with
+``msnoise config set NAME VALUE``, where NAME is ``name``,
+``category.name`` or ``category.N.name`` (config set N); the 1.x form
+``name=value`` is no longer accepted. Negative values need no quoting
 (``msnoise config set refstack.ref_begin -5``).
 
 Pitfalls
@@ -172,6 +174,6 @@ Pitfalls
 * **Changing which pairs exist** (enabling autocorrelations with
   ``filter.AC``, or new components) requires recreating the cross-correlation
   jobs from the preprocessing: ``msnoise reset preprocess -a -d``.
-* **Results are read with** :class:`~msnoise.results.MSNoiseResult`, not by
-  opening files by path (see :doc:`results`).
+* **Reading results:** use :class:`~msnoise.results.MSNoiseResult`, do not
+  open files by path (see :doc:`results`).
 '''
