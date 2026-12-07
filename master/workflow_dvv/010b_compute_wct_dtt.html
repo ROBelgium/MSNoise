@@ -171,7 +171,7 @@ arrays.</p>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a> — Shortest lag window, in periods of each frequency (it sets the window at low frequencies, where wct_width holds few periods). (default <code class="docutils literal notranslate"><span class="pre">5</span></code>, periods)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_width</span></code></a> — Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. (default <code class="docutils literal notranslate"><span class="pre">30.0</span></code>, s)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_min_nonzero"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_min_nonzero</span></code></a> — Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %). (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, fraction)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> — Fit of the delays against lag at each frequency: auto (default: phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), phasor (fit on the phase circle: a delay beyond half a period still fits), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once <a href="#id6"><span class="problematic" id="id7">|dv/v|</span></a>·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)). (default <code class="docutils literal notranslate"><span class="pre">auto</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> — Fit of the delays against lag at each frequency: phasor (default: fit on the phase circle; a delay beyond half a period still fits, and noise that wraps the phases does not pull dv/v to zero), auto (phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once <a href="#id6"><span class="problematic" id="id7">|dv/v|</span></a>·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)). (default <code class="docutils literal notranslate"><span class="pre">phasor</span></code>)</p></li>
 </ul>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
 </section>
@@ -202,7 +202,7 @@ is made by the <a class="reference internal" href="009_compute_dvv.html#step-dvv
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-1f1e559b9c08226074e84723227053160b9be59d.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-31a624f7652164fe6336b2d57ee952a08bd0f818.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt); Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -225,7 +225,7 @@ frequency: 5 periods at 2 Hz is 2.5 s of coda. On synthetic correlations
 that of MWCS on the same data, and the errors 0.5–0.8 of the scatter. With
 30 s the scatter is that of MWCS (1.2 times at 0.5–2 Hz) and the errors
 0.8–1.2 of the scatter. A long window at high frequency means larger
-delays in periods: the phase-circle fit (<code class="docutils literal notranslate"><span class="pre">wct_fit</span> <span class="pre">=</span> <span class="pre">auto</span></code>) handles them
+delays in periods: the phase-circle fit (<code class="docutils literal notranslate"><span class="pre">wct_fit</span> <span class="pre">=</span> <span class="pre">phasor</span></code>) handles them
 up to about one period. The fit uses the effective lags <span class="math notranslate nohighlight">\(t/\kappa\)</span>
 (<code class="docutils literal notranslate"><span class="pre">KAPPA</span></code>, <a class="reference internal" href="010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>): <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> keeps its
 <span class="math notranslate nohighlight">\(1/f\)</span> wrap period.</p>
@@ -242,10 +242,18 @@ the straight-line fits, where <span class="math notranslate nohighlight">\(|\del
 <p><strong>Fit on the phase circle.</strong> The WCT delay is a phase,
 <span class="math notranslate nohighlight">\(\delta t = \phi / 2\pi f\)</span>, known modulo one period: it wraps once
 <span class="math notranslate nohighlight">\(|dv/v|\, t &gt; 1/(2f)\)</span> (high frequencies, late lags, large changes).
-With <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">auto</span></code> (default) this fit is used
-at the frequencies where a delay within <span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> can wrap
-(<span class="math notranslate nohighlight">\(\epsilon_{max}\, t_{max} f \ge 0.5\)</span>), the Huber fit below
-elsewhere; <code class="docutils literal notranslate"><span class="pre">phasor</span></code> uses it everywhere. dt/t maximises</p>
+With <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">phasor</span></code> (default) this fit is
+used at every frequency; <code class="docutils literal notranslate"><span class="pre">auto</span></code> uses it only where a delay within
+<span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> can wrap (<span class="math notranslate nohighlight">\(\epsilon_{max}\, t_{max} f \ge
+0.5\)</span>), the Huber fit below elsewhere.</p>
+<p>Noise wraps phases too: at low coherence some phases cross <span class="math notranslate nohighlight">\(\pm\pi\)</span>,
+and a straight-line fit of the wrapped delays is pulled towards zero. On
+synthetics at 0.1–1 Hz, SNR 1 (three coda realisations, 200 traces each),
+the Huber fit recovered 0.75–0.84 of the dv/v, this fit 0.87–0.88; at SNR
+0.5, 0.48–0.55 against 0.61–0.64, with the same scatter. At SNR 2 and above
+both agree. On real 1-day stacks with a known dv/v added (0.5–2 Hz) it
+recovered 0.99, Huber 0.88. Some attenuation remains at low SNR (MWCS:
+about 0.9 at SNR 1). dt/t maximises</p>
 <div class="math notranslate nohighlight">
 \[J(\epsilon) = \sum_j w_j^2 \cos\big(2\pi f\, (\delta t_j - \epsilon\, t_j)\big),
 \qquad |\epsilon| \le \epsilon_{max},\]</div>
@@ -331,7 +339,7 @@ from deeper changes, which is the point of the wavelet method
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 18:27.
+      <span class="lastupdated">Last updated on 2026-12-07 19:10.
       </span></p>
   </div>
 

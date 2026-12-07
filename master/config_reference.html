@@ -1283,8 +1283,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-dtt-wct-fit">
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_fit">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_fit</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_fit" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">auto</span></code> · one of <code class="docutils literal notranslate"><span class="pre">auto/phasor/huber/ls</span></code></p>
-<p>Fit of the delays against lag at each frequency: auto (default: phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), phasor (fit on the phase circle: a delay beyond half a period still fits), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once <a href="#id1"><span class="problematic" id="id2">|dv/v|</span></a>·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).</p>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">phasor</span></code> · one of <code class="docutils literal notranslate"><span class="pre">auto/phasor/huber/ls</span></code></p>
+<p>Fit of the delays against lag at each frequency: phasor (default: fit on the phase circle; a delay beyond half a period still fits, and noise that wraps the phases does not pull dv/v to zero), auto (phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once <a href="#id1"><span class="problematic" id="id2">|dv/v|</span></a>·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).</p>
 </dd></dl>
 
 </section>
@@ -1478,7 +1478,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 18:27.
+      <span class="lastupdated">Last updated on 2026-12-07 19:10.
       </span></p>
   </div>
 
