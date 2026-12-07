@@ -1,0 +1,484 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MRP — 2014 Lecocq et al. (MSNoise/UnderVolc) &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="MSNoise Reproducible Papers — Analysis Notebook" href="nb_mrp_analysis.html" />
+    <link rel="prev" title="CC vs PCC — Side-by-side Comparison" href="nb_cc_vs_pcc.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example Notebooks</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nb_cc_vs_pcc.html">CC vs PCC — Side-by-side Comparison</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_stack_methods.html">Stack Method Comparison — linear / pws / tf-PWS Reference Stacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_01_preprocessing.html">Unit 01 · Preprocessing — alignment, gaps, resampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_02_cross_correlation.html">Unit 02 · Cross-correlation — records in, Green’s functions out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_03_stacking.html">Unit 03 · Stacking — linear, phase-weighted, time-frequency PWS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_04_moving_stacks.html">Unit 04 · Moving stacks — which data is in which stack, and its time label</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_05_mwcs.html">Unit 05 · MWCS and dt/t — known delays in, dv/v out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_06_stretching.html">Unit 06 · Stretching — a known dilation in, dv/v out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_07_wct.html">Unit 07 · Wavelet coherence (WCT) — dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_08_dvv_methods.html">Unit 08 · Three dv/v methods on the same input — noise, source changes, whitening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_09_rolling_reference.html">Unit 09 · Rolling references — what is measured, and how to get dv/v back</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_10_psd.html">Unit 10 · PSD and RMS — a known signal, its level in dB and its RMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_11_autocorrelation.html">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_99_end_to_end.html">Unit 99 · End to end — a known dv/v in raw records, dv/v out of the workflow</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Example Notebooks</a></li>
+      <li class="breadcrumb-item active">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_mrp_2014_lecocq.pct.py.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="MRP-—-2014-Lecocq-et-al.-(MSNoise/UnderVolc)">
+<h1>MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)<a class="headerlink" href="#MRP-—-2014-Lecocq-et-al.-(MSNoise/UnderVolc)" title="Link to this heading"></a></h1>
+<p>This notebook reproduces figures from:</p>
+<blockquote>
+<div><p>Lecocq, T., Caudron, C., &amp; Brenguier, F. (2014). MSNoise, a Python Package for Monitoring Seismic Velocity Changes Using Ambient Seismic Noise. <em>Seismological Research Letters</em>, 85(3), 715–726. <a class="reference external" href="https://doi.org/10.1785/0220130073">https://doi.org/10.1785/0220130073</a></p>
+</div></blockquote>
+<p>It uses the <strong>MSNoise Reproducible Papers</strong> (MRP) registry to download pre-computed results at the <code class="docutils literal notranslate"><span class="pre">stack</span></code> and <code class="docutils literal notranslate"><span class="pre">dvv</span></code> levels, so no data download or pipeline run is needed.</p>
+<p><strong>Sections</strong></p>
+<ol class="arabic simple">
+<li><p>Load the paper via MRP</p></li>
+<li><p>Reference stack — distance plot</p></li>
+<li><p>Moving stack — interferogram (one pair)</p></li>
+<li><p>DVV — all mov_stack results from <code class="docutils literal notranslate"><span class="pre">mwcs_dtt_dvv</span></code></p></li>
+</ol>
+<section id="0.-Imports">
+<h2>0. Imports<a class="headerlink" href="#0.-Imports" title="Link to this heading"></a></h2>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+import yaml
+from pathlib import Path
+
+from msnoise.papers import MRP
+from msnoise.core.stations import distance_from_coords
+</pre></div>
+</div>
+</div>
+</section>
+<section id="1.-Load-paper-from-MRP-registry">
+<h2>1. Load paper from MRP registry<a class="headerlink" href="#1.-Load-paper-from-MRP-registry" title="Link to this heading"></a></h2>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>mrp = MRP()
+p = mrp.get_paper("2014_Lecocq_MSNoiseUndervolc")
+p.info()
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># Download stack level (refstack + stack CCFs, ~7.8 GB cached after first run)
+stack = p.get_project("stack")
+
+# List available results
+ref_results = stack.list("refstack")
+stack_results = stack.list("stack")
+print("refstack results:", ref_results)
+print("stack results   :", stack_results)
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>s_ref   = ref_results[0]
+s_stack = stack_results[0]
+</pre></div>
+</div>
+</div>
+</section>
+<section id="2.-Reference-stack-—-distance-plot">
+<h2>2. Reference stack — distance plot<a class="headerlink" href="#2.-Reference-stack-—-distance-plot" title="Link to this heading"></a></h2>
+<p>All ZZ inter-station reference CCFs sorted by interstation distance.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># Helper: load station coordinates from project.yaml
+def _station_coords(result):
+    """Walk up from output_folder until project.yaml is found."""
+    search = Path(result.output_folder)
+    for candidate in [search, *search.parents]:
+        p = candidate / "project.yaml"
+        if p.exists():
+            with open(p) as fh:
+                doc = yaml.safe_load(fh)
+            return {f"{s['net']}.{s['sta']}": s for s in doc.get("stations", [])}
+    raise FileNotFoundError("project.yaml not found")
+
+
+def pair_dist(pair, coords):
+    a, b = pair.split(":")
+    ka = ".".join(a.split(".")[:2])
+    kb = ".".join(b.split(".")[:2])
+    sa, sb = coords[ka], coords[kb]
+    return distance_from_coords(
+        sa["X"], sa["Y"], sb["X"], sb["Y"], sa.get("coordinates", "DEG")
+    )
+
+
+def plot_distance(result, r, comp="ZZ", scale=0.8, maxlag=30,
+                  color_pos="steelblue", color_neg="tomato", ax=None):
+    """Wiggle distance plot from get_ref() or get_ccf() output dict."""
+    coords = _station_coords(result)
+    taxis  = list(r.values())[0].coords["taxis"].values
+    mask   = np.abs(taxis) &lt;= maxlag
+    t      = taxis[mask]
+
+    rows = []
+    for (pair, c), da in r.items():
+        if c != comp:
+            continue
+        try:
+            d = pair_dist(pair, coords)
+        except KeyError:
+            continue
+        rows.append((d, pair, da.values[mask]))
+    rows.sort()
+
+    if not rows:
+        raise ValueError(f"No pairs found for comp={comp!r}")
+
+    dists = [d for d, _, _ in rows]
+    dy    = (max(dists) - min(dists)) / max(len(rows) - 1, 1)
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(9, 7))
+    else:
+        fig = ax.figure
+
+    for dist, pair, tr in rows:
+        norm = np.nanmax(np.abs(tr)) or 1.0
+        w    = tr / norm * dy * scale
+        ax.plot(t, w + dist, "k", lw=0.5, alpha=0.8)
+        ax.fill_between(t, dist, w + dist, where=w &gt; 0,
+                        color=color_pos, alpha=0.6, interpolate=True)
+        ax.fill_between(t, dist, w + dist, where=w &lt; 0,
+                        color=color_neg, alpha=0.4, interpolate=True)
+
+    ax.axvline(0, color="k", lw=0.8, ls="--", alpha=0.3)
+    ax.set_xlabel("Lag (s)")
+    ax.set_ylabel("Distance (km)")
+    ax.set_xlim(t[0], t[-1])
+    plt.tight_layout()
+    return fig, ax
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>r_ref = s_ref.get_ref()
+fig, ax = plot_distance(s_ref, r_ref, comp="ZZ", maxlag=30, scale=0.8)
+ax.set_title("Reference stacks — ZZ (2014 Lecocq / UnderVolc)")
+plt.show()
+</pre></div>
+</div>
+</div>
+</section>
+<section id="3.-Moving-stack-—-interferogram">
+<h2>3. Moving stack — interferogram<a class="headerlink" href="#3.-Moving-stack-—-interferogram" title="Link to this heading"></a></h2>
+<p>Daily 30-day rolling CCF for one pair, plotted as an image (time × lag).</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># Pick the pair with the best SNR (longest baseline visible in distance plot)
+PAIR     = "YA.UV05.00:YA.UV10.00"
+COMP     = "ZZ"
+MOV      = ("30D", "1D")
+MAXLAG   = 15.0
+
+r_ccf = s_stack.get_ccf(PAIR, COMP, MOV)
+
+taxis = r_ccf.coords["taxis"].values
+times = r_ccf.coords["times"].values
+mask  = np.abs(taxis) &lt;= MAXLAG
+t     = taxis[mask]
+
+mat = r_ccf.values[:, mask]          # (n_days, n_lag)
+# Normalise each row for display
+norms = np.nanmax(np.abs(mat), axis=1, keepdims=True)
+norms[norms == 0] = 1.0
+mat_n = mat / norms
+
+fig, ax = plt.subplots(figsize=(12, 6))
+im = ax.imshow(
+    mat_n.T,
+    aspect="auto",
+    origin="lower",
+    extent=[mdates.date2num(times[0].astype("M8[ms]").astype(object)),
+            mdates.date2num(times[-1].astype("M8[ms]").astype(object)),
+            t[0], t[-1]],
+    cmap="seismic",
+    vmin=-1, vmax=1,
+    interpolation="nearest",
+)
+ax.xaxis_date()
+ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
+fig.autofmt_xdate()
+ax.set_ylabel("Lag (s)")
+ax.set_title(f"Moving stack {MOV} — {PAIR} {COMP}")
+plt.colorbar(im, ax=ax, label="Norm. amplitude")
+plt.tight_layout()
+plt.show()
+</pre></div>
+</div>
+</div>
+</section>
+<section id="4.-DVV-—-all-mwcs_dtt_dvv-mov_stack-results">
+<h2>4. DVV — all <code class="docutils literal notranslate"><span class="pre">mwcs_dtt_dvv</span></code> mov_stack results<a class="headerlink" href="#4.-DVV-—-all-mwcs_dtt_dvv-mov_stack-results" title="Link to this heading"></a></h2>
+<p>Download the <code class="docutils literal notranslate"><span class="pre">dvv</span></code> level (small, ~300 MB) and plot aggregate dv/v for every available moving stack on the same axes.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>dvv_proj = p.get_project("dvv")
+dvv_results = dvv_proj.list("mwcs_dtt_dvv")
+print("mwcs_dtt_dvv results:", dvv_results)
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>d = dvv_results[0]
+dvv_all = d.get_dvv(pair_type="CC", components="ZZ")   # {(pair_type, mov_stack): Dataset}
+print("Available keys:", list(dvv_all.keys()))
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>fig, axes = plt.subplots(2, 1, figsize=(13, 8), sharex=True)
+ax_dvv, ax_coh = axes
+
+CMAP = plt.cm.viridis
+keys = sorted(dvv_all.keys(), key=lambda k: k[-1][0])   # last element is mov_stack tuple
+colors = CMAP(np.linspace(0.15, 0.85, len(keys)))
+
+for key, ds, color in zip(keys, [dvv_all[k] for k in keys], colors):
+    ms = key[-1]   # mov_stack tuple is always the last element
+    label = f"{ms[0]}/{ms[1]}"
+    times = ds["times"].values.astype("M8[ms]").astype(object)
+
+    to_pct = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+    dvv  = ds["mean"].values * to_pct
+    err  = ds["std"].values * to_pct
+
+    ax_dvv.plot(times, dvv, color=color, lw=1.2, label=label)
+    ax_dvv.fill_between(times, dvv - err, dvv + err,
+                        color=color, alpha=0.15)
+
+    if "n_pairs" in ds:
+        ax_coh.plot(times, ds["n_pairs"].values, color=color, lw=1.0)
+
+ax_dvv.axhline(0, color="k", lw=0.6, ls="--", alpha=0.4)
+ax_dvv.set_ylabel("dv/v (%)")
+ax_dvv.legend(title="mov_stack", ncol=3, fontsize=8)
+ax_dvv.set_title("dv/v — mwcs_dtt_dvv ZZ ALL pairs (2014 Lecocq / UnderVolc)")
+
+ax_coh.set_ylabel("N pairs")
+ax_coh.set_xlabel("Date")
+ax_coh.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
+fig.autofmt_xdate()
+plt.tight_layout()
+plt.show()
+</pre></div>
+</div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nb_cc_vs_pcc.html" class="btn btn-neutral float-left" title="CC vs PCC — Side-by-side Comparison" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_mrp_analysis.html" class="btn btn-neutral float-right" title="MSNoise Reproducible Papers — Analysis Notebook" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 01:00.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
