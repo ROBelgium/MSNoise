@@ -190,8 +190,11 @@ misinterpretation.</p>
 </section>
 <section id="inversion">
 <h2>Inversion<a class="headerlink" href="#inversion" title="Link to this heading"></a></h2>
-<p>We know of no published method for this inversion; the derivation below is
-MSNoise’s own, and it is checked on synthetic series in
+<p>The inversion is closely related to that of measurements made against
+several references, by least squares with a constraint on the constant
+(Sens-Schönfelder et al. 2014; Brenguier et al. 2014). The derivation below
+is written for the MSNoise rolling reference and checked on synthetic series
+in
 <a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Unit 09: rolling references, what they measure</span></a> and <code class="docutils literal notranslate"><span class="pre">tests/test_dvv_reconstruct.py</span></code>.
 The regularised least squares is standard (Tikhonov).</p>
 <p><span class="math notranslate nohighlight">\(\mathbf I - \mathbf K_{ref}\)</span> is lower triangular with a unit diagonal,
@@ -253,8 +256,19 @@ offsets): recompute with <code class="docutils literal notranslate"><span class=
 first <code class="docutils literal notranslate"><span class="pre">|ref_end|</span></code> rows get no rolling reference, so without <code class="docutils literal notranslate"><span class="pre">--clear</span></code>
 the old fixed-reference values of those rows stay in the files and are
 taken as measurements.</p></li>
+<li><p>Data added or recomputed later (a late station day, a re-run of the
+preprocessing) change the reference of the rows after it, up to
+<code class="docutils literal notranslate"><span class="pre">|ref_begin|</span></code> windows later. Only the rows of the new days are
+recomputed: reset the dv/v step from that day on, e.g. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span>
+<span class="pre">mwcs_1</span> <span class="pre">-a</span> <span class="pre">-d</span> <span class="pre">-r</span> <span class="pre">&quot;day&gt;='2024-03-01'&quot;</span></code> (or the stretching/WCT step), so
+that the later rows are measured against the new reference.</p></li>
+<li><p>Every row of the stack must be in the dt/t files, NaN when nothing was
+measured: the reconstruction counts rows. The dv/v steps write them all.</p></li>
 <li><p>Long series: anchor on a quiet period, and compare pairs with the same
-anchor. Slow changes (seasonal, multi-year) are better measured with a
+anchor (without an anchor period, the network statistics use the period
+common to all pairs).</p></li>
+<li><p>The λ of <code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_smooth</span></code> is per row: the same value smooths
+over a shorter time with hourly than with daily steps. Slow changes (seasonal, multi-year) are better measured with a
 fixed reference; a rolling reference follows waveform changes that are not
 dv/v (source, instrument) and gives sharper relative measurements.</p></li>
 </ul>
@@ -393,7 +407,8 @@ reference when <code class="docutils literal notranslate"><span class="pre">i</s
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.parse_anchor">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">parse_anchor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.parse_anchor" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> → <code class="docutils literal notranslate"><span class="pre">None</span></code>; <code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD,YYYY-MM-DD&quot;</span></code> → two datetime64.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> → <code class="docutils literal notranslate"><span class="pre">None</span></code>; <code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD,YYYY-MM-DD&quot;</span></code> → two datetime64, the
+end day included in full.</p>
 </dd></dl>
 
 
@@ -409,7 +424,7 @@ reference when <code class="docutils literal notranslate"><span class="pre">i</s
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 15:40.
+      <span class="lastupdated">Last updated on 2026-12-07 17:21.
       </span></p>
   </div>
 

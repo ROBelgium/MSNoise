@@ -272,7 +272,7 @@
 \[\hat x = \arg\min_x \|W^{1/2}(Hx - m)\|^2 + \lambda\,\bar w\,\|D_2 x\|^2
 \quad\text{with}\quad \textstyle\sum_{\text{anchor}} x = 0\]</div>
 <p>(weights <span class="math notranslate nohighlight">\(1/\sigma^2\)</span>, <span class="math notranslate nohighlight">\(\lambda\)</span> = <code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_smooth</span></code>, anchor = <code class="docutils literal notranslate"><span class="pre">dvv_reconstruct_anchor</span></code>). Rows rejected by the quality threshold are unknowns without a measurement.</p>
-<p>The reconstruction is well posed except for the constant and the slowest changes, so the default <span class="math notranslate nohighlight">\(\lambda = 0.01\)</span> hardly smooths: the result has the time resolution (and the noise) of a fixed-reference measurement. Larger values smooth over more rows.</p>
+<p>The reconstruction is well posed except for the constant and the slowest changes, so the default <span class="math notranslate nohighlight">\(\lambda = 0.01\)</span> hardly smooths: the result has the time resolution of a fixed-reference measurement. Not its noise: each value sums the measurement errors back to the anchor, so the error grows with the distance to it (2–4 times the measurement noise over 400 rows with <code class="docutils literal notranslate"><span class="pre">-5/-1</span></code>, see the error band below). Larger values of <span class="math notranslate nohighlight">\(\lambda\)</span> smooth over more rows.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
@@ -452,7 +452,7 @@ msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">se
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 15:40.
+      <span class="lastupdated">Last updated on 2026-12-07 17:21.
       </span></p>
   </div>
 
