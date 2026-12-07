@@ -1,0 +1,363 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wavelet dt/t: dv/v per frequency &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Plot: dv/v (wavelet coherence)" href="010c_plot_wct.html" />
+    <link rel="prev" title="Wavelet coherence: delays per frequency" href="010_compute_wct.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: dv/v</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="007_compute_mwcs.html">MWCS: delays between moving stacks and the reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="007b_plot_mwcs.html">Plot: MWCS delays and coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008_compute_dtt.html">MWCS dt/t: dv/v from the MWCS delays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008b_plot_mwcs_dtt_timing.html">Plots of the MWCS dt/t</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011_compute_stretching.html">Stretching: dv/v from the dilation of the coda</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011b_plot_stretching.html">Plot: dv/v (stretching)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010_compute_wct.html">Wavelet coherence: delays per frequency</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Wavelet dt/t: dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010c_plot_wct.html">Plot: dv/v (wavelet coherence)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009_compute_dvv.html">dv/v aggregate: one curve from all pairs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009b_plot_dvv.html">Plot: dv/v (MWCS)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html">Rolling references: from relative measurements to dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html#functions">Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: dv/v</a></li>
+      <li class="breadcrumb-item active">Wavelet dt/t: dv/v per frequency</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflow_dvv/010b_compute_wct_dtt.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="wavelet-dt-t-dv-v-per-frequency">
+<span id="step-wct-dtt"></span><span id="module-msnoise.s09_compute_wct_dtt"></span><h1>Wavelet dt/t: dv/v per frequency<a class="headerlink" href="#wavelet-dt-t-dv-v-per-frequency" title="Link to this heading"></a></h1>
+<p>Fits, at each frequency, <span class="math notranslate nohighlight">\(\delta t / t\)</span> to the WCT delays in the coda
+window, and gives dv/v, its error and the mean coherence per frequency
+(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>).</p>
+<p>In fused mode (<a class="reference internal" href="../config_reference.html#confval-wavelet.wct_compute_dtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_compute_dtt</span></code></a> <code class="docutils literal notranslate"><span class="pre">Y</span></code>, the default) the
+wavelet step already did this work and this step has nothing to do. Run it
+in standard mode, or to try other <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> parameters on stored WCT
+arrays.</p>
+<section id="run">
+<h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_wct_dtt
+</pre></div>
+</div>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_dtt_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_dtt_freqmin</span></code></a> — The lower frequency bound to compute the dv/v from the WCT (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, Hz)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_dtt_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_dtt_freqmax</span></code></a> — The upper frequency bound to compute the dv/v from the WCT (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, Hz)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_minlag</span></code></a> — Start of the lag window (s): with <code class="docutils literal notranslate"><span class="pre">wct_lag</span></code> = dynamic (default), the margin after the direct wave (distance / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> + this; autocorrelations start here); with static, the start itself. (default <code class="docutils literal notranslate"><span class="pre">5.0</span></code>, s)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_lag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_lag</span></code></a> — dynamic (default): window starts <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code> after the direct wave, at interstation distance / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> + <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code> for every pair. (default <code class="docutils literal notranslate"><span class="pre">dynamic</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_v"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_v</span></code></a> — Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer. (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, km/s)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_sides"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_sides</span></code></a> — Which lags to use: both, left (negative lags) or right (positive lags) (default <code class="docutils literal notranslate"><span class="pre">both</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_mincoh</span></code></a> — Points with a lower wavelet coherence are left out of the dt/t fit (0–1). (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, 0–1)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a> — Largest abs(dt/t) measured (fraction; 0.02 = 2 %), as mwcs_dtt.dtt_maxdtt for MWCS. Phasor fit: the search range of dt/t. Huber/ls fits: points with a larger abs(dt/t) are left out. Raise it for large changes. (default <code class="docutils literal notranslate"><span class="pre">0.02</span></code>, fraction)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a> — Width of the lag window in periods of each frequency: lag_min … lag_min + N·period. (default <code class="docutils literal notranslate"><span class="pre">5</span></code>, periods)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_min_nonzero"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_min_nonzero</span></code></a> — Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %). (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, fraction)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> — Fit of the delays against lag at each frequency: auto (default: phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), phasor (fit on the phase circle: a delay beyond half a period still fits), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once <a href="#id6"><span class="problematic" id="id7">|dv/v|</span></a>·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)). (default <code class="docutils literal notranslate"><span class="pre">auto</span></code>)</p></li>
+</ul>
+<p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<p>One NetCDF per pair, component and moving stack:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">output_folder</span><span class="o">&gt;/&lt;</span><span class="n">lineage</span><span class="o">&gt;/</span><span class="n">wavelet_dtt_N</span><span class="o">/</span><span class="n">_output</span><span class="o">/&lt;</span><span class="n">mov_stack</span><span class="o">&gt;/&lt;</span><span class="n">comp</span><span class="o">&gt;/&lt;</span><span class="n">sta1</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">sta2</span><span class="o">&gt;.</span><span class="n">nc</span>
+</pre></div>
+</div>
+<p>Variables <code class="docutils literal notranslate"><span class="pre">DTT</span></code> (dt/t, i.e. −dv/v), <code class="docutils literal notranslate"><span class="pre">ERR</span></code> and <code class="docutils literal notranslate"><span class="pre">COH</span></code>, dimensions
+<code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">frequency)</span></code>. The scalar dv/v per pair and time (average over
+<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></code></a>–<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmax</span></code></a>)
+is made by the <a class="reference internal" href="009_compute_dvv.html#step-dvv"><span class="std std-ref">dv/v aggregate step</span></a>.</p>
+<p>In Python, with <code class="docutils literal notranslate"><span class="pre">r</span></code> an <a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">MSNoiseResult</span></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_wct_dtt</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="s2">"BE.UCC.00:BE.MEM.00"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"ZZ"</span><span class="p">,</span>
+                   <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="check">
+<h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">wavelet_dvv</span></code>
+(<a class="reference internal" href="010c_plot_wct.html#module-msnoise.plots.wavelet_dtt_dvv" title="msnoise.plots.wavelet_dtt_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.wavelet_dtt_dvv</span></code></a>).</p></li>
+<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Unit 07: wavelet coherence (WCT), dv/v per frequency</span></a>.</p></li>
+</ul>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<figure class="align-center" id="id5">
+<div class="graphviz"><object data="../_images/graphviz-f642b25ee8e9259966c8ccd7556ae8a2934f36a5.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt); Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
+<figcaption>
+<p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p><strong>Lag window.</strong> At frequency <span class="math notranslate nohighlight">\(f\)</span> (period <span class="math notranslate nohighlight">\(T = 1/f\)</span>), lags
+<span class="math notranslate nohighlight">\(t_0 + T \le |t| \le t_0 + T + N T\)</span>, with <span class="math notranslate nohighlight">\(t_0\)</span> =
+<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_minlag</span></code></a> (after the direct wave,
+distance / <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_v"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_v</span></code></a> + <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>, if
+<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_lag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_lag</span></code></a> is <code class="docutils literal notranslate"><span class="pre">dynamic</span></code>) and <span class="math notranslate nohighlight">\(N\)</span> =
+<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a>. The extra period keeps the wavelet
+(about one period long) in the coda; the window shortens with frequency.</p>
+<p><strong>Weights.</strong> The cross-wavelet amplitude, log-scaled to [0, 1]
+(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>), times a coherence weight (as the MWCS weights):</p>
+<div class="math notranslate nohighlight">
+\[w(f, t) = \frac{\ln|W_{rc}| - \min \ln|W_{rc}|}{\max \ln|W_{rc}| - \min \ln|W_{rc}|}
+    \;\sqrt{\frac{R^2}{1 - R^2}}\]</div>
+<p>(<span class="math notranslate nohighlight">\(R^2\)</span> capped at 0.99),</p>
+<p>set to 0 where <span class="math notranslate nohighlight">\(R^2 &lt;\)</span> <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_mincoh</span></code></a> (and, for
+the straight-line fits, where <span class="math notranslate nohighlight">\(|\delta t| &gt; \epsilon_{max} |t|\)</span>,
+<span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> = <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a>). A frequency with less than
+<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_min_nonzero"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_min_nonzero</span></code></a> of its window weighted gives NaN.</p>
+<p><strong>Fit on the phase circle.</strong> The WCT delay is a phase,
+<span class="math notranslate nohighlight">\(\delta t = \phi / 2\pi f\)</span>, known modulo one period: it wraps once
+<span class="math notranslate nohighlight">\(|dv/v|\, t &gt; 1/(2f)\)</span> (high frequencies, late lags, large changes).
+With <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">auto</span></code> (default) this fit is used
+at the frequencies where a delay within <span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> can wrap
+(<span class="math notranslate nohighlight">\(\epsilon_{max}\, t_{max} f \ge 0.5\)</span>), the Huber fit below
+elsewhere; <code class="docutils literal notranslate"><span class="pre">phasor</span></code> uses it everywhere. dt/t maximises</p>
+<div class="math notranslate nohighlight">
+\[J(\epsilon) = \sum_j w_j^2 \cos\big(2\pi f\, (\delta t_j - \epsilon\, t_j)\big),
+\qquad |\epsilon| \le \epsilon_{max},\]</div>
+<p>the von Mises likelihood of the phases, which needs no unwrapping. We start
+from the Huber fit of the points that do not wrap (Newton from it) and also
+look for the global maximum (grid, 8 steps per wrap, then Newton). The
+global one is kept only if <span class="math notranslate nohighlight">\(J\)</span> is higher by more than the noise of
+the difference, <span class="math notranslate nohighlight">\(\sqrt{\sum w^4}\)</span> times the correlated-samples factor
+below; the factor 1 in front of it is empirical. The result is NaN when the
+maximum is on <span class="math notranslate nohighlight">\(\pm\epsilon_{max}\)</span>, or when the residual phases agree
+much worse than the coherence says (mean cosine below half the mean
+<span class="math notranslate nohighlight">\(\sqrt{R^2}\)</span>): a dv/v beyond <span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> leaves such an
+alias inside the range. Keep the expected dv/v well inside
+<span class="math notranslate nohighlight">\(\pm\epsilon_{max}\)</span>.</p>
+<p>Tests: on synthetics at 2–8 Hz with a 60-period window, dv/v of 1 % was
+recovered at 0.98–1.00 (straight-line fits: ~0). On one dataset (dv/v
+injected into Ridgecrest 1-day CC stacks, 0.5–2 Hz), 0.98 (Huber 0.89); the
+global search alone gave 0.72 there (wrong maxima at low coherence). The
+error is the sandwich estimate (scatter of the score over the curvature of
+<span class="math notranslate nohighlight">\(J\)</span>). Delays of more than 1–2 periods decorrelate the waveforms: the
+coherence, not the fit, then limits the measurement.</p>
+<p><strong>Straight-line fits.</strong> <code class="docutils literal notranslate"><span class="pre">huber</span></code> or <code class="docutils literal notranslate"><span class="pre">ls</span></code>: at each frequency, through the
+origin, with <span class="math notranslate nohighlight">\(w\)</span> as inverse standard deviations (as the MWCS fit);
+<code class="docutils literal notranslate"><span class="pre">huber</span></code> repeats the fit below with the weights multiplied by the Huber
+factor, as in <a class="reference internal" href="008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>:</p>
+<div class="math notranslate nohighlight">
+\[\frac{\delta t}{t}(f) = \frac{\sum_j w_j^2\, t_j\, \delta t_j}{\sum_j w_j^2\, t_j^2},
+\qquad \frac{dv}{v}(f) = -\frac{\delta t}{t}(f).\]</div>
+<p><strong>Why coherence weights and a robust fit.</strong> At low coherence the phase of a
+point is nearly uniform: a delay change moves some points across
+<span class="math notranslate nohighlight">\(\pm\pi\)</span>, so on average they do not follow the change and they pull
+dv/v towards zero. With amplitude weights and least squares, a dv/v injected
+into Ridgecrest 1-day stacks (0.5–2 Hz) was recovered at 0.72 (0.93 on 5-day
+stacks); with coherence weights and the Huber fit, 0.84 (0.98). On
+synthetics both are unbiased (the noise there is not heavy-tailed).</p>
+<p><strong>Error.</strong> The standard error of the slope, scaled by the scatter of the
+residuals (the weights are relative), assumes independent samples. The WCT
+delays are correlated over about</p>
+<div class="math notranslate nohighlight">
+\[\tau = 3.3\,\sqrt{1 + 4 n_t}\; / f\]</div>
+<p>(the wavelet and the time smoothing <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code></a>), so the
+<span class="math notranslate nohighlight">\(n\)</span> samples of the fit hold <span class="math notranslate nohighlight">\(n/(\tau f_s)\)</span> independent ones and
+the error is multiplied by <span class="math notranslate nohighlight">\(\sqrt{\min(\tau f_s, n)}\)</span>. The band value
+of the aggregate step is the mean (median) of the per-frequency errors over
+<span class="math notranslate nohighlight">\(\sqrt{N_f}\)</span>, <span class="math notranslate nohighlight">\(N_f = \ln(f_{max}/f_{min})/0.46\)</span> the number of
+independent frequencies of a Morlet (<span class="math notranslate nohighlight">\(\omega_0 = 6\)</span>) WCT. Both
+constants come from a Monte Carlo calibration (0.1–8 Hz, <span class="math notranslate nohighlight">\(n_t\)</span>
+0.25–5, linear and log grids). With the default Huber fit, reported /
+actual scatter is 0.75–1.1 per frequency and for the band (about 2 at
+2–8 Hz and high SNR: conservative). With the Huber fit, the error is the larger of the
+sandwich error and the least-squares one at the Huber slope. Before 2.0 the
+errors were 5–12 times too small.
+Kernel: <a class="reference internal" href="../core.html#msnoise.core.signal.compute_wct_dtt" title="msnoise.core.signal.compute_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.compute_wct_dtt()</span></code></a>.</p>
+<p><strong>Frequency and depth.</strong> Lower frequencies sample deeper (surface-wave
+sensitivity grows with wavelength): dv/v against frequency separates shallow
+from deeper changes, which is the point of the wavelet method
+(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>).</p>
+<div class="docutils container" id="id4">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-mao2020" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id2">2</a>,<a role="doc-backlink" href="#id3">3</a>)</span>
+<p>Shujuan Mao, Aurélien Mordret, Michel Campillo, Hongjian Fang, and Robert D. van der Hilst. On the measurement of seismic traveltime changes in the time–frequency domain with wavelet cross-spectrum analysis. <em>Geophysical Journal International</em>, 221(1):550–568, 2020. <a class="reference external" href="https://doi.org/10.1093/gji/ggz495">doi:10.1093/gji/ggz495</a>.</p>
+</aside>
+</aside>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="010_compute_wct.html" class="btn btn-neutral float-left" title="Wavelet coherence: delays per frequency" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="010c_plot_wct.html" class="btn btn-neutral float-right" title="Plot: dv/v (wavelet coherence)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 11:47.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

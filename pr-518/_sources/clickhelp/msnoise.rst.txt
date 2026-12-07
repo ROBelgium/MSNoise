@@ -1,0 +1,53 @@
+.. _cli_reference:
+
+Command reference
+=================
+
+Every command, as printed by ``--help``, one page per group. Typing a 1.x command name (``compute_cc``, ``plot dvv``...) prints its 2.x equivalent.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Command
+     - What it does
+   * - :ref:`msnoise … <cli_top>`
+     - Single commands: ``admin``, ``info``, ``new_jobs``, ``populate``, ``reset``, ``scan_archive``
+   * - :ref:`msnoise cc <cli_cc>`
+     - Commands for the "Cross-Correlations" Workflow
+   * - :ref:`msnoise cc dtt <cli_cc_dtt>`
+     - Commands for the "Delay Time / dt/t" Workflow
+   * - :ref:`msnoise config <cli_config>`
+     - This command allows to set a parameter value in the database, show parameter values, or...
+   * - :ref:`msnoise datasource <cli_datasource>`
+     - Where the waveforms are read from (local archive, FDSN, EIDA).
+   * - :ref:`msnoise db <cli_db>`
+     - Commands to interact with the database
+   * - :ref:`msnoise plot <cli_plot>`
+     - Commands to trigger plots (data availability, station map)
+   * - :ref:`msnoise plugin <cli_plugin>`
+     - Commands added by the plugins listed in global.plugins.
+   * - :ref:`msnoise project <cli_project>`
+     - Commands for exporting and importing MSNoise project archives.
+   * - :ref:`msnoise qc <cli_qc>`
+     - Commands for computing PSD, RMS, etc...
+   * - :ref:`msnoise station <cli_station>`
+     - Add, list, change and remove stations.
+   * - :ref:`msnoise utils <cli_utils>`
+     - Command group for smaller tools
+
+.. toctree::
+   :hidden:
+
+   single-commands
+   group-cc
+   group-cc-dtt
+   group-config
+   group-datasource
+   group-db
+   group-plot
+   group-plugin
+   group-project
+   group-qc
+   group-station
+   group-utils
