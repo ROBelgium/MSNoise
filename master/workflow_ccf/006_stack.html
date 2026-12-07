@@ -191,12 +191,12 @@ labels), <a class="reference internal" href="../notebooks/nb_unit_03_stacking.ht
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id8">
-<div class="graphviz"><object data="../_images/graphviz-9bdd87b929e0f5e99c355bad5f30e9d6eae66e36.svg" type="image/svg+xml" class="graphviz">
+<figure class="align-center" id="id9">
+<div class="graphviz"><object data="../_images/graphviz-2b5d7b106585afc53915cf8fc2c0ae114b57cc9e.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_mov.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Add the earlier days the longest window needs (and margins for the Wiener filter); Read the daily (or per-window, keep_all) CCFs; wienerfilt?; Wiener filter on the CCFs (lag × day); each moving stack (window, step); window = step?; Mean over consecutive windows; Rolling stack over the window (stack_method), sampled every step; Drop the labels of the added days; Write the stacks; Mark Done, create the reference and dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>For each window, the daily CCFs (or the per-window CCFs with
@@ -208,7 +208,7 @@ label <span class="math notranslate nohighlight">\(t\)</span> is</p>
 <p>so a label is the end of its window (<a class="reference internal" href="../workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>); one stack
 every step.</p>
 <p><strong>Wiener filter</strong> (<a class="reference internal" href="../config_reference.html#confval-stack.wienerfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wienerfilt</span></code></a>, Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2011" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>;
-SVD variant: Moreau <em>et al.</em><a class="footnote-reference brackets" href="#footcite-moreau2017" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>). Before stacking, the image of the CCFs
+related: the SVD-based filter of Moreau <em>et al.</em><a class="footnote-reference brackets" href="#footcite-moreau2017" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, not implemented). Before stacking, the image of the CCFs
 <span class="math notranslate nohighlight">\(d(t_j, \tau)\)</span> (date × lag) is filtered with an adaptive 2-D Wiener
 filter over a box of <span class="math notranslate nohighlight">\(M \times N\)</span> samples
 (<a class="reference internal" href="../config_reference.html#confval-stack.wiener_mlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wiener_mlen</span></code></a> × <a class="reference internal" href="../config_reference.html#confval-stack.wiener_nlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wiener_nlen</span></code></a>):</p>
@@ -298,20 +298,19 @@ raising to the power <span class="math notranslate nohighlight">\(v\)</span> yie
 <p>The final stack is:</p>
 <div class="math notranslate nohighlight">
 \[s(t) = \frac{1}{N} \sum_{j=1}^{N} d_j(t) \cdot w(t)\]</div>
-<p>Because coherence is assessed independently at each frequency, tf-PWS is
-more sensitive to narrow-band coherent arrivals than time-domain PWS.
-Romero and Schimmel<a class="footnote-reference brackets" href="#footcite-romero2018" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> demonstrate this advantage for noise
-autocorrelations targeting shallow P-wave reflections (3–18 Hz), where
-amplitude-based transients from Pyrenean seismicity would otherwise corrupt
-the CCGN result.</p>
+<p>The weights of all scales are averaged into one weight per lag (see the
+notes of <code class="xref py py-func docutils literal notranslate"><span class="pre">tfpws_stack()</span></code>): this implementation
+cannot keep one band while suppressing another, so it is a scale-averaged
+PWS rather than the full time-frequency weighting of
+Schimmel and Gallart<a class="footnote-reference brackets" href="#footcite-schimmel2007" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. Romero and Schimmel<a class="footnote-reference brackets" href="#footcite-romero2018" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> used tf-PWS for
+autocorrelations at 3–18 Hz.</p>
 <p>Practical notes:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">tfpws_nscales</span></code> (default 20): more scales improve frequency resolution
 but increase memory and compute time proportionally.
 Memory scales as <span class="math notranslate nohighlight">\(O(N \times A \times T)\)</span> complex128.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pws_power</span></code> is shared with the <code class="docutils literal notranslate"><span class="pre">pws</span></code> method (default 2).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">freqmin</span></code> / <code class="docutils literal notranslate"><span class="pre">freqmax</span></code> are taken automatically from the parent filter
-configset — no extra configuration is needed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">freqmin</span></code> and <code class="docutils literal notranslate"><span class="pre">freqmax</span></code> come from the filter set above this stack.</p></li>
 </ul>
 </section>
 <section id="comparison">
@@ -347,13 +346,13 @@ configset — no extra configuration is needed.</p></li>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tfpws</span></code></p></td>
 <td><p>Low</p></td>
-<td><p>High</p></td>
+<td><p>Scale-averaged</p></td>
 <td><p>Moderate</p></td>
-<td><p>Narrow-band targets, autocorrelations</p></td>
+<td><p>Not validated</p></td>
 </tr>
 </tbody>
 </table>
-<div class="docutils container" id="id7">
+<div class="docutils container" id="id8">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-hadziioannou2011" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
@@ -368,11 +367,12 @@ configset — no extra configuration is needed.</p></li>
 <p>M. Schimmel and H. Paulssen. Noise reduction and detection of weak, coherent signals through phase-weighted stacks. <em>Geophysical Journal International</em>, 130(2):497–505, 1997. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.1997.tb05664.x">doi:10.1111/j.1365-246X.1997.tb05664.x</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-schimmel2007" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">4</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id5">1</a>,<a role="doc-backlink" href="#id6">2</a>)</span>
 <p>M. Schimmel and J. Gallart. Frequency-dependent phase coherence for noise suppression in seismic array data. <em>Journal of Geophysical Research</em>, 112(B4):B04303, 2007. <a class="reference external" href="https://doi.org/10.1029/2006JB004680">doi:10.1029/2006JB004680</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-romero2018" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">5</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">5</a><span class="fn-bracket">]</span></span>
 <p>Paula Romero and Martin Schimmel. Mapping the basement of the Ebro basin in Spain with seismic ambient noise autocorrelations. <em>Journal of Geophysical Research: Solid Earth</em>, 123(6):5052–5067, 2018. <a class="reference external" href="https://doi.org/10.1029/2018JB015498">doi:10.1029/2018JB015498</a>.</p>
 </aside>
 </aside>
@@ -393,7 +393,7 @@ configset — no extra configuration is needed.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 03:10.
+      <span class="lastupdated">Last updated on 2026-12-07 03:28.
       </span></p>
   </div>
 

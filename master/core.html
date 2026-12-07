@@ -2931,8 +2931,9 @@ local mean is not pulled towards zero at segment/lag ends.</p>
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wiener_filt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">M</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'scipy'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row_spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segment_by_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wiener_filt" title="Link to this definition"></a></dt>
 <dd><p>Apply a 2-D Wiener filter to the CCF dataset, segment by segment.</p>
 <p>Denoising of the (time × lag) CCF matrix with an adaptive 2-D Wiener
-filter, following Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2011" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>; see also the
-SVD-based Wiener filter of Moreau <em>et al.</em><a class="footnote-reference brackets" href="#footcite-moreau2017" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>.</p>
+filter (local adaptive Wiener, as <code class="docutils literal notranslate"><span class="pre">scipy.signal.wiener</span></code>), following
+Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2011" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>; related, not implemented: the SVD-based
+Wiener filter of Moreau <em>et al.</em><a class="footnote-reference brackets" href="#footcite-moreau2017" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>.</p>
 <p>Operates only on continuous (non-NaN) segments of the time axis to avoid
 smearing across data gaps.</p>
 <dl class="field-list simple">
@@ -3336,7 +3337,9 @@ amplitudes.</p>
 <p>Replaces the former dependency on the unmaintained <code class="docutils literal notranslate"><span class="pre">phasecorr</span></code> package
 with a self-contained translation of the FFT-accelerated <code class="docutils literal notranslate"><span class="pre">pcc2_set</span></code>
 routine from FastPCC (Ventosa <em>et al.</em><a class="footnote-reference brackets" href="#footcite-ventosa2019" id="id18" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>; Ventosa and Schimmel<a class="footnote-reference brackets" href="#footcite-ventosa2023" id="id19" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a>).</p>
-<p><strong>Algorithm</strong> (matches FastPCC <code class="docutils literal notranslate"><span class="pre">pcc2_set</span></code>):</p>
+<p><strong>Algorithm</strong> (as FastPCC <code class="docutils literal notranslate"><span class="pre">pcc2_set</span></code>, but with the conjugate on the
+first trace, the MSNoise CC convention: the lags are the mirror of
+FastPCC’s):</p>
 <ol class="arabic simple">
 <li><p>Compute the amplitude-normalised analytic signal (phase signal)
 <code class="docutils literal notranslate"><span class="pre">φ[n]</span> <span class="pre">=</span> <span class="pre">X_a[n]</span> <span class="pre">/</span> <span class="pre">|X_a[n]|</span></code> for each trace — amplitude information
@@ -5356,7 +5359,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 03:10.
+      <span class="lastupdated">Last updated on 2026-12-07 03:28.
       </span></p>
   </div>
 

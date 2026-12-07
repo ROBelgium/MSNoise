@@ -154,7 +154,7 @@
 <li><p><strong>What the AC of pure noise looks like.</strong> Anything stable in it (filter ringing, for instance) is a coda that does not come from the medium, and dv/v measured on it means nothing.</p></li>
 <li><p><strong>How stable the coda is from day to day.</strong> A few transients (earthquakes, glitches) dominate a classic CC; the phase cross-correlation (PCC, Schimmel 1999) weighs every sample alike.</p></li>
 </ol>
-<p>The traces here are random noise, so the right answer is known: no stable coda.</p>
+<p>The traces here are random noise, so the right answer is known: no stable coda, unless the noise source itself has a peaked spectrum (section 3).</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -289,9 +289,45 @@ PCC with transients: day-to-day X -0.00   coda / zero-lag energy 4e-05
 </div>
 <p>Neither shows a stable coda (it is noise). The coda energy of the CC doubles with the transients; the PCC keeps the floor of plain noise. On real data the transients differ from day to day, so the CC coda does too.</p>
 </section>
-<section id="3-·-On-real-data">
-<h2>3 · On real data<a class="headerlink" href="#3-·-On-real-data" title="Link to this heading"></a></h2>
-<p>Ridgecrest (CI network, five stations, 0.5–2 Hz, June–July 2019), with a synthetic dv/v injected into the 1-day stacks before the M6.4 event:</p>
+<section id="3-·-A-peaked-source-spectrum">
+<h2>3 · A peaked source spectrum<a class="headerlink" href="#3-·-A-peaked-source-spectrum" title="Link to this heading"></a></h2>
+<p>Same white noise, through a narrow resonance at 1 Hz (a peaked source, a pump, a resonance of the site) before the band-pass. The autocorrelation is the transform of the power spectrum, so a peak in the spectrum is a stable coda, whatever the medium does.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">peak</span> <span class="o">=</span> <span class="n">butter</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">1.05</span><span class="p">],</span> <span class="n">btype</span><span class="o">=</span><span class="s2">"band"</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"sos"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">day_peaked</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">kind</span><span class="p">):</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">acc</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nwin</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">sosfilt</span><span class="p">(</span><span class="n">sos</span><span class="p">,</span> <span class="n">sosfilt</span><span class="p">(</span><span class="n">peak</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">N</span><span class="p">))</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">N</span><span class="p">))</span>
+        <span class="n">acc</span> <span class="o">=</span> <span class="n">acc</span> <span class="o">+</span> <span class="p">(</span><span class="n">ac_pcc</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"PCC"</span> <span class="k">else</span> <span class="n">ac_cc</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">acc</span> <span class="o">/</span> <span class="n">nwin</span>
+
+
+<span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"PCC"</span><span class="p">):</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">E</span> <span class="o">=</span> <span class="n">coda_stats</span><span class="p">(</span><span class="n">day_peaked</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">kind</span><span class="p">),</span> <span class="n">day_peaked</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">kind</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">:</span><span class="s2">3s</span><span class="si">}</span><span class="s2"> peaked source: day-to-day X </span><span class="si">{</span><span class="n">X</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+CC  peaked source: day-to-day X  0.99
+PCC peaked source: day-to-day X  0.99
+</pre></div></div>
+</div>
+<p>The coda is the same every day for both: it belongs to the source, not the medium, and a slow drift of that peak would look like a dv/v. Look at the spectra of the raw data before trusting an autocorrelation coda.</p>
+</section>
+<section id="4-·-On-real-data">
+<h2>4 · On real data<a class="headerlink" href="#4-·-On-real-data" title="Link to this heading"></a></h2>
+<p>One example: Ridgecrest (CI network, five stations, 0.5–2 Hz, June–July 2019). A synthetic dv/v (sine, 0.3 %) was injected into the 1-day stacks before the M6.4 event, by stretching the stacks: this tests the measurement on real noise levels, not the processing that made the stacks.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>AC, lags 5–35 s</p></th>
@@ -302,13 +338,7 @@ PCC with transients: day-to-day X -0.00   coda / zero-lag energy 4e-05
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>classic CC, order 4</p></td>
-<td><p>0.19–0.28</p></td>
-<td><p>poor</p></td>
-<td><p>poor</p></td>
-<td><p>poor</p></td>
-</tr>
-<tr class="row-odd"><td><p>PCC, order 4</p></td>
+<tr class="row-even"><td><p>PCC, order 4</p></td>
 <td><p>0.89</p></td>
 <td><p>0.94</p></td>
 <td><p>1.00</p></td>
@@ -316,7 +346,7 @@ PCC with transients: day-to-day X -0.00   coda / zero-lag energy 4e-05
 </tr>
 </tbody>
 </table>
-<p>(recovered fraction of the injected dv/v). The classic-CC ACs are limited by their signal-to-noise ratio: starting the window later did not help the 1-day stacks.</p>
+<p>(recovered fraction of the injected dv/v). The classic-CC codas correlated at 0.19–0.28 with their reference. The classic-CC ACs are limited by their signal-to-noise ratio: starting the window later did not help the 1-day stacks.</p>
 </section>
 <section id="Try-it">
 <h2>Try it<a class="headerlink" href="#Try-it" title="Link to this heading"></a></h2>
@@ -340,7 +370,7 @@ PCC with transients: day-to-day X -0.00   coda / zero-lag energy 4e-05
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 03:10.
+      <span class="lastupdated">Last updated on 2026-12-07 03:28.
       </span></p>
   </div>
 
