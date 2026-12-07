@@ -1,0 +1,399 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reproducible Papers client (MRP) &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="How-to recipes" href="how_tos.html" />
+    <link rel="prev" title="Unified project access (MSNoiseProject)" href="project.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Reproducible Papers client (MRP)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#browsing-available-papers">Browsing available papers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#loading-a-paper">Loading a paper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#cache-management">Cache management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#contributing-a-paper">Contributing a paper</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Reproducible Papers client (MRP)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/papers.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-msnoise.papers">
+<span id="reproducible-papers-client-mrp"></span><span id="msnoise-papers"></span><h1>Reproducible Papers client (MRP)<a class="headerlink" href="#module-msnoise.papers" title="Link to this heading"></a></h1>
+<p>MSNoise Reproducible Papers (MRP) client.</p>
+<p>Provides programmatic access to the <a class="reference external" href="https://github.com/ROBelgium/MSNoise_Reproducible_Papers">MSNoise Reproducible Papers</a> registry — a
+curated collection of <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> files and optional data bundles that
+reproduce published studies using MSNoise.</p>
+<p>Quick start:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.papers</span><span class="w"> </span><span class="kn">import</span> <span class="n">MRP</span>
+
+<span class="n">mrp</span> <span class="o">=</span> <span class="n">MRP</span><span class="p">()</span>
+<span class="n">mrp</span><span class="o">.</span><span class="n">list_papers</span><span class="p">()</span>
+
+<span class="n">paper</span> <span class="o">=</span> <span class="n">mrp</span><span class="o">.</span><span class="n">get_paper</span><span class="p">(</span><span class="s2">"2016_DePlaen_PitonDeLaFournaise"</span><span class="p">)</span>
+<span class="n">paper</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+
+<span class="c1"># Downloads the archive on first call; cached locally afterwards.</span>
+<span class="n">project</span> <span class="o">=</span> <span class="n">paper</span><span class="o">.</span><span class="n">get_project</span><span class="p">(</span><span class="s2">"stack"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"stack"</span><span class="p">):</span>
+    <span class="n">ds</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The returned <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a> is identical to one
+obtained via <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject.from_archive" title="msnoise.project.MSNoiseProject.from_archive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_archive()</span></code></a> — all
+<code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods work without a database connection.</p>
+<section id="browsing-available-papers">
+<h2>Browsing available papers<a class="headerlink" href="#browsing-available-papers" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="#msnoise.papers.MRP.list_papers" title="msnoise.papers.MRP.list_papers"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MRP.list_papers()</span></code></a> prints a table of all papers in the registry:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mrp</span> <span class="o">=</span> <span class="n">MRP</span><span class="p">()</span>
+<span class="n">mrp</span><span class="o">.</span><span class="n">list_papers</span><span class="p">()</span>
+<span class="c1"># ID                                    Year  Net       Levels          ✓</span>
+<span class="c1"># 2016_DePlaen_PitonDeLaFournaise       2016  PF......  stack, dvv      ✅</span>
+</pre></div>
+</div>
+</section>
+<section id="loading-a-paper">
+<h2>Loading a paper<a class="headerlink" href="#loading-a-paper" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">paper</span> <span class="o">=</span> <span class="n">mrp</span><span class="o">.</span><span class="n">get_paper</span><span class="p">(</span><span class="s2">"2016_DePlaen_PitonDeLaFournaise"</span><span class="p">)</span>
+<span class="n">paper</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+<span class="c1"># Paper:   2016_DePlaen_PitonDeLaFournaise</span>
+<span class="c1"># journal_abbrev: GRL</span>
+<span class="c1"># ...</span>
+<span class="c1"># bundle_levels_available: ['stack', 'dvv']</span>
+</pre></div>
+</div>
+<p>Papers with multiple datasets (e.g. two volcanoes) expose multiple project
+files.  Pass <code class="docutils literal notranslate"><span class="pre">project=</span></code> to disambiguate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">paper</span> <span class="o">=</span> <span class="n">mrp</span><span class="o">.</span><span class="n">get_paper</span><span class="p">(</span><span class="s2">"2023_Yates_PitonRuapehu"</span><span class="p">)</span>
+<span class="n">project_pdf</span>     <span class="o">=</span> <span class="n">paper</span><span class="o">.</span><span class="n">get_project</span><span class="p">(</span><span class="s2">"dvv"</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="s2">"pdf"</span><span class="p">)</span>
+<span class="n">project_ruapehu</span> <span class="o">=</span> <span class="n">paper</span><span class="o">.</span><span class="n">get_project</span><span class="p">(</span><span class="s2">"dvv"</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="s2">"ruapehu"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="cache-management">
+<h2>Cache management<a class="headerlink" href="#cache-management" title="Link to this heading"></a></h2>
+<p>Downloaded archives are stored in the platform user-cache directory
+(<code class="docutils literal notranslate"><span class="pre">~/.cache/msnoise-mrp/</span></code> on Linux).  To free space:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mrp</span><span class="o">.</span><span class="n">clear_cache</span><span class="p">(</span><span class="s2">"2016_DePlaen_PitonDeLaFournaise"</span><span class="p">)</span>  <span class="c1"># one paper</span>
+<span class="n">mrp</span><span class="o">.</span><span class="n">clear_cache</span><span class="p">()</span>                                    <span class="c1"># all archives</span>
+</pre></div>
+</div>
+<p>Registry metadata and small paper files are never deleted by
+<a class="reference internal" href="#msnoise.papers.MRP.clear_cache" title="msnoise.papers.MRP.clear_cache"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MRP.clear_cache()</span></code></a>.  To force a fresh registry download:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mrp</span> <span class="o">=</span> <span class="n">MRP</span><span class="p">(</span><span class="n">force_refresh</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="contributing-a-paper">
+<h2>Contributing a paper<a class="headerlink" href="#contributing-a-paper" title="Link to this heading"></a></h2>
+<p>See the <a class="reference external" href="https://github.com/ROBelgium/MSNoise_Reproducible_Papers/blob/main/CONTRIBUTING.md">CONTRIBUTING guide</a>
+in the registry repository.  In brief:</p>
+<ol class="arabic simple">
+<li><p>Fork the repo, create <code class="docutils literal notranslate"><span class="pre">papers/&lt;YYYY_Author_Title&gt;/</span></code></p></li>
+<li><p>Add <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">citation.bib</span></code>, <code class="docutils literal notranslate"><span class="pre">meta.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">README.md</span></code></p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/update_registry.py</span> <span class="pre">&amp;&amp;</span> <span class="pre">python</span> <span class="pre">scripts/update_readme.py</span></code></p></li>
+<li><p>Open a PR — CI validates schemas and runs <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span></code> on every
+<code class="docutils literal notranslate"><span class="pre">project*.yaml</span></code></p></li>
+</ol>
+</section>
+<dl class="py exception">
+<dt class="sig sig-object py" id="msnoise.papers.LevelNotAvailable">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.papers.</span></span><span class="sig-name descname"><span class="pre">LevelNotAvailable</span></span><a class="headerlink" href="#msnoise.papers.LevelNotAvailable" title="Link to this definition"></a></dt>
+<dd><p>Raised when a requested bundle level is absent from <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code>.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="msnoise.papers.AmbiguousProject">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.papers.</span></span><span class="sig-name descname"><span class="pre">AmbiguousProject</span></span><a class="headerlink" href="#msnoise.papers.AmbiguousProject" title="Link to this definition"></a></dt>
+<dd><p>Raised when a paper has multiple project files and no <code class="docutils literal notranslate"><span class="pre">project=</span></code> kwarg
+was supplied to <a class="reference internal" href="#msnoise.papers.MRPPaper.get_project" title="msnoise.papers.MRPPaper.get_project"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MRPPaper.get_project()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.papers.MRP">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.papers.</span></span><span class="sig-name descname"><span class="pre">MRP</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/2.7/library/constants.html#None" title="(in Python v2.7)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_refresh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#bool" title="(in Python v2.7)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.papers.MRP" title="Link to this definition"></a></dt>
+<dd><p>Client for the MSNoise Reproducible Papers registry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cache_dir</strong> – Local directory used to cache downloaded files.
+Defaults to the platform user-cache directory for
+<code class="docutils literal notranslate"><span class="pre">&quot;msnoise-mrp&quot;</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">~/.cache/msnoise-mrp</span></code>
+on Linux).</p></li>
+<li><p><strong>force_refresh</strong> – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, re-download <code class="docutils literal notranslate"><span class="pre">registry.yaml</span></code> even if
+a cached copy exists.  Downloaded paper archives are
+<em>never</em> re-downloaded; use <a class="reference internal" href="#msnoise.papers.MRP.clear_cache" title="msnoise.papers.MRP.clear_cache"><code class="xref py py-meth docutils literal notranslate"><span class="pre">clear_cache()</span></code></a> to
+force a fresh download.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.papers.MRP.list_papers">
+<span class="sig-name descname"><span class="pre">list_papers</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/constants.html#None" title="(in Python v2.7)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#msnoise.papers.MRP.list_papers" title="Link to this definition"></a></dt>
+<dd><p>Pretty-print a table of available papers.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.papers.MRP.get_paper">
+<span class="sig-name descname"><span class="pre">get_paper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paper_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.papers.MRPPaper" title="msnoise.papers.MRPPaper"><span class="pre">MRPPaper</span></a></span></span><a class="headerlink" href="#msnoise.papers.MRP.get_paper" title="Link to this definition"></a></dt>
+<dd><p>Fetch a paper’s metadata and return an <a class="reference internal" href="#msnoise.papers.MRPPaper" title="msnoise.papers.MRPPaper"><code class="xref py py-class docutils literal notranslate"><span class="pre">MRPPaper</span></code></a> object.</p>
+<p>Downloads <code class="docutils literal notranslate"><span class="pre">project*.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">meta.yaml</span></code>, and <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code>
+(if present) from the registry into the local cache.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>paper_id</strong> – Folder name in the registry, e.g.
+<code class="docutils literal notranslate"><span class="pre">&quot;2016_DePlaen_PitonDeLaFournaise&quot;</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>KeyError</strong> – if <em>paper_id</em> is not listed in the registry.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.papers.MRP.clear_cache">
+<span class="sig-name descname"><span class="pre">clear_cache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paper_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/2.7/library/constants.html#None" title="(in Python v2.7)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/constants.html#None" title="(in Python v2.7)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#msnoise.papers.MRP.clear_cache" title="Link to this definition"></a></dt>
+<dd><p>Delete downloaded archives from the local cache.</p>
+<p>Registry cache (<code class="docutils literal notranslate"><span class="pre">registry.yaml</span></code>) and metadata files are <em>never</em>
+deleted — only <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> archives.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>paper_id</strong> – Delete archives for this paper only.  <code class="docutils literal notranslate"><span class="pre">None</span></code>
+(default) deletes all paper archives.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.papers.MRPPaper">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.papers.</span></span><span class="sig-name descname"><span class="pre">MRPPaper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paper_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mrp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#msnoise.papers.MRP" title="msnoise.papers.MRP"><span class="pre">MRP</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.papers.MRPPaper" title="Link to this definition"></a></dt>
+<dd><p>Represents a single paper in the MRP registry.</p>
+<p>Not constructed directly — obtain via <a class="reference internal" href="#msnoise.papers.MRP.get_paper" title="msnoise.papers.MRP.get_paper"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MRP.get_paper()</span></code></a>.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.papers.MRPPaper.project_yaml">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">project_yaml</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/2.7/library/stdtypes.html#dict" title="(in Python v2.7)"><span class="pre">dict</span></a></span><a class="headerlink" href="#msnoise.papers.MRPPaper.project_yaml" title="Link to this definition"></a></dt>
+<dd><p>The raw parsed <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> for the default project.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.papers.MRPPaper.projects">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">projects</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/2.7/library/stdtypes.html#dict" title="(in Python v2.7)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#msnoise.papers.MRPPaper.projects" title="Link to this definition"></a></dt>
+<dd><p>Map of project name → absolute path to <code class="docutils literal notranslate"><span class="pre">project*.yaml</span></code> in cache.</p>
+<p>A paper with a single <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> has key <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>.
+Papers with multiple datasets have keys like <code class="docutils literal notranslate"><span class="pre">&quot;pdf&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ruapehu&quot;</span></code>,
+derived from <code class="docutils literal notranslate"><span class="pre">project_&lt;name&gt;.yaml</span></code> filenames.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.papers.MRPPaper.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/constants.html#None" title="(in Python v2.7)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#msnoise.papers.MRPPaper.info" title="Link to this definition"></a></dt>
+<dd><p>Print metadata for this paper.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.papers.MRPPaper.get_project">
+<span class="sig-name descname"><span class="pre">get_project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="project.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><span class="pre">msnoise.project.MSNoiseProject</span></a></span></span><a class="headerlink" href="#msnoise.papers.MRPPaper.get_project" title="Link to this definition"></a></dt>
+<dd><p>Download archive(s) for <em>level</em> and return an <a class="reference internal" href="project.html#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a>.</p>
+<p>Archives are downloaded once and cached permanently; subsequent calls
+return immediately (or skip already-extracted levels).  Use
+<a class="reference internal" href="#msnoise.papers.MRP.clear_cache" title="msnoise.papers.MRP.clear_cache"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MRP.clear_cache()</span></code></a> to force a fresh download.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>level</strong> – Entry level(s) to download.  Pass a single string
+(e.g. <code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code>), a list (<code class="docutils literal notranslate"><span class="pre">[&quot;stack&quot;,</span> <span class="pre">&quot;dvv&quot;]</span></code>), or
+<code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> to download every level in <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code>.
+All archives are extracted into the <strong>same</strong> directory.</p></li>
+<li><p><strong>project</strong> – Project name for papers with multiple datasets.
+Omit (or <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>) for single-project papers.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#msnoise.papers.LevelNotAvailable" title="msnoise.papers.LevelNotAvailable"><strong>LevelNotAvailable</strong></a> – if a requested level is absent.</p></li>
+<li><p><a class="reference internal" href="#msnoise.papers.AmbiguousProject" title="msnoise.papers.AmbiguousProject"><strong>AmbiguousProject</strong></a> – if multiple projects exist and <em>project</em> was
+not specified.</p></li>
+<li><p><strong>FileNotFoundError</strong> – if no <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code> exists.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="project.html" class="btn btn-neutral float-left" title="Unified project access (MSNoiseProject)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="how_tos.html" class="btn btn-neutral float-right" title="How-to recipes" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 12:01.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
