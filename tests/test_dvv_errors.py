@@ -200,3 +200,17 @@ def test_mwcs_dtt_ignores_nan_window():
     f = mwcs_dtt_fit(M, E, C, t, start=10, width=25, wlen=6.0, mincoh=0.5,
                      maxerr=1e9, maxdtt=0.1)
     assert f["m0"][0] == pytest.approx(0.001, rel=1e-6)
+
+
+def test_mwcs_dtt_intercept_errors_match_scatter(stacks):
+    """The slope error with intercept (em) is calibrated like em0, on the
+    mean squared error. (median(em) / std(m) is not a calibration: the
+    errors of rows with few windows are large, and so is their scatter.)"""
+    from msnoise.core.compute import mwcs_dtt_fit, mwcs_windows
+    g, curs = stacks
+    t, M, E, C = mwcs_windows(curs, g, BAND[0], BAND[1], FS, TAXIS[0], 6.0, 1.0)
+    f = mwcs_dtt_fit(M, E, C, t, start=L, width=W, wlen=6.0, mincoh=0.65,
+                     maxerr=1e9, maxdtt=0.1)
+    for k in ("m", "m0"):
+        ratio = np.nanmean(f["e" + k] ** 2) / np.nanvar(f[k])
+        assert 0.7 < ratio < 1.4, (k, ratio)        # m 1.02, m0 1.00

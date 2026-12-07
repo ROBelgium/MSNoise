@@ -386,14 +386,23 @@ def _rule_mwcs(p, names, ctx):
                          f"Use mwcs_wlen ≥ {3 / fmin:g} s (and dtt_width ≥ 3 "
                          f"windows), or a higher band.",
                          st[:1], ("mwcs.mwcs_wlen", "mwcs.freqmin")))
-    if wlen and fmin and fmax and (fmax - fmin) * wlen < 3:
-        out.append(Issue("warning", "mwcs.bandwidth",
+    # K = (fmax - fmin) * wlen independent frequencies per window. Monte
+    # Carlo (0.5-2 and 2-8 Hz, SNR 1 and 3): K < 2.5, dv/v 0.15-0.77 of the
+    # truth and dt/t errors 1.5-20x too small (cycle skips the window errors
+    # do not see); K 3-4.5, dv/v 0.74-0.95; K >= 5, 0.95-1.0.
+    K = (fmax - fmin) * wlen if (wlen and fmin and fmax) else None
+    if K is not None and K < 5:
+        bad = K < 2.5
+        out.append(Issue("error" if bad else "warning", "mwcs.bandwidth",
                          f"Band {fmin:g}–{fmax:g} Hz × mwcs_wlen {wlen:g} s = "
-                         f"{(fmax - fmin) * wlen:.1g} independent frequencies: "
-                         f"the coherence of pure noise often passes dtt_mincoh, "
-                         f"the errors are too small and dv/v is underestimated "
-                         f"(0.6–0.7 on synthetics below 2).",
-                         f"Use mwcs_wlen ≥ {3 / (fmax - fmin):.3g} s or a wider band.",
+                         f"{K:.2g} independent frequencies per window: "
+                         + ("the window delays skip cycles, dv/v is a fraction "
+                            "of the true one (0.15–0.8 on synthetics below 2.5) "
+                            "and its errors are 1.5–20× too small."
+                            if bad else
+                            "dv/v is underestimated at low SNR (0.75–0.95 on "
+                            "synthetics at 3–4.5, SNR 1–3; 0.95–1 from 5)."),
+                         f"Use mwcs_wlen ≥ {5 / (fmax - fmin):.3g} s or a wider band.",
                          st[:1], ("mwcs.mwcs_wlen", "mwcs.freqmin", "mwcs.freqmax")))
     if wlen and step and step > wlen / 2:
         out.append(Issue("warning", "mwcs.step",
