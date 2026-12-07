@@ -79,7 +79,12 @@ that of MWCS on the same data, and the errors 0.5–0.8 of the scatter. With
 30 s the scatter is that of MWCS (1.2 times at 0.5–2 Hz) and the errors
 0.8–1.2 of the scatter. A long window at high frequency means larger
 delays in periods: the phase-circle fit (``wct_fit = auto``) handles them
-up to about one period.
+up to about one period. The calibrated delays (:mod:`msnoise.s08_compute_wct`)
+wrap every :math:`\kappa / f` instead of :math:`1/f`; the fit assumes
+:math:`1/f`, so a wrapped delay at a band edge (:math:`\kappa` up to 0.85
+or 1.16) is slightly off. On noise-free synthetics at 2–8 Hz with a 0.5 %
+dv/v (1.8 periods at 8 Hz) the dv/v at 8 Hz was 0.83 with or without the
+calibration.
 
 **Weights.** The cross-wavelet amplitude, log-scaled to [0, 1]
 (:footcite:t:`Mao2020`), times a coherence weight (as the MWCS weights):
