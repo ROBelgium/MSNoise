@@ -172,6 +172,14 @@ coherence lost to a waveform change is not noise. Below SNR 1 (mean window
 coherence below about 0.7), read dv/v amplitudes as 0.8–0.95 of the true
 ones.
 
+**Noisy reference.** With independent noise in the reference too
+(reference SNR 2, 5, 10), the table above holds within 0.01 for reference
+SNR 5 and 10; at 2 it drops by up to 0.01 at SNR 1 and above, 0.01–0.05
+at SNR 0.5 (``m0``; ``m``: 0.03 and 0.07 at 0.1–1 Hz). ``em0`` and ``em`` include the
+reference noise (reported / actual 1.1–2.0, offset included), but the
+reference noise is common to all moving stacks: it shifts the whole dv/v
+curve of the pair (:ref:`step_refstack`, *Noise in the reference*).
+
 **Physics.** The linear growth of :math:`\delta t` with lag assumes a
 velocity change that is the same everywhere the coda waves travel. A local
 change gives a delay growing with the time the waves spend in the changed

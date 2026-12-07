@@ -168,6 +168,14 @@ errors 0.76 of it. No correction is applied: keep ``wct_maxdtt`` well above
 the expected dv/v, and at SNR below 1 read low-frequency dv/v amplitudes
 as about 0.9 of the true ones. MWCS: :ref:`step_mwcs_dtt`.
 
+**Noisy reference.** With independent noise in the reference too
+(reference SNR 2, 5, 10), the table above holds within 0.01–0.02; at
+reference SNR 2 and 0.1–1 Hz it drops by 0.02 at SNR 1. The error includes
+the reference noise (reported / actual 0.9–2.0, offset included, as with a
+noiseless reference), but the reference noise is common to all moving
+stacks: it shifts the whole dv/v curve of the pair (:ref:`step_refstack`,
+*Noise in the reference*).
+
 **Straight-line fits.** ``huber`` or ``ls``: at each frequency, through the
 origin, with :math:`w` as inverse standard deviations (as the MWCS fit);
 ``huber`` repeats the fit below with the weights multiplied by the Huber
