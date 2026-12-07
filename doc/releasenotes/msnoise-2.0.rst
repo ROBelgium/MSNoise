@@ -145,7 +145,7 @@ Highlights
   labelled at the end of its window; the daily stack of 2024-01-01 is
   labelled 2024-01-02 00:00 (1.x: 2024-01-01), so 2.0 series are one day
   later than 1.x ones. See :ref:`concepts_time_labels`.
-- **Autocorrelations** (IMPACT on AC errors): with ``*_sides = both``,
+- **Autocorrelations on one lag side** (IMPACT on AC errors): with ``*_sides = both``,
   MWCS, stretching and WCT use the positive lags only; both sides are the
   same samples, so the errors were √2 too small.
 - **Fixes from a code review**: the network weighted mean no longer counts
