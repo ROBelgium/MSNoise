@@ -64,282 +64,172 @@ How it works
 Why the correlation of noise gives the waves between two stations, and what
 that assumes: :ref:`physics`.
 
-The worker operates on 2-D arrays of shape ``(n_stations, N)`` — one row per
-pre-processed trace, one column per sample — and processes all station pairs
-simultaneously for each time window.  Two independent correlation algorithms
-are available:
+Each time window holds all the traces of the day, one row per trace. For
+each filter, we compute the correlations of all the requested pairs. Two
+algorithms are available, set separately for station pairs
+(:confval:`cc.cc_type`), autocorrelations
+(:confval:`cc.cc_type_single_station_AC`) and cross-components of one
+station (:confval:`cc.cc_type_single_station_SC`): the classic
+cross-correlation (CC) and the phase cross-correlation (PCC).
 
-* **CC** — classic Generalised Normalised Cross-Correlation (GNCC), computed
-  in the frequency domain via FFT (see `Cross-Correlation (CC)`_ below).
-* **PCC** — Phase Cross-Correlation v2 (PCC2), a transient-robust
-  alternative that operates in the time domain before taking any FFT (see
-  `Phase Cross-Correlation (PCC2)`_ below).
-
-The algorithm is selected per correlation mode through three independent
-configuration parameters: ``cc_type`` (inter-station CC),
-``cc_type_single_station_AC`` (auto-correlation) and
-``cc_type_single_station_SC`` (same-station cross-component).
-
-
-Cross-Correlation (CC)
+Cross-correlation (CC)
 ~~~~~~~~~~~~~~~~~~~~~~
 
 The classic ambient-noise cross-correlation (:footcite:t:`ShapiroCampillo2004`;
-:footcite:t:`Bensen2007`) is computed using the tiled-batch implementation
-:func:`~msnoise.core.compute.myCorr2`.
+:footcite:t:`Bensen2007`), computed in the frequency domain
+(:func:`~msnoise.core.compute.myCorr2`).
 
-**Shared pre-processing per time window** (CC and SC modes — NOT AC):
+First, for station pairs and cross-components, each window is normalised
+in time to keep earthquakes and glitches from dominating
+(:footcite:t:`Bensen2007`), before the whitening (or after it, with
+:confval:`cc.clip_after_whiten`). :confval:`cc.winsorizing` sets how:
 
-1. **Temporal normalisation** (:footcite:t:`Bensen2007`), to keep
-   earthquakes and glitches from dominating the correlation, *before*
-   whitening (default) or *after* (``clip_after_whiten = Y``); set by
-   :confval:`cc.winsorizing`:
+:math:`k > 0`
+    clipping at :math:`\pm k\,\sigma_x`, :math:`\sigma_x` the standard
+    deviation of the window;
+:math:`-1`
+    one-bit, :math:`\tilde{x} = \operatorname{sign}(x)`;
+:math:`-2`
+    running absolute mean normalisation (RAMN),
 
-   - :math:`k > 0` — clipping at :math:`\pm k\,\sigma_x` (:math:`\sigma_x`
-     the standard deviation of the window);
-   - :math:`-1` — one-bit: :math:`\tilde{x} = \operatorname{sign}(x)`;
-   - :math:`-2` — running absolute mean normalisation (RAMN):
+    .. math::
 
-     .. math::
+        \tilde{x}_n = \frac{x_n}{w_n}, \qquad
+        w_n = \frac{1}{2N+1} \sum_{j=n-N}^{n+N} |d_j|,
 
-         \tilde{x}_n = \frac{x_n}{w_n}, \qquad
-         w_n = \frac{1}{2N+1} \sum_{j=n-N}^{n+N} |d_j|,
+    with :math:`N` samples in :confval:`cc.ramn_window` and :math:`d` the
+    trace, or its copy band-passed in the earthquake band
+    :confval:`cc.ramn_eqfilt` (Bensen et al. 2007, eq. 2);
+0
+    none.
 
-     with :math:`N` samples in :confval:`cc.ramn_window` and :math:`d` the
-     trace, or its copy band-passed in the earthquake band
-     :confval:`cc.ramn_eqfilt` (Bensen et al. 2007, eq. 2);
-   - 0 — none.
+One-bit and RAMN act on the broadband trace, before the band-pass: if the
+microseism dominates the record, they shape the window after it, and a
+higher band loses signal-to-noise ratio. Then the window is tapered
+(cosine, :confval:`cc.cc_taper_fraction` of its length at each end) and
+band-passed once per filter (Butterworth, order 4).
 
-2. **Time-domain taper** — a cosine (Hann) taper of width
-   ``cc_taper_fraction × N`` is applied symmetrically to both ends to
-   suppress spectral leakage.
-
-3. **Single bandpass per filter band** — one bandpassed copy ``_data_bp``
-   is computed from the raw tapered data at the start of each filter
-   iteration and reused by CC and SC modes. AC always uses _data_bp
-   algorithms (CC, PCC).  No mode bandpasses the data a second time.
-
-**Processing chain — CC algorithm:**
-
-For each requested pair :math:`(i, j)` in each filter band:
-
-- ``whitening = N`` — ``_data_bp`` fed directly into the cross-spectrum:
-
-  .. math::
-
-      C_{ij}[k] = X_i^*[k] \cdot X_j[k], \quad
-      X_i = \mathcal{F}\{x_i^\text{bp}[n]\}
-
-- ``whitening ≠ N`` — raw (non-bandpassed) data fed into FFT, then
-  spectral whitening applied in-place by
-  :func:`~msnoise.core.compute.whiten2` (which itself bandlimits to
-  ``[f_\text{low}, f_\text{high}]``, making a prior bandpass redundant):
-
-  .. math::
-
-      \tilde{X}_i[k] = T[k]\; \frac{X_i[k]}{|X_i[k]|}, \qquad
-      X_i = \mathcal{F}\{x_i[n]\},
-
-  with :math:`T[k]` the spectral window: 1 in the filter band
-  (``filter.freqmin``–``freqmax``), a :math:`\cos^2` taper on each side
-  over 10 % of the band width (at least 3 bins), 0 outside. The amplitude spectrum is flattened, the phase (which carries the
-  travel times) is kept. The ``whitening_type`` sets the shape:
-
-  - ``B`` (brutal, default) — as above, :math:`|\tilde{X}| = T`;
-  - ``HANN`` — :math:`\tilde{X}[k] = w_\text{Hann}[k]\, X[k]/|X[k]|` across
-    the band: smoother in frequency, so the CCF has shorter side lobes;
-  - ``PSD`` — :math:`\tilde{X}[k] = T[k]\, X[k]/\bar{P}[k]` with
-    :math:`\bar{P}` the amplitude spectrum of the same window smoothed over
-    ±10 % of the band width (boxcar; before 2.0 it was not smoothed, so
-    PSD whitening was the brutal one), then bins whose
-    amplitude exceeds the RMS :math:`A` of the 5th–95th percentile bins are
-    scaled down to :math:`A` (phase kept): flattens the smooth spectral shape,
-    keeps the finer variations, removes narrow peaks.
-
-  Whitening each trace separately makes the CCF depend on the phase only
-  (:footcite:t:`Bensen2007`): monochromatic sources and the microseism peak
-  no longer dominate the band. ``B`` and ``HANN`` change the relative
-  amplitudes of Z, E and N, so they are not compatible with rotation
-  (:mod:`msnoise.s04_rotate`).
-
-The IFFT, folding and optional normalisation follow in all cases:
+Without whitening (:confval:`cc.whitening` = ``N``), the cross-spectrum is
+:math:`C_{ij}[k] = X_i^*[k]\, X_j[k]` with :math:`X_i` the spectrum of the
+band-passed trace. With whitening, the spectrum of the unfiltered trace is
+divided by its amplitude, so only the phase (which carries the travel times)
+is kept (:func:`~msnoise.core.compute.whiten2`):
 
 .. math::
 
-    c_{ij}[\tau] = \mathcal{F}^{-1}\{C_{ij}[k]\} / N
+    \tilde{X}_i[k] = T[k]\; \frac{X_i[k]}{|X_i[k]|},
 
-**Normalisation** (``cc_normalisation``): ``POW`` — divide by the
-product of RMS energies :math:`(e_i \cdot e_j)`; ``MAX`` — divide by
-the CCF maximum; ``ABSMAX`` — divide by the absolute maximum.
+with :math:`T[k]` = 1 in the filter band, a :math:`\cos^2` taper over 10 %
+of the band width on each side (at least 3 bins), 0 outside. The taper is
+narrow for narrow bands at low frequency: its side lobes then last a few
+periods. :confval:`cc.whitening_type` sets the shape:
 
-.. rubric:: References
+``B`` (default)
+    as above, :math:`|\tilde{X}| = T`;
+``HANN``
+    a Hann window across the band instead of :math:`T`: shorter side lobes;
+``PSD``
+    :math:`\tilde{X}[k] = T[k]\, X[k]/\bar{P}[k]`, with :math:`\bar{P}` the
+    amplitude spectrum of the window smoothed over ±10 % of the band width;
+    bins above the RMS of the 5th–95th percentile bins are then scaled down
+    to it. This flattens the overall shape of the spectrum and removes narrow
+    peaks, but keeps the finer variations.
 
-.. footcite:p:`ShapiroCampillo2004,Bensen2007`
+Whitening each trace makes the correlation depend on the phase only
+(:footcite:t:`Bensen2007`): a monochromatic source or the microseism peak no
+longer dominates the band. ``B`` and ``HANN`` change the relative
+amplitudes of Z, E and N, so they cannot be used with rotation
+(:mod:`msnoise.s04_rotate`).
 
+Finally, :math:`c_{ij}[\tau] = \mathcal{F}^{-1}\{C_{ij}[k]\} / N`, optionally
+normalised (:confval:`cc.cc_normalisation`): ``POW`` divides by the product
+of the RMS energies, ``MAX`` by the maximum, ``ABSMAX`` by the absolute
+maximum.
 
-Phase Cross-Correlation (PCC2)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Phase cross-correlation (PCC)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Phase Cross-Correlation (:footcite:t:`Schimmel1999`; :footcite:t:`Schimmel2011`) is an
-alternative to the classic GNCC that discards amplitude information entirely
-at every sample, making it intrinsically robust against transient noise
-(earthquakes, instrumental glitches) *without* requiring explicit temporal
-normalisation such as one-bit or clipping.  MSNoise implements PCC version 2
-(PCC2), the FFT-accelerated formulation introduced by :footcite:t:`Ventosa2019` and
-:footcite:t:`Ventosa2023` as part of the FastPCC package.  The implementation is self-contained
-in :func:`~msnoise.core.compute.pcc_xcorr` and does **not** depend on the
-``phasecorr`` or ``fastpcc`` external packages.
+The phase cross-correlation (:footcite:t:`Schimmel1999`;
+:footcite:t:`Schimmel2011`) correlates the instantaneous phase of the
+traces, not their amplitude: each sample of a transient weighs as much as a
+sample of noise, so no clipping is needed. It is less sensitive to
+transients than CC, not insensitive: during an earthquake, its phase still
+enters the correlation. We use the FFT formulation PCC2 of
+:footcite:t:`Ventosa2019` and :footcite:t:`Ventosa2023` (FastPCC),
+implemented in :func:`~msnoise.core.compute.pcc_xcorr`; FastPCC does not
+need to be installed. Our lag convention is that of CC (conjugate on the
+first trace), the mirror of FastPCC's.
 
-**Processing chain — PCC2 algorithm:**
-
-For each trace the shared ``_data_bp`` (already bandpassed to
-:math:`[f_\text{low}, f_\text{high}]`) is used directly:
-
-1. **Optional spectral whitening** — if ``whitening ≠ N``, ``_data_bp``
-   is FFT-whitened within the band and transformed back to the time domain.
-   This distributes energy evenly across the passband *before* the per-sample
-   amplitude normalisation, so the resulting phase signal reflects broadband
-   coherence rather than being dominated by the most energetic frequency.
-
-2. **Analytic signal and amplitude normalisation** — the complex analytic
-   signal :math:`x_i^{(a)}[n]` is computed via the Hilbert transform
-   (:func:`scipy.signal.hilbert`).  Each sample is divided by its own
-   amplitude to produce the *phase signal* :math:`\varphi_i`:
-
-   .. math::
-
-       \varphi_i[n] = \frac{x_i^{(a)}[n]}{|x_i^{(a)}[n]| + \varepsilon}
-
-   where :math:`\varepsilon = 10^{-6} \max_n |x_i^{(a)}[n]|` is a numerical
-   stability floor (matching FastPCC's ``AmpNormf`` convention).
-   By construction :math:`|\varphi_i[n]| \leq 1`, and amplitude transients
-   (earthquakes, glitches) are reduced to exactly the same per-sample weight
-   as the ambient noise — no explicit temporal normalisation is needed.
-
-3. **Zero-padding** — each phase signal is zero-padded to
-   :math:`N_z = \text{next\_fast\_len}(N + \tau_\text{max})` to compute a
-   linear (non-circular) cross-correlation.
-
-4. **FFT cross-spectrum and IFFT** — all phase signals are pre-transformed
-   once, then for each pair :math:`(i, j)`:
+1. The band-passed trace is optionally whitened (:confval:`cc.whitening`),
+   so that the phase reflects the whole band, not its most energetic part.
+2. The phase signal is the analytic signal divided by its amplitude,
 
    .. math::
 
-       \text{PCC2}_{ij}[\tau] = \mathcal{F}^{-1}\!\left\{
-           \Phi_i^*[k] \cdot \Phi_j[k]
-       \right\} \Big/ N
+       \varphi_i[n] = \frac{x_i^{(a)}[n]}{|x_i^{(a)}[n]| + \varepsilon},
+       \qquad \varepsilon = 10^{-6} \max_n |x_i^{(a)}[n]|.
 
-   Division by :math:`N` (not :math:`N_z`) gives a peak amplitude of
-   approximately 1 for identical signals.
+3. The phase signals are zero-padded (linear correlation), and
 
-5. **Lag unwrapping** — positive lags :math:`0 \ldots \tau_\text{max}`
-   come from ``full[0:\tau_\text{max}+1]``, negative lags
-   :math:`-\tau_\text{max} \ldots -1` from ``full[N_z-\tau_\text{max}:N_z]``.
+   .. math::
 
-6. **Normalisation** — ``MAX`` or ``ABSMAX`` as for CC; ``POW`` is silently
-   ignored because amplitudes are discarded in step 2.
+       \text{PCC}_{ij}[\tau] = \mathcal{F}^{-1}\{\Phi_i^*[k]\, \Phi_j[k]\} / N,
 
-.. rubric:: References
+   which is close to 1 at the maximum for identical signals.
 
-.. footcite:p:`Schimmel1999,Schimmel2011,Ventosa2019,Ventosa2023`
+``MAX`` and ``ABSMAX`` normalisation work as for CC; ``POW`` is ignored (the
+amplitudes are gone).
 
+Cross-components of one station (SC)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Same-Station Cross-Component (SC)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+With cross-component pairs in
+:confval:`cc.components_to_compute_single_station` (``ZN``, ``ZE``,
+``NE`` …), we correlate two components of the same sensor
+(:footcite:t:`DePlaen2016`). This is useful when a single station is
+available. The algorithm is set by
+:confval:`cc.cc_type_single_station_SC`.
 
-When ``components_to_compute_single_station`` contains cross-component pairs
-(e.g. ``ZN``, ``ZE``, ``NE``) with station indices :math:`i = j` but different
-component indices, MSNoise computes the cross-correlation between two components
-of the same sensor.  SC was introduced for seismic monitoring by
-:footcite:t:`DePlaen2016`, who showed it outperforms inter-station CC when only
-a single broadband station is available:
-
-.. math::
-
-    C_{i\alpha, i\beta}(\tau) = \int_{-\infty}^{\infty}
-        d_{i\alpha}(t)\, d_{i\beta}(t + \tau)\, dt,
-        \qquad \alpha \neq \beta
-
-where :math:`\alpha, \beta \in \{Z, N, E\}` are distinct component labels at
-the same station :math:`i`.  The SC function reconstructs an approximation to
-the Green's function between two virtual sensors co-located at the same site
-but oriented differently, making it sensitive to surface-wave velocity changes
-in the shallow crust.
-
-The algorithm (CC or PCC2) is selected independently via
-``cc_type_single_station_SC``.
-
-.. rubric:: References
-
-.. footcite:p:`DePlaen2016`
-
-
-
-Auto-Correlation (AC)
+Autocorrelations (AC)
 ~~~~~~~~~~~~~~~~~~~~~
 
-When ``components_to_compute_single_station`` includes same-component pairs
-(e.g. ``ZZ``) and station indices satisfy :math:`i = j`, MSNoise computes
-the zero-offset autocorrelation function (ACF).  The ACF is the
-zero-lag cross-correlation of a trace with a time-delayed copy of itself:
+With same-component pairs (``ZZ`` …) in
+:confval:`cc.components_to_compute_single_station`, we compute the
+autocorrelation of each trace, the inverse Fourier transform of its power
+spectrum. Its coda is the zero-offset reflection response under the
+station (:footcite:t:`Romero2018`); see :footcite:t:`DePlaen2016` and,
+with PCC, :footcite:t:`DePlaen2019` for volcano monitoring.
 
-.. math::
+We use PCC by default (:confval:`cc.cc_type_single_station_AC`): on 1-day
+stacks at Ridgecrest, its coda was far more stable from day to day than
+the classic one (correlation with the reference 0.89 against 0.2–0.3, one
+dataset). Both have a peak of 1 at zero lag.
 
-    C_{ii}(\tau) = \int_{-\infty}^{\infty}
-        d_i(t)\, d_i(t + \tau)\, dt
+Autocorrelations are not whitened: whitening sets the amplitude spectrum,
+and the autocorrelation is the transform of that spectrum, so its coda would
+be the same every day by construction. They use the band-passed data; the
+temporal normalisation still applies. Two artefacts make a stable coda
+that does not come from the medium:
 
-which is equivalent to the inverse Fourier transform of the power spectrum
-:math:`|X_i(\nu)|^2`.  The ACF provides a *zero-offset reflection response*
-beneath the station — the same signal that would be recorded if the station
-were both source and receiver (:footcite:t:`Romero2018`).  AC was used for
-volcano monitoring alongside SC by :footcite:t:`DePlaen2016`, and the
-combination of AC with PCC was demonstrated at Mt. Etna by
-:footcite:t:`DePlaen2019`.
+- filter ringing: an order-8 Butterworth gives a stable noise coda, order 4
+  (used here) does not;
+- the source spectrum: noise with a narrow peak gives a stable coda too,
+  and a shift of that peak looks like a dv/v.
 
-The algorithm (CC or PCC2) is selected independently for AC via
-``cc_type_single_station_AC``.  PCC2 is strongly recommended for AC because
-it suppresses the zero-lag spike inherent to the classical autocorrelogram
-and is insensitive to amplitude transients without requiring explicit
-temporal normalisation. Noise floor, filter ringing and transients:
-:doc:`/notebooks/nb_unit_11_autocorrelation`.
+:doc:`/notebooks/nb_unit_11_autocorrelation` shows both.
 
-.. note::
+To keep the relative amplitudes of the Z, E, N autocorrelations (e.g. for
+diffuse-field H/V ratios), use ``cc_type_single_station_AC = CC``,
+``cc_normalisation = NO`` and ``winsorizing = 0``.
 
-    The ``whitening`` setting does not apply to AC: brutal whitening forces
-    :math:`|X_i(\nu)| = 1`, so the ACF would collapse to a sinc. Whitening by
-    a smoothed spectrum was tested too and rejected: on pure noise its AC
-    coda is deterministic (day-to-day correlation 0.98 in 5–35 s at
-    0.5–2 Hz), a processing artefact that looks perfectly stable. AC use
-    the band-passed data (``_data_bp``); temporal normalisation
-    (``winsorizing``) still applies. PCC (default for AC) needs no whitening:
-    it ignores amplitudes, and its pure-noise floor is ~0 with the order-4
-    band-pass.
+Stacking the windows of a day
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    To keep the relative amplitudes of the Z, E, N autocorrelations (needed
-    e.g. for diffuse-field H/V ratios), use ``cc_type_single_station_AC =
-    CC``, ``cc_normalisation = NO`` and ``winsorizing = 0``: PCC and
-    per-component normalisation discard amplitude, and per-component
-    clipping distorts the spectral ratios.
-
-.. rubric:: References
-
-.. footcite:p:`DePlaen2016,DePlaen2019,Romero2018`
-
-
-Stacking daily windows
-~~~~~~~~~~~~~~~~~~~~~~
-
-For each ``corr_duration``-long window, and for each configured filter, the
-CCF (CC or PCC2) is computed and accumulated.  If ``keep_all = Y`` the
-individual window CCFs are written to disk.  By default (``keep_days = Y``),
-all windows for the day are stacked into a single daily CCF using
-``linear``, ``pws`` (:footcite:t:`Schimmel1997`), or ``tfpws``
-(:footcite:t:`Schimmel2007`) — controlled by ``stack_method``.
-
-.. note::
-
-    PWS and tf-PWS are provided as experimental options.  They have not been
-    systematically cross-validated for CC/PCC daily stacking.  Use with caution.
+With :confval:`cc.keep_all` = ``Y`` each window's correlation is written.
+With :confval:`cc.keep_days` = ``Y`` the windows of a day are also stacked,
+with :confval:`stack.stack_method`: ``linear``, ``pws``
+(:footcite:t:`Schimmel1997`) or ``tfpws`` (:footcite:t:`Schimmel2007`).
+PWS and tf-PWS have not been validated for daily stacks: use them with care.
 
 .. footbibliography::
 """
@@ -436,8 +326,8 @@ def main(loglevel="INFO", chunk_size=0):
         _filter_sos = {
             # order 4: the order-8 band-pass rang for ~10 s at the band
             # edges, a deterministic "coda" in autocorrelations (day-to-day
-            # correlation 0.40 in 5-35 s on pure noise at 0.5-2 Hz; 0.12
-            # with order 4)
+            # correlation 0.47 in 5-35 s on pure noise at 0.5-2 Hz; 0.06
+            # with order 4: nb_unit_11_autocorrelation)
             fn: _zpk2sos(*_iirfilter(
                 4,
                 [2.0 * float(fcfg.freqmin) / _fs,

@@ -187,7 +187,9 @@ def pcc_xcorr(data, maxlag, energy, index, plot=False, nfft=None,
     with a self-contained translation of the FFT-accelerated ``pcc2_set``
     routine from FastPCC (:footcite:t:`Ventosa2019`; :footcite:t:`Ventosa2023`).
 
-    **Algorithm** (matches FastPCC ``pcc2_set``):
+    **Algorithm** (as FastPCC ``pcc2_set``, but with the conjugate on the
+    first trace, the MSNoise CC convention: the lags are the mirror of
+    FastPCC's):
 
     1. Compute the amplitude-normalised analytic signal (phase signal)
        ``φ[n] = X_a[n] / |X_a[n]|`` for each trace — amplitude information
