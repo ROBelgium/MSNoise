@@ -1103,7 +1103,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
                 # wrap (|dt| > half a period), Huber elsewhere
                 fit_f = fit
                 if fit == "auto":
-                    fit_f = ("phasor" if not maxdtt or
+                    fit_f = ("phasor" if maxdtt and
                              maxdtt * np.max(np.abs(tt_)) * freqs[ifreq] >= 0.5
                              else "huber")
                 # points within maxdtt (the straight-line fits use only these)
