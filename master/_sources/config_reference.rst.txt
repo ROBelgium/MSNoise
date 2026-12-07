@@ -235,7 +235,7 @@ Configuration set category: ``cc``
 
    × RMS · float · default ``3.0`` · essential
 
-   Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007)
+   Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007). Applied to the broadband trace, or per filter with clip_after_whiten = Y.
 
 .. _param-cc-ramn_window:
 
@@ -281,7 +281,7 @@ Configuration set category: ``cc``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Do the clipping (winsorizing) after whitening?
+   Apply winsorizing (clip, one-bit, RAMN) per filter, after the whitening in that band, instead of once on the broadband trace before it. Use Y with one-bit or RAMN when the band is far above a dominant microseism (one-bit on the broadband trace then loses most of the signal-to-noise ratio).
 
    *Used when winsorizing ≠ 0.*
 
@@ -485,6 +485,14 @@ Configuration set category: ``stack``
 
    Stack Method: Linear Mean or Phase Weighted Stack
 
+.. _param-stack-mov_min_coverage:
+
+.. confval:: stack.mov_min_coverage
+
+   float · default ``0.0``
+
+   Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days.
+
 .. _param-stack-pws_timegate:
 
 .. confval:: stack.pws_timegate
@@ -555,9 +563,9 @@ Configuration set category: ``stack``
 
 .. confval:: stack.wiener_mode
 
-   str · default ``scipy`` · one of ``scipy/adaptive``
+   str · default ``adaptive`` · one of ``scipy/adaptive``
 
-   Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)
+   Wiener filter implementation: adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) or scipy (MSNoise 1.x: an even box shifts the output by half a cell, +0.025 s and 15 min with the defaults; zero-padded edges)
 
    *Used when wienerfilt = Y.*
 
@@ -659,9 +667,9 @@ Configuration set category: ``refstack``
 
 .. confval:: refstack.wiener_mode
 
-   str · default ``scipy`` · one of ``scipy/adaptive``
+   str · default ``adaptive`` · one of ``scipy/adaptive``
 
-   Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)
+   Wiener filter implementation: adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) or scipy (MSNoise 1.x: an even box shifts the output by half a cell, +0.025 s and 15 min with the defaults; zero-padded edges)
 
    *Used when wienerfilt = Y.*
 
@@ -1213,7 +1221,7 @@ Configuration set category: ``wavelet``
 
    int · default ``8``
 
-   Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo; 8 is enough, more costs time and storage.
+   Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo (fewer with the scale smoothing); 8 is enough, more costs time and storage.
 
 .. _param-wavelet-wct_norm:
 

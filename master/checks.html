@@ -177,6 +177,10 @@ at run time.</p>
 <li><p><strong>warning</strong> — corr_duration (… s) is shorter than twice maxlag (… s): the longest lags are estimated from very little overlap. <em>Fix:</em> Use corr_duration ≥ … s or a smaller maxlag.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — … normalises the pre-processed trace (… Hz and up) before the …–… Hz band-pass: where the record is dominated by lower frequencies (microseism), this band loses signal-to-noise ratio (synthetics: one-bit 2× lower SNR with a microseism 3× stronger than the signal, 7× lower at 10×). <em>Fix:</em> Set cc.clip_after_whiten = Y (normalise the whitened trace), clip at 3σ (winsorizing 3), or raise preprocess_highpass for this lineage.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.overlap</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — overlap … must be in [0, 1). <em>Fix:</em> Use e.g. 0 or 0.5.</p></li>
 </ul>
@@ -535,7 +539,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 17:40.
+      <span class="lastupdated">Last updated on 2026-12-07 18:27.
       </span></p>
   </div>
 

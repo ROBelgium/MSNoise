@@ -192,13 +192,13 @@
 <span class="w">    </span><span class="sd">"""The wavelet step for one current trace (normalised as wct_norm=Y)."""</span>
     <span class="k">return</span> <span class="n">xwt</span><span class="p">(</span><span class="n">ref</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">cur</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">fs</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">pw</span><span class="o">.</span><span class="n">wct_ns_octaves</span><span class="p">),</span>
                <span class="nb">float</span><span class="p">(</span><span class="n">pw</span><span class="o">.</span><span class="n">wct_nt</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">pw</span><span class="o">.</span><span class="n">wct_vpo</span><span class="p">),</span> <span class="n">pw</span><span class="o">.</span><span class="n">wct_freqmin</span><span class="p">,</span> <span class="n">pw</span><span class="o">.</span><span class="n">wct_freqmax</span><span class="p">,</span>
-               <span class="p">(</span><span class="s2">"Morlet"</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">))</span>
+               <span class="p">(</span><span class="s2">"Morlet"</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">),</span> <span class="n">return_kappa</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">dvv_per_freq</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">cur</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">pdt</span><span class="p">,</span> <span class="n">dist</span><span class="o">=</span><span class="n">distance</span><span class="p">):</span>
-    <span class="n">WXamp</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">Wcoh</span><span class="p">,</span> <span class="n">WXdt</span><span class="p">,</span> <span class="n">freqs</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">wct</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">cur</span><span class="p">)</span>
+    <span class="n">WXamp</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">Wcoh</span><span class="p">,</span> <span class="n">WXdt</span><span class="p">,</span> <span class="n">freqs</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">kappa</span> <span class="o">=</span> <span class="n">wct</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">cur</span><span class="p">)</span>
     <span class="n">dtt</span><span class="p">,</span> <span class="n">err</span><span class="p">,</span> <span class="n">coh</span><span class="p">,</span> <span class="n">f</span> <span class="o">=</span> <span class="n">compute_wct_dtt_batch</span><span class="p">(</span><span class="n">freqs</span><span class="p">,</span> <span class="n">taxis</span><span class="p">,</span> <span class="n">WXamp</span><span class="p">,</span> <span class="n">Wcoh</span><span class="p">,</span> <span class="n">WXdt</span><span class="p">,</span>
-                                             <span class="n">params</span><span class="p">,</span> <span class="n">dist</span><span class="o">=</span><span class="n">dist</span><span class="p">)</span>
+                                             <span class="n">params</span><span class="p">,</span> <span class="n">dist</span><span class="o">=</span><span class="n">dist</span><span class="p">,</span> <span class="n">kappa</span><span class="o">=</span><span class="n">kappa</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">f</span><span class="p">,</span> <span class="o">-</span><span class="n">dtt</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">err</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">coh</span><span class="p">,</span> <span class="p">(</span><span class="n">WXamp</span><span class="p">,</span> <span class="n">Wcoh</span><span class="p">,</span> <span class="n">WXdt</span><span class="p">,</span> <span class="n">freqs</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -271,7 +271,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-band mean dv/v = +0.1446 %, median +0.1711 % (truth +0.2000 %)
+band mean dv/v = +0.1455 %, median +0.1719 % (truth +0.2000 %)
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -308,7 +308,7 @@ band mean dv/v = +0.1446 %, median +0.1711 % (truth +0.2000 %)
 SNR  inf: slope 0.99   RMS 0.002 %
 SNR    4: slope 1.02   RMS 0.051 %
 SNR    2: slope 0.86   RMS 0.150 %
-SNR    1: slope 0.77   RMS 0.196 %
+SNR    1: slope 0.77   RMS 0.197 %
 </pre></div></div>
 </div>
 <p>Like MWCS (Unit 05), the phase of noisy points scatters and the regression is pulled towards zero as the SNR drops, less strongly when the coherence threshold (<code class="docutils literal notranslate"><span class="pre">wct_mincoh</span></code>) removes them.</p>
@@ -339,11 +339,11 @@ SNR    1: slope 0.77   RMS 0.196 %
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 codacycles  3, nt 0.25: slope 1.05   RMS 0.111 %
-codacycles  3, nt 5.00: slope 1.17   RMS 0.130 %
-codacycles  5, nt 0.25: slope 0.94   RMS 0.136 %
-codacycles  5, nt 5.00: slope 1.04   RMS 0.121 %
+codacycles  3, nt 5.00: slope 1.17   RMS 0.129 %
+codacycles  5, nt 0.25: slope 0.94   RMS 0.137 %
+codacycles  5, nt 5.00: slope 1.04   RMS 0.120 %
 codacycles 10, nt 0.25: slope 0.92   RMS 0.107 %
-codacycles 10, nt 5.00: slope 1.05   RMS 0.148 %
+codacycles 10, nt 5.00: slope 1.06   RMS 0.148 %
 </pre></div></div>
 </div>
 <p>More cycles use more of the coda as long as it has energy. Time smoothing (<code class="docutils literal notranslate"><span class="pre">wct_nt</span></code>) trades bias for scatter: it mixes the delays of neighbouring lags (noise-free, <code class="docutils literal notranslate"><span class="pre">wct_nt</span> <span class="pre">=</span> <span class="pre">5</span></code> reads ~5 % low on this waveform; ~20 % in an earlier comparison with noise on both traces), and averages noise. With this number of realisations, differences smaller than the RMS are not significant: run more realisations, with your band and lag window, before changing the default (0.25).</p>
@@ -379,12 +379,12 @@ codacycles 10, nt 5.00: slope 1.05   RMS 0.148 %
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo  8, ns 0.25 octave:  28 frequencies,   499 ms/trace, slope 1.12, RMS 0.162 %
-vpo  8, ns 0.60 octave:  28 frequencies,   499 ms/trace, slope 1.14, RMS 0.163 %
-vpo 12, ns 0.25 octave:  41 frequencies,   731 ms/trace, slope 1.12, RMS 0.162 %
-vpo 12, ns 0.60 octave:  41 frequencies,   729 ms/trace, slope 1.13, RMS 0.163 %
-vpo 24, ns 0.25 octave:  81 frequencies,  1437 ms/trace, slope 1.12, RMS 0.163 %
-vpo 24, ns 0.60 octave:  81 frequencies,  1440 ms/trace, slope 1.13, RMS 0.163 %
+vpo  8, ns 0.25 octave:  28 frequencies,   760 ms/trace, slope 1.12, RMS 0.161 %
+vpo  8, ns 0.60 octave:  28 frequencies,   760 ms/trace, slope 1.14, RMS 0.162 %
+vpo 12, ns 0.25 octave:  41 frequencies,  1107 ms/trace, slope 1.12, RMS 0.161 %
+vpo 12, ns 0.60 octave:  41 frequencies,  1111 ms/trace, slope 1.13, RMS 0.162 %
+vpo 24, ns 0.25 octave:  81 frequencies,  2183 ms/trace, slope 1.11, RMS 0.162 %
+vpo 24, ns 0.60 octave:  81 frequencies,  2183 ms/trace, slope 1.13, RMS 0.162 %
 </pre></div></div>
 </div>
 <p>Slope and RMS do not change with <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> (beyond the noise): the band holds about <span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.46\)</span> independent frequencies whatever the grid, and more points per octave only cost time and storage. A wider scale smoothing gives a smoother dv/v(f) with fewer independent frequencies. Earlier versions used a 100-point linear grid: as accurate, 4–7× slower, and its band average weighted the high frequencies (more points per octave there), which lowered the scatter at high SNR; on
@@ -445,19 +445,11 @@ decorrelate. Below, dv/v = 3 % over a 40-period window (<code class="docutils li
 </pre></div>
 </div>
 </div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area stderr docutils container">
-<div class="highlight"><pre>
-Covariance issues at 0.33-0.36 Hz: consider adjusting min_nonzero=0.1, mincoh=0.0, maxdtt=0.05, coda_cycles=40
-</pre></div></div>
-</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_unit_07_wct_16_1.png" src="../_images/notebooks_nb_unit_07_wct_16_1.png" />
+<img alt="../_images/notebooks_nb_unit_07_wct_16_0.png" src="../_images/notebooks_nb_unit_07_wct_16_0.png" />
 </div>
 </div>
 <p>With a straight-line fit, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> reports the largest measurable dv/v of a <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> lag window (code <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code>).</p>
@@ -484,7 +476,7 @@ Covariance issues at 0.33-0.36 Hz: consider adjusting min_nonzero=0.1, mincoh=0.
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 17:40.
+      <span class="lastupdated">Last updated on 2026-12-07 18:27.
       </span></p>
   </div>
 

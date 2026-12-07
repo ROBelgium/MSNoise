@@ -279,9 +279,15 @@ errors 0.8–1.1 of the scatter (synthetics, 0.1–8 Hz, SNR 0.5–10).
 <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> default 8 (was 12): same results, faster.</p></li>
 <li><p><strong>MWCS and WCT delays calibrated</strong> (IMPACT on dv/v, about +1–2 %): MWCS
 window lags are effective lags (where the energy is, from the reference
-stretched by 0.01 %); WCT delays use the same calibration per frequency
-and lag, instead of phase / 2πf. Noise-free synthetics: MWCS 0.98–0.99
+stretched by 0.01 %); WCT fits use the effective lags t/κ of the same
+calibration (new variable <code class="docutils literal notranslate"><span class="pre">KAPPA</span></code> in the WCT files), so <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> stays
+phase / 2πf and wraps every 1/f (2–8 Hz, 0.5 %: 0.83 → 0.98–1.01 at
+8 Hz). Noise-free synthetics: MWCS 0.98–0.99
 → 0.99–1.00 of the dv/v, WCT per frequency 0.84–1.17 → 0.96–1.02.</p></li>
+<li><p><strong>WCT band error</strong> (IMPACT on WCT errors, +10–30 %): the number of
+independent frequencies accounts for the scale smoothing
+(<code class="docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code>); the band errors were 0.8–0.9 of the scatter at
+0.6 octave, now 1.0–1.1 (0.1–2 Hz).</p></li>
 <li><p><strong>dt/t needs three degrees of freedom</strong> (IMPACT on MWCS results): <code class="docutils literal notranslate"><span class="pre">m0</span></code>
 needs 4 valid windows, <code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">a</span></code> 5, otherwise NaN (with fewer, on
 1-day stacks, <code class="docutils literal notranslate"><span class="pre">m</span></code> was far off and its error 5× too small). The Huber
@@ -305,6 +311,25 @@ later than 1.x ones. See <a class="reference internal" href="../workflow_concept
 <li><p><strong>Autocorrelations on one lag side</strong> (IMPACT on AC errors): with <code class="docutils literal notranslate"><span class="pre">*_sides</span> <span class="pre">=</span> <span class="pre">both</span></code>,
 MWCS, stretching and WCT use the positive lags only; both sides are the
 same samples, so the errors were √2 too small.</p></li>
+<li><p><strong>CC step</strong> (IMPACT on CCFs with these options): <code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span></code>
+band-limits the clipped spectrum again (one-bit
+left a quarter of the power out of band); one channel per component
+(HHZ and BHZ at one location overwrote each other: the highest sampling
+rate is kept, with a warning); <code class="docutils literal notranslate"><span class="pre">Decimate</span></code> accepts a header rate off by
+up to 1e-4 (100.0001 Hz); <code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span> <span class="pre">=</span> <span class="pre">-5.0</span></code> means 5 windows
+(it was 5 ns).</p></li>
+<li><p><strong>Stack step</strong>: <code class="docutils literal notranslate"><span class="pre">wiener_mode</span></code> default <code class="docutils literal notranslate"><span class="pre">adaptive</span></code> (the 1.x <code class="docutils literal notranslate"><span class="pre">scipy</span></code>
+mode shifts the output by half a cell: +0.025 s and 15 min with the
+defaults); rolling PWS / tf-PWS computed at the sampled labels only (48×
+faster with 30-min windows and a daily step); the linear REF of
+per-window CCFs is a running sum, 30 days at a time (10 years of 30-min
+windows took ~7 GB per pair).</p></li>
+<li><p><strong>clip_after_whiten with PCC</strong>: CC and SC pairs with <code class="docutils literal notranslate"><span class="pre">cc_type</span></code> PCC were
+not normalised at all with <code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code>; they are now
+normalised per filter, after the band-pass, as CC and AC pairs.</p></li>
+<li><p><strong>One-bit / RAMN before the band-pass</strong>: as in Bensen et al. (2007),
+NoisePy and MSNoise 1.x, but one normalisation serves all filters. New
+check <code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code> and documented numbers.</p></li>
 <li><p><strong>Fixes from a code review</strong>: the network weighted mean no longer counts
 a pair without dv/v as 0; Lanczos resampling uses 20 lobes (was 1: ~13 %
 error and aliases at 50 → 20 Hz); MULTIPLEX archives are read again (the
@@ -440,7 +465,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 17:40.
+      <span class="lastupdated">Last updated on 2026-12-07 18:27.
       </span></p>
   </div>
 

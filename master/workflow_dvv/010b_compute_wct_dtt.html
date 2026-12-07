@@ -202,7 +202,7 @@ is made by the <a class="reference internal" href="009_compute_dvv.html#step-dvv
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-780c4289ed2302dedcb1e4708b391017ae2a0a4a.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-1f1e559b9c08226074e84723227053160b9be59d.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt); Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -226,7 +226,9 @@ that of MWCS on the same data, and the errors 0.5–0.8 of the scatter. With
 30 s the scatter is that of MWCS (1.2 times at 0.5–2 Hz) and the errors
 0.8–1.2 of the scatter. A long window at high frequency means larger
 delays in periods: the phase-circle fit (<code class="docutils literal notranslate"><span class="pre">wct_fit</span> <span class="pre">=</span> <span class="pre">auto</span></code>) handles them
-up to about one period.</p>
+up to about one period. The fit uses the effective lags <span class="math notranslate nohighlight">\(t/\kappa\)</span>
+(<code class="docutils literal notranslate"><span class="pre">KAPPA</span></code>, <a class="reference internal" href="010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>): <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> keeps its
+<span class="math notranslate nohighlight">\(1/f\)</span> wrap period.</p>
 <p><strong>Weights.</strong> The cross-wavelet amplitude, log-scaled to [0, 1]
 (Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>), times a coherence weight (as the MWCS weights):</p>
 <div class="math notranslate nohighlight">
@@ -329,7 +331,7 @@ from deeper changes, which is the point of the wavelet method
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 17:40.
+      <span class="lastupdated">Last updated on 2026-12-07 18:27.
       </span></p>
   </div>
 

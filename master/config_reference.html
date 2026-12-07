@@ -351,7 +351,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.winsorizing">
 <span class="sig-name descname"><span class="pre">cc.winsorizing</span></span><a class="headerlink" href="#confval-cc.winsorizing" title="Link to this definition"></a></dt>
 <dd><p>× RMS · float · default <code class="docutils literal notranslate"><span class="pre">3.0</span></code> · essential</p>
-<p>Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007)</p>
+<p>Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007). Applied to the broadband trace, or per filter with clip_after_whiten = Y.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-ramn-window">
@@ -389,7 +389,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.clip_after_whiten">
 <span class="sig-name descname"><span class="pre">cc.clip_after_whiten</span></span><a class="headerlink" href="#confval-cc.clip_after_whiten" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Do the clipping (winsorizing) after whitening?</p>
+<p>Apply winsorizing (clip, one-bit, RAMN) per filter, after the whitening in that band, instead of once on the broadband trace before it. Use Y with one-bit or RAMN when the band is far above a dominant microseism (one-bit on the broadband trace then loses most of the signal-to-noise ratio).</p>
 <p><em>Used when winsorizing ≠ 0.</em></p>
 </dd></dl>
 
@@ -556,6 +556,13 @@ Grouped by workflow category in pipeline order.</p>
 <p>Stack Method: Linear Mean or Phase Weighted Stack</p>
 </dd></dl>
 
+<dl class="std confval" id="param-stack-mov-min-coverage">
+<dt class="sig sig-object std" id="confval-stack.mov_min_coverage">
+<span class="sig-name descname"><span class="pre">stack.mov_min_coverage</span></span><a class="headerlink" href="#confval-stack.mov_min_coverage" title="Link to this definition"></a></dt>
+<dd><p>float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p>
+<p>Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days.</p>
+</dd></dl>
+
 <dl class="std confval" id="param-stack-pws-timegate">
 <dt class="sig sig-object std" id="confval-stack.pws_timegate">
 <span class="sig-name descname"><span class="pre">stack.pws_timegate</span></span><a class="headerlink" href="#confval-stack.pws_timegate" title="Link to this definition"></a></dt>
@@ -613,8 +620,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-stack-wiener-mode">
 <dt class="sig sig-object std" id="confval-stack.wiener_mode">
 <span class="sig-name descname"><span class="pre">stack.wiener_mode</span></span><a class="headerlink" href="#confval-stack.wiener_mode" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">scipy</span></code> · one of <code class="docutils literal notranslate"><span class="pre">scipy/adaptive</span></code></p>
-<p>Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)</p>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">adaptive</span></code> · one of <code class="docutils literal notranslate"><span class="pre">scipy/adaptive</span></code></p>
+<p>Wiener filter implementation: adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) or scipy (MSNoise 1.x: an even box shifts the output by half a cell, +0.025 s and 15 min with the defaults; zero-padded edges)</p>
 <p><em>Used when wienerfilt = Y.</em></p>
 </dd></dl>
 
@@ -695,8 +702,8 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-refstack-wiener-mode">
 <dt class="sig sig-object std" id="confval-refstack.wiener_mode">
 <span class="sig-name descname"><span class="pre">refstack.wiener_mode</span></span><a class="headerlink" href="#confval-refstack.wiener_mode" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">scipy</span></code> · one of <code class="docutils literal notranslate"><span class="pre">scipy/adaptive</span></code></p>
-<p>Wiener filter implementation: scipy (original) or adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation)</p>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">adaptive</span></code> · one of <code class="docutils literal notranslate"><span class="pre">scipy/adaptive</span></code></p>
+<p>Wiener filter implementation: adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) or scipy (MSNoise 1.x: an even box shifts the output by half a cell, +0.025 s and 15 min with the defaults; zero-padded edges)</p>
 <p><em>Used when wienerfilt = Y.</em></p>
 </dd></dl>
 
@@ -1152,7 +1159,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet.wct_vpo">
 <span class="sig-name descname"><span class="pre">wavelet.wct_vpo</span></span><a class="headerlink" href="#confval-wavelet.wct_vpo" title="Link to this definition"></a></dt>
 <dd><p>int · default <code class="docutils literal notranslate"><span class="pre">8</span></code></p>
-<p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo; 8 is enough, more costs time and storage.</p>
+<p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo (fewer with the scale smoothing); 8 is enough, more costs time and storage.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-wct-norm">
@@ -1471,7 +1478,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 17:40.
+      <span class="lastupdated">Last updated on 2026-12-07 18:27.
       </span></p>
   </div>
 
