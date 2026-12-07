@@ -150,6 +150,37 @@ def test_mwcs_errors_match_scatter(stacks):
     assert 0.7 < ratio < 1.6
 
 
+def test_mwcs_bin_correlation():
+    from msnoise.core.compute import (_taper_enbw, mwcs_bin_correlation,
+                                      mwcs_error_inflation)
+    # zero-padding term: ENBW of the squared 85 % cosine taper times p
+    assert _taper_enbw(1000) == pytest.approx(1.74, abs=0.01)
+    assert mwcs_bin_correlation(4.0, 0, 120) == pytest.approx(4 * _taper_enbw(120))
+    # hann(3) = [0, 1, 0]: h = 1 does not smooth
+    assert mwcs_bin_correlation(4.0, 1) == mwcs_bin_correlation(4.0, 0)
+    assert mwcs_bin_correlation(0.0, 6) == pytest.approx(8.0)   # 4h/3
+    # many bins: the factor is B; few bins: larger, bounded by 2B
+    assert mwcs_error_inflation(10.0, 1e6) == pytest.approx(10.0, rel=1e-4)
+    assert mwcs_error_inflation(10.0, 40) == pytest.approx(10 * 39 / 30)
+    assert mwcs_error_inflation(10.0, 12) == pytest.approx(20.0)
+    assert mwcs_error_inflation(10.0, 5) == pytest.approx(20.0)
+    assert np.all(np.diff(mwcs_error_inflation(10.0, np.arange(2, 200))) <= 0)
+
+
+def test_mwcs_errors_short_window_strong_smoothing(stacks):
+    """Few band bins per correlation length (n < 2B): the residuals
+    underestimate their variance; the error accounts for it."""
+    from msnoise.core.compute import mwcs_windows
+    g, curs = stacks
+    t, M, E, C = mwcs_windows(curs, g, BAND[0], BAND[1], FS, TAXIS[0], 4.0, 1.0,
+                              smoothing_half_win=15)
+    sel = np.flatnonzero((np.abs(t) >= L + 2) & (np.abs(t) <= L + W - 2))
+    rsd = [1.4826 * np.nanmedian(np.abs(M[:, j] - np.nanmedian(M[:, j]))) for j in sel]
+    # calibrated on the mean squared error
+    ratio_w = np.nanmedian(np.sqrt(np.nanmean(E[:, sel] ** 2, 0)) / rsd)
+    assert 0.8 < ratio_w < 1.5
+
+
 def test_mwcs_window_overlap():
     from msnoise.core.compute import mwcs_window_overlap
     assert mwcs_window_overlap(12, 12) == 1.0
