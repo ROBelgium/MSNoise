@@ -86,6 +86,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#how-to-duplicate-dump-the-msnoise-configuration">How to duplicate/dump the MSNoise configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#check-if-my-response-file-works">Check if my response file works</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#testing-the-dependencies">Testing the Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#one-bit-or-ramn-normalisation">One-bit or RAMN normalisation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#work-in-another-frequency-band">Work in another frequency band</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#config-set-recipes">Config-set recipes</a></li>
 </ul>
@@ -478,6 +479,25 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>bugreport<span class
 </div>
 <p>Paste its output when you report an issue.</p>
 </section>
+<section id="one-bit-or-ramn-normalisation">
+<span id="recipe-onebit"></span><h2>One-bit or RAMN normalisation<a class="headerlink" href="#one-bit-or-ramn-normalisation" title="Link to this heading"></a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">cc.winsorizing</span> <span class="pre">=</span> <span class="pre">-1</span></code> (one-bit) or <code class="docutils literal notranslate"><span class="pre">-2</span></code> (RAMN), the normalisation
+acts by default on the pre-processed broadband trace, once for all the
+filters. If the microseism dominates the record and the filter is above it
+(e.g. 1–5 Hz), one-bit then keeps the sign of the microseism, not of the
+signal of the band. Apply it per filter, after the band-pass:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.winsorizing<span class="w"> </span>-1
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.clip_after_whiten<span class="w"> </span>Y
+</pre></div>
+</div>
+<p>On synthetics (1–5 Hz signal, microseism 3, 10 and 30 times stronger), the
+stacked SNR with one-bit on the broadband trace was 2, 7 and 24 times
+lower; with <code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code> it was as good as with one-bit after
+a band-pass. RAMN lost 1.1–1.2 times, clipping at 3σ (the default) nothing.
+For RAMN, <code class="docutils literal notranslate"><span class="pre">ramn_window</span></code> then follows the band (<a class="reference internal" href="#recipe-band"><span class="std std-ref">Work in another frequency band</span></a>).
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> flags the broadband case
+(<code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code>).</p>
+</section>
 <section id="work-in-another-frequency-band">
 <span id="recipe-band"></span><h2>Work in another frequency band<a class="headerlink" href="#work-in-another-frequency-band" title="Link to this heading"></a></h2>
 <p>The defaults are set for 0.1–1 Hz (microseism) at 20 Hz. The parameters in
@@ -609,7 +629,7 @@ tuple-of-tuples.  No additional config set is needed:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 11:47.
+      <span class="lastupdated">Last updated on 2026-12-07 15:33.
       </span></p>
   </div>
 

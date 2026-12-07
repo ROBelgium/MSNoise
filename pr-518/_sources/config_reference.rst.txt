@@ -235,7 +235,7 @@ Configuration set category: ``cc``
 
    × RMS · float · default ``3.0`` · essential
 
-   Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007)
+   Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007). Applied to the broadband trace, or per filter with clip_after_whiten = Y.
 
 .. _param-cc-ramn_window:
 
@@ -281,7 +281,7 @@ Configuration set category: ``cc``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Do the clipping (winsorizing) after whitening?
+   Apply winsorizing (clip, one-bit, RAMN) per filter, after the whitening in that band, instead of once on the broadband trace before it. Use Y with one-bit or RAMN when the band is far above a dominant microseism (one-bit on the broadband trace then loses most of the signal-to-noise ratio).
 
    *Used when winsorizing ≠ 0.*
 
