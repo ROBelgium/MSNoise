@@ -166,6 +166,9 @@ Highlights
   faster with 30-min windows and a daily step); the linear REF of
   per-window CCFs is a running sum, 30 days at a time (10 years of 30-min
   windows took ~7 GB per pair).
+- **clip_after_whiten with PCC**: CC and SC pairs with ``cc_type`` PCC were
+  not normalised at all with ``clip_after_whiten = Y``; they are now
+  normalised per filter, after the band-pass, as CC and AC pairs.
 - **One-bit / RAMN before the band-pass**: as in Bensen et al. (2007),
   NoisePy and MSNoise 1.x, but one normalisation serves all filters. New
   check ``cc.normalisation_band`` and documented numbers.

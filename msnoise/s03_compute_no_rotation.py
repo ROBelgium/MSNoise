@@ -125,6 +125,29 @@ band-passed once per filter (Butterworth, order 4). With
 trace instead, and the result is limited to the band again (one-bit spreads
 about a quarter of the power into odd harmonics outside the band).
 
+Order of the steps, per filter, for each kind of pair:
+
+.. list-table::
+   :header-rows: 1
+
+   * - pairs
+     - ``clip_after_whiten = N`` (default)
+     - ``clip_after_whiten = Y``
+   * - CC and SC, ``cc_type`` CC
+     - normalise (broadband) → whiten → correlate
+     - whiten → normalise → band-limit → correlate
+   * - CC and SC, ``cc_type`` PCC
+     - normalise (broadband) → band-pass → whiten if asked → PCC
+     - band-pass → whiten if asked → normalise → PCC
+   * - AC (never whitened)
+     - normalise (broadband) → band-pass → CC or PCC
+     - band-pass → normalise → CC or PCC
+
+Without whitening, "whiten" is the band-pass. Band-pass → one-bit →
+whiten, in that order, is not available: whiten → one-bit did as well in
+the test above (stacked SNR 140 against 115 with a microseism 30 times
+stronger than the signal).
+
 The correlation in the frequency domain is circular: lags near
 ``±maxlag`` also correlate the start of each window with its end. With
 30-min windows and a 120-s ``maxlag``, zero padding changed the
@@ -747,6 +770,10 @@ def main(loglevel="INFO", chunk_size=0):
                                     params.cc.whitening_type)  # inplace
                             _data_pcc = np.real(sf.ifft(ffts_pcc, n=nfft, axis=1)[:, :_data_pcc.shape[1]])
                             del ffts_pcc
+                        if params.cc.clip_after_whiten:
+                            # as for CC: normalise per filter, after the
+                            # band-pass (and whitening); it was skipped
+                            _data_pcc = winsorizing(_data_pcc, params, input="timeseries")
                         corr = pcc_xcorr(_data_pcc,
                                          np.round(params.cc.maxlag / dt),
                                          None,
@@ -804,6 +831,8 @@ def main(loglevel="INFO", chunk_size=0):
                                     params.cc.whitening_type)  # inplace
                             _data_sc_pcc = np.real(sf.ifft(ffts_sc_pcc, n=nfft, axis=1)[:, :_data_sc_pcc.shape[1]])
                             del ffts_sc_pcc
+                        if params.cc.clip_after_whiten:
+                            _data_sc_pcc = winsorizing(_data_sc_pcc, params, input="timeseries")
                         corr = pcc_xcorr(_data_sc_pcc,
                                          np.round(params.cc.maxlag / dt),
                                          None,
