@@ -292,3 +292,18 @@ def test_wct_wrapped_delays_with_kappa():
                                 freqmin=band[0], freqmax=band[1], kappa=S.wct_kappa(R))
     m = (fr >= band[0]) & (fr <= band[1])
     np.testing.assert_allclose(-np.asarray(d)[m] * 100, dvv, rtol=0.03)
+
+
+def test_stretch_mat_coda_only_identical():
+    """Stretching only the coda samples gives the masked full stretch exactly."""
+    from msnoise.s10_stretching import stretch_mat_creation, apply_coda_mask, coda_keep
+    rng = np.random.default_rng(0)
+    n = 2401
+    x = rng.standard_normal(n)
+    for sides in ("both", "left", "right"):
+        full, d1 = stretch_mat_creation(x, 0.02, 201)
+        apply_coda_mask(full, n // 2, 12.0, 42.0, 20.0, sides=sides)
+        keep = coda_keep(n, n // 2, 12.0, 42.0, 20.0, sides=sides)
+        part, d2 = stretch_mat_creation(x, 0.02, 201, keep=keep)
+        np.testing.assert_array_equal(full, part)
+        np.testing.assert_array_equal(d1, d2)
