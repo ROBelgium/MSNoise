@@ -329,15 +329,13 @@ def info_plugins(db):
 @click.option('-d', '--delay', default=1,  help='In the case of multi-threading'
                     ', defines the number of seconds to wait before launching '
                     'the next thread. Defaults to [1] second ')
-@click.option('-c', '--custom', default=False, is_flag=True, help='Use custom \
- file for plots. To use this, copy the plot script here and edit it.')
 @click.option('-v', '--verbose', is_flag=True, callback=validate_verbosity,
               help='Log DEBUG messages.')
 @click.option('-q', '--quiet', is_flag=True, default=False,
               callback=validate_verbosity, help='Log warnings and errors only.')
 @click.version_option(__version__)
 @click.pass_context
-def cli(ctx, threads, delay, custom, verbose, quiet):
+def cli(ctx, threads, delay, verbose, quiet):
     """MSNoise: ambient seismic noise monitoring (dv/v) and PSD analysis.
 
     Run commands from the project folder (where db.ini is).
@@ -350,7 +348,6 @@ def cli(ctx, threads, delay, custom, verbose, quiet):
     """
     ctx.obj['MSNOISE_threads'] = threads
     ctx.obj['MSNOISE_threadsdelay'] = delay
-    ctx.obj['MSNOISE_custom'] = custom
     ctx.obj['MSNOISE_verbosity'] = "INFO"
     if quiet:
         ctx.obj['MSNOISE_verbosity'] = "WARNING"
@@ -361,9 +358,6 @@ def cli(ctx, threads, delay, custom, verbose, quiet):
         logger = get_logger('msnoise', ctx.obj['MSNOISE_verbosity'], with_pid=True)
     else:
         logger = get_logger('msnoise', ctx.obj['MSNOISE_verbosity'])
-    # Is this really needed?
-    if custom:
-        sys.path.append(os.getcwd())
 
 
 
@@ -2618,10 +2612,7 @@ for _old, _new in _LEGACY_1X_PLOT.items():
 def plot_data_availability(ctx, chan, show, outfile):
     """Plot the data availability vs time"""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from data_availability import main # NOQA
-    else:
-        from ..plots.data_availability import main
+    from ..plots.data_availability import main
     main(chan, show, outfile, loglevel=loglevel)
 
 
@@ -2632,10 +2623,7 @@ def plot_data_availability(ctx, chan, show, outfile):
 @click.pass_context
 def plot_station_map(ctx, show, outfile):
     """Plot the station map"""
-    if ctx.obj['MSNOISE_custom']:
-        from station_map import main # NOQA
-    else:
-        from ..plots.station_map import main
+    from ..plots.station_map import main
     try:
         main(show, outfile)
     except ImportError as e:
@@ -2889,10 +2877,7 @@ def cc_plot_distance(ctx, filterid, comp, ampli, show, outfile, refilter,
                      virtual_source, extra_args):
     """Plot the REFs of all pairs vs distance"""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from distance import main # NOQA
-    else:
-        from ..plots.distance import main
+    from ..plots.distance import main
     main(filterid, comp, ampli, show, outfile, refilter, virtual_source,
          loglevel=loglevel, **extra_args)
 
@@ -2917,10 +2902,7 @@ def cc_plot_interferogram(ctx, sta1, sta2,  preprocessid, ccid, filterid, stacki
     """Plot the interferogram between STA1 and STA2
     STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from interferogram import main # NOQA
-    else:
-        from ..plots.interferogram import main
+    from ..plots.interferogram import main
     main(sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item,
          comp, show, outfile, refilter,
          loglevel=loglevel, **extra_args)
@@ -2959,10 +2941,7 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
     # if sta1 > sta2:
     #     click.echo("Stations STA1 and STA2 must be sorted alphabetically.")
     #     return
-    if ctx.obj['MSNOISE_custom']:
-        from ccftime import main # NOQA
-    else:
-        from ..plots.ccftime import main
+    from ..plots.ccftime import main
     main(sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item, comp,
          ampli, seismic, show, outfile,
          envelope, refilter, normalize, loglevel=loglevel, **extra_args)
@@ -2988,10 +2967,7 @@ def cc_plot_spectime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, sta
     """Plot the spectrum of the CCF vs time between STA1 and STA2
     STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from spectime import main # NOQA
-    else:
-        from ..plots.spectime import main
+    from ..plots.spectime import main
     main(sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item, comp,
          ampli,  show=show, outfile=outfile,
          refilter=refilter, loglevel=loglevel, **extra_args)
@@ -3135,10 +3111,7 @@ def dtt_dvv_plot_mwcs(ctx, preprocessid, ccid, filterid, stackid, stackid_item,
                       refstackid, mwcsid, mwcsdttid, dvvid, comp, dttname, pair_type, show, outfile):
     """Plot dv/v from MWCS-DTT aggregate. Requires mwcs_dtt_dvv step."""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from dvv import main  # NOQA
-    else:
-        from ..plots.mwcs_dtt_dvv import main
+    from ..plots.mwcs_dtt_dvv import main
     from ..plots import NothingToPlot
     try:
         main(preprocessid, ccid, filterid, stackid, stackid_item, refstackid,
@@ -3162,10 +3135,7 @@ def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, stretchingid,
                              dvvid, pair_type, show, outfile):
     """Plot dv/v from Stretching aggregate. Requires stretching_dvv step."""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from dvvs import main  # NOQA
-    else:
-        from ..plots.stretching_dvv import main
+    from ..plots.stretching_dvv import main
     from ..plots import NothingToPlot
     try:
         main(mov_stackid=mov_stack, components=comp, filterid=filterid,
@@ -3195,10 +3165,7 @@ def dtt_dvv_plot_wct(ctx, filterid, comp, mov_stack, wctid, wctdttid, dvvid,
                      pair_type, visualize, ranges, show, outfile):
     """Plot dv/v from WCT-DTT aggregate. Use -v heatmap for per-pair frequency view."""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from wavelet_dtt_dvv import main  # NOQA
-    else:
-        from ..plots.wavelet_dtt_dvv import main
+    from ..plots.wavelet_dtt_dvv import main
     from ..plots import NothingToPlot
     try:
         main(mov_stackid=mov_stack, components=comp, filterid=filterid,
@@ -3223,10 +3190,7 @@ def dtt_plot_mwcs(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid,
     STA1 and STA2 must be provided as NET.STA.LOC.
     Lineage: -p preprocess, -cc cc, -f filter, -m stack, -mi stack_item, -w mwcs."""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from mwcs import main  # NOQA
-    else:
-        from ..plots.mwcs import main
+    from ..plots.mwcs import main
     main(sta1, sta2,
          preprocessid=preprocessid, ccid=ccid, filterid=filterid,
          stackid=stackid, stackid_item=stackid_item or 1, refstackid=refstackid,
@@ -3249,10 +3213,7 @@ def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
     STA1, STA2: NET.STA.LOC. DAY: YYYY-MM-DD.
     Lineage: -p preprocess, -cc cc, -f filter, -m stack, -mi stack_item, -w mwcs, -d dtt."""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from dtt import main  # NOQA
-    else:
-        from ..plots.dtt import main
+    from ..plots.dtt import main
     main(sta1, sta2, filterid=filterid, components=comp, day=day,
          preprocessid=preprocessid, ccid=ccid, stackid=stackid,
          stackid_item=stackid_item or 1, refstackid=refstackid,
@@ -3278,10 +3239,7 @@ def dtt_plot_mwcs_timing(ctx, mov_stack, comp, dttname, filterid, mwcsid, dttid,
     """Plot the network-mean dt/t time series from MWCS-DTT results.
     Optionally highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC."""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    if ctx.obj['MSNOISE_custom']:
-        from timing import main  # NOQA
-    else:
-        from ..plots.timing import main
+    from ..plots.timing import main
     main(mov_stackid=mov_stack, dttname=dttname, components=comp,
          filterid=filterid, mwcsid=mwcsid, dttid=dttid,
          pairs=list(pair), show=show, outfile=outfile, loglevel=loglevel)

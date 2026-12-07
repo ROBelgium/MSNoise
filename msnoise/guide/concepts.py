@@ -2,13 +2,13 @@
 # MSNoise documentation (rendered by Sphinx automodule). Edit it here.
 r'''.. _workflow_concepts:
 
-*******************************
-Workflow Concepts (MSNoise 2.x)
-*******************************
+*****************
+Workflow concepts
+*****************
 
-MSNoise 2.x introduced a fundamentally different architecture from 1.x.
-This page explains the key concepts — **config sets**, **workflow steps**,
-**lineages**, and **jobs** — that underpin everything else.
+This page explains the four ideas behind an MSNoise project: config sets,
+workflow steps, lineages and jobs. The rest of the documentation uses them
+everywhere.
 
 .. contents::
     :local:
@@ -17,17 +17,17 @@ This page explains the key concepts — **config sets**, **workflow steps**,
 
 .. _concepts_configsets:
 
-Config Sets
+Config sets
 ===========
 
-A *config set* is a named collection of parameters for one processing category.
-Every category (``cc``, ``mwcs``, ``filter``, ``stack``, …) can have **one or more**
-config sets, numbered starting at 1.
+A *config set* is a named group of parameters for one processing category.
+Every category (``cc``, ``mwcs``, ``filter``, ``stack``, …) can have one or
+more config sets, numbered from 1.
 
-You can think of a config set as "one specific parameterisation of one processing step".
+A config set is one choice of parameters for one processing step.
 
 Creating and inspecting config sets
-------------------------------------
+-----------------------------------
 
 .. code-block:: sh
 
@@ -46,7 +46,7 @@ Creating and inspecting config sets
     msnoise config list mwcs.3        # mwcs set 3 only
     msnoise config set mwcs.3.mwcs_wlen 20
     msnoise config explain mwcs_wlen  # meaning, unit, values per set, checks
-    msnoise config check              # validate the whole project
+    msnoise config check              # check the whole project
 
 Parameter notation uses dots: ``category.set_number.param_name``.
 For set 1 (the default), the set number can be omitted: ``mwcs.freqmin``.
@@ -64,34 +64,34 @@ The rules are in the ``depends`` column of ``msnoise/config/config_*.csv``
 ``whitening!=N`` (none of), ``rotation_components!=`` (is set), ``!ref_begin<0``
 (not negative); ``;`` joins conditions that must all hold.
 
-Practical example: two filter bands
--------------------------------------
+Example: two filter bands
+-------------------------
 
 A frequency band is more than a filter: the MWCS and wavelet sets after it
-have their own band too. ``add-band`` copies the filter **and every step after
-it**, sets the new band on the copies and wires them as a new branch:
+have their own band too. ``add-band`` copies the filter and every step after
+it, sets the new band on the copies and links them as a new branch:
 
 .. code-block:: sh
 
     msnoise config add-band 1.0 5.0          # filter_2, mwcs_2, wavelet_2, …
     msnoise config check
 
-Both bands share the preprocessed data and the CC computation (CC jobs compute
-all filters at once), but produce independent stacked CCFs, MWCS results and
-dv/v curves, written to separate folders under ``OUTPUT/``. The web
+Both bands share the preprocessed data and the cross-correlation step (a cc
+job computes all filters at once). They give separate stacked CCFs, MWCS
+results and dv/v curves, written to separate folders under ``OUTPUT/``. The web
 interface does the same from its Workflow page ("Add a frequency band").
 
 
 .. _concepts_steps_links:
 
-Workflow Steps and Links
-=========================
+Workflow steps and links
+========================
 
-Every config set becomes a **WorkflowStep** in the database (table
-``WorkflowStep``).  Steps are then wired together by **WorkflowLinks**
-(table ``WorkflowLink``), which form the processing DAG.
+Every config set becomes a workflow step in the database (table
+``WorkflowStep``). Workflow links (table ``WorkflowLink``) connect the steps
+into the processing graph.
 
-The topology follows the canonical order:
+The default graph is:
 
 .. code-block:: text
 
@@ -103,8 +103,8 @@ The topology follows the canonical order:
     └── psd_1 → psd_rms_1
 
 ``stack_N`` and ``refstack_M`` are both computed from the daily CCFs of the
-filter: the reference is built **once** per filter and shared. The
-``stack_N → refstack_M`` link is a *pairing*: it says "compare the moving
+filter: the reference is built once per filter and shared. The link from
+``stack_N`` to ``refstack_M`` is a *pairing*: it says "compare the moving
 stacks of stack_N with the reference of refstack_M". The dv/v steps then
 work on that pair, and their results are stored under
 ``…/filter_1/stack_1/refstack_1/mwcs_1/…``.
@@ -112,14 +112,14 @@ work on that pair, and their results are stored under
 Lineages and link scopes
 ------------------------
 
-A **lineage** is one path through the graph, e.g.
+A *lineage* is one path through the graph, e.g.
 ``preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1``. Results
 are stored per lineage, so branches never overwrite each other.
 
 By default every link is used by every lineage that reaches it, so the number
 of results is the product of the branches: 2 stacks × 2 ``mwcs_dtt`` sets
 give 4 dv/v. When only some combinations make sense, give the link a
-**scope**: it is then used only by lineages that go through one of the scope
+*scope*: it is then used only by lineages that go through one of the scope
 steps.
 
 .. code-block:: sh
@@ -134,51 +134,50 @@ The same is available on the web Workflow page (click an arrow) and in the
 project YAML (``via: [stack_1]`` next to ``after:``). Jobs of lineages a
 scope excludes are deleted when the scope is set; result files stay on disk.
 
-Steps are created automatically from config sets.  The admin web UI
-(``msnoise admin``) lets you view and edit the workflow graph.
+Steps are created from the config sets. The web interface
+(``msnoise admin``) shows the workflow graph and lets you edit it.
 
 Pass-through categories
-------------------------
+-----------------------
 
-Some categories (``filter``, ``global``) are *pass-through* nodes: they have
-no worker script and no jobs.  They exist purely as parameter namespaces.
-``propagate_downstream`` recurses through them transparently.
+Some categories (``filter``, ``global``) are *pass-through* steps: they have
+no worker and no jobs. They only hold parameters. When jobs are created for
+the next steps, MSNoise goes through them to the steps after them.
 
 
 .. _concepts_lineages:
 
 Lineages
-=========
+========
 
-A *lineage* encodes the full path from the root of the DAG to the current step.
-It is stored as a ``/``-separated string of step names:
+A *lineage* is the path from the first step of the graph to the current
+step. It is stored as step names separated by ``/``:
 
 .. code-block:: text
 
-    preprocess_1/cc_1/filter_1/refstack_1          ← refstack (sibling of stack)
-    preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1   ← mwcs encodes both parents
+    preprocess_1/cc_1/filter_1/refstack_1                  # refstack (next to stack)
+    preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1   # mwcs: both parents
 
-Every job carries a lineage ID that resolves to this string.  The lineage
-serves two purposes:
+Every job has a lineage ID that points to this string. The lineage has two
+uses:
 
-1. **Output path**: the lineage string becomes the folder hierarchy under
-   ``OUTPUT/``.  For example, MWCS results for the ``filter_1`` branch land at::
+1. Output path: the lineage becomes the folder tree under ``OUTPUT/``. For
+   example, the MWCS results of the ``filter_1`` branch are written to::
 
        OUTPUT/preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/_output/
 
-   while the same step on the ``filter_2`` branch lands at::
+   and the same step on the ``filter_2`` branch writes to::
 
        OUTPUT/preprocess_1/cc_1/filter_2/stack_1/refstack_1/mwcs_1/_output/
 
-   This means two config set branches never overwrite each other.
+   Two branches therefore never overwrite each other.
 
-2. **Parameter resolution**: when a worker loads its parameters, it reads the
-   config for every step in its lineage, building a layered ``MSNoiseParams``
-   object.  ``params.mwcs.freqmin`` therefore always refers to the *correct*
-   config set for this particular branch.
+2. Parameters: a worker reads the parameters of every step in its lineage,
+   in one ``MSNoiseParams`` object. ``params.mwcs.freqmin`` is therefore the
+   value of the config set of this branch.
 
 Reading lineages
------------------
+----------------
 
 .. code-block:: python
 
@@ -194,10 +193,10 @@ Reading lineages
 .. _concepts_jobs:
 
 Jobs
-=====
+====
 
-A *job* is one unit of work: ``(day, pair, step, lineage)``.  Jobs are stored
-in the ``Job`` table with a flag:
+A *job* is one unit of work: ``(day, pair, step, lineage)``. Jobs are stored
+in the ``Job`` table, with a flag:
 
 .. list-table::
    :header-rows: 1
@@ -206,63 +205,62 @@ in the ``Job`` table with a flag:
    * - Flag
      - Meaning
    * - ``T``
-     - **T**\odo — ready to be claimed by a worker
+     - Todo: ready for a worker
    * - ``I``
-     - **I**\n progress — claimed atomically by one worker
+     - In progress: taken by one worker (never by two)
    * - ``D``
-     - **D**\one — completed successfully
+     - Done: finished without error
    * - ``F``
-     - **F**\ailed — worker raised an exception
+     - Failed: the worker raised an error
 
-Job lifecycle
+Job life cycle
 --------------
 
 .. code-block:: text
 
-    msnoise new_jobs          →  creates T jobs for preprocess and psd
-    worker claims job         →  T → I   (atomic, safe for parallel workers)
-    worker finishes           →  I → D
-    propagate_downstream      →  creates T jobs for the next step(s)
-    worker raises exception   →  I → F
+    msnoise new_jobs          ->  creates T jobs for preprocess and psd
+    worker takes a job        ->  T to I   (one worker per job, safe in parallel)
+    worker finishes           ->  I to D
+    worker finishes           ->  creates T jobs for the next step(s)
+    worker raises an error    ->  I to F
 
-    msnoise reset cc_1        →  resets I/F jobs back to T  (step name)
-    msnoise reset cc          →  resets all cc_N steps      (category name)
-    msnoise reset cc_1 --all  →  resets ALL cc_1 jobs to T (including D)
-    msnoise reset cc -a -d    →  resets cc_1 + all downstream steps
+    msnoise reset cc_1        ->  I and F jobs back to T    (step name)
+    msnoise reset cc          ->  all cc_N steps            (category name)
+    msnoise reset cc_1 --all  ->  all cc_1 jobs to T, also D
+    msnoise reset cc -a -d    ->  cc_1 and every step after it
 
-Run the full pipeline
+Run the whole workflow
 ~~~~~~~~~~~~~~~~~~~~~~
 
-After seeding jobs, run every step in dependency order with one command:
+After creating the jobs, run every step in order with one command:
 
 .. code-block:: sh
 
     msnoise utils run_workflow              # sequential, 1 worker
     msnoise utils run_workflow -t 8         # 8 parallel workers per step
-    msnoise utils run_workflow --dry-run    # preview without executing
+    msnoise utils run_workflow --dry-run    # show the plan, run nothing
     msnoise utils run_workflow --export-script run.sh   # write a shell script
 
-See :ref:`run_workflow` in the how-to guide for the full option reference.
+See :ref:`run_workflow` in the how-to recipes for all options.
 
 HPC mode
----------
+--------
 
-When ``global.hpc`` is ``Y``, ``propagate_downstream`` is **not** called
-inline by workers.  Instead, the operator runs ``msnoise new_jobs --after X``
-manually between steps to trigger downstream job creation.
-``msnoise utils run_workflow --hpc`` handles this automatically.
+When :confval:`global.hpc` is ``Y``, the workers do not create the jobs of
+the next step. You run ``msnoise new_jobs --after X`` between steps instead.
+``msnoise utils run_workflow --hpc`` does this for you.
 
 
 .. _concepts_output_paths:
 
-Output Paths
-=============
+Output paths
+============
 
-All output files follow a predictable hierarchy::
+All output files follow the same folder tree::
 
     OUTPUT / lineage_names_upstream / step_name / _output / mov_stack / component / pair.nc
 
-where ``lineage_names_upstream`` is the lineage *excluding* the current step.
+where ``lineage_names_upstream`` is the lineage without the current step.
 
 Examples:
 
@@ -270,8 +268,8 @@ Examples:
 
     OUTPUT/preprocess_1/cc_1/filter_1/_output/all/ZZ/YA.UV05.00_YA.UV06.00/2024-01-01.nc
     OUTPUT/preprocess_1/cc_1/filter_1/stack_1/_output/1D_1D/ZZ/YA.UV05.00_YA.UV06.00.nc
-    OUTPUT/preprocess_1/cc_1/filter_1/refstack_1/_output/REF/ZZ/YA.UV05.00_YA.UV06.00.nc   ← refstack folder (no stack_N prefix)
-    OUTPUT/preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/_output/1D_1D/ZZ/YA.UV05.00_YA.UV06.00.nc   ← mwcs encodes both
+    OUTPUT/preprocess_1/cc_1/filter_1/refstack_1/_output/REF/ZZ/YA.UV05.00_YA.UV06.00.nc   # refstack folder (no stack_N)
+    OUTPUT/preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/_output/1D_1D/ZZ/YA.UV05.00_YA.UV06.00.nc   # mwcs: both parents
     OUTPUT/psd_1/_output/daily/YA.UV05.00.HHZ/2024-01-01.nc
     OUTPUT/psd_1/psd_rms_1/_output/YA.UV05.00.HHZ.nc
 
@@ -285,20 +283,21 @@ Time labels and lag windows
 seconds of samples, on a grid from 00:00 (``overlap`` sets the step): the
 windows of a station that starts recording at 03:17 are the 03:30, 04:00…
 windows of the others. A window is labelled by its
-nominal **end** (start + ``corr_duration``) and stored in the file of the
+nominal end (start + ``corr_duration``) and stored in the file of the
 day it starts in: the last window of 2024-01-01 is labelled
 2024-01-02 00:00.
 
-**Moving stacks** ``(rolling, step)`` are labelled at the **end** of their
+**Moving stacks** ``(rolling, step)`` are labelled at the end of their
 window, on a fixed grid (multiples of ``step`` since 1970-01-01): the stack
 labelled ``L`` holds the CC windows ending in ``(L - rolling, L]``. The
 daily stack of 2024-01-01 is labelled 2024-01-02 00:00; the ``('2h','1h')``
 stack labelled 06:00 holds the data of 04:00–06:00. MWCS, stretching, WCT
 and dv/v keep these labels. MSNoise 1.x labelled the daily stack of
-2024-01-01 as 2024-01-01: compared with 1.x, a 2.0 series is one day later. A job for day ``d`` recomputes every label whose
+2024-01-01 as 2024-01-01: compared with 1.x, a 2.0 series is one day later.
+A job for day ``d`` recomputes every label whose
 window contains part of ``d`` (``d < L < d + 1 day + rolling``).
 
-**PSD and RMS** keep ObsPy's PPSD convention: a time is the **start** of
+**PSD and RMS** keep ObsPy's PPSD convention: a time is the start of
 its PSD window.
 
 **Lag axis.** ``2 · round(maxlag · cc_sampling_rate) + 1`` lags, spaced
@@ -377,8 +376,8 @@ noise ≈ 0.4), the delay without unwrapping (:confval:`mwcs.mwcs_delay`) and
 fit robustly (:confval:`mwcs_dtt.dtt_fit`): 94 % at SNR 1, 82 % at SNR 0.5
 in the same test (:ref:`step_mwcs`). The gain is there when the lag window
 reaches the noise level; with a lag window in good coda (the default 30 s)
-the old and new settings give the same result. Stretching stays unbiased at these SNRs. At very low
-SNR, stack longer.
+the old and new settings give the same result. Stretching stays unbiased at
+these SNRs. At very low SNR, stack longer.
 
 .. footbibliography::
 
@@ -402,8 +401,8 @@ coda with an exponential decay, a known stretch, band-limited noise at a
 given signal-to-noise ratio in the lag window), 60–480 realisations per
 case.
 
-*Real data*: two weeks of 1-day and 5-day stacks of five stations in
-California (2019, 0.5–2 Hz, before a large earthquake), with a known
+*Real data* (the test data): two weeks of 1-day and 5-day stacks of five
+stations in California (2019, 0.5–2 Hz, before a large earthquake), with a known
 dv/v (a 0.3 % sine over the period) added to the stacks. The dv/v measured
 with and without it gives the recovered fraction. This tests the
 measurement, not the medium: stretching the whole correlation also

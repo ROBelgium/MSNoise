@@ -3,11 +3,11 @@
 .. _workflow:
 
 **********************
-Project Initialization
+Project initialisation
 **********************
 
-This section covers initialising and configuring an MSNoise project.
-For the 2.x config set and lineage architecture, see :ref:`workflow_concepts`.
+This section creates and configures an MSNoise project.
+For config sets and lineages, see :ref:`workflow_concepts`.
 
 .. toctree::
    :maxdepth: 1

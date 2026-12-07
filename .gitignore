@@ -13,6 +13,7 @@ msnoise.egg-info
 doc/clickhelp/
 doc/contributors.rst
 doc/configs.hrst
+doc/config_reference.rst
 doc/defaults.rst
 doc/auto_examples/
 doc/sg_execution_times.rst

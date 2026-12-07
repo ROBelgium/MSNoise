@@ -5,10 +5,10 @@ r'''.. _how_tos:
 How-to recipes
 ==============
 
-Run MSNoise only to have Power Spectral Densities
--------------------------------------------------
+Compute only the power spectral densities
+-----------------------------------------
 
-This recipe is a kind of "let's check noise content rapidly":
+A quick look at the noise content of the data:
 
 .. code-block:: sh
 
@@ -28,11 +28,11 @@ The PSD results are read with
 :meth:`MSNoiseResult.get_psd <msnoise.results.MSNoiseResult.get_psd>`.
 
 
-Run the simplest MSNoise run ever
----------------------------------
+The shortest complete run
+-------------------------
 
-This recipe is a kind of "let's check this data rapidly" (see
-:doc:`getting_started` for the explained version):
+A quick first look at the data (see :doc:`getting_started` for the explained
+version):
 
 .. code-block:: sh
 
@@ -66,11 +66,11 @@ This recipe is a kind of "let's check this data rapidly" (see
 
 .. _run_workflow:
 
-Run the full workflow automatically
--------------------------------------
+Run the whole workflow
+----------------------
 
-After seeding jobs (``msnoise new_jobs``) or resetting steps, you can run
-the entire pipeline in one command:
+After creating jobs (``msnoise new_jobs``) or resetting steps, run all the
+steps with one command:
 
 .. code-block:: sh
 
@@ -83,11 +83,11 @@ the entire pipeline in one command:
     msnoise utils run_workflow --dry-run               # preview plan without running
     msnoise utils run_workflow --export-script run.sh  # write a portable shell script
 
-The command discovers active steps from the database, sorts them by
-dependency order (topological sort, CC chain before PSD branch), and
-executes each category's worker in sequence. Failed steps are reported in a
-summary. ``--export-script`` writes an executable ``.sh`` file suitable for
-submission to an HPC scheduler or sharing with collaborators.
+The command reads the active steps from the database and sorts them so that
+each step runs after the steps it depends on (the CC branch before the PSD
+branch). Then it runs the worker of each category in turn. A summary lists
+the failed steps. ``--export-script`` writes an executable ``.sh`` file, to
+submit to an HPC scheduler or to share with colleagues.
 
 In HPC mode (``global.hpc`` = Y), pass ``--hpc`` to insert
 ``msnoise new_jobs --after <category>`` calls automatically between steps:
@@ -96,24 +96,19 @@ In HPC mode (``global.hpc`` = Y), pass ``--hpc`` to insert
 
     msnoise utils run_workflow --hpc -t 20
 
-Run MSNoise using lots of cores on a HPC
-----------------------------------------
+Run MSNoise on many cores of an HPC cluster
+-------------------------------------------
 
-Avoid Database I/O by using the ``hpc`` flag
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Less database traffic with the ``hpc`` parameter
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-With MSNoise 1.6, most of the API calls have been cleaned from calling the
-database, for example the ``def stack()`` called a SELECT on the database for
-each call, which is useless as configuration parameters are not supposed to
-change during the execution of the code. This modification allows running
-MSNoise on an HPC infrastructure with a remote central MySQL database.
+The workers read their parameters once, not at each call. This lets MSNoise
+run on an HPC cluster with one remote MySQL database.
 
-The new configuration parameter ``hpc`` is used for flagging if MSNoise is 
-running High Performance. If True, the jobs processed at each step are marked
-Done when finished, but the next jobtype according to the workflow is not
-created. This removes a lot of select/update/insert actions on the database
-and makes the whole much faster (one INSERT instead of tons of 
-SELECT/UPDATE/INSERT).
+The parameter ``global.hpc`` tells MSNoise that it runs on such a cluster.
+With ``hpc = Y``, the jobs of a step are marked Done when finished, but the
+jobs of the next step are not created. This removes many SELECT, UPDATE and
+INSERT queries: you create the next jobs with one command instead.
 
 Commands and actions with ``hpc`` = N :
 
@@ -128,8 +123,8 @@ Commands and actions with ``hpc`` = N :
 
 .. tip::
 
-    In ``hpc=N`` mode you can let :ref:`run_workflow` orchestrate the full
-    pipeline automatically: ``msnoise utils run_workflow -t 16``.
+    With ``hpc = N``, :ref:`run_workflow` runs all the steps in order:
+    ``msnoise utils run_workflow -t 16``.
 
 Commands and actions with ``hpc`` = Y :
 
@@ -149,14 +144,13 @@ Commands and actions with ``hpc`` = Y :
 Set up the HPC
 ~~~~~~~~~~~~~~
 
-To avoid having to rewrite MSNoise for using techniques relying on MPI or other
-parallel computing tools, I decided to go "simple", and this actually works. The
-only limitation of the following is that you need to have a strong MySQL server
-machine that accepts hundreds or thousands of connections. In my case, the
-MySQL server is running on a computing blade, and its my.cnf is configured to
-allow 1000 users/connections, and to listen on all its IPs.
+MSNoise does not use MPI or other parallel computing tools: it runs many
+independent workers. You need a MySQL server that accepts hundreds or
+thousands of connections. In our setup, the MySQL server runs on a computing
+blade, and its ``my.cnf`` allows 1000 users or connections and listens on all
+its IP addresses.
 
-The easiest set up (maybe not your sysadmin's preferred, please check), is to
+A simple setup (check with your system administrator) is to:
 
 * install miniconda on your home directory and make miniconda's python
   executable your default python (I add the paths to .profile).
@@ -164,33 +158,31 @@ The easiest set up (maybe not your sysadmin's preferred, please check), is to
 * As usual, create a project folder and ``msnoise db init`` there, choose MySQL
   and provide the hostname of the machine running the MySQL server.
 
-At that point, your project is ready. I usually request an interactive node on
-the HPC for doing the ``msnoise populate`` and ```msnoise scan_archive``. Our
-jobs scheduler is PBS, so this command
+The project is then ready. Run ``msnoise populate`` and
+``msnoise scan_archive`` on an interactive node of the cluster. With the PBS
+scheduler, this command
 
 .. code-block:: sh
 
     qsub -I -l walltime=02:00:00 -l select=1:ncpus=16:mem=1g
 
-requests an Interactive node with 16 cpus, 1GB ram, for 2 hours. Once connected,
-check that the python version is correct (or source .profile again). Because
-we requested 16 cores, we can ``msnoise -t 16 scan_archive --init``.
+requests an interactive node with 16 CPUs and 1 GB of RAM for 2 hours. Once
+connected, check the Python version (or source ``.profile`` again). With 16
+cores, run ``msnoise -t 16 scan_archive --init``.
 
-Depending on the server configuration, you can maybe run the ``msnoise admin``
-on the login node, and access it via its hostname:5000 in your browser. If not,
-the easiest way to set up the config is running
-``msnoise config set <parameter> <value>`` from the console, and
-``msnoise config add-band FMIN FMAX`` to add a frequency band.
+Depending on the server, you may run ``msnoise admin`` on the login node and
+open ``<hostname>:5000`` in your browser. Otherwise, set the parameters with
+``msnoise config set <parameter> <value>`` and add frequency bands with
+``msnoise config add-band FMIN FMAX``.
 
-Once done, the project is set up and should run. Again, test if all goes OK in
-an interactive node.
+Then test the processing on an interactive node.
 
-To run on N cores in parallel, we have the advantage that, e.g. for CC jobs, the
-day-jobs are independent. We can thus request an "Array" of single cores, which
-is usually quite easy to get on HPCs (most users run heavily parallel codes and
-request large number of "connected" cores, while we can run "shared").
+The jobs of one step are independent: for example, each CC job is one day.
+You can therefore request an array of single cores. Such arrays are usually
+easy to get on a cluster: most users request many connected cores, while
+MSNoise runs on shared ones.
 
-The job file in my PBS case looks like this for computing the CC:
+With PBS, the job file to compute the CCFs looks like this:
 
 .. code-block:: sh
 
@@ -200,39 +192,38 @@ The job file in my PBS case looks like this for computing the CC:
     #PBS -l select=1:ncpus=1:mem=1g
     #PBS -l place=shared
     #PBS -J 1-400
-    cd /scratch-a/thomas/2019_PDF
-    source /space/hpc-home/thomas/.profile
+    cd /scratch/user/myproject
+    source /home/user/.profile
     msnoise cc compute_cc
 
-This requests 400 cores with 1GB of RAM. The content of my .profile file
+This requests 400 cores with 1 GB of RAM each. The ``.profile`` file
 contains:
 
 .. code-block:: text
 
     # added by Miniconda3 installer
-    export PATH="/home/thomas/miniconda3/bin:$PATH"
+    export PATH="/home/user/miniconda3/bin:$PATH"
     export MPLBACKEND="Agg"
 
-The last line is important as nodes are usually "head-less" and matplotlib and
-packages relating to it would fail if they expect a gui-capable system.
+The last line matters: compute nodes usually have no display, and Matplotlib
+fails if it expects one.
 
-For submitting this job, run ``qsub qc.job``. The process usually routes stdout
-and stderr to files in the current directory, make sure to check them if jobs
-seem to have failed. If all goes well, calling ``msnoise info -j`` repeatedly
-from the login or interactive node's console should show the evolution of Todo,
-In Progress and Done jobs.
+Submit the job with ``qsub qc.job``. The scheduler usually writes stdout and
+stderr to files in the current folder: read them if jobs seem to fail.
+Running ``msnoise info -j`` from the login or interactive node then shows the
+Todo, In progress and Done jobs.
 
-.. note:: HPC experts are welcome to suggest, comment, etc... It's a quick'n'dirty
-    solution, but it works for me!
+.. note:: This setup is simple, and it works. Suggestions from HPC experts
+    are welcome.
 
 
 Reprocess data
 --------------
 
-MSNoise processes "what's new": changing a parameter does not recompute the
-results already Done. Reset the step whose parameters changed, **with its
-downstream steps** (``-a`` = also the Done jobs, ``-d`` = and every step after
-it), then run the workflow:
+MSNoise processes what is new: changing a parameter does not recompute the
+results already Done. Reset the step whose parameters changed, with the steps
+after it (``-a``: also the Done jobs; ``-d``: every step after it), then run
+the workflow:
 
 .. code-block:: sh
 
@@ -251,7 +242,7 @@ What to reset after a change:
    * - Changed
      - Reset
    * - ``preprocess.*``, ``cc.*``, a new filter (``config add-band``)
-     - ``cc`` (CC jobs compute all filters at once)
+     - ``cc`` (a cc job computes all filters at once)
    * - ``filter.*`` (band, lags), ``stack.*`` (``mov_stack``, Wiener, …)
      - ``cc`` for the band and lags; ``stack`` for stacking only
    * - ``refstack.*`` (``ref_begin``/``ref_end``, …)
@@ -270,7 +261,7 @@ New or modified data (cron mode)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``msnoise scan_archive --crondays 2`` flags new and modified files;
-``msnoise new_jobs`` then puts their days back to *To do* (also when they
+``msnoise new_jobs`` then puts their days back to Todo (also when they
 were Done), and the workflow recomputes the CCs, stacks, references and dv/v
 that depend on them:
 
@@ -291,24 +282,23 @@ Recompute only some days
 Failed or stuck jobs
 ~~~~~~~~~~~~~~~~~~~~
 
-``msnoise info -j`` lists jobs per step and flag (T to do, I in progress,
-D done, F failed). After fixing the cause, ``msnoise reset <step>`` (without
-``-a``) puts the Failed and In progress jobs back to To do. Do this only when
+``msnoise info -j`` lists jobs per step and flag (T: Todo, I: In progress,
+D: Done, F: Failed). After fixing the cause, ``msnoise reset <step>`` (without
+``-a``) puts the Failed and In progress jobs back to Todo. Do this only when
 no worker is running.
 
 
-Define one's own data structure of the waveform archive
--------------------------------------------------------
+Define your own archive structure
+---------------------------------
 
-The data_structure.py file contains the known data archive formats. If another
-data format needs to be defined, it will be done in the ``custom.py`` file
-in the current project folder:
+The file ``data_structure.py`` lists the known archive structures. To define
+another one, write it in the ``custom.py`` file of the project folder.
 
-.. seealso:: Check the "Populate Station Table" step in the :doc:`workflow_000/002_populate`.
+.. seealso:: :doc:`workflow_000/002_populate`.
 
 
-How to have MSNoise work with 2+ data structures at the same time
------------------------------------------------------------------
+Use several archives in one project
+-----------------------------------
 
 Declare one data source per archive, and assign stations to them:
 
@@ -322,8 +312,8 @@ Stations use the default data source (``local``) unless set otherwise:
 ``msnoise station set "XX.*" source=archive2``.
 
 
-How to duplicate/dump the MSNoise configuration
------------------------------------------------
+Copy or dump the MSNoise configuration
+--------------------------------------
 
 To export all tables of the current database, run
 
@@ -331,9 +321,9 @@ To export all tables of the current database, run
 
     msnoise db dump
 
-This will create as many CSV files as there are tables in the database.
+This creates one CSV file per table of the database.
 
-Then, on a new location, init a new msnoise project and import the tables
+Then, in another place, create a new MSNoise project and import the tables
 one by one:
 
 .. code-block:: sh
@@ -348,9 +338,8 @@ one by one:
 Check if my response file works
 -------------------------------
 
-To check if your response file can be used by msnoise, you simply should
-check that it is readable with ObsPy and contains the response information.
-In a python shell, do the following:
+MSNoise can use a response file that ObsPy reads and that contains the
+response information. Check it in a Python shell:
 
 .. code-block:: python
 
@@ -362,8 +351,8 @@ In a python shell, do the following:
     print(response)
 
 
-alternatively, if you have configured the path to the response files
-(``response_path``) correctly you can also call the msnoise api:
+If ``global.response_path`` points to the response files, you can also use
+the MSNoise API:
 
 .. code-block:: python
 
@@ -376,7 +365,7 @@ alternatively, if you have configured the path to the response files
 
 .. _testing:
 
-Testing the Dependencies
+Testing the dependencies
 ------------------------
 
 ``msnoise utils bugreport`` checks that the required packages are installed
@@ -477,7 +466,7 @@ Rules behind the table:
 - ``maxlag`` ≥ the end of the lag window, ``corr_duration`` ≥ 2 ×
   ``maxlag``.
 
-What scales by itself: the WCT (grid ``wct_vpo`` per octave, smoothing in
+What follows the band without change: the WCT (grid ``wct_vpo`` per octave, smoothing in
 octaves and wavelet scales; only its minimum lag window,
 ``wct_codacycles``, is in periods),
 ``dtt_maxerr_cycles``, ``dtt_maxdtt`` / ``stretching_max`` (fractions), the
@@ -509,8 +498,8 @@ Two MWCS window lengths
 Multiple moving stack windows
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Moving stacks are configured within a single ``stack`` config set as a
-tuple-of-tuples.  No additional config set is needed:
+All moving stacks are set in one ``stack`` config set, as a tuple of tuples.
+No other config set is needed:
 
 .. code-block:: sh
 
@@ -521,8 +510,8 @@ Checking the workflow graph
 
 .. code-block:: sh
 
-    msnoise admin   # opens the web UI at http://localhost:5000
-    # → Workflow → Steps / Links
+    msnoise admin   # opens the web interface at http://localhost:5000
+    # then Workflow, Steps / Links
 
 or from Python:
 
@@ -532,5 +521,5 @@ or from Python:
     db = connect()
     for step in get_workflow_steps(db):
         print(step.step_name, step.category, step.set_number)
-    print(get_workflow_chains())   # full topology (plugin-aware)
+    print(get_workflow_chains())   # all categories and links, with plugins
 '''

@@ -6,28 +6,27 @@ r'''.. _installation:
 Installation
 ************
 
-MSNoise requires Python ≥ 3.10 and a database backend (SQLite for quick
-starts, PostgreSQL or MariaDB for production use).  This page covers the
-recommended path — conda-forge + MSNoiseDB — and optional notes for
-advanced users who prefer to manage their own database server.
+MSNoise requires Python 3.10 or later and a database: SQLite for quick
+tests, PostgreSQL or MariaDB for real processing. This page follows the path
+we recommend, conda-forge and MSNoiseDB. The last sections are for users who
+run their own database server.
 
 .. contents::
    :local:
    :depth: 2
 
 
-Step 1 — Install MSNoise
-=========================
+Step 1: install MSNoise
+=======================
 
 We recommend `Miniconda <https://docs.anaconda.com/free/miniconda/>`_ and a
-dedicated conda environment.  All dependencies are available on
-**conda-forge**.
+dedicated conda environment. All dependencies are on conda-forge.
 
 Create the environment
------------------------
+----------------------
 
-Save the following as ``environment.yml`` — this is the exact file used by
-MSNoise's own GitHub CI:
+Save the following as ``environment.yml``. It is the file used by the
+MSNoise tests on GitHub:
 
 .. code-block:: yaml
 
@@ -70,7 +69,7 @@ Install MSNoise
 ---------------
 
 MSNoise 2.x is not on conda-forge yet: ``conda install -c conda-forge
-msnoise`` installs **1.6**, which does not match this documentation. Until the
+msnoise`` installs 1.6, which does not match this documentation. Until the
 2.0 release, install 2.x from GitHub (in the environment created above):
 
 .. code-block:: sh
@@ -88,20 +87,18 @@ Verify the installation:
     msnoise utils bugreport -s -m
 
 
-Step 2 — Set up a database with MSNoiseDB
-==========================================
+Step 2: set up a database with MSNoiseDB
+========================================
 
-Setting up MySQL or PostgreSQL from scratch has always been a friction point
-for new users.  **MSNoiseDB** eliminates that: it bundles a self-contained,
-user-run PostgreSQL server that requires no system privileges, no passwords,
-and no server administration.
+Setting up MySQL or PostgreSQL from scratch takes time. MSNoiseDB is a
+PostgreSQL server that you run as a normal user: no system privileges, no
+passwords and no server administration.
 
 .. note::
 
-   MSNoiseDB is the recommended database backend for all new MSNoise
-   projects.  SQLite remains available for quick local tests (see
-   :ref:`sqlite_option` below) but has limitations when running many
-   parallel workers.
+   We recommend MSNoiseDB for all new MSNoise projects. SQLite is fine for
+   quick local tests (see :ref:`sqlite_option` below), but it cannot serve
+   many parallel workers.
 
 Install MSNoiseDB
 -----------------
@@ -120,16 +117,15 @@ See `github.com/ROBelgium/msnoise-db <https://github.com/ROBelgium/msnoise-db>`_
 for the full documentation.
 
 Start the database server
---------------------------
+-------------------------
 
 .. important::
 
-   MSNoiseDB creates its database files **in the current working directory**
-   the first time it starts.  Always run it from the **same dedicated folder**
-   every time.  If you start it from a different directory, it will create a
-   new, empty database there instead.
+   MSNoiseDB creates its database files in the current working directory
+   the first time it starts. Always start it from the same folder. If you
+   start it from another folder, it creates a new, empty database there.
 
-Choose or create a permanent home for MSNoiseDB — separate from your MSNoise
+Choose a permanent folder for MSNoiseDB, separate from your MSNoise
 projects:
 
 .. code-block:: sh
@@ -138,9 +134,9 @@ projects:
     cd ~/msnoisedb
     msnoisedb start
 
-The first run initialises the PostgreSQL cluster inside ``~/msnoisedb/``.
-Subsequent runs just start the server.  The command prints the connection
-details, for example:
+The first run creates the PostgreSQL cluster in ``~/msnoisedb/``. Later
+runs only start the server. The command prints the connection details, for
+example:
 
 .. code-block:: text
 
@@ -149,7 +145,7 @@ details, for example:
     Port : 5099
 
 Keep this terminal open (or run it in the background) while MSNoise is
-processing.  To stop the server:
+processing. To stop the server:
 
 .. code-block:: sh
 
@@ -167,8 +163,8 @@ Creating the database and initialising the project folder are covered in
 :doc:`/workflow_000/000_installer`.
 
 
-Step 3 — Verify the installation
-==================================
+Step 3: check the installation
+==============================
 
 Check that all required packages are present:
 
@@ -176,19 +172,17 @@ Check that all required packages are present:
 
     msnoise utils bugreport -s -m
 
-No project folder is needed for this — it runs wherever you are.
-
-Once satisfied, head to :doc:`/workflow_000/000_installer` to create your
+It needs no project folder. Then go to :doc:`/workflow_000/000_installer` to create your
 first MSNoise project and connect it to MSNoiseDB.
 
 
 .. _sqlite_option:
 
-Advanced — SQLite (quick local tests only)
-==========================================
+SQLite (quick local tests only)
+===============================
 
-SQLite requires no server setup and is useful for exploring MSNoise on a
-laptop or running the test suite without MSNoiseDB:
+SQLite needs no server. Use it to try MSNoise on a laptop or to run the test
+suite without MSNoiseDB:
 
 .. code-block:: sh
 
@@ -198,16 +192,16 @@ laptop or running the test suite without MSNoiseDB:
 
 .. warning::
 
-   SQLite does not support concurrent writes.  Running more than one worker
-   (``msnoise -t 2 cc compute``) on an SQLite project will cause database
-   lock errors.  Use PostgreSQL via MSNoiseDB for any real processing.
+   SQLite does not support concurrent writes. More than one worker
+   (``msnoise -t 2 cc compute_cc``) on an SQLite project gives database
+   lock errors. Use PostgreSQL with MSNoiseDB for real processing.
 
 
-Advanced — Self-managed MariaDB / PostgreSQL
-=============================================
+Your own MariaDB or PostgreSQL server
+=====================================
 
-If your institution already runs a database server, or you need multi-user
-access to a shared MSNoise database, you can connect directly.
+If your institution already runs a database server, or several users share
+one MSNoise database, connect to it directly.
 
 MariaDB / MySQL
 ---------------
@@ -233,16 +227,16 @@ PostgreSQL
 
 Then run ``msnoise db init`` and choose **postgresql**.
 
-See :ref:`aboutdbandperformances` for guidance on when a dedicated server
-pays off over MSNoiseDB.
+See :ref:`aboutdbandperformances` for when a dedicated server is worth it
+over MSNoiseDB.
 
 
 
 Citing the dependencies
-========================
+=======================
 
-MSNoise builds on a number of open-source scientific Python tools.  If you
-use MSNoise in published research, please also acknowledge these packages:
+MSNoise builds on open-source scientific Python packages. If you use MSNoise
+in published research, please also cite them:
 
 .. list-table::
    :header-rows: 1
@@ -265,21 +259,9 @@ use MSNoise in published research, please also acknowledge these packages:
 
 
 Building this documentation
-============================
+===========================
 
-.. code-block:: sh
-
-    conda install -c conda-forge sphinx sphinx-rtd-theme numpydoc sphinx-gallery
-    cd doc/
-    make html
-
-The built documentation appears in ``doc/_build/html/``.
-
-To include the gallery examples, define:
-
-.. code-block:: sh
-
-    export MSNOISE_DOC=/path/to/example/data
+See :ref:`writing_docs`.
 
 
 .. _Miniconda: https://docs.anaconda.com/free/miniconda/

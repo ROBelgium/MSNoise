@@ -382,7 +382,7 @@ release = 'master'
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 
-exclude_patterns = ['.build', 'clickhelp/msnoise-*.rst', 'plotting.rst']
+exclude_patterns = ['.build', 'clickhelp/msnoise-*.rst']
 
 
 if tags.has('latexmode'):
