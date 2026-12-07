@@ -1,0 +1,335 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Benchmarks: what each step does &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Example Notebooks" href="notebooks/index.html" />
+    <link rel="prev" title="Troubleshooting" href="troubleshooting.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Benchmarks: what each step does</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#the-building-blocks">The building blocks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-we-learnt-from-them">What we learnt from them</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Benchmarks: what each step does</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/benchmarks.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="benchmarks-what-each-step-does">
+<span id="benchmarks"></span><h1>Benchmarks: what each step does<a class="headerlink" href="#benchmarks-what-each-step-does" title="Link to this heading"></a></h1>
+<p>MSNoise turns raw records into dv/v through a chain of processing units.
+Each one is a piece of mathematics with parameters. To see what a unit does,
+and to check that it does it, the <strong>benchmark notebooks</strong> feed it an input
+whose answer is known, run the very functions the workflow step runs, and
+compare the output with the answer — in a figure and in numbers.</p>
+<p>They are also the place to try your parameters before running a project:
+change a value in a notebook and see what happens to a known signal.</p>
+<p>Every notebook follows the same plan:</p>
+<ol class="arabic simple">
+<li><p><strong>What the unit does</strong> — the equations and the parameters involved.</p></li>
+<li><p><strong>The known answer</strong> — the input and the output it must give.</p></li>
+<li><p><strong>Run</strong> — the MSNoise functions (or the MSNoise workflow itself), with
+the default parameters (<a class="reference internal" href="core.html#msnoise.demo.defaults" title="msnoise.demo.defaults"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.demo.defaults()</span></code></a>).</p></li>
+<li><p><strong>Output against the truth</strong> — figures and a table (slope, RMS,
+correlation: <a class="reference internal" href="core.html#module-msnoise.demo.metrics" title="msnoise.demo.metrics"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.metrics</span></code></a>).</p></li>
+<li><p><strong>Parameter sweeps</strong> — what changes when a parameter changes.</p></li>
+<li><p><strong>Try it</strong> — what to change next.</p></li>
+</ol>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 6.0%" />
+<col style="width: 22.0%" />
+<col style="width: 38.0%" />
+<col style="width: 34.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Unit</p></th>
+<th class="head"><p>Steps</p></th>
+<th class="head"><p>Known input</p></th>
+<th class="head"><p>What is checked</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>01</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">preprocess</span></code></p></td>
+<td><p>Same ground motion at two stations, one 13 ms late, with a gap</p></td>
+<td><p>Same sample grid, zero delay, gap filled, amplitudes kept</p></td>
+</tr>
+<tr class="row-odd"><td><p>02</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">preprocess</span></code> → <code class="docutils literal notranslate"><span class="pre">cc</span></code> → <code class="docutils literal notranslate"><span class="pre">stack</span></code> (workflow)</p></td>
+<td><p>Records whose cross-correlations converge to chosen Green’s
+functions, with transients and local noise</p></td>
+<td><p>CCF vs Green’s function for 4 <code class="docutils literal notranslate"><span class="pre">cc</span></code> set-ups (normalisation,
+whitening, PCC)</p></td>
+</tr>
+<tr class="row-even"><td><p>03</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">stack</span></code>, <code class="docutils literal notranslate"><span class="pre">refstack</span></code> (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code>)</p></td>
+<td><p>N noisy copies of a Green’s function</p></td>
+<td><p>SNR against N (√N), fidelity, a transient</p></td>
+</tr>
+<tr class="row-odd"><td><p>04</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cc</span></code> → <code class="docutils literal notranslate"><span class="pre">stack</span></code> (workflow)</p></td>
+<td><p>A different dv/v every day</p></td>
+<td><p>Content and time label of moving stacks (1D, 2D, 12h)</p></td>
+</tr>
+<tr class="row-even"><td><p>05</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mwcs</span></code> → <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code></p></td>
+<td><p>Stretched reference + clock error</p></td>
+<td><p>Delays per window, dt/t slope and intercept, low-SNR attenuation</p></td>
+</tr>
+<tr class="row-odd"><td><p>06</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">stretching</span></code></p></td>
+<td><p>Stretched reference</p></td>
+<td><p>Correlation curve, error, resolution, clock and spectral changes</p></td>
+</tr>
+<tr class="row-even"><td><p>07</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">wavelet</span></code> → <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code></p></td>
+<td><p>Stretched reference</p></td>
+<td><p>Coherence, delays and dv/v per frequency, smoothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>08</p></td>
+<td><p>the three dv/v methods, <code class="docutils literal notranslate"><span class="pre">*_whiten</span></code></p></td>
+<td><p>dv/v series in noise; a spectral change and no dv/v</p></td>
+<td><p>Amplitude and scatter per method, spurious dv/v, whitening</p></td>
+</tr>
+<tr class="row-even"><td><p>09</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> with a rolling reference</p></td>
+<td><p>Trend, drop, step and recovery</p></td>
+<td><p>Relative measurements and their reconstruction</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">psd</span></code> → <code class="docutils literal notranslate"><span class="pre">psd_rms</span></code></p></td>
+<td><p>White noise + a sine, flat response</p></td>
+<td><p>PSD level in dB, band RMS</p></td>
+</tr>
+<tr class="row-even"><td><p>99</p></td>
+<td><p>the whole workflow</p></td>
+<td><p>Raw archive with a drop and recovery of dv/v</p></td>
+<td><p>Network dv/v of the 3 methods, fixed and rolling references</p></td>
+</tr>
+</tbody>
+</table>
+<p>The notebooks are in <a class="reference internal" href="notebooks/index.html"><span class="doc">Example Notebooks</span></a> (files <code class="docutils literal notranslate"><span class="pre">nb_unit_*</span></code>) and in
+the source tree under <code class="docutils literal notranslate"><span class="pre">doc/notebooks</span></code>; they run in a minute or two each,
+with no data to download.</p>
+<section id="the-building-blocks">
+<h2>The building blocks<a class="headerlink" href="#the-building-blocks" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="core.html#module-msnoise.demo.synth" title="msnoise.demo.synth"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.synth</span></code></a> — seeded synthetics with ground truth: dv/v
+scenarios (step, step and recovery, trend, seasonal), Green’s functions,
+stretching, clock errors, noise at a given SNR, spectral changes, series of
+daily CCFs, and raw records of several stations written as an SDS archive.</p></li>
+<li><p><a class="reference internal" href="core.html#module-msnoise.demo.data" title="msnoise.demo.data"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.data</span></code></a> — a real reference CCF shipped with MSNoise
+(3C test data; <a class="reference internal" href="core.html#msnoise.demo.data.build_reference_ccf" title="msnoise.demo.data.build_reference_ccf"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_reference_ccf()</span></code></a> rebuilds
+it) and the test datasets (<a class="reference internal" href="core.html#msnoise.demo.data.fetch_testdata" title="msnoise.demo.data.fetch_testdata"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_testdata()</span></code></a>).</p></li>
+<li><p><a class="reference internal" href="core.html#module-msnoise.demo.dvv" title="msnoise.demo.dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.dvv</span></code></a> — dv/v of one trace with each method and the
+default parameters, to compare methods on the same input.</p></li>
+<li><p><a class="reference internal" href="core.html#module-msnoise.demo.project" title="msnoise.demo.project"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.project</span></code></a> — create and run a small project from Python.</p></li>
+<li><p><a class="reference internal" href="core.html#module-msnoise.demo.metrics" title="msnoise.demo.metrics"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.metrics</span></code></a> — recovery slope, RMS, correlation.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">dvv</span><span class="p">,</span> <span class="n">metrics</span><span class="p">,</span> <span class="n">synth</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">reference_ccf</span>
+
+<span class="n">ref</span><span class="p">,</span> <span class="n">taxis</span> <span class="o">=</span> <span class="n">reference_ccf</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">)</span>
+<span class="n">days</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="n">truth</span> <span class="o">=</span> <span class="n">synth</span><span class="o">.</span><span class="n">scenario</span><span class="p">(</span><span class="s2">"step_recovery"</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=-</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">tau</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">ccfs</span> <span class="o">=</span> <span class="n">synth</span><span class="o">.</span><span class="n">ccf_series</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">taxis</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">truth</span><span class="p">,</span> <span class="n">snr</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">35</span><span class="p">))</span>
+<span class="n">est</span> <span class="o">=</span> <span class="p">[</span><span class="n">dvv</span><span class="o">.</span><span class="n">stretching</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">taxis</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">ccfs</span><span class="o">.</span><span class="n">values</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">metrics</span><span class="o">.</span><span class="n">recovery</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">est</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="what-we-learnt-from-them">
+<h2>What we learnt from them<a class="headerlink" href="#what-we-learnt-from-them" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>dv/v signs and units agree across the three methods (Units 05–08).</p></li>
+<li><p>Stretching keeps its amplitude at low SNR; MWCS and WCT are pulled
+towards zero as the SNR drops (Units 05, 07, 08): stack long enough.</p></li>
+<li><p>A change of the noise spectrum produces a spurious dv/v, strongest for
+stretching on peaked spectra; whitening before measuring removes it
+(Unit 08).</p></li>
+<li><p>The time label of a moving stack is the end of its window (Unit 04).</p></li>
+<li><p>A rolling reference measures changes relative to the recent past; the
+aggregation steps reconstruct dv/v (Unit 09).</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">Error</span></code> of stretching is a resolution (half width of the
+correlation peak), not the effect of noise (Unit 06).</p></li>
+<li><p>PSD-RMS recovers broadband noise levels, not the power of a narrow
+spectral line (Unit 10).</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="troubleshooting.html" class="btn btn-neutral float-left" title="Troubleshooting" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="notebooks/index.html" class="btn btn-neutral float-right" title="Example Notebooks" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 00:02.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
