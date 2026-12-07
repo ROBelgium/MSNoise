@@ -151,6 +151,16 @@ Highlights
   independent frequencies accounts for the scale smoothing
   (``wct_ns_octaves``); the band errors were 0.8–0.9 of the scatter at
   0.6 octave, now 1.0–1.1 (0.1–2 Hz).
+- **WCT: decorrelated time steps are NaN** (IMPACT on WCT results): a
+  phase-consistency test (new ``wavelet_dtt.wct_pmax``, 0.05; 0: off)
+  sets dt/t to NaN when the phases of all frequencies agree with one dt/t
+  no better than those of a trace independent of the reference. Before,
+  such days gave dv/v of ±1 % with errors only 2× the usual ones.
+  Ridgecrest 2019 (0.5–2 Hz, daily stacks decorrelated after the M7.1;
+  stretching and MWCS NaN): 1-day stacks, 95 % of the pre-event days kept,
+  97 % of the post-event days NaN (5-day: 98.5 %, 93.5 %). Synthetics:
+  pure noise kept 0–7.5 %, SNR ≥ 0.5 kept 95–100 % (0.1–8 Hz); kept
+  values unchanged.
 - **dt/t needs three degrees of freedom** (IMPACT on MWCS results): ``m0``
   needs 4 valid windows, ``m`` and ``a`` 5, otherwise NaN (with fewer, on
   1-day stacks, ``m`` was far off and its error 5× too small). The Huber

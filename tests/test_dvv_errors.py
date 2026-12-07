@@ -71,6 +71,27 @@ def test_wct_errors_match_scatter(stacks):
     assert 0.6 < ratio < 1.6
 
 
+def test_wct_decorrelated_is_nan(stacks):
+    """A current trace independent of the reference (pure noise) gives NaN
+    (phase-consistency test); SNR 1 is kept, as without the test."""
+    from msnoise.core.signal import apply_wct, compute_wct_dtt, prepare_ref_wct
+    g, curs = stacks
+    R = prepare_ref_wct(g, FS, ns=0.6, nt=0.25, vpo=8, freqmin=BAND[0], freqmax=BAND[1])
+    kw = dict(lag_min=L, coda_cycles=5, width=W, mincoh=0, maxdtt=0.02,
+              min_nonzero=0.1, freqmin=BAND[0], freqmax=BAND[1], nt=0.25, ns=0.6)
+    rng = np.random.default_rng(7)
+
+    def valid(x, **k):
+        A, _, _, coh, dt, fr, _ = apply_wct(R, x)
+        d, e, _ = compute_wct_dtt(fr, TAXIS, A, coh, dt, **kw, **k)
+        return np.isfinite(d).any()
+
+    noise = [synth.band_noise(TAXIS.size, FS, BAND, rng) for _ in range(20)]
+    assert all(valid(n, pmax=0) for n in noise)          # without the test
+    assert sum(valid(n) for n in noise) <= 2
+    assert all(valid(c) for c in curs[:20])
+
+
 def test_wct_independent_frequencies():
     from msnoise.core.signal import wct_independent_frequencies
     assert wct_independent_frequencies(0.1, 1.0) == pytest.approx(np.log(10) / 0.46)

@@ -913,6 +913,65 @@ WCT_TAU_PERIODS = 3.3
 #: WCT dt/t (Morlet, ω0 = 6; same calibration).
 WCT_LNF_INDEPENDENT = 0.46
 
+#: Standard deviation, on pure noise, of the band phase score of
+#: :func:`_wct_phase_pvalue` normalised with the error model above
+#: (``WCT_TAU_PERIODS``, :func:`wct_independent_frequencies`), which
+#: over-counts the correlation of the phases. Monte Carlo, current trace
+#: independent of the reference: 0.59–0.70 over 0.1–1, 0.5–2, 2–8 Hz,
+#: nt 0–1, ns 0–1 octave.
+WCT_PHASE_NULL_SD = 0.65
+
+
+def _wct_phase_pvalue(fits, maxdtt, ns=0.0):
+    """p-value of the phase consistency of one time step: the probability
+    that phases independent of the reference (a decorrelated current trace)
+    agree as well with one dt/t in ``±maxdtt``.
+
+    *fits*: ``(t, delay, w, f, infl)`` per frequency fitted. Score
+    :math:`Z(m) = \\sum_f J_f(m)/\\sigma_f`, :math:`J_f(m) = \\sum_i w_i^2
+    \\cos 2\\pi f (\\delta t_i - m t_i)` (the phasor-fit objective) and
+    :math:`\\sigma_f = \\mathrm{infl}\\sqrt{\\sum w^4/2}` its sd for uniform
+    phases; divided by :math:`\\sqrt{n_f^2/N_f}` (:math:`N_f` independent
+    frequencies) and ``WCT_PHASE_NULL_SD``: unit variance on noise. The
+    maximum over :math:`m` is tested with the Rice formula,
+    :math:`p = Q(u) + \\frac{2\\,maxdtt}{2\\pi}\\sqrt{\\lambda_2}\\,e^{-u^2/2}`,
+    :math:`\\lambda_2 = \\overline{\\sum w^4 (2\\pi f t)^2 / \\sum w^4}`."""
+    import math
+    if not fits:
+        return np.nan
+    tmax = max(np.max(np.abs(t)) for t, *_ in fits)
+    fmin = min(f for *_, f, _ in fits)
+    fmax = max(f for *_, f, _ in fits)
+    M = maxdtt or 0.5 / (fmin * tmax)
+    terms = []
+    lam2 = []
+    for t, y, w, f, infl in fits:
+        k2 = w ** 2
+        s4 = np.sum(k2 ** 2)
+        if s4 <= 0:
+            continue
+        om = 2 * np.pi * f
+        terms.append((om * y, om * t, k2 / (infl * np.sqrt(s4 / 2))))
+        lam2.append(np.sum(k2 ** 2 * (om * t) ** 2) / s4)
+    if not lam2:
+        return np.nan
+
+    def score(m):
+        return sum(np.cos(py[None, :] - m[:, None] * pt[None, :]) @ k
+                   for py, pt, k in terms)
+
+    # grid (16 steps per wrap at fmax), then a finer one around its maximum
+    step = 1.0 / (16 * fmax * tmax)
+    grid = np.arange(-M, M + step / 2, step)
+    m0 = grid[np.argmax(score(grid))]
+    Zmax = score(np.clip(m0 + np.linspace(-step, step, 9), -M, M)).max()
+    nf = len(lam2)
+    nind = float(wct_independent_frequencies(fmin, fmax, ns))
+    u = float(Zmax) / np.sqrt(nf * nf / nind) / WCT_PHASE_NULL_SD
+    p = 0.5 * math.erfc(u / math.sqrt(2)) \
+        + 2 * M / (2 * np.pi) * np.sqrt(np.mean(lam2)) * math.exp(-u * u / 2)
+    return float(min(p, 1.0))
+
 
 def wct_independent_frequencies(fmin, fmax, ns=0.0):
     """Number of independent frequencies of a Morlet (ω0 = 6) WCT between
@@ -1040,7 +1099,7 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
                     freqmax=2.0, sides="both", nt=0.25, fit="phasor", width=0.0,
-                    kappa=None):
+                    kappa=None, pmax=0.05, ns=0.6):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
@@ -1077,6 +1136,23 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
         ``"huber"`` elsewhere; ``"phasor"``: fit on the phase circle (below);
         ``"huber"``: robust straight-line fit (Huber IRLS, sandwich error);
         ``"ls"``: weighted least squares.
+    :param pmax: Largest p-value of the phase-consistency test (below) for
+        the time step to be kept; 0 or ``None``: no test.
+    :param ns: Scale smoothing of the WCT (``wavelet.wct_ns_octaves``), for
+        the number of independent frequencies of the test.
+
+    **Phase-consistency test.** A current trace decorrelated from the
+    reference (the medium changed beyond recognition, a broken station)
+    gives phases independent of the reference: every fit still returns a
+    dt/t, and its error is not much larger. The test asks whether the
+    phases of all the frequencies fitted agree with one dt/t within
+    ±*maxdtt* better than such phases would
+    (:func:`_wct_phase_pvalue`); if not (p > *pmax*), dt/t and its error
+    are NaN at every frequency. Coherence alone does not separate the two
+    cases (smoothed noise has a coherence of ~0.45). Synthetics, 0.1–8 Hz,
+    30-s window: pure noise kept 0–7.5 %, SNR ≥ 0.5 kept 95–100 %. Ridgecrest 2019, 1-day stacks: 95 % of the pre-event days
+    kept, 97 % of the decorrelated post-event days rejected (5-day: 98.5 %,
+    93.5 %).
 
     **Phasor fit.** The WCT delay is a phase, :math:`\\delta t = \\phi / 2\\pi f`,
     known modulo one period. A straight-line fit of :math:`\\delta t` against
@@ -1176,6 +1252,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     wf[np.where(reject)] = 0
 
     problematic_freqs = []
+    fits = []          # inputs of the phase-consistency test
     for ii, ifreq in enumerate(inx[0]):
         period = 1.0 / freqs[ifreq]
         # one period after lag_min: the wavelet (about one period long)
@@ -1229,6 +1306,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
                 tau = WCT_TAU_PERIODS * np.sqrt(1.0 + 4.0 * float(nt)) / freqs[ifreq]
                 infl = np.sqrt(min(tau * fs_t, float(len(sel))))
                 dvv[ii], err[ii] = m, em * infl
+                fits.append((tt_, yy_, w[sel], freqs[ifreq], infl))
             else:
                 dvv[ii], err[ii] = np.nan, np.nan
         else:
@@ -1239,6 +1317,13 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
             f"consider adjusting min_nonzero={min_nonzero}, mincoh={mincoh}, "
             f"maxdtt={maxdtt}, coda_cycles={coda_cycles}"
         )
+    if pmax and fits:
+        p = _wct_phase_pvalue(fits, maxdtt, ns)
+        if not p <= pmax:
+            logger.debug(f"WCT phases not consistent with one dt/t "
+                         f"(p = {p:.2g} > {pmax}): decorrelated, NaN")
+            dvv[:] = np.nan
+            err[:] = np.nan
     return dvv, err, wf
 
 

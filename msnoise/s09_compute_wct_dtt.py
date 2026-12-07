@@ -182,7 +182,34 @@ periods only it was 0.5–0.8: the window then holds about two independent
 samples per frequency and any error estimate is poor. With the Huber fit,
 the error is the larger of the sandwich error and the least-squares one at
 the Huber slope. Before 2.0 the errors were 5–12 times too small.
-Kernel: :func:`msnoise.core.signal.compute_wct_dtt`.
+
+**Decorrelated time steps.** A current trace that no longer resembles the
+reference (after a large earthquake, a broken sensor) still gives a dt/t
+at every frequency, with an error not much larger: its phases are
+independent of the reference, and smoothed noise has a coherence of about
+0.45, so neither coherence nor error flags it. The time step is kept only
+if the phases of all the frequencies fitted agree with one dt/t better
+than independent phases would: the score
+
+.. math::
+
+    Z = \max_{|\epsilon| \le \epsilon_{max}} \frac{\sum_f J_f(\epsilon)/\sigma_f}
+        {c\,\sqrt{n_f^2/N_f}},
+    \qquad \sigma_f = \sqrt{\tau f_s}\,\sqrt{\textstyle\sum_j w_j^4/2},
+
+(:math:`J_f` above, :math:`\sigma_f` its standard deviation for uniform
+phases, :math:`n_f` frequencies fitted, :math:`c = 0.65` the Monte Carlo
+standard deviation of the rest on pure noise, 0.59–0.70 over 0.1–8 Hz,
+:math:`n_t` 0–1, :math:`n_s` 0–1 octave) has unit variance on noise; its
+maximum over :math:`\epsilon` is tested with the Rice formula. Above
+:confval:`wavelet_dtt.wct_pmax` (0.05), dt/t and its error are NaN at every
+frequency. Synthetics (0.1–1, 0.5–2, 2–8 Hz, 30-s window): pure noise
+kept 0–7.5 %, SNR 0.5–5 kept 95–100 %, SNR 0.3 62–100 %. Ridgecrest 2019 (0.5–2 Hz, after
+the M7.1 the daily stacks are decorrelated from the reference; stretching
+and MWCS give NaN): 1-day stacks, 95 % of the pre-event days kept, 97 %
+of the post-event days NaN; 5-day stacks, 98.5 % and 93.5 %.
+
+Kernel::func:`msnoise.core.signal.compute_wct_dtt`.
 
 **Frequency and depth.** Lower frequencies sample deeper (surface-wave
 sensitivity grows with wavelength): dv/v against frequency separates shallow

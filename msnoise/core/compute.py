@@ -1281,6 +1281,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         and *coh_row* is the average coherence per frequency bin.
     """
     from .signal import compute_wct_dtt, get_wct_avgcoh
+    from .io import _wct_ns
 
     fp = dtt_params.wavelet_dtt
     lag_min = resolve_wct_lag_min(dtt_params, dist)
@@ -1306,6 +1307,8 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         nt=_wct_nt(dtt_params),
         fit=str(getattr(fp, "wct_fit", "phasor") or "phasor").lower(),
         kappa=kappa,
+        pmax=float(getattr(fp, "wct_pmax", 0.05) or 0),
+        ns=_wct_ns(dtt_params),
     )
     coh_row = get_wct_avgcoh(
         freqs, taxis, Wcoh,
