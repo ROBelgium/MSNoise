@@ -1,0 +1,372 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MWCS: delays between moving stacks and the reference &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Plot: MWCS delays and coherence" href="007b_plot_mwcs.html" />
+    <link rel="prev" title="Workflow: dv/v" href="0000_intro.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: dv/v</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">MWCS: delays between moving stacks and the reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="007b_plot_mwcs.html">Plot: MWCS delays and coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008_compute_dtt.html">MWCS dt/t: dv/v from the MWCS delays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008b_plot_mwcs_dtt_timing.html">Plots of the MWCS dt/t</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011_compute_stretching.html">Stretching: dv/v from the dilation of the coda</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011b_plot_stretching.html">Plot: dv/v (stretching)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010_compute_wct.html">Wavelet coherence: delays per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010b_compute_wct_dtt.html">Wavelet dt/t: dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010c_plot_wct.html">Plot: dv/v (wavelet coherence)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009_compute_dvv.html">dv/v aggregate: one curve from all pairs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009b_plot_dvv.html">Plot: dv/v (MWCS)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html">Rolling references: from relative measurements to dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html#functions">Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: dv/v</a></li>
+      <li class="breadcrumb-item active">MWCS: delays between moving stacks and the reference</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflow_dvv/007_compute_mwcs.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="mwcs-delays-between-moving-stacks-and-the-reference">
+<span id="step-mwcs"></span><span id="module-msnoise.s05_compute_mwcs"></span><h1>MWCS: delays between moving stacks and the reference<a class="headerlink" href="#mwcs-delays-between-moving-stacks-and-the-reference" title="Link to this heading"></a></h1>
+<p>Measures, in sliding lag windows, the time delay <span class="math notranslate nohighlight">\(\delta t\)</span> between each
+<a class="reference internal" href="../glossary.html#term-moving-stack"><span class="xref std std-term">moving stack</span></a> (“current”) and the <a class="reference internal" href="../glossary.html#term-REF"><span class="xref std std-term">reference</span></a>, with the Moving-Window
+Cross-Spectral method (Ratdomopurbo and Poupinet<a class="footnote-reference brackets" href="#footcite-ratdomopurbopoupinet1995" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>,
+Clarke <em>et al.</em><a class="footnote-reference brackets" href="#footcite-clarke2011" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>). The next step, <a class="reference internal" href="008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>,
+fits <span class="math notranslate nohighlight">\(\delta t / t\)</span> to these delays.</p>
+<p>Use it for dv/v in a narrow frequency band with a delay and an error per lag
+window. Alternatives on the same stacks: <a class="reference internal" href="011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">stretching</span></code></a> (one coefficient per stack, robust at low
+coherence) and <a class="reference internal" href="010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">wavelet</span> <span class="pre">coherence</span></code></a> (dv/v per
+frequency).</p>
+<section id="run">
+<h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_mwcs<span class="w">          </span><span class="c1"># msnoise -t 4 cc dtt compute_mwcs: 4 workers</span>
+</pre></div>
+</div>
+<p>Jobs are created by the stack step (one per pair and day). Done jobs create
+the <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> jobs (unless <a class="reference internal" href="../config_reference.html#confval-global.hpc"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.hpc</span></code></a> is <code class="docutils literal notranslate"><span class="pre">Y</span></code>).</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code></a> — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, Hz)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmax</span></code></a> — High end of the MWCS band (Hz). Inside the filter band. (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, Hz)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_wlen</span></code></a> — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz). (default <code class="docutils literal notranslate"><span class="pre">12.0</span></code>, s)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_step"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_step</span></code></a> — Step between MWCS windows (s). Smaller than <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> for overlapping windows. (default <code class="docutils literal notranslate"><span class="pre">2.0</span></code>, s)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_whiten</span></code></a> — Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the MWCS band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see <a class="reference internal" href="../workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>). (default <code class="docutils literal notranslate"><span class="pre">N</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_whiten_smooth</span></code></a> — Width of the spectral smoothing and of the band edges, as a fraction of the MWCS band. (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, fraction)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten_mute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_whiten_mute</span></code></a> — Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>. (default <code class="docutils literal notranslate"><span class="pre">5.0</span></code>, s)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_coh_smoothing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_coh_smoothing</span></code></a> — Half-width of the coherence smoothing, in independent frequencies (<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">mwcs_wlen</span></code> Hz each). With 7, pure noise gives a coherence of 0.4 on average (95 % below 0.63), so <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> = 0.65 keeps the windows above the noise. 0: the 5-bin smoothing of the phase (MSNoise &lt; 2.0: pure noise has a coherence of about 0.8, its windows pass and dv/v is underestimated at low SNR). (default <code class="docutils literal notranslate"><span class="pre">7.0</span></code>, × 1/wlen)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_delay"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span></code></a> — How the delay of a window is measured: coherent (the delay that best aligns the phases over the band, no unwrapping; unbiased down to a low SNR) or unwrap (least squares on the unwrapped phase, MSNoise &lt; 2.0). (default <code class="docutils literal notranslate"><span class="pre">coherent</span></code>)</p></li>
+</ul>
+<p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a>,
+<a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.maxlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.maxlag</span></code></a>,
+<a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<p>One NetCDF file per pair, component and moving stack:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">output_folder</span><span class="o">&gt;/&lt;</span><span class="n">lineage</span><span class="o">&gt;/</span><span class="n">mwcs_N</span><span class="o">/</span><span class="n">_output</span><span class="o">/&lt;</span><span class="n">mov_stack</span><span class="o">&gt;/&lt;</span><span class="n">comp</span><span class="o">&gt;/&lt;</span><span class="n">sta1</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">sta2</span><span class="o">&gt;.</span><span class="n">nc</span>
+</pre></div>
+</div>
+<p>Variable <code class="docutils literal notranslate"><span class="pre">MWCS</span></code> with dimensions <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis,</span> <span class="pre">keys)</span></code>: <code class="docutils literal notranslate"><span class="pre">taxis</span></code> is the
+centre lag of each window (s), <code class="docutils literal notranslate"><span class="pre">keys</span></code> are <code class="docutils literal notranslate"><span class="pre">M</span></code> (delay, s), <code class="docutils literal notranslate"><span class="pre">EM</span></code> (its
+error, s) and <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> (mean coherence in the band). <code class="docutils literal notranslate"><span class="pre">times</span></code> are the moving
+stack labels (<a class="reference internal" href="../workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>). With a rolling reference, the
+first stacks (no reference yet) are not written.</p>
+<p>In Python (<a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                           <span class="n">refstack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mwcs</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_mwcs</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="s2">"BE.UCC.00:BE.MEM.00"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"ZZ"</span><span class="p">,</span>
+                <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="check">
+<h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs</span> <span class="pre">STA1</span> <span class="pre">STA2</span></code>: delay and coherence images (lag ×
+time) — the delays should grow linearly with lag where the coherence is
+high (<a class="reference internal" href="007b_plot_mwcs.html#module-msnoise.plots.mwcs" title="msnoise.plots.mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.mwcs</span></code></a>).</p></li>
+<li><p>Benchmark on a known delay: <a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05 · MWCS and dt/t — known delays in, dv/v out</span></a>.</p></li>
+</ul>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<figure class="align-center" id="id5">
+<div class="graphviz"><object data="../_images/graphviz-10de3a6191641d7faadc666b749577a6e59c0d28.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the stacks of the batch's days; rolling reference?; Reference of each stack: mean of earlier stacks; stacks without one are dropped; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
+<figcaption>
+<p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Both functions (stack <span class="math notranslate nohighlight">\(c\)</span>, reference <span class="math notranslate nohighlight">\(r\)</span>) are cut into windows of
+<a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_wlen</span></code></a> seconds every <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_step"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_step</span></code></a> seconds.
+Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
+4 × the next power of two and Fourier-transformed. In each window:</p>
+<ol class="arabic">
+<li><p><strong>Cross-spectrum and coherence.</strong> With <span class="math notranslate nohighlight">\(\langle\cdot\rangle_p\)</span> a
+5-point Hann smoothing over frequency and <span class="math notranslate nohighlight">\(\langle\cdot\rangle_c\)</span> a
+Hann smoothing of half-width <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_coh_smoothing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_coh_smoothing</span></code></a>
+independent frequencies (<span class="math notranslate nohighlight">\(K/T\)</span> Hz, <span class="math notranslate nohighlight">\(T\)</span> = <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_wlen</span></code></a>):</p>
+<div class="math notranslate nohighlight">
+\[X(f) = \langle R(f)\, C^*(f) \rangle_p, \qquad
+\gamma(f) = \frac{|\langle R\,C^* \rangle_c|}
+                 {\sqrt{\langle|R|^2\rangle_c\,\langle|C|^2\rangle_c}}.\]</div>
+<p>The coherence is an average over about <span class="math notranslate nohighlight">\(K\)</span> independent
+frequencies: for pure noise it is about <span class="math notranslate nohighlight">\(1/\sqrt{K}\)</span> (0.4 for
+<span class="math notranslate nohighlight">\(K = 7\)</span>), so <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> (0.65) rejects the
+windows where the coda is below the noise. With the 5-point smoothing of
+a 4×-padded spectrum (about one independent frequency), noise has a
+coherence near 0.8: noise windows pass the threshold, add delays of zero
+mean to the fit and pull dv/v towards zero at low SNR (MSNoise &lt; 2.0,
+<code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">=</span> <span class="pre">0</span></code>).</p>
+</li>
+<li><p><strong>Delay.</strong> A delay <span class="math notranslate nohighlight">\(\delta t\)</span> of the current window shifts the phase
+linearly with frequency, <span class="math notranslate nohighlight">\(\phi(f) = \arg X(f) = 2\pi f\,\delta t\)</span>.
+With <span class="math notranslate nohighlight">\(\nu = 2\pi f\)</span> and the weights</p>
+<div class="math notranslate nohighlight">
+\[w_k^2 = \frac{\gamma_k^2}{1-\gamma_k^2}\,\sqrt{|X_k|}\]</div>
+<p>(<span class="math notranslate nohighlight">\(\gamma\)</span> capped at 0.99, after Clarke <em>et al.</em><a class="footnote-reference brackets" href="#footcite-clarke2011" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>), the
+delay between <a class="reference internal" href="../config_reference.html#confval-mwcs.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code></a> and <a class="reference internal" href="../config_reference.html#confval-mwcs.freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmax</span></code></a> is
+(<a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_delay"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span></code></a>):</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">coherent</span></code> (default): the maximum of the weighted coherent sum of the
+phases,</p>
+<div class="math notranslate nohighlight">
+\[\delta t = \arg\max_{d}\; \mathrm{Re} \sum_k w_k^2\,
+    e^{\,i(\phi_k - \nu_k d)},\]</div>
+<p>found on a grid of step <span class="math notranslate nohighlight">\(0.1/f_\text{max}\)</span> within
+<span class="math notranslate nohighlight">\(\pm\min(T/2,\, 1/(2 f_\text{min}))\)</span>, then refined by two
+Gauss-Newton steps on the wrapped residuals. No unwrapping: a noisy
+bin does not shift the others by <span class="math notranslate nohighlight">\(2\pi\)</span>;</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unwrap</span></code>: the phase is unwrapped in the band and fitted by a line
+through the origin,
+<span class="math notranslate nohighlight">\(\delta t = \sum_k w_k^2 \nu_k \phi_k / \sum_k w_k^2 \nu_k^2\)</span>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">M</span></code> is <span class="math notranslate nohighlight">\(\delta t\)</span> (s).</p>
+</li>
+<li><p><strong>Error and coherence.</strong> <code class="docutils literal notranslate"><span class="pre">EM</span></code> is the standard error of the slope,
+scaled by the weighted (wrapped) residuals <span class="math notranslate nohighlight">\(r_k\)</span> of the phase over
+the <span class="math notranslate nohighlight">\(n\)</span> frequencies of the band:</p>
+<div class="math notranslate nohighlight">
+\[\sigma_{\delta t} = \sqrt{B'\,\frac{\sum_k w_k^2\, r_k^2}
+    {(n-1)\sum_k w_k^2\, \nu_k^2}}, \qquad
+B' = \min(B, n), \quad B = \sqrt{(1.5\,p)^2 + (2.8\,h)^2}.\]</div>
+<p>The <span class="math notranslate nohighlight">\(n\)</span> bins are not independent: the zero padding puts
+<span class="math notranslate nohighlight">\(p\)</span> bins (<code class="docutils literal notranslate"><span class="pre">padd</span> <span class="pre">/</span> <span class="pre">window</span> <span class="pre">samples</span></code>, 4–8) per independent
+frequency, and the phase smoothing (half-width <span class="math notranslate nohighlight">\(h\)</span> = 5 bins)
+correlates neighbours; <span class="math notranslate nohighlight">\(B\)</span> bins share one error
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_bin_correlation()</span></code>, Monte Carlo
+calibration: reported / actual scatter 0.86–1.25; without <span class="math notranslate nohighlight">\(B'\)</span> the
+error was 3–4 times too small). <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> is the mean of <span class="math notranslate nohighlight">\(\gamma\)</span>
+in the band.</p>
+</li>
+</ol>
+<p>On a synthetic coda with noise (0.5–2 Hz, 6-s windows, 15–95 s lag window,
+150 noise realisations), the defaults recover 94 % of the dv/v at SNR 1 and
+82 % at SNR 0.5, against 68 % and 37 % with the MSNoise &lt; 2.0 settings
+(<code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">=</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">=</span> <span class="pre">unwrap</span></code>,
+<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">ls</span></code>); see the sweep in
+<a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05 · MWCS and dt/t — known delays in, dv/v out</span></a>.</p>
+<p>The band must hold at least two frequency bins of the padded window, else the
+step stops with an error; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns when a window is
+shorter than one period of <a class="reference internal" href="../config_reference.html#confval-mwcs.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code></a> (<code class="docutils literal notranslate"><span class="pre">mwcs.wlen</span></code>).
+Windows with no usable coherence give NaN. The kernel is
+<a class="reference internal" href="../core.html#msnoise.core.compute.mwcs_windows" title="msnoise.core.compute.mwcs_windows"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.compute.mwcs_windows()</span></code></a> (also used by the benchmark
+notebook). With <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_whiten</span></code></a> the stack and reference are first
+divided by their smoothed amplitude spectra (<a class="reference internal" href="../workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p>
+<div class="docutils container" id="id4">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-ratdomopurbopoupinet1995" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>A. Ratdomopurbo and G. Poupinet. Monitoring a temporal change of seismic velocity in a volcano: application to the 1992 eruption of Mt. Merapi (Indonesia). <em>Geophysical Research Letters</em>, 22(7):775–778, 1995. <a class="reference external" href="https://doi.org/10.1029/95GL00302">doi:10.1029/95GL00302</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-clarke2011" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id3">2</a>)</span>
+<p>D. Clarke, L. Zaccarelli, N. M. Shapiro, and F. Brenguier. Assessment of resolution and accuracy of the moving window cross spectral technique for monitoring crustal temporal variations using ambient seismic noise. <em>Geophysical Journal International</em>, 186(2):867–882, 2011. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2011.05074.x">doi:10.1111/j.1365-246X.2011.05074.x</a>.</p>
+</aside>
+</aside>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="0000_intro.html" class="btn btn-neutral float-left" title="Workflow: dv/v" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="007b_plot_mwcs.html" class="btn btn-neutral float-right" title="Plot: MWCS delays and coherence" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 00:17.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

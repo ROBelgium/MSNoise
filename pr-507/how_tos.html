@@ -1,0 +1,659 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How-to recipes &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Troubleshooting" href="troubleshooting.html" />
+    <link rel="prev" title="Reproducible Papers client (MRP)" href="papers.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">How-to recipes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#run-msnoise-only-to-have-power-spectral-densities">Run MSNoise only to have Power Spectral Densities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#run-the-simplest-msnoise-run-ever">Run the simplest MSNoise run ever</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#run-the-full-workflow-automatically">Run the full workflow automatically</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#run-msnoise-using-lots-of-cores-on-a-hpc">Run MSNoise using lots of cores on a HPC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reprocess-data">Reprocess data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#define-one-s-own-data-structure-of-the-waveform-archive">Define one’s own data structure of the waveform archive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-to-have-msnoise-work-with-2-data-structures-at-the-same-time">How to have MSNoise work with 2+ data structures at the same time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-to-duplicate-dump-the-msnoise-configuration">How to duplicate/dump the MSNoise configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#check-if-my-response-file-works">Check if my response file works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#testing-the-dependencies">Testing the Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#work-in-another-frequency-band">Work in another frequency band</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#config-set-recipes">Config-set recipes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">How-to recipes</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/how_tos.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="how-to-recipes">
+<span id="how-tos"></span><h1>How-to recipes<a class="headerlink" href="#how-to-recipes" title="Link to this heading"></a></h1>
+<section id="run-msnoise-only-to-have-power-spectral-densities">
+<h2>Run MSNoise only to have Power Spectral Densities<a class="headerlink" href="#run-msnoise-only-to-have-power-spectral-densities" title="Link to this heading"></a></h2>
+<p>This recipe is a kind of “let’s check noise content rapidly”:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>db<span class="w"> </span>init<span class="w"> </span>--tech<span class="w"> </span><span class="m">1</span><span class="w"> </span>-y
+msnoise<span class="w"> </span>datasource<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nb">local</span><span class="w"> </span>--uri<span class="w"> </span>/path/to/archive<span class="w"> </span>--structure<span class="w"> </span>SDS
+msnoise<span class="w"> </span>utils<span class="w"> </span>import-stationxml<span class="w"> </span>/path/to/stationxml/*.xml<span class="w">   </span><span class="c1"># responses are needed</span>
+
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global.startdate<span class="w"> </span><span class="m">2019</span>-01-01
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global.enddate<span class="w"> </span><span class="m">2019</span>-02-01
+
+msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--init
+msnoise<span class="w"> </span>new_jobs<span class="w"> </span>--init
+msnoise<span class="w"> </span>qc<span class="w"> </span>compute_psd
+msnoise<span class="w"> </span>qc<span class="w"> </span>compute_psd_rms
+</pre></div>
+</div>
+<p>The PSD results are read with
+<a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_psd" title="msnoise.results.MSNoiseResult.get_psd"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseResult.get_psd</span></code></a>.</p>
+</section>
+<section id="run-the-simplest-msnoise-run-ever">
+<h2>Run the simplest MSNoise run ever<a class="headerlink" href="#run-the-simplest-msnoise-run-ever" title="Link to this heading"></a></h2>
+<p>This recipe is a kind of “let’s check this data rapidly” (see
+<a class="reference internal" href="getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a> for the explained version):</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>db<span class="w"> </span>init<span class="w"> </span>--tech<span class="w"> </span><span class="m">1</span><span class="w"> </span>-y
+msnoise<span class="w"> </span>datasource<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nb">local</span><span class="w"> </span>--uri<span class="w"> </span>/path/to/archive<span class="w"> </span>--structure<span class="w"> </span>SDS
+msnoise<span class="w"> </span>utils<span class="w"> </span>import-stationxml<span class="w"> </span>/path/to/stationxml/*.xml
+
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global.startdate<span class="w"> </span><span class="m">2019</span>-01-01
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global.enddate<span class="w"> </span><span class="m">2019</span>-02-01
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.overlap<span class="w"> </span><span class="m">0</span>.5
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>stack.mov_stack<span class="w"> </span><span class="s2">"(('1D','1D'),('5D','1D'),('10D','1D'))"</span>
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>filter.freqmin<span class="w"> </span><span class="m">0</span>.1
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>filter.freqmax<span class="w"> </span><span class="m">1</span>.0
+
+msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--init
+msnoise<span class="w"> </span>new_jobs<span class="w"> </span>--init
+
+<span class="c1"># Option A: run all steps automatically (recommended)</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
+
+<span class="c1"># Option B: step by step (this order)</span>
+msnoise<span class="w"> </span>cc<span class="w"> </span>preprocess
+msnoise<span class="w"> </span>cc<span class="w"> </span>compute_cc
+msnoise<span class="w"> </span>cc<span class="w"> </span>stack
+msnoise<span class="w"> </span>cc<span class="w"> </span>stack_refstack
+msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_mwcs
+msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_mwcs_dtt
+msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>compute_mwcs_dtt_dvv
+msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>mwcs_dvv
+</pre></div>
+</div>
+</section>
+<section id="run-the-full-workflow-automatically">
+<span id="run-workflow"></span><h2>Run the full workflow automatically<a class="headerlink" href="#run-the-full-workflow-automatically" title="Link to this heading"></a></h2>
+<p>After seeding jobs (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code>) or resetting steps, you can run
+the entire pipeline in one command:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w">              </span><span class="c1"># run everything, 1 worker</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>-t<span class="w"> </span><span class="m">8</span><span class="w">         </span><span class="c1"># 8 parallel workers per step</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>-t<span class="w"> </span><span class="m">8</span><span class="w"> </span>--chunk-size<span class="w"> </span><span class="m">50</span><span class="w">   </span><span class="c1"># + 50 pairs/day for CC/PSD</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--from<span class="w"> </span>stack<span class="w">            </span><span class="c1"># resume from stack onwards</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--until<span class="w"> </span>mwcs_dtt<span class="w">        </span><span class="c1"># stop after mwcs_dtt</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--on-failure<span class="w"> </span><span class="k">continue</span><span class="w">   </span><span class="c1"># keep going if a step fails</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--dry-run<span class="w">               </span><span class="c1"># preview plan without running</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--export-script<span class="w"> </span>run.sh<span class="w">  </span><span class="c1"># write a portable shell script</span>
+</pre></div>
+</div>
+<p>The command discovers active steps from the database, sorts them by
+dependency order (topological sort, CC chain before PSD branch), and
+executes each category’s worker in sequence. Failed steps are reported in a
+summary. <code class="docutils literal notranslate"><span class="pre">--export-script</span></code> writes an executable <code class="docutils literal notranslate"><span class="pre">.sh</span></code> file suitable for
+submission to an HPC scheduler or sharing with collaborators.</p>
+<p>In HPC mode (<code class="docutils literal notranslate"><span class="pre">global.hpc</span></code> = Y), pass <code class="docutils literal notranslate"><span class="pre">--hpc</span></code> to insert
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> calls automatically between steps:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--hpc<span class="w"> </span>-t<span class="w"> </span><span class="m">20</span>
+</pre></div>
+</div>
+</section>
+<section id="run-msnoise-using-lots-of-cores-on-a-hpc">
+<h2>Run MSNoise using lots of cores on a HPC<a class="headerlink" href="#run-msnoise-using-lots-of-cores-on-a-hpc" title="Link to this heading"></a></h2>
+<section id="avoid-database-i-o-by-using-the-hpc-flag">
+<h3>Avoid Database I/O by using the <code class="docutils literal notranslate"><span class="pre">hpc</span></code> flag<a class="headerlink" href="#avoid-database-i-o-by-using-the-hpc-flag" title="Link to this heading"></a></h3>
+<p>With MSNoise 1.6, most of the API calls have been cleaned from calling the
+database, for example the <code class="docutils literal notranslate"><span class="pre">def</span> <span class="pre">stack()</span></code> called a SELECT on the database for
+each call, which is useless as configuration parameters are not supposed to
+change during the execution of the code. This modification allows running
+MSNoise on an HPC infrastructure with a remote central MySQL database.</p>
+<p>The new configuration parameter <code class="docutils literal notranslate"><span class="pre">hpc</span></code> is used for flagging if MSNoise is 
+running High Performance. If True, the jobs processed at each step are marked
+Done when finished, but the next jobtype according to the workflow is not
+created. This removes a lot of select/update/insert actions on the database
+and makes the whole much faster (one INSERT instead of tons of 
+SELECT/UPDATE/INSERT).</p>
+<p>Commands and actions with <code class="docutils literal notranslate"><span class="pre">hpc</span></code> = N :</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code>: creates the preprocess (and PSD) jobs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>: processes them and creates the CC jobs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute_cc</span></code>: processes the CC jobs and creates the STACK and
+REF jobs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code>: processes the STACK jobs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack_refstack</span></code>: computes the references (after the stacks)
+and creates the MWCS / stretching / wavelet jobs</p></li>
+<li><p>etc…</p></li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">hpc=N</span></code> mode you can let <a class="reference internal" href="#run-workflow"><span class="std std-ref">Run the full workflow automatically</span></a> orchestrate the full
+pipeline automatically: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span> <span class="pre">-t</span> <span class="pre">16</span></code>.</p>
+</div>
+<p>Commands and actions with <code class="docutils literal notranslate"><span class="pre">hpc</span></code> = Y :</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code>: creates the preprocess (and PSD) jobs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">preprocess</span></code>:
+creates the CC jobs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute_cc</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">cc</span></code>: creates
+the STACK + REF jobs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">stack</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack_refstack</span></code> (after the stacks), then
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">refstack</span></code>: creates the MWCS / stretching /
+wavelet jobs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute_mwcs</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">mwcs</span></code>…</p></li>
+<li><p>… (or <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span> <span class="pre">--hpc</span></code>, or <code class="docutils literal notranslate"><span class="pre">--export-script</span></code> to get
+this sequence as a shell script for the scheduler)</p></li>
+</ul>
+</section>
+<section id="set-up-the-hpc">
+<h3>Set up the HPC<a class="headerlink" href="#set-up-the-hpc" title="Link to this heading"></a></h3>
+<p>To avoid having to rewrite MSNoise for using techniques relying on MPI or other
+parallel computing tools, I decided to go “simple”, and this actually works. The
+only limitation of the following is that you need to have a strong MySQL server
+machine that accepts hundreds or thousands of connections. In my case, the
+MySQL server is running on a computing blade, and its my.cnf is configured to
+allow 1000 users/connections, and to listen on all its IPs.</p>
+<p>The easiest set up (maybe not your sysadmin’s preferred, please check), is to</p>
+<ul class="simple">
+<li><p>install miniconda on your home directory and make miniconda’s python
+executable your default python (I add the paths to .profile).</p></li>
+<li><p>Then install the requirements and finally MSNoise.</p></li>
+<li><p>As usual, create a project folder and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span></code> there, choose MySQL
+and provide the hostname of the machine running the MySQL server.</p></li>
+</ul>
+<p>At that point, your project is ready. I usually request an interactive node on
+the HPC for doing the <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">populate</span></code> and <code class="docutils literal notranslate"><span class="pre">`msnoise</span> <span class="pre">scan_archive</span></code>. Our
+jobs scheduler is PBS, so this command</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>qsub<span class="w"> </span>-I<span class="w"> </span>-l<span class="w"> </span><span class="nv">walltime</span><span class="o">=</span><span class="m">02</span>:00:00<span class="w"> </span>-l<span class="w"> </span><span class="k">select</span><span class="o">=</span><span class="m">1</span>:ncpus<span class="o">=</span><span class="m">16</span>:mem<span class="o">=</span>1g
+</pre></div>
+</div>
+<p>requests an Interactive node with 16 cpus, 1GB ram, for 2 hours. Once connected,
+check that the python version is correct (or source .profile again). Because
+we requested 16 cores, we can <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">16</span> <span class="pre">scan_archive</span> <span class="pre">--init</span></code>.</p>
+<p>Depending on the server configuration, you can maybe run the <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code>
+on the login node, and access it via its hostname:5000 in your browser. If not,
+the easiest way to set up the config is running
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">&lt;parameter&gt;</span> <span class="pre">&lt;value&gt;</span></code> from the console, and
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span> <span class="pre">FMIN</span> <span class="pre">FMAX</span></code> to add a frequency band.</p>
+<p>Once done, the project is set up and should run. Again, test if all goes OK in
+an interactive node.</p>
+<p>To run on N cores in parallel, we have the advantage that, e.g. for CC jobs, the
+day-jobs are independent. We can thus request an “Array” of single cores, which
+is usually quite easy to get on HPCs (most users run heavily parallel codes and
+request large number of “connected” cores, while we can run “shared”).</p>
+<p>The job file in my PBS case looks like this for computing the CC:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+<span class="c1">#PBS -N MSNoise_PDF_CC</span>
+<span class="c1">#PBS -l walltime=01:00:00</span>
+<span class="c1">#PBS -l select=1:ncpus=1:mem=1g</span>
+<span class="c1">#PBS -l place=shared</span>
+<span class="c1">#PBS -J 1-400</span>
+<span class="nb">cd</span><span class="w"> </span>/scratch-a/thomas/2019_PDF
+<span class="nb">source</span><span class="w"> </span>/space/hpc-home/thomas/.profile
+msnoise<span class="w"> </span>cc<span class="w"> </span>compute_cc
+</pre></div>
+</div>
+<p>This requests 400 cores with 1GB of RAM. The content of my .profile file
+contains:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># added by Miniconda3 installer
+export PATH="/home/thomas/miniconda3/bin:$PATH"
+export MPLBACKEND="Agg"
+</pre></div>
+</div>
+<p>The last line is important as nodes are usually “head-less” and matplotlib and
+packages relating to it would fail if they expect a gui-capable system.</p>
+<p>For submitting this job, run <code class="docutils literal notranslate"><span class="pre">qsub</span> <span class="pre">qc.job</span></code>. The process usually routes stdout
+and stderr to files in the current directory, make sure to check them if jobs
+seem to have failed. If all goes well, calling <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">info</span> <span class="pre">-j</span></code> repeatedly
+from the login or interactive node’s console should show the evolution of Todo,
+In Progress and Done jobs.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>HPC experts are welcome to suggest, comment, etc… It’s a quick’n’dirty
+solution, but it works for me!</p>
+</div>
+</section>
+</section>
+<section id="reprocess-data">
+<h2>Reprocess data<a class="headerlink" href="#reprocess-data" title="Link to this heading"></a></h2>
+<p>MSNoise processes “what’s new”: changing a parameter does not recompute the
+results already Done. Reset the step whose parameters changed, <strong>with its
+downstream steps</strong> (<code class="docutils literal notranslate"><span class="pre">-a</span></code> = also the Done jobs, <code class="docutils literal notranslate"><span class="pre">-d</span></code> = and every step after
+it), then run the workflow:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>reset<span class="w"> </span>&lt;step&gt;<span class="w"> </span>-a<span class="w"> </span>-d
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;step&gt;</span></code> is a category (<code class="docutils literal notranslate"><span class="pre">mwcs</span></code>: all <code class="docutils literal notranslate"><span class="pre">mwcs_N</span></code>) or one step (<code class="docutils literal notranslate"><span class="pre">mwcs_2</span></code>).
+The web Jobs page does the same (“Recompute”, with “+ downstream”).</p>
+<p>What to reset after a change:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 64.3%" />
+<col style="width: 35.7%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Changed</p></th>
+<th class="head"><p>Reset</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">preprocess.*</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.*</span></code>, a new filter (<code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">add-band</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cc</span></code> (CC jobs compute all filters at once)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">filter.*</span></code> (band, lags), <code class="docutils literal notranslate"><span class="pre">stack.*</span></code> (<code class="docutils literal notranslate"><span class="pre">mov_stack</span></code>, Wiener, …)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cc</span></code> for the band and lags; <code class="docutils literal notranslate"><span class="pre">stack</span></code> for stacking only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">refstack.*</span></code> (<code class="docutils literal notranslate"><span class="pre">ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>, …)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">refstack</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mwcs.*</span></code> / <code class="docutils literal notranslate"><span class="pre">stretching.*</span></code> / <code class="docutils literal notranslate"><span class="pre">wavelet.*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mwcs</span></code> / <code class="docutils literal notranslate"><span class="pre">stretching</span></code> / <code class="docutils literal notranslate"><span class="pre">wavelet</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mwcs_dtt.*</span></code> / <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> / <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">*_dvv.*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mwcs_dtt_dvv</span></code> / <code class="docutils literal notranslate"><span class="pre">stretching_dvv</span></code> / <code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Always add <code class="docutils literal notranslate"><span class="pre">-a</span> <span class="pre">-d</span></code>. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> tells you when parameters
+disagree before you spend time recomputing.</p>
+<section id="new-or-modified-data-cron-mode">
+<h3>New or modified data (cron mode)<a class="headerlink" href="#new-or-modified-data-cron-mode" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan_archive</span> <span class="pre">--crondays</span> <span class="pre">2</span></code> flags new and modified files;
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code> then puts their days back to <em>To do</em> (also when they
+were Done), and the workflow recomputes the CCs, stacks, references and dv/v
+that depend on them:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--crondays<span class="w"> </span><span class="m">2</span>
+msnoise<span class="w"> </span>new_jobs
+msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
+</pre></div>
+</div>
+</section>
+<section id="recompute-only-some-days">
+<h3>Recompute only some days<a class="headerlink" href="#recompute-only-some-days" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>reset<span class="w"> </span>cc<span class="w"> </span>--rule<span class="o">=</span><span class="s2">"day&gt;='2019-01-01'"</span><span class="w">   </span><span class="c1"># from a date</span>
+msnoise<span class="w"> </span>reset<span class="w"> </span>cc<span class="w"> </span>--rule<span class="o">=</span><span class="s2">"day='2019-01-15'"</span><span class="w">    </span><span class="c1"># one day</span>
+</pre></div>
+</div>
+</section>
+<section id="failed-or-stuck-jobs">
+<h3>Failed or stuck jobs<a class="headerlink" href="#failed-or-stuck-jobs" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">info</span> <span class="pre">-j</span></code> lists jobs per step and flag (T to do, I in progress,
+D done, F failed). After fixing the cause, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;step&gt;</span></code> (without
+<code class="docutils literal notranslate"><span class="pre">-a</span></code>) puts the Failed and In progress jobs back to To do. Do this only when
+no worker is running.</p>
+</section>
+</section>
+<section id="define-one-s-own-data-structure-of-the-waveform-archive">
+<h2>Define one’s own data structure of the waveform archive<a class="headerlink" href="#define-one-s-own-data-structure-of-the-waveform-archive" title="Link to this heading"></a></h2>
+<p>The data_structure.py file contains the known data archive formats. If another
+data format needs to be defined, it will be done in the <code class="docutils literal notranslate"><span class="pre">custom.py</span></code> file
+in the current project folder:</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>Check the “Populate Station Table” step in the <a class="reference internal" href="workflow_000/002_populate.html"><span class="doc">Managing Stations</span></a>.</p>
+</div>
+</section>
+<section id="how-to-have-msnoise-work-with-2-data-structures-at-the-same-time">
+<h2>How to have MSNoise work with 2+ data structures at the same time<a class="headerlink" href="#how-to-have-msnoise-work-with-2-data-structures-at-the-same-time" title="Link to this heading"></a></h2>
+<p>Declare one data source per archive, and assign stations to them:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>datasource<span class="w"> </span>add<span class="w"> </span>archive2<span class="w"> </span>--uri<span class="w"> </span>/path/to/archive2<span class="w"> </span>--structure<span class="w"> </span>SDS
+msnoise<span class="w"> </span>datasource<span class="w"> </span>list
+msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--init
+</pre></div>
+</div>
+<p>Stations use the default data source (<code class="docutils literal notranslate"><span class="pre">local</span></code>) unless set otherwise:
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span> <span class="pre">set</span> <span class="pre">&quot;XX.*&quot;</span> <span class="pre">source=archive2</span></code>.</p>
+</section>
+<section id="how-to-duplicate-dump-the-msnoise-configuration">
+<h2>How to duplicate/dump the MSNoise configuration<a class="headerlink" href="#how-to-duplicate-dump-the-msnoise-configuration" title="Link to this heading"></a></h2>
+<p>To export all tables of the current database, run</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>db<span class="w"> </span>dump
+</pre></div>
+</div>
+<p>This will create as many CSV files as there are tables in the database.</p>
+<p>Then, on a new location, init a new msnoise project and import the tables
+one by one:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>db<span class="w"> </span>init
+msnoise<span class="w"> </span>db<span class="w"> </span>import<span class="w"> </span>config<span class="w"> </span>--force
+msnoise<span class="w"> </span>db<span class="w"> </span>import<span class="w"> </span>stations<span class="w"> </span>--force
+msnoise<span class="w"> </span>db<span class="w"> </span>import<span class="w"> </span>data_availability<span class="w"> </span>--force
+msnoise<span class="w"> </span>db<span class="w"> </span>import<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>--force
+</pre></div>
+</div>
+</section>
+<section id="check-if-my-response-file-works">
+<h2>Check if my response file works<a class="headerlink" href="#check-if-my-response-file-works" title="Link to this heading"></a></h2>
+<p>To check if your response file can be used by msnoise, you simply should
+check that it is readable with ObsPy and contains the response information.
+In a python shell, do the following:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">obspy.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTCDateTime</span><span class="p">,</span> <span class="n">read_inventory</span><span class="p">,</span> <span class="n">read</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"/path/to/a/file/for/station/XX.BBB"</span><span class="p">)</span>
+<span class="n">inv</span> <span class="o">=</span> <span class="n">read_inventory</span><span class="p">(</span><span class="s2">"/path/to/the/response/for/station/XX.BBB"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">inv</span><span class="p">)</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">inv</span><span class="o">.</span><span class="n">get_response</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">starttime</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>alternatively, if you have configured the path to the response files
+(<code class="docutils literal notranslate"><span class="pre">response_path</span></code>) correctly you can also call the msnoise api:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span><span class="p">,</span> <span class="n">preload_instrument_responses</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"/path/to/a/file/for/station/XX.BBB"</span><span class="p">)</span>
+<span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
+<span class="n">inv</span> <span class="o">=</span> <span class="n">preload_instrument_responses</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">return_format</span><span class="o">=</span><span class="s2">"inventory"</span><span class="p">)</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">inv</span><span class="o">.</span><span class="n">get_response</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">starttime</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="testing-the-dependencies">
+<span id="testing"></span><h2>Testing the Dependencies<a class="headerlink" href="#testing-the-dependencies" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">bugreport</span></code> checks that the required packages are installed
+and prints their versions, with system information:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>bugreport<span class="w"> </span>-s<span class="w"> </span>-m<span class="w">     </span><span class="c1"># system + modules</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>bugreport<span class="w"> </span>-a<span class="w">        </span><span class="c1"># everything, incl. environment variables</span>
+</pre></div>
+</div>
+<p>Paste its output when you report an issue.</p>
+</section>
+<section id="work-in-another-frequency-band">
+<span id="recipe-band"></span><h2>Work in another frequency band<a class="headerlink" href="#work-in-another-frequency-band" title="Link to this heading"></a></h2>
+<p>The defaults are set for 0.1–1 Hz (microseism) at 20 Hz. The parameters in
+seconds do not follow the band: change them with it. Starting points
+(check them on your CCFs and with the benchmark notebooks):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>band (Hz)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code> / <code class="docutils literal notranslate"><span class="pre">preprocess_lowpass</span></code> (Hz)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> / <code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code> (s)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code> (s)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">dtt_width</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_width</span></code> (s)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">ramn_window</span></code> (s)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0.02–0.2</p></td>
+<td><p>5 / 1.5</p></td>
+<td><p>60 / 10</p></td>
+<td><p>25</p></td>
+<td><p>200</p></td>
+<td><p>12–25</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.1–1 (defaults)</p></td>
+<td><p>20 / 8</p></td>
+<td><p>12 / 2</p></td>
+<td><p>5</p></td>
+<td><p>30</p></td>
+<td><p>2.5–5</p></td>
+</tr>
+<tr class="row-even"><td><p>0.5–2</p></td>
+<td><p>20 / 8</p></td>
+<td><p>6 / 1</p></td>
+<td><p>4</p></td>
+<td><p>30</p></td>
+<td><p>0.5–1</p></td>
+</tr>
+<tr class="row-odd"><td><p>1–4</p></td>
+<td><p>20 / 8</p></td>
+<td><p>4 / 0.7</p></td>
+<td><p>2</p></td>
+<td><p>20</p></td>
+<td><p>0.25–0.5</p></td>
+</tr>
+<tr class="row-even"><td><p>2–8</p></td>
+<td><p>40 / 15</p></td>
+<td><p>3 / 0.5</p></td>
+<td><p>1</p></td>
+<td><p>15</p></td>
+<td><p>0.1–0.25</p></td>
+</tr>
+</tbody>
+</table>
+<p>Rules behind the table:</p>
+<ul class="simple">
+<li><p>sampling rate ≥ 2.5 × <code class="docutils literal notranslate"><span class="pre">freqmax</span></code>, <code class="docutils literal notranslate"><span class="pre">preprocess_lowpass</span></code> between
+<code class="docutils literal notranslate"><span class="pre">freqmax</span></code> and the Nyquist frequency;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> ≥ 1 period of <code class="docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code> (3 is safer), <code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code>
+≈ <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> / 6;</p></li>
+<li><p>lag window: from about 2 periods after the direct wave (<code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>
+with <code class="docutils literal notranslate"><span class="pre">dtt_lag</span> <span class="pre">=</span> <span class="pre">dynamic</span></code>), as long as the coda is above the noise
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span></code>), at least 3 periods of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> and
+3 MWCS windows;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ramn_window</span></code> ≈ a quarter to half of the longest period
+(Bensen et al., 2007);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxlag</span></code> ≥ the end of the lag window, <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> ≥ 2 ×
+<code class="docutils literal notranslate"><span class="pre">maxlag</span></code>.</p></li>
+</ul>
+<p>What scales by itself: the WCT (grid <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> per octave, smoothing in
+octaves and wavelet scales, lag window <code class="docutils literal notranslate"><span class="pre">wct_codacycles</span></code> in periods),
+<code class="docutils literal notranslate"><span class="pre">dtt_maxerr_cycles</span></code>, <code class="docutils literal notranslate"><span class="pre">dtt_maxdtt</span></code> / <code class="docutils literal notranslate"><span class="pre">stretching_max</span></code> (fractions), the
+whitening tapers (fractions of the band) and all error estimates.
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> flags the parameters that do not fit the band.</p>
+</section>
+<section id="config-set-recipes">
+<h2>Config-set recipes<a class="headerlink" href="#config-set-recipes" title="Link to this heading"></a></h2>
+<section id="two-filter-frequency-bands">
+<h3>Two filter frequency bands<a class="headerlink" href="#two-filter-frequency-bands" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>add-band<span class="w"> </span><span class="m">1</span>.0<span class="w"> </span><span class="m">5</span>.0
+msnoise<span class="w"> </span>reset<span class="w"> </span>cc<span class="w"> </span>-a<span class="w"> </span>-d<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
+
+msnoise<span class="w"> </span>config<span class="w"> </span>remove-band<span class="w"> </span><span class="m">2</span><span class="w">          </span><span class="c1"># delete it again (filter_2 and its own steps)</span>
+</pre></div>
+</div>
+</section>
+<section id="two-mwcs-window-lengths">
+<h3>Two MWCS window lengths<a class="headerlink" href="#two-mwcs-window-lengths" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>copy-set<span class="w"> </span>mwcs<span class="w"> </span><span class="m">1</span><span class="w"> </span>mwcs<span class="w"> </span><span class="m">3</span><span class="w">    </span><span class="c1"># mwcs_3, next to mwcs_1</span>
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>mwcs.3.mwcs_wlen<span class="w"> </span><span class="m">20</span>
+msnoise<span class="w"> </span>reset<span class="w"> </span>refstack<span class="w"> </span>-a<span class="w"> </span>-d<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
+</pre></div>
+</div>
+</section>
+<section id="multiple-moving-stack-windows">
+<h3>Multiple moving stack windows<a class="headerlink" href="#multiple-moving-stack-windows" title="Link to this heading"></a></h3>
+<p>Moving stacks are configured within a single <code class="docutils literal notranslate"><span class="pre">stack</span></code> config set as a
+tuple-of-tuples.  No additional config set is needed:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>stack.mov_stack<span class="w"> </span><span class="s2">"(('1D','1D'),('7D','1D'),('30D','1D'))"</span>
+</pre></div>
+</div>
+</section>
+<section id="checking-the-workflow-graph">
+<h3>Checking the workflow graph<a class="headerlink" href="#checking-the-workflow-graph" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>admin<span class="w">   </span><span class="c1"># opens the web UI at http://localhost:5000</span>
+<span class="c1"># → Workflow → Steps / Links</span>
+</pre></div>
+</div>
+<p>or from Python:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span><span class="p">,</span> <span class="n">get_workflow_steps</span><span class="p">,</span> <span class="n">get_workflow_chains</span>
+<span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">get_workflow_steps</span><span class="p">(</span><span class="n">db</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">step_name</span><span class="p">,</span> <span class="n">step</span><span class="o">.</span><span class="n">category</span><span class="p">,</span> <span class="n">step</span><span class="o">.</span><span class="n">set_number</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">get_workflow_chains</span><span class="p">())</span>   <span class="c1"># full topology (plugin-aware)</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="papers.html" class="btn btn-neutral float-left" title="Reproducible Papers client (MRP)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="troubleshooting.html" class="btn btn-neutral float-right" title="Troubleshooting" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 00:17.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
