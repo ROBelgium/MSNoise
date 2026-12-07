@@ -1,0 +1,309 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preprocessing &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Cross-correlation: daily CCFs" href="005_compute_cc.html" />
+    <link rel="prev" title="Workflow: cross-correlations" href="0000_intro.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: cross-correlations</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="005_compute_cc.html">Cross-correlation: daily CCFs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="005b_plot_ccftime.html">Plots of the CCFs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="006_stack.html">Moving stacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="006c_stack_refstack.html">Reference stack</a></li>
+<li class="toctree-l2"><a class="reference internal" href="006d_rotate.html">Rotation to radial and transverse</a></li>
+<li class="toctree-l2"><a class="reference internal" href="006b_plot_distance.html">Plot: references against distance</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: cross-correlations</a></li>
+      <li class="breadcrumb-item active">Preprocessing</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflow_ccf/004b_preprocess.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="preprocessing">
+<span id="step-preprocess"></span><span id="module-msnoise.s02_preprocessing"></span><h1>Preprocessing<a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h1>
+<p>Reads each station’s waveforms for a day, merges them, fills small gaps,
+filters, resamples to <a class="reference internal" href="../config_reference.html#confval-preprocess.cc_sampling_rate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.cc_sampling_rate</span></code></a> and optionally
+removes the instrument response. The cross-correlation step reads the result.</p>
+<p>Local or SDS archives are read through the data availability table (filled
+by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan_archive</span></code>); FDSN/EIDA sources are fetched with
+<code class="docutils literal notranslate"><span class="pre">get_waveforms_bulk</span></code> and the raw files optionally kept
+(<a class="reference internal" href="../config_reference.html#confval-global.fdsn_keep_raw"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.fdsn_keep_raw</span></code></a>).</p>
+<section id="run">
+<h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>preprocess<span class="w">                </span><span class="c1"># msnoise -t 4 cc preprocess: 4 workers</span>
+</pre></div>
+</div>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../config_reference.html#confval-preprocess.cc_sampling_rate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.cc_sampling_rate</span></code></a> — Sampling Rate for the CrossCorrelation (in Hz) (default <code class="docutils literal notranslate"><span class="pre">20.0</span></code>, Hz)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-preprocess.resampling_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.resampling_method</span></code></a> — How the data are brought to <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code>: Decimate (integer factor, after the anti-alias low-pass) or Lanczos (any ratio). (default <code class="docutils literal notranslate"><span class="pre">Decimate</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_lowpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_lowpass</span></code></a> — Anti-alias low-pass before resampling (Hz); below <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code>/2. (default <code class="docutils literal notranslate"><span class="pre">8.0</span></code>, Hz)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_highpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_highpass</span></code></a> — High-pass applied in preprocessing (Hz); removes long-period drift before correlating. (default <code class="docutils literal notranslate"><span class="pre">0.01</span></code>, Hz)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-preprocess.remove_response"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.remove_response</span></code></a> — Y: remove the instrument response (files in <code class="docutils literal notranslate"><span class="pre">global.response_path</span></code>, or the stations’ StationXML). (default <code class="docutils literal notranslate"><span class="pre">N</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_components</span></code></a> — Components to preprocess: <code class="docutils literal notranslate"><span class="pre">Z</span></code> only is enough for ZZ Cross-Correlation (CC) jobs, while <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code> is needed if e.g. SC jobs are desired. (default <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_max_gap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_max_gap</span></code></a> — Preprocessing maximum gap length that will be filled by interpolation (in seconds) (default <code class="docutils literal notranslate"><span class="pre">10.0</span></code>, s)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_taper_length"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_taper_length</span></code></a> — Duration of the taper applied at the beginning and end of trace during the preprocessing, to allow highpass filtering (in seconds) (default <code class="docutils literal notranslate"><span class="pre">20.0</span></code>, s)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-preprocess.response_prefilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.response_prefilt</span></code></a> — Remove instrument correction pre-filter (in Hz, see &lt;a href=’<a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html">https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html</a>’ target=”_blank”&gt;ObsPy Doc&lt;/a&gt; for what it means.) (default <code class="docutils literal notranslate"><span class="pre">(0.005,</span> <span class="pre">0.006,</span> <span class="pre">30.0,</span> <span class="pre">35.0)</span></code>, Hz)</p></li>
+</ul>
+<p>Also used: <a class="reference internal" href="../config_reference.html#confval-global.response_path"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.response_path</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-global.fdsn_keep_raw"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.fdsn_keep_raw</span></code></a>.</p>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<p>One MiniSEED file per station and day:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">output_folder</span><span class="o">&gt;/</span><span class="n">preprocess_N</span><span class="o">/</span><span class="n">_output</span><span class="o">/&lt;</span><span class="n">YYYY</span><span class="o">-</span><span class="n">MM</span><span class="o">-</span><span class="n">DD</span><span class="o">&gt;/&lt;</span><span class="n">NET</span><span class="o">.</span><span class="n">STA</span><span class="o">.</span><span class="n">LOC</span><span class="o">&gt;.</span><span class="n">mseed</span>
+</pre></div>
+</div>
+</section>
+<section id="check">
+<h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_01_preprocessing.html"><span class="doc">Unit 01: preprocessing, alignment, gaps and resampling</span></a> (gaps, resampling
+and response on a known signal).</p></li>
+</ul>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<p>The operations, in order (the flow charts are at the end of the page):</p>
+<p><strong>Merge and align.</strong> The files of a station and day are read, overlapping
+traces merged and the result split at gaps. A chunk that does not start on the
+sample grid (start time not a whole multiple of <span class="math notranslate nohighlight">\(\Delta t\)</span>) is shifted
+by the fraction of a sample <span class="math notranslate nohighlight">\(\tau\)</span> (<span class="math notranslate nohighlight">\(|\tau| \le \Delta t/2\)</span>) in
+the frequency domain:</p>
+<div class="math notranslate nohighlight">
+\[x(t + \tau) = \mathcal{F}^{-1}\{X(f)\, e^{2\pi i f \tau}\},\]</div>
+<p>after removing the linear trend (put back, shifted) and extending the ends by
+odd reflection, so the chunks join without notch or step
+(<a class="reference internal" href="../core.html#msnoise.core.signal.check_and_phase_shift" title="msnoise.core.signal.check_and_phase_shift"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_and_phase_shift()</span></code></a>). Gaps up to
+<a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_max_gap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_max_gap</span></code></a> seconds are filled by interpolation;
+longer gaps stay (the CC step drops the windows that contain them).</p>
+<p><strong>Filter and resample.</strong> Traces shorter than four tapers or sampled below
+<a class="reference internal" href="../config_reference.html#confval-preprocess.cc_sampling_rate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.cc_sampling_rate</span></code></a> are dropped; the others are
+linearly detrended and tapered (<a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_taper_length"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_taper_length</span></code></a>).
+Then, zero-phase (forward and backward):</p>
+<ul class="simple">
+<li><p>a Butterworth high-pass of order 4 at
+<a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_highpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_highpass</span></code></a> (removes long-period drift);</p></li>
+<li><p>if the sampling rate differs from <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code>: a Butterworth
+low-pass of order 8 at <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_lowpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_lowpass</span></code></a>
+(anti-alias: keep it below <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code>/2), then resampling
+(<a class="reference internal" href="../config_reference.html#confval-preprocess.resampling_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.resampling_method</span></code></a>): <code class="docutils literal notranslate"><span class="pre">Decimate</span></code> keeps every
+<span class="math notranslate nohighlight">\(n\)</span>-th sample (integer ratio), <code class="docutils literal notranslate"><span class="pre">Resample</span></code> uses libsamplerate’s
+<code class="docutils literal notranslate"><span class="pre">sinc_fastest</span></code> (De Castro Lopo<a class="footnote-reference brackets" href="#footcite-decastrolopo2013" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>), <code class="docutils literal notranslate"><span class="pre">Lanczos</span></code> interpolates
+(any ratio);</p></li>
+<li><p>the samples are put back on the new grid (same fractional shift).</p></li>
+</ul>
+<p><strong>Instrument response.</strong> With <a class="reference internal" href="../config_reference.html#confval-preprocess.remove_response"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.remove_response</span></code></a>, the
+response (StationXML, <a class="reference internal" href="../config_reference.html#confval-global.response_path"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.response_path</span></code></a>) is deconvolved in the
+frequency domain, <span class="math notranslate nohighlight">\(X(f)/I(f)\)</span>, within the cosine pre-filter
+<a class="reference internal" href="../config_reference.html#confval-preprocess.response_prefilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.response_prefilt</span></code></a> (four corner frequencies) that keeps
+the division away from the frequencies where <span class="math notranslate nohighlight">\(I(f)\)</span> is small. The
+output is ground velocity (m/s, ObsPy’s default), whatever the sensor.</p>
+<p>The days are written as <code class="docutils literal notranslate"><span class="pre">float32</span></code> MiniSEED.</p>
+<figure class="align-center" id="id3">
+<div class="graphviz"><object data="../_images/graphviz-40366eb866fe6b360307078951525f630c9b1bcd.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s02_preprocessing.main: next day with jobs To do; Claim the day's jobs (one per station), mark them In progress; Load the instrument responses (remove_response); each data source; remote source (FDSN / EIDA)?; Fetch and preprocess with get_waveforms_bulk (one retry on connection loss); msnoise.core.preprocessing.preprocess; Write one MiniSEED per station; Mark jobs Done (Failed: station missing), create the cc jobs</p></object></div>
+<figcaption>
+<p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id4">
+<div class="graphviz"><object data="../_images/graphviz-0dd687aa8068625e12fe3331de89b2a5b1a9628f.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.core.preprocessing.apply_preprocessing_to_stream: Shift each trace onto the sample grid (fraction of a sample, in the frequency domain); gaps?; Interpolate gaps up to preprocess_max_gap, keep longer ones; Drop traces below cc_sampling_rate or shorter than 4 tapers; detrend and taper the others; High-pass (preprocess_highpass); sampling rate != cc_sampling_rate?; Low-pass (preprocess_lowpass), then Resample, Decimate or Lanczos (resampling_method); Shift again onto the cc_sampling_rate grid; remove_response?; Remove the instrument response (response_prefilt)</p></object></div>
+<figcaption>
+<p><span class="caption-text">What is done to the traces of each station (local and FDSN).</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The routine itself is <a class="reference internal" href="../core.html#msnoise.core.preprocessing.preprocess" title="msnoise.core.preprocessing.preprocess"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.preprocessing.preprocess()</span></code></a>; plugins
+can call it with their own parameters. It returns one Stream with all the
+traces of the day.</p>
+<div class="docutils container" id="id2">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-decastrolopo2013" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>Erik De Castro Lopo. Secret rabbit code (aka libsamplerate). 2013. URL: <a class="reference external" href="http://www.mega-nerd.com/SRC/">http://www.mega-nerd.com/SRC/</a>.</p>
+</aside>
+</aside>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="0000_intro.html" class="btn btn-neutral float-left" title="Workflow: cross-correlations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="005_compute_cc.html" class="btn btn-neutral float-right" title="Cross-correlation: daily CCFs" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 15:57.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
