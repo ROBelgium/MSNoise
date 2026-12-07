@@ -1,0 +1,290 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rotation to radial and transverse &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Plot: references against distance" href="006b_plot_distance.html" />
+    <link rel="prev" title="Reference stack" href="006c_stack_refstack.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: cross-correlations</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="004b_preprocess.html">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="005_compute_cc.html">Cross-correlation: daily CCFs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="005b_plot_ccftime.html">Plots of the CCFs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="006_stack.html">Moving stacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="006c_stack_refstack.html">Reference stack</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Rotation to radial and transverse</a></li>
+<li class="toctree-l2"><a class="reference internal" href="006b_plot_distance.html">Plot: references against distance</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: cross-correlations</a></li>
+      <li class="breadcrumb-item active">Rotation to radial and transverse</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflow_ccf/006d_rotate.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rotation-to-radial-and-transverse">
+<span id="step-rotate"></span><span id="module-msnoise.s04_rotate"></span><h1>Rotation to radial and transverse<a class="headerlink" href="#rotation-to-radial-and-transverse" title="Link to this heading"></a></h1>
+<p>Rotates the stacked 3×3 CCF tensor (ZZ, ZE, ZN, EZ, EE, EN, NZ, NE, NN) of
+each pair into radial/transverse components (ZR, ZT, RR, RT, TT …), written
+next to the others in the stack output: the dv/v steps select them by name
+like any component. Optional; needs the nine Z/E/N components.</p>
+<section id="run">
+<h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>rotate<span class="w">                    </span><span class="c1"># after msnoise cc stack</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> refuses configurations that do not keep the relative
+amplitudes of Z, E and N (per-component whitening or normalisation,
+non-linear stacking) unless <code class="docutils literal notranslate"><span class="pre">--force</span></code> is given
+(<a class="reference internal" href="../core.html#msnoise.core.rotation.rotation_config_issues" title="msnoise.core.rotation.rotation_config_issues"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotation_config_issues()</span></code></a>).</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_components</span></code></a> — Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_azimuth_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_azimuth_single_station</span></code></a> — Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, °)</p></li>
+</ul>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<p>The rotated components in the moving stack files (see
+<a class="reference internal" href="006_stack.html#step-stack"><span class="std std-ref">Moving stacks</span></a>), e.g. <code class="docutils literal notranslate"><span class="pre">&lt;mov_stack&gt;/TT/&lt;sta1&gt;_&lt;sta2&gt;.nc</span></code>.</p>
+<p>In Python, with <code class="docutils literal notranslate"><span class="pre">r</span></code> an <a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">MSNoiseResult</span></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="s2">"BE.UCC.00:BE.MEM.00"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"TT"</span><span class="p">,</span>
+               <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"7D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="check">
+<h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span> <span class="pre">STA1</span> <span class="pre">STA2</span> <span class="pre">-c</span> <span class="pre">TT</span></code>: Love waves on TT,
+Rayleigh waves on ZR/RR.</p></li>
+</ul>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<p><strong>Tensor.</strong> For a pair A:B the nine CCFs form, at each lag <span class="math notranslate nohighlight">\(\tau\)</span>,
+the tensor <span class="math notranslate nohighlight">\(C_{kl}(\tau)\)</span> = correlation of component <span class="math notranslate nohighlight">\(k\)</span> at A
+with component <span class="math notranslate nohighlight">\(l\)</span> at B, <span class="math notranslate nohighlight">\(k, l \in \{Z, E, N\}\)</span>.</p>
+<p><strong>Rotation.</strong> At a station with azimuth <span class="math notranslate nohighlight">\(\theta\)</span> (clockwise from
+north), radial and transverse components are</p>
+<div class="math notranslate nohighlight">
+\[u_R = \sin\theta\, u_E + \cos\theta\, u_N, \qquad
+u_T = \cos\theta\, u_E - \sin\theta\, u_N,\]</div>
+<p>i.e. <span class="math notranslate nohighlight">\(u' = M(\theta)\,u\)</span> with</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}M(\theta) = \begin{pmatrix} 1 &amp; 0 &amp; 0 \\
+    0 &amp; \sin\theta &amp; \cos\theta \\
+    0 &amp; \cos\theta &amp; -\sin\theta \end{pmatrix}
+\quad \text{over } (Z, E, N).\end{split}\]</div>
+<p>The correlation is bilinear in the two traces and the stack is linear, so the
+rotated tensor is</p>
+<div class="math notranslate nohighlight">
+\[C'(\tau) = M(\theta_A)\; C(\tau)\; M(\theta_B)^{\mathsf T}\]</div>
+<p>(<a class="reference internal" href="../core.html#msnoise.core.rotation.rotate_ccf_tensor" title="msnoise.core.rotation.rotate_ccf_tensor"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.rotation.rotate_ccf_tensor()</span></code></a>). <span class="math notranslate nohighlight">\(\theta_A\)</span> is the
+azimuth from A to B; <span class="math notranslate nohighlight">\(\theta_B\)</span> is the back-azimuth at B + 180°, so that
+R points along the A→B great circle at both stations (Lin <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lin2008" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>).
+Single-station pairs (A:A) use <a class="reference internal" href="../config_reference.html#confval-cc.rotation_azimuth_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_azimuth_single_station</span></code></a>
+on both sides.</p>
+<p><strong>Validity.</strong> Rotating after correlation equals rotating the traces before it
+only if every step before is linear and the same on Z, E and N: response
+removal and band-pass are fine; clipping, one-bit / RAMN, per-component
+whitening, the Wiener filter and non-linear stacks (PWS) are not. E and N must
+have the same gain and point east and north.</p>
+<p><strong>Same windows on all nine.</strong> The stacks must average the same time windows
+on the nine components: a gap on one of them (E down for a day, say) would
+make the rotated tensor mix different time spans. With
+<a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_components</span></code></a> set, the stack and reference steps keep
+only the windows present on all nine Z/E/N pairs of a pair
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">ccf_common_times()</span></code>). Set it before stacking, with
+<a class="reference internal" href="../config_reference.html#confval-cc.keep_all"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.keep_all</span></code></a> = <code class="docutils literal notranslate"><span class="pre">Y</span></code>: the daily CCFs of <code class="docutils literal notranslate"><span class="pre">keep_all</span> <span class="pre">=</span> <span class="pre">N</span></code> already
+average each component’s own windows (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> refuses them).</p>
+<p><strong>Reading.</strong> On TT the Love waves; on ZZ, ZR, RZ, RR the Rayleigh waves; ZT,
+TZ, RT, TR are near zero for a laterally homogeneous medium and an isotropic
+noise field.</p>
+<div class="docutils container" id="id2">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-lin2008" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>Fan-Chi Lin, Morgan P. Moschetti, and Michael H. Ritzwoller. Surface wave tomography of the western United States from ambient seismic noise: Rayleigh and Love wave phase velocity maps. <em>Geophysical Journal International</em>, 173(1):281–298, 2008. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2008.03720.x">doi:10.1111/j.1365-246X.2008.03720.x</a>.</p>
+</aside>
+</aside>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="006c_stack_refstack.html" class="btn btn-neutral float-left" title="Reference stack" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="006b_plot_distance.html" class="btn btn-neutral float-right" title="Plot: references against distance" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 03:56.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
