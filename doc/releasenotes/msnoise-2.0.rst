@@ -118,7 +118,16 @@ Highlights
   covers ±half a window (was ±1/(2 freqmin), 0.25 s at 2 Hz, which clipped
   larger delays without a flag); a maximum on the edge of the search gives
   NaN, and a NaN window no longer turns the whole dt/t row into NaN. New
-  check ``mwcs.bandwidth``: (freqmax − freqmin) × mwcs_wlen < 3.
+  check ``mwcs.bandwidth`` on *K* = (freqmax − freqmin) × mwcs_wlen, the
+  independent frequencies per window: error below 2.5 (synthetics: dv/v
+  0.15–0.8 of the truth, dt/t errors 1.5–20× too small: the windows skip
+  cycles), warning below 5 (dv/v 0.75–0.95 at SNR 1–3); was a warning
+  below 3.
+- **MWCS dt/t error with intercept** (``em``): calibrated as ``em0`` on
+  the mean squared error (reported / actual variance 0.8–1.5 for both,
+  0.1–8 Hz, SNR 0.5–10). Its median is 0.35–0.65 of the scatter at
+  0.1–1 Hz, SNR ≤ 1: rows with 5–8 windows (or all on one lag side) have
+  a large scatter and report it; no change.
 - **WCT fit on the phase circle** (IMPACT on WCT results;
   ``wct_fit = phasor``, the default): dt/t maximises the von Mises
   likelihood of the phases (from the Huber fit; a distant maximum only when
