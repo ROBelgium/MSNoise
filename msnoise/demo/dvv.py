@@ -107,9 +107,9 @@ def wct(ref, cur, taxis, distance=0.0, whiten=False, params=None,
     cur = np.asarray(cur, float)
     if pw.wct_norm:
         ref, cur = ref / np.abs(ref).max(), cur / np.abs(cur).max()
-    WXamp, _, _, Wcoh, WXdt, freqs, _ = xwt(
+    WXamp, _, _, Wcoh, WXdt, freqs, _, kappa = xwt(
         ref, cur, fs, float(pw.wct_ns_octaves), float(pw.wct_nt), int(pw.wct_vpo),
-        pw.wct_freqmin, pw.wct_freqmax, ("Morlet", 6.0))
+        pw.wct_freqmin, pw.wct_freqmax, ("Morlet", 6.0), return_kappa=True)
     dtt, _, _, _ = compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, pdt,
-                                         dist=distance)
+                                         dist=distance, kappa=kappa)
     return -np.nanmean(dtt) * 100

@@ -44,7 +44,9 @@ Outputs
       <output_folder>/<lineage>/wavelet_N/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
 
   variables ``WXamp`` (cross-wavelet amplitude), ``Wcoh`` (coherence) and
-  ``WXdt`` (delay, s), dimensions ``(times, freqs, taxis)``.
+  ``WXdt`` (delay, s), dimensions ``(times, freqs, taxis)``, and ``KAPPA``
+  (delay calibration, below), ``(freqs, taxis)`` for a fixed reference,
+  ``(times, freqs, taxis)`` for a rolling one.
 
 In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 
@@ -107,20 +109,21 @@ current trace at every frequency and lag (:footcite:t:`Mao2020`, eq. 1):
 
     \delta t(f, t) = \frac{\arg S\!\left(s^{-1} W_{rc}\right)}{2\pi f},
 
-times a calibration :math:`\kappa(f, t)`, is ``WXdt``. Dividing by
-:math:`2\pi f` assumes the signal under the wavelet is at the wavelet's
-frequency and the lag is the one of the sample. Neither holds exactly: at
-the edges of a band the signal sits towards the band centre (2–8 Hz: 0.85
-of the delay at 8 Hz, 1.16 at 2 Hz), and the wavelet and the time
-smoothing weight the lags by the power, which decays along the coda
-(0.1 Hz: 4–8 % low). :math:`\kappa` is the true / measured delay for the
-reference stretched by 0.01 %, a least-squares ratio over about 10 periods
-of lag (:func:`~msnoise.core.signal.prepare_ref_wct`). Noise-free
-synthetics then give the dv/v within 2–4 % at every frequency (was up to
-16 %) and 1 % for the band, for delays below about one period. A ratio per
-sample was exact on noise-free data but doubled the scatter on real 1-day
-stacks: it follows details of the reference that a noisy day does not
-share. A phase is only defined within
+is ``WXdt``. It is the delay of a dv/v at an effective lag
+:math:`t/\kappa(f, t)`, not at the lag :math:`t` of the sample: at the edges
+of a band the signal under the wavelet is not at the wavelet's frequency
+(2–8 Hz: 0.85 of the delay at 8 Hz, 1.16 at 2 Hz with :math:`t`), and the
+wavelet and the time smoothing weight the lags by the power, which decays
+along the coda (0.1 Hz: 4–8 % low). :math:`\kappa` (``KAPPA``) is the
+true / measured delay for the reference stretched by 0.01 %, a
+least-squares ratio over about 10 periods of lag
+(:func:`~msnoise.core.signal.wct_kappa`). The dt/t fit uses :math:`t/\kappa`
+as the lag, so ``WXdt`` stays a phase over :math:`2\pi f` and wraps every
+:math:`1/f`, as the phase-circle fit expects. Noise-free synthetics then
+give the dv/v within 2–4 % at every frequency (was up to 16 %) and 1 % for
+the band, for delays below about one period. A ratio per sample was exact
+on noise-free data but doubled the scatter on real 1-day stacks: it follows
+details of the reference that a noisy day does not share. A phase is only defined within
 :math:`\pm\pi`: the delay is unambiguous for :math:`|\delta t| < 1/(2f)`. Kernel:
 :func:`msnoise.core.signal.apply_wct`; smoothing:
 :func:`msnoise.core.signal.smoothCFS`.
@@ -194,7 +197,7 @@ from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_wit
                              get_step_successors, get_t_axis, is_next_job_for_step,
                              massive_update_job, propagate_downstream,
                              refstack_is_rolling, resolve_lineage_params)
-from .core.signal import xwt, prepare_ref_wct, apply_wct, get_wavelet_type, whiten_ccf
+from .core.signal import xwt, prepare_ref_wct, apply_wct, wct_kappa, get_wavelet_type, whiten_ccf
 from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_wct, xr_save_wct_dtt
 
@@ -409,6 +412,7 @@ def main(loglevel="INFO"):
                 WXamp_list = []
                 WXcoh_list = []
                 WXdt_list = []
+                kappa_list = []
                 dates_list = []
                 # Fused mode: per-wavelet_dtt accumulation — {dtt_step_name: {rows}}
                 dtt_accum = {
@@ -474,12 +478,13 @@ def main(loglevel="INFO"):
                             WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = apply_wct(
                                 cur_ref_data, new_waveform
                             )
+                            kappa = wct_kappa(cur_ref_data)
                         else:
                             # Mode B or fallback: full xwt each call
-                            WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = xwt(
+                            WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi, kappa = xwt(
                                 ori_waveform, new_waveform, goal_sampling_rate,
                                 ns, float(nt), int(vpo),
-                                freqmin, freqmax, wavelet_type
+                                freqmin, freqmax, wavelet_type, return_kappa=True
                             )
                         # flow: ? fused mode?
                         if compute_dtt_inline and dtt_configs:
@@ -492,7 +497,7 @@ def main(loglevel="INFO"):
                                 try:
                                     dtt_row, err_row, coh_row, freqs_sub = compute_wct_dtt_batch(
                                         freqs, taxis, WXamp, Wcoh, WXdt,
-                                        dtt_params, dist=_dist,
+                                        dtt_params, dist=_dist, kappa=kappa,
                                         autocorrelation=(station1 == station2
                                                          and component[0] == component[-1]),
                                     )
@@ -512,6 +517,7 @@ def main(loglevel="INFO"):
                             WXamp_list.append(WXamp)
                             WXcoh_list.append(Wcoh)
                             WXdt_list.append(WXdt)
+                            kappa_list.append(kappa)
                             dates_list.append(date)
                     except Exception as e:
                         logger.error(f"Error in WCT for {date}: {str(e)}")
@@ -577,6 +583,18 @@ def main(loglevel="INFO"):
                                 coords={"times": dates_list, "freqs": freqs, "taxis": taxis},
                             ),
                         })
+                        # delay calibration of the reference: one map for a
+                        # fixed reference, one per stack for a rolling one
+                        if rolling_mode:
+                            wct_ds["KAPPA"] = xr.DataArray(
+                                np.array(kappa_list, dtype=np.float32),
+                                dims=["times", "freqs", "taxis"],
+                                coords={"times": dates_list, "freqs": freqs, "taxis": taxis})
+                        else:
+                            wct_ds["KAPPA"] = xr.DataArray(
+                                np.asarray(kappa_list[0], dtype=np.float32),
+                                dims=["freqs", "taxis"],
+                                coords={"freqs": freqs, "taxis": taxis})
                         xr_save_wct(root, lineage_names, step.step_name,
                                     station1, station2, component, mov_stack,
                                     wct_ds)

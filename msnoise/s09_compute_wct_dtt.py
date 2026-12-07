@@ -79,12 +79,9 @@ that of MWCS on the same data, and the errors 0.5–0.8 of the scatter. With
 30 s the scatter is that of MWCS (1.2 times at 0.5–2 Hz) and the errors
 0.8–1.2 of the scatter. A long window at high frequency means larger
 delays in periods: the phase-circle fit (``wct_fit = auto``) handles them
-up to about one period. The calibrated delays (:mod:`msnoise.s08_compute_wct`)
-wrap every :math:`\kappa / f` instead of :math:`1/f`; the fit assumes
-:math:`1/f`, so a wrapped delay at a band edge (:math:`\kappa` up to 0.85
-or 1.16) is slightly off. On noise-free synthetics at 2–8 Hz with a 0.5 %
-dv/v (1.8 periods at 8 Hz) the dv/v at 8 Hz was 0.83 with or without the
-calibration.
+up to about one period. The fit uses the effective lags :math:`t/\kappa`
+(``KAPPA``, :mod:`msnoise.s08_compute_wct`): ``WXdt`` keeps its
+:math:`1/f` wrap period.
 
 **Weights.** The cross-wavelet amplitude, log-scaled to [0, 1]
 (:footcite:t:`Mao2020`), times a coherence weight (as the MWCS weights):
@@ -331,6 +328,7 @@ def main(loglevel="INFO"):
                 wxamp_np = ds["WXamp"].values   # (times, freqs, taxis)
                 wcoh_np  = ds["Wcoh"].values
                 wxdt_np  = ds["WXdt"].values
+                kappa_np = ds["KAPPA"].values if "KAPPA" in ds else None
                 ds.close()
                 del ds
 
@@ -347,12 +345,14 @@ def main(loglevel="INFO"):
                     WXamp_i = wxamp_np[i]
                     Wcoh_i  = wcoh_np[i]
                     WXdt_i  = wxdt_np[i]
+                    kappa_i = (None if kappa_np is None
+                               else kappa_np[i] if kappa_np.ndim == 3 else kappa_np)
 
                     try:
                         # flow: dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt)
                         dtt, err, coh, freqs_subset = compute_wct_dtt_batch(
                             freqs, taxis, WXamp_i, Wcoh_i, WXdt_i,
-                            params, dist=dist,
+                            params, dist=dist, kappa=kappa_i,
                             autocorrelation=(station1 == station2
                                              and component[0] == component[-1]),
                         )
