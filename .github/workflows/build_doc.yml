@@ -12,7 +12,9 @@ name: Build Documentation
 # branch gh-pages, folder / ; DNS: CNAME DOCS_DOMAIN → robelgium.github.io
 
 on:
+  # push on master only: PRs are built (and previewed) by pull_request
   push:
+    branches: [master]
   pull_request:
   release:
     types: [published]
