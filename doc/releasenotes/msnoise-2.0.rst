@@ -219,7 +219,7 @@ WCT fused mode
 The Wavelet Coherence Transform step (:mod:`msnoise.s08_compute_wct`) now
 supports a **fused mode** (``wavelet.wct_compute_dtt`` = ``True``, default):
 dt/t results are computed and written directly inline, skipping intermediate
-WCT file storage (~2000× storage reduction per pair/year).  The standalone
+WCT file storage (about 175 kB instead of 2.5 GB per pair, component and year).  The standalone
 ``msnoise.s09_compute_wct_dtt`` step remains available for reprocessing
 existing WCT files.
 

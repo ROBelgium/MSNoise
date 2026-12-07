@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 09 · Rolling references — what is measured, and how to get dv/v back
+# Unit 09: rolling references, what they measure
 
 With a **fixed** reference (``refstack.ref_begin``/``ref_end`` are dates), each
 moving stack is compared with the same waveform: the result is dv/v(t), up to a

@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 02 · Cross-correlation — records in, Green's functions out
+# Unit 02: cross-correlation of known records
 
 **Steps:** `preprocess` → `cc` → `stack`, run by MSNoise itself on a
 synthetic archive (`msnoise utils run_workflow`). Four `cc` config sets

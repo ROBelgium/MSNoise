@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 01 · Preprocessing — alignment, gaps, resampling
+# Unit 01: preprocessing, alignment, gaps and resampling
 
 **Step:** `preprocess`. **Function used:**
 `msnoise.core.preprocessing.apply_preprocessing_to_stream`, the function the
