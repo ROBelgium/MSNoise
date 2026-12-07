@@ -6,8 +6,7 @@ Writing the documentation
 =========================
 
 The documentation lives in the Python files, next to the code it describes:
-whoever changes the code (a person or an AI assistant) sees the text to update
-in the same file. The ``.rst`` files under ``doc/`` are stubs
+whoever changes the code sees the text to update in the same file. The ``.rst`` files under ``doc/`` are stubs
 (``.. automodule::``) or are generated at build time.
 
 Where each text lives
@@ -100,13 +99,58 @@ Directives and roles
 Style
 -----
 
-- Short sentences, plain words, present tense. Say what the reader does or
-  gets; no history ("since 1.4…") outside the release notes.
-- One idea per paragraph; lists for steps and options.
+Write as you would explain MSNoise to a colleague at the next desk: what
+happens to the data, in order, with the parameter names and their values.
+The readers are seismologists.
+
+- Tell the processing in order ("first … then …"), with verbs acting on the
+  data: the traces are tapered, whitened, stacked.
+- One idea per sentence, 15–25 words; 3–6 sentences per paragraph. A
+  sentence that needs two semicolons or three parentheses is two sentences.
+- Plain verbs: *is*, *has*, *uses*, *gives*, *lets you*. Avoid robust
+  (unless it is a robust estimator), seamless, leverage, comprehensive,
+  powerful, fully, enables, ensures, simply, just, easy.
+- "We" for the project, "you" for the reader: "we recommend …", "you can …".
+- No em dashes, no arrows in prose, no emoji. A comma, a colon or a full
+  stop does the job.
+- Bold only for labels in the interface and table headers. No capitals for
+  emphasis: rewrite the sentence instead.
+- No "- **Thing** — text" bullets: a definition list or a sentence.
+- Headings in sentence case ("Phase cross-correlation"). No "Overview",
+  "Key points" or "Why X" sections that repeat the text.
+- Every number has a unit and a source; a benchmark number links to its
+  notebook and has the same value on every page. History ("before 2.0 …")
+  only in the release notes.
+- Say the limits plainly, and what to do about them: "PWS is not
+  cross-validated", "with a rolling reference, the first 5 days have no
+  measurement".
+- Step pages do not show private code (``_data_bp``, array shapes): link the
+  function with ``:func:``.
+- Parameter definitions (config CSV): what it is, with the unit; what a
+  larger or smaller value does; when it is used. Under 300 characters.
 - Each command shown must exist (``tests/test_doc_commands.py`` checks).
-- Every image has ``:alt:`` text that says what it shows.
-- Units with every number; parameters by their full name
-  (``cat.name``).
+  Every image has ``:alt:`` text that says what it shows.
+
+Before a pull request, look at each hit of:
+
+.. code-block:: sh
+
+    grep -nP '—|→|\*\*[^*]+\*\*\s*[—:-]|\b(robust|seamless|leverag|comprehensive|fully|enables|ensures|simply|just)\b' <changed files>
+
+Every hit needs a reason to stay.
+
+Examples:
+
+- "MSNoise 2.0 is a complete architectural overhaul. The processing pipeline
+  is now driven by a workflow DAG …" becomes "Almost all of the code has
+  been rewritten. A project can now run several filters, references or dv/v
+  methods, and MSNoise keeps their results apart."
+- "This enables mixed local+remote network processing in a single project"
+  becomes "One project can read some stations from a local archive and
+  others from an FDSN service."
+- "``freqmin`` / ``freqmax`` are taken automatically from the parent filter
+  configset — no extra configuration is needed" becomes "``freqmin`` and
+  ``freqmax`` come from the filter set above this stack."
 
 Building
 --------
