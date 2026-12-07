@@ -1,1 +1,0 @@
-.. automodule:: msnoise.s09_compute_wct_dtt
