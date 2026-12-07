@@ -297,7 +297,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-preprocess.response_prefilt">
 <span class="sig-name descname"><span class="pre">preprocess.response_prefilt</span></span><a class="headerlink" href="#confval-preprocess.response_prefilt" title="Link to this definition"></a></dt>
 <dd><p>Hz · eval · default <code class="docutils literal notranslate"><span class="pre">(0.005,</span> <span class="pre">0.006,</span> <span class="pre">30.0,</span> <span class="pre">35.0)</span></code></p>
-<p>Remove instrument correction pre-filter (in Hz, see &lt;a href=’<a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html">https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html</a>’ target=”_blank”&gt;ObsPy Doc&lt;/a&gt; for what it means.)</p>
+<p>Remove instrument correction pre-filter (in Hz, see &lt;a href=’<a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html">https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html</a>’ target=”_blank”&gt;ObsPy Doc&lt;/a&gt; for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.</p>
 <p><em>Used when remove_response = Y.</em></p>
 </dd></dl>
 
@@ -397,7 +397,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.stack_method">
 <span class="sig-name descname"><span class="pre">cc.stack_method</span></span><a class="headerlink" href="#confval-cc.stack_method" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">linear</span></code> · one of <code class="docutils literal notranslate"><span class="pre">linear/pws/tfpws</span></code></p>
-<p>Stack Method: Linear Mean or Phase Weighted Stack or Time-Frequency Phase Weighted Stack</p>
+<p>Stack of the windows of a day into the daily file (keep_days): linear, pws or tfpws. The stack step reads the per-window files when keep_all = Y, so this only shapes the daily files then.</p>
 <p><em>Used when keep_days = Y.</em></p>
 </dd></dl>
 
@@ -502,7 +502,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.whitening_psd_share">
 <span class="sig-name descname"><span class="pre">cc.whitening_psd_share</span></span><a class="headerlink" href="#confval-cc.whitening_psd_share" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">ZEN</span></code> · one of <code class="docutils literal notranslate"><span class="pre">ZEN/EN</span></code></p>
-<p>Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing)</p>
+<p>Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing). With ZEN, a Z-only study is still divided by the mean Z/E/N spectrum: use it with rotation.</p>
 <p><em>Used when whitening ≠ N and whitening_type = PSD.</em></p>
 </dd></dl>
 
@@ -806,7 +806,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_sides">
 <span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_sides</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_sides" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">both</span></code> · one of <code class="docutils literal notranslate"><span class="pre">both/left/right</span></code> · essential</p>
-<p>Lags used for the fit: both, left (negative lags) or right (positive lags).</p>
+<p>Lags used for the fit: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dtt-mincoh">
@@ -1000,7 +1000,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-stretching.stretching_sides">
 <span class="sig-name descname"><span class="pre">stretching.stretching_sides</span></span><a class="headerlink" href="#confval-stretching.stretching_sides" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">both</span></code> · one of <code class="docutils literal notranslate"><span class="pre">both/left/right</span></code> · essential</p>
-<p>Lags compared: both, left (negative lags) or right (positive lags).</p>
+<p>Lags compared: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-stretching-stretching-max">
@@ -1235,7 +1235,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_sides">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_sides</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_sides" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">both</span></code> · one of <code class="docutils literal notranslate"><span class="pre">both/left/right</span></code> · essential</p>
-<p>Which lags to use: both, left (negative lags) or right (positive lags)</p>
+<p>Which lags to use: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-wct-mincoh">
@@ -1471,7 +1471,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 17:21.
+      <span class="lastupdated">Last updated on 2026-12-07 17:40.
       </span></p>
   </div>
 

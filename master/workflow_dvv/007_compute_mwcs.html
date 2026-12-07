@@ -185,10 +185,19 @@ the <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span>
 </pre></div>
 </div>
 <p>Variable <code class="docutils literal notranslate"><span class="pre">MWCS</span></code> with dimensions <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis,</span> <span class="pre">keys)</span></code>: <code class="docutils literal notranslate"><span class="pre">taxis</span></code> is the
-centre lag of each window (s), <code class="docutils literal notranslate"><span class="pre">keys</span></code> are <code class="docutils literal notranslate"><span class="pre">M</span></code> (delay, s), <code class="docutils literal notranslate"><span class="pre">EM</span></code> (its
+effective lag of each window (s), <code class="docutils literal notranslate"><span class="pre">keys</span></code> are <code class="docutils literal notranslate"><span class="pre">M</span></code> (delay, s), <code class="docutils literal notranslate"><span class="pre">EM</span></code> (its
 error, s) and <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> (mean coherence in the band). <code class="docutils literal notranslate"><span class="pre">times</span></code> are the moving
 stack labels (<a class="reference internal" href="../workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>). With a rolling reference, the
 first stacks (no reference yet) are not written.</p>
+<p><strong>Effective lag of a window.</strong> The delay measured in a window is that of
+the lags where its energy is, not of its centre: in a coda the energy within
+a window is uneven. On synthetics the delay of a dv/v was 0.95–1.08 of the
+delay at the window centre, 0.99 on average, so the dv/v came out 1–2 %
+low. <code class="docutils literal notranslate"><span class="pre">taxis</span></code> is therefore the lag at which the window measures a dv/v: the
+delay of the reference stretched by 0.01 %, divided by 0.01 %
+(<a class="reference internal" href="../core.html#msnoise.core.compute.mwcs_windows" title="msnoise.core.compute.mwcs_windows"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_windows()</span></code></a>; with a rolling reference, of
+the mean reference). Noise-free synthetics then give the dv/v within
+0.1–0.8 %. A constant delay (clock error) is measured the same either way.</p>
 <p>In Python (<a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>
 <span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -210,7 +219,7 @@ high (<a class="reference internal" href="007b_plot_mwcs.html#module-msnoise.plo
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-10de3a6191641d7faadc666b749577a6e59c0d28.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-b449b88fb60619d1d9e2ee3bc56fefca2072eb22.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the stacks of the batch's days; rolling reference?; Reference of each stack: mean of earlier stacks; stacks without one are dropped; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -322,7 +331,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 17:21.
+      <span class="lastupdated">Last updated on 2026-12-07 17:40.
       </span></p>
   </div>
 

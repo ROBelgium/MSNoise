@@ -210,7 +210,7 @@ moving stack:</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id10">
-<div class="graphviz"><object data="../_images/graphviz-23d9d4c3d2d0cbfbc911abd6c64c38eb3e2bd9ab.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-f871e372c65af00ad2fc6ccb7058cd4f3e581e49.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s08_compute_wct.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets; each component; fixed reference?; Read the REF (whitened if wct_whiten), precompute its wavelet transform; each moving stack; Read the stacks of the batch's days (whitened if wct_whiten); rolling reference: mean of earlier stacks; each stack; Wavelet coherence with the reference: amplitude, coherence, delay per frequency and lag (apply_wct); fused mode?; dt/t per frequency for each wavelet_dtt set (compute_wct_dtt); Keep the WCT arrays; fused mode?; Write DTT, ERR, COH of each wavelet_dtt set; Write WXamp, Wcoh, WXdt; Mark Done, create the next jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -246,8 +246,21 @@ edges reflected).
 current trace at every frequency and lag (Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, eq. 1):</p>
 <div class="math notranslate nohighlight">
 \[\delta t(f, t) = \frac{\arg S\!\left(s^{-1} W_{rc}\right)}{2\pi f},\]</div>
-<p><code class="docutils literal notranslate"><span class="pre">WXdt</span></code>. A phase is only defined within <span class="math notranslate nohighlight">\(\pm\pi\)</span>: the delay is
-unambiguous for <span class="math notranslate nohighlight">\(|\delta t| &lt; 1/(2f)\)</span>. Kernel:
+<p>times a calibration <span class="math notranslate nohighlight">\(\kappa(f, t)\)</span>, is <code class="docutils literal notranslate"><span class="pre">WXdt</span></code>. Dividing by
+<span class="math notranslate nohighlight">\(2\pi f\)</span> assumes the signal under the wavelet is at the wavelet’s
+frequency and the lag is the one of the sample. Neither holds exactly: at
+the edges of a band the signal sits towards the band centre (2–8 Hz: 0.85
+of the delay at 8 Hz, 1.16 at 2 Hz), and the wavelet and the time
+smoothing weight the lags by the power, which decays along the coda
+(0.1 Hz: 4–8 % low). <span class="math notranslate nohighlight">\(\kappa\)</span> is the true / measured delay for the
+reference stretched by 0.01 %, a least-squares ratio over about 10 periods
+of lag (<a class="reference internal" href="../core.html#msnoise.core.signal.prepare_ref_wct" title="msnoise.core.signal.prepare_ref_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_ref_wct()</span></code></a>). Noise-free
+synthetics then give the dv/v within 2–4 % at every frequency (was up to
+16 %) and 1 % for the band, for delays below about one period. A ratio per
+sample was exact on noise-free data but doubled the scatter on real 1-day
+stacks: it follows details of the reference that a noisy day does not
+share. A phase is only defined within
+<span class="math notranslate nohighlight">\(\pm\pi\)</span>: the delay is unambiguous for <span class="math notranslate nohighlight">\(|\delta t| &lt; 1/(2f)\)</span>. Kernel:
 <a class="reference internal" href="../core.html#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.apply_wct()</span></code></a>; smoothing:
 <a class="reference internal" href="../core.html#msnoise.core.signal.smoothCFS" title="msnoise.core.signal.smoothCFS"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.smoothCFS()</span></code></a>.</p>
 <p><strong>Periods and octaves.</strong> Every WCT parameter follows the wavelet, so the
@@ -338,7 +351,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../work
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 17:21.
+      <span class="lastupdated">Last updated on 2026-12-07 17:40.
       </span></p>
   </div>
 
