@@ -282,7 +282,9 @@ Time labels and lag windows
 ===========================
 
 **CC windows.** Each day is cut into windows of exactly ``corr_duration``
-seconds of samples (``overlap`` sets the step). A window is labelled by its
+seconds of samples, on a grid from 00:00 (``overlap`` sets the step): the
+windows of a station that starts recording at 03:17 are the 03:30, 04:00…
+windows of the others. A window is labelled by its
 nominal **end** (start + ``corr_duration``) and stored in the file of the
 day it starts in: the last window of 2024-01-01 is labelled
 2024-01-02 00:00.

@@ -1950,3 +1950,17 @@ class TestRollingStackRows:
         part = rolling_stack(a, 6, rows=rows, **kw)
         np.testing.assert_allclose(part[rows], full[rows])
         assert np.isnan(part[0]).all()
+
+
+class TestStackCoverage:
+    def test_resample_min_coverage(self):
+        import pandas as pd, xarray as xr
+        from ..core.signal import resample_stack
+        t = pd.date_range("2020-01-01", periods=20, freq="1D") + pd.Timedelta("1D")
+        v = np.ones((20, 5))
+        v[3:9] = np.nan                         # second 5-day bin: 1 day only
+        dr = xr.Dataset({"CCF": (("times", "taxis"), v)},
+                        coords={"times": t, "taxis": np.arange(5.)})
+        a = resample_stack(dr, "5D", 0.0)
+        b = resample_stack(dr, "5D", 0.5)
+        assert len(b.times) == len(a.times) - 1

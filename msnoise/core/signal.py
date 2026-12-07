@@ -338,6 +338,26 @@ def _ramn(trace, params):
     return trace / r
 
 
+def day_windows(stream, day, corr_duration, overlap, dt):
+    """Windows of the CC step: ``corr_duration`` s (exactly
+    ``corr_duration / dt`` samples), every ``corr_duration · (1 - overlap)``
+    s from 00:00 of *day*, the last one ending before the next midnight.
+
+    :meth:`obspy.core.stream.Stream.slide` starts at the first sample: a day
+    whose data start at 03:17 (or at 00:00:00.05) had every window and
+    label shifted. Windows without data are skipped.
+    """
+    from obspy import UTCDateTime
+    day0 = UTCDateTime(str(day))
+    step = corr_duration * (1 - overlap)
+    n = int(np.floor((86400.0 - corr_duration) / step + 1e-9)) + 1
+    for k in range(n):
+        t0 = day0 + k * step
+        w = stream.slice(t0, t0 + corr_duration - dt, nearest_sample=False)
+        if len(w):
+            yield w
+
+
 def winsorizing(data, params, input="timeseries", nfft=0):
     """Clip or normalise a 2-D data array in the time or frequency domain.
 
@@ -1991,6 +2011,29 @@ def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None,
     )
     del filtered_values
     return filtered_data
+
+
+def resample_stack(dr, step, min_coverage=0.0, period=86400.0):
+    """Mean of the CCFs of *dr* in consecutive windows of *step* (labels at
+    the end, on a grid from the epoch), for moving stacks whose window equals
+    their step.
+
+    :param min_coverage: Fraction of the expected CCFs (``step / period``)
+        a label needs; fewer: dropped. 0 keeps a label with one CCF.
+    :param period: Time of one CCF row (``corr_duration`` with keep_all, a
+        day otherwise), in s.
+    """
+    import numpy as np
+    import pandas as pd
+    xx = dr.resample(times=step, label="right", closed="right", skipna=True,
+                     origin="epoch").mean()
+    if min_coverage > 0:
+        expected = pd.to_timedelta(step).total_seconds() / period
+        rows = dr["CCF"].notnull().any("taxis").astype(int)
+        cnt = rows.resample(times=step, label="right", closed="right",
+                            origin="epoch").sum()
+        xx = xx.where(cnt >= max(1, np.ceil(min_coverage * expected)))
+    return xx.dropna("times", how="all")
 
 
 def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1) -> "np.ndarray":

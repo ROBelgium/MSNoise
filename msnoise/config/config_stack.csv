@@ -1,5 +1,6 @@
 name,default,definition,type,possible_values,unit,level,depends
 stack_method,linear,Stack Method: Linear Mean or Phase Weighted Stack,str,linear/pws/tfpws,,essential,
+mov_min_coverage,0.0,"Fraction (0–1) of the CC windows (keep_all) or days that a moving stack must contain to be kept; 0 keeps a stack made of a single window. E.g. 0.5: a 30D stack needs 15 days.",float,,,advanced,
 pws_timegate,10.0,"If ``stack_method`` ='pws', width of the smoothing (in seconds)",float,,s,advanced,stack_method=pws
 pws_power,2.0,"If ``stack_method`` =""pws"", Power of the Weighting",float,,,advanced,stack_method=pws|tfpws
 mov_stack,"(('1D','1D'))","A list of two parameters: the time to ""roll"" over (default 1 day) and the granularity (step) of the resulting stacked CCFs (default 1 day) to stack for the Moving-window stacks. This can be a list of tuples, e.g. (('1d','1d'),('2d','1d')) corresponds to the MSNoise 1.6 ""1,2"" before. Time deltas can be anything pandas can interpret (""d"", ""min"", ""sec"", etc).",eval,,timedelta,essential,

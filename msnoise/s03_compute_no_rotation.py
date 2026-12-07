@@ -167,7 +167,9 @@ is kept (:func:`~msnoise.core.compute.whiten2`):
 with :math:`T[k]` = 1 in the filter band, a :math:`\cos^2` taper over 10 %
 of the band width on each side (at least 3 bins), 0 outside. The taper is
 narrow for narrow bands at low frequency: its side lobes then last a few
-periods. :confval:`cc.whitening_type` sets the shape:
+periods (0.1–0.2 Hz: 5 % of the peak 5–10 periods after it, so the direct
+waves leak into a coda window starting 20–50 s later; use ``HANN`` or a
+band of more than an octave). :confval:`cc.whitening_type` sets the shape:
 
 ``B`` (default)
     as above, :math:`|\tilde{X}| = T`;
@@ -301,6 +303,7 @@ import scipy.signal
 import scipy.fft as sf
 from scipy.fft import next_fast_len
 from obspy.signal.filter import bandpass
+from .core.signal import day_windows
 from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfilt as _sosfilt
 
 
@@ -414,14 +417,13 @@ def main(loglevel="INFO", chunk_size=0):
         logger.debug("Starting slides")
         start_processing = time.time()
         allcorr = {}
-        # windows of exactly corr_duration * fs samples: slide() keeps both
-        # ends, so a corr_duration-long window had one sample more than
-        # the data period (shared with the next window), and the last
-        # window of the day was lost for every station without the next
-        # day's 00:00:00 sample (traces of unequal length are dropped below)
-        # flow: ? each corr_duration window (overlap)
-        for tmp in stream.slide(params.cc.corr_duration - dt,
-                                params.cc.corr_duration * (1 - params.cc.overlap)):
+        # windows of exactly corr_duration * fs samples (a window ending at
+        # t0 + corr_duration had one sample more than the data period, and
+        # the last window of the day was lost for every station without the
+        # next day's 00:00:00 sample; traces of unequal length are dropped)
+        # flow: ? each corr_duration window (overlap), on a grid from 00:00
+        for tmp in day_windows(stream, goal_day, params.cc.corr_duration,
+                               params.cc.overlap, dt):
             logger.debug("Processing %s - %s" % (tmp[0].stats.starttime,
                                                  tmp[0].stats.endtime))
             tmp = tmp.copy().sort()

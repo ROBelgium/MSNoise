@@ -68,7 +68,10 @@ label :math:`t` is
     s_t(\tau) = \operatorname{stack}\{\, d_j(\tau) : t - W < t_j \le t \,\},
 
 so a label is the end of its window (:ref:`concepts_time_labels`); one stack
-every step.
+every step. By default a stack needs one CCF only: a ``30D`` stack after a
+long gap may rest on a single day, with the noise of one day.
+:confval:`stack.mov_min_coverage` sets the fraction of the windows (or days)
+a stack needs to be kept, e.g. 0.5.
 
 **Wiener filter** (:confval:`stack.wienerfilt`, :footcite:t:`Hadziioannou2011`;
 related: the SVD-based filter of :footcite:t:`Moreau2017`, not implemented). Before stacking, the image of the CCFs
@@ -256,7 +259,7 @@ import pandas as pd
 import xarray as xr
 from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
-from .core.signal import validate_stack_data, rolling_mean_nan, rolling_stack
+from .core.signal import validate_stack_data, rolling_mean_nan, rolling_stack, resample_stack
 from .core.io import ccf_common_times, xr_load_ccf_for_stack, xr_save_ccf
 from .core.rotation import rotation_base_comps
 from .core.signal import wiener_filt
@@ -505,6 +508,7 @@ def main(stype, loglevel="INFO"):
 
             excess_dates = pd.to_datetime(excess_days).values
             del excess_days  # numpy excess_dates is all we need from here
+            min_cov = float(getattr(params.stack, "mov_min_coverage", 0.0) or 0.0)
             # flow: ? each moving stack (window, step)
             for mov_stack in mov_stacks:
                 mov_rolling, mov_sample = mov_stack
@@ -517,9 +521,9 @@ def main(stype, loglevel="INFO"):
                     # so steps longer than a day ('5D') got another grid in
                     # every job batch, and both were merged in one file.
                     # flow: Mean over consecutive windows
-                    xx = dr.resample(times=mov_sample, label="right",
-                                     closed="right", skipna=True,
-                                     origin="epoch").mean().dropna("times", how="all")
+                    xx = resample_stack(
+                        dr, mov_sample, min_cov,
+                        params.cc.corr_duration if params.cc.keep_all else 86400.0)
                 else:
                     # flow: Rolling stack over the window (stack_method), sampled every step
                     mov_rolling = pd.to_timedelta(mov_rolling).total_seconds()
@@ -544,7 +548,7 @@ def main(stype, loglevel="INFO"):
                     rolled = rolling_stack(
                         dr["CCF"].values, duration_to_windows,
                         stack_method=stack_method,
-                        min_periods=1,
+                        min_periods=int(max(1, np.ceil(min_cov * duration_to_windows))),
                         rows=_rows,
                         pws_timegate=pws_timegate,
                         pws_power=pws_power,
