@@ -988,8 +988,22 @@ def _dvv_column_spec(parent_category: str, pair_type: str, params) -> tuple:
 
 
 
+def _wct_ns(params):
+    """``wct_ns_octaves`` of the wavelet step of this lineage (0.6 if not
+    found)."""
+    for name in ("wavelet", "category_layer"):
+        lay = getattr(params, name, None)
+        v = getattr(lay, "wct_ns_octaves", None) if lay is not None else None
+        if v is not None:
+            try:
+                return float(v)
+            except (TypeError, ValueError):
+                pass
+    return 0.6
+
+
 def _freq_average_wct(ds, freqmin: float, freqmax: float,
-                       quality_min: float, freq_agg: str = "mean"):
+                       quality_min: float, freq_agg: str = "mean", ns: float = 0.0):
     """Collapse the ``(times, frequency)`` WCT-DTT Dataset to scalar time series.
 
     Selects the frequency band ``[freqmin, freqmax]``, masks cells where
@@ -1001,6 +1015,8 @@ def _freq_average_wct(ds, freqmin: float, freqmax: float,
     :param freqmax: Upper frequency bound (Hz).
     :param quality_min: Minimum coherence; cells below are set to NaN.
     :param freq_agg: ``"mean"`` or ``"median"`` over the frequency axis.
+    :param ns: Scale smoothing of the WCT (``wct_ns_octaves``), for the
+        number of independent frequencies.
     :returns: Tuple ``(dv_da, err_da)`` — two 1-D :class:`xarray.DataArray`
         with dim ``times``. The error is the mean (median) of the
         per-frequency errors divided by :math:`\\sqrt{N_f}`, :math:`N_f` the
@@ -1040,16 +1056,16 @@ def _freq_average_wct(ds, freqmin: float, freqmax: float,
     else:
         dv_da  = dtt_sel.mean(dim="frequency")
         err_da = err_sel.mean(dim="frequency")
-    # The per-frequency values are correlated (wavelet bandwidth): the band
-    # average holds about ln(fmax/fmin)/0.46 independent frequencies, over
-    # the frequencies measured at each time.
+    # The per-frequency values are correlated (wavelet bandwidth and scale
+    # smoothing): the band average holds ln(fmax/fmin)/sqrt(0.46² + (ns ln 2)²)
+    # independent frequencies, over the frequencies measured at each time.
     from .signal import wct_independent_frequencies
     fr = dtt_sel["frequency"].values
     ok = np.isfinite(dtt_sel.transpose("times", "frequency").values)
     f_lo = np.where(ok, fr[None, :], np.inf).min(axis=1)
     f_hi = np.where(ok, fr[None, :], -np.inf).max(axis=1)
     n_ind = wct_independent_frequencies(np.where(ok.any(1), f_lo, 1.0),
-                                        np.where(ok.any(1), f_hi, 1.0))
+                                        np.where(ok.any(1), f_hi, 1.0), ns)
     err_da = err_da / np.sqrt(xr.DataArray(n_ind, dims="times",
                                            coords={"times": err_da["times"]}))
 
@@ -1281,7 +1297,8 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                                      comp, mov_stack)
                 # _freq_average_wct already returns dv/v (= -dt/t)
                 da_dv, da_err = _freq_average_wct(
-                    ds, wct_freqmin, wct_freqmax, quality_min, wct_freq_agg)
+                    ds, wct_freqmin, wct_freqmax, quality_min, wct_freq_agg,
+                    ns=_wct_ns(params))
                 # Materialise before closing the file handle
                 da_dv, da_err = da_dv.load(), da_err.load()
                 ds.close()

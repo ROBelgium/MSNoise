@@ -682,7 +682,7 @@ def wct_frequencies(freqmin, freqmax, vpo=8):
 
     The grid only samples a continuous transform: the number of independent
     frequencies of a band is set by the wavelet and the scale smoothing
-    (about ``ln(fmax/fmin)/0.46``, :func:`wct_independent_frequencies`), not
+    (:func:`wct_independent_frequencies`), not
     by *vpo*; 8–12 voices per octave are enough. On a log grid, a plain mean
     over frequency gives every octave the same weight.
     """
@@ -885,11 +885,20 @@ WCT_TAU_PERIODS = 3.3
 WCT_LNF_INDEPENDENT = 0.46
 
 
-def wct_independent_frequencies(fmin, fmax):
+def wct_independent_frequencies(fmin, fmax, ns=0.0):
     """Number of independent frequencies of a Morlet (ω0 = 6) WCT between
-    *fmin* and *fmax* (at least 1): :math:`\\ln(f_{max}/f_{min}) / 0.46`."""
+    *fmin* and *fmax* (at least 1): :math:`\\ln(f_{max}/f_{min}) / \\Delta`,
+    :math:`\\Delta = \\sqrt{0.46^2 + (n_s \\ln 2)^2}`.
+
+    0.46 is the correlation length of the wavelet in :math:`\\ln f`; the
+    scale smoothing over *ns* octaves (``wct_ns_octaves``) widens it. With
+    0.46 alone, the band errors were 0.8–0.9 of the scatter at
+    ``ns = 0.6`` and 0.8 at 1 octave (synthetics, 0.1–2 Hz); with
+    :math:`\\Delta`, 1.0–1.1.
+    """
+    lnf = np.hypot(WCT_LNF_INDEPENDENT, float(ns or 0.0) * np.log(2.0))
     with np.errstate(divide="ignore", invalid="ignore"):
-        n = np.log(np.asarray(fmax, float) / np.asarray(fmin, float)) / WCT_LNF_INDEPENDENT
+        n = np.log(np.asarray(fmax, float) / np.asarray(fmin, float)) / lnf
     return np.maximum(np.nan_to_num(n, nan=1.0), 1.0)
 
 

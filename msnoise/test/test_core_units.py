@@ -1610,7 +1610,8 @@ class TestDvvAggregation:
             assert float(ds["mean"][0]) == pytest.approx(0.5), cat
             # error converted to percent too; the WCT band error is the
             # mean per-frequency error over sqrt(independent frequencies)
-            nf = (np.log(1.0 / 0.5) / 0.46) if cat == "wavelet_dtt" else 1.0
+            nf = (np.log(1.0 / 0.5) / np.hypot(0.46, 0.6 * np.log(2))
+                  if cat == "wavelet_dtt" else 1.0)
             assert float(dp["err"][0, 0]) == pytest.approx(1e-2 / np.sqrt(nf)), cat
 
     def test_weighted_mean_ignores_nan_dvv(self, monkeypatch):

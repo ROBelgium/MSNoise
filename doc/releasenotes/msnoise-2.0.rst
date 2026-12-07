@@ -130,6 +130,10 @@ Highlights
   stretched by 0.01 %); WCT delays use the same calibration per frequency
   and lag, instead of phase / 2πf. Noise-free synthetics: MWCS 0.98–0.99
   → 0.99–1.00 of the dv/v, WCT per frequency 0.84–1.17 → 0.96–1.02.
+- **WCT band error** (IMPACT on WCT errors, +10–30 %): the number of
+  independent frequencies accounts for the scale smoothing
+  (``wct_ns_octaves``); the band errors were 0.8–0.9 of the scatter at
+  0.6 octave, now 1.0–1.1 (0.1–2 Hz).
 - **dt/t needs three degrees of freedom** (IMPACT on MWCS results): ``m0``
   needs 4 valid windows, ``m`` and ``a`` 5, otherwise NaN (with fewer, on
   1-day stacks, ``m`` was far off and its error 5× too small). The Huber
