@@ -171,6 +171,29 @@ def test_mwcs_errors_match_scatter(stacks):
     assert 0.7 < ratio < 1.6
 
 
+def test_mwcs_decorrelated_is_nan(stacks):
+    """A current trace independent of the reference (pure noise) gives NaN
+    (phase test); SNR 1 is kept. The coherence and error gates are off, so
+    that the test alone decides."""
+    from msnoise.core.compute import mwcs_dtt_fit, mwcs_windows
+    g, curs = stacks
+    rng = np.random.default_rng(11)
+    noise = np.array([synth.band_noise(TAXIS.size, FS, BAND, rng) for _ in range(20)])
+    kw = dict(start=L, width=W, wlen=12.0, mincoh=0.0, maxerr=0.0, maxdtt=0.02)
+    for x, kept in ((noise, False), (curs[:20], True)):
+        t, M, E, C, ph = mwcs_windows(x, g, BAND[0], BAND[1], FS, TAXIS[0], 12.0, 2.0,
+                                      return_gamma=True)
+        off = mwcs_dtt_fit(M, E, C, t, **kw)
+        on = mwcs_dtt_fit(M, E, C, t, gamma=ph, **kw)
+        valid = np.isfinite(on["m0"])
+        if kept:
+            assert valid.all() and np.all(on["p"] < 1e-6)
+            assert np.array_equal(on["m0"], off["m0"])
+        else:
+            assert np.isfinite(off["m0"]).sum() >= 15      # gates off: values
+            assert valid.sum() <= 2
+
+
 def test_mwcs_bin_correlation():
     from msnoise.core.compute import (_taper_enbw, mwcs_bin_correlation,
                                       mwcs_error_inflation)

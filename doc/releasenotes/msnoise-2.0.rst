@@ -265,6 +265,23 @@ Outputs
   1-day stacks, ``m`` was far off and its error 5× too small). The Huber
   error with intercept falls back to least squares when the inliers are
   too few or bunched in lag.
+- **MWCS: decorrelated time steps are NaN** (IMPACT on MWCS results; new
+  MWCS file variables): a phase test (new ``mwcs_dtt.dtt_pmax``, 0.05; 0:
+  off) sets ``m``, ``em``, ``a``, ``ea``, ``m0``, ``em0`` to NaN when the
+  phases of all windows and frequencies of the lag window agree with one
+  dt/t no better than those of a current trace independent of the
+  reference. The ``mwcs`` step stores the coherency of each window per
+  independent frequency and the reference spectrum (``GRE``, ``GIM``,
+  ``RRE``, ``RIM``, ``PREF``, …; about 18 kB per row at 0.5–2 Hz, 12-s
+  windows). The null distribution is derived (exact for white noise given
+  the reference, window overlap included; Rice formula), no fitted
+  constant. Pure noise kept 2.5–6.2 % over 0.1–8 Hz, ``mwcs_wlen`` 6–30 s,
+  ``mwcs_step`` 1–6 s, smoothing 1–10, ``mwcs_coh_smoothing`` 0–15 (before:
+  up to 59 % with 6-s windows, 75–91 % with ``mwcs_coh_smoothing`` 0);
+  SNR 0.5 kept 96–100 %, SNR ≥ 1 and noise-free 100 %, values unchanged.
+  Real data (2019, California, 0.5–2 Hz): all pre-event days with a dv/v
+  kept; 97–98 % of the decorrelated post-event days fail. About 7 % of the
+  MWCS time.
 - **Faster MWCS and WCT**: the robust fits use a faster median, the WCT
   smooths all frequencies at once, MWCS smooths only the bins of the band:
   WCT about 2×, MWCS 1.2–2.4× faster at the same settings, same results.
