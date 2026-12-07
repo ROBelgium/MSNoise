@@ -109,13 +109,6 @@ Highlights
   larger delays without a flag); a maximum on the edge of the search gives
   NaN, and a NaN window no longer turns the whole dt/t row into NaN. New
   check ``mwcs.bandwidth``: (freqmax − freqmin) × mwcs_wlen < 3.
-- **WCT phasor fit** (IMPACT on WCT results; ``wct_fit = phasor``, the
-  default): dt/t is fitted on the phase circle (von Mises likelihood within
-  ``wct_maxdtt``; Newton from the Huber fit, a distant maximum only when
-  clearly higher), so delays beyond half a period no longer wrap the fit.
-  2–8 Hz synthetics, 60-period window: dv/v of 1–2 % recovered at 0.97–1.00
-  (Huber: ~0). Ridgecrest 1-day CC injection: 0.97 (Huber 0.89). The
-  ``wavelet_dtt.wrap`` check now applies to the straight-line fits only.
 - **WCT fit on the phase circle** (IMPACT on WCT results;
   ``wct_fit = auto``, the default): where a delay within ``wct_maxdtt`` can
   exceed half a period, dt/t maximises the von Mises likelihood of the
