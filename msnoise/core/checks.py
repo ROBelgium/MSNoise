@@ -386,6 +386,15 @@ def _rule_mwcs(p, names, ctx):
                          f"Use mwcs_wlen ≥ {3 / fmin:g} s (and dtt_width ≥ 3 "
                          f"windows), or a higher band.",
                          st[:1], ("mwcs.mwcs_wlen", "mwcs.freqmin")))
+    if wlen and fmin and fmax and (fmax - fmin) * wlen < 3:
+        out.append(Issue("warning", "mwcs.bandwidth",
+                         f"Band {fmin:g}–{fmax:g} Hz × mwcs_wlen {wlen:g} s = "
+                         f"{(fmax - fmin) * wlen:.1g} independent frequencies: "
+                         f"the coherence of pure noise often passes dtt_mincoh, "
+                         f"the errors are too small and dv/v is underestimated "
+                         f"(0.6–0.7 on synthetics below 2).",
+                         f"Use mwcs_wlen ≥ {3 / (fmax - fmin):.3g} s or a wider band.",
+                         st[:1], ("mwcs.mwcs_wlen", "mwcs.freqmin", "mwcs.freqmax")))
     if wlen and step and step > wlen / 2:
         out.append(Issue("warning", "mwcs.step",
                          f"mwcs_step {step:g} s > mwcs_wlen/2 ({wlen / 2:g} s): "

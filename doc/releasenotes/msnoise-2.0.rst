@@ -104,6 +104,11 @@ Highlights
   reference steps average only the CCF windows present on all nine Z/E/N
   pairs, so a gap on one component no longer mixes time spans in the
   rotated tensor.
+- **MWCS delay search** (IMPACT at high frequency): the coherent search
+  covers ±half a window (was ±1/(2 freqmin), 0.25 s at 2 Hz, which clipped
+  larger delays without a flag); a maximum on the edge of the search gives
+  NaN, and a NaN window no longer turns the whole dt/t row into NaN. New
+  check ``mwcs.bandwidth``: (freqmax − freqmin) × mwcs_wlen < 3.
 - **Autocorrelations** (IMPACT on AC results): PCC by default
   (``cc_type_single_station_AC``). The cross-correlation
   band-pass is order 4 (was 8, whose ringing made a deterministic AC coda).

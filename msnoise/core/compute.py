@@ -607,9 +607,11 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
 
 .. warning::
 
-    The phase is unwrapped **inside** ``[freqmin, freqmax]`` only. This is
-    valid as long as :math:`|\\delta t| < 1 / (2\\,f_\\text{min})`, which holds
-    by many orders of magnitude for dv/v monitoring. Before MSNoise 2.0 the
+    With ``delay="unwrap"`` the phase is unwrapped **inside**
+    ``[freqmin, freqmax]`` only. This is valid as long as
+    :math:`|\\delta t| < 1 / (2\\,f_\\text{min})`: 0.25 s at 2 Hz, reached by a
+    1 % dv/v at 25 s of lag. The coherent search (default) covers ±half a
+    window and gives NaN when the maximum is on its edge. Before MSNoise 2.0 the
     unwrap started at DC, which let cycle slips in the incoherent sub-``freqmin``
     bins add a constant :math:`2\\pi k` to the whole band and produce isolated
     spurious ``dt`` values.
@@ -738,7 +740,7 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         ref = np.where(np.isfinite(ref), ref, 0.0)
     cur = np.where(np.isfinite(cur), cur, 0.0)
     wl = int(window_length * df)
-    st = int(step * df)
+    st = max(1, int(round(step * df)))
     padd = int(2 ** (nextpow2(wl) + 2))
     freq_vec = sf.fftfreq(padd, 1. / df)[:padd // 2]
     index_range = np.argwhere(np.logical_and(freq_vec >= freqmin,
@@ -761,12 +763,15 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     v = 2 * np.pi * freq_vec[index_range]
     bcorr = mwcs_bin_correlation(padd / wl, smoothing_half_win)
     if delay == "coherent":
-        # delays: ±half a window, at most half a period of freqmin (beyond,
-        # the phase is ambiguous), every <= 0.1/freqmax (resolves the main
+        # delays: ±half a window, every <= 0.1/freqmax (resolves the main
         # lobe; refined by Gauss-Newton below). The coherent sum over the
-        # uniform frequency bins is a DFT: one FFT of length nfg per window
-        # gives it on the whole grid, whatever the band and sampling rate.
-        dmax = min(0.5 * window_length, 0.5 / freqmin)
+        # band is unambiguous over the padded window (its DFT period), so
+        # delays beyond half a period of freqmin are found too (the old
+        # limit 0.5/freqmin clipped 0.25 s at 2 Hz without a flag). A maximum
+        # on the edge of the grid is not a measurement: NaN. The coherent
+        # sum over the uniform frequency bins is a DFT: one FFT of length nfg
+        # per window gives it on the whole grid, whatever the band and fs.
+        dmax = 0.5 * window_length
         df_bin = df / padd
         nfg = int(2 ** np.ceil(np.log2(max(padd, 10.0 * freqmax / df_bin))))
         mg = int(np.floor(dmax * nfg * df_bin))
@@ -820,7 +825,9 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
             Zg[:, index_range] = z
             # sum_k z_k exp(-2i pi f_k d) on the grid d = m / (nfg df_bin)
             S = np.real(sf.fft(Zg, axis=-1))[:, gidx]    # (n_rows, n_grid)
-            k = np.clip(np.argmax(S, axis=-1), 1, grid.size - 2)
+            k_raw = np.argmax(S, axis=-1)
+            on_edge = (k_raw == 0) | (k_raw == grid.size - 1)
+            k = np.clip(k_raw, 1, grid.size - 2)
             i = np.arange(S.shape[0])
             y0, y1, y2 = S[i, k - 1], S[i, k], S[i, k + 1]
             curv = y0 - 2 * y1 + y2
@@ -830,6 +837,7 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
                 res = np.angle(Xr * np.exp(-1j * v * m[:, None]))
                 m = m + (w2 * v * res).sum(axis=-1) / safe
             res = np.angle(Xr * np.exp(-1j * v * m[:, None]))
+            ok = ok & ~on_edge & (np.abs(m) <= dmax)
             m = np.where(ok, m, np.nan)
         chi2 = (w2 * res ** 2).sum(axis=-1)
         e = np.full(sw2v2.shape, np.nan)
@@ -1019,7 +1027,10 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     EM[bad] = 1.0
     MCOH[bad] = 0.0
 
-    valid = (EM != 1.0) & (MCOH != 0.0)
+    # non-finite windows (no maximum inside the delay search, NaN data) are
+    # not measurements: NaN compares unequal to the sentinels, so test it
+    valid = ((EM != 1.0) & (MCOH != 0.0) & np.isfinite(M) & np.isfinite(EM)
+             & np.isfinite(MCOH))
     # weights 1/EM; EM == 0 (perfect fit) gets the largest weight, via the
     # smallest positive EM
     _pos = EM[valid & (EM > 0) & np.isfinite(EM)]
