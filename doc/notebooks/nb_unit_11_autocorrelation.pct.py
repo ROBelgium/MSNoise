@@ -32,7 +32,7 @@ larger. Two things matter more than for cross-correlations:
    Schimmel 1999) weighs every sample alike.
 
 The traces here are random noise, so the right answer is known: no stable
-coda.
+coda, unless the noise source itself has a peaked spectrum (section 3).
 """
 
 # %%
@@ -148,17 +148,50 @@ Neither shows a stable coda (it is noise). The coda energy of the CC
 doubles with the transients; the PCC keeps the floor of plain noise. On
 real data the transients differ from day to day, so the CC coda does too.
 
-## 3 · On real data
+## 3 · A peaked source spectrum
 
-Ridgecrest (CI network, five stations, 0.5–2 Hz, June–July 2019), with a
-synthetic dv/v injected into the 1-day stacks before the M6.4 event:
+Same white noise, through a narrow resonance at 1 Hz (a peaked source, a
+pump, a resonance of the site) before the band-pass. The autocorrelation is
+the transform of the power spectrum, so a peak in the spectrum is a stable
+coda, whatever the medium does.
+"""
+
+# %%
+peak = butter(2, [0.95, 1.05], btype="band", fs=fs, output="sos")
+
+
+def day_peaked(seed, kind):
+    rng = np.random.default_rng(seed)
+    acc = 0.0
+    for _ in range(nwin):
+        x = sosfilt(sos, sosfilt(peak, rng.standard_normal(N)) + 0.3 * rng.standard_normal(N))
+        acc = acc + (ac_pcc(x) if kind == "PCC" else ac_cc(x))
+    return acc / nwin
+
+
+for kind in ("CC", "PCC"):
+    X, E = coda_stats(day_peaked(1, kind), day_peaked(2, kind))
+    print(f"{kind:3s} peaked source: day-to-day X {X:5.2f}")
+
+# %% [markdown]
+"""
+The coda is the same every day for both: it belongs to the source, not the
+medium, and a slow drift of that peak would look like a dv/v. Look at the
+spectra of the raw data before trusting an autocorrelation coda.
+
+## 4 · On real data
+
+One example: Ridgecrest (CI network, five stations, 0.5–2 Hz, June–July
+2019). A synthetic dv/v (sine, 0.3 %) was injected into the 1-day stacks
+before the M6.4 event, by stretching the stacks: this tests the measurement
+on real noise levels, not the processing that made the stacks.
 
 | AC, lags 5–35 s       | coda X (day vs REF) | MWCS | stretching | WCT  |
 |-----------------------|--------------------:|-----:|-----------:|-----:|
-| classic CC, order 4   | 0.19–0.28           | poor | poor       | poor |
 | PCC, order 4          | 0.89                | 0.94 | 1.00       | 0.90 |
 
-(recovered fraction of the injected dv/v). The classic-CC ACs are limited by
+(recovered fraction of the injected dv/v). The classic-CC codas correlated
+at 0.19–0.28 with their reference. The classic-CC ACs are limited by
 their signal-to-noise ratio: starting the window later did not help the
 1-day stacks.
 

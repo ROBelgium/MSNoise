@@ -1866,8 +1866,9 @@ def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None,
     """Apply a 2-D Wiener filter to the CCF dataset, segment by segment.
 
     Denoising of the (time × lag) CCF matrix with an adaptive 2-D Wiener
-    filter, following :footcite:t:`Hadziioannou2011`; see also the
-    SVD-based Wiener filter of :footcite:t:`Moreau2017`.
+    filter (local adaptive Wiener, as ``scipy.signal.wiener``), following
+    :footcite:t:`Hadziioannou2011`; related, not implemented: the SVD-based
+    Wiener filter of :footcite:t:`Moreau2017`.
 
     Operates only on continuous (non-NaN) segments of the time axis to avoid
     smearing across data gaps.

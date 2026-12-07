@@ -71,7 +71,7 @@ so a label is the end of its window (:ref:`concepts_time_labels`); one stack
 every step.
 
 **Wiener filter** (:confval:`stack.wienerfilt`, :footcite:t:`Hadziioannou2011`;
-SVD variant: :footcite:t:`Moreau2017`). Before stacking, the image of the CCFs
+related: the SVD-based filter of :footcite:t:`Moreau2017`, not implemented). Before stacking, the image of the CCFs
 :math:`d(t_j, \tau)` (date × lag) is filtered with an adaptive 2-D Wiener
 filter over a box of :math:`M \times N` samples
 (:confval:`stack.wiener_mlen` × :confval:`stack.wiener_nlen`):
@@ -195,12 +195,12 @@ The final stack is:
 
    s(t) = \frac{1}{N} \sum_{j=1}^{N} d_j(t) \cdot w(t)
 
-Because coherence is assessed independently at each frequency, tf-PWS is
-more sensitive to narrow-band coherent arrivals than time-domain PWS.
-:footcite:t:`Romero2018` demonstrate this advantage for noise
-autocorrelations targeting shallow P-wave reflections (3–18 Hz), where
-amplitude-based transients from Pyrenean seismicity would otherwise corrupt
-the CCGN result.
+The weights of all scales are averaged into one weight per lag (see the
+notes of :func:`~msnoise.core.signal.tfpws_stack`): this implementation
+cannot keep one band while suppressing another, so it is a scale-averaged
+PWS rather than the full time-frequency weighting of
+:footcite:t:`Schimmel2007`. :footcite:t:`Romero2018` used tf-PWS for
+autocorrelations at 3–18 Hz.
 
 Practical notes:
 
@@ -208,8 +208,7 @@ Practical notes:
   but increase memory and compute time proportionally.
   Memory scales as :math:`O(N \times A \times T)` complex128.
 - ``pws_power`` is shared with the ``pws`` method (default 2).
-- ``freqmin`` / ``freqmax`` are taken automatically from the parent filter
-  configset — no extra configuration is needed.
+- ``freqmin`` and ``freqmax`` come from the filter set above this stack.
 
 Comparison
 ~~~~~~~~~~
@@ -235,9 +234,9 @@ Comparison
      - General use, impulsive noise
    * - ``tfpws``
      - Low
-     - High
+     - Scale-averaged
      - Moderate
-     - Narrow-band targets, autocorrelations
+     - Not validated
 
 .. footbibliography::
 """
