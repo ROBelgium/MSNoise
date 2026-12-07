@@ -45,7 +45,8 @@ Outputs
 
   variables ``WXamp`` (cross-wavelet amplitude), ``Wcoh`` (coherence) and
   ``WXdt`` (delay, s), dimensions ``(times, freqs, taxis)``, and ``KAPPA``
-  (delay calibration, below), ``(freqs, taxis)`` for a fixed reference,
+  (delay calibration, below) and ``TEFF`` (effective lag of each sample, s,
+  for the dt/t errors), ``(freqs, taxis)`` for a fixed reference,
   ``(times, freqs, taxis)`` for a rolling one.
 
 In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
@@ -123,7 +124,10 @@ as the lag, so ``WXdt`` stays a phase over :math:`2\pi f` and wraps every
 give the dv/v within 2–4 % at every frequency (was up to 16 %) and 1 % for
 the band, for delays below about one period. A ratio per sample was exact
 on noise-free data but doubled the scatter on real 1-day stacks: it follows
-details of the reference that a noisy day does not share. A phase is only defined within
+details of the reference that a noisy day does not share. It is kept as
+``TEFF`` (:func:`~msnoise.core.signal.wct_lagmap`): the departure of the
+delays from :math:`t/\kappa` is a misfit proportional to dv/v, the same for
+every day, that the dt/t errors leave out (:mod:`msnoise.s09_compute_wct_dtt`). A phase is only defined within
 :math:`\pm\pi`: the delay is unambiguous for :math:`|\delta t| < 1/(2f)`. Kernel:
 :func:`msnoise.core.signal.apply_wct`; smoothing:
 :func:`msnoise.core.signal.smoothCFS`.
@@ -197,7 +201,8 @@ from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_wit
                              get_step_successors, get_t_axis, is_next_job_for_step,
                              massive_update_job, propagate_downstream,
                              refstack_is_rolling, resolve_lineage_params)
-from .core.signal import xwt, prepare_ref_wct, apply_wct, wct_kappa, get_wavelet_type, whiten_ccf
+from .core.signal import (xwt, prepare_ref_wct, apply_wct, wct_kappa, wct_lagmap,
+                          get_wavelet_type, whiten_ccf)
 from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_wct, xr_save_wct_dtt
 
@@ -413,6 +418,7 @@ def main(loglevel="INFO"):
                 WXcoh_list = []
                 WXdt_list = []
                 kappa_list = []
+                teff_list = []
                 dates_list = []
                 # Fused mode: per-wavelet_dtt accumulation — {dtt_step_name: {rows}}
                 dtt_accum = {
@@ -479,12 +485,14 @@ def main(loglevel="INFO"):
                                 cur_ref_data, new_waveform
                             )
                             kappa = wct_kappa(cur_ref_data)
+                            teff = wct_lagmap(cur_ref_data)
                         else:
                             # Mode B or fallback: full xwt each call
-                            WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi, kappa = xwt(
+                            WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi, kappa, teff = xwt(
                                 ori_waveform, new_waveform, goal_sampling_rate,
                                 ns, float(nt), int(vpo),
-                                freqmin, freqmax, wavelet_type, return_kappa=True
+                                freqmin, freqmax, wavelet_type, return_kappa=True,
+                                return_lagmap=True
                             )
                         # flow: ? fused mode?
                         if compute_dtt_inline and dtt_configs:
@@ -497,7 +505,7 @@ def main(loglevel="INFO"):
                                 try:
                                     dtt_row, err_row, coh_row, freqs_sub = compute_wct_dtt_batch(
                                         freqs, taxis, WXamp, Wcoh, WXdt,
-                                        dtt_params, dist=_dist, kappa=kappa,
+                                        dtt_params, dist=_dist, kappa=kappa, lagmap=teff,
                                         autocorrelation=(station1 == station2
                                                          and component[0] == component[-1]),
                                     )
@@ -518,6 +526,7 @@ def main(loglevel="INFO"):
                             WXcoh_list.append(Wcoh)
                             WXdt_list.append(WXdt)
                             kappa_list.append(kappa)
+                            teff_list.append(teff)
                             dates_list.append(date)
                     except Exception as e:
                         logger.error(f"Error in WCT for {date}: {str(e)}")
@@ -590,9 +599,17 @@ def main(loglevel="INFO"):
                                 np.array(kappa_list, dtype=np.float32),
                                 dims=["times", "freqs", "taxis"],
                                 coords={"times": dates_list, "freqs": freqs, "taxis": taxis})
+                            wct_ds["TEFF"] = xr.DataArray(
+                                np.array(teff_list, dtype=np.float32),
+                                dims=["times", "freqs", "taxis"],
+                                coords={"times": dates_list, "freqs": freqs, "taxis": taxis})
                         else:
                             wct_ds["KAPPA"] = xr.DataArray(
                                 np.asarray(kappa_list[0], dtype=np.float32),
+                                dims=["freqs", "taxis"],
+                                coords={"freqs": freqs, "taxis": taxis})
+                            wct_ds["TEFF"] = xr.DataArray(
+                                np.asarray(teff_list[0], dtype=np.float32),
                                 dims=["freqs", "taxis"],
                                 coords={"freqs": freqs, "taxis": taxis})
                         xr_save_wct(root, lineage_names, step.step_name,

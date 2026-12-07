@@ -1258,7 +1258,7 @@ def _wct_nt(params, default=0.25):
 
 def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: float = 0.0,
                           autocorrelation: bool = False,
-                          kappa=None):
+                          kappa=None, lagmap=None):
     """Compute WCT dt/t and average coherence for one time-step.
 
     Shared implementation used by both the fused path in s08 (where WXamp/Wcoh/WXdt
@@ -1276,6 +1276,8 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         only (:func:`lag_sides`).
     :param kappa: Calibration of the reference (``KAPPA`` of the WCT file,
         :func:`~msnoise.core.signal.wct_kappa`).
+    :param lagmap: Effective lag of each sample of the reference (``TEFF`` of
+        the WCT file, :func:`~msnoise.core.signal.wct_lagmap`), for the errors.
     :returns: Tuple ``(dtt_row, err_row, coh_row, freqs_subset)`` where
         *dtt_row* and *err_row* are 1-D arrays over the DTT frequency subset
         and *coh_row* is the average coherence per frequency bin.
@@ -1306,6 +1308,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         nt=_wct_nt(dtt_params),
         fit=str(getattr(fp, "wct_fit", "phasor") or "phasor").lower(),
         kappa=kappa,
+        lagmap=lagmap,
     )
     coh_row = get_wct_avgcoh(
         freqs, taxis, Wcoh,
