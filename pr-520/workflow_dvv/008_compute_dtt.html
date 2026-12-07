@@ -200,7 +200,7 @@ dt/t against time (<a class="reference internal" href="008b_plot_mwcs_dtt_timing
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-b5d7f5afb1c674933bc0a33b91ef1de3e659501f.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-9431bad35cce47fef1accc52027609198402694f.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width; Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit); Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -340,7 +340,7 @@ value suits any band),
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 16:18.
+      <span class="lastupdated">Last updated on 2026-12-07 17:17.
       </span></p>
   </div>
 
