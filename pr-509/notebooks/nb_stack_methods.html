@@ -96,6 +96,7 @@
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_08_dvv_methods.html">Unit 08 · Three dv/v methods on the same input — noise, source changes, whitening</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_09_rolling_reference.html">Unit 09 · Rolling references — what is measured, and how to get dv/v back</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_10_psd.html">Unit 10 · PSD and RMS — a known signal, its level in dB and its RMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_11_autocorrelation.html">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_99_end_to_end.html">Unit 99 · End to end — a known dv/v in raw records, dv/v out of the workflow</a></li>
 </ul>
 </li>
@@ -296,8 +297,8 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-Created temporary project directory: /tmp/msnoise_stackmethods_ljtr1ku3
-Database created: /tmp/msnoise_stackmethods_ljtr1ku3/msnoise.sqlite
+Created temporary project directory: /tmp/msnoise_stackmethods_ip5zluol
+Database created: /tmp/msnoise_stackmethods_ip5zluol/msnoise.sqlite
 </pre></div></div>
 </div>
 </section>
@@ -368,7 +369,7 @@ Database created: /tmp/msnoise_stackmethods_ljtr1ku3/msnoise.sqlite
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-  global.output_folder = &#39;/tmp/msnoise_stackmethods_ljtr1ku3/OUTPUT&#39;
+  global.output_folder = &#39;/tmp/msnoise_stackmethods_ip5zluol/OUTPUT&#39;
   global.startdate = &#39;2010-09-01&#39;
   global.enddate = &#39;2010-09-01&#39;
   global.hpc = &#39;N&#39;
@@ -601,19 +602,19 @@ Steps: [&#39;cc_1&#39;, &#39;filter_1&#39;, &#39;global_1&#39;, &#39;preprocess_
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-2026-12-07 01:00:33.455758 msnoise [INFO]: *** Starting: Scan Archive ***
-2026-12-07 01:00:33.457295 msnoise [INFO]: Will work on 1 thread(s)
-2026-12-07 01:00:33.457682 msnoise [INFO]: Initializing: updating availability using the whole archive (should be run only once)
-2026-12-07 01:00:33.462235 msnoise [INFO]: Will search for files between 2010-09-01 and 2010-09-01.
-2026-12-07 01:00:33.466938 msnoise [WARNING]: DataSource &#39;local&#39;: folder &#39;/tmp/msnoise_stackmethods_ljtr1ku3/C:\\Users\\tlecocq\\AppData\\Local\\msnoise-testdata\\msnoise-testdata\\Cache\\1.1\\classic\\data&#39; not found, skipping.
-2026-12-07 01:00:33.467571 msnoise [INFO]: *** Finished: Scan Archive ***
-2026-12-07 01:00:33.468026 msnoise [INFO]: It took 0.01 seconds
+2026-12-07 02:50:21.549930 msnoise [INFO]: *** Starting: Scan Archive ***
+2026-12-07 02:50:21.551035 msnoise [INFO]: Will work on 1 thread(s)
+2026-12-07 02:50:21.551337 msnoise [INFO]: Initializing: updating availability using the whole archive (should be run only once)
+2026-12-07 02:50:21.555459 msnoise [INFO]: Will search for files between 2010-09-01 and 2010-09-01.
+2026-12-07 02:50:21.559268 msnoise [WARNING]: DataSource &#39;local&#39;: folder &#39;/tmp/msnoise_stackmethods_ip5zluol/C:\\Users\\tlecocq\\AppData\\Local\\msnoise-testdata\\msnoise-testdata\\Cache\\1.1\\classic\\data&#39; not found, skipping.
+2026-12-07 02:50:21.559605 msnoise [INFO]: *** Finished: Scan Archive ***
+2026-12-07 02:50:21.559893 msnoise [INFO]: It took 0.01 seconds
 DataAvailability rows: 0
-2026-12-07 01:00:33.513911 msnoise [INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-07 01:00:33.518171 msnoise [INFO]: Entry steps (jobs from the data): preprocess_1
-2026-12-07 01:00:33.518539 msnoise [INFO]: Scanning New/Modified files
-2026-12-07 01:00:33.526824 msnoise [INFO]: 0 preprocess/PSD job(s) created or queued again for new or modified data
-2026-12-07 01:00:33.527212 msnoise [INFO]: *** Finished: New Jobs (Workflow-aware) ***
+2026-12-07 02:50:21.592203 msnoise [INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-07 02:50:21.595640 msnoise [INFO]: Entry steps (jobs from the data): preprocess_1
+2026-12-07 02:50:21.596015 msnoise [INFO]: Scanning New/Modified files
+2026-12-07 02:50:21.602294 msnoise [INFO]: 0 preprocess/PSD job(s) created or queued again for new or modified data
+2026-12-07 02:50:21.602641 msnoise [INFO]: *** Finished: New Jobs (Workflow-aware) ***
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -658,23 +659,23 @@ DataAvailability rows: 0
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 ── preprocess ─────────────────────────────────────────────────────────
-2026-12-07 01:00:33.537081 msnoise [pid 3194][INFO]: *** Starting: Preprocessing Step ***
-2026-12-07 01:00:33.541211 msnoise [pid 3194][INFO]: *** Finished: Preprocessing Step ***
+2026-12-07 02:50:21.610635 msnoise [pid 3156][INFO]: *** Starting: Preprocessing Step ***
+2026-12-07 02:50:21.614144 msnoise [pid 3156][INFO]: *** Finished: Preprocessing Step ***
 ── new_jobs (after preprocess) ────────────────────────────────────────
-2026-12-07 01:00:33.541690 msnoise [pid 3194][INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-07 01:00:33.557886 msnoise [pid 3194][INFO]: Creating CC jobs from completed preprocess jobs
-2026-12-07 01:00:33.578425 msnoise [pid 3194][INFO]: Propagation from category &#34;preprocess&#34; created or queued again 0 CC job(s)
+2026-12-07 02:50:21.614642 msnoise [pid 3156][INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-07 02:50:21.625348 msnoise [pid 3156][INFO]: Creating CC jobs from completed preprocess jobs
+2026-12-07 02:50:21.640427 msnoise [pid 3156][INFO]: Propagation from category &#34;preprocess&#34; created or queued again 0 CC job(s)
 ── compute_cc (CC inter-station + PCC autocorrelation) ────────────────
-2026-12-07 01:00:33.579010 msnoise [pid 3194][INFO]: *** Starting: Compute CC ***
-2026-12-07 01:00:33.582640 msnoise [pid 3194][INFO]: *** Finished: Compute CC ***
+2026-12-07 02:50:21.641008 msnoise [pid 3156][INFO]: *** Starting: Compute CC ***
+2026-12-07 02:50:21.643811 msnoise [pid 3156][INFO]: *** Finished: Compute CC ***
 ── new_jobs (after cc) ────────────────────────────────────────────────
-2026-12-07 01:00:33.583108 msnoise [pid 3194][INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-07 01:00:33.600758 msnoise [pid 3194][INFO]: [--after cc] active cc_steps=1 active stack_steps=0
-2026-12-07 01:00:33.601452 msnoise [pid 3194][WARNING]: [--after cc] No active STACK steps found. Check WorkflowStep.category values (stack vs stacking).
-2026-12-07 01:00:33.604495 msnoise [pid 3194][INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0
-2026-12-07 01:00:33.604857 msnoise [pid 3194][INFO]: Propagation from category &#34;cc&#34; created/updated 0 STACK+REFSTACK job(s)
+2026-12-07 02:50:21.644260 msnoise [pid 3156][INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-07 02:50:21.656169 msnoise [pid 3156][INFO]: [--after cc] active cc_steps=1 active stack_steps=0
+2026-12-07 02:50:21.656727 msnoise [pid 3156][WARNING]: [--after cc] No active STACK steps found. Check WorkflowStep.category values (stack vs stacking).
+2026-12-07 02:50:21.659256 msnoise [pid 3156][INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0
+2026-12-07 02:50:21.659525 msnoise [pid 3156][INFO]: Propagation from category &#34;cc&#34; created/updated 0 STACK+REFSTACK job(s)
 ── stack_refstack: linear ─────────────────────────────────────────────
-2026-12-07 01:00:33.605459 msnoise [pid 3194][INFO]: *** Starting: Compute REF Stack (refstack) ***
+2026-12-07 02:50:21.659982 msnoise [pid 3156][INFO]: *** Starting: Compute REF Stack (refstack) ***
 Done.
 </pre></div></div>
 </div>
@@ -1010,7 +1011,7 @@ Skipping Figure 3: need at least one CC pair and one AC pair.
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:09.
+      <span class="lastupdated">Last updated on 2026-12-07 02:57.
       </span></p>
   </div>
 

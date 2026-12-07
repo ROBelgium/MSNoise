@@ -145,8 +145,9 @@
   <section id="rolling-references-from-relative-measurements-to-dv-v">
 <span id="rolling-reference"></span><span id="module-msnoise.core.dvv_reconstruct"></span><h1>Rolling references: from relative measurements to dv/v<a class="headerlink" href="#rolling-references-from-relative-measurements-to-dv-v" title="Link to this heading"></a></h1>
 <p>The reference stack can be fixed (<code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code> are
-dates) or rolling (negative integers, e.g. <code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code>). The two do not
-measure the same thing.</p>
+dates) or rolling (negative integers, e.g. <code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code> windows, or
+negative time spans, e.g. <code class="docutils literal notranslate"><span class="pre">-10D</span></code>/<code class="docutils literal notranslate"><span class="pre">-6D</span></code>; then the operator below averages
+the rows present in each time window, gaps included). The two do not measure the same thing.</p>
 <section id="notation">
 <h2>Notation<a class="headerlink" href="#notation" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -300,6 +301,27 @@ reference are all zero.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.rolling_span_operator">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">rolling_span_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">present</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.rolling_span_operator" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">-</span> <span class="pre">K_ref</span></code> for a rolling reference over time spans.</p>
+<p>Row <code class="docutils literal notranslate"><span class="pre">i</span></code> is <code class="docutils literal notranslate"><span class="pre">e_i</span> <span class="pre">-</span> <span class="pre">mean(e_k)</span></code> over the earlier rows <code class="docutils literal notranslate"><span class="pre">k</span></code> that are
+<em>present</em> (hold a stack) with <code class="docutils literal notranslate"><span class="pre">t_i</span> <span class="pre">+</span> <span class="pre">ref_begin</span> <span class="pre">&lt;=</span> <span class="pre">t_k</span> <span class="pre">&lt;=</span> <span class="pre">t_i</span> <span class="pre">+</span> <span class="pre">ref_end</span></code>,
+as <a class="reference internal" href="../core.html#msnoise.core.workflow.compute_rolling_ref" title="msnoise.core.workflow.compute_rolling_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_rolling_ref()</span></code></a> does on the stacks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>row_times</strong> – regular <code class="docutils literal notranslate"><span class="pre">datetime64</span></code> grid.</p></li>
+<li><p><strong>present</strong> – boolean mask, rows that hold a stack.</p></li>
+<li><p><strong>ref_end</strong> (<em>ref_begin</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">timedelta64</span></code> offsets (negative).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">has_ref)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.moving_stack_operator">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">moving_stack_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.moving_stack_operator" title="Link to this definition"></a></dt>
 <dd><p>Matrix <code class="docutils literal notranslate"><span class="pre">K_R</span></code>: each row (label = end of its window) is the mean of
@@ -319,7 +341,8 @@ order; all rows of the stack after the first <code class="docutils literal notra
 Rows rejected by quality filtering are kept with <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">NaN</span></code>.</p></li>
 <li><p><strong>m</strong> – Measured dv/v (any unit), NaN = no measurement.</p></li>
 <li><p><strong>err</strong> – Measurement errors (same unit); NaN/0 → median error.</p></li>
-<li><p><strong>ref_end</strong> (<em>ref_begin</em><em>,</em>) – Rolling reference offsets (rows).</p></li>
+<li><p><strong>ref_end</strong> (<em>ref_begin</em><em>,</em>) – Rolling reference offsets: integers (rows)
+or time spans (<code class="docutils literal notranslate"><span class="pre">&quot;-5D&quot;</span></code>…), as <code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>.</p></li>
 <li><p><strong>smooth</strong> – Regularisation λ (dimensionless, see module doc).</p></li>
 <li><p><strong>anchor</strong> – <code class="docutils literal notranslate"><span class="pre">None</span></code> (mean of the result over the measured rows = 0)
 or <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>: mean over that period = 0.</p></li>
@@ -382,7 +405,7 @@ reference when <code class="docutils literal notranslate"><span class="pre">i</s
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:09.
+      <span class="lastupdated">Last updated on 2026-12-07 02:57.
       </span></p>
   </div>
 

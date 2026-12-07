@@ -1,7 +1,6 @@
 .. include:: ../configs.hrst
 
 MSNoise 2.0
-===========
 
 Release type: **major**
 
@@ -93,6 +92,32 @@ Highlights
   NaN instead of ±``stretching_max``. New checks: ``stretching.resolution``
   (peak half width ≈ 0.187 / (f_c t_rms) larger than the range) and
   ``stretching.nsteps`` (step coarser than a tenth of it).
+- **Rolling reference as a time span**: ``refstack.ref_begin``/``ref_end``
+  also take negative time spans (``-5D`` … ``-1D``, ``-12h`` … ``-1h``):
+  the reference is the mean of the stacks in that interval before each one,
+  whatever the moving-stack step; a data gap leaves fewer stacks in it, never
+  older ones (a gap longer than the span leaves none: the levels on either
+  side are then not compared). Negative integers still count windows. The
+  dv/v reconstruction uses the same time windows.
+- **Rotation: same windows on all nine components** (IMPACT on rotated
+  components): with ``cc.rotation_components`` set, the stack and
+  reference steps average only the CCF windows present on all nine Z/E/N
+  pairs, so a gap on one component no longer mixes time spans in the
+  rotated tensor.
+- **MWCS delay search** (IMPACT at high frequency): the coherent search
+  covers ±half a window (was ±1/(2 freqmin), 0.25 s at 2 Hz, which clipped
+  larger delays without a flag); a maximum on the edge of the search gives
+  NaN, and a NaN window no longer turns the whole dt/t row into NaN. New
+  check ``mwcs.bandwidth``: (freqmax − freqmin) × mwcs_wlen < 3.
+- **WCT fit on the phase circle** (IMPACT on WCT results;
+  ``wct_fit = auto``, the default): where a delay within ``wct_maxdtt`` can
+  exceed half a period, dt/t maximises the von Mises likelihood of the
+  phases (from the Huber fit; a distant maximum only when clearly higher;
+  NaN on the bound or for an alias), so wrapped delays no longer pull dv/v
+  to zero. Huber elsewhere. Synthetics 2–8 Hz, 60-period window, dv/v 1 %:
+  0.98–1.00 (Huber ~0); Ridgecrest 1-day CC injection: 0.98 (Huber 0.89).
+  The ``wavelet_dtt.wrap`` check applies to ``huber``/``ls`` only. The WCT
+  time smoothing no longer wraps +maxlag onto −maxlag (zero padding).
 - **Autocorrelations** (IMPACT on AC results): PCC by default
   (``cc_type_single_station_AC``). The cross-correlation
   band-pass is order 4 (was 8, whose ringing made a deterministic AC coda).

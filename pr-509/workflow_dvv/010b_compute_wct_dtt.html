@@ -167,10 +167,10 @@ arrays.</p>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_v"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_v</span></code></a> — Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer. (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, km/s)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_sides"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_sides</span></code></a> — Which lags to use: both, left (negative lags) or right (positive lags) (default <code class="docutils literal notranslate"><span class="pre">both</span></code>)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_mincoh</span></code></a> — Points with a lower wavelet coherence are left out of the dt/t fit (0–1). (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, 0–1)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a> — WCT points with abs(dt/t) above this are left out of the dt/t fit (fraction; 0.02 = 2 %), as mwcs_dtt.dtt_maxdtt for MWCS. A larger dv/v is rejected: raise it for large changes. (default <code class="docutils literal notranslate"><span class="pre">0.02</span></code>, fraction)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a> — Largest abs(dt/t) measured (fraction; 0.02 = 2 %), as mwcs_dtt.dtt_maxdtt for MWCS. Phasor fit: the search range of dt/t. Huber/ls fits: points with a larger abs(dt/t) are left out. Raise it for large changes. (default <code class="docutils literal notranslate"><span class="pre">0.02</span></code>, fraction)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a> — Width of the lag window in periods of each frequency: lag_min … lag_min + N·period. (default <code class="docutils literal notranslate"><span class="pre">5</span></code>, periods)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_min_nonzero"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_min_nonzero</span></code></a> — Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %). (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, fraction)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> — Fit of the delays against lag at each frequency: huber (robust: points far from the line, e.g. phases wrapped at low coherence, lose weight) or ls (weighted least squares). The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)). (default <code class="docutils literal notranslate"><span class="pre">huber</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> — Fit of the delays against lag at each frequency: auto (default: phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), phasor (fit on the phase circle: a delay beyond half a period still fits), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once <a href="#id6"><span class="problematic" id="id7">|dv/v|</span></a>·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)). (default <code class="docutils literal notranslate"><span class="pre">auto</span></code>)</p></li>
 </ul>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
 </section>
@@ -201,7 +201,7 @@ is made by the <a class="reference internal" href="009_compute_dvv.html#step-dvv
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-25331b99aaca3813f4e96e3befe801aca0d497b2.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-f642b25ee8e9259966c8ccd7556ae8a2934f36a5.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt); Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -221,15 +221,42 @@ distance / <a class="reference internal" href="../config_reference.html#confval-
 \[w(f, t) = \frac{\ln|W_{rc}| - \min \ln|W_{rc}|}{\max \ln|W_{rc}| - \min \ln|W_{rc}|}
     \;\sqrt{\frac{R^2}{1 - R^2}}\]</div>
 <p>(<span class="math notranslate nohighlight">\(R^2\)</span> capped at 0.99),</p>
-<p>set to 0 where <span class="math notranslate nohighlight">\(R^2 &lt;\)</span> <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_mincoh</span></code></a> or
-<span class="math notranslate nohighlight">\(|\delta t| &gt; \epsilon_{max} |t|\)</span> (<span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> =
-<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a>). A frequency with less than
+<p>set to 0 where <span class="math notranslate nohighlight">\(R^2 &lt;\)</span> <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_mincoh</span></code></a> (and, for
+the straight-line fits, where <span class="math notranslate nohighlight">\(|\delta t| &gt; \epsilon_{max} |t|\)</span>,
+<span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> = <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a>). A frequency with less than
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_min_nonzero"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_min_nonzero</span></code></a> of its window weighted gives NaN.</p>
-<p><strong>Fit.</strong> At each frequency, through the origin, with <span class="math notranslate nohighlight">\(w\)</span> as inverse
-standard deviations (as the MWCS fit), robustly by default
-(<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">huber</span></code>: the fit below is repeated with
-the weights multiplied by the Huber factor, as in
-<a class="reference internal" href="008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>):</p>
+<p><strong>Fit on the phase circle.</strong> The WCT delay is a phase,
+<span class="math notranslate nohighlight">\(\delta t = \phi / 2\pi f\)</span>, known modulo one period: it wraps once
+<span class="math notranslate nohighlight">\(|dv/v|\, t &gt; 1/(2f)\)</span> (high frequencies, late lags, large changes).
+With <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">auto</span></code> (default) this fit is used
+at the frequencies where a delay within <span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> can wrap
+(<span class="math notranslate nohighlight">\(\epsilon_{max}\, t_{max} f \ge 0.5\)</span>), the Huber fit below
+elsewhere; <code class="docutils literal notranslate"><span class="pre">phasor</span></code> uses it everywhere. dt/t maximises</p>
+<div class="math notranslate nohighlight">
+\[J(\epsilon) = \sum_j w_j^2 \cos\big(2\pi f\, (\delta t_j - \epsilon\, t_j)\big),
+\qquad |\epsilon| \le \epsilon_{max},\]</div>
+<p>the von Mises likelihood of the phases, which needs no unwrapping. We start
+from the Huber fit of the points that do not wrap (Newton from it) and also
+look for the global maximum (grid, 8 steps per wrap, then Newton). The
+global one is kept only if <span class="math notranslate nohighlight">\(J\)</span> is higher by more than the noise of
+the difference, <span class="math notranslate nohighlight">\(\sqrt{\sum w^4}\)</span> times the correlated-samples factor
+below; the factor 1 in front of it is empirical. The result is NaN when the
+maximum is on <span class="math notranslate nohighlight">\(\pm\epsilon_{max}\)</span>, or when the residual phases agree
+much worse than the coherence says (mean cosine below half the mean
+<span class="math notranslate nohighlight">\(\sqrt{R^2}\)</span>): a dv/v beyond <span class="math notranslate nohighlight">\(\epsilon_{max}\)</span> leaves such an
+alias inside the range. Keep the expected dv/v well inside
+<span class="math notranslate nohighlight">\(\pm\epsilon_{max}\)</span>.</p>
+<p>Tests: on synthetics at 2–8 Hz with a 60-period window, dv/v of 1 % was
+recovered at 0.98–1.00 (straight-line fits: ~0). On one dataset (dv/v
+injected into Ridgecrest 1-day CC stacks, 0.5–2 Hz), 0.98 (Huber 0.89); the
+global search alone gave 0.72 there (wrong maxima at low coherence). The
+error is the sandwich estimate (scatter of the score over the curvature of
+<span class="math notranslate nohighlight">\(J\)</span>). Delays of more than 1–2 periods decorrelate the waveforms: the
+coherence, not the fit, then limits the measurement.</p>
+<p><strong>Straight-line fits.</strong> <code class="docutils literal notranslate"><span class="pre">huber</span></code> or <code class="docutils literal notranslate"><span class="pre">ls</span></code>: at each frequency, through the
+origin, with <span class="math notranslate nohighlight">\(w\)</span> as inverse standard deviations (as the MWCS fit);
+<code class="docutils literal notranslate"><span class="pre">huber</span></code> repeats the fit below with the weights multiplied by the Huber
+factor, as in <a class="reference internal" href="008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>:</p>
 <div class="math notranslate nohighlight">
 \[\frac{\delta t}{t}(f) = \frac{\sum_j w_j^2\, t_j\, \delta t_j}{\sum_j w_j^2\, t_j^2},
 \qquad \frac{dv}{v}(f) = -\frac{\delta t}{t}(f).\]</div>
@@ -286,7 +313,7 @@ from deeper changes, which is the point of the wavelet method
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:09.
+      <span class="lastupdated">Last updated on 2026-12-07 02:57.
       </span></p>
   </div>
 

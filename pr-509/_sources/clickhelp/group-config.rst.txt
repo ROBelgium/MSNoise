@@ -387,6 +387,7 @@ msnoise config set
         msnoise config set mwcs.2.mwcs_wlen 10
         msnoise config set global.hpc Y
         msnoise config set refstack.ref_begin -5    (negative values work)
+        msnoise config set refstack.ref_begin -5D   (rolling, time span)
     
     Options:
       --help  Show this message and exit.
