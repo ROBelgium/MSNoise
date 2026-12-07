@@ -5,8 +5,8 @@ Rolling references: from relative measurements to dv/v
 
 The reference stack can be fixed (``refstack.ref_begin``/``ref_end`` are
 dates) or rolling (negative integers, e.g. ``-10``/``-6`` windows, or
-negative time spans, e.g. ``-10D``/``-6D``; spans are converted to windows of
-the moving-stack step here). The two do not measure the same thing.
+negative time spans, e.g. ``-10D``/``-6D``; then the operator below averages
+the rows present in each time window, gaps included). The two do not measure the same thing.
 
 Notation
 ~~~~~~~~
@@ -162,7 +162,7 @@ import pandas as pd
 
 logger = logging.getLogger("msnoise.dvv_reconstruct")
 
-__all__ = ["rolling_ref_operator", "moving_stack_operator", "reconstruct",
+__all__ = ["rolling_ref_operator", "rolling_span_operator", "moving_stack_operator", "reconstruct",
            "recursive", "n_rows_without_ref", "parse_anchor"]
 
 
@@ -196,6 +196,35 @@ def rolling_ref_operator(n, ref_begin, ref_end):
             H[i, i] = 0.0
             continue
         H[i, lo:hi] -= 1.0 / (hi - lo)
+        has_ref[i] = True
+    return H, has_ref
+
+
+def rolling_span_operator(row_times, present, ref_begin, ref_end):
+    """``I - K_ref`` for a rolling reference over time spans.
+
+    Row ``i`` is ``e_i - mean(e_k)`` over the earlier rows ``k`` that are
+    *present* (hold a stack) with ``t_i + ref_begin <= t_k <= t_i + ref_end``,
+    as :func:`~msnoise.core.workflow.compute_rolling_ref` does on the stacks.
+
+    :param row_times: regular ``datetime64`` grid.
+    :param present: boolean mask, rows that hold a stack.
+    :param ref_begin, ref_end: ``timedelta64`` offsets (negative).
+    :returns: ``(H, has_ref)``.
+    """
+    t = np.asarray(row_times, dtype="datetime64[ns]")
+    n = len(t)
+    H = np.eye(n)
+    has_ref = np.zeros(n, dtype=bool)
+    lo = np.searchsorted(t, t + ref_begin, side="left")
+    hi = np.searchsorted(t, t + ref_end, side="right")
+    for i in range(n):
+        k = np.arange(lo[i], min(hi[i], i))
+        k = k[present[k]]
+        if not len(k):
+            H[i, i] = 0.0
+            continue
+        H[i, k] -= 1.0 / len(k)
         has_ref[i] = True
     return H, has_ref
 
@@ -268,7 +297,8 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         Rows rejected by quality filtering are kept with ``m = NaN``.
     :param m: Measured dv/v (any unit), NaN = no measurement.
     :param err: Measurement errors (same unit); NaN/0 → median error.
-    :param ref_begin, ref_end: Rolling reference offsets (rows).
+    :param ref_begin, ref_end: Rolling reference offsets: integers (rows)
+        or time spans (``"-5D"``…), as ``refstack.ref_begin``/``ref_end``.
     :param smooth: Regularisation λ (dimensionless, see module doc).
     :param anchor: ``None`` (mean of the result over the measured rows = 0)
         or ``(start, end)``: mean over that period = 0.
@@ -285,11 +315,38 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     if ok.sum() < 2:
         return nan, nan.copy()
 
-    # rows of the stack: leading rows without a reference are not in the files
-    lead = n_rows_without_ref(ref_end)
     step = _step(times, mov_stack)
-    row_times = np.concatenate([times[0] - step * np.arange(lead, 0, -1), times])
-    Hr, has_ref = rolling_ref_operator(lead + n, ref_begin, ref_end)
+    if str(ref_begin).strip().lstrip("-").isdigit():
+        # windows: rows of the stack; the leading rows without a reference
+        # are not in the files
+        lead = n_rows_without_ref(ref_end)
+        row_times = np.concatenate([times[0] - step * np.arange(lead, 0, -1), times])
+        Hr, has_ref = rolling_ref_operator(lead + n, ref_begin, ref_end)
+        meas_rows = lead + np.arange(n)
+    else:
+        # time spans: a regular grid of steps; the reference of a row is the
+        # mean of the earlier rows present in its time window, as in
+        # compute_rolling_ref (a gap holds no row, so it is not averaged)
+        from .workflow import parse_rolling_ref
+        _, b, e = parse_rolling_ref(ref_begin, "0D" if str(ref_end).strip() == "0" else ref_end)
+        b = np.timedelta64(b.value, "ns")
+        e = np.timedelta64(e.value, "ns")
+        lead = int(np.ceil(-b / step))
+        row_times = np.arange(times[0] - step * lead, times[-1] + step // 2, step)
+        meas_rows = np.clip(np.searchsorted(row_times, times - step // 2), 0, len(row_times) - 1)
+        present = np.zeros(len(row_times), dtype=bool)
+        present[:lead] = True                  # before the first measured row
+        present[meas_rows] = True
+        Hr, has_ref = rolling_span_operator(row_times, present, b, e)
+        # a gap longer than |ref_begin| leaves rows whose reference is empty:
+        # the series before and after are not compared, their offset is
+        # set by the smoothing only
+        cut = present & ~has_ref
+        cut[:lead + 1] = False
+        if cut.any():
+            logger.warning("dv/v reconstruction: %d gap(s) longer than the rolling "
+                           "reference (%s): the dv/v levels on either side are not "
+                           "measured against each other." % (int(cut.sum()), ref_begin))
 
     if deconvolve:
         if mov_stack is None:
@@ -303,13 +360,14 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         H = Hr
         unk_times = row_times
 
-    rows = lead + np.flatnonzero(ok)
-    rows = rows[has_ref[rows]]
+    mi = np.flatnonzero(ok)
+    mi = mi[has_ref[meas_rows[mi]]]
+    rows = meas_rows[mi]
     if len(rows) < 2:
         return nan, nan.copy()
     A = H[rows]
-    d = m[rows - lead]
-    e = err[rows - lead]
+    d = m[mi]
+    e = err[mi]
     good_e = np.isfinite(e) & (e > 0)
     med = np.median(e[good_e]) if good_e.any() else 1.0
     e = np.where(good_e, np.maximum(e, 0.1 * med), med)

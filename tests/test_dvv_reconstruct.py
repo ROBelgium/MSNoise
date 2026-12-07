@@ -263,3 +263,20 @@ def test_rolling_ref_parse_errors():
     for b, e in [(-2, "-1D"), ("-1D", "-2D"), ("5D", "6D"), ("x", "-1")]:
         with pytest.raises(ValueError):
             parse_rolling_ref(b, e)
+
+
+def test_reconstruct_time_span_gap():
+    """Spans: the reconstruction uses the same time windows as the
+    measurement; a short gap is bridged exactly."""
+    days = pd.date_range("2020-01-01", periods=120, freq="D")
+    keep = np.ones(120, bool)
+    keep[30:32] = False                                  # 2-day gap < 5 days
+    t = days[keep]
+    x = np.where(t >= days[31], -0.1, 0.0) + 0.02 * np.sin(np.arange(len(t)) / 9)
+    ref = compute_rolling_ref(x[:, None], "-5D", "-1D", times=t.values)[:, 0]
+    m = x - ref
+    ok = np.isfinite(m)
+    xr, _ = reconstruct(t.values[ok], m[ok], np.full(ok.sum(), 0.001), "-5D", "-1D",
+                        mov_stack=("1D", "1D"), smooth=1e-6)
+    tr = x[ok] - x[ok].mean()
+    assert np.nanmax(np.abs(xr - tr)) < 0.01 * 0.1

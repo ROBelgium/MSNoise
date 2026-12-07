@@ -85,7 +85,10 @@ at the start). The first :math:`|e|` rows have no reference and are not
 measured. With time spans the window is a time interval,
 :math:`W_i = \{k < i : t_i + b \le t_k \le t_i + e\}`: the same reference
 length whatever the moving-stack step, and a data gap leaves fewer stacks in
-it, never older ones (window counts reach across gaps). The measurements are then changes relative to the recent past, not
+it, never older ones (window counts reach across gaps). The other side: a gap
+longer than :math:`|b|` leaves the first stack after it without a reference,
+so the dv/v before and after the gap are not measured against each other (the
+reconstruction warns; their offset then comes from the smoothing only). The measurements are then changes relative to the recent past, not
 dv/v(t): see :ref:`rolling_reference` for what that implies and how the
 aggregate step reconstructs dv/v.
 """

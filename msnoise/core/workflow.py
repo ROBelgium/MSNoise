@@ -2926,7 +2926,8 @@ def rolling_ref_rows(ref_begin, ref_end, step):
     """Rolling-reference offsets in moving-stack windows of *step*
     (``"1D"``, ``"6h"``…): integers as they are, time spans converted
     (``-5D … -1D`` with step ``1D`` → ``(-5, -1)``). Exact on a regular row
-    grid (the dv/v reconstruction assumes one)."""
+    grid without gaps; used for display (the dv/v reconstruction uses the
+    time windows themselves)."""
     import math
     import pandas as pd
     if str(ref_end).strip() == "0":           # "up to now", either kind
@@ -2949,8 +2950,8 @@ def compute_rolling_ref(data, ref_begin, ref_end, times=None):
     - **time spans** (negative :class:`pandas.Timedelta` strings, e.g.
       ``("-5D", "-1D")`` or ``("-12h", "-1h")``): the mean of the rows whose
       time lies in ``[t_i + ref_begin, t_i + ref_end]``. Independent of the
-      moving-stack step and of data gaps: a gap leaves fewer rows in the
-      reference, never older ones.
+      moving-stack step; a gap leaves fewer rows in the reference, never
+      older ones, and a gap longer than ``-ref_begin`` leaves none.
 
     The current row is never part of its own reference (``ref_end >= 0``
     is read as "up to the previous row", with a warning). Uses
