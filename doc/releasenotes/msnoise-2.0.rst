@@ -125,6 +125,11 @@ Highlights
   0.5–0.8 of the scatter. Now the scatter is 1–1.5× that of MWCS and the
   errors 0.8–1.1 of the scatter (synthetics, 0.1–8 Hz, SNR 0.5–10).
   ``wct_vpo`` default 8 (was 12): same results, faster.
+- **MWCS and WCT delays calibrated** (IMPACT on dv/v, about +1–2 %): MWCS
+  window lags are effective lags (where the energy is, from the reference
+  stretched by 0.01 %); WCT delays use the same calibration per frequency
+  and lag, instead of phase / 2πf. Noise-free synthetics: MWCS 0.98–0.99
+  → 0.99–1.00 of the dv/v, WCT per frequency 0.84–1.17 → 0.96–1.02.
 - **dt/t needs three degrees of freedom** (IMPACT on MWCS results): ``m0``
   needs 4 valid windows, ``m`` and ``a`` 5, otherwise NaN (with fewer, on
   1-day stacks, ``m`` was far off and its error 5× too small). The Huber

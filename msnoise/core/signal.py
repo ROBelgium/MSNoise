@@ -691,6 +691,9 @@ def wct_frequencies(freqmin, freqmax, vpo=8):
     return np.geomspace(fmax, fmin, num=n)
 
 
+import scipy.fft as _sfft
+
+
 def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
                     freqmin=0.1, freqmax=8.0, mother=None):
     """Pre-compute the CWT and smoothed power of the **reference** trace.
@@ -728,8 +731,46 @@ def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
     power_ref = invscales * abs(cwt_ref) ** 2
     rows = float(ns) * float(vpo)          # scale smoothing in grid rows
     cfs1 = smoothCFS(power_ref, scales_col, dt, rows, nt)
+    # Calibration of the delay: the WCT of the reference against itself
+    # stretched by eps0 (a dv/v of 0.01 %). phase / (2 pi f) is not the
+    # delay at lag t: at the band edges the signal under the wavelet is not
+    # at the wavelet frequency (2-8 Hz: 0.85 of the delay at 8 Hz, 1.16 at
+    # 2 Hz), and the wavelet and the time smoothing weight the lags by the
+    # power, which decays along the coda (0.1 Hz: 8 % low). kappa = true /
+    # measured delay for that stretch (smoothed along the lags, below).
+    eps0 = 1e-4
+    t_ref = (np.arange(nx) - (nx - 1) / 2.0) * dt
+    # x(t (1 + eps0)) to first order, with the exact (Fourier) derivative:
+    # a linear interpolation would delay high frequencies too little
+    nf2 = _sfft.next_fast_len(2 * nx)
+    dxdt = _sfft.irfft(2j * np.pi * _sfft.rfftfreq(nf2, dt) * _sfft.rfft(x_ref, nf2), nf2)[:nx]
+    x_st = x_ref + eps0 * t_ref * dxdt
+    cwt_st, _, _, _, _, _ = _cwt(x_st, dt, dj, s0, -1, mother, freqs=freqlim)
+    cr = smoothCFS(invscales * cwt_ref * np.conj(cwt_st), scales_col, dt, rows, nt)
+    meas = np.angle(cr) / (2 * np.pi * np.asarray(freqs, float)[:, None])
+    # sign convention of WXdt for a stretch: the one the measurement takes
+    true = eps0 * t_ref[None, :]
+    if np.nansum(meas * true) < 0:
+        true = -true
+    # a least-squares ratio over a long stretch of lags (Gaussian, sigma 10
+    # periods), power weighted: a factor per sample also follows the
+    # details of the reference, which a noisy current trace does not share
+    # (real 1-day stacks: twice the scatter); one factor for all lags misses
+    # the change along the coda
+    from scipy.ndimage import gaussian_filter1d
+    period = 1.0 / np.asarray(freqs, float)[:, None]
+    w = np.where((np.abs(t_ref)[None, :] > period) & np.isfinite(meas), cfs1, 0.0)
+    num = w * true * true
+    den = w * np.nan_to_num(meas) * true
+    for i in range(num.shape[0]):
+        sig = 10.0 * period[i, 0] / dt
+        num[i] = gaussian_filter1d(num[i], sig, mode="constant")
+        den[i] = gaussian_filter1d(den[i], sig, mode="constant")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        kappa = num / den
+    kappa = np.where(np.isfinite(kappa) & (kappa > 0.5) & (kappa < 2.0), kappa, 1.0)
     return (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,
-            mother, rows, nt)
+            mother, rows, nt, kappa)
 
 
 def apply_wct(ref_wct_data, trace_current):
@@ -743,9 +784,16 @@ def apply_wct(ref_wct_data, trace_current):
     :param ref_wct_data: Tuple returned by :func:`prepare_ref_wct`.
     :param trace_current: Current-day signal (1-D numpy array, same length as ref).
     :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``
+
+    ``WXdt`` is the phase divided by :math:`2\pi f`, times the calibration
+    :math:`\kappa(f, t)` of :func:`prepare_ref_wct` (the true / measured
+    delay for the reference stretched by 0.01 %, over about 10 periods of
+    lag): the delay at lag
+    :math:`t` for a delay proportional to the lag (a dv/v). The
+    correlation is assumed centred on zero lag.
     """
     (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,
-     mother, rows, nt) = ref_wct_data
+     mother, rows, nt, kappa) = ref_wct_data
     trace_current = np.asarray(trace_current, dtype=float)
     nonfinite = not np.isfinite(trace_current).all()
     if nonfinite:          # no measurement: NaN coherence and delays below
@@ -775,8 +823,8 @@ def apply_wct(ref_wct_data, trace_current):
                         / (cfs1[valid_mask] * cfs2[valid_mask]))
     WXangle = np.angle(WXspec)
     Wcoh = np.clip(Wcoh, 0.0, 1.0)
-    pp2 = np.array([[2 * np.pi * f] for f in freqs])
-    WXdt = WXangle / np.kron(np.ones((1, nx)), pp2)
+    pp2 = 2 * np.pi * np.asarray(freqs, float)[:, None]
+    WXdt = WXangle / pp2 * kappa
     if nonfinite:
         Wcoh = np.full_like(Wcoh, np.nan)
         WXdt = np.full_like(WXdt, np.nan)

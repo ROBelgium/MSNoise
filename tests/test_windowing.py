@@ -111,10 +111,36 @@ def test_mwcs_window_centres_exact():
     fs, n = 20.0, 2401
     t = (np.arange(n) - n // 2) / fs
     x = np.random.default_rng(0).standard_normal(n)
-    out = mwcs(x, x, 0.5, 2.0, fs, t[0], 12.0, 2.0, 0)
+    out = mwcs(x, x, 0.5, 2.0, fs, t[0], 12.0, 2.0, 0, effective_time=False)
     first = t[0] + (240 - 1) / 2 / fs          # centre of samples 0..239
     assert out[0, 0] == pytest.approx(first)
     assert np.allclose(np.diff(out[:, 0]), 2.0)
+    # effective lags: within each window
+    eff = mwcs(x, x, 0.5, 2.0, fs, t[0], 12.0, 2.0, 0)[:, 0]
+    assert np.all(np.abs(eff - out[:, 0]) <= 6.0)
+
+
+def test_mwcs_wct_unbiased_noise_free():
+    """A dv/v on a decaying synthetic coda: the delays are measured where
+    the energy is (MWCS) and with the frequency of the signal (WCT)."""
+    from msnoise.demo import synth
+    from msnoise.core.compute import mwcs_windows, mwcs_dtt_fit
+    from msnoise.core import signal as S
+    fs, band, dvv = 50.0, (2.0, 8.0), 0.1
+    t = synth.lag_axis(150.0, fs)
+    g = synth.greens_function(t, band=band, distance=10.0, velocity=1.0, decay=40.0, seed=1)
+    cur = synth.stretch(g, t, dvv)
+    tc, M, E, C = mwcs_windows(cur, g, band[0], band[1], fs, t[0], 2.0, 0.5, 5)
+    f = mwcs_dtt_fit(M, E, C, tc, start=15.0, width=30.0, wlen=2.0, mincoh=0.65,
+                     maxerr=0.1, maxdtt=0.02, fit="huber")
+    assert -f["m0"][0] * 100 == pytest.approx(dvv, rel=0.01)
+    R = S.prepare_ref_wct(g, fs, freqmin=band[0], freqmax=band[1])
+    A, _, _, coh, dt, fr, _ = S.apply_wct(R, cur)
+    d, _, _ = S.compute_wct_dtt(fr, t, A, coh, dt, lag_min=15.0, coda_cycles=5,
+                                width=30.0, mincoh=0.0, maxdtt=0.02,
+                                min_nonzero=0.1, freqmin=band[0], freqmax=band[1])
+    m = (fr >= band[0]) & (fr <= band[1])
+    np.testing.assert_allclose(-np.asarray(d)[m] * 100, dvv, rtol=0.02)
 
 
 # ── sample grid after preprocessing ─────────────────────────────────────────
