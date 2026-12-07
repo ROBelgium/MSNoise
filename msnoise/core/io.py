@@ -1403,7 +1403,9 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # Weighted mean/std
     # flow: ? dvv_weighted_mean?
     if do_weighted:
-        w_mat = np.where(err_mat > 0, 1.0 / err_mat**2, 0.0)
+        # a pair without a dv/v at that time has no weight (a NaN dv/v with a
+        # finite error counted as 0 with full weight before)
+        w_mat = np.where((err_mat > 0) & np.isfinite(dv_mat), 1.0 / err_mat**2, 0.0)
         w_sum = np.nansum(w_mat, axis=0)
         w_sum_safe = np.where(w_sum > 0, w_sum, np.nan)
         wmean = np.nansum(w_mat * np.nan_to_num(dv_mat), axis=0) / w_sum_safe

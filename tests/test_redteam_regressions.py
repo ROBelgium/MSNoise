@@ -145,3 +145,4 @@ def test_resilient_worker_reraises_outside_batch():
 
     with pytest.raises(RuntimeError):
         setup_error()
+

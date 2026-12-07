@@ -1613,6 +1613,15 @@ class TestDvvAggregation:
             nf = (np.log(1.0 / 0.5) / 0.46) if cat == "wavelet_dtt" else 1.0
             assert float(dp["err"][0, 0]) == pytest.approx(1e-2 / np.sqrt(nf)), cat
 
+    def test_weighted_mean_ignores_nan_dvv(self, monkeypatch):
+        """A pair with a NaN dv/v (finite error) must not count as 0."""
+        import msnoise.core.io as io
+        self._patch(monkeypatch, dtt_values={("E.F.00", "G.H.00", "ZZ"): np.nan})
+        ds, _ = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "mwcs_dtt", ("1D", "1D"), "ZZ", "CC",
+            [("A.B.00", "C.D.00"), ("E.F.00", "G.H.00")], self._params())
+        assert float(ds["weighted_mean"][0]) == pytest.approx(0.5)
+
     def test_all_components_pooled(self, monkeypatch):
         import msnoise.core.io as io
         self._patch(monkeypatch)
