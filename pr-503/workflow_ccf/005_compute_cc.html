@@ -212,7 +212,7 @@ reads these.</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id18">
-<div class="graphviz"><object data="../_images/graphviz-bb5281938d07c4042ea91bd9ec6318f36651d863.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-05ab1b4fd907a3969db2f2bd959f99e7d9eced9f.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap); Drop traces with gaps, too short or constant; Winsorize (winsorizing, unless clip_after_whiten), taper, FFT; Spectra for PSD whitening (whitening_type), shared between components (whitening_psd_share); each filter; List the pairs: inter-station (CC), single-station cross-component (SC), autocorrelation (AC); Band-pass copy of the data; AC pairs?; Autocorrelations: band-passed, never whitened; CC or PCC (cc_type_single_station_AC); each group of inter-station pairs (whitening = C: same and cross components apart); cc_type = CC (else PCC)?; FFT of the raw data (to be whitened) or of the band-passed copy; whiten this group (whitening = A, or C and different components)?; Whiten in the filter band (whitening_type: B, PSD or HANN); clip_after_whiten?; Winsorize the whitened traces; Correlate in the frequency domain, normalise (cc_normalisation) (myCorr2); Phase cross-correlation of the band-passed data, whitened if asked (pcc_xcorr); SC pairs?; Same-station cross-components: as inter-station, CC or PCC (cc_type_single_station_SC); keep_all?; Write every window's CCF; keep_days?; Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -409,7 +409,8 @@ De Plaen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-
 <code class="docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code>.  PCC2 is strongly recommended for AC because
 it suppresses the zero-lag spike inherent to the classical autocorrelogram
 and is insensitive to amplitude transients without requiring explicit
-temporal normalisation.</p>
+temporal normalisation. Noise floor, filter ringing and transients:
+<a class="reference internal" href="../notebooks/nb_unit_11_autocorrelation.html"><span class="doc">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</span></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">whitening</span></code> setting does not apply to AC: brutal whitening forces
@@ -509,7 +510,7 @@ systematically cross-validated for CC/PCC daily stacking.  Use with caution.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 00:29.
+      <span class="lastupdated">Last updated on 2026-12-07 01:39.
       </span></p>
   </div>
 
