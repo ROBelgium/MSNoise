@@ -1,0 +1,420 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 11 · Autocorrelations — CC or PCC, and the noise floor &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Unit 99 · End to end — a known dv/v in raw records, dv/v out of the workflow" href="nb_unit_99_end_to_end.html" />
+    <link rel="prev" title="Unit 10 · PSD and RMS — a known signal, its level in dB and its RMS" href="nb_unit_10_psd.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example Notebooks</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nb_cc_vs_pcc.html">CC vs PCC — Side-by-side Comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_stack_methods.html">Stack Method Comparison — linear / pws / tf-PWS Reference Stacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_01_preprocessing.html">Unit 01 · Preprocessing — alignment, gaps, resampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_02_cross_correlation.html">Unit 02 · Cross-correlation — records in, Green’s functions out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_03_stacking.html">Unit 03 · Stacking — linear, phase-weighted, time-frequency PWS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_04_moving_stacks.html">Unit 04 · Moving stacks — which data is in which stack, and its time label</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_05_mwcs.html">Unit 05 · MWCS and dt/t — known delays in, dv/v out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_06_stretching.html">Unit 06 · Stretching — a known dilation in, dv/v out</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_07_wct.html">Unit 07 · Wavelet coherence (WCT) — dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_08_dvv_methods.html">Unit 08 · Three dv/v methods on the same input — noise, source changes, whitening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_09_rolling_reference.html">Unit 09 · Rolling references — what is measured, and how to get dv/v back</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_10_psd.html">Unit 10 · PSD and RMS — a known signal, its level in dB and its RMS</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_99_end_to_end.html">Unit 99 · End to end — a known dv/v in raw records, dv/v out of the workflow</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Example Notebooks</a></li>
+      <li class="breadcrumb-item active">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_unit_11_autocorrelation.pct.py.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Unit-11-·-Autocorrelations-—-CC-or-PCC,-and-the-noise-floor">
+<h1>Unit 11 · Autocorrelations — CC or PCC, and the noise floor<a class="headerlink" href="#Unit-11-·-Autocorrelations-—-CC-or-PCC,-and-the-noise-floor" title="Link to this heading"></a></h1>
+<p><strong>Step:</strong> <code class="docutils literal notranslate"><span class="pre">cc</span></code> (single-station autocorrelations, <code class="docutils literal notranslate"><span class="pre">filter.AC</span> <span class="pre">=</span> <span class="pre">Y</span></code>). <strong>Settings:</strong> <code class="docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code> (default <code class="docutils literal notranslate"><span class="pre">PCC</span></code>), and the band-pass of the CC step (Butterworth, order 4).</p>
+<p>An autocorrelation (AC) has no travel time between stations: the coda that dv/v is measured on sits right after a zero-lag peak that is 10–100 times larger. Two things matter more than for cross-correlations:</p>
+<ol class="arabic simple">
+<li><p><strong>What the AC of pure noise looks like.</strong> Anything stable in it (filter ringing, for instance) is a coda that does not come from the medium, and dv/v measured on it means nothing.</p></li>
+<li><p><strong>How stable the coda is from day to day.</strong> A few transients (earthquakes, glitches) dominate a classic CC; the phase cross-correlation (PCC, Schimmel 1999) weighs every sample alike.</p></li>
+</ol>
+<p>The traces here are random noise, so the right answer is known: no stable coda, unless the noise source itself has a peaked spectrum (section 3).</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="k">matplotlib</span> inline
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy.fft</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">butter</span><span class="p">,</span> <span class="n">sosfilt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.compute</span><span class="w"> </span><span class="kn">import</span> <span class="n">pcc_xcorr</span>
+
+<span class="n">fs</span> <span class="o">=</span> <span class="mf">20.0</span>
+<span class="n">win</span> <span class="o">=</span> <span class="mf">1800.0</span>                       <span class="c1"># one CC window (s)</span>
+<span class="n">nwin</span> <span class="o">=</span> <span class="mi">48</span>                          <span class="c1"># windows per "day"</span>
+<span class="n">maxlag</span> <span class="o">=</span> <span class="mf">60.0</span>
+<span class="n">N</span><span class="p">,</span> <span class="n">L</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">win</span> <span class="o">*</span> <span class="n">fs</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">maxlag</span> <span class="o">*</span> <span class="n">fs</span><span class="p">)</span>
+<span class="n">lag</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="n">L</span><span class="p">,</span> <span class="n">L</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">fs</span>
+<span class="n">coda</span> <span class="o">=</span> <span class="p">(</span><span class="n">lag</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">lag</span> <span class="o">&lt;=</span> <span class="mi">35</span><span class="p">)</span>
+<span class="n">zero</span> <span class="o">=</span> <span class="p">(</span><span class="n">lag</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">lag</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ac_cc</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Classic autocorrelation of one window, normalised at zero lag."""</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">sf</span><span class="o">.</span><span class="n">rfft</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">x</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftshift</span><span class="p">(</span><span class="n">sf</span><span class="o">.</span><span class="n">irfft</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))[</span><span class="n">x</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="n">L</span><span class="p">:</span><span class="n">x</span><span class="o">.</span><span class="n">size</span> <span class="o">+</span> <span class="n">L</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">c</span> <span class="o">/</span> <span class="n">c</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ac_pcc</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pcc_xcorr</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:],</span> <span class="n">L</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">[(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])[</span><span class="s2">"a"</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">day</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">sos</span><span class="p">,</span> <span class="n">bursts</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Stack of nwin windows of band-passed noise; optional transients."""</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">acc</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nwin</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">N</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">bursts</span><span class="p">):</span>            <span class="c1"># short, strong transients</span>
+            <span class="n">i</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">N</span> <span class="o">-</span> <span class="mi">400</span><span class="p">)</span>
+            <span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">400</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">30</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">hanning</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">sosfilt</span><span class="p">(</span><span class="n">sos</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+        <span class="n">acc</span> <span class="o">=</span> <span class="n">acc</span> <span class="o">+</span> <span class="p">(</span><span class="n">ac_pcc</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"PCC"</span> <span class="k">else</span> <span class="n">ac_cc</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">acc</span> <span class="o">/</span> <span class="n">nwin</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">coda_stats</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Day-to-day correlation of the coda (5–35 s), coda/zero-lag energy."""</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">coda</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="n">coda</span><span class="p">])[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">coda</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">zero</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<section id="1-·-The-noise-floor:-filter-ringing">
+<h2>1 · The noise floor: filter ringing<a class="headerlink" href="#1-·-The-noise-floor:-filter-ringing" title="Link to this heading"></a></h2>
+<p>Two independent “days” of white noise, band-passed 0.5–2 Hz. If their AC codas correlate (X close to 1), the coda is deterministic: it is the impulse response of the processing, not the medium.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">order</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+    <span class="n">sos</span> <span class="o">=</span> <span class="n">butter</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="n">btype</span><span class="o">=</span><span class="s2">"band"</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"sos"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"PCC"</span><span class="p">):</span>
+        <span class="n">X</span><span class="p">,</span> <span class="n">E</span> <span class="o">=</span> <span class="n">coda_stats</span><span class="p">(</span><span class="n">day</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">sos</span><span class="p">),</span> <span class="n">day</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">sos</span><span class="p">))</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">order</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">E</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"order </span><span class="si">{</span><span class="n">order</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">kind</span><span class="si">:</span><span class="s2">3s</span><span class="si">}</span><span class="s2">  day-to-day X </span><span class="si">{</span><span class="n">X</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2">   coda / zero-lag energy </span><span class="si">{</span><span class="n">E</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+order 8  CC   day-to-day X  0.47   coda / zero-lag energy 9e-05
+order 8  PCC  day-to-day X  0.44   coda / zero-lag energy 7e-05
+order 4  CC   day-to-day X  0.06   coda / zero-lag energy 5e-05
+order 4  PCC  day-to-day X -0.01   coda / zero-lag energy 4e-05
+</pre></div></div>
+</div>
+<p>An order-8 Butterworth rings: the noise ACs of two independent days share a coda (X ≈ 0.45, CC and PCC alike). With order 4 it is gone (X ≈ 0). MSNoise uses order 4 in the CC step.</p>
+<p>Spectral whitening with a smoothed spectrum is worse for ACs: dividing a trace by its own smoothed spectrum leaves the smoothing kernel in the AC, the same on every day (X ≈ 0.98 on pure noise). MSNoise does not whiten autocorrelations.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sos</span> <span class="o">=</span> <span class="n">butter</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="n">btype</span><span class="o">=</span><span class="s2">"band"</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"sos"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">)):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">butter</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="n">btype</span><span class="o">=</span><span class="s2">"band"</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"sos"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="n">a</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">lag</span><span class="p">,</span> <span class="n">day</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="s2">"CC"</span><span class="p">,</span> <span class="n">s</span><span class="p">),</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"day </span><span class="si">{</span><span class="n">seed</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"CC autocorrelation of noise, order </span><span class="si">{</span><span class="n">order</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"lag (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_unit_11_autocorrelation_5_0.png" src="../_images/notebooks_nb_unit_11_autocorrelation_5_0.png" />
+</div>
+</div>
+</section>
+<section id="2-·-Transients:-CC-against-PCC">
+<h2>2 · Transients: CC against PCC<a class="headerlink" href="#2-·-Transients:-CC-against-PCC" title="Link to this heading"></a></h2>
+<p>Same noise, plus a few short bursts 30 times stronger (local earthquakes, glitches) per window. A classic CC is dominated by them; the PCC uses only the phase of each sample.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"PCC"</span><span class="p">):</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">E</span> <span class="o">=</span> <span class="n">coda_stats</span><span class="p">(</span><span class="n">day</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">sos</span><span class="p">,</span> <span class="n">bursts</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span> <span class="n">day</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">sos</span><span class="p">,</span> <span class="n">bursts</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">:</span><span class="s2">3s</span><span class="si">}</span><span class="s2"> with transients: day-to-day X </span><span class="si">{</span><span class="n">X</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2">   coda / zero-lag energy </span><span class="si">{</span><span class="n">E</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+CC  with transients: day-to-day X -0.23   coda / zero-lag energy 8e-05
+PCC with transients: day-to-day X -0.00   coda / zero-lag energy 4e-05
+</pre></div></div>
+</div>
+<p>Neither shows a stable coda (it is noise). The coda energy of the CC doubles with the transients; the PCC keeps the floor of plain noise. On real data the transients differ from day to day, so the CC coda does too.</p>
+</section>
+<section id="3-·-A-peaked-source-spectrum">
+<h2>3 · A peaked source spectrum<a class="headerlink" href="#3-·-A-peaked-source-spectrum" title="Link to this heading"></a></h2>
+<p>Same white noise, through a narrow resonance at 1 Hz (a peaked source, a pump, a resonance of the site) before the band-pass. The autocorrelation is the transform of the power spectrum, so a peak in the spectrum is a stable coda, whatever the medium does.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">peak</span> <span class="o">=</span> <span class="n">butter</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">1.05</span><span class="p">],</span> <span class="n">btype</span><span class="o">=</span><span class="s2">"band"</span><span class="p">,</span> <span class="n">fs</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"sos"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">day_peaked</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">kind</span><span class="p">):</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">acc</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nwin</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">sosfilt</span><span class="p">(</span><span class="n">sos</span><span class="p">,</span> <span class="n">sosfilt</span><span class="p">(</span><span class="n">peak</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">N</span><span class="p">))</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">N</span><span class="p">))</span>
+        <span class="n">acc</span> <span class="o">=</span> <span class="n">acc</span> <span class="o">+</span> <span class="p">(</span><span class="n">ac_pcc</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"PCC"</span> <span class="k">else</span> <span class="n">ac_cc</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">acc</span> <span class="o">/</span> <span class="n">nwin</span>
+
+
+<span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"PCC"</span><span class="p">):</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">E</span> <span class="o">=</span> <span class="n">coda_stats</span><span class="p">(</span><span class="n">day_peaked</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">kind</span><span class="p">),</span> <span class="n">day_peaked</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">kind</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">:</span><span class="s2">3s</span><span class="si">}</span><span class="s2"> peaked source: day-to-day X </span><span class="si">{</span><span class="n">X</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+CC  peaked source: day-to-day X  0.99
+PCC peaked source: day-to-day X  0.99
+</pre></div></div>
+</div>
+<p>The coda is the same every day for both: it belongs to the source, not the medium, and a slow drift of that peak would look like a dv/v. Look at the spectra of the raw data before trusting an autocorrelation coda.</p>
+</section>
+<section id="4-·-On-real-data">
+<h2>4 · On real data<a class="headerlink" href="#4-·-On-real-data" title="Link to this heading"></a></h2>
+<p>One example: Ridgecrest (CI network, five stations, 0.5–2 Hz, June–July 2019). A synthetic dv/v (sine, 0.3 %) was injected into the 1-day stacks before the M6.4 event, by stretching the stacks: this tests the measurement on real noise levels, not the processing that made the stacks.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>AC, lags 5–35 s</p></th>
+<th class="head"><p>coda X (day vs REF)</p></th>
+<th class="head"><p>MWCS</p></th>
+<th class="head"><p>stretching</p></th>
+<th class="head"><p>WCT</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>PCC, order 4</p></td>
+<td><p>0.89</p></td>
+<td><p>0.94</p></td>
+<td><p>1.00</p></td>
+<td><p>0.90</p></td>
+</tr>
+</tbody>
+</table>
+<p>(recovered fraction of the injected dv/v). The classic-CC codas correlated at 0.19–0.28 with their reference. The classic-CC ACs are limited by their signal-to-noise ratio: starting the window later did not help the 1-day stacks.</p>
+</section>
+<section id="Try-it">
+<h2>Try it<a class="headerlink" href="#Try-it" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Raise <code class="docutils literal notranslate"><span class="pre">bursts</span></code> and watch the CC coda energy.</p></li>
+<li><p>Change the band (<code class="docutils literal notranslate"><span class="pre">butter(...)</span></code>): ringing lasts longer at low frequency.</p></li>
+<li><p>Compare <code class="docutils literal notranslate"><span class="pre">nwin</span></code> = 12 and 48: the floor of an independent-noise coda drops as 1/√(number of windows), a deterministic one does not.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nb_unit_10_psd.html" class="btn btn-neutral float-left" title="Unit 10 · PSD and RMS — a known signal, its level in dB and its RMS" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_unit_99_end_to_end.html" class="btn btn-neutral float-right" title="Unit 99 · End to end — a known dv/v in raw records, dv/v out of the workflow" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 03:36.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

@@ -1,0 +1,361 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From noise to dv/v: the physics &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="The web interface" href="web_interface.html" />
+    <link rel="prev" title="Workflow Concepts (MSNoise 2.x)" href="workflow_concepts.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">From noise to dv/v: the physics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#correlations-of-noise">Correlations of noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#coda-wave-interferometry">Coda-wave interferometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#frequency-and-depth">Frequency and depth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-changes-dv-v">What changes dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-is-not-a-velocity-change">What is not a velocity change</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release Notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">From noise to dv/v: the physics</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/physics.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="from-noise-to-dv-v-the-physics">
+<span id="physics"></span><h1>From noise to dv/v: the physics<a class="headerlink" href="#from-noise-to-dv-v-the-physics" title="Link to this heading"></a></h1>
+<p>What the processing assumes, and what a dv/v curve can and cannot mean. The
+equations of each step are on its page (<a class="reference internal" href="workflow_ccf/0000_intro.html#workflow-ccf"><span class="std std-ref">Workflow: cross-correlations</span></a>,
+<a class="reference internal" href="workflow_dvv/0000_intro.html#workflow-dvv"><span class="std std-ref">Workflow: dv/v</span></a>).</p>
+<section id="correlations-of-noise">
+<h2>Correlations of noise<a class="headerlink" href="#correlations-of-noise" title="Link to this heading"></a></h2>
+<p>In a diffuse wavefield — waves arriving from all directions with equal energy,
+as after many scatterings or from sources all around — the correlation of the
+records at two stations A and B converges to the waves that would travel
+between them: its time derivative is, up to an amplitude factor and the sign
+convention, the difference of the causal and acausal Green’s functions,</p>
+<div class="math notranslate nohighlight">
+\[\frac{d}{d\tau}\, C_{AB}(\tau) \;\propto\; G_{AB}(\tau) - G_{AB}(-\tau)\]</div>
+<p>(Lobkis and Weaver<a class="footnote-reference brackets" href="#footcite-lobkisweaver2001" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>; elastic media: Wapenaar<a class="footnote-reference brackets" href="#footcite-wapenaar2004" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>;
+scattered waves: Snieder<a class="footnote-reference brackets" href="#footcite-snieder2004" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>). Positive lags hold the waves from
+A to B, negative lags those from B to A. Ambient seismic noise (oceans at
+0.05–1 Hz, human activity and wind above 1 Hz) is not fully diffuse: sources
+are uneven and change with the seasons, so the two sides of a CCF differ and
+the direct waves can be biased. Long averages, temporal normalisation and
+whitening (<a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a>) make the CCF closer to the Green’s function
+(Shapiro and Campillo<a class="footnote-reference brackets" href="#footcite-shapirocampillo2004" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>).</p>
+<p>For monitoring, the CCF only needs to be <strong>stable</strong>: the same sources give the
+same CCF, and a change of the medium changes it. The coda (late lags) is
+more stable than the direct waves when the noise sources move
+(Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2009" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>), which is why the dv/v steps measure in a lag
+window after the direct wave.</p>
+</section>
+<section id="coda-wave-interferometry">
+<h2>Coda-wave interferometry<a class="headerlink" href="#coda-wave-interferometry" title="Link to this heading"></a></h2>
+<p>Coda waves have been scattered many times: they sample the medium for a time
+<span class="math notranslate nohighlight">\(t\)</span> (the lag). If the velocity changes by <span class="math notranslate nohighlight">\(dv/v\)</span> everywhere they
+travel, every travel time changes by the same relative amount:</p>
+<div class="math notranslate nohighlight">
+\[\frac{\delta t}{t} = -\frac{dv}{v}\]</div>
+<p>(Snieder <em>et al.</em><a class="footnote-reference brackets" href="#footcite-snieder2002" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>, Snieder<a class="footnote-reference brackets" href="#footcite-snieder2006" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>; first applied to
+repeated earthquakes by Poupinet <em>et al.</em><a class="footnote-reference brackets" href="#footcite-poupinet1984" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>). The three methods measure
+this relative delay:</p>
+<ul class="simple">
+<li><p><strong>MWCS</strong> (<a class="reference internal" href="workflow_dvv/007_compute_mwcs.html#step-mwcs"><span class="std std-ref">MWCS: delays between moving stacks and the reference</span></a>, <a class="reference internal" href="workflow_dvv/008_compute_dtt.html#step-mwcs-dtt"><span class="std std-ref">MWCS dt/t: dv/v from the MWCS delays</span></a>): delays in windows, then a
+line <span class="math notranslate nohighlight">\(\delta t(t)\)</span>;</p></li>
+<li><p><strong>stretching</strong> (<a class="reference internal" href="workflow_dvv/011_compute_stretching.html#step-stretching"><span class="std std-ref">Stretching: dv/v from the dilation of the coda</span></a>): the dilation of the whole window
+that matches best;</p></li>
+<li><p><strong>wavelet coherence</strong> (<a class="reference internal" href="workflow_dvv/010_compute_wct.html#step-wct"><span class="std std-ref">Wavelet coherence: delays per frequency</span></a>): delays per frequency and lag, then
+a line per frequency.</p></li>
+</ul>
+<p>They agree when the assumptions hold and differ in noise and bias
+(Yuan <em>et al.</em><a class="footnote-reference brackets" href="#footcite-yuan2021" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>, <a class="reference internal" href="notebooks/nb_unit_08_dvv_methods.html"><span class="doc">Unit 08 · Three dv/v methods on the same input — noise, source changes, whitening</span></a>).</p>
+<p>A <strong>local</strong> change gives a delay that is not proportional to lag: it grows
+with the time the waves spend in the changed zone. The measured dv/v is then
+an average weighted by the sensitivity of the coda to each place, which
+depends on lag, frequency and the scattering of the medium. Early coda is
+dominated by surface waves and samples shallow depths; later coda includes
+body waves and samples deeper (Obermann <em>et al.</em><a class="footnote-reference brackets" href="#footcite-obermann2013" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a>).</p>
+</section>
+<section id="frequency-and-depth">
+<h2>Frequency and depth<a class="headerlink" href="#frequency-and-depth" title="Link to this heading"></a></h2>
+<p>Surface waves sample to a depth of about a third of their wavelength: lower
+frequencies see deeper. A dv/v measured at 0.1–1 Hz (microseism) averages
+over kilometres; at 1–10 Hz over tens to hundreds of metres. The frequency
+band of the filter and of each method sets where the measurement looks; the
+wavelet method gives dv/v per frequency, hence a rough depth profile
+(Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a>).</p>
+</section>
+<section id="what-changes-dv-v">
+<h2>What changes dv/v<a class="headerlink" href="#what-changes-dv-v" title="Link to this heading"></a></h2>
+<p>dv/v is sensitive to the stress and the fluid content of the rocks. Typical
+causes, from small to large:</p>
+<ul class="simple">
+<li><p>temperature (thermoelastic strain, seasonal, shallow) and
+air pressure, tides;</p></li>
+<li><p>rain, groundwater level, snow, freezing and thawing (seasonal; often the
+largest signal at high frequency, Sens-Schönfelder and Wegler<a class="footnote-reference brackets" href="#footcite-sensschoenfelder2006" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a>);</p></li>
+<li><p>earthquakes: a drop at the shaking (damage) followed by a slow recovery;</p></li>
+<li><p>volcanoes: changes before eruptions, from pressurisation
+(Brenguier <em>et al.</em><a class="footnote-reference brackets" href="#footcite-brenguier2008" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a>);</p></li>
+<li><p>human activity: excavation, pumping, reservoirs.</p></li>
+</ul>
+<p>A dv/v curve is a relative measurement against the <a class="reference internal" href="glossary.html#term-reference"><span class="xref std std-term">reference</span></a>: its
+zero is arbitrary (the reference period) and only its changes mean
+something. With a <a class="reference internal" href="glossary.html#term-rolling-reference"><span class="xref std std-term">rolling reference</span></a> the measurements are differences
+between consecutive periods; the aggregate step reconstructs the curve
+(<a class="reference internal" href="workflow_dvv/012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a>).</p>
+</section>
+<section id="what-is-not-a-velocity-change">
+<h2>What is not a velocity change<a class="headerlink" href="#what-is-not-a-velocity-change" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Clock errors</strong> translate the whole CCF, direct waves included, the
+causal and acausal sides in opposite directions of <span class="math notranslate nohighlight">\(|t|\)</span>; a velocity
+change stretches both sides alike (Stehly <em>et al.</em><a class="footnote-reference brackets" href="#footcite-stehly2007" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>15<span class="fn-bracket">]</span></a>). The
+intercept of the MWCS fit and the symmetry of the delays show it.</p></li>
+<li><p><strong>Changes of the noise sources</strong> change the CCF shape and its spectrum:
+decorrelation, and a bias of dv/v when the spectrum changes (seasonal
+microseism). Coherence or correlation coefficients drop; whitening before
+dv/v (<a class="reference internal" href="workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>) reduces the spectral bias.</p></li>
+<li><p><strong>Instrument changes</strong> (sensor swap, gain, sampling rate) show as steps:
+check the CCFs (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span></code>) at the dates of station
+maintenance.</p></li>
+</ul>
+<div class="docutils container" id="id16">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-lobkisweaver2001" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>Oleg I. Lobkis and Richard L. Weaver. On the emergence of the Green’s function in the correlations of a diffuse field. <em>The Journal of the Acoustical Society of America</em>, 110(6):3011–3017, 2001. <a class="reference external" href="https://doi.org/10.1121/1.1417528">doi:10.1121/1.1417528</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-wapenaar2004" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<p>Kees Wapenaar. Retrieving the elastodynamic Green’s function of an arbitrary inhomogeneous medium by cross correlation. <em>Physical Review Letters</em>, 93:254301, 2004. <a class="reference external" href="https://doi.org/10.1103/PhysRevLett.93.254301">doi:10.1103/PhysRevLett.93.254301</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-snieder2004" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
+<p>Roel Snieder. Extracting the Green’s function from the correlation of coda waves: a derivation based on stationary phase. <em>Physical Review E</em>, 69:046610, 2004. <a class="reference external" href="https://doi.org/10.1103/PhysRevE.69.046610">doi:10.1103/PhysRevE.69.046610</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-shapirocampillo2004" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">4</a><span class="fn-bracket">]</span></span>
+<p>N. M. Shapiro and M. Campillo. Emergence of broadband Rayleigh waves from correlations of the ambient seismic noise. <em>Geophysical Research Letters</em>, 31(7):L07614, 2004. <a class="reference external" href="https://doi.org/10.1029/2004GL019491">doi:10.1029/2004GL019491</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-bensen2007" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">5</a><span class="fn-bracket">]</span></span>
+<p>G. D. Bensen, M. H. Ritzwoller, M. P. Barmin, A. L. Levshin, F. Lin, M. P. Moschetti, N. M. Shapiro, and Y. Yang. Processing seismic ambient noise data to obtain reliable broad-band surface wave dispersion measurements. <em>Geophysical Journal International</em>, 169(3):1239–1260, 2007. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2007.03374.x">doi:10.1111/j.1365-246X.2007.03374.x</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-hadziioannou2009" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">6</a><span class="fn-bracket">]</span></span>
+<p>Céline Hadziioannou, Eric Larose, Olivier Coutant, Philippe Roux, and Michel Campillo. Stability of monitoring weak changes in multiply scattering media with ambient noise correlation: laboratory experiments. <em>The Journal of the Acoustical Society of America</em>, 125(6):3688–3695, 2009. <a class="reference external" href="https://doi.org/10.1121/1.3125345">doi:10.1121/1.3125345</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-snieder2002" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">7</a><span class="fn-bracket">]</span></span>
+<p>Roel Snieder, Alexandre Grêt, Huub Douma, and John Scales. Coda wave interferometry for estimating nonlinear behavior in seismic velocity. <em>Science</em>, 295(5563):2253–2255, 2002. <a class="reference external" href="https://doi.org/10.1126/science.1070015">doi:10.1126/science.1070015</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-snieder2006" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">8</a><span class="fn-bracket">]</span></span>
+<p>Roel Snieder. The theory of coda wave interferometry. <em>Pure and Applied Geophysics</em>, 163:455–473, 2006. <a class="reference external" href="https://doi.org/10.1007/s00024-005-0026-6">doi:10.1007/s00024-005-0026-6</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-poupinet1984" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">9</a><span class="fn-bracket">]</span></span>
+<p>G. Poupinet, W. L. Ellsworth, and J. Frechet. Monitoring velocity variations in the crust using earthquake doublets: an application to the Calaveras fault, California. <em>Journal of Geophysical Research</em>, 89(B7):5719–5731, 1984. <a class="reference external" href="https://doi.org/10.1029/JB089iB07p05719">doi:10.1029/JB089iB07p05719</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-yuan2021" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">10</a><span class="fn-bracket">]</span></span>
+<p>Congcong Yuan, Jared Bryan, and Marine Denolle. Numerical comparison of time-, frequency- and wavelet-domain methods for coda wave interferometry. <em>Geophysical Journal International</em>, 226(2):828–846, 2021. <a class="reference external" href="https://doi.org/10.1093/gji/ggab140">doi:10.1093/gji/ggab140</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-obermann2013" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">11</a><span class="fn-bracket">]</span></span>
+<p>Anne Obermann, Thomas Planès, Eric Larose, Christoph Sens-Schönfelder, and Michel Campillo. Depth sensitivity of seismic coda waves to velocity perturbations in an elastic heterogeneous medium. <em>Geophysical Journal International</em>, 194(1):372–382, 2013. <a class="reference external" href="https://doi.org/10.1093/gji/ggt043">doi:10.1093/gji/ggt043</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-mao2020" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">12</a><span class="fn-bracket">]</span></span>
+<p>Shujuan Mao, Aurélien Mordret, Michel Campillo, Hongjian Fang, and Robert D. van der Hilst. On the measurement of seismic traveltime changes in the time–frequency domain with wavelet cross-spectrum analysis. <em>Geophysical Journal International</em>, 221(1):550–568, 2020. <a class="reference external" href="https://doi.org/10.1093/gji/ggz495">doi:10.1093/gji/ggz495</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-sensschoenfelder2006" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">13</a><span class="fn-bracket">]</span></span>
+<p>C. Sens-Schönfelder and U. Wegler. Passive image interferometry and seasonal variations of seismic velocities at Merapi volcano, Indonesia. <em>Geophysical Research Letters</em>, 33(21):L21302, 2006. <a class="reference external" href="https://doi.org/10.1029/2006GL027797">doi:10.1029/2006GL027797</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-brenguier2008" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">14</a><span class="fn-bracket">]</span></span>
+<p>F. Brenguier, M. Campillo, C. Hadziioannou, N. M. Shapiro, R. M. Nadeau, and E. Larose. Postseismic relaxation along the San Andreas fault at Parkfield from continuous seismological observations. <em>Science</em>, 321(5895):1478–1481, 2008. <a class="reference external" href="https://doi.org/10.1126/science.1160943">doi:10.1126/science.1160943</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-stehly2007" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id15">15</a><span class="fn-bracket">]</span></span>
+<p>L. Stehly, M. Campillo, and N. M. Shapiro. Traveltime measurements from noise correlation: stability and detection of instrumental time-shifts. <em>Geophysical Journal International</em>, 171(1):223–230, 2007. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2007.03492.x">doi:10.1111/j.1365-246X.2007.03492.x</a>.</p>
+</aside>
+</aside>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="workflow_concepts.html" class="btn btn-neutral float-left" title="Workflow Concepts (MSNoise 2.x)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="web_interface.html" class="btn btn-neutral float-right" title="The web interface" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 03:36.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
