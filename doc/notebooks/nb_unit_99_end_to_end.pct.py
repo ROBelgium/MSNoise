@@ -81,6 +81,9 @@ project.msnoise(p, "config", "set", "refstack.2.ref_begin", -10)
 project.msnoise(p, "config", "set", "refstack.2.ref_end", -6)
 log = project.msnoise(p, "utils", "run_workflow")
 print(next(line for line in log.splitlines() if "Run complete" in line))
+# every job must be Done: a step that fails its jobs still exits with 0
+jobs = project.msnoise(p, "info", "-j")
+assert "Failed: 0" in jobs, jobs
 
 # %% [markdown]
 """
