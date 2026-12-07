@@ -81,8 +81,10 @@ The classic ambient-noise cross-correlation (:footcite:t:`ShapiroCampillo2004`;
 
 First, for station pairs and cross-components, each window is normalised
 in time to keep earthquakes and glitches from dominating
-(:footcite:t:`Bensen2007`), before the whitening (or after it, with
-:confval:`cc.clip_after_whiten`). :confval:`cc.winsorizing` sets how:
+(:footcite:t:`Bensen2007`): once on the broadband trace before the
+whitening, or, with :confval:`cc.clip_after_whiten`, per filter on the
+trace whitened in that band, that is after the band-pass.
+:confval:`cc.winsorizing` sets how:
 
 :math:`k > 0`
     clipping at :math:`\pm k\,\sigma_x`, :math:`\sigma_x` the standard
