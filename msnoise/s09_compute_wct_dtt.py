@@ -79,16 +79,48 @@ distance / :confval:`wavelet_dtt.wct_v` + ``wct_minlag``, if
 
 (:math:`R^2` capped at 0.99),
 
-set to 0 where :math:`R^2 <` :confval:`wavelet_dtt.wct_mincoh` or
-:math:`|\delta t| > \epsilon_{max} |t|` (:math:`\epsilon_{max}` =
-:confval:`wavelet_dtt.wct_maxdtt`). A frequency with less than
+set to 0 where :math:`R^2 <` :confval:`wavelet_dtt.wct_mincoh` (and, for
+the straight-line fits, where :math:`|\delta t| > \epsilon_{max} |t|`,
+:math:`\epsilon_{max}` = :confval:`wavelet_dtt.wct_maxdtt`). A frequency with less than
 :confval:`wavelet_dtt.wct_min_nonzero` of its window weighted gives NaN.
 
-**Fit.** At each frequency, through the origin, with :math:`w` as inverse
-standard deviations (as the MWCS fit), robustly by default
-(:confval:`wavelet_dtt.wct_fit` = ``huber``: the fit below is repeated with
-the weights multiplied by the Huber factor, as in
-:mod:`msnoise.s06_compute_mwcs_dtt`):
+**Fit on the phase circle.** The WCT delay is a phase,
+:math:`\delta t = \phi / 2\pi f`, known modulo one period: it wraps once
+:math:`|dv/v|\, t > 1/(2f)` (high frequencies, late lags, large changes).
+With :confval:`wavelet_dtt.wct_fit` = ``auto`` (default) this fit is used
+at the frequencies where a delay within :math:`\epsilon_{max}` can wrap
+(:math:`\epsilon_{max}\, t_{max} f \ge 0.5`), the Huber fit below
+elsewhere; ``phasor`` uses it everywhere. dt/t maximises
+
+.. math::
+
+    J(\epsilon) = \sum_j w_j^2 \cos\big(2\pi f\, (\delta t_j - \epsilon\, t_j)\big),
+    \qquad |\epsilon| \le \epsilon_{max},
+
+the von Mises likelihood of the phases, which needs no unwrapping. We start
+from the Huber fit of the points that do not wrap (Newton from it) and also
+look for the global maximum (grid, 8 steps per wrap, then Newton). The
+global one is kept only if :math:`J` is higher by more than the noise of
+the difference, :math:`\sqrt{\sum w^4}` times the correlated-samples factor
+below; the factor 1 in front of it is empirical. The result is NaN when the
+maximum is on :math:`\pm\epsilon_{max}`, or when the residual phases agree
+much worse than the coherence says (mean cosine below half the mean
+:math:`\sqrt{R^2}`): a dv/v beyond :math:`\epsilon_{max}` leaves such an
+alias inside the range. Keep the expected dv/v well inside
+:math:`\pm\epsilon_{max}`.
+
+Tests: on synthetics at 2–8 Hz with a 60-period window, dv/v of 1 % was
+recovered at 0.98–1.00 (straight-line fits: ~0). On one dataset (dv/v
+injected into Ridgecrest 1-day CC stacks, 0.5–2 Hz), 0.98 (Huber 0.89); the
+global search alone gave 0.72 there (wrong maxima at low coherence). The
+error is the sandwich estimate (scatter of the score over the curvature of
+:math:`J`). Delays of more than 1–2 periods decorrelate the waveforms: the
+coherence, not the fit, then limits the measurement.
+
+**Straight-line fits.** ``huber`` or ``ls``: at each frequency, through the
+origin, with :math:`w` as inverse standard deviations (as the MWCS fit);
+``huber`` repeats the fit below with the weights multiplied by the Huber
+factor, as in :mod:`msnoise.s06_compute_mwcs_dtt`:
 
 .. math::
 

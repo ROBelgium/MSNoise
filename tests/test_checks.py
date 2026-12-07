@@ -232,6 +232,9 @@ def test_wct_phase_wrap(project):
     _set(project, "wavelet_dtt.wct_dtt_freqmax", "8")
     _set(project, "wavelet_dtt.wct_lag", "static")
     _set(project, "wavelet_dtt.wct_minlag", "40")
+    # auto (default) uses the phasor fit where delays can wrap
+    assert "wavelet_dtt.wrap" not in _codes(project, "warning")
+    _set(project, "wavelet_dtt.wct_fit", "huber")
     assert "wavelet_dtt.wrap" in _codes(project, "warning")
 
 
