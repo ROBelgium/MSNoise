@@ -711,14 +711,54 @@ def _smooth_band(a, win, i0, i1):
     return out[..., h:h + i1 - i0 + 1]
 
 
-def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win):
+def _taper_enbw(n, p=0.85):
+    """Equivalent noise bandwidth (bins of the unpadded window) of the
+    power of the MWCS taper: :math:`n\\sum w^4 / (\\sum w^2)^2` (1.74 for
+    the 85 % cosine taper)."""
+    w2 = cosine_taper(max(int(n), 8), p) ** 2
+    return float(w2.size * np.sum(w2 * w2) / np.sum(w2) ** 2)
+
+
+def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win,
+                         window_samples=1000):
     """Number of FFT bins over which the MWCS phase residuals are
-    correlated: :math:`B = \\sqrt{(1.5\\,p)^2 + (2.8\\,h)^2}`, *p* the bins per
-    independent frequency (``padd / window samples``, the zero padding) and
-    *h* the half-width of the phase smoothing. Monte Carlo calibration
-    (windows 5–12 s, *h* 0–10, *p* 4.3–7.3): within ±10 %."""
-    return float(np.sqrt((1.5 * bins_per_frequency) ** 2
-                         + (2.8 * float(smoothing_half_win or 0)) ** 2))
+    correlated: :math:`B = \\sqrt{(c\\,p)^2 + (2\\,h)^2}`.
+
+    - *p*: bins per independent frequency (``padd / window_samples``, the
+      zero padding). The noise of two bins *k* apart is correlated as
+      :math:`|\\hat{w^2}(k)|^2`, the spectrum of the squared taper
+      :math:`w`; its sum over *k* (Parseval) is
+      :math:`c\\,p`, :math:`c = n\\sum w^4/(\\sum w^2)^2` = 1.74 (85 %
+      cosine taper; 1.5 was used before 2.0).
+    - *h*: half-width of the Hann phase smoothing (``hann(2h+1)``, so
+      *h* = 1 does not smooth). Empirical: 2 *h* (the Hann kernel alone
+      gives 4 *h* / 3; the coherence weights add the rest).
+
+    Monte Carlo (synthetic coda, SNR 2, windows 4–30 s, *h* 0–20, *p* 2–10,
+    with :func:`mwcs_error_inflation`): reported / actual variance 0.92–1.44
+    (median 1.02) where *n* ≥ 2 *B*; 0.59–1.21 (median 0.88) before 2.0.
+    """
+    h = float(smoothing_half_win or 0)
+    h = h if h > 1 else 0.0
+    c = _taper_enbw(window_samples)
+    return float(np.sqrt((c * bins_per_frequency) ** 2 + (2.0 * h) ** 2))
+
+
+def mwcs_error_inflation(bcorr, n):
+    """Variance factor of the MWCS delay error for *n* band bins correlated
+    over *bcorr* bins: :math:`B\\,\\min\\left(\\frac{n-1}{n-B},\\,2\\right)`.
+
+    The slope variance is *B* times that of independent bins, and the
+    residuals of *n* correlated bins underestimate their variance by
+    :math:`(n-B)/(n-1)` (one fitted parameter removes *B* bins' worth).
+    The bound 2 applies where the band holds few independent frequencies
+    (*n* < 2 *B*: short windows or strong smoothing); there the error can
+    still be too small (reported / actual variance 0.4–1.4).
+    """
+    n = np.maximum(np.asarray(n, dtype=float), 1.0)
+    d = n - bcorr
+    f = np.divide(n - 1.0, d, out=np.full_like(n, 2.0), where=d > 0)
+    return bcorr * np.minimum(f, 2.0)
 
 
 def mwcs_window_overlap(window_length, step):
@@ -814,7 +854,7 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         win_c = win
     tp = cosine_taper(wl, 0.85)
     v = 2 * np.pi * freq_vec[index_range]
-    bcorr = mwcs_bin_correlation(padd / wl, smoothing_half_win)
+    bcorr = mwcs_bin_correlation(padd / wl, smoothing_half_win, wl)
     if delay == "coherent":
         # delays: ±half a window, every <= 0.1/freqmax (resolves the main
         # lobe; refined by Gauss-Newton below). The coherent sum over the
@@ -901,7 +941,7 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         e[ok] = np.sqrt(chi2[ok] / (n_eff[ok] - 1) / sw2v2[ok])
         # the bins are correlated (zero padding, phase smoothing): about
         # n / B independent ones (see mwcs_bin_correlation)
-        e *= np.sqrt(np.minimum(bcorr, np.maximum(n_eff, 1)))
+        e *= np.sqrt(mwcs_error_inflation(bcorr, n_eff))
         out_t.append(tmin + (count * st + (wl - 1) / 2.) / df)
         out_m.append(m)                 # slope of phi(2πf): the delay (s)
         out_e.append(e)

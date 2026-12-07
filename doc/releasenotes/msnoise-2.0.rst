@@ -72,6 +72,14 @@ Highlights
   (±10 % of the band; it was unsmoothed, i.e. brutal). New config checks
   for ramn_window, pws_timegate, wiener_nlen and response_prefilt against
   the filter band.
+- **MWCS window error: bin correlation** (IMPACT on ``EM``): the
+  zero-padding term is the bandwidth of the squared taper, 1.74 *p* bins
+  (was 1.5 *p*); the smoothing term 2 *h* (was 2.8 *h*; *h* = 1 does not
+  smooth); the residual variance of *n* correlated bins is corrected by
+  (n − 1)/(n − B), at most 2 (was B' = min(B, n)). ``EM`` changes by
+  −5 to +20 % at the defaults, and is up to 3× larger for short windows
+  or strong smoothing (*n* < 2 *B*), where it was too small. dt/t errors:
+  unchanged within 4 % on synthetics.
 - **dtt_maxerr_cycles** (MWCS dt/t): the limit on the window delay error
   is a phase error, in cycles at the centre of the MWCS band (default 0.2 =
   0.36 s at 0.55 Hz), so it suits any band (replaces ``dtt_maxerr``, s).

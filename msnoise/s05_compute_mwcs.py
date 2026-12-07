@@ -145,14 +145,20 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
 
        \sigma_{\delta t} = \sqrt{B'\,\frac{\sum_k w_k^2\, r_k^2}
            {(n-1)\sum_k w_k^2\, \nu_k^2}}, \qquad
-       B' = \min(B, n), \quad B = \sqrt{(1.5\,p)^2 + (2.8\,h)^2}.
+       B' = B\,\min\!\left(\frac{n-1}{n-B}, 2\right), \quad
+       B = \sqrt{(1.74\,p)^2 + (2\,h)^2}.
 
    The :math:`n` bins are not independent: the zero padding puts
    :math:`p` bins (``padd / window samples``, 4–8) per independent
-   frequency, and the phase smoothing (half-width :math:`h` = 5 bins)
-   correlates neighbours; :math:`B` bins share one error
-   (:func:`~msnoise.core.compute.mwcs_bin_correlation`, Monte Carlo
-   calibration: reported / actual scatter 0.86–1.25; without :math:`B'` the
+   frequency, correlated over :math:`1.74\,p` bins (the bandwidth of the
+   squared taper), and the phase smoothing (half-width :math:`h` = 5 bins)
+   correlates neighbours; :math:`B` bins share one error, and the
+   residuals of correlated bins underestimate their variance by
+   :math:`(n-B)/(n-1)`
+   (:func:`~msnoise.core.compute.mwcs_bin_correlation`,
+   :func:`~msnoise.core.compute.mwcs_error_inflation`; Monte Carlo,
+   windows 4–30 s, :math:`h` 0–20, :math:`p` 2–10: reported / actual
+   scatter 0.96–1.2 where :math:`n \ge 2B`; without :math:`B'` the
    error was 3–4 times too small). ``MCOH`` is the mean of :math:`\gamma`
    in the band.
 
