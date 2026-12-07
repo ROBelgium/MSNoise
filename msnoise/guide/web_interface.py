@@ -18,31 +18,38 @@ same database as the command line: use whichever is handier, or both.
 Pages
 -----
 
-* **Overview** — a getting-started checklist for new projects, the
-  parameter checks (see below) and the progress of every step.
-* **Stations & data** — data sources, a station map and the number of
-  stations with data per day.
-* **Parameters** — every step and its parameter sets, indented as they
-  follow each other in the workflow, with the number of changed values,
-  check results and job counts. *New set*, *Copy* (added next to the
-  original in the workflow) and *Delete* (on a filter: the whole band). Open a set to edit it: what the
-  step does, its main parameters (the others are under *Advanced*), units,
-  defaults and help, with live checks and previews. A parameter with no
-  effect for the current values (e.g. ``pws_power`` with
-  ``stack_method`` = linear) is greyed out with the reason, updated while
-  typing; its help says when it is used.
-* **Workflow** — the graph of steps; *Add a frequency band* creates a
-  complete branch for a new band (same as ``msnoise config add-band``).
-* **Jobs** — job counts per step, *Retry failed/stuck* (``msnoise reset STEP``)
-  and *Recompute* (``msnoise reset STEP -a -d``), and the list of jobs.
-* **Results** — the network dv/v curves of every dv/v step.
-* **Tables** (link at the bottom, ``/admin/``) — the raw database tables,
-  for expert edits (stations used/unused, single links, steps on/off).
+**Overview**
+    A checklist for new projects, the parameter checks (see below) and the
+    progress of every step.
+**Stations & data**
+    Data sources, a station map and the number of stations with data per
+    day.
+**Parameters**
+    Every step and its parameter sets, indented as they follow each other in
+    the workflow, with the number of changed values, check results and job
+    counts. *New set*, *Copy* (added next to the original in the workflow)
+    and *Delete* (on a filter: the whole band). Open a set to edit it: what
+    the step does, its main parameters (the others are under *Advanced*),
+    units, defaults and help, with checks and previews as you type. A
+    parameter with no effect for the current values (e.g. ``pws_power`` with
+    ``stack_method`` = linear) is greyed out with the reason, updated while
+    typing. Its help says when it is used.
+**Workflow**
+    The graph of steps. *Add a frequency band* creates a complete branch for
+    a new band (same as ``msnoise config add-band``).
+**Jobs**
+    Job counts per step, *Retry failed/stuck* (``msnoise reset STEP``) and
+    *Recompute* (``msnoise reset STEP -a -d``), and the list of jobs.
+**Results**
+    The network dv/v curves of every dv/v step.
+**Tables** (link at the bottom, ``/admin/``)
+    The raw database tables, for expert edits (stations used or unused,
+    single links, steps on or off).
 
 Checks and previews while you type
 ----------------------------------
 
-On a step page, every change is checked **before it is saved**: the
+On a step page, every change is checked before it is saved: the
 *Checks* panel lists what would not work with the new values, and the
 *What these values do* panel redraws interactive plots of their effect:
 
@@ -63,14 +70,14 @@ Nothing is written until *Save changes*. Saved values do not update results
 already computed: recompute the step from the *Jobs* page.
 
 Combining parameter sets: which lineages use a link
-----------------------------------------------------
+---------------------------------------------------
 
 One parameter set can be used by several branches: ``mwcs_1`` after
 ``stack_1`` and ``stack_2``, ``stack_1`` and ``refstack_1`` for two
 frequency bands… By default a link is used by every lineage that reaches its
 first step, so every combination is computed. To keep only some, limit the
-link to lineages through given steps (*Workflow → Which lineages use each
-link*, or the command line):
+link to lineages through given steps (*Workflow*, then *Which lineages use
+each link*, or the command line):
 
 .. code-block:: sh
 

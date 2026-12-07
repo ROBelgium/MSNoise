@@ -2,7 +2,7 @@
 # MSNoise documentation (rendered by Sphinx automodule). Edit it here.
 r'''.. _populate:
 
-Managing Stations
+Managing stations
 =================
 
 Stations are managed with ``msnoise station``, ``msnoise utils
@@ -50,8 +50,8 @@ kept.
 Importing station metadata
 --------------------------
 
-The preferred way to add stations is to import a StationXML file or
-query an FDSN station web service:
+We recommend adding stations from a StationXML file or an FDSN station web
+service:
 
 .. code-block:: sh
 
@@ -67,15 +67,14 @@ query an FDSN station web service:
     # Only stations already in the project (e.g. added with 'station add')
     msnoise utils import-stationxml big.xml --only-existing
 
-The inventory is saved to the project's ``global.response_path`` directory
-automatically, making instrument responses available to the preprocessing step.
+The inventory is saved in the ``global.response_path`` folder, where the
+preprocessing step reads the instrument responses.
 
 Assigning data sources
------------------------
+----------------------
 
-Each station can be assigned to a ``DataSource`` (local SDS archive or
-remote FDSN/EIDA service).  See :ref:`workflow_concepts` for the full
-:ref:`concepts_configsets` explanation.
+Each station reads its data from one data source: a local SDS archive or a
+remote FDSN/EIDA service. See :ref:`workflow_concepts`.
 
 .. code-block:: sh
 

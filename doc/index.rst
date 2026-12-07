@@ -39,8 +39,8 @@ Start here
 
 - **New to MSNoise?**
 
-  :doc:`installation`, then :doc:`getting_started` — from an empty folder to
-  a dv/v curve in ten commands.
+  :doc:`installation`, then :doc:`getting_started`: from an empty folder to
+  a dv/v curve in ten steps.
 
 - **Coming from MSNoise 1.x?**
 
@@ -61,12 +61,16 @@ Start here
 How these pages are organised
 -----------------------------
 
-- **Getting started** — install, a first project, the concepts.
-- **Workflows** — each step in order: what it does, its parameters, the
-  command that runs it, and the plot that checks it.
-- **Using MSNoise** — reading results, recipes, troubleshooting,
-  benchmarks and example notebooks.
-- **Reference** — parameters, commands, Python API, database tables.
+Getting started
+    Install, a first project, the concepts.
+Workflows
+    Each step in order: what it does, its parameters, the command that runs
+    it, and the plot that checks it.
+Using MSNoise
+    Reading results, recipes, troubleshooting, benchmarks and example
+    notebooks.
+Reference
+    Parameters, commands, Python API, database tables.
 
 If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 

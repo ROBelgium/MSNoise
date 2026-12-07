@@ -7,7 +7,7 @@ Getting started: a first project in 10 steps
 
 This page takes you from an empty folder to a dv/v curve with the default
 settings, using a local waveform archive (SDS) and StationXML files. Every
-command below is run from the **project folder**. Later pages explain each
+command below is run from the project folder. Later pages explain each
 step and its parameters in detail.
 
 .. note::
@@ -36,9 +36,9 @@ parallel workers use MSNoiseDB (see :doc:`installation` and
     mkdir myproject && cd myproject
     msnoise db init --tech 1 -y
 
-``-y`` accepts the defaults and creates the default workflow: preprocess →
-cc → filter → stack / refstack → MWCS, stretching and wavelet dv/v, plus the
-PSD branch. ``msnoise config show-workflow-graph`` prints it.
+``-y`` accepts the defaults and creates the default workflow: preprocess,
+cc, filter, stack and refstack, then MWCS, stretching and wavelet dv/v, plus
+the PSD branch. ``msnoise config show-workflow-graph`` prints it.
 
 3. Point MSNoise to your waveforms
 ----------------------------------
@@ -114,7 +114,7 @@ Failed jobs: the worker log says why; fix the cause, then
 8. Where the outputs are
 ------------------------
 
-Moving stacks and dv/v are stamped at the **end** of their window (the
+Moving stacks and dv/v are stamped at the end of their window (the
 stack of 2014-06-20 is labelled 2014-06-21 00:00).
 
 Everything is written under ``OUTPUT/`` (``global.output_folder``), in one
@@ -180,7 +180,7 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
   .. code-block:: sh
 
       msnoise utils run_workflow --until refstack
-      msnoise cc rotate                    # every filter → stack branch
+      msnoise cc rotate                    # every filter/stack branch
       msnoise utils run_workflow --from mwcs
 
   See the rotation pitfalls in :doc:`migration_1x` (amplitude-changing

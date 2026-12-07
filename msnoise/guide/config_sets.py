@@ -2,12 +2,12 @@
 # MSNoise documentation (rendered by Sphinx automodule). Edit it here.
 r'''.. _workflow_configsets:
 
-Setting up a Multi-Branch Project
-==================================
+Setting up a multi-branch project
+=================================
 
-This page walks through configuring a project that uses **multiple config sets**
-to run parallel processing branches — for example, two filter frequency bands
-or two MWCS window lengths.
+This page sets up a project with several config sets, to run parallel
+processing branches: for example, two filter frequency bands or two MWCS
+window lengths.
 
 For the conceptual background, see :ref:`workflow_concepts`.
 
@@ -16,15 +16,15 @@ For the conceptual background, see :ref:`workflow_concepts`.
 
 
 Default project (one branch)
-------------------------------
+----------------------------
 
-A freshly initialised project has one config set per category:
+A new project has one config set per category:
 ``cc_1``, ``filter_1``, ``stack_1``, ``refstack_1``, ``mwcs_1``, etc.
-The whole pipeline runs as a single linear chain.
+The processing runs as a single chain of steps.
 
 
 Adding a second filter band
------------------------------
+---------------------------
 
 1. Add the band. This copies ``filter_1`` and every step after it (stack,
    refstack, MWCS, …), sets the band on the copies (filter, MWCS and wavelet
@@ -36,8 +36,8 @@ Adding a second filter band
        msnoise config check
        msnoise config show-workflow-graph
 
-2. Create the jobs and run. CC jobs compute every filter at once, so the
-   existing days are recomputed:
+2. Create the jobs and run. A cc job computes every filter at once, so the
+   existing days are computed again:
 
    .. code-block:: sh
 
@@ -53,8 +53,8 @@ Adding a second filter band
        OUTPUT/preprocess_1/cc_1/filter_2/stack_2/…
 
 
-Adding a second MWCS parameterisation
----------------------------------------
+Adding a second MWCS config set
+-------------------------------
 
 .. code-block:: sh
 
@@ -68,12 +68,12 @@ a set only after some steps (e.g. ``mwcs_dtt_2`` only after ``stack_2``), see
 
 
 Checking what was created
---------------------------
+-------------------------
 
 .. code-block:: sh
 
     msnoise config list-sets          # all categories and set numbers
-    msnoise admin                     # web UI → Parameters and Workflow pages
+    msnoise admin                     # web interface: Parameters and Workflow pages
 
 From Python:
 
@@ -86,31 +86,31 @@ From Python:
 
 
 Resetting jobs after a config change
---------------------------------------
+------------------------------------
 
-If you add a new config set after data has already been processed, reset
-the relevant steps so the new branch gets processed:
+If you add a config set after the data were processed, reset the steps it
+depends on, so that the new branch is processed:
 
 .. code-block:: sh
 
-    msnoise reset stack_1 --all      # reset all stack jobs to T
-    msnoise new_jobs --after cc      # re-propagate from cc → stack → …
+    msnoise reset stack_1 --all      # set all stack jobs back to Todo
+    msnoise new_jobs --after cc      # create the jobs again from cc downwards
 
 .. _workflow_project_yaml:
 
 Initialising from a project YAML
-----------------------------------
+--------------------------------
 
-For reproducible or paper-derived setups, the entire config topology — config
-sets, workflow links, data source, and stations — can be expressed in a single
-**project YAML** file and applied in one command::
+To reproduce a project, for example the setup of a paper, write its config
+sets, workflow links, data source and stations in one project YAML file and
+apply it with one command::
 
     msnoise db init --from-yaml myproject.yaml
 
 The project YAML uses ``category_N`` keys (not bare category names) so that
-multiple config sets of the same category are unambiguous.  Each entry may
-declare an ``after`` field (string or list) that maps directly to
-``WorkflowLink`` rows — no ALL×ALL fan-out, no manual link editing.
+several config sets of the same category are told apart. Each entry may
+have an ``after`` field (string or list). Each name in it becomes one
+workflow link: no other links are created, and you do not edit links by hand.
 
 Minimal example::
 
@@ -160,8 +160,8 @@ Minimal example::
       dtt_minlag: 5.0
       dtt_width:  30.0
 
-Only overrides need to be listed — all other parameters keep their CSV defaults.
-Unknown keys produce a warning (typo guard).
+List only the values that differ from the defaults. An unknown key gives a
+warning, to catch typos.
 
 A link can be limited to some lineages with ``via:`` (see
 :ref:`link scopes <concepts_steps_links>`)::
@@ -169,7 +169,7 @@ A link can be limited to some lineages with ``via:`` (see
     mwcs_dtt_2:
       after: mwcs_1
       via:
-        mwcs_1: [stack_2]   # the link mwcs_1 → mwcs_dtt_2 is used only after stack_2
+        mwcs_1: [stack_2]   # the link mwcs_1 to mwcs_dtt_2 is used only after stack_2
 
 Stations and data sources can be declared in the same file::
 
@@ -203,26 +203,25 @@ Or, when data are not on a public FDSN service, list stations explicitly
 
 .. note::
 
-   Two YAML schemas exist — do not confuse them:
+   There are two YAML formats. Do not confuse them:
 
-   * **Per-lineage params** (``msnoise_params_version: 1``, bare ``filter:`` keys):
-     written by :meth:`~msnoise.params.MSNoiseParams.to_yaml`, read by
+   * Lineage parameters (``msnoise_params_version: 1``, bare ``filter:``
+     keys): written by :meth:`~msnoise.params.MSNoiseParams.to_yaml`, read by
      :meth:`~msnoise.params.MSNoiseParams.from_yaml` and
-     :class:`~msnoise.results.MSNoiseResult`.  Represents one pipeline path.
+     :class:`~msnoise.results.MSNoiseResult`. It describes one lineage.
 
-   * **Project seed** (``msnoise_project_version: 1``, ``filter_1:`` keys):
-     hand-written, generated from a paper template, or exported from an
-     existing project with ``msnoise db export-yaml``.  Consumed by
-     ``msnoise db init --from-yaml``.  Represents a full project topology.
+   * Project YAML (``msnoise_project_version: 1``, ``filter_1:`` keys):
+     written by hand, from a paper template, or exported from a project with
+     ``msnoise db export-yaml``. Read by ``msnoise db init --from-yaml``. It
+     describes a whole project.
 
 See :func:`~msnoise.core.config.create_project_from_yaml` for the full import API
 and :func:`~msnoise.core.config.export_project_to_yaml` for the export API.
 
 Exporting an existing project
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The round-trip is symmetric.  To snapshot a configured project back to a
-project YAML:
+To save a configured project as a project YAML:
 
 .. code-block:: sh
 
@@ -237,10 +236,10 @@ and to rebuild it in an empty folder:
 
 .. note::
 
-   When ``--from-yaml`` detects a remote (FDSN/EIDA) DataSource **and** the
-   project has explicit ``startdate``/``enddate`` values, it interactively
-   prompts whether to bulk-download waveforms, create preprocess jobs for
-   on-the-fly streaming, or skip.  If dates are still at their default values
-   (``1970-01-01`` / ``2100-01-01``), the prompt is skipped with a warning.
-   See :ref:`fdsn_download` for the full description of both workflows.
+   When ``--from-yaml`` finds a remote (FDSN/EIDA) data source and the
+   project sets ``startdate`` and ``enddate``, it asks what to do: download
+   the waveforms first, create preprocess jobs that fetch the data on demand,
+   or skip. If the dates keep their defaults (``1970-01-01`` and
+   ``2100-01-01``), it skips the question with a warning. See
+   :ref:`fdsn_download` for both options.
 '''
