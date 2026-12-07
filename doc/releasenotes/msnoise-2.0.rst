@@ -537,6 +537,18 @@ Steps: :mod:`msnoise.s08_compute_wct`, :mod:`msnoise.s09_compute_wct_dtt`.
   along lag (were 5–12× too small). The band error accounts for the
   independent frequencies, including the scale smoothing: 0.8–0.9 of the
   scatter before, 1.0–1.1 now (0.1–2 Hz).
+- **IMPACT — decorrelated time steps are NaN.** A phase-consistency test
+  (new :confval:`wavelet_dtt.wct_pmax`, 0.05; 0: off) sets dt/t to NaN
+  when the phases of all frequencies agree with one dt/t no better than
+  those of a trace independent of the reference. Before, such days gave
+  dv/v of ±1 % with errors only 2× the usual ones. The null distribution
+  is derived from the Morlet wavelet and the smoothing (no fitted
+  constant): pure noise kept 3.5–7.0 % (0.1–8 Hz, ns 0.3–1, nt 0.1–1,
+  vpo 4–12, 10–60 s windows); SNR ≥ 0.5 kept 100 %, kept values
+  unchanged. Real data (2019, California, 0.5–2 Hz; daily stacks
+  decorrelated after the M7.1, stretching and MWCS NaN): 1-day stacks,
+  94.6 % of the pre-event days kept (all where stretching gives a value),
+  95 % of the post-event days NaN; 5-day: 99 % and 91 %.
 - New check ``wavelet_dtt.wrap``: the largest dv/v measurable before the
   phase wraps (for ``wct_fit`` ``huber`` and ``ls`` only).
 - Faster: all frequencies are smoothed at once (about 2×, same results).

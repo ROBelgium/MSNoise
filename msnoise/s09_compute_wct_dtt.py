@@ -216,6 +216,55 @@ window holds about two independent samples per frequency and any error
 estimate is poor. With the Huber fit, the error is the larger of the
 sandwich error and the least-squares one at the Huber slope. Before 2.0
 the errors were 5–12 times too small.
+
+**Decorrelated time steps.** A current trace that no longer resembles the
+reference (after a large earthquake, a broken sensor) still gives a dt/t
+at every frequency, with an error not much larger: its phases are
+independent of the reference, and smoothed noise has a coherence of about
+0.45, so neither coherence nor error flags it. The time step is kept only
+if the phases of all the frequencies fitted agree with one dt/t better
+than independent phases would. Score: the coherency
+:math:`\gamma = R\,e^{i 2\pi f \delta t}` projected on the phases of one
+dt/t,
+
+.. math::
+
+    Z(\epsilon) = \sum_f a_f \sum_j R_j \cos\big(2\pi f\, (\delta t_j - \epsilon\, t_j)\big),
+    \qquad |\epsilon| \le \epsilon_{max},
+
+:math:`a_f` the mean coherence of frequency :math:`f` over its noise level
+(:func:`~msnoise.core.signal._wct_phase_pvalue`). Its null distribution
+is derived, not fitted: for a current trace independent of the
+reference, the smoothed cross-spectrum is circular Gaussian; for white
+noise through the Morlet wavelet (:math:`\omega_0 = 6`, scale :math:`s`),
+:math:`W_x W_y^*/s` at scales :math:`s_a, s_b` has covariance
+:math:`\frac{2}{A} e^{-\omega_0^2 (s_a - s_b)^2/A} e^{-\Delta^2/A}`
+(:math:`A = s_a^2 + s_b^2`, :math:`\Delta` the lag difference); the time
+smoothing (Gaussian, sd :math:`\sqrt{2 n_t}\, s`) turns the last factor
+into :math:`(1 + 4 n_t)^{-1/2} e^{-\Delta^2/2V}`,
+:math:`V = A\,(1/2 + 2 n_t)`, and the scale smoothing sums it over the
+:math:`n_s` octaves (:func:`~msnoise.core.signal._wct_null_rho`). This
+gives the correlation :math:`\rho` of :math:`\gamma` across lags and
+frequencies, its noise coherence :math:`E_0[R^2]`, and so the variances
+of :math:`Z` and :math:`Z'` (phase correlation on noise: model and
+Monte Carlo agree within 0.01–0.04). The maximum :math:`u` of
+:math:`Z/\sigma_Z` over :math:`\epsilon` is tested with the Rice formula,
+:math:`p = Q(u) + \frac{2\epsilon_{max}}{2\pi}\frac{\sigma_{Z'}}{\sigma_Z}
+e^{-u^2/2}`. Above :confval:`wavelet_dtt.wct_pmax` (0.05), dt/t and its
+error are NaN at every frequency.
+
+Tests. Pure noise, :math:`p \le 0.05`: 3.5–7.0 % of the traces (mean
+5.9 %) over 0.1–1, 0.5–2, 2–8 Hz, :math:`n_s` 0.3–1, :math:`n_t` 0.1–1, ``wct_vpo`` 4–12, window
+10–60 s (200–600 traces each). Synthetics (30-s window, dv/v 0.1 %):
+SNR ≥ 0.5 kept 100 % at 0.1–8 Hz, SNR 0.3 60–100 %; noise-free and kept
+values unchanged. Ridgecrest 2019
+(0.5–2 Hz; after the M7.1 the daily stacks are decorrelated from the
+reference, stretching and MWCS give NaN): 1-day stacks, 94.6 % of the
+pre-event days kept (all 38 on which stretching gives a value; the 7
+rejected are on the three longest pairs, lag window 35–85 s, where
+stretching gives none), 95 % of the post-event days NaN; 5-day stacks,
+99 % kept, 91 % NaN.
+
 Kernel: :func:`msnoise.core.signal.compute_wct_dtt`.
 
 **Frequency and depth.** Lower frequencies sample deeper (surface-wave

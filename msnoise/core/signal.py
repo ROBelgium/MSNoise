@@ -954,6 +954,148 @@ def _wct_err_inflation(f, nt, fs, n):
 #: WCT dt/t (Morlet, ω0 = 6; same calibration).
 WCT_LNF_INDEPENDENT = 0.46
 
+_WCT_NULL_CACHE = {}
+
+
+def _wct_null_rho(freqs, ns_rows, nt, fs, f1, f2):
+    """Null model of the smoothed WCT cross-spectrum :math:`S` when the
+    current trace is noise independent of the reference (both white over
+    the band): :math:`S` is circular Gaussian. Morlet (:math:`\\omega_0 = 6`,
+    scale :math:`s`): :math:`W_x W_y^*/s` at rows *a*, *b* has covariance
+    :math:`\\frac{2}{A}e^{-\\omega_0^2 (s_a-s_b)^2/A} e^{-\\Delta^2/A}`,
+    :math:`A = s_a^2 + s_b^2`; the time smoothing (Gaussians of sd
+    :math:`\\sqrt{2 n_t}\\,s`) turns the last factor into
+    :math:`(1+4n_t)^{-1/2} e^{-\\Delta^2/2V}`, :math:`V = A(1/2 + 2n_t)`;
+    the scale smoothing (boxcar of *ns_rows* rows, reflected edges, as
+    :func:`smoothCFS`) sums these over rows.
+
+    Returns ``(rho, K, c1, c2)``: the correlation of :math:`S` at rows
+    *f1*, *f2* for lag differences ``k / fs``, ``k = -K..K`` (``None``
+    below 0.01), and the expected coherence :math:`E[R^2]` of each row
+    (variance of :math:`S` over the product of the smoothed powers)."""
+    key = (np.asarray(freqs, float).tobytes(), float(ns_rows), float(nt), float(fs))
+    c = _WCT_NULL_CACHE.get(key)
+    if c is None:
+        if len(_WCT_NULL_CACHE) > 16:
+            _WCT_NULL_CACHE.clear()
+        R = len(freqs)
+        sc = 1.0 / (_Morlet(6).flambda() * np.asarray(freqs, float))
+        B = np.eye(R)
+        if ns_rows > 1:
+            from scipy.ndimage import convolve1d
+            half = ns_rows / 2.0
+            k = np.arange(-int(np.ceil(half)), int(np.ceil(half)) + 1)
+            ker = np.clip(half + 0.5 - np.abs(k), 0.0, 1.0)
+            B = convolve1d(B, ker / ker.sum(), axis=0, mode="reflect")
+        A = sc[:, None] ** 2 + sc[None, :] ** 2
+        amp = 2.0 / A * np.exp(-36.0 * (sc[:, None] - sc[None, :]) ** 2 / A) \
+            / np.sqrt(1.0 + 4.0 * nt)
+        V = A * (0.5 + 2.0 * nt)
+        var = np.einsum("ra,ab,rb->r", B, amp, B)
+        coh = var / (B @ (1.0 / sc)) ** 2
+        c = _WCT_NULL_CACHE[key] = dict(B=B, amp=amp, V=V, var=var, coh=coh, pairs={})
+    pk = (f1, f2)
+    if pk not in c["pairs"]:
+        B, amp, V = c["B"], c["amp"], c["V"]
+        ia, ib = np.nonzero(B[f1])[0], np.nonzero(B[f2])[0]
+        co = (B[f1, ia][:, None] * B[f2, ib][None, :] * amp[np.ix_(ia, ib)]).ravel()
+        vv = V[np.ix_(ia, ib)].ravel()
+        K = int(np.ceil(4.0 * np.sqrt(vv.max()) * fs))
+        d = np.arange(-K, K + 1) / fs
+        rho = (np.exp(-d[:, None] ** 2 / (2 * vv[None, :])) @ co) \
+            / np.sqrt(c["var"][f1] * c["var"][f2])
+        c["pairs"][pk] = (rho if rho.max() > 0.01 else None, K)
+    return c["pairs"][pk] + (c["coh"][f1], c["coh"][f2])
+
+
+def _wct_phase_pvalue(fits, maxdtt, freqs, ns=0.6, nt=0.25, fs=1.0):
+    """p-value of the phase consistency of one time step: the probability
+    that a current trace independent of the reference agrees as well with
+    one dt/t in ``±maxdtt``.
+
+    *fits*: ``(t, delay, coh, row, idx)`` per frequency fitted (effective
+    lags, delays, coherence :math:`R^2`, row of *freqs*, lag indices).
+    Score: the coherency :math:`\\gamma = R e^{i 2\\pi f \\delta t}` (the
+    normalised cross-spectrum) projected on the phase of one dt/t,
+    :math:`Z(m) = \\sum_f a_f \\sum_i R_i \\cos 2\\pi f (\\delta t_i - m t_i)`,
+    :math:`a_f = \\overline{R^2_f}\\,/\\,E_0[R^2_f]\\,/\\sqrt{n_f E_0[R^2_f]}`
+    (:math:`n_f` lags; frequencies more coherent than noise count more,
+    about alike on noise). For an independent current trace,
+    :math:`\\gamma` is circular Gaussian with the correlation
+    :math:`\\rho` and the coherence :math:`E_0[R^2]` of
+    :func:`_wct_null_rho`, so the variances of :math:`Z(m)` and
+    :math:`Z'(m)` follow, with no free constant:
+    :math:`\\frac12 \\mathrm{Re}\\sum_{ij} c_i c_j^* \\rho_{ij}
+    \\sqrt{E_0 R_i^2\\, E_0 R_j^2}`, :math:`c_i = a_f e^{-i 2\\pi f m t_i}`
+    (:math:`\\times 2\\pi f t_i` for :math:`Z'`). The magnitude weights are
+    :math:`R` itself: a weight that is a nonlinear function of :math:`R`
+    (as :math:`\\sqrt{R^2/(1-R^2)}` of the fit) correlates with the
+    alignment of neighbouring phases and inflates the variance (×1.5 on
+    noise). The maximum :math:`u` of
+    :math:`Z/\\sigma_Z` over :math:`m` is tested with the Rice formula,
+    :math:`p = Q(u) + \\frac{2\\,maxdtt}{2\\pi}\\sqrt{\\lambda_2}\\,e^{-u^2/2}`,
+    :math:`\\lambda_2 = \\sigma_{Z'}^2/\\sigma_Z^2` at the maximum."""
+    import math
+    if not fits:
+        return np.nan
+    freqs = np.asarray(freqs, float)
+    tmax = max(np.max(np.abs(t)) for t, *_ in fits)
+    fr = [freqs[r] for *_, r, _ in fits]
+    fmin, fmax = min(fr), max(fr)
+    M = maxdtt or 0.5 / (fmin * tmax)
+    vpo = 1.0 / np.log2(freqs[0] / freqs[1]) if freqs.size > 1 else 1.0
+    terms, af = [], []
+    for t, y, coh, r, idx in fits:
+        c0 = _wct_null_rho(freqs, ns * vpo, nt, fs, r, r)[2]
+        R = np.sqrt(np.clip(np.nan_to_num(coh), 0.0, 1.0))
+        om = 2 * np.pi * freqs[r]
+        # a_f: frequencies more coherent than noise count more; ~1 on noise
+        a_f = float(np.mean(R ** 2)) / c0
+        terms.append((om * y, om * t, a_f * R / np.sqrt(len(R) * c0), r, np.asarray(idx)))
+        af.append(a_f)
+
+    def score(m):
+        return sum(np.cos(py[None, :] - m[:, None] * pt[None, :]) @ k
+                   for py, pt, k, _, _ in terms)
+
+    # grid (16 steps per wrap at fmax), then a finer one around its maximum
+    step = 1.0 / (16 * fmax * tmax)
+    grid = np.arange(-M, M + step / 2, step)
+    m0 = grid[np.argmax(score(grid))]
+    fine = np.clip(m0 + np.linspace(-step, step, 9), -M, M)
+    zf = score(fine)
+    m_hat, Zmax = fine[np.argmax(zf)], float(zf.max())
+
+    # null variance of Z and Z' at m_hat, by FFT over the lags
+    lo = min(int(idx.min()) for *_, idx in terms)
+    hi = max(int(idx.max()) for *_, idx in terms)
+    n = hi - lo + 1
+    Kmax = max(_wct_null_rho(freqs, ns * vpo, nt, fs, r, r)[1] for *_, r, _ in terms)
+    nfft = _sfft.next_fast_len(n + Kmax + 1)
+    spec = []
+    for (py, pt, k, r, idx), a_f in zip(terms, af):
+        a = np.zeros((2, n), complex)
+        ph = a_f * np.exp(1j * m_hat * pt) / np.sqrt(len(k))   # k sqrt(E0 R^2) / R
+        a[0, idx - lo] = ph
+        a[1, idx - lo] = pt * ph
+        spec.append(_sfft.fft(a, nfft, axis=1))
+    var = np.zeros(2)
+    for i in range(len(terms)):
+        for j in range(i, len(terms)):
+            rho, K, _, _ = _wct_null_rho(freqs, ns * vpo, nt, fs, terms[i][3], terms[j][3])
+            if rho is None:
+                continue
+            x = _sfft.ifft(spec[i] * np.conj(spec[j]), axis=1)
+            xd = np.concatenate([x[:, nfft - K:], x[:, :K + 1]], axis=1)
+            var += (1.0 if i == j else 2.0) * 0.5 * np.real(xd @ rho)
+    if not var[0] > 0:
+        return np.nan
+    u = Zmax / np.sqrt(var[0])
+    lam2 = max(var[1], 0.0) / var[0]
+    p = 0.5 * math.erfc(u / math.sqrt(2)) \
+        + 2 * M / (2 * np.pi) * np.sqrt(lam2) * math.exp(-u * u / 2)
+    return float(min(p, 1.0))
+
 
 def wct_independent_frequencies(fmin, fmax, ns=0.0):
     """Number of independent frequencies of a Morlet (ω0 = 6) WCT between
@@ -1086,7 +1228,7 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
                     freqmax=2.0, sides="both", nt=0.25, fit="phasor", width=0.0,
-                    kappa=None, lagmap=None):
+                    kappa=None, lagmap=None, pmax=0.05, ns=0.6):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
@@ -1126,6 +1268,26 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
         ``"huber"`` elsewhere; ``"phasor"``: fit on the phase circle (below);
         ``"huber"``: robust straight-line fit (Huber IRLS, sandwich error);
         ``"ls"``: weighted least squares.
+    :param pmax: Largest p-value of the phase-consistency test (below) for
+        the time step to be kept; 0 or ``None``: no test.
+    :param ns: Scale smoothing of the WCT (``wavelet.wct_ns_octaves``), for
+        the number of independent frequencies of the test.
+
+    **Phase-consistency test.** A current trace decorrelated from the
+    reference (the medium changed beyond recognition, a broken station)
+    gives phases independent of the reference: every fit still returns a
+    dt/t, and its error is not much larger. The test asks whether the
+    phases of all the frequencies fitted agree with one dt/t within
+    ±*maxdtt* better than such phases would
+    (:func:`_wct_phase_pvalue`); if not (p > *pmax*), dt/t and its error
+    are NaN at every frequency. Coherence alone does not separate the two
+    cases (smoothed noise has a coherence of ~0.45). The null distribution
+    is derived from the wavelet and the smoothing (:func:`_wct_null_rho`),
+    with no fitted constant. Pure noise kept 3.5–7.0 % at *pmax* 0.05
+    (0.1–8 Hz, ns 0.3–1, nt 0.1–1, vpo 4–12, 10–60 s windows); SNR ≥ 0.5
+    kept 100 %. Ridgecrest 2019, 1-day stacks: 94.6 % of the pre-event days
+    kept (all those where stretching gives a value), 95 % of the
+    decorrelated post-event days NaN (5-day: 99 %, 91 %).
 
     **Phasor fit.** The WCT delay is a phase, :math:`\\delta t = \\phi / 2\\pi f`,
     known modulo one period. A straight-line fit of :math:`\\delta t` against
@@ -1234,6 +1396,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     wf[np.where(reject)] = 0
 
     problematic_freqs = []
+    fits = []          # inputs of the phase-consistency test
     for ii, ifreq in enumerate(inx[0]):
         period = 1.0 / freqs[ifreq]
         # one period after lag_min: the wavelet (about one period long)
@@ -1294,6 +1457,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
                 # correlated samples: n fitted, n / (tau fs) independent
                 infl = _wct_err_inflation(freqs[ifreq], nt, fs_t, float(len(sel)))
                 dvv[ii], err[ii] = m, em * infl
+                fits.append((tt_, yy_, np.real(np.asarray(Wcoh[ifreq]))[sel], ifreq, sel))
             else:
                 dvv[ii], err[ii] = np.nan, np.nan
         else:
@@ -1304,6 +1468,13 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
             f"consider adjusting min_nonzero={min_nonzero}, mincoh={mincoh}, "
             f"maxdtt={maxdtt}, coda_cycles={coda_cycles}"
         )
+    if pmax and fits:
+        p = _wct_phase_pvalue(fits, maxdtt, freqs, ns, nt, fs_t)
+        if not p <= pmax:
+            logger.debug(f"WCT phases not consistent with one dt/t "
+                         f"(p = {p:.2g} > {pmax}): decorrelated, NaN")
+            dvv[:] = np.nan
+            err[:] = np.nan
     return dvv, err, wf
 
 
