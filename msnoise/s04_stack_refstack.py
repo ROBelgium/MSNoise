@@ -104,7 +104,8 @@ from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, build_ref_datelist, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling, refstack_needs_recompute)
 import xarray as xr
 from .core.signal import validate_stack_data, stack as _stack
-from .core.io import xr_load_ccf_for_stack, xr_save_ref
+from .core.io import ccf_common_times, xr_load_ccf_for_stack, xr_save_ref
+from .core.rotation import rotation_base_comps
 from .core.signal import wiener_filt
 
 
@@ -232,6 +233,7 @@ def main(loglevel="INFO"):
             components_to_compute = params.cc.components_to_compute
 
         n_invalid = 0
+        _common_cache = {}
         # flow: ? each component
         for components in components_to_compute:
             logger.info(
@@ -240,12 +242,21 @@ def main(loglevel="INFO"):
             )
 
             start, end, datelist = build_ref_datelist(params)
+            # rotation on: only the windows present on all nine Z/E/N pairs
+            _rot = rotation_base_comps(params, components_to_compute)
+            keep = None
+            if components in _rot:
+                _key = (tuple(str(d) for d in datelist),)
+                if _common_cache.get("key") != _key:     # once per pair and days
+                    _common_cache.update(key=_key, times=ccf_common_times(
+                        params.global_.output_folder, lineage_names_cc, sta1, sta2, _rot, datelist))
+                keep = _common_cache["times"]
 
             # flow: Read the daily (or per-window) CCFs between ref_begin and ref_end
             if params.cc.keep_all:
                 c = xr_load_ccf_for_stack(
                     params.global_.output_folder, lineage_names_cc,
-                    sta1, sta2, components, datelist,
+                    sta1, sta2, components, datelist, keep_times=keep,
                 )
             else:
                 logger.warning(
@@ -254,7 +265,7 @@ def main(loglevel="INFO"):
                 )
                 c = xr_load_ccf_for_stack(
                     params.global_.output_folder, lineage_names_cc,
-                    sta1, sta2, components, datelist,
+                    sta1, sta2, components, datelist, keep_times=keep,
                 )
 
             is_valid, message = validate_stack_data(c, "reference")

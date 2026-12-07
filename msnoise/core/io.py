@@ -460,7 +460,8 @@ def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_netw
     return ds.REF
 
 
-def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, dates):
+def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, dates,
+                          keep_times=None):
     """Load per-day CCF data for stacking — the higher-level replacement for ``get_results_all``.
 
     Reads the daily CCF NetCDF files written by :func:`~msnoise.s03_compute_no_rotation`
@@ -483,6 +484,9 @@ def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, d
     :param station2: Second station SEED id ``NET.STA.LOC``.
     :param components: Component pair string e.g. ``"ZZ"``.
     :param dates: Iterable of ``datetime.date`` or ISO date strings.
+    :param keep_times: Optional array of ``datetime64``: keep only these
+        rows (the windows common to all Z/E/N components, for rotation; see
+        :func:`ccf_common_times`).
     :returns: :class:`xarray.Dataset` with variable ``CCF`` and dims
         ``(times, taxis)``, sorted by ``times``.  Empty Dataset if no data found.
     """
@@ -556,6 +560,13 @@ def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, d
     all_data = np.concatenate(data_list, axis=0)
     del data_list
 
+    if keep_times is not None:
+        keep = np.isin(all_times.astype("datetime64[ns]"),
+                       np.asarray(keep_times, dtype="datetime64[ns]"))
+        all_times, all_data = all_times[keep], all_data[keep]
+        if not len(all_times):
+            return xr.Dataset()
+
     # Sort by time (stable to preserve intra-day window order)
     order = np.argsort(all_times, kind="stable")
     all_times = all_times[order]
@@ -566,6 +577,45 @@ def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, d
         {"CCF": (["times", "taxis"], all_data)},
         coords={"times": all_times, "taxis": taxis_vals},
     )
+
+
+def ccf_common_times(root, lineage_names, station1, station2, components_list, dates):
+    """Times of the CCF windows (``keep_all``) or days (``keep_days``) present
+    for every component of *components_list*, read from the file coordinates
+    only (no data).
+
+    Rotation combines the nine Z/E/N components linearly: their stacks must
+    average the same windows, or a gap on one component (e.g. E down for a
+    day) makes the rotated tensor mix different time spans.
+
+    :returns: sorted ``datetime64[ns]`` array (empty if none in common).
+    """
+    cc_idx = next((i for i, n in enumerate(lineage_names) if n.startswith("cc_")), None)
+    if cc_idx is None or cc_idx + 1 >= len(lineage_names):
+        return np.array([], dtype="datetime64[ns]")
+    cc_lineage, filter_step = lineage_names[:cc_idx + 1], lineage_names[cc_idx + 1]
+    common = None
+    for comp in components_list:
+        times = []
+        base = os.path.join(root, *cc_lineage, filter_step, "_output")
+        for date in dates:
+            ds_ = date if isinstance(date, str) else date.strftime('%Y-%m-%d')
+            fn = os.path.join(base, "all", comp, f"{station1}_{station2}", f"{ds_}.nc")
+            if os.path.isfile(fn):
+                try:
+                    with xr.open_dataset(fn) as ds:
+                        times.append(ds["times"].values.astype("datetime64[ns]"))
+                except OSError:
+                    pass
+                continue
+            fn = os.path.join(base, "daily", comp, f"{station1}_{station2}", f"{ds_}.nc")
+            if os.path.isfile(fn):
+                times.append(np.array([np.datetime64(pd.Timestamp(ds_), "ns")]))
+        t = np.unique(np.concatenate(times)) if times else np.array([], dtype="datetime64[ns]")
+        common = t if common is None else np.intersect1d(common, t)
+        if not len(common):
+            break
+    return common if common is not None else np.array([], dtype="datetime64[ns]")
 
 
 def xr_open_ccf_mfdataset(root, lineage_names, station1, station2, components, dates,

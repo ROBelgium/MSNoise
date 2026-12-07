@@ -251,7 +251,8 @@ import xarray as xr
 from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.signal import validate_stack_data, rolling_mean_nan, rolling_stack
-from .core.io import xr_load_ccf_for_stack, xr_save_ccf
+from .core.io import ccf_common_times, xr_load_ccf_for_stack, xr_save_ccf
+from .core.rotation import rotation_base_comps
 from .core.signal import wiener_filt
 
 
@@ -343,6 +344,7 @@ def main(stype, loglevel="INFO"):
         else:
             components_to_compute = params.cc.components_to_compute
 
+        _common_cache = {}
         # flow: ? each component
         for components in components_to_compute:
             logger.info('Processing %s-%s MOV stack' % (pair, components))
@@ -412,6 +414,16 @@ def main(stype, loglevel="INFO"):
             del gaps   # gap index only needed during build above
             del wiener_extra_days  # only needed during gap-padding build above
 
+            # rotation on: only the windows present on all nine Z/E/N pairs,
+            # so that the rotated tensor combines the same time spans
+            _rot = rotation_base_comps(params, components_to_compute)
+            keep = None
+            if components in _rot:
+                _key = (tuple(str(d) for d in all_days),)
+                if _common_cache.get("key") != _key:     # once per pair and days
+                    _common_cache.update(key=_key, times=ccf_common_times(
+                        params.global_.output_folder, lineage_names, sta1, sta2, _rot, all_days))
+                keep = _common_cache["times"]
             # flow: Read the daily (or per-window, keep_all) CCFs
             if params.cc.keep_all:
                 # Always use the eager loader (P14 path): opens each file once,
@@ -422,7 +434,8 @@ def main(stype, loglevel="INFO"):
                 # slower in practice despite lower peak RAM.
                 _t0 = time.time()
                 c = xr_load_ccf_for_stack(params.global_.output_folder, lineage_names,
-                                          sta1, sta2, components, all_days)
+                                          sta1, sta2, components, all_days,
+                                          keep_times=keep)
                 logger.debug(f"  [timing] load CCF ({len(all_days)} days): {time.time()-_t0:.2f}s")
                 if not len(c):
                     logger.warning("No data found for %s-%s" % (sta1, sta2))
@@ -442,7 +455,8 @@ def main(stype, loglevel="INFO"):
                                "falling back to keep_days daily stacks")
                 _t0 = time.time()
                 c = xr_load_ccf_for_stack(params.global_.output_folder, lineage_names,
-                                          sta1, sta2, components, all_days)
+                                          sta1, sta2, components, all_days,
+                                          keep_times=keep)
                 if not len(c):
                     logger.warning("No data found for %s-%s" % (sta1, sta2))
                     continue
