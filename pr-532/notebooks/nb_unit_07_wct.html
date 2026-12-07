@@ -76,6 +76,7 @@
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
@@ -474,7 +475,7 @@ Covariance issues at 0.10-0.12 Hz: consider adjusting min_nonzero=0.1, mincoh=0.
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo  8, ns 0.25 octave:  28 frequencies,   637 ms/trace, slope 1.18, RMS 0.168 %
+vpo  8, ns 0.25 octave:  28 frequencies,   901 ms/trace, slope 1.18, RMS 0.168 %
 </pre></div></div>
 </div>
 <div class="nboutput docutils container">
@@ -490,7 +491,7 @@ Covariance issues at 0.10-0.11 Hz: consider adjusting min_nonzero=0.1, mincoh=0.
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo  8, ns 0.60 octave:  28 frequencies,   638 ms/trace, slope 1.19, RMS 0.163 %
+vpo  8, ns 0.60 octave:  28 frequencies,   903 ms/trace, slope 1.19, RMS 0.163 %
 </pre></div></div>
 </div>
 <div class="nboutput docutils container">
@@ -506,7 +507,7 @@ Covariance issues at 0.10-0.13 Hz: consider adjusting min_nonzero=0.1, mincoh=0.
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo 12, ns 0.25 octave:  41 frequencies,   936 ms/trace, slope 1.16, RMS 0.170 %
+vpo 12, ns 0.25 octave:  41 frequencies,  1315 ms/trace, slope 1.16, RMS 0.170 %
 </pre></div></div>
 </div>
 <div class="nboutput docutils container">
@@ -522,7 +523,7 @@ Covariance issues at 0.10-0.11 Hz: consider adjusting min_nonzero=0.1, mincoh=0.
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo 12, ns 0.60 octave:  41 frequencies,   966 ms/trace, slope 1.18, RMS 0.163 %
+vpo 12, ns 0.60 octave:  41 frequencies,  1310 ms/trace, slope 1.18, RMS 0.163 %
 </pre></div></div>
 </div>
 <div class="nboutput docutils container">
@@ -538,7 +539,7 @@ Covariance issues at 0.10-0.13 Hz: consider adjusting min_nonzero=0.1, mincoh=0.
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo 24, ns 0.25 octave:  81 frequencies,  1836 ms/trace, slope 1.16, RMS 0.171 %
+vpo 24, ns 0.25 octave:  81 frequencies,  2586 ms/trace, slope 1.16, RMS 0.171 %
 </pre></div></div>
 </div>
 <div class="nboutput docutils container">
@@ -554,7 +555,7 @@ Covariance issues at 0.10-0.12 Hz: consider adjusting min_nonzero=0.1, mincoh=0.
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo 24, ns 0.60 octave:  81 frequencies,  1838 ms/trace, slope 1.18, RMS 0.163 %
+vpo 24, ns 0.60 octave:  81 frequencies,  2583 ms/trace, slope 1.18, RMS 0.163 %
 </pre></div></div>
 </div>
 <p>Slope and RMS do not change with <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> (beyond the noise): the band holds about <span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.46\)</span> independent frequencies whatever the grid, and more points per octave only cost time and storage. A wider scale smoothing gives a smoother dv/v(f) with fewer independent frequencies. Earlier versions used a 100-point linear grid: as accurate, 4–7× slower, and its band average weighted the high frequencies (more points per octave there), which lowered the scatter at high SNR; on
@@ -646,7 +647,7 @@ decorrelate. Below, dv/v = 3 % over a 40-period window (<code class="docutils li
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 20:06.
+      <span class="lastupdated">Last updated on 2026-12-07 21:15.
       </span></p>
   </div>
 

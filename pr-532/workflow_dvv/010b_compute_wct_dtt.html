@@ -90,6 +90,7 @@
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
@@ -202,7 +203,7 @@ is made by the <a class="reference internal" href="009_compute_dvv.html#step-dvv
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-31a624f7652164fe6336b2d57ee952a08bd0f818.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-f654e6b24d9e3f872a74086435207e795c57148a.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt); Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -248,12 +249,11 @@ used at every frequency; <code class="docutils literal notranslate"><span class=
 0.5\)</span>), the Huber fit below elsewhere.</p>
 <p>Noise wraps phases too: at low coherence some phases cross <span class="math notranslate nohighlight">\(\pm\pi\)</span>,
 and a straight-line fit of the wrapped delays is pulled towards zero. On
-synthetics at 0.1–1 Hz, SNR 1 (three coda realisations, 200 traces each),
-the Huber fit recovered 0.75–0.84 of the dv/v, this fit 0.87–0.88; at SNR
-0.5, 0.48–0.55 against 0.61–0.64, with the same scatter. At SNR 2 and above
-both agree. On real 1-day stacks with a known dv/v added (0.5–2 Hz) it
-recovered 0.99, Huber 0.88. Some attenuation remains at low SNR (MWCS:
-about 0.9 at SNR 1). dt/t maximises</p>
+synthetics at 0.5–2 Hz (dv/v 0.1 %, the same noise for +dv/v and −dv/v),
+this fit recovered 1.00 of the dv/v at SNR 0.5 and 1, the Huber fit 0.92
+and 0.99 (scatter 0.10 % and 0.087 % at SNR 0.5). On real 1-day stacks with
+a known dv/v added (0.5–2 Hz) it recovered 0.99, Huber 0.88. See <em>Low SNR</em>
+below for what remains. dt/t maximises</p>
 <div class="math notranslate nohighlight">
 \[J(\epsilon) = \sum_j w_j^2 \cos\big(2\pi f\, (\delta t_j - \epsilon\, t_j)\big),
 \qquad |\epsilon| \le \epsilon_{max},\]</div>
@@ -276,6 +276,58 @@ avoids them. The
 error is the sandwich estimate (scatter of the score over the curvature of
 <span class="math notranslate nohighlight">\(J\)</span>). Delays of more than 1–2 periods decorrelate the waveforms: the
 coherence, not the fit, then limits the measurement.</p>
+<p><strong>Low SNR.</strong> Measured / true dv/v with the defaults (<code class="docutils literal notranslate"><span class="pre">phasor</span></code>, band
+median), on synthetic codas (dv/v 0.1 %, noise in the current only, SNR =
+std(coda) / std(noise) in the lag window, the same noise for +dv/v and
+−dv/v; 4–8 codas × 100–150 traces, ±0.01):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>band (Hz)</p></th>
+<th class="head"><p>SNR 0.5</p></th>
+<th class="head"><p>1</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>5</p></th>
+<th class="head"><p>no noise</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0.1–1</p></td>
+<td><p>0.89</p></td>
+<td><p>0.97</p></td>
+<td><p>0.99</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.5–2</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+</tr>
+<tr class="row-even"><td><p>2–8</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+<td><p>1.00</p></td>
+</tr>
+</tbody>
+</table>
+<p>At a given noise, the phase of a point follows a dv/v only partly (as the
+phase of a noisy phasor, <span class="math notranslate nohighlight">\(1 - e^{-\rho}\)</span> on average, <span class="math notranslate nohighlight">\(\rho\)</span> the
+signal-to-noise power): paired (+/−) response 0.99 at <span class="math notranslate nohighlight">\(R^2 &gt; 0.9\)</span>,
+0.95 at 0.85, 0.79 at 0.75, 0.62 at 0.65, 0.47 at 0.55 (0.5–2 Hz). Over
+many noise draws the phases are still unbiased on the circle, and the
+phasor fit, which needs no unwrapping, keeps that as long as its search
+range is wide compared with the scatter of dt/t. At 0.1–1 Hz it is not:
+at the lowest frequencies the window holds few periods, dt/t scatters by
+about <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a>, and the maxima beyond it are NaN,
+a cut symmetric about zero, not about the true value. With <code class="docutils literal notranslate"><span class="pre">wct_maxdtt</span></code>
+0.1: 0.99 and 1.00 at SNR 0.5 and 1, but 28 % and 9 % more scatter and
+errors 0.76 of it. No correction is applied: keep <code class="docutils literal notranslate"><span class="pre">wct_maxdtt</span></code> well above
+the expected dv/v, and at SNR below 1 read low-frequency dv/v amplitudes
+as about 0.9 of the true ones. MWCS: <a class="reference internal" href="008_compute_dtt.html#step-mwcs-dtt"><span class="std std-ref">MWCS dt/t: dv/v from the MWCS delays</span></a>.</p>
 <p><strong>Straight-line fits.</strong> <code class="docutils literal notranslate"><span class="pre">huber</span></code> or <code class="docutils literal notranslate"><span class="pre">ls</span></code>: at each frequency, through the
 origin, with <span class="math notranslate nohighlight">\(w\)</span> as inverse standard deviations (as the MWCS fit);
 <code class="docutils literal notranslate"><span class="pre">huber</span></code> repeats the fit below with the weights multiplied by the Huber
@@ -339,7 +391,7 @@ from deeper changes, which is the point of the wavelet method
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 20:06.
+      <span class="lastupdated">Last updated on 2026-12-07 21:15.
       </span></p>
   </div>
 
