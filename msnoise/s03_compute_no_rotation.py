@@ -144,7 +144,9 @@ is kept (:func:`~msnoise.core.compute.whiten2`):
 with :math:`T[k]` = 1 in the filter band, a :math:`\cos^2` taper over 10 %
 of the band width on each side (at least 3 bins), 0 outside. The taper is
 narrow for narrow bands at low frequency: its side lobes then last a few
-periods. :confval:`cc.whitening_type` sets the shape:
+periods (0.1–0.2 Hz: 5 % of the peak 5–10 periods after it, so the direct
+waves leak into a coda window starting 20–50 s later; use ``HANN`` or a
+band of more than an octave). :confval:`cc.whitening_type` sets the shape:
 
 ``B`` (default)
     as above, :math:`|\tilde{X}| = T`;
