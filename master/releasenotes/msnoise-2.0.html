@@ -270,6 +270,10 @@ to zero. Huber elsewhere. Synthetics 2–8 Hz, 60-period window, dv/v 1 %:
 0.98–1.00 (Huber ~0); Ridgecrest 1-day CC injection: 0.98 (Huber 0.89).
 The <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code> check applies to <code class="docutils literal notranslate"><span class="pre">huber</span></code>/<code class="docutils literal notranslate"><span class="pre">ls</span></code> only. The WCT
 time smoothing no longer wraps +maxlag onto −maxlag (zero padding).</p></li>
+<li><p><strong>Fixes from a code review</strong>: the network weighted mean no longer counts
+a pair without dv/v as 0; Lanczos resampling uses 20 lobes (was 1: ~13 %
+error and aliases at 50 → 20 Hz); MULTIPLEX archives are read again (the
+station filter compared <code class="docutils literal notranslate"><span class="pre">NET.STA</span></code> with <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code>).</p></li>
 <li><p><strong>Autocorrelations</strong> (IMPACT on AC results): PCC by default
 (<code class="docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code>). The cross-correlation
 band-pass is order 4 (was 8, whose ringing made a deterministic AC coda).</p></li>
@@ -401,7 +405,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 03:28.
+      <span class="lastupdated">Last updated on 2026-12-07 03:49.
       </span></p>
   </div>
 

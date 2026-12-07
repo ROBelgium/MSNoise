@@ -118,6 +118,10 @@ Highlights
   0.98–1.00 (Huber ~0); Ridgecrest 1-day CC injection: 0.98 (Huber 0.89).
   The ``wavelet_dtt.wrap`` check applies to ``huber``/``ls`` only. The WCT
   time smoothing no longer wraps +maxlag onto −maxlag (zero padding).
+- **Fixes from a code review**: the network weighted mean no longer counts
+  a pair without dv/v as 0; Lanczos resampling uses 20 lobes (was 1: ~13 %
+  error and aliases at 50 → 20 Hz); MULTIPLEX archives are read again (the
+  station filter compared ``NET.STA`` with ``NET.STA.LOC``).
 - **Autocorrelations** (IMPACT on AC results): PCC by default
   (``cc_type_single_station_AC``). The cross-correlation
   band-pass is order 4 (was 8, whose ringing made a deterministic AC coda).

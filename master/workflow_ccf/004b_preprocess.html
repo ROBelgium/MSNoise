@@ -219,7 +219,7 @@ the division away from the frequencies where <span class="math notranslate nohig
 output is ground velocity (m/s, ObsPy’s default), whatever the sensor.</p>
 <p>The days are written as <code class="docutils literal notranslate"><span class="pre">float32</span></code> MiniSEED.</p>
 <figure class="align-center" id="id3">
-<div class="graphviz"><object data="../_images/graphviz-933f0bf72939fc85c1e6b7deae0fdd25c8fec340.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-40366eb866fe6b360307078951525f630c9b1bcd.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s02_preprocessing.main: next day with jobs To do; Claim the day's jobs (one per station), mark them In progress; Load the instrument responses (remove_response); each data source; remote source (FDSN / EIDA)?; Fetch and preprocess with get_waveforms_bulk (one retry on connection loss); msnoise.core.preprocessing.preprocess; Write one MiniSEED per station; Mark jobs Done (Failed: station missing), create the cc jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -227,7 +227,7 @@ output is ground velocity (m/s, ObsPy’s default), whatever the sensor.</p>
 </figcaption>
 </figure>
 <figure class="align-center" id="id4">
-<div class="graphviz"><object data="../_images/graphviz-3f935424b0aacbbac930bc1855c41b96e19ce6d5.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-0dd687aa8068625e12fe3331de89b2a5b1a9628f.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.core.preprocessing.apply_preprocessing_to_stream: Shift each trace onto the sample grid (fraction of a sample, in the frequency domain); gaps?; Interpolate gaps up to preprocess_max_gap, keep longer ones; Drop traces below cc_sampling_rate or shorter than 4 tapers; detrend and taper the others; High-pass (preprocess_highpass); sampling rate != cc_sampling_rate?; Low-pass (preprocess_lowpass), then Resample, Decimate or Lanczos (resampling_method); Shift again onto the cc_sampling_rate grid; remove_response?; Remove the instrument response (response_prefilt)</p></object></div>
 <figcaption>
 <p><span class="caption-text">What is done to the traces of each station (local and FDSN).</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
@@ -259,7 +259,7 @@ traces of the day.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 03:28.
+      <span class="lastupdated">Last updated on 2026-12-07 03:49.
       </span></p>
   </div>
 
