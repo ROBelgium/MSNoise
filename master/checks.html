@@ -370,8 +370,16 @@ at run time.</p>
 <li><p><strong>warning</strong> — stretching_max … (fraction): typical values are 0.005–0.05. <em>Fix:</em> Use e.g. 0.02.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">stretching.nsteps</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — Stretching step … % is more than a tenth of the peak half width (… %): dv/v is quantised. <em>Fix:</em> Use stretching_nsteps ≥ ….</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stretching.periods</span></code></dt><dd><ul class="simple">
 <li><p><strong>info</strong> — stretching_width … s holds … periods of the filter freqmin … Hz: few cycles, a large dv/v error. <em>Fix:</em> Use stretching_width ≥ … s if the coda is above the noise there.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">stretching.resolution</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — The correlation peak is about ±… % wide (half width; band …–… Hz, lags …–… s), wider than the search range ±… %: the maximum often lands on the edges (NaN) and dv/v is poorly resolved. <em>Fix:</em> Raise stretching_max to ≥ …, or use later / longer lag windows or a higher band.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet.band</span></code></dt><dd><ul class="simple">
@@ -520,7 +528,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-06 23:50.
+      <span class="lastupdated">Last updated on 2026-12-07 00:54.
       </span></p>
   </div>
 
