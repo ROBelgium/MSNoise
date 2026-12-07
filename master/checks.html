@@ -329,7 +329,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">refstack.dates</span></code></dt><dd><ul class="simple">
-<li><p><strong>error</strong> — ref_begin/ref_end must be dates (YYYY-MM-DD) or negative integers, got …/…. <em>Fix:</em> Fix the dates.</p></li>
+<li><p><strong>error</strong> — ref_begin/ref_end must be dates (YYYY-MM-DD), negative integers or negative time spans, got …/…. <em>Fix:</em> Fix the dates.</p></li>
 <li><p><strong>error</strong> — ref_begin … is after ref_end …. <em>Fix:</em> Swap them.</p></li>
 </ul>
 </dd>
@@ -338,13 +338,16 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">refstack.rolling</span></code></dt><dd><ul class="simple">
-<li><p><strong>error</strong> — ref_begin … &gt; ref_end …. <em>Fix:</em> Swap them.</p></li>
-<li><p><strong>error</strong> — Rolling reference needs two integers, got ref_begin=…, ref_end=…. <em>Fix:</em> Use e.g. ref_begin=-5, ref_end=-1.</p></li>
+<li><p><strong>error</strong> — … <em>Fix:</em> Use e.g. ref_begin=-5, ref_end=-1 (windows) or ref_begin=-5D, ref_end=-1D (time spans).</p></li>
 <li><p><strong>warning</strong> — ref_end=… would include the current window; it is read as -1. <em>Fix:</em> Use ref_end=-1.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">refstack.rolling_empty</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — Moving stack …/…: the rolling reference … … … holds no window (step …). <em>Fix:</em> Widen it to at least one step (…).</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">refstack.rolling_overlap</span></code></dt><dd><ul class="simple">
-<li><p><strong>warning</strong> — Moving stack …/…: the … previous windows share days with the current one, so the rolling reference (ref_end=…) contains the current data and damps dv/v. <em>Fix:</em> Use ref_end ≤ ….</p></li>
+<li><p><strong>warning</strong> — Moving stack …/…: the … previous windows share days with the current one, so the rolling reference (ref_end=…) contains the current data and damps dv/v. <em>Fix:</em> …</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">refstack.rolling_short</span></code></dt><dd><ul class="simple">
@@ -528,7 +531,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:38.
+      <span class="lastupdated">Last updated on 2026-12-07 01:57.
       </span></p>
   </div>
 

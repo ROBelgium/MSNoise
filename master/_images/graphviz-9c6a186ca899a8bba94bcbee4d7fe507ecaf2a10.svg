@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s04_stack_refstack.py:111&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s04_stack_refstack.py:119&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="199.68,-751.57 149.76,-777.1 49.92,-777.1 0,-751.57 49.92,-726.05 149.76,-726.05 199.68,-751.57"/>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-754.82" font-family="Helvetica,sans-Serif" font-size="10.00">next batch To do (one</text>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-742.07" font-family="Helvetica,sans-Serif" font-size="10.00">pair, a set of days)</text>
@@ -46,7 +46,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s04_stack_refstack.py:115&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s04_stack_refstack.py:123&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M246.73,-692.8C246.73,-692.8 134.95,-692.8 134.95,-692.8 128.95,-692.8 122.95,-686.8 122.95,-680.8 122.95,-680.8 122.95,-668.8 122.95,-668.8 122.95,-662.8 128.95,-656.8 134.95,-656.8 134.95,-656.8 246.73,-656.8 246.73,-656.8 252.73,-656.8 258.73,-662.8 258.73,-668.8 258.73,-668.8 258.73,-680.8 258.73,-680.8 258.73,-686.8 252.73,-692.8 246.73,-692.8"/>
 <text xml:space="preserve" text-anchor="middle" x="190.84" y="-678.05" font-family="Helvetica,sans-Serif" font-size="10.00">Claim the batch, mark it</text>
 <text xml:space="preserve" text-anchor="middle" x="190.84" y="-665.3" font-family="Helvetica,sans-Serif" font-size="10.00">In progress</text>
@@ -63,7 +63,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s04_stack_refstack.py:142&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s04_stack_refstack.py:150&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="199.84,-633.8 115.11,-615.8 199.84,-597.8 284.58,-615.8 199.84,-633.8"/>
 <text xml:space="preserve" text-anchor="middle" x="199.84" y="-612.67" font-family="Helvetica,sans-Serif" font-size="10.00">rolling reference?</text>
 </a>
@@ -78,7 +78,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s04_stack_refstack.py:150&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s04_stack_refstack.py:158&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M239.61,-542.54C239.61,-542.54 136.08,-542.54 136.08,-542.54 130.08,-542.54 124.08,-536.54 124.08,-530.54 124.08,-530.54 124.08,-510.53 124.08,-510.53 124.08,-504.53 130.08,-498.53 136.08,-498.53 136.08,-498.53 239.61,-498.53 239.61,-498.53 245.61,-498.53 251.61,-504.53 251.61,-510.53 251.61,-510.53 251.61,-530.54 251.61,-530.54 251.61,-536.54 245.61,-542.54 239.61,-542.54"/>
 <text xml:space="preserve" text-anchor="middle" x="187.84" y="-530.16" font-family="Helvetica,sans-Serif" font-size="10.00">Nothing to write: mark</text>
 <text xml:space="preserve" text-anchor="middle" x="187.84" y="-517.41" font-family="Helvetica,sans-Serif" font-size="10.00">Done, create the dv/v</text>
@@ -96,7 +96,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s04_stack_refstack.py:162&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s04_stack_refstack.py:170&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="408.84,-564.55 273.81,-520.54 408.84,-476.53 543.87,-520.54 408.84,-564.55"/>
 <text xml:space="preserve" text-anchor="middle" x="408.84" y="-530.16" font-family="Helvetica,sans-Serif" font-size="10.00">no new day inside</text>
 <text xml:space="preserve" text-anchor="middle" x="408.84" y="-517.41" font-family="Helvetica,sans-Serif" font-size="10.00">ref_begin…ref_end (REF</text>
@@ -120,7 +120,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s04_stack_refstack.py:188&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s04_stack_refstack.py:196&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M368.86,-443.28C368.86,-443.28 296.83,-443.28 296.83,-443.28 290.83,-443.28 284.83,-437.28 284.83,-431.28 284.83,-431.28 284.83,-419.28 284.83,-419.28 284.83,-413.28 290.83,-407.28 296.83,-407.28 296.83,-407.28 368.86,-407.28 368.86,-407.28 374.86,-407.28 380.86,-413.28 380.86,-419.28 380.86,-419.28 380.86,-431.28 380.86,-431.28 380.86,-437.28 374.86,-443.28 368.86,-443.28"/>
 <text xml:space="preserve" text-anchor="middle" x="332.84" y="-428.53" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done (REF</text>
 <text xml:space="preserve" text-anchor="middle" x="332.84" y="-415.78" font-family="Helvetica,sans-Serif" font-size="10.00">unchanged)</text>
@@ -137,7 +137,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s04_stack_refstack.py:227&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s04_stack_refstack.py:235&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="535,-425.28 501.92,-443.28 435.76,-443.28 402.68,-425.28 435.76,-407.28 501.92,-407.28 535,-425.28"/>
 <text xml:space="preserve" text-anchor="middle" x="468.84" y="-422.15" font-family="Helvetica,sans-Serif" font-size="10.00">each component</text>
 </a>
@@ -159,7 +159,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s04_stack_refstack.py:236&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s04_stack_refstack.py:244&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M329.23,-364.77C329.23,-364.77 202.45,-364.77 202.45,-364.77 196.45,-364.77 190.45,-358.77 190.45,-352.77 190.45,-352.77 190.45,-332.76 190.45,-332.76 190.45,-326.76 196.45,-320.76 202.45,-320.76 202.45,-320.76 329.23,-320.76 329.23,-320.76 335.23,-320.76 341.23,-326.76 341.23,-332.76 341.23,-332.76 341.23,-352.77 341.23,-352.77 341.23,-358.77 335.23,-364.77 329.23,-364.77"/>
 <text xml:space="preserve" text-anchor="middle" x="265.84" y="-352.39" font-family="Helvetica,sans-Serif" font-size="10.00">Read the daily (or</text>
 <text xml:space="preserve" text-anchor="middle" x="265.84" y="-339.64" font-family="Helvetica,sans-Serif" font-size="10.00">per&#45;window) CCFs between</text>
@@ -177,7 +177,7 @@
 <!-- n13 -->
 <g id="node15" class="node">
 <title>n13</title>
-<g id="a_node15"><a xlink:title="(None, &#39;s04_stack_refstack.py:314&#39;)">
+<g id="a_node15"><a xlink:title="(None, &#39;s04_stack_refstack.py:322&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="481.84,-374.03 363.31,-342.77 481.84,-311.51 600.37,-342.77 481.84,-374.03"/>
 <text xml:space="preserve" text-anchor="middle" x="481.84" y="-346.02" font-family="Helvetica,sans-Serif" font-size="10.00">no valid data for any</text>
 <text xml:space="preserve" text-anchor="middle" x="481.84" y="-333.27" font-family="Helvetica,sans-Serif" font-size="10.00">component?</text>
@@ -194,7 +194,7 @@
 <!-- n9 -->
 <g id="node11" class="node">
 <title>n9</title>
-<g id="a_node11"><a xlink:title="(None, &#39;s04_stack_refstack.py:267&#39;)">
+<g id="a_node11"><a xlink:title="(None, &#39;s04_stack_refstack.py:275&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="265.84,-278.26 209.55,-260.26 265.84,-242.26 322.13,-260.26 265.84,-278.26"/>
 <text xml:space="preserve" text-anchor="middle" x="265.84" y="-257.13" font-family="Helvetica,sans-Serif" font-size="10.00">wienerfilt?</text>
 </a>
@@ -209,7 +209,7 @@
 <!-- n10 -->
 <g id="node12" class="node">
 <title>n10</title>
-<g id="a_node12"><a xlink:title="(None, &#39;s04_stack_refstack.py:269&#39;)">
+<g id="a_node12"><a xlink:title="(None, &#39;s04_stack_refstack.py:277&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M217.36,-209.01C217.36,-209.01 130.33,-209.01 130.33,-209.01 124.33,-209.01 118.33,-203.01 118.33,-197.01 118.33,-197.01 118.33,-185.01 118.33,-185.01 118.33,-179.01 124.33,-173.01 130.33,-173.01 130.33,-173.01 217.36,-173.01 217.36,-173.01 223.36,-173.01 229.36,-179.01 229.36,-185.01 229.36,-185.01 229.36,-197.01 229.36,-197.01 229.36,-203.01 223.36,-209.01 217.36,-209.01"/>
 <text xml:space="preserve" text-anchor="middle" x="173.84" y="-194.26" font-family="Helvetica,sans-Serif" font-size="10.00">Wiener filter on the</text>
 <text xml:space="preserve" text-anchor="middle" x="173.84" y="-181.51" font-family="Helvetica,sans-Serif" font-size="10.00">CCFs (lag × day)</text>
@@ -226,7 +226,7 @@
 <!-- n11 -->
 <g id="node13" class="node">
 <title>n11</title>
-<g id="a_node13"><a xlink:title="(None, &#39;s04_stack_refstack.py:284&#39;)">
+<g id="a_node13"><a xlink:title="(None, &#39;s04_stack_refstack.py:292&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M247.23,-150.01C247.23,-150.01 144.45,-150.01 144.45,-150.01 138.45,-150.01 132.45,-144.01 132.45,-138.01 132.45,-138.01 132.45,-118 132.45,-118 132.45,-112 138.45,-106 144.45,-106 144.45,-106 247.23,-106 247.23,-106 253.23,-106 259.23,-112 259.23,-118 259.23,-118 259.23,-138.01 259.23,-138.01 259.23,-144.01 253.23,-150.01 247.23,-150.01"/>
 <text xml:space="preserve" text-anchor="middle" x="195.84" y="-137.63" font-family="Helvetica,sans-Serif" font-size="10.00">Stack them</text>
 <text xml:space="preserve" text-anchor="middle" x="195.84" y="-124.88" font-family="Helvetica,sans-Serif" font-size="10.00">(stack_method: linear,</text>
@@ -250,7 +250,7 @@
 <!-- n12 -->
 <g id="node14" class="node">
 <title>n12</title>
-<g id="a_node14"><a xlink:title="(None, &#39;s04_stack_refstack.py:300&#39;)">
+<g id="a_node14"><a xlink:title="(None, &#39;s04_stack_refstack.py:308&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M225.86,-83C225.86,-83 165.83,-83 165.83,-83 159.83,-83 153.83,-77 153.83,-71 153.83,-71 153.83,-59 153.83,-59 153.83,-53 159.83,-47 165.83,-47 165.83,-47 225.86,-47 225.86,-47 231.86,-47 237.86,-53 237.86,-59 237.86,-59 237.86,-71 237.86,-71 237.86,-77 231.86,-83 225.86,-83"/>
 <text xml:space="preserve" text-anchor="middle" x="195.84" y="-61.88" font-family="Helvetica,sans-Serif" font-size="10.00">Write the REF</text>
 </a>
@@ -271,7 +271,7 @@
 <!-- n14 -->
 <g id="node16" class="node">
 <title>n14</title>
-<g id="a_node16"><a xlink:title="(None, &#39;s04_stack_refstack.py:322&#39;)">
+<g id="a_node16"><a xlink:title="(None, &#39;s04_stack_refstack.py:330&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M481.98,-278.26C481.98,-278.26 383.7,-278.26 383.7,-278.26 377.7,-278.26 371.7,-272.26 371.7,-266.26 371.7,-266.26 371.7,-254.26 371.7,-254.26 371.7,-248.26 377.7,-242.26 383.7,-242.26 383.7,-242.26 481.98,-242.26 481.98,-242.26 487.98,-242.26 493.98,-248.26 493.98,-254.26 493.98,-254.26 493.98,-266.26 493.98,-266.26 493.98,-272.26 487.98,-278.26 481.98,-278.26"/>
 <text xml:space="preserve" text-anchor="middle" x="432.84" y="-257.13" font-family="Helvetica,sans-Serif" font-size="10.00">Mark the batch Failed</text>
 </a>
@@ -287,7 +287,7 @@
 <!-- n15 -->
 <g id="node17" class="node">
 <title>n15</title>
-<g id="a_node17"><a xlink:title="(None, &#39;s04_stack_refstack.py:325&#39;)">
+<g id="a_node17"><a xlink:title="(None, &#39;s04_stack_refstack.py:333&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M629.86,-278.26C629.86,-278.26 527.83,-278.26 527.83,-278.26 521.83,-278.26 515.83,-272.26 515.83,-266.26 515.83,-266.26 515.83,-254.26 515.83,-254.26 515.83,-248.26 521.83,-242.26 527.83,-242.26 527.83,-242.26 629.86,-242.26 629.86,-242.26 635.86,-242.26 641.86,-248.26 641.86,-254.26 641.86,-254.26 641.86,-266.26 641.86,-266.26 641.86,-272.26 635.86,-278.26 629.86,-278.26"/>
 <text xml:space="preserve" text-anchor="middle" x="578.84" y="-263.51" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done, create the</text>
 <text xml:space="preserve" text-anchor="middle" x="578.84" y="-250.76" font-family="Helvetica,sans-Serif" font-size="10.00">dv/v jobs</text>

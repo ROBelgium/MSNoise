@@ -144,8 +144,10 @@ by <a class="reference internal" href="../config_reference.html#confval-refstack
 <li><p><strong>fixed</strong> (a date, or <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code> for the whole archive): the daily CCFs
 between <a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a> and <a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a> are
 stacked into one REF file per pair and component;</p></li>
-<li><p><strong>rolling</strong> (a negative number of days, e.g. <code class="docutils literal notranslate"><span class="pre">-5</span></code>): each stack is compared
-with the mean of earlier stacks; nothing is written here, the dv/v steps
+<li><p><strong>rolling</strong> (negative offsets: a number of moving-stack windows, e.g.
+<code class="docutils literal notranslate"><span class="pre">-5</span></code> … <code class="docutils literal notranslate"><span class="pre">-1</span></code>, or a time span, e.g. <code class="docutils literal notranslate"><span class="pre">-5D</span></code> … <code class="docutils literal notranslate"><span class="pre">-1D</span></code> or <code class="docutils literal notranslate"><span class="pre">-12h</span></code> …
+<code class="docutils literal notranslate"><span class="pre">-1h</span></code>): each stack is compared with the mean of earlier stacks; nothing
+is written here, the dv/v steps
 compute the reference on the fly
 (<a class="reference internal" href="../core.html#msnoise.core.workflow.compute_rolling_ref" title="msnoise.core.workflow.compute_rolling_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_rolling_ref()</span></code></a>) and the aggregate step
 reconstructs dv/v (<a class="reference internal" href="../workflow_dvv/012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a>).</p></li>
@@ -161,8 +163,8 @@ reconstructs dv/v (<a class="reference internal" href="../workflow_dvv/012_rolli
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a> — Start of REF period. Absolute date (YYYY-MM-DD) OR negative integer for rolling-index mode (e.g. -5 means 5 windows before current) (default <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a> — End of REF period. Absolute date (YYYY-MM-DD) OR negative integer, inclusive (-1 = previous window; 0 is treated as -1). With moving stacks longer than their step, use ref_end &lt;= -(window/step) to keep the current days out of the reference. Must be &gt;= ref_begin. (default <code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a> — Start of REF period. Absolute date (YYYY-MM-DD) OR, for a rolling reference, a negative integer (windows: -5 = 5 moving-stack windows before the current one) or a negative time span (-5D, -12h: from 5 days / 12 hours before the current window; independent of the moving-stack step and of data gaps). (default <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a> — End of REF period. Absolute date (YYYY-MM-DD) OR, rolling, same kind as ref_begin, inclusive: -1 = previous window (0 is treated as -1), or a time span (-1D, 0D; the current window is always left out). With moving stacks longer than their step, use ref_end &lt;= -(window/step) (or -window, e.g. -5D) to keep the current days out of the reference. Must be &gt;= ref_begin. (default <code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code>)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-refstack.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.stack_method</span></code></a> — Stack method for REF computation (Mode A only) (default <code class="docutils literal notranslate"><span class="pre">linear</span></code>)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-refstack.pws_timegate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.pws_timegate</span></code></a> — If stack_method=pws: smoothing width in seconds (Mode A only) (default <code class="docutils literal notranslate"><span class="pre">10.0</span></code>, s)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-refstack.pws_power"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.pws_power</span></code></a> — If stack_method=pws: power of the weighting (Mode A only) (default <code class="docutils literal notranslate"><span class="pre">2.0</span></code>)</p></li>
@@ -196,7 +198,7 @@ distance; the direct waves should line up (<a class="reference internal" href="0
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id1">
-<div class="graphviz"><object data="../_images/graphviz-94b7561eaba282747cf0b6577047e03620a977a4.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-9c6a186ca899a8bba94bcbee4d7fe507ecaf2a10.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_refstack.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; rolling reference?; Nothing to write: mark Done, create the dv/v jobs; no new day inside ref_begin…ref_end (REF already written)?; Mark Done (REF unchanged); each component; Read the daily (or per-window) CCFs between ref_begin and ref_end; wienerfilt?; Wiener filter on the CCFs (lag × day); Stack them (stack_method: linear, pws, tfpws); Write the REF; no valid data for any component?; Mark the batch Failed; Mark Done, create the dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -218,7 +220,13 @@ compared with the mean of earlier rows,</p>
 W_i = \{\max(0, i+b), \dots, i+e\},\]</div>
 <p><span class="math notranslate nohighlight">\(b\)</span> = <code class="docutils literal notranslate"><span class="pre">ref_begin</span></code>, <span class="math notranslate nohighlight">\(e\)</span> = <code class="docutils literal notranslate"><span class="pre">ref_end</span></code> (both negative; fewer rows
 at the start). The first <span class="math notranslate nohighlight">\(|e|\)</span> rows have no reference and are not
-measured. The measurements are then changes relative to the recent past, not
+measured. With time spans the window is a time interval,
+<span class="math notranslate nohighlight">\(W_i = \{k &lt; i : t_i + b \le t_k \le t_i + e\}\)</span>: the same reference
+length whatever the moving-stack step, and a data gap leaves fewer stacks in
+it, never older ones (window counts reach across gaps). The other side: a gap
+longer than <span class="math notranslate nohighlight">\(|b|\)</span> leaves the first stack after it without a reference,
+so the dv/v before and after the gap are not measured against each other (the
+reconstruction warns; their offset then comes from the smoothing only). The measurements are then changes relative to the recent past, not
 dv/v(t): see <a class="reference internal" href="../workflow_dvv/012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a> for what that implies and how the
 aggregate step reconstructs dv/v.</p>
 </section>
@@ -236,7 +244,7 @@ aggregate step reconstructs dv/v.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:38.
+      <span class="lastupdated">Last updated on 2026-12-07 01:57.
       </span></p>
   </div>
 

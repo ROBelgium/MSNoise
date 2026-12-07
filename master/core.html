@@ -862,28 +862,41 @@ obtained by <code class="xref py py-func docutils literal notranslate"><span cla
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.compute_rolling_ref">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">compute_rolling_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.compute_rolling_ref" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">compute_rolling_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">times</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.compute_rolling_ref" title="Link to this definition"></a></dt>
 <dd><p>Compute a per-index rolling reference from CCF data.</p>
-<p>For each time index <code class="docutils literal notranslate"><span class="pre">i</span></code>, the reference is the mean of rows
-<code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">ref_begin</span></code> … <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">ref_end</span></code> <strong>inclusive</strong>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mean</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="n">ref_begin</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">ref_end</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
-</pre></div>
-</div>
-<p>Both <code class="docutils literal notranslate"><span class="pre">ref_begin</span></code> and <code class="docutils literal notranslate"><span class="pre">ref_end</span></code> are negative integers with
-<code class="docutils literal notranslate"><span class="pre">ref_begin</span> <span class="pre">&lt;=</span> <span class="pre">ref_end</span> <span class="pre">&lt;=</span> <span class="pre">-1</span></code>: <code class="docutils literal notranslate"><span class="pre">(-5,</span> <span class="pre">-1)</span></code> averages the 5 windows
-before the current one (the current window is excluded).</p>
-<p>Uses <code class="docutils literal notranslate"><span class="pre">min_periods=1</span></code> semantics: the first few steps receive whatever
-partial window is available rather than NaN.</p>
+<p>Two kinds of offsets (<code class="xref py py-func docutils literal notranslate"><span class="pre">parse_rolling_ref()</span></code>):</p>
+<ul class="simple">
+<li><p><strong>windows</strong> (negative integers): the reference of row <code class="docutils literal notranslate"><span class="pre">i</span></code> is the
+mean of rows <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">ref_begin</span></code> … <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">ref_end</span></code> <strong>inclusive</strong>,
+<code class="docutils literal notranslate"><span class="pre">(-5,</span> <span class="pre">-1)</span></code> = the 5 windows before the current one;</p></li>
+<li><p><strong>time spans</strong> (negative <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timedelta.html#pandas.Timedelta" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.Timedelta</span></code></a> strings, e.g.
+<code class="docutils literal notranslate"><span class="pre">(&quot;-5D&quot;,</span> <span class="pre">&quot;-1D&quot;)</span></code> or <code class="docutils literal notranslate"><span class="pre">(&quot;-12h&quot;,</span> <span class="pre">&quot;-1h&quot;)</span></code>): the mean of the rows whose
+time lies in <code class="docutils literal notranslate"><span class="pre">[t_i</span> <span class="pre">+</span> <span class="pre">ref_begin,</span> <span class="pre">t_i</span> <span class="pre">+</span> <span class="pre">ref_end]</span></code>. Independent of the
+moving-stack step; a gap leaves fewer rows in the reference, never
+older ones, and a gap longer than <code class="docutils literal notranslate"><span class="pre">-ref_begin</span></code> leaves none.</p></li>
+</ul>
+<p>The current row is never part of its own reference (<code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>
+is read as “up to the previous row”, with a warning). Uses
+<code class="docutils literal notranslate"><span class="pre">min_periods=1</span></code> semantics: the first steps receive whatever partial
+window is available; rows with none get NaN.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ref_begin</strong> – Start offset: negative int (windows) or time span.</p></li>
+<li><p><strong>ref_end</strong> – End offset, same kind, <code class="docutils literal notranslate"><span class="pre">&gt;=</span> <span class="pre">ref_begin</span></code>.</p></li>
+<li><p><strong>times</strong> – Row times (time spans only); default: <code class="docutils literal notranslate"><span class="pre">data.times</span></code> or
+the DataFrame index.</p></li>
+</ul>
+</dd>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Offsets count rows (moving-stack samples), not days, and rows are
-taken after removing empty ones, so the window can reach across data
-gaps. With a moving stack longer than its step (e.g. <code class="docutils literal notranslate"><span class="pre">('5D','1D')</span></code>)
-the previous rows share days with the current one: use
-<code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">&lt;=</span> <span class="pre">-5</span></code> there to keep the current days out of the
-reference.</p>
+<p>Window offsets count rows (moving-stack samples), not days, and rows
+are taken after removing empty ones, so the window can reach across
+data gaps; time spans do not. With a moving stack longer than its step
+(e.g. <code class="docutils literal notranslate"><span class="pre">('5D','1D')</span></code>) the previous rows share days with the current
+one: use <code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">&lt;=</span> <span class="pre">-5</span></code> (or <code class="docutils literal notranslate"><span class="pre">-5D</span></code>) to keep the current days out
+of the reference.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -5310,7 +5323,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:38.
+      <span class="lastupdated">Last updated on 2026-12-07 01:57.
       </span></p>
   </div>
 
