@@ -200,10 +200,10 @@ spectrum. Its coda is the zero-offset reflection response under the
 station (:footcite:t:`Romero2018`); see :footcite:t:`DePlaen2016` and,
 with PCC, :footcite:t:`DePlaen2019` for volcano monitoring.
 
-We use PCC by default (:confval:`cc.cc_type_single_station_AC`): on 1-day
-stacks at Ridgecrest, its coda was far more stable from day to day than
-the classic one (correlation with the reference 0.89 against 0.2–0.3, one
-dataset). Both have a peak of 1 at zero lag.
+We use PCC by default (:confval:`cc.cc_type_single_station_AC`): on the
+1-day stacks of our real test dataset (:ref:`test data <test_data>`), its
+coda was far more stable from day to day than the classic one (correlation
+with the reference 0.89 against 0.2–0.3). Both have a peak of 1 at zero lag.
 
 Autocorrelations are not whitened: whitening sets the amplitude spectrum,
 and the autocorrelation is the transform of that spectrum, so its coda would

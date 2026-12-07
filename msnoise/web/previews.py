@@ -540,7 +540,7 @@ def preview_wavelet(p, ctx):
     fa, fb = _f(flt, "freqmin", 0.1), _f(flt, "freqmax", 1.0)
     f = np.logspace(np.log10(min(a, fa) / 2), np.log10(max(b, fb) * 2), 300)
     shapes = [_vband(a, b, C["band"]), _vband(fa, fb, C["band2"])]
-    vpo = _f(w, "wct_vpo", 12)
+    vpo = _f(w, "wct_vpo", 8)
     nfreq = int(round(np.log2(b / a) * vpo)) + 1 if a and b and b > a else 0
     _ns = _f(w, "wct_ns_octaves", 0.6)
     _how = f"{vpo:g} per octave, smoothed over {_ns:g} octave"
@@ -555,10 +555,11 @@ def preview_wavelet(p, ctx):
 
 
 def preview_wavelet_dtt(p, ctx):
-    """Wavelet dt/t lag window: static, or a number of cycles per frequency (``wct_codacycles``)."""
+    """Wavelet dt/t lag window: ``wct_width`` s, at least ``wct_codacycles`` periods per frequency."""
     wd, cc = _layer(p, "wavelet_dtt"), _layer(p, "cc")
     a, b = _f(wd, "wct_dtt_freqmin", 0.1), _f(wd, "wct_dtt_freqmax", 1.0)
     cyc, minlag = _f(wd, "wct_codacycles", 5), _f(wd, "wct_minlag", 5.0)
+    wwid = _f(wd, "wct_width", 30.0) or 0.0
     maxlag = _f(cc, "maxlag", 120.0)
     mode = str(_s(wd, "wct_lag", "static")).lower()
     note = ""
@@ -572,7 +573,7 @@ def preview_wavelet_dtt(p, ctx):
         minlag = start
     f = np.logspace(np.log10(a), np.log10(b), 60)
     begin = minlag + 1 / f          # one period later: wavelet in the coda
-    end = begin + cyc / f
+    end = begin + np.maximum(cyc / f, wwid)
     sides = str(_s(wd, "wct_sides", "both")).lower()
     data = []
     if sides in ("both", "right"):

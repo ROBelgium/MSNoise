@@ -672,6 +672,23 @@ def _smooth_spectrum(a, win):
     return convolve1d(a, win, axis=-1, mode="wrap")
 
 
+def _smooth_band(a, win, i0, i1):
+    """:func:`_smooth_spectrum` of *a*, returned for bins ``i0 … i1`` only:
+    the same values, computed on those bins and *len(win)* neighbours each
+    side (circularly) instead of the whole padded spectrum."""
+    from scipy.ndimage import convolve1d
+    n = a.shape[-1]
+    h = len(win)
+    idx = np.arange(i0 - h, i1 + h + 1) % n
+    seg = np.take(a, idx, axis=-1)
+    if np.iscomplexobj(seg):
+        out = (convolve1d(seg.real, win, axis=-1, mode="constant")
+               + 1j * convolve1d(seg.imag, win, axis=-1, mode="constant"))
+    else:
+        out = convolve1d(seg, win, axis=-1, mode="constant")
+    return out[..., h:h + i1 - i0 + 1]
+
+
 def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win):
     """Number of FFT bins over which the MWCS phase residuals are
     correlated: :math:`B = \\sqrt{(1.5\\,p)^2 + (2.8\\,h)^2}`, *p* the bins per
@@ -790,18 +807,22 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         X0 = fref * fcur.conj()
         fcur2 = np.abs(fcur) ** 2
         fref2 = np.abs(fref) ** 2
-        X = _smooth_spectrum(X0, win) if win is not None else X0
+        # smoothed spectra on the band bins only (index_range is contiguous)
+        i0, i1 = index_range[0], index_range[-1]
+        X = (_smooth_band(X0, win, i0, i1) if win is not None
+             else X0[..., i0:i1 + 1])
         if win_c is not None:
-            Xc = X if win_c is win else _smooth_spectrum(X0, win_c)
-            fcur2 = _smooth_spectrum(fcur2, win_c)
-            fref2 = _smooth_spectrum(fref2, win_c)
+            Xc = X if win_c is win else _smooth_band(X0, win_c, i0, i1)
+            fcur2 = _smooth_band(fcur2, win_c, i0, i1)
+            fref2 = _smooth_band(fref2, win_c, i0, i1)
         else:
             Xc = X
-        dcur = np.sqrt(np.maximum(fcur2[..., index_range], 0.0))
-        dref = np.sqrt(np.maximum(fref2[..., index_range], 0.0))
-        Xr = np.atleast_2d(X[..., index_range])
+            fcur2, fref2 = fcur2[..., i0:i1 + 1], fref2[..., i0:i1 + 1]
+        dcur = np.sqrt(np.maximum(fcur2, 0.0))
+        dref = np.sqrt(np.maximum(fref2, 0.0))
+        Xr = np.atleast_2d(X)
         dcs = np.abs(Xr)
-        dcs_c = np.abs(np.atleast_2d(Xc[..., index_range]))
+        dcs_c = np.abs(np.atleast_2d(Xc))
         denom = dref * dcur
         coh = np.divide(dcs_c, denom, out=np.zeros_like(dcs_c), where=denom > 0)
         coh = np.clip(coh, 0.0, 1.0)
@@ -862,14 +883,24 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     return np.array(out_t), M, E, C
 
 
+def _nanmedian_rows(a):
+    """Median of the finite values of each row of the 2-D *a* (NaN for a
+    row without any). Same result as ``np.nanmedian(a, axis=1)``, several
+    times faster for the short rows of the dt/t fits."""
+    ok = np.isfinite(a)
+    n = ok.sum(1)
+    srt = np.sort(np.where(ok, a, np.inf), axis=1)
+    lo = np.take_along_axis(srt, np.maximum((n - 1) // 2, 0)[:, None], 1)[:, 0]
+    hi = np.take_along_axis(srt, np.minimum(n // 2, a.shape[1] - 1)[:, None], 1)[:, 0]
+    with np.errstate(invalid="ignore"):
+        return np.where(n > 0, 0.5 * (lo + hi), np.nan)
+
+
 def _huber_factor(r, valid, k=1.345):
     """Huber weight factors ``min(1, k·s/|r|)`` per row; *s* is the scaled
     MAD of the residuals *r* of the *valid* windows."""
-    import warnings
     ra = np.where(valid, np.abs(r), np.nan)
-    with warnings.catch_warnings():          # rows with no valid window
-        warnings.simplefilter("ignore", RuntimeWarning)
-        s = 1.4826 * np.nanmedian(ra, axis=1)
+    s = 1.4826 * _nanmedian_rows(ra)
     s = np.where(np.isfinite(s) & (s > 0), s, np.inf)[:, None]
     return np.where(valid, np.minimum(1.0, np.divide(k * s, ra, out=np.ones_like(ra),
                                                      where=ra > 0)), 0.0)
@@ -895,12 +926,9 @@ def _huber_se(w2, t, r, valid, n_valid, intercept, k=1.345):
     :math:`A = \\sum \\psi'(u) x x^T`, :math:`B = \\sum \\psi(u)^2 x x^T`,
     :math:`u = w r / s`, :math:`x = w\\,(t[, 1])`. Returns ``(e_slope,
     e_intercept)`` (the second NaN without intercept)."""
-    import warnings
     w = np.sqrt(w2)
     wr = np.where(valid, w * r, np.nan)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        s = 1.4826 * np.nanmedian(np.abs(wr), axis=1)
+    s = 1.4826 * _nanmedian_rows(np.abs(wr))
     s = np.where(np.isfinite(s) & (s > 0), s, np.nan)[:, None]
     u = np.nan_to_num(wr / s)
     psi = np.clip(u, -k, k) * valid
@@ -927,9 +955,25 @@ def _huber_se(w2, t, r, valid, n_valid, intercept, k=1.345):
         c11 = i11 * (B11 * i11 + B12 * i12) + i12 * (B12 * i11 + B22 * i12)
         c22 = i12 * (B11 * i12 + B12 * i22) + i22 * (B12 * i12 + B22 * i22)
         v1, v2 = s2 * c11 * corr, s2 * c22 * corr
-    ok = n_valid > 2
-    return (np.sqrt(np.where(ok, np.abs(v1), np.nan)),
-            np.sqrt(np.where(ok, np.abs(v2), np.nan)))
+        # Least squares at the Huber solution, s²(XᵀX)⁻¹ over all valid
+        # windows: used when the sandwich is unreliable, i.e. when the
+        # inliers (ψ' = 1) are too few or bunched in lag, so that A is
+        # nearly singular (one row in a few hundred gave 20-100x the
+        # scatter, red team rt1 M3), or a variance comes out negative.
+        L11, L12, L22 = ((valid * x1 * x1).sum(1), (valid * x1 * x2).sum(1),
+                         (valid * x2 * x2).sum(1))
+        dL = L11 * L22 - L12 ** 2
+        r2 = np.where(valid, wr, 0.0) ** 2
+        s2l = r2.sum(1) / np.maximum(n_valid - p, 1)
+        l1, l2 = s2l * L22 / dL, s2l * L11 / dL
+        cond_a = det / (A11 * A22)
+        cond_l = dL / (L11 * L22)
+        bad = (~(v1 > 0) | ~(v2 > 0) | (dpsi.sum(1) < p + 3)
+               | ~(cond_a >= 0.25 * cond_l))
+        v1, v2 = np.where(bad, l1, v1), np.where(bad, l2, v2)
+    ok = (n_valid > 2) & (v1 > 0) & (v2 > 0)
+    return (np.sqrt(np.where(ok, v1, np.nan)),
+            np.sqrt(np.where(ok, v2, np.nan)))
 
 
 def _dtt_fit0(w2, t, y, n_valid):
@@ -1077,6 +1121,17 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
         F = mwcs_window_overlap(float(wlen), float(np.median(np.diff(np.sort(tArray)))))
         em0, em, ea = em0 * np.sqrt(F), em * np.sqrt(F), ea * np.sqrt(F)
 
+    # At least 3 degrees of freedom: with fewer windows the residuals say
+    # nothing about the noise and one window decides the slope (1-day
+    # stacks with 1-3 coherent windows gave 4-5x too small errors and,
+    # with the intercept, slopes far off; red team, 2026-12-07).
+    few0 = n_valid < 4
+    few1 = n_valid < 5
+    m0, em0 = np.where(few0, np.nan, m0), np.where(few0, np.nan, em0)
+    m, em = np.where(few1, np.nan, m), np.where(few1, np.nan, em)
+    a, ea = np.where(few1, np.nan, a), np.where(few1, np.nan, ea)
+    good = ~few0
+
     if len(tindex):
         coh_sum = MCOH[:, tindex].sum(axis=1)
         coh_cnt = np.maximum((MCOH[:, tindex] != 0).sum(axis=1), 1)
@@ -1154,11 +1209,13 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
     freqmin = fp.wct_dtt_freqmin
     freqmax = fp.wct_dtt_freqmax
     coda_cycles = int(fp.wct_codacycles)
+    width = float(getattr(fp, "wct_width", 0.0) or 0.0)
 
     dtt_row, err_row, _ = compute_wct_dtt(
         freqs, taxis, WXamp, Wcoh, WXdt,
         lag_min=lag_min,
         coda_cycles=coda_cycles,
+        width=width,
         mincoh=fp.wct_mincoh,
         maxdtt=float(getattr(fp, "wct_maxdtt", 0.02) or 0) or None,
         min_nonzero=fp.wct_min_nonzero,
@@ -1174,6 +1231,7 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         freqmax=freqmax,
         lag_min=lag_min,
         coda_cycles=coda_cycles,
+        width=width,
         sides=str(getattr(fp, "wct_sides", "both") or "both").lower(),
     )
     mask = (freqs >= freqmin) & (freqs <= freqmax)

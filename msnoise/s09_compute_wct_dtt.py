@@ -62,12 +62,24 @@ How it works
       (:mod:`msnoise.core.flowchart`).
 
 **Lag window.** At frequency :math:`f` (period :math:`T = 1/f`), lags
-:math:`t_0 + T \le |t| \le t_0 + T + N T`, with :math:`t_0` =
+:math:`t_0 + T \le |t| \le t_0 + T + \max(W, N T)`, with :math:`t_0` =
 :confval:`wavelet_dtt.wct_minlag` (after the direct wave,
 distance / :confval:`wavelet_dtt.wct_v` + ``wct_minlag``, if
-:confval:`wavelet_dtt.wct_lag` is ``dynamic``) and :math:`N` =
+:confval:`wavelet_dtt.wct_lag` is ``dynamic``), :math:`W` =
+:confval:`wavelet_dtt.wct_width` (s) and :math:`N` =
 :confval:`wavelet_dtt.wct_codacycles`. The extra period keeps the wavelet
-(about one period long) in the coda; the window shortens with frequency.
+(about one period long) in the coda. The window is the same length as the
+MWCS and stretching windows, except at low frequencies where it holds at
+least :math:`N` periods.
+
+A window of a few periods only (as with ``wct_width = 0``) is short at high
+frequency: 5 periods at 2 Hz is 2.5 s of coda. On synthetic correlations
+(0.1–1, 0.5–2 and 2–8 Hz, SNR 0.5–3) the dv/v scatter was then 2–8 times
+that of MWCS on the same data, and the errors 0.5–0.8 of the scatter. With
+30 s the scatter is that of MWCS (1.2 times at 0.5–2 Hz) and the errors
+0.8–1.2 of the scatter. A long window at high frequency means larger
+delays in periods: the phase-circle fit (``wct_fit = auto``) handles them
+up to about one period.
 
 **Weights.** The cross-wavelet amplitude, log-scaled to [0, 1]
 (:footcite:t:`Mao2020`), times a coherence weight (as the MWCS weights):
@@ -110,9 +122,10 @@ alias inside the range. Keep the expected dv/v well inside
 :math:`\pm\epsilon_{max}`.
 
 Tests: on synthetics at 2–8 Hz with a 60-period window, dv/v of 1 % was
-recovered at 0.98–1.00 (straight-line fits: ~0). On one dataset (dv/v
-injected into Ridgecrest 1-day CC stacks, 0.5–2 Hz), 0.98 (Huber 0.89); the
-global search alone gave 0.72 there (wrong maxima at low coherence). The
+recovered at 0.98–1.00 (straight-line fits: ~0). On real 1-day stacks
+with a known dv/v added (:ref:`test data <test_data>`), the global search
+alone found wrong maxima at low coherence; starting from the Huber slope
+avoids them. The
 error is the sandwich estimate (scatter of the score over the curvature of
 :math:`J`). Delays of more than 1–2 periods decorrelate the waveforms: the
 coherence, not the fit, then limits the measurement.
@@ -130,10 +143,11 @@ factor, as in :mod:`msnoise.s06_compute_mwcs_dtt`:
 **Why coherence weights and a robust fit.** At low coherence the phase of a
 point is nearly uniform: a delay change moves some points across
 :math:`\pm\pi`, so on average they do not follow the change and they pull
-dv/v towards zero. With amplitude weights and least squares, a dv/v injected
-into Ridgecrest 1-day stacks (0.5–2 Hz) was recovered at 0.72 (0.93 on 5-day
-stacks); with coherence weights and the Huber fit, 0.84 (0.98). On
-synthetics both are unbiased (the noise there is not heavy-tailed).
+dv/v towards zero. With amplitude weights and least squares, a dv/v added to
+real 1-day stacks (0.5–2 Hz) was recovered at 0.72 (0.93 on 5-day stacks);
+with coherence weights and the Huber fit, 0.84 (0.98), both with the
+earlier 5-period window. On synthetics both are unbiased (the noise there
+is not heavy-tailed).
 
 **Error.** The standard error of the slope, scaled by the scatter of the
 residuals (the weights are relative), assumes independent samples. The WCT
@@ -150,11 +164,13 @@ of the aggregate step is the mean (median) of the per-frequency errors over
 :math:`\sqrt{N_f}`, :math:`N_f = \ln(f_{max}/f_{min})/0.46` the number of
 independent frequencies of a Morlet (:math:`\omega_0 = 6`) WCT. Both
 constants come from a Monte Carlo calibration (0.1–8 Hz, :math:`n_t`
-0.25–5, linear and log grids). With the default Huber fit, reported /
-actual scatter is 0.75–1.1 per frequency and for the band (about 2 at
-2–8 Hz and high SNR: conservative). With the Huber fit, the error is the larger of the
-sandwich error and the least-squares one at the Huber slope. Before 2.0 the
-errors were 5–12 times too small.
+0.25–5, linear and log grids). For the band median with the default
+30-s window, reported / actual scatter is 0.75–1.35 on synthetics (0.1–8 Hz,
+SNR 0.5–10; 1.1–1.35 at high SNR: conservative). With a window of a few
+periods only it was 0.5–0.8: the window then holds about two independent
+samples per frequency and any error estimate is poor. With the Huber fit,
+the error is the larger of the sandwich error and the least-squares one at
+the Huber slope. Before 2.0 the errors were 5–12 times too small.
 Kernel: :func:`msnoise.core.signal.compute_wct_dtt`.
 
 **Frequency and depth.** Lower frequencies sample deeper (surface-wave

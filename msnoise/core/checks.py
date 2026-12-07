@@ -517,21 +517,23 @@ def _rule_wavelet(p, names, ctx):
         cc = _layer(p, "cc")
         fmin = _f(wd, "wct_dtt_freqmin")
         cyc, minlag = _f(wd, "wct_codacycles"), _f(wd, "wct_minlag")
+        wwid = _f(wd, "wct_width") or 0.0
         maxlag = _f(cc, "maxlag") if cc is not None else None
         if fmin and cyc and minlag is not None and maxlag and \
                 str(_s(wd, "wct_lag", "static")).lower() == "static" and \
-                minlag + (2 + cyc) / fmin > maxlag:
+                minlag + 2 / fmin + max(cyc / fmin, wwid) > maxlag:
             out.append(Issue("warning", "wavelet_dtt.lag",
                              f"At {fmin:g} Hz the WCT lag window "
-                             f"({minlag:g} s + 1 + {cyc:g} periods, plus one "
+                             f"({minlag:g} s + 1 period + {max(cyc / fmin, wwid):g} s, plus one "
                              f"period before the trace edge = "
-                             f"{minlag + (2 + cyc) / fmin:g} s) exceeds maxlag "
+                             f"{minlag + 2 / fmin + max(cyc / fmin, wwid):g} s) exceeds maxlag "
                              f"{maxlag:g} s: low frequencies get few samples, "
                              f"or samples distorted by the edge of the trace.",
-                             f"Raise wct_dtt_freqmin to ≥ {(2 + cyc) / max(maxlag - minlag, 1e-9):.3g} Hz "
-                             f"or lower wct_codacycles.",
+                             f"Raise wct_dtt_freqmin, raise maxlag, or lower "
+                             f"wct_codacycles / wct_width.",
                              (_step_of(names, "wavelet_dtt"),),
-                             ("wavelet_dtt.wct_dtt_freqmin", "wavelet_dtt.wct_codacycles")))
+                             ("wavelet_dtt.wct_dtt_freqmin", "wavelet_dtt.wct_codacycles",
+                              "wavelet_dtt.wct_width")))
         # phase wrap: the WCT delay is the phase / (2 pi f), unambiguous while
         # |dt| = |dv/v| t < 1 / (2 f): at the highest frequency and the end of
         # its lag window, larger dv/v wrap and are measured wrong
@@ -543,7 +545,7 @@ def _rule_wavelet(p, names, ctx):
             v = _f(wd, "wct_v")
             if str(_s(wd, "wct_lag", "static")).lower() == "dynamic" and v and ctx.get("distances"):
                 dmax = max(ctx["distances"]) / v
-            t_end = dmax + minlag + (1 + cyc) / fmax
+            t_end = dmax + minlag + 1 / fmax + max(cyc / fmax, wwid)
             lim = 1.0 / (2 * fmax * t_end)
             mdt = _f(wd, "wct_maxdtt") or 0.02
             if lim < mdt:

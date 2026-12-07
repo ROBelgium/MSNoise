@@ -79,7 +79,7 @@ STEPS = {
                          "band or the number of voices per octave to speed it up."),
     "wavelet_dtt": dict(group="wavelet", order=61, icon="graph-up", title="Wavelet dt/t",
                         what="Fits the wavelet delays against lag time, per "
-                             "frequency, in a window of wct_codacycles periods."),
+                             "frequency, in a lag window of wct_width seconds (at least wct_codacycles periods)."),
     "wavelet_dtt_dvv": dict(group="wavelet", order=62, icon="activity",
                             title="Wavelet dv/v",
                             what="Network dv/v from the wavelet method, averaged over "
