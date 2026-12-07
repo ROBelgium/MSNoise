@@ -193,22 +193,29 @@ delays are correlated over about
 
 .. math::
 
-    \tau = 3.3\,\sqrt{1 + 4 n_t}\; / f
+    \tau = 2.6\,\sqrt{1 + 4 n_t}\; / f
 
 (the wavelet and the time smoothing :confval:`wavelet.wct_nt`), so the
-:math:`n` samples of the fit hold :math:`n/(\tau f_s)` independent ones and
-the error is multiplied by :math:`\sqrt{\min(\tau f_s, n)}`. The band value
-of the aggregate step is the mean (median) of the per-frequency errors over
-:math:`\sqrt{N_f}`, :math:`N_f = \ln(f_{max}/f_{min})/0.46` the number of
-independent frequencies of a Morlet (:math:`\omega_0 = 6`) WCT. Both
-constants come from a Monte Carlo calibration (0.1–8 Hz, :math:`n_t`
-0.25–5, linear and log grids). For the band median with the default
-30-s window, reported / actual scatter is 0.75–1.35 on synthetics (0.1–8 Hz,
-SNR 0.5–10; 1.1–1.35 at high SNR: conservative). With a window of a few
-periods only it was 0.5–0.8: the window then holds about two independent
-samples per frequency and any error estimate is poor. With the Huber fit,
-the error is the larger of the sandwich error and the least-squares one at
-the Huber slope. Before 2.0 the errors were 5–12 times too small.
+:math:`n` samples of the fit hold :math:`N = n/(\tau f_s)` independent ones
+and the error is multiplied by :math:`\sqrt{\min(\tau f_s, n)\,N/(N-1)}`
+(:math:`N/(N-1)`: the residuals of few independent samples underestimate
+their scatter; :math:`N \ge 1.5`). The residuals are taken against the
+effective lag of each sample (``TEFF``, :mod:`msnoise.s08_compute_wct`), not
+:math:`t/\kappa`: the difference is a misfit proportional to dv/v, the
+same for every day, not scatter (it made the 2–8 Hz errors 1.5 times too
+large for a dv/v of 0.1 %, 2–5 times for 1 %). The band value of the
+aggregate step is the mean (median) of the per-frequency errors over
+:math:`\sqrt{N_f}`, :math:`N_f` the number of independent frequencies
+(:func:`~msnoise.core.signal.wct_independent_frequencies`). On synthetics
+(0.1–1, 0.5–2 and 2–8 Hz, SNR 1–10, dv/v 0.01–0.1 %, 30-s window, phasor
+and Huber), reported / actual scatter is 0.9–1.15 per frequency and for
+the band median and mean. Delays above about one period (dv/v of 1 % at
+2–8 Hz) decorrelate the frequencies: the band error is then about 1.4
+times the scatter (conservative). With a window of a few periods only the
+window holds about two independent samples per frequency and any error
+estimate is poor. With the Huber fit, the error is the larger of the
+sandwich error and the least-squares one at the Huber slope. Before 2.0
+the errors were 5–12 times too small.
 Kernel: :func:`msnoise.core.signal.compute_wct_dtt`.
 
 **Frequency and depth.** Lower frequencies sample deeper (surface-wave
@@ -365,6 +372,7 @@ def main(loglevel="INFO"):
                 wcoh_np  = ds["Wcoh"].values
                 wxdt_np  = ds["WXdt"].values
                 kappa_np = ds["KAPPA"].values if "KAPPA" in ds else None
+                teff_np = ds["TEFF"].values if "TEFF" in ds else None
                 ds.close()
                 del ds
 
@@ -383,12 +391,14 @@ def main(loglevel="INFO"):
                     WXdt_i  = wxdt_np[i]
                     kappa_i = (None if kappa_np is None
                                else kappa_np[i] if kappa_np.ndim == 3 else kappa_np)
+                    teff_i = (None if teff_np is None
+                              else teff_np[i] if teff_np.ndim == 3 else teff_np)
 
                     try:
                         # flow: dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt)
                         dtt, err, coh, freqs_subset = compute_wct_dtt_batch(
                             freqs, taxis, WXamp_i, Wcoh_i, WXdt_i,
-                            params, dist=dist, kappa=kappa_i,
+                            params, dist=dist, kappa=kappa_i, lagmap=teff_i,
                             autocorrelation=(station1 == station2
                                              and component[0] == component[-1]),
                         )

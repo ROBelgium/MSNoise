@@ -71,6 +71,65 @@ def test_wct_errors_match_scatter(stacks):
     assert 0.6 < ratio < 1.6
 
 
+def _wct_hf(curs, g, t, lagmap=True):
+    """2-8 Hz WCT dt/t (dv/v %) and errors per frequency, 30-s window."""
+    from msnoise.core import signal as S
+    R = S.prepare_ref_wct(g, 50.0, freqmin=2.0, freqmax=8.0)
+    D, E = [], []
+    for c in curs:
+        A, _, _, coh, dt, fr, _ = S.apply_wct(R, c)
+        d, e, _ = S.compute_wct_dtt(fr, t, A, coh, dt, lag_min=15.0, coda_cycles=5,
+                                    width=30.0, mincoh=0, maxdtt=0.02, min_nonzero=0.1,
+                                    freqmin=2.0, freqmax=8.0, kappa=S.wct_kappa(R),
+                                    lagmap=S.wct_lagmap(R) if lagmap else None)
+        D.append(-d * 100)
+        E.append(e * 100)
+    return np.array(D), np.array(E), fr[(fr >= 2.0) & (fr <= 8.0)]
+
+
+def test_wct_lagmap_leaves_out_stretch_misfit():
+    """Noise-free 2-8 Hz, dv/v 0.1 %: the delays depart from t/kappa with the
+    reference (a misfit proportional to dv/v, no scatter); the errors
+    against the lag map leave it out."""
+    t = synth.lag_axis(60.0, 50.0)
+    g = synth.greens_function(t, band=(2.0, 8.0), distance=10, velocity=1,
+                              decay=40, seed=1)
+    cur = synth.stretch(g, t, 0.1)[None, :]
+    D, E0, _ = _wct_hf(cur, g, t, lagmap=False)
+    _, E1, _ = _wct_hf(cur, g, t)
+    np.testing.assert_allclose(D, 0.1, rtol=0.03)
+    assert np.nanmedian(E1 / E0) < 0.15          # 0.08
+
+
+def test_wct_errors_match_scatter_high_frequency():
+    """2-8 Hz, SNR 10, dv/v 0.1 %, 30-s window (60-240 periods): errors were
+    ~1.5x the scatter before the lag map and tau = 2.6 periods."""
+    from msnoise.core.signal import wct_independent_frequencies
+    t = synth.lag_axis(60.0, 50.0)
+    band = (2.0, 8.0)
+    g = synth.greens_function(t, band=band, distance=10, velocity=1, decay=40, seed=11)
+    cur0 = synth.stretch(g, t, 0.1)
+    curs = [synth.add_noise(cur0, t, 10.0, band=band, window=(15.0, 45.0), seed=500 + k)
+            for k in range(40)]
+    D, E, f = _wct_hf(curs, g, t)
+    ratio = np.nanmedian(np.nanmedian(E, 0) / np.nanstd(D, 0, ddof=1))
+    assert 0.8 < ratio < 1.3
+    band_err = np.nanmedian(E, 1) / np.sqrt(wct_independent_frequencies(f.min(), f.max(), 0.6))
+    ratio_b = np.median(band_err) / np.std(np.nanmedian(D, 1), ddof=1)
+    assert 0.75 < ratio_b < 1.35
+
+
+def test_wct_err_inflation():
+    from msnoise.core.signal import WCT_TAU_PERIODS, _wct_err_inflation
+    k = WCT_TAU_PERIODS * np.sqrt(2.0) / 1.0 * 20.0       # 1 Hz, nt 0.25, 20 Hz
+    # many independent samples: sqrt(tau fs)
+    assert _wct_err_inflation(1.0, 0.25, 20.0, 1e6) == pytest.approx(np.sqrt(k), rel=1e-4)
+    # few: the residuals underestimate the scatter, N/(N-1)
+    assert _wct_err_inflation(1.0, 0.25, 20.0, 3 * k) == pytest.approx(np.sqrt(1.5 * k))
+    # fewer than 1.5 independent samples: capped at N = 1.5
+    assert _wct_err_inflation(1.0, 0.25, 20.0, k / 2) == pytest.approx(np.sqrt(3 * k / 2))
+
+
 def test_wct_independent_frequencies():
     from msnoise.core.signal import wct_independent_frequencies
     assert wct_independent_frequencies(0.1, 1.0) == pytest.approx(np.log(10) / 0.46)
