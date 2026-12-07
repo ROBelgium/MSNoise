@@ -54,6 +54,36 @@ def test_db_init_from_yaml(tmp_path, monkeypatch):
     assert "0.2" in res.output
 
 
+
+def test_db_init_from_yaml_links_stack_to_refstack(tmp_path, monkeypatch):
+    """refstack after its filter only: the stack → refstack link is added,
+    so the lineage …/stack_1/refstack_1/mwcs_1 exists (and is checked)."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "p.yaml").write_text(
+        "msnoise_project_version: 1\n"
+        "global_1: {startdate: '2014-01-01', enddate: '2014-01-03'}\n"
+        "preprocess_1: {after: global_1}\n"
+        "cc_1: {after: preprocess_1}\n"
+        "filter_1: {after: cc_1}\n"
+        "stack_1: {after: filter_1}\n"
+        "refstack_1: {after: filter_1}\n"
+        "wavelet_1: {after: refstack_1}\n"
+        "wavelet_dtt_1: {after: wavelet_1}\n"
+        "wavelet_dtt_dvv_1: {after: wavelet_dtt_1, dvv_freqmin: 0.01, dvv_freqmax: 0.05}\n")
+    run("db", "init", "--tech", "1", "-y", "--from-yaml", "p.yaml")
+    from msnoise.core.db import connect
+    from msnoise.core.workflow import get_lineages_to_step_id
+    from msnoise.msnoise_table_def import WorkflowStep
+    s = connect()
+    st = s.query(WorkflowStep).filter(WorkflowStep.step_name == "wavelet_dtt_dvv_1").one()
+    paths = get_lineages_to_step_id(s, st.step_id, include_self=True)
+    assert [[x.step_name for x in p] for p in paths] == [[
+        "global_1", "preprocess_1", "cc_1", "filter_1", "stack_1", "refstack_1",
+        "wavelet_1", "wavelet_dtt_1", "wavelet_dtt_dvv_1"]]
+    s.close()
+    res = run("config", "check", ok=None)
+    assert "WCT dv/v band" in res.output
+
 def test_datasource_commands(proj):
     res = run("datasource", "list")
     assert "local" in res.output or "1" in res.output

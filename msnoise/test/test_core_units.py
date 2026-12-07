@@ -1614,6 +1614,21 @@ class TestDvvAggregation:
                   if cat == "wavelet_dtt" else 1.0)
             assert float(dp["err"][0, 0]) == pytest.approx(1e-2 / np.sqrt(nf)), cat
 
+    def test_wct_band_defaults_to_dtt_band(self, monkeypatch):
+        """Empty dvv_freqmin/max: the wct_dtt band (here both frequencies)."""
+        import msnoise.core.io as io
+        from types import SimpleNamespace as NS
+        self._patch(monkeypatch)
+        p = self._params()
+        p.category_layer.dvv_freqmin = None
+        p.category_layer.dvv_freqmax = None
+        p.wavelet_dtt = NS(wct_dtt_freqmin=0.5, wct_dtt_freqmax=1.0)
+        ds, dp = io.aggregate_dvv_pairs(
+            "/x", ["a"], "a", "wavelet_dtt", ("1D", "1D"), "ZZ", "CC",
+            [("A.B.00", "C.D.00")], p)
+        nf = np.log(1.0 / 0.5) / np.hypot(0.46, 0.6 * np.log(2))
+        assert float(dp["err"][0, 0]) == pytest.approx(1e-2 / np.sqrt(nf))
+
     def test_weighted_mean_ignores_nan_dvv(self, monkeypatch):
         """A pair with a NaN dv/v (finite error) must not count as 0."""
         import msnoise.core.io as io

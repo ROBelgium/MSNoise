@@ -118,6 +118,22 @@ def test_mwcs_window_centres_exact():
     # effective lags: within each window
     eff = mwcs(x, x, 0.5, 2.0, fs, t[0], 12.0, 2.0, 0)[:, 0]
     assert np.all(np.abs(eff - out[:, 0]) <= 6.0)
+    assert np.all(np.diff(eff) > 0)
+
+
+def test_mwcs_effective_lags_increase():
+    """Effective lags of short overlapping windows on a peaky reference
+    (an autocorrelation-like trace) never make the lag axis go back."""
+    from msnoise.core.compute import mwcs_windows
+    fs, n = 20.0, 4801
+    t = (np.arange(n) - n // 2) / fs
+    rng = np.random.default_rng(3)
+    x = rng.standard_normal(n) * np.exp(-np.abs(t) / 15.0)
+    x[np.abs(t) < 1.0] += 20.0 * np.cos(2 * np.pi * 1.0 * t[np.abs(t) < 1.0])
+    for k in range(5):
+        x[rng.integers(0, n)] += 30.0          # isolated bursts
+    tc, *_ = mwcs_windows(x, x, 0.5, 2.0, fs, t[0], 12.0, 0.5, 5)
+    assert np.all(np.diff(tc) > 0)
 
 
 def test_mwcs_wct_unbiased_noise_free():

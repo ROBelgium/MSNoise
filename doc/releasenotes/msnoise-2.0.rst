@@ -119,6 +119,20 @@ Highlights
   ``wct_maxdtt`` cannot wrap.
   The ``wavelet_dtt.wrap`` check applies to ``huber``/``ls`` only. The WCT
   time smoothing no longer wraps +maxlag onto −maxlag (zero padding).
+- **WCT dv/v band and coherence mask** (IMPACT on WCT dv/v):
+  ``wavelet_dtt_dvv.dvv_freqmin``/``dvv_freqmax`` are empty by default and
+  then use the band of the WCT dt/t step (the 0.1–1 Hz defaults kept half
+  the band, or none, when the filter was changed).
+  ``wavelet_dtt_dvv.dvv_quality_min`` is 0 by default (was 0.5).
+  Ridgecrest, 1-day stacks, agreement with stretching: correlation 0.65
+  and rms 0.027 % over 0.5–2 Hz, against 0.1 over 0.5–1 Hz; the 0.5 mask
+  did not change it but raised the scatter on noisy days.
+- **Workflow from a YAML** : a ``refstack`` declared ``after`` its filter
+  only is also linked after the stacks of that filter, as ``msnoise db
+  init`` builds it. ``msnoise config check`` warns about a step that no
+  lineage reaches (its parameters were skipped without a word).
+- **MWCS effective lags** stay increasing: a window whose effective lag
+  would cross a neighbour's keeps its centre.
 - **WCT lag window in seconds** (IMPACT on WCT results): new
   ``wavelet_dtt.wct_width`` (30 s, as ``mwcs_dtt.dtt_width``); the window
   is at least ``wct_codacycles`` periods. The 5-period window was 2.5 s of

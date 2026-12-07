@@ -774,6 +774,8 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     dv/v is measured: the delay of the reference stretched by 0.01 %,
     divided by 0.01 % (the mean of the references for a rolling reference).
     A constant delay (clock error) is measured the same either way.
+    A window keeps its centre where the effective lag is not within 0.5–2×
+    the centre, within one window of zero lag, or would make *t* decrease.
     """
     from .signal import nextpow2, get_window
     if delay not in ("coherent", "unwrap"):
@@ -928,7 +930,16 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
             ratio = teff / tc
         ok = (np.isfinite(ratio) & (ratio > 0.5) & (ratio < 2.0)
               & (np.abs(tc) > window_length))
-        tc = np.where(ok, teff, tc)
+        # keep the lag axis increasing: windows whose effective lag would
+        # cross a neighbour's keep their centre
+        t_new = np.where(ok, teff, tc)
+        for _ in range(tc.size):
+            bad_t = np.flatnonzero(np.diff(t_new) <= 0)
+            if not bad_t.size:
+                break
+            ok[bad_t] = ok[bad_t + 1] = False
+            t_new = np.where(ok, teff, tc)
+        tc = t_new
     return tc, M, E, C
 
 
