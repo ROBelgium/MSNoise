@@ -277,6 +277,11 @@ coda at 2 Hz: the dv/v scatter was 2–8× that of MWCS and the errors
 0.5–0.8 of the scatter. Now the scatter is 1–1.5× that of MWCS and the
 errors 0.8–1.1 of the scatter (synthetics, 0.1–8 Hz, SNR 0.5–10).
 <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> default 8 (was 12): same results, faster.</p></li>
+<li><p><strong>MWCS and WCT delays calibrated</strong> (IMPACT on dv/v, about +1–2 %): MWCS
+window lags are effective lags (where the energy is, from the reference
+stretched by 0.01 %); WCT delays use the same calibration per frequency
+and lag, instead of phase / 2πf. Noise-free synthetics: MWCS 0.98–0.99
+→ 0.99–1.00 of the dv/v, WCT per frequency 0.84–1.17 → 0.96–1.02.</p></li>
 <li><p><strong>dt/t needs three degrees of freedom</strong> (IMPACT on MWCS results): <code class="docutils literal notranslate"><span class="pre">m0</span></code>
 needs 4 valid windows, <code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">a</span></code> 5, otherwise NaN (with fewer, on
 1-day stacks, <code class="docutils literal notranslate"><span class="pre">m</span></code> was far off and its error 5× too small). The Huber
@@ -285,6 +290,21 @@ too few or bunched in lag.</p></li>
 <li><p><strong>Faster MWCS and WCT</strong>: the robust fits use a faster median, the WCT
 smooths all frequencies at once, MWCS smooths only the bins of the band:
 WCT about 2×, MWCS 1.2–2.4× faster at the same settings, same results.</p></li>
+<li><p><strong>Network dv/v</strong> (IMPACT on rolling-reference results and errors): new
+<code class="docutils literal notranslate"><span class="pre">mean_err</span></code> and <code class="docutils literal notranslate"><span class="pre">weighted_mean_err</span></code> (errors of the mean, with the
+Birge ratio for the weighted one; lower bounds, since pairs sharing a
+station are not independent); without an anchor period, the
+reconstructions use the period common to all pairs (a pair starting
+later added its own constant: 0.06 % on a 0.3 % step); the anchor end
+day is included in full; MWCS dt/t files keep every row (NaN), so the
+reconstruction does not shift after a failed fit.</p></li>
+<li><p><strong>Time labels</strong> (IMPACT when comparing with 1.x): a moving stack is
+labelled at the end of its window; the daily stack of 2024-01-01 is
+labelled 2024-01-02 00:00 (1.x: 2024-01-01), so 2.0 series are one day
+later than 1.x ones. See <a class="reference internal" href="../workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>.</p></li>
+<li><p><strong>Autocorrelations on one lag side</strong> (IMPACT on AC errors): with <code class="docutils literal notranslate"><span class="pre">*_sides</span> <span class="pre">=</span> <span class="pre">both</span></code>,
+MWCS, stretching and WCT use the positive lags only; both sides are the
+same samples, so the errors were √2 too small.</p></li>
 <li><p><strong>CC step</strong> (IMPACT on CCFs with these options): <code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span></code>
 band-limits the clipped spectrum again (one-bit
 left a quarter of the power out of band); one channel per component
@@ -436,7 +456,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 16:11.
+      <span class="lastupdated">Last updated on 2026-12-07 17:43.
       </span></p>
   </div>
 

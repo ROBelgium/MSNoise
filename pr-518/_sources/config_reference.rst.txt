@@ -169,7 +169,7 @@ Configuration set category: ``preprocess``
 
    Hz · eval · default ``(0.005, 0.006, 30.0, 35.0)``
 
-   Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.)
+   Remove instrument correction pre-filter (in Hz, see <a href='https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html' target="_blank">ObsPy Doc</a> for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.
 
    *Used when remove_response = Y.*
 
@@ -291,7 +291,7 @@ Configuration set category: ``cc``
 
    str · default ``linear`` · one of ``linear/pws/tfpws``
 
-   Stack Method: Linear Mean or Phase Weighted Stack or Time-Frequency Phase Weighted Stack
+   Stack of the windows of a day into the daily file (keep_days): linear, pws or tfpws. The stack step reads the per-window files when keep_all = Y, so this only shapes the daily files then.
 
    *Used when keep_days = Y.*
 
@@ -417,7 +417,7 @@ Configuration set category: ``cc``
 
    str · default ``ZEN`` · one of ``ZEN/EN``
 
-   Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing)
+   Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing). With ZEN, a Z-only study is still divided by the mean Z/E/N spectrum: use it with rotation.
 
    *Used when whitening ≠ N and whitening_type = PSD.*
 
@@ -797,7 +797,7 @@ Configuration set category: ``mwcs_dtt``
 
    str · default ``both`` · one of ``both/left/right`` · essential
 
-   Lags used for the fit: both, left (negative lags) or right (positive lags).
+   Lags used for the fit: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).
 
 .. _param-mwcs_dtt-dtt_mincoh:
 
@@ -1029,7 +1029,7 @@ Configuration set category: ``stretching``
 
    str · default ``both`` · one of ``both/left/right`` · essential
 
-   Lags compared: both, left (negative lags) or right (positive lags).
+   Lags compared: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).
 
 .. _param-stretching-stretching_max:
 
@@ -1313,7 +1313,7 @@ Configuration set category: ``wavelet_dtt``
 
    str · default ``both`` · one of ``both/left/right`` · essential
 
-   Which lags to use: both, left (negative lags) or right (positive lags)
+   Which lags to use: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).
 
 .. _param-wavelet_dtt-wct_mincoh:
 

@@ -195,7 +195,8 @@ frequency band.</p>
 <p><code class="docutils literal notranslate"><span class="pre">pair_type</span></code> is <code class="docutils literal notranslate"><span class="pre">CC</span></code> (inter-station), <code class="docutils literal notranslate"><span class="pre">SC</span></code> (single station, cross
 components), <code class="docutils literal notranslate"><span class="pre">AC</span></code> (autocorrelation) or <code class="docutils literal notranslate"><span class="pre">ALL</span></code>; <code class="docutils literal notranslate"><span class="pre">comp</span></code> is e.g. <code class="docutils literal notranslate"><span class="pre">ZZ</span></code> or
 <code class="docutils literal notranslate"><span class="pre">ALL</span></code> (see the split parameters). Variables along <code class="docutils literal notranslate"><span class="pre">times</span></code>: <code class="docutils literal notranslate"><span class="pre">mean</span></code>,
-<code class="docutils literal notranslate"><span class="pre">std</span></code>, <code class="docutils literal notranslate"><span class="pre">median</span></code>, <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code>, and if enabled <code class="docutils literal notranslate"><span class="pre">weighted_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">weighted_std</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mean_err</span></code>, <code class="docutils literal notranslate"><span class="pre">std</span></code>, <code class="docutils literal notranslate"><span class="pre">median</span></code>, <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code>, and if enabled
+<code class="docutils literal notranslate"><span class="pre">weighted_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">weighted_mean_err</span></code>, <code class="docutils literal notranslate"><span class="pre">weighted_std</span></code>,
 <code class="docutils literal notranslate"><span class="pre">trimmed_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">trimmed_std</span></code>, percentiles. Units: percent if
 <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_output_percent"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_output_percent</span></code></a> is <code class="docutils literal notranslate"><span class="pre">Y</span></code>. The attribute
 <code class="docutils literal notranslate"><span class="pre">dvv_reference</span></code> says how the reference was handled (fixed, rolling
@@ -220,7 +221,7 @@ synthetic change), <a class="reference internal" href="../notebooks/nb_unit_09_r
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id4">
-<div class="graphviz"><object data="../_images/graphviz-efc3d21c853c057775c5e16a682f948d1ee681cd.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-d5f280921aa56fde02d9ee52931b4c0596ff563f.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -246,16 +247,23 @@ dv/v calibrated on synthetic Monte Carlo tests (reported / actual scatter
 <span class="math notranslate nohighlight">\(x_i\)</span> (dv/v) and an error <span class="math notranslate nohighlight">\(\sigma_i\)</span>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">std</span></code> (sample, <span class="math notranslate nohighlight">\(n-1\)</span>), <code class="docutils literal notranslate"><span class="pre">median</span></code>, percentiles
-<code class="docutils literal notranslate"><span class="pre">qNN</span></code> (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_percentiles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_percentiles</span></code></a>), <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code>;</p></li>
+<code class="docutils literal notranslate"><span class="pre">qNN</span></code> (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_percentiles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_percentiles</span></code></a>), <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code> (series:
+with components pooled, each component of a pair counts);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mean_err</span></code> = <code class="docutils literal notranslate"><span class="pre">std</span></code> / <span class="math notranslate nohighlight">\(\sqrt{n}\)</span>, the error of the mean;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">weighted_mean</span></code> and <code class="docutils literal notranslate"><span class="pre">weighted_std</span></code>, inverse-variance weights:</p>
 <div class="math notranslate nohighlight">
 \[\bar{x}_w = \frac{\sum_i w_i x_i}{\sum_i w_i}, \qquad
 s_w = \sqrt{\frac{\sum_i w_i (x_i - \bar{x}_w)^2}{\sum_i w_i}}, \qquad
 w_i = \frac{1}{\sigma_i^2}.\]</div>
-<p><span class="math notranslate nohighlight">\(s_w\)</span> is the weighted spread of the pairs, not the error of
-<span class="math notranslate nohighlight">\(\bar{x}_w\)</span> (which would be <span class="math notranslate nohighlight">\((\sum_i w_i)^{-1/2}\)</span> if the
-per-pair errors were exact and independent; pairs sharing a station are
-not independent).</p>
+<p><span class="math notranslate nohighlight">\(s_w\)</span> is the weighted spread of the pairs, not an error.
+<code class="docutils literal notranslate"><span class="pre">weighted_mean_err</span></code> is the error of <span class="math notranslate nohighlight">\(\bar{x}_w\)</span>,
+<span class="math notranslate nohighlight">\((\sum_i w_i)^{-1/2}\)</span> multiplied by the Birge ratio
+<span class="math notranslate nohighlight">\(\max(1, \sqrt{\chi^2/(n-1)})\)</span> when the pairs scatter more than
+their errors say.</p>
+<p>Both errors of the mean assume independent pairs. Pairs that share a
+station share its noise, clock and instrument, and the components of one
+pair share everything: the true error is larger. Read them as lower
+bounds.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">trimmed_mean</span></code> and <code class="docutils literal notranslate"><span class="pre">trimmed_std</span></code>: mean and standard deviation of the
 pairs with <span class="math notranslate nohighlight">\(|x_i - \tilde{x}| \le k\,\hat\sigma\)</span>, <span class="math notranslate nohighlight">\(k\)</span> =
@@ -281,7 +289,10 @@ constant is invisible and a step shows as a pulse. With
 first inverted into a dv/v series (what a fixed reference would give, up to a
 constant fixed by <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_anchor"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_anchor</span></code></a>), then
 aggregated; <code class="docutils literal notranslate"><span class="pre">deconvolve</span></code> also removes the moving-stack smoothing. The
-relative series is kept as <code class="docutils literal notranslate"><span class="pre">dvv_relative</span></code> in the per-pair file. See
+relative series is kept as <code class="docutils literal notranslate"><span class="pre">dvv_relative</span></code> in the per-pair file. Without an
+anchor period, all pairs are anchored on the period they all measured, so
+the network mean does not add a different constant per pair; a pair without
+data there is anchored on its own series (warning). See
 <a class="reference internal" href="012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a>.</p>
 <div class="docutils container" id="id3">
 <aside class="footnote-list brackets">
@@ -310,7 +321,7 @@ relative series is kept as <code class="docutils literal notranslate"><span clas
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 16:11.
+      <span class="lastupdated">Last updated on 2026-12-07 17:43.
       </span></p>
   </div>
 
