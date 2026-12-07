@@ -427,6 +427,23 @@ needs 4 valid windows, <code class="docutils literal notranslate"><span class="p
 1-day stacks, <code class="docutils literal notranslate"><span class="pre">m</span></code> was far off and its error 5× too small). The Huber
 error with intercept falls back to least squares when the inliers are
 too few or bunched in lag.</p></li>
+<li><p><strong>MWCS: decorrelated time steps are NaN</strong> (IMPACT on MWCS results; new
+MWCS file variables): a phase test (new <code class="docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_pmax</span></code>, 0.05; 0:
+off) sets <code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">em</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">ea</span></code>, <code class="docutils literal notranslate"><span class="pre">m0</span></code>, <code class="docutils literal notranslate"><span class="pre">em0</span></code> to NaN when the
+phases of all windows and frequencies of the lag window agree with one
+dt/t no better than those of a current trace independent of the
+reference. The <code class="docutils literal notranslate"><span class="pre">mwcs</span></code> step stores the coherency of each window per
+independent frequency and the reference spectrum (<code class="docutils literal notranslate"><span class="pre">GRE</span></code>, <code class="docutils literal notranslate"><span class="pre">GIM</span></code>,
+<code class="docutils literal notranslate"><span class="pre">RRE</span></code>, <code class="docutils literal notranslate"><span class="pre">RIM</span></code>, <code class="docutils literal notranslate"><span class="pre">PREF</span></code>, …; about 18 kB per row at 0.5–2 Hz, 12-s
+windows). The null distribution is derived (exact for white noise given
+the reference, window overlap included; Rice formula), no fitted
+constant. Pure noise kept 2.5–6.2 % over 0.1–8 Hz, <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> 6–30 s,
+<code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code> 1–6 s, smoothing 1–10, <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span></code> 0–15 (before:
+up to 59 % with 6-s windows, 75–91 % with <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span></code> 0);
+SNR 0.5 kept 96–100 %, SNR ≥ 1 and noise-free 100 %, values unchanged.
+Real data (2019, California, 0.5–2 Hz): all pre-event days with a dv/v
+kept; 97–98 % of the decorrelated post-event days fail. About 7 % of the
+MWCS time.</p></li>
 <li><p><strong>Faster MWCS and WCT</strong>: the robust fits use a faster median, the WCT
 smooths all frequencies at once, MWCS smooths only the bins of the band:
 WCT about 2×, MWCS 1.2–2.4× faster at the same settings, same results.</p></li>
@@ -698,6 +715,18 @@ Noise-free synthetics, per frequency: 0.84–1.17 → 0.96–1.02.</p></li>
 along lag (were 5–12× too small). The band error accounts for the
 independent frequencies, including the scale smoothing: 0.8–0.9 of the
 scatter before, 1.0–1.1 now (0.1–2 Hz).</p></li>
+<li><p><strong>IMPACT — decorrelated time steps are NaN.</strong> A phase-consistency test
+(new <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_pmax</span></code></a>, 0.05; 0: off) sets dt/t to NaN
+when the phases of all frequencies agree with one dt/t no better than
+those of a trace independent of the reference. Before, such days gave
+dv/v of ±1 % with errors only 2× the usual ones. The null distribution
+is derived from the Morlet wavelet and the smoothing (no fitted
+constant): pure noise kept 3.5–7.0 % (0.1–8 Hz, ns 0.3–1, nt 0.1–1,
+vpo 4–12, 10–60 s windows); SNR ≥ 0.5 kept 100 %, kept values
+unchanged. Real data (2019, California, 0.5–2 Hz; daily stacks
+decorrelated after the M7.1, stretching and MWCS NaN): 1-day stacks,
+94.6 % of the pre-event days kept (all where stretching gives a value),
+95 % of the post-event days NaN; 5-day: 99 % and 91 %.</p></li>
 <li><p>New check <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code>: the largest dv/v measurable before the
 phase wraps (for <code class="docutils literal notranslate"><span class="pre">wct_fit</span></code> <code class="docutils literal notranslate"><span class="pre">huber</span></code> and <code class="docutils literal notranslate"><span class="pre">ls</span></code> only).</p></li>
 <li><p>Faster: all frequencies are smoothed at once (about 2×, same results).</p></li>
@@ -915,7 +944,7 @@ Hong-Mao Huang.
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 22:37.
+      <span class="lastupdated">Last updated on 2026-12-07 23:06.
       </span></p>
   </div>
 

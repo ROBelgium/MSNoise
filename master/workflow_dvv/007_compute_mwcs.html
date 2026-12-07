@@ -190,6 +190,16 @@ effective lag of each window (s), <code class="docutils literal notranslate"><sp
 error, s) and <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> (mean coherence in the band). <code class="docutils literal notranslate"><span class="pre">times</span></code> are the moving
 stack labels (<a class="reference internal" href="../workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>). With a rolling reference, the
 first stacks (no reference yet) are not written.</p>
+<p>For the phase test of <a class="reference internal" href="008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>
+(<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_pmax</span></code></a>): <code class="docutils literal notranslate"><span class="pre">GRE</span></code>/<code class="docutils literal notranslate"><span class="pre">GIM</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis,</span> <span class="pre">gbin)</span></code>,
+the coherency <span class="math notranslate nohighlight">\(X/\sqrt{P_r \bar P_c}\)</span> of each window at one band bin
+per independent frequency (<code class="docutils literal notranslate"><span class="pre">gbin</span></code>: FFT bin numbers); <code class="docutils literal notranslate"><span class="pre">RRE</span></code>/<code class="docutils literal notranslate"><span class="pre">RIM</span></code>
+<code class="docutils literal notranslate"><span class="pre">(taxis,</span> <span class="pre">rbin)</span></code> the spectrum of each reference window and <code class="docutils literal notranslate"><span class="pre">PREF</span></code> its
+power (with a rolling reference, also along <code class="docutils literal notranslate"><span class="pre">times</span></code>); <code class="docutils literal notranslate"><span class="pre">GWIN</span></code> (the phase
+smoothing) and <code class="docutils literal notranslate"><span class="pre">MW_WL</span></code>, <code class="docutils literal notranslate"><span class="pre">MW_PADD</span></code>, <code class="docutils literal notranslate"><span class="pre">MW_ST</span></code>, <code class="docutils literal notranslate"><span class="pre">MW_DF</span></code>, <code class="docutils literal notranslate"><span class="pre">MW_CFAC</span></code>
+(window, FFT length and step in samples, sampling rate, power factor).
+About 18 kB per row at 0.5–2 Hz with 12-s windows on a ±120 s lag axis
+(6.5 MB per pair and year of daily stacks, before compression).</p>
 <p><strong>Effective lag of a window.</strong> The delay measured in a window is that of
 the lags where its energy is, not of its centre: in a coda the energy within
 a window is uneven. On synthetics the delay of a dv/v was 0.95–1.08 of the
@@ -220,8 +230,8 @@ high (<a class="reference internal" href="007b_plot_mwcs.html#module-msnoise.plo
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-efc37175a5e22b59e4d7ad6ab0d54e756c079f65.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the stacks of the batch's days; rolling reference?; Reference of each stack: mean of earlier stacks; stacks without one are dropped; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-3746526ec254ae38ca7f6d4a5c85c6457230593f.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the stacks of the batch's days; rolling reference?; Reference of each stack: mean of earlier stacks; stacks without one are dropped; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH and the coherencies; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
@@ -338,7 +348,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 22:37.
+      <span class="lastupdated">Last updated on 2026-12-07 23:06.
       </span></p>
   </div>
 

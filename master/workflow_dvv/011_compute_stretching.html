@@ -203,7 +203,7 @@ reference the first stacks (no reference yet) are not written.</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id8">
-<div class="graphviz"><object data="../_images/graphviz-9a61c3c8b9460cbed3295a046b965377eb2b4513.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-ae480916b9e27762b8074cb091fc07a935516f9b.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width; fixed reference?; Read the REF; Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window; each moving stack; Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure); Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -244,6 +244,11 @@ falls with a later, longer window, a higher frequency and a higher
 correlation. On synthetic coda the reported error is 0.8–1.7 times the
 actual scatter (about 1.2: slightly conservative). It is the weight of each
 pair in <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_weighted_mean</span></code></a>.</p>
+<p>On synthetic codas (dv/v 0.1 %, 0.1–8 Hz, SNR 0.5–5, the same noise for
++dv/v and −dv/v) stretching recovered 1.00 of the dv/v, also with a noisy
+reference (SNR 2–10). The error includes the reference noise, but that
+noise shifts the whole dv/v curve of the pair (<a class="reference internal" href="../workflow_ccf/006c_stack_refstack.html#step-refstack"><span class="std std-ref">Reference stack</span></a>,
+<em>Noise in the reference</em>).</p>
 <p>Before 2.0, <code class="docutils literal notranslate"><span class="pre">Error</span></code> was the half-width at half-maximum of the
 <span class="math notranslate nohighlight">\(CC(\varepsilon)\)</span> peak: a resolution of the grid search, 10–300 times
 the scatter, not an uncertainty.</p>
@@ -370,7 +375,7 @@ NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 22:37.
+      <span class="lastupdated">Last updated on 2026-12-07 23:06.
       </span></p>
   </div>
 

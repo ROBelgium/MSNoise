@@ -173,6 +173,7 @@ arrays.</p>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_width</span></code></a> — Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag. (default <code class="docutils literal notranslate"><span class="pre">30.0</span></code>, s)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_min_nonzero"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_min_nonzero</span></code></a> — Minimum fraction of the coda samples with a non-zero weight for a frequency to be fitted (0.1 = 10 %). (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, fraction)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code></a> — Fit of the delays against lag at each frequency: phasor (default: fit on the phase circle; a delay beyond half a period still fits, and noise that wraps the phases does not pull dv/v to zero), auto (phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once abs(dv/v)·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)). (default <code class="docutils literal notranslate"><span class="pre">phasor</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_pmax</span></code></a> — Phase-consistency test: a time step whose phases (all frequencies) agree with one dt/t within wct_maxdtt no better than those of a trace decorrelated from the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (default <code class="docutils literal notranslate"><span class="pre">0.05</span></code>, 0–1)</p></li>
 </ul>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
 </section>
@@ -203,7 +204,7 @@ is made by the <a class="reference internal" href="009_compute_dvv.html#step-dvv
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-c4106b3174f03cfae5afb5a901686ebcab0704ce.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-ad0d1fb9928d825579c7692342a729e90ec21692.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt); Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -328,6 +329,13 @@ a cut symmetric about zero, not about the true value. With <code class="docutils
 errors 0.76 of it. No correction is applied: keep <code class="docutils literal notranslate"><span class="pre">wct_maxdtt</span></code> well above
 the expected dv/v, and at SNR below 1 read low-frequency dv/v amplitudes
 as about 0.9 of the true ones. MWCS: <a class="reference internal" href="008_compute_dtt.html#step-mwcs-dtt"><span class="std std-ref">MWCS dt/t: dv/v from the MWCS delays</span></a>.</p>
+<p><strong>Noisy reference.</strong> With independent noise in the reference too
+(reference SNR 2, 5, 10), the table above holds within 0.01–0.02; at
+reference SNR 2 and 0.1–1 Hz it drops by 0.02 at SNR 1. The error includes
+the reference noise (reported / actual 0.9–2.0, offset included, as with a
+noiseless reference), but the reference noise is common to all moving
+stacks: it shifts the whole dv/v curve of the pair (<a class="reference internal" href="../workflow_ccf/006c_stack_refstack.html#step-refstack"><span class="std std-ref">Reference stack</span></a>,
+<em>Noise in the reference</em>).</p>
 <p><strong>Straight-line fits.</strong> <code class="docutils literal notranslate"><span class="pre">huber</span></code> or <code class="docutils literal notranslate"><span class="pre">ls</span></code>: at each frequency, through the
 origin, with <span class="math notranslate nohighlight">\(w\)</span> as inverse standard deviations (as the MWCS fit);
 <code class="docutils literal notranslate"><span class="pre">huber</span></code> repeats the fit below with the weights multiplied by the Huber
@@ -368,8 +376,51 @@ times the scatter (conservative). With a window of a few periods only the
 window holds about two independent samples per frequency and any error
 estimate is poor. With the Huber fit, the error is the larger of the
 sandwich error and the least-squares one at the Huber slope. Before 2.0
-the errors were 5–12 times too small.
-Kernel: <a class="reference internal" href="../core.html#msnoise.core.signal.compute_wct_dtt" title="msnoise.core.signal.compute_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.compute_wct_dtt()</span></code></a>.</p>
+the errors were 5–12 times too small.</p>
+<p><strong>Decorrelated time steps.</strong> A current trace that no longer resembles the
+reference (after a large earthquake, a broken sensor) still gives a dt/t
+at every frequency, with an error not much larger: its phases are
+independent of the reference, and smoothed noise has a coherence of about
+0.45, so neither coherence nor error flags it. The time step is kept only
+if the phases of all the frequencies fitted agree with one dt/t better
+than independent phases would. Score: the coherency
+<span class="math notranslate nohighlight">\(\gamma = R\,e^{i 2\pi f \delta t}\)</span> projected on the phases of one
+dt/t,</p>
+<div class="math notranslate nohighlight">
+\[Z(\epsilon) = \sum_f a_f \sum_j R_j \cos\big(2\pi f\, (\delta t_j - \epsilon\, t_j)\big),
+\qquad |\epsilon| \le \epsilon_{max},\]</div>
+<p><span class="math notranslate nohighlight">\(a_f\)</span> the mean coherence of frequency <span class="math notranslate nohighlight">\(f\)</span> over its noise level
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">_wct_phase_pvalue()</span></code>). Its null distribution
+is derived, not fitted: for a current trace independent of the
+reference, the smoothed cross-spectrum is circular Gaussian; for white
+noise through the Morlet wavelet (<span class="math notranslate nohighlight">\(\omega_0 = 6\)</span>, scale <span class="math notranslate nohighlight">\(s\)</span>),
+<span class="math notranslate nohighlight">\(W_x W_y^*/s\)</span> at scales <span class="math notranslate nohighlight">\(s_a, s_b\)</span> has covariance
+<span class="math notranslate nohighlight">\(\frac{2}{A} e^{-\omega_0^2 (s_a - s_b)^2/A} e^{-\Delta^2/A}\)</span>
+(<span class="math notranslate nohighlight">\(A = s_a^2 + s_b^2\)</span>, <span class="math notranslate nohighlight">\(\Delta\)</span> the lag difference); the time
+smoothing (Gaussian, sd <span class="math notranslate nohighlight">\(\sqrt{2 n_t}\, s\)</span>) turns the last factor
+into <span class="math notranslate nohighlight">\((1 + 4 n_t)^{-1/2} e^{-\Delta^2/2V}\)</span>,
+<span class="math notranslate nohighlight">\(V = A\,(1/2 + 2 n_t)\)</span>, and the scale smoothing sums it over the
+<span class="math notranslate nohighlight">\(n_s\)</span> octaves (<code class="xref py py-func docutils literal notranslate"><span class="pre">_wct_null_rho()</span></code>). This
+gives the correlation <span class="math notranslate nohighlight">\(\rho\)</span> of <span class="math notranslate nohighlight">\(\gamma\)</span> across lags and
+frequencies, its noise coherence <span class="math notranslate nohighlight">\(E_0[R^2]\)</span>, and so the variances
+of <span class="math notranslate nohighlight">\(Z\)</span> and <span class="math notranslate nohighlight">\(Z'\)</span> (phase correlation on noise: model and
+Monte Carlo agree within 0.01–0.04). The maximum <span class="math notranslate nohighlight">\(u\)</span> of
+<span class="math notranslate nohighlight">\(Z/\sigma_Z\)</span> over <span class="math notranslate nohighlight">\(\epsilon\)</span> is tested with the Rice formula,
+<span class="math notranslate nohighlight">\(p = Q(u) + \frac{2\epsilon_{max}}{2\pi}\frac{\sigma_{Z'}}{\sigma_Z}
+e^{-u^2/2}\)</span>. Above <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_pmax</span></code></a> (0.05), dt/t and its
+error are NaN at every frequency.</p>
+<p>Tests. Pure noise, <span class="math notranslate nohighlight">\(p \le 0.05\)</span>: 3.5–7.0 % of the traces (mean
+5.9 %) over 0.1–1, 0.5–2, 2–8 Hz, <span class="math notranslate nohighlight">\(n_s\)</span> 0.3–1, <span class="math notranslate nohighlight">\(n_t\)</span> 0.1–1, <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> 4–12, window
+10–60 s (200–600 traces each). Synthetics (30-s window, dv/v 0.1 %):
+SNR ≥ 0.5 kept 100 % at 0.1–8 Hz, SNR 0.3 60–100 %; noise-free and kept
+values unchanged. Ridgecrest 2019
+(0.5–2 Hz; after the M7.1 the daily stacks are decorrelated from the
+reference, stretching and MWCS give NaN): 1-day stacks, 94.6 % of the
+pre-event days kept (all 38 on which stretching gives a value; the 7
+rejected are on the three longest pairs, lag window 35–85 s, where
+stretching gives none), 95 % of the post-event days NaN; 5-day stacks,
+99 % kept, 91 % NaN.</p>
+<p>Kernel: <a class="reference internal" href="../core.html#msnoise.core.signal.compute_wct_dtt" title="msnoise.core.signal.compute_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.compute_wct_dtt()</span></code></a>.</p>
 <p><strong>Frequency and depth.</strong> Lower frequencies sample deeper (surface-wave
 sensitivity grows with wavelength): dv/v against frequency separates shallow
 from deeper changes, which is the point of the wavelet method
@@ -398,7 +449,7 @@ from deeper changes, which is the point of the wavelet method
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 22:37.
+      <span class="lastupdated">Last updated on 2026-12-07 23:06.
       </span></p>
   </div>
 

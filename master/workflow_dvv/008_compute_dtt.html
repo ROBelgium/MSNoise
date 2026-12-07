@@ -169,6 +169,7 @@ ambient noise by Brenguier <em>et al.</em><a class="footnote-reference brackets"
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr_cycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr_cycles</span></code></a> — MWCS windows whose delay error <code class="docutils literal notranslate"><span class="pre">EM</span></code> exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (default <code class="docutils literal notranslate"><span class="pre">0.2</span></code>, cycles)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a> — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (default <code class="docutils literal notranslate"><span class="pre">0.02</span></code>, fraction)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a> — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise &lt; 2.0). (default <code class="docutils literal notranslate"><span class="pre">huber</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_pmax</span></code></a> — Phase test: a time step whose MWCS phases (all windows of the lag window, all frequencies) agree with one dt/t within dtt_maxdtt no better than those of a current trace independent of the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (default <code class="docutils literal notranslate"><span class="pre">0.05</span></code>, 0–1)</p></li>
 </ul>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
 </section>
@@ -201,7 +202,7 @@ dt/t against time (<a class="reference internal" href="008b_plot_mwcs_dtt_timing
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-053ece70e02ba26a5f7e628edf3b4f1cfaab66ba.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-47b20dadfc092b7cdbb4ff9081287efd9e780d87.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width; Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit); Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -329,6 +330,13 @@ from the coherence depends on the band and the window (above), and a
 coherence lost to a waveform change is not noise. Below SNR 1 (mean window
 coherence below about 0.7), read dv/v amplitudes as 0.8–0.95 of the true
 ones.</p>
+<p><strong>Noisy reference.</strong> With independent noise in the reference too
+(reference SNR 2, 5, 10), the table above holds within 0.01 for reference
+SNR 5 and 10; at 2 it drops by up to 0.01 at SNR 1 and above, 0.01–0.05
+at SNR 0.5 (<code class="docutils literal notranslate"><span class="pre">m0</span></code>; <code class="docutils literal notranslate"><span class="pre">m</span></code>: 0.03 and 0.07 at 0.1–1 Hz). <code class="docutils literal notranslate"><span class="pre">em0</span></code> and <code class="docutils literal notranslate"><span class="pre">em</span></code> include the
+reference noise (reported / actual 1.1–2.0, offset included), but the
+reference noise is common to all moving stacks: it shifts the whole dv/v
+curve of the pair (<a class="reference internal" href="../workflow_ccf/006c_stack_refstack.html#step-refstack"><span class="std std-ref">Reference stack</span></a>, <em>Noise in the reference</em>).</p>
 <p><strong>Physics.</strong> The linear growth of <span class="math notranslate nohighlight">\(\delta t\)</span> with lag assumes a
 velocity change that is the same everywhere the coda waves travel. A local
 change gives a delay growing with the time the waves spend in the changed
@@ -351,6 +359,40 @@ value suits any band),
 <span class="math notranslate nohighlight">\(|\delta t/t|\)</span> ≤
 <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a>.</p></li>
 </ul>
+<p><strong>Decorrelated time steps</strong> (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_pmax</span></code></a>, 0.05; 0: off).
+A current CCF that no longer resembles the reference (after a large
+earthquake, a broken sensor) has delays at random, and with short windows or
+little coherence smoothing enough of them pass the gates above to give a
+dv/v. The time step is kept only if the phases of all the windows of the lag
+window, at all frequencies, agree with one dt/t better than those of a
+current trace independent of the reference would: the score</p>
+<div class="math notranslate nohighlight">
+\[Z(\epsilon) = \sum_j \sum_k \mathrm{Re}\,\gamma_{jk}\,
+e^{-2\pi i f_k \epsilon t_j}, \qquad |\epsilon| \le \epsilon_{max},\]</div>
+<p><span class="math notranslate nohighlight">\(\gamma_{jk}\)</span> the coherency of window <em>j</em> at frequency <span class="math notranslate nohighlight">\(f_k\)</span>
+(one per independent frequency, stored by <a class="reference internal" href="007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s05_compute_mwcs</span></code></a>).
+Its null distribution is derived, not fitted: for a current trace of white
+noise, <span class="math notranslate nohighlight">\(Z\)</span> is linear in its samples, so its variance follows from the
+reference spectrum of each window, the taper, the phase smoothing and the
+overlap of the windows, exactly
+(<a class="reference internal" href="../core.html#msnoise.core.compute.mwcs_phase_pvalue" title="msnoise.core.compute.mwcs_phase_pvalue"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_phase_pvalue()</span></code></a>); only the normalisation
+by the measured power of the current window needs a first-order correction.
+The maximum of <span class="math notranslate nohighlight">\(Z/\sigma_Z\)</span> over <span class="math notranslate nohighlight">\(\epsilon\)</span> is tested with the
+Rice formula. Above <code class="docutils literal notranslate"><span class="pre">dtt_pmax</span></code>, <code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">em</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">ea</span></code>, <code class="docutils literal notranslate"><span class="pre">m0</span></code>,
+<code class="docutils literal notranslate"><span class="pre">em0</span></code> are NaN.</p>
+<p>Tests. Pure noise, <span class="math notranslate nohighlight">\(p \le 0.05\)</span>: 2.5–6.2 % of the traces over
+0.1–1, 0.5–2 and 2–8 Hz, <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> 6–30 s, <code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code> 1–6 s, phase
+smoothing 1–10 bins, <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span></code> 0–15 (27 settings, 400 traces
+and 8 references each). Synthetics: SNR 0.5 kept 96–100 %, SNR ≥ 1 and
+noise-free 100 %, with unchanged values. Real data (2019, California,
+0.5–2 Hz, 10 pairs; after the M7.1 the daily stacks are decorrelated from
+the reference): every pre-event day with an MWCS dv/v kept (1-day and
+5-day stacks); 97 % (1-day) and 98 % (5-day) of the post-event days fail
+the test. Cost: about 1 ms per row (0.5–2 Hz, 12-s windows; 7 % of the MWCS
+step), up to 15 ms at 2–8 Hz with 30-s windows.</p>
+<p>The test assumes no clock error: a constant delay <span class="math notranslate nohighlight">\(a\)</span> turns the phases
+by <span class="math notranslate nohighlight">\(2\pi f a\)</span>, so a clock error of a sizeable fraction of a period can
+make a valid day fail.</p>
 <p>Kernel: <a class="reference internal" href="../core.html#msnoise.core.compute.mwcs_dtt_fit" title="msnoise.core.compute.mwcs_dtt_fit"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.compute.mwcs_dtt_fit()</span></code></a>.</p>
 <div class="docutils container" id="id8">
 <aside class="footnote-list brackets">
@@ -399,7 +441,7 @@ value suits any band),
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 22:37.
+      <span class="lastupdated">Last updated on 2026-12-07 23:06.
       </span></p>
   </div>
 

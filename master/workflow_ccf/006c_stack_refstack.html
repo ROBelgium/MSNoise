@@ -199,7 +199,7 @@ distance; the direct waves should line up (<a class="reference internal" href="0
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id1">
-<div class="graphviz"><object data="../_images/graphviz-74d1ee4c5ed6d9e45f66d6fd6d04c8e3f0133f40.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-e65254fab347ab387a516904264b15c4aa9cde9e.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_refstack.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; rolling reference?; Nothing to write: mark Done, create the dv/v jobs; no new day inside ref_begin…ref_end (REF already written)?; Mark Done (REF unchanged); each component; Linear stack: running sum of the CCFs, 30 days at a time; Read the daily (or per-window) CCFs between ref_begin and ref_end; wienerfilt?; Wiener filter on the CCFs (lag × day); Stack them (stack_method: linear, pws, tfpws); Write the REF; no valid data for any component?; Mark the batch Failed; Mark Done, create the dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -214,6 +214,55 @@ optionally after the Wiener filter (<a class="reference internal" href="../confi
 \[R(\tau) = \operatorname{stack}\{\, d_j(\tau) : t_j \in [t_b, t_e] \,\}.\]</div>
 <p>dv/v is then relative to that period: choose a quiet, well-covered one
 (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns when it has no data).</p>
+<p><strong>Noise in the reference.</strong> A reference stacked over a short period is
+noisy too. Its noise is the same for every moving stack: it does not
+scatter the dv/v curve, it shifts it by an offset fixed for that reference.
+Spread of this offset over independent reference noises (% dv/v; MWCS
+<code class="docutils literal notranslate"><span class="pre">m0</span></code> / WCT / stretching, defaults; synthetic codas, lag window 15–45 s,
+reference SNR <span class="math notranslate nohighlight">\(\rho_{ref}\)</span> = std(coda) / std(noise) in the window;
+16 (WCT 10) references × 100 (60) moving stacks, ±25 %; almost independent
+of the SNR of the moving stacks):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>band (Hz)</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\rho_{ref}\)</span> 2</p></th>
+<th class="head"><p>5</p></th>
+<th class="head"><p>10</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0.1–1</p></td>
+<td><p>0.056 / 0.068 / 0.053</p></td>
+<td><p>0.022 / 0.023 / 0.021</p></td>
+<td><p>0.010 / 0.007 / 0.010</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.5–2</p></td>
+<td><p>0.012 / 0.027 / 0.015</p></td>
+<td><p>0.005 / 0.010 / 0.006</p></td>
+<td><p>0.002 / 0.005 / 0.003</p></td>
+</tr>
+<tr class="row-even"><td><p>2–8</p></td>
+<td><p>0.002 / 0.003 / 0.002</p></td>
+<td><p>0.001 / 0.001 / 0.001</p></td>
+<td><p>0.0002 / 0.0003 / 0.0003</p></td>
+</tr>
+</tbody>
+</table>
+<p>That is 0.6–1.3 times the scatter of one moving stack at SNR
+<span class="math notranslate nohighlight">\(\rho_{ref}\)</span>, and it falls about as <span class="math notranslate nohighlight">\(1/\rho_{ref}\)</span>. The offset cancels
+in any change between two dates and averages out over pairs (each has its
+own reference); the measured / true dv/v is unchanged within 0.01 for
+<span class="math notranslate nohighlight">\(\rho_{ref} \ge 5\)</span> (0.02–0.05 lower at <span class="math notranslate nohighlight">\(\rho_{ref}\)</span> 2 and SNR
+0.5–1). The errors of each method include the reference noise (they come
+from the coherence or the correlation, which both noises lower: reported /
+actual error, offset included, 0.9–2.0, as with a noiseless reference), but
+treat it as independent from stack to stack. So, with a noisy reference,
+the error bars are larger than the day-to-day scatter (2–3 times at
+<span class="math notranslate nohighlight">\(\rho_{ref}\)</span> 2 and SNR 5), and the error of a mean over <span class="math notranslate nohighlight">\(N\)</span>
+stacks of one pair (error / <span class="math notranslate nohighlight">\(\sqrt{N}\)</span>) misses the offset once
+<span class="math notranslate nohighlight">\(N\)</span> exceeds about <span class="math notranslate nohighlight">\(\rho_{ref}^2 / \mathrm{SNR}^2\)</span>. With a
+rolling reference the reference changes from row to row, and the offset
+becomes a scatter correlated over the reference window.</p>
 <p><strong>Rolling reference.</strong> Row <span class="math notranslate nohighlight">\(i\)</span> of the moving stacks <span class="math notranslate nohighlight">\(s_i\)</span> is
 compared with the mean of earlier rows,</p>
 <div class="math notranslate nohighlight">
@@ -245,7 +294,7 @@ aggregate step reconstructs dv/v.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 22:37.
+      <span class="lastupdated">Last updated on 2026-12-07 23:06.
       </span></p>
   </div>
 

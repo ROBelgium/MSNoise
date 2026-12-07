@@ -175,7 +175,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">obspy.signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">PPSD</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">psd_ppsd_to_dataset</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">psd_df_rms</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">ppsd_max_period</span><span class="p">,</span> <span class="n">psd_df_rms</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaults</span>
 
 <span class="n">pp</span> <span class="o">=</span> <span class="n">defaults</span><span class="p">(</span><span class="s2">"psd"</span><span class="p">)</span>
@@ -191,48 +191,33 @@
                      <span class="n">sampling_rate</span><span class="o">=</span><span class="n">fs</span><span class="p">,</span> <span class="n">starttime</span><span class="o">=</span><span class="n">UTCDateTime</span><span class="p">(</span><span class="s2">"2024-01-01"</span><span class="p">)))</span>
 <span class="n">flat</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"gain"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"poles"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"zeros"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"sensitivity"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>   <span class="c1"># m/s</span>
 
+<span class="c1"># as the step: periods the segments cannot resolve at this smoothing are clipped</span>
+<span class="n">pmax</span> <span class="o">=</span> <span class="n">ppsd_max_period</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_length</span><span class="p">,</span> <span class="n">fs</span><span class="p">,</span> <span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_period_smoothing_width_octaves</span><span class="p">)</span>
+<span class="n">limits</span> <span class="o">=</span> <span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_period_limits</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">min</span><span class="p">(</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_period_limits</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">pmax</span><span class="p">))</span>
 <span class="n">ppsd</span> <span class="o">=</span> <span class="n">PPSD</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">stats</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="n">flat</span><span class="p">,</span> <span class="n">ppsd_length</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_length</span><span class="p">,</span>
             <span class="n">overlap</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_overlap</span><span class="p">,</span>
             <span class="n">period_smoothing_width_octaves</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_period_smoothing_width_octaves</span><span class="p">,</span>
             <span class="n">period_step_octaves</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_period_step_octaves</span><span class="p">,</span>
-            <span class="n">period_limits</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_period_limits</span><span class="p">,</span> <span class="n">db_bins</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_db_bins</span><span class="p">)</span>
+            <span class="n">period_limits</span><span class="o">=</span><span class="n">limits</span><span class="p">,</span> <span class="n">db_bins</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">psd_ppsd_db_bins</span><span class="p">)</span>
 <span class="n">ppsd</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">tr</span><span class="p">)</span>
 <span class="n">ds</span> <span class="o">=</span> <span class="n">psd_ppsd_to_dataset</span><span class="p">(</span><span class="n">ppsd</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-{&#39;psd_components&#39;: &#39;E,N,Z&#39;, &#39;psd_ppsd_length&#39;: 3600.0, &#39;psd_ppsd_overlap&#39;: 0.0, &#39;psd_ppsd_period_smoothing_width_octaves&#39;: 0.125, &#39;psd_ppsd_period_step_octaves&#39;: 0.0125, &#39;psd_ppsd_period_limits&#39;: (0.01, 100), &#39;psd_ppsd_db_bins&#39;: (-200, -50, 1.0)}
-</pre></div></div>
-</div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area stderr docutils container">
-<div class="highlight"><pre>
-/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/obspy/signal/spectral_estimation.py:1106: RuntimeWarning: Mean of empty slice
-  smoothed_psd.append(specs.mean())
-/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
-  ret = ret.dtype.type(ret / rcount)
-</pre></div></div>
-</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;xarray.Dataset&gt; Size: 182kB
-Dimensions:  (times: 24, periods: 909)
+{&#39;psd_components&#39;: &#39;E,N,Z&#39;, &#39;psd_ppsd_length&#39;: 3600.0, &#39;psd_ppsd_overlap&#39;: 0.0, &#39;psd_ppsd_period_smoothing_width_octaves&#39;: 0.125, &#39;psd_ppsd_period_step_octaves&#39;: 0.0125, &#39;psd_ppsd_period_limits&#39;: (0.01, 100), &#39;psd_ppsd_db_bins&#39;: (-200, -50, 1.0)}
+&lt;xarray.Dataset&gt; Size: 169kB
+Dimensions:  (times: 24, periods: 843)
 Coordinates:
   * times    (times) datetime64[us] 192B 2024-01-01 ... 2024-01-01T23:00:00
-  * periods  (periods) float64 7kB 0.03864 0.03897 0.03931 ... 99.12 99.99 100.9
+  * periods  (periods) float64 7kB 0.03864 0.03897 0.03931 ... 55.95 56.44 56.93
 Data variables:
-    PSD      (times, periods) float64 175kB -90.24 -90.44 -90.44 ... nan nan nan
+    PSD      (times, periods) float64 162kB -90.24 -90.44 ... -152.4 -152.4
 </pre></div></div>
 </div>
 </section>
@@ -327,7 +312,7 @@ from ~25 % to ~35 % of the true RMS).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 22:37.
+      <span class="lastupdated">Last updated on 2026-12-07 23:06.
       </span></p>
   </div>
 
