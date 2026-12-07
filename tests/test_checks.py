@@ -269,3 +269,25 @@ def test_stretching_edge_is_nan():
     d, c, e, _ = stretching_measure(rs, dl, cur, 0.01, 1001, band=(0.5, 2.0),
                                     sampling_rate=fs)
     assert np.isfinite(d[0]) and np.isnan(d[1]) and np.isnan(e[1])
+
+
+def test_mwcs_bandwidth(project):
+    assert "mwcs.bandwidth" not in _codes(project, "warning")
+    _set(project, "mwcs.freqmin", "0.2")
+    _set(project, "mwcs.freqmax", "0.3")
+    assert "mwcs.bandwidth" in _codes(project, "warning")
+
+
+def test_mwcs_delay_beyond_half_period():
+    """A delay beyond 1/(2 freqmin) is found (was clipped silently)."""
+    import numpy as np
+    from msnoise.core.compute import mwcs_windows
+    from msnoise.demo import synth
+    fs = 40.0
+    tax = np.arange(-30, 30 + 1 / fs, 1 / fs)
+    g = synth.greens_function(tax, band=(2.0, 8.0), distance=5, velocity=1,
+                              decay=20, seed=2)
+    cur = np.interp(tax - 0.3, tax, g)            # 0.3 s > 1/(2*2 Hz)
+    t, M, E, C = mwcs_windows(cur[None, :], g, 2.0, 8.0, fs, tax[0], 4.0, 1.0)
+    sel = (np.abs(t) > 6) & (np.abs(t) < 20)
+    assert np.nanmedian(M[0, sel]) == pytest.approx(0.3, abs=0.02)

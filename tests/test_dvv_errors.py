@@ -96,3 +96,17 @@ def test_mwcs_window_overlap():
     assert mwcs_window_overlap(12, 12) == 1.0
     assert mwcs_window_overlap(12, 24) == 1.0
     assert 3.0 < mwcs_window_overlap(12, 2) < 4.0
+
+
+def test_mwcs_dtt_ignores_nan_window():
+    """One NaN window in the lag window no longer turns the row into NaN."""
+    from msnoise.core.compute import mwcs_dtt_fit
+    t = np.arange(-40.0, 40.1, 2.0)
+    M = (0.001 * t)[None, :].copy()
+    E = np.full_like(M, 0.01)
+    C = np.full_like(M, 0.9)
+    M[0, np.argmin(abs(t - 20))] = np.nan
+    E[0, np.argmin(abs(t - 20))] = np.nan
+    f = mwcs_dtt_fit(M, E, C, t, start=10, width=25, wlen=6.0, mincoh=0.5,
+                     maxerr=1e9, maxdtt=0.1)
+    assert f["m0"][0] == pytest.approx(0.001, rel=1e-6)
