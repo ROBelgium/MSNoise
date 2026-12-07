@@ -9,8 +9,10 @@ by :confval:`refstack.ref_begin`:
 - **fixed** (a date, or ``1970-01-01`` for the whole archive): the daily CCFs
   between :confval:`refstack.ref_begin` and :confval:`refstack.ref_end` are
   stacked into one REF file per pair and component;
-- **rolling** (a negative number of days, e.g. ``-5``): each stack is compared
-  with the mean of earlier stacks; nothing is written here, the dv/v steps
+- **rolling** (negative offsets: a number of moving-stack windows, e.g.
+  ``-5`` … ``-1``, or a time span, e.g. ``-5D`` … ``-1D`` or ``-12h`` …
+  ``-1h``): each stack is compared with the mean of earlier stacks; nothing
+  is written here, the dv/v steps
   compute the reference on the fly
   (:func:`~msnoise.core.workflow.compute_rolling_ref`) and the aggregate step
   reconstructs dv/v (:ref:`rolling_reference`).
@@ -80,7 +82,13 @@ compared with the mean of earlier rows,
 
 :math:`b` = ``ref_begin``, :math:`e` = ``ref_end`` (both negative; fewer rows
 at the start). The first :math:`|e|` rows have no reference and are not
-measured. The measurements are then changes relative to the recent past, not
+measured. With time spans the window is a time interval,
+:math:`W_i = \{k < i : t_i + b \le t_k \le t_i + e\}`: the same reference
+length whatever the moving-stack step, and a data gap leaves fewer stacks in
+it, never older ones (window counts reach across gaps). The other side: a gap
+longer than :math:`|b|` leaves the first stack after it without a reference,
+so the dv/v before and after the gap are not measured against each other (the
+reconstruction warns; their offset then comes from the smoothing only). The measurements are then changes relative to the recent past, not
 dv/v(t): see :ref:`rolling_reference` for what that implies and how the
 aggregate step reconstructs dv/v.
 """

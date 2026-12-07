@@ -1,7 +1,6 @@
 .. include:: ../configs.hrst
 
 MSNoise 2.0
-===========
 
 Release type: **major**
 
@@ -93,6 +92,13 @@ Highlights
   NaN instead of ±``stretching_max``. New checks: ``stretching.resolution``
   (peak half width ≈ 0.187 / (f_c t_rms) larger than the range) and
   ``stretching.nsteps`` (step coarser than a tenth of it).
+- **Rolling reference as a time span**: ``refstack.ref_begin``/``ref_end``
+  also take negative time spans (``-5D`` … ``-1D``, ``-12h`` … ``-1h``):
+  the reference is the mean of the stacks in that interval before each one,
+  whatever the moving-stack step; a data gap leaves fewer stacks in it, never
+  older ones (a gap longer than the span leaves none: the levels on either
+  side are then not compared). Negative integers still count windows. The
+  dv/v reconstruction uses the same time windows.
 - **Autocorrelations** (IMPACT on AC results): PCC by default
   (``cc_type_single_station_AC``). The cross-correlation
   band-pass is order 4 (was 8, whose ringing made a deterministic AC coda).

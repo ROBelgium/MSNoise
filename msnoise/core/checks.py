@@ -576,35 +576,50 @@ def _rule_reference(p, names, ctx):
     st = (_step_of(names, "refstack"),)
     rolling = rb.strip().startswith("-")
     if rolling:
+        import pandas as pd
+        from .workflow import parse_rolling_ref
         try:
-            b, e = int(rb), int(re_)
-        except ValueError:
-            return [Issue("error", "refstack.rolling",
-                          f"Rolling reference needs two integers, got "
-                          f"ref_begin={rb!r}, ref_end={re_!r}.",
-                          "Use e.g. ref_begin=-5, ref_end=-1.", st,
+            span0 = str(re_).strip() == "0" and not rb.strip().lstrip("-").isdigit()
+            kind, b, e = parse_rolling_ref(rb, "0D" if span0 else re_)
+        except ValueError as exc:
+            return [Issue("error", "refstack.rolling", str(exc),
+                          "Use e.g. ref_begin=-5, ref_end=-1 (windows) or "
+                          "ref_begin=-5D, ref_end=-1D (time spans).", st,
                           ("refstack.ref_begin", "refstack.ref_end"))]
-        if b > e:
-            out.append(Issue("error", "refstack.rolling",
-                             f"ref_begin {b} > ref_end {e}.", "Swap them.", st,
-                             ("refstack.ref_begin", "refstack.ref_end")))
-        if e >= 0:
+        if kind == "rows" and e >= 0:
             out.append(Issue("warning", "refstack.rolling",
                              f"ref_end={e} would include the current window; it is "
                              f"read as -1.", "Use ref_end=-1.", st, ("refstack.ref_end",)))
         stk = _layer(p, "stack")
         if stk is not None:
-            import pandas as pd
             sd = _date(_s(g, "startdate")) if g is not None else None
             ed = _date(_s(g, "enddate")) if g is not None else None
             for ms in (_s(stk, "mov_stack", []) or []):
                 try:
-                    k = pd.to_timedelta(ms[0]) / pd.to_timedelta(ms[1])
-                    n_win = ((ed - sd).days + 1) * pd.Timedelta("1D") / pd.to_timedelta(ms[1]) \
+                    W, S = pd.to_timedelta(ms[0]), pd.to_timedelta(ms[1])
+                    k = W / S
+                    n_win = ((ed - sd).days + 1) * pd.Timedelta("1D") / S \
                         if sd and ed else None
                 except Exception:
                     continue
-                first = max(1, -e)
+                # in windows of this moving stack
+                if kind == "rows":
+                    e_w, b_w, e_txt = e, b, f"{e}"
+                    fix = f"Use ref_end ≤ {-int(math.ceil(k))}."
+                else:
+                    e_w = min(-1, math.floor(e / S))
+                    b_w = math.ceil(b / S)
+                    e_txt = str(re_)
+                    fix = f"Use ref_end ≤ -{ms[0]}."
+                if kind == "span" and b_w > e_w:
+                    out.append(Issue("error", "refstack.rolling_empty",
+                                     f"Moving stack {ms[0]}/{ms[1]}: the rolling "
+                                     f"reference {rb} … {re_} holds no window "
+                                     f"(step {ms[1]}).",
+                                     f"Widen it to at least one step ({ms[1]}).", st,
+                                     ("refstack.ref_begin", "refstack.ref_end")))
+                    continue
+                first = max(1, -e_w)
                 if n_win is not None and n_win <= first:
                     out.append(Issue("warning", "refstack.rolling_short",
                                      f"Moving stack {ms[0]}/{ms[1]}: the project has "
@@ -618,22 +633,21 @@ def _rule_reference(p, names, ctx):
                                      f"Rolling reference: the first {first} window(s) of "
                                      f"each series have no reference and get no dv/v.",
                                      "", st, ("refstack.ref_end",)))
-                if k > 1 and e > -k:
+                if k > 1 and e_w > -k:
                     out.append(Issue("warning", "refstack.rolling_overlap",
                                      f"Moving stack {ms[0]}/{ms[1]}: the "
                                      f"{int(k) - 1} previous windows share days with "
                                      f"the current one, so the rolling reference "
-                                     f"(ref_end={e}) contains the current data and "
+                                     f"(ref_end={e_txt}) contains the current data and "
                                      f"damps dv/v.",
-                                     f"Use ref_end ≤ {-int(math.ceil(k))}.",
-                                     st + (_step_of(names, "stack"),),
+                                     fix, st + (_step_of(names, "stack"),),
                                      ("refstack.ref_end", "stack.mov_stack")))
         return out
     b, e = _date(rb), _date(re_)
     if b is None or e is None:
         return [Issue("error", "refstack.dates",
-                      f"ref_begin/ref_end must be dates (YYYY-MM-DD) or negative "
-                      f"integers, got {rb!r}/{re_!r}.", "Fix the dates.", st,
+                      f"ref_begin/ref_end must be dates (YYYY-MM-DD), negative "
+                      f"integers or negative time spans, got {rb!r}/{re_!r}.", "Fix the dates.", st,
                       ("refstack.ref_begin", "refstack.ref_end"))]
     if b > e:
         out.append(Issue("error", "refstack.dates",

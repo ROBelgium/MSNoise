@@ -786,6 +786,19 @@ def delete_config_set(session, set_name, set_number, cascade=False):
 _DATE_PARAMS = ("startdate", "enddate", "ref_begin", "ref_end")
 
 
+def _is_rolling_offset(v, name):
+    """Negative integer or negative time span (``0`` allowed for ref_end)."""
+    import pandas as pd
+    if v.lstrip("-").isdigit():
+        return v.startswith("-") or (name == "ref_end" and int(v) == 0)
+    if not v.startswith("-") and not (name == "ref_end" and v[:1] == "0"):
+        return False
+    try:
+        return pd.Timedelta(v) <= pd.Timedelta(0)
+    except (ValueError, TypeError):
+        return False
+
+
 def _check_mov_stack(value):
     """Raise ValueError unless *value* is a list of (window, step) pairs."""
     import ast
@@ -871,9 +884,9 @@ def _validate_config_row(row, raw):
             _dt.date.fromisoformat(v)
         except ValueError:
             if not (row.name in ("ref_begin", "ref_end")
-                    and v.lstrip("-").isdigit()
-                    and (v.startswith("-") or (row.name == "ref_end" and int(v) == 0))):
-                allowed = ("YYYY-MM-DD or a negative integer (rolling)"
+                    and _is_rolling_offset(v, row.name)):
+                allowed = ("YYYY-MM-DD, a negative integer (rolling, windows) or "
+                           "a negative time span (rolling, e.g. -5D)"
                            if row.name in ("ref_begin", "ref_end") else "YYYY-MM-DD")
                 raise ValueError(f"'{row.name}' expects {allowed}. Got {v!r}.")
     if row.name == "mov_stack" and value.strip():

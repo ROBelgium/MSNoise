@@ -341,13 +341,14 @@ def preview_refstack(p, ctx):
         data.append({"x": av[0], "y": av[1], "type": "bar", "name": "stations with data",
                      "marker": {"color": C["muted"]}})
     if rb.startswith("-"):
-        try:
-            b, e = int(rb), int(re_)
-        except ValueError:
-            b, e = -5, -1
         stk = _layer(p, "stack")
         ms = (_s(stk, "mov_stack", []) or [("1D", "1D")])[0] if stk is not None else ("1D", "1D")
         S = pd.to_timedelta(ms[1])
+        try:
+            from ..core.workflow import rolling_ref_rows
+            b, e = rolling_ref_rows(rb, re_, ms[1])
+        except ValueError:
+            b, e = -5, -1
         cur = _project_start(p) + 20 * S
         xs = [cur + k * S for k in range(b, 1)]
         data = [{"x": [str(x) for x in xs], "y": [1] * len(xs), "type": "bar",
@@ -355,8 +356,8 @@ def preview_refstack(p, ctx):
                                       (C["alt"] if k == 0 else C["muted"])
                                       for k in range(b, 1)]},
                  "name": "windows", "hovertemplate": "%{x}<extra></extra>"}]
-        note = (f"Rolling reference: each window (red) is compared with the mean of "
-                f"windows {b}…{min(e, -1)} before it (green).")
+        note = (f"Rolling reference ({rb} … {re_}): each window (red) is compared "
+                f"with the mean of windows {b}…{min(e, -1)} before it (green).")
         return [_fig(data, "Rolling reference", {"title": {"text": f"Windows ({ms[1]} steps)"}},
                      {"visible": False}, note, height=200)]
     sd, ed = str(_s(g, "startdate")), str(_s(g, "enddate"))

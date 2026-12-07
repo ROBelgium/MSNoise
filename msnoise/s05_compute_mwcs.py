@@ -303,7 +303,7 @@ def main(loglevel="INFO"):
                 if rolling_mode:
                     # flow: Reference of each stack: mean of earlier stacks; stacks without one are dropped
                     ref_rolling = compute_rolling_ref(
-                        data, int(params.refstack.ref_begin), int(params.refstack.ref_end)
+                        data, params.refstack.ref_begin, params.refstack.ref_end
                     )[_keep]
                     # ref_rolling shape: (n_times, n_lag_samples)
                 data = data.isel(times=_keep)
