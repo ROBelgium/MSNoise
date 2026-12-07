@@ -145,23 +145,23 @@ and job types. Stable import surface via <a class="reference internal" href="#mo
 new processing steps, new job types, or new web-admin pages.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#stable-import-surface" id="id1">Stable import surface</a></p></li>
-<li><p><a class="reference internal" href="#pyproject-toml-entry-points" id="id2">pyproject.toml entry points</a></p></li>
-<li><p><a class="reference internal" href="#entry-point-groups" id="id3">Entry point groups</a></p>
+<li><p><a class="reference internal" href="#stable-import-surface" id="id3">Stable import surface</a></p></li>
+<li><p><a class="reference internal" href="#pyproject-toml-entry-points" id="id4">pyproject.toml entry points</a></p></li>
+<li><p><a class="reference internal" href="#entry-point-groups" id="id5">Entry point groups</a></p>
 <ul>
-<li><p><a class="reference internal" href="#msnoise-plugins-commands" id="id4">msnoise.plugins.commands</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-plugins-jobtypes" id="id5">msnoise.plugins.jobtypes</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-plugins-workflow-chains" id="id6">msnoise.plugins.workflow_chains</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-plugins-workflow-order" id="id7">msnoise.plugins.workflow_order</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-plugins-table-def" id="id8">msnoise.plugins.table_def</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-plugins-commands" id="id6">msnoise.plugins.commands</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-plugins-jobtypes" id="id7">msnoise.plugins.jobtypes</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-plugins-workflow-chains" id="id8">msnoise.plugins.workflow_chains</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-plugins-workflow-order" id="id9">msnoise.plugins.workflow_order</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-plugins-table-def" id="id10">msnoise.plugins.table_def</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#declaring-the-plugin-in-a-project" id="id9">Declaring the plugin in a project</a></p></li>
-<li><p><a class="reference internal" href="#minimal-plugin-structure" id="id10">Minimal plugin structure</a></p></li>
+<li><p><a class="reference internal" href="#declaring-the-plugin-in-a-project" id="id11">Declaring the plugin in a project</a></p></li>
+<li><p><a class="reference internal" href="#minimal-plugin-structure" id="id12">Minimal plugin structure</a></p></li>
 </ul>
 </nav>
 <section id="stable-import-surface">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">Stable import surface</a><a class="headerlink" href="#stable-import-surface" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Stable import surface</a><a class="headerlink" href="#stable-import-surface" title="Link to this heading"></a></h2>
 <p>Plugin code should import from <a class="reference internal" href="#module-msnoise.plugins" title="msnoise.plugins"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plugins</span></code></a> rather than from
 <code class="docutils literal notranslate"><span class="pre">msnoise.core.*</span></code> directly.  This protects plugins from internal restructuring:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -179,7 +179,7 @@ new processing steps, new job types, or new web-admin pages.</p>
 <p>The names above are re-exported by <a class="reference internal" href="#module-msnoise.plugins" title="msnoise.plugins"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plugins</span></code></a> (stable surface).</p>
 </section>
 <section id="pyproject-toml-entry-points">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">pyproject.toml entry points</a><a class="headerlink" href="#pyproject-toml-entry-points" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">pyproject.toml entry points</a><a class="headerlink" href="#pyproject-toml-entry-points" title="Link to this heading"></a></h2>
 <p>Declare all entry points in your <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[project.entry-points.</span><span class="s2">"msnoise.plugins.commands"</span><span class="k">]</span>
 <span class="n">myplugin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"myplugin.cli:cli"</span>
@@ -209,9 +209,9 @@ new processing steps, new job types, or new web-admin pages.</p>
 </div>
 </section>
 <section id="entry-point-groups">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Entry point groups</a><a class="headerlink" href="#entry-point-groups" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Entry point groups</a><a class="headerlink" href="#entry-point-groups" title="Link to this heading"></a></h2>
 <section id="msnoise-plugins-commands">
-<h3><a class="toc-backref" href="#id4" role="doc-backlink">msnoise.plugins.commands</a><a class="headerlink" href="#msnoise-plugins-commands" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">msnoise.plugins.commands</a><a class="headerlink" href="#msnoise-plugins-commands" title="Link to this heading"></a></h3>
 <p>Adds a <a class="reference external" href="https://click.palletsprojects.com/en/stable/api/#click.Group" title="(in Click v8.6.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">click.Group</span></code></a> (or <a class="reference external" href="https://click.palletsprojects.com/en/stable/api/#click.Command" title="(in Click v8.6.x)"><code class="xref py py-class docutils literal notranslate"><span class="pre">click.Command</span></code></a>) to the <code class="docutils literal notranslate"><span class="pre">msnoise</span></code>
 CLI.  Once the plugin is declared in the project’s <code class="docutils literal notranslate"><span class="pre">plugins</span></code> config key and
 the package is installed, the command appears under <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plugin</span></code>:</p>
@@ -234,7 +234,7 @@ the package is installed, the command appears under <code class="docutils litera
 </div>
 </section>
 <section id="msnoise-plugins-jobtypes">
-<h3><a class="toc-backref" href="#id5" role="doc-backlink">msnoise.plugins.jobtypes</a><a class="headerlink" href="#msnoise-plugins-jobtypes" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">msnoise.plugins.jobtypes</a><a class="headerlink" href="#msnoise-plugins-jobtypes" title="Link to this heading"></a></h3>
 <p>Registers custom job types that are created during <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code>.
 The callable must return a list of dicts with <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">after</span></code> keys:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># myplugin/jobs.py</span>
@@ -247,7 +247,7 @@ The callable must return a list of dicts with <code class="docutils literal notr
 <p>Supported <code class="docutils literal notranslate"><span class="pre">after</span></code> values: <code class="docutils literal notranslate"><span class="pre">&quot;scan_archive&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;new_files&quot;</span></code>.</p>
 </section>
 <section id="msnoise-plugins-workflow-chains">
-<h3><a class="toc-backref" href="#id6" role="doc-backlink">msnoise.plugins.workflow_chains</a><a class="headerlink" href="#msnoise-plugins-workflow-chains" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">msnoise.plugins.workflow_chains</a><a class="headerlink" href="#msnoise-plugins-workflow-chains" title="Link to this heading"></a></h3>
 <p>Adds new categories to the workflow DAG.  The callable must return a dict
 with the same schema as <code class="docutils literal notranslate"><span class="pre">msnoise.core.workflow._BUILTIN_WORKFLOW_CHAINS</span></code>.
 Once registered, the category is automatically valid in <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span>
@@ -286,7 +286,7 @@ is silently skipped by <code class="docutils literal notranslate"><span class="p
 </div>
 </section>
 <section id="msnoise-plugins-workflow-order">
-<h3><a class="toc-backref" href="#id7" role="doc-backlink">msnoise.plugins.workflow_order</a><a class="headerlink" href="#msnoise-plugins-workflow-order" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">msnoise.plugins.workflow_order</a><a class="headerlink" href="#msnoise-plugins-workflow-order" title="Link to this heading"></a></h3>
 <p>Appends new category names to the canonical display order used by the
 admin UI and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">list</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># myplugin/workflow.py</span>
@@ -296,7 +296,7 @@ admin UI and <code class="docutils literal notranslate"><span class="pre">msnois
 </div>
 </section>
 <section id="msnoise-plugins-table-def">
-<h3><a class="toc-backref" href="#id8" role="doc-backlink">msnoise.plugins.table_def</a><a class="headerlink" href="#msnoise-plugins-table-def" title="Link to this heading"></a></h3>
+<h3><a class="toc-backref" href="#id10" role="doc-backlink">msnoise.plugins.table_def</a><a class="headerlink" href="#msnoise-plugins-table-def" title="Link to this heading"></a></h3>
 <p>Exposes a plugin’s SQLAlchemy config table class so that
 <a class="reference internal" href="core.html#msnoise.core.config.get_config" title="msnoise.core.config.get_config"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_config()</span></code></a> and
 <a class="reference internal" href="core.html#msnoise.core.config.update_config" title="msnoise.core.config.update_config"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_config()</span></code></a> can access it via the
@@ -325,7 +325,7 @@ admin UI and <code class="docutils literal notranslate"><span class="pre">msnois
 </section>
 </section>
 <section id="declaring-the-plugin-in-a-project">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">Declaring the plugin in a project</a><a class="headerlink" href="#declaring-the-plugin-in-a-project" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">Declaring the plugin in a project</a><a class="headerlink" href="#declaring-the-plugin-in-a-project" title="Link to this heading"></a></h2>
 <p>After installing the plugin package, declare its <strong>package name</strong> in the
 project’s <code class="docutils literal notranslate"><span class="pre">plugins</span></code> global configuration key (comma-separated, no spaces):</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>plugins<span class="w"> </span>myplugin
@@ -337,7 +337,7 @@ $<span class="w"> </span>msnoise<span class="w"> </span>config<span class="w"> <
 will be available in <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span></code>.</p>
 </section>
 <section id="minimal-plugin-structure">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">Minimal plugin structure</a><a class="headerlink" href="#minimal-plugin-structure" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">Minimal plugin structure</a><a class="headerlink" href="#minimal-plugin-structure" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise-myplugin/
 ├── pyproject.toml
 └── myplugin/
@@ -364,7 +364,7 @@ will be available in <code class="docutils literal notranslate"><span class="pre
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:00.
+      <span class="lastupdated">Last updated on 2026-12-07 03:15.
       </span></p>
   </div>
 

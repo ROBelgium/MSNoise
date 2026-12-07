@@ -134,8 +134,7 @@
   <section id="writing-the-documentation">
 <span id="writing-docs"></span><h1>Writing the documentation<a class="headerlink" href="#writing-the-documentation" title="Link to this heading"></a></h1>
 <p>The documentation lives in the Python files, next to the code it describes:
-whoever changes the code (a person or an AI assistant) sees the text to update
-in the same file. The <code class="docutils literal notranslate"><span class="pre">.rst</span></code> files under <code class="docutils literal notranslate"><span class="pre">doc/</span></code> are stubs
+whoever changes the code sees the text to update in the same file. The <code class="docutils literal notranslate"><span class="pre">.rst</span></code> files under <code class="docutils literal notranslate"><span class="pre">doc/</span></code> are stubs
 (<code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">automodule::</span></code>) or are generated at build time.</p>
 <section id="where-each-text-lives">
 <h2>Where each text lives<a class="headerlink" href="#where-each-text-lives" title="Link to this heading"></a></h2>
@@ -235,14 +234,55 @@ you change a worker, keep its <code class="docutils literal notranslate"><span c
 </section>
 <section id="style">
 <h2>Style<a class="headerlink" href="#style" title="Link to this heading"></a></h2>
+<p>Write as you would explain MSNoise to a colleague at the next desk: what
+happens to the data, in order, with the parameter names and their values.
+The readers are seismologists.</p>
 <ul class="simple">
-<li><p>Short sentences, plain words, present tense. Say what the reader does or
-gets; no history (“since 1.4…”) outside the release notes.</p></li>
-<li><p>One idea per paragraph; lists for steps and options.</p></li>
-<li><p>Each command shown must exist (<code class="docutils literal notranslate"><span class="pre">tests/test_doc_commands.py</span></code> checks).</p></li>
-<li><p>Every image has <code class="docutils literal notranslate"><span class="pre">:alt:</span></code> text that says what it shows.</p></li>
-<li><p>Units with every number; parameters by their full name
-(<code class="docutils literal notranslate"><span class="pre">cat.name</span></code>).</p></li>
+<li><p>Tell the processing in order (“first … then …”), with verbs acting on the
+data: the traces are tapered, whitened, stacked.</p></li>
+<li><p>One idea per sentence, 15–25 words; 3–6 sentences per paragraph. A
+sentence that needs two semicolons or three parentheses is two sentences.</p></li>
+<li><p>Plain verbs: <em>is</em>, <em>has</em>, <em>uses</em>, <em>gives</em>, <em>lets you</em>. Avoid robust
+(unless it is a robust estimator), seamless, leverage, comprehensive,
+powerful, fully, enables, ensures, simply, just, easy.</p></li>
+<li><p>“We” for the project, “you” for the reader: “we recommend …”, “you can …”.</p></li>
+<li><p>No em dashes, no arrows in prose, no emoji. A comma, a colon or a full
+stop does the job.</p></li>
+<li><p>Bold only for labels in the interface and table headers. No capitals for
+emphasis: rewrite the sentence instead.</p></li>
+<li><p>No “- <strong>Thing</strong> — text” bullets: a definition list or a sentence.</p></li>
+<li><p>Headings in sentence case (“Phase cross-correlation”). No “Overview”,
+“Key points” or “Why X” sections that repeat the text.</p></li>
+<li><p>Every number has a unit and a source; a benchmark number links to its
+notebook and has the same value on every page. History (“before 2.0 …”)
+only in the release notes.</p></li>
+<li><p>Say the limits plainly, and what to do about them: “PWS is not
+cross-validated”, “with a rolling reference, the first 5 days have no
+measurement”.</p></li>
+<li><p>Step pages do not show private code (<code class="docutils literal notranslate"><span class="pre">_data_bp</span></code>, array shapes): link the
+function with <code class="docutils literal notranslate"><span class="pre">:func:</span></code>.</p></li>
+<li><p>Parameter definitions (config CSV): what it is, with the unit; what a
+larger or smaller value does; when it is used. Under 300 characters.</p></li>
+<li><p>Each command shown must exist (<code class="docutils literal notranslate"><span class="pre">tests/test_doc_commands.py</span></code> checks).
+Every image has <code class="docutils literal notranslate"><span class="pre">:alt:</span></code> text that says what it shows.</p></li>
+</ul>
+<p>Before a pull request, look at each hit of:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span>-nP<span class="w"> </span><span class="s1">'—|→|\*\*[^*]+\*\*\s*[—:-]|\b(robust|seamless|leverag|comprehensive|fully|enables|ensures|simply|just)\b'</span><span class="w"> </span>&lt;changed<span class="w"> </span>files&gt;
+</pre></div>
+</div>
+<p>Every hit needs a reason to stay.</p>
+<p>Examples:</p>
+<ul class="simple">
+<li><p>“MSNoise 2.0 is a complete architectural overhaul. The processing pipeline
+is now driven by a workflow DAG …” becomes “Almost all of the code has
+been rewritten. A project can now run several filters, references or dv/v
+methods, and MSNoise keeps their results apart.”</p></li>
+<li><p>“This enables mixed local+remote network processing in a single project”
+becomes “One project can read some stations from a local archive and
+others from an FDSN service.”</p></li>
+<li><p>“<code class="docutils literal notranslate"><span class="pre">freqmin</span></code> / <code class="docutils literal notranslate"><span class="pre">freqmax</span></code> are taken automatically from the parent filter
+configset — no extra configuration is needed” becomes “<code class="docutils literal notranslate"><span class="pre">freqmin</span></code> and
+<code class="docutils literal notranslate"><span class="pre">freqmax</span></code> come from the filter set above this stack.”</p></li>
 </ul>
 </section>
 <section id="building">
@@ -271,7 +311,7 @@ sphinx-build<span class="w"> </span>-b<span class="w"> </span>html<span class="w
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:00.
+      <span class="lastupdated">Last updated on 2026-12-07 03:15.
       </span></p>
   </div>
 
