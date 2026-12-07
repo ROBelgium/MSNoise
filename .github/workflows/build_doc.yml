@@ -1,6 +1,7 @@
 name: Build Documentation
 
-# Builds the docs on every push / PR, and publishes them to the gh-pages
+# Builds the docs on pushes to master, releases, and PRs labelled
+# "build_doc" (slow, and rarely looked at otherwise); publishes them to the gh-pages
 # branch (GitHub Pages, custom domain in DOCS_DOMAIN):
 #   push to master        → /master/
 #   published release     → /<tag>/ and, for stable tags vN.N.N, /latest/
@@ -12,15 +13,18 @@ name: Build Documentation
 # branch gh-pages, folder / ; DNS: CNAME DOCS_DOMAIN → robelgium.github.io
 
 on:
-  # push on master only: PRs are built (and previewed) by pull_request
+  # master and releases always; a PR only with the "build_doc" label
+  # (adding the label starts the build; later pushes rebuild while it stays)
   push:
     branches: [master]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   release:
     types: [published]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # adding another label must not cancel a running build of this PR
+  group: ${{ github.workflow }}-${{ github.ref }}${{ (github.event.action == 'labeled' && github.event.label.name != 'build_doc') && '-label' || '' }}
   cancel-in-progress: true
 
 env:
@@ -35,7 +39,10 @@ jobs:
   build_doc:
     runs-on: ubuntu-latest
     if: |
-      !contains(github.event.head_commit.message, '+NODOCS')
+      !contains(github.event.head_commit.message, '+NODOCS') &&
+      (github.event_name != 'pull_request' ||
+       (contains(github.event.pull_request.labels.*.name, 'build_doc') &&
+        (github.event.action != 'labeled' || github.event.label.name == 'build_doc')))
 
     steps:
       - uses: actions/checkout@v7
