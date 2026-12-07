@@ -108,12 +108,11 @@ used at every frequency; ``auto`` uses it only where a delay within
 
 Noise wraps phases too: at low coherence some phases cross :math:`\pm\pi`,
 and a straight-line fit of the wrapped delays is pulled towards zero. On
-synthetics at 0.1–1 Hz, SNR 1 (three coda realisations, 200 traces each),
-the Huber fit recovered 0.75–0.84 of the dv/v, this fit 0.87–0.88; at SNR
-0.5, 0.48–0.55 against 0.61–0.64, with the same scatter. At SNR 2 and above
-both agree. On real 1-day stacks with a known dv/v added (0.5–2 Hz) it
-recovered 0.99, Huber 0.88. Some attenuation remains at low SNR (MWCS:
-about 0.9 at SNR 1). dt/t maximises
+synthetics at 0.5–2 Hz (dv/v 0.1 %, the same noise for +dv/v and −dv/v),
+this fit recovered 1.00 of the dv/v at SNR 0.5 and 1, the Huber fit 0.92
+and 0.99 (scatter 0.10 % and 0.087 % at SNR 0.5). On real 1-day stacks with
+a known dv/v added (0.5–2 Hz) it recovered 0.99, Huber 0.88. See *Low SNR*
+below for what remains. dt/t maximises
 
 .. math::
 
@@ -140,6 +139,34 @@ avoids them. The
 error is the sandwich estimate (scatter of the score over the curvature of
 :math:`J`). Delays of more than 1–2 periods decorrelate the waveforms: the
 coherence, not the fit, then limits the measurement.
+
+**Low SNR.** Measured / true dv/v with the defaults (``phasor``, band
+median), on synthetic codas (dv/v 0.1 %, noise in the current only, SNR =
+std(coda) / std(noise) in the lag window, the same noise for +dv/v and
+−dv/v; 4–8 codas × 100–150 traces, ±0.01):
+
+=========  =======  =====  =====  =====  ========
+band (Hz)  SNR 0.5  1      2      5      no noise
+=========  =======  =====  =====  =====  ========
+0.1–1      0.89     0.97   0.99   1.00   1.00
+0.5–2      1.00     1.00   1.00   1.00   1.00
+2–8        1.00     1.00   1.00   1.00   1.00
+=========  =======  =====  =====  =====  ========
+
+At a given noise, the phase of a point follows a dv/v only partly (as the
+phase of a noisy phasor, :math:`1 - e^{-\rho}` on average, :math:`\rho` the
+signal-to-noise power): paired (+/−) response 0.99 at :math:`R^2 > 0.9`,
+0.95 at 0.85, 0.79 at 0.75, 0.62 at 0.65, 0.47 at 0.55 (0.5–2 Hz). Over
+many noise draws the phases are still unbiased on the circle, and the
+phasor fit, which needs no unwrapping, keeps that as long as its search
+range is wide compared with the scatter of dt/t. At 0.1–1 Hz it is not:
+at the lowest frequencies the window holds few periods, dt/t scatters by
+about :confval:`wavelet_dtt.wct_maxdtt`, and the maxima beyond it are NaN,
+a cut symmetric about zero, not about the true value. With ``wct_maxdtt``
+0.1: 0.99 and 1.00 at SNR 0.5 and 1, but 28 % and 9 % more scatter and
+errors 0.76 of it. No correction is applied: keep ``wct_maxdtt`` well above
+the expected dv/v, and at SNR below 1 read low-frequency dv/v amplitudes
+as about 0.9 of the true ones. MWCS: :ref:`step_mwcs_dtt`.
 
 **Straight-line fits.** ``huber`` or ``ls``: at each frequency, through the
 origin, with :math:`w` as inverse standard deviations (as the MWCS fit);
