@@ -72,6 +72,39 @@ optionally after the Wiener filter (:confval:`refstack.wienerfilt`):
 dv/v is then relative to that period: choose a quiet, well-covered one
 (``msnoise config check`` warns when it has no data).
 
+**Noise in the reference.** A reference stacked over a short period is
+noisy too. Its noise is the same for every moving stack: it does not
+scatter the dv/v curve, it shifts it by an offset fixed for that reference.
+Spread of this offset over independent reference noises (% dv/v; MWCS
+``m0`` / WCT / stretching, defaults; synthetic codas, lag window 15–45 s,
+reference SNR :math:`\rho_{ref}` = std(coda) / std(noise) in the window;
+16 (WCT 10) references × 100 (60) moving stacks, ±25 %; almost independent
+of the SNR of the moving stacks):
+
+=========  ======================  ======================  ========================
+band (Hz)  :math:`\rho_{ref}` 2    5                       10
+=========  ======================  ======================  ========================
+0.1–1      0.056 / 0.068 / 0.053   0.022 / 0.023 / 0.021   0.010 / 0.007 / 0.010
+0.5–2      0.012 / 0.027 / 0.015   0.005 / 0.010 / 0.006   0.002 / 0.005 / 0.003
+2–8        0.002 / 0.003 / 0.002   0.001 / 0.001 / 0.001   0.0002 / 0.0003 / 0.0003
+=========  ======================  ======================  ========================
+
+That is 0.6–1.3 times the scatter of one moving stack at SNR
+:math:`\rho_{ref}`, and it falls about as :math:`1/\rho_{ref}`. The offset cancels
+in any change between two dates and averages out over pairs (each has its
+own reference); the measured / true dv/v is unchanged within 0.01 for
+:math:`\rho_{ref} \ge 5` (0.02–0.05 lower at :math:`\rho_{ref}` 2 and SNR
+0.5–1). The errors of each method include the reference noise (they come
+from the coherence or the correlation, which both noises lower: reported /
+actual error, offset included, 0.9–2.0, as with a noiseless reference), but
+treat it as independent from stack to stack. So, with a noisy reference,
+the error bars are larger than the day-to-day scatter (2–3 times at
+:math:`\rho_{ref}` 2 and SNR 5), and the error of a mean over :math:`N`
+stacks of one pair (error / :math:`\sqrt{N}`) misses the offset once
+:math:`N` exceeds about :math:`\rho_{ref}^2 / \mathrm{SNR}^2`. With a
+rolling reference the reference changes from row to row, and the offset
+becomes a scatter correlated over the reference window.
+
 **Rolling reference.** Row :math:`i` of the moving stacks :math:`s_i` is
 compared with the mean of earlier rows,
 
