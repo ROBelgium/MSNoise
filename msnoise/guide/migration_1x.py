@@ -140,8 +140,10 @@ Command map
      - parallel workers need PostgreSQL/MySQL
 
 Typing an old command name (``compute_cc``, ``plot dvv``, ``config gui``…)
-prints its 2.x equivalent and exits with code 2. ``msnoise config set
-name=value`` (1.x form) still works; negative values need no quoting
+prints its 2.x equivalent and exits with code 2. Parameters are set with
+``msnoise config set NAME VALUE``, where NAME is ``name``,
+``category.name`` or ``category.N.name`` (config set N); the 1.x form
+``name=value`` is no longer accepted. Negative values need no quoting
 (``msnoise config set refstack.ref_begin -5``).
 
 Pitfalls
