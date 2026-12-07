@@ -150,6 +150,11 @@ def rotation_config_issues(params):
     """
     issues = []
     cc = params.cc
+    if str(getattr(cc, "keep_all", "Y")).upper() in ("N", "FALSE", "0"):
+        issues.append("cc.keep_all=N: the daily stacks of the CC step average each "
+                      "component's own windows, so the nine Z/E/N components can "
+                      "cover different time spans (use keep_all=Y: the stack step "
+                      "then keeps the windows common to all nine)")
     w = str(getattr(cc, "whitening", "N")).upper()
     wt = str(getattr(cc, "whitening_type", "B")).upper()
     if w != "N" and wt != "PSD":

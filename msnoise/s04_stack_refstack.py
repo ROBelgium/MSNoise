@@ -233,6 +233,7 @@ def main(loglevel="INFO"):
             components_to_compute = params.cc.components_to_compute
 
         n_invalid = 0
+        _common_cache = {}
         # flow: ? each component
         for components in components_to_compute:
             logger.info(
@@ -243,9 +244,13 @@ def main(loglevel="INFO"):
             start, end, datelist = build_ref_datelist(params)
             # rotation on: only the windows present on all nine Z/E/N pairs
             _rot = rotation_base_comps(params, components_to_compute)
-            keep = (ccf_common_times(params.global_.output_folder, lineage_names_cc,
-                                     sta1, sta2, _rot, datelist)
-                    if components in _rot else None)
+            keep = None
+            if components in _rot:
+                _key = (tuple(str(d) for d in datelist),)
+                if _common_cache.get("key") != _key:     # once per pair and days
+                    _common_cache.update(key=_key, times=ccf_common_times(
+                        params.global_.output_folder, lineage_names_cc, sta1, sta2, _rot, datelist))
+                keep = _common_cache["times"]
 
             # flow: Read the daily (or per-window) CCFs between ref_begin and ref_end
             if params.cc.keep_all:

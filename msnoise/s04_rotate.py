@@ -93,7 +93,9 @@ on the nine components: a gap on one of them (E down for a day, say) would
 make the rotated tensor mix different time spans. With
 :confval:`cc.rotation_components` set, the stack and reference steps keep
 only the windows present on all nine Z/E/N pairs of a pair
-(:func:`~msnoise.core.io.ccf_common_times`). Set it before stacking.
+(:func:`~msnoise.core.io.ccf_common_times`). Set it before stacking, with
+:confval:`cc.keep_all` = ``Y``: the daily CCFs of ``keep_all = N`` already
+average each component's own windows (``msnoise cc rotate`` refuses them).
 
 **Reading.** On TT the Love waves; on ZZ, ZR, RZ, RR the Rayleigh waves; ZT,
 TZ, RT, TR are near zero for a laterally homogeneous medium and an isotropic

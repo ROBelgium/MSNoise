@@ -344,6 +344,7 @@ def main(stype, loglevel="INFO"):
         else:
             components_to_compute = params.cc.components_to_compute
 
+        _common_cache = {}
         # flow: ? each component
         for components in components_to_compute:
             logger.info('Processing %s-%s MOV stack' % (pair, components))
@@ -416,9 +417,13 @@ def main(stype, loglevel="INFO"):
             # rotation on: only the windows present on all nine Z/E/N pairs,
             # so that the rotated tensor combines the same time spans
             _rot = rotation_base_comps(params, components_to_compute)
-            keep = (ccf_common_times(params.global_.output_folder, lineage_names,
-                                     sta1, sta2, _rot, all_days)
-                    if components in _rot else None)
+            keep = None
+            if components in _rot:
+                _key = (tuple(str(d) for d in all_days),)
+                if _common_cache.get("key") != _key:     # once per pair and days
+                    _common_cache.update(key=_key, times=ccf_common_times(
+                        params.global_.output_folder, lineage_names, sta1, sta2, _rot, all_days))
+                keep = _common_cache["times"]
             # flow: Read the daily (or per-window, keep_all) CCFs
             if params.cc.keep_all:
                 # Always use the eager loader (P14 path): opens each file once,
