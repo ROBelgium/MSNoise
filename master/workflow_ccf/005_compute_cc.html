@@ -61,13 +61,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: cross-correlations</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="004b_preprocess.html">Preprocessing</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Cross-correlation: daily CCFs</a></li>
@@ -79,17 +79,18 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -97,9 +98,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -143,7 +144,7 @@ stations, components with each other or a trace with itself) in sliding
 windows, for each <a class="reference internal" href="../glossary.html#term-filter"><span class="xref std std-term">filter</span></a>, and stacks the windows into one
 <a class="reference internal" href="../glossary.html#term-CCF"><span class="xref std std-term">CCF</span></a> per day.
 Inter-station: Shapiro and Campillo<a class="footnote-reference brackets" href="#footcite-shapirocampillo2004" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>;
-phase cross-correlation (PCC2) as a transient-robust alternative.</p>
+phase cross-correlation (PCC2), which is less sensitive to transients.</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>compute_cc<span class="w">               </span><span class="c1"># msnoise -t 4 cc compute_cc: 4 workers</span>
@@ -212,7 +213,7 @@ reads these.</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id19">
-<div class="graphviz"><object data="../_images/graphviz-e6c66c1b40c240da2262f19e45d3bf7b05208e74.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-cfd0eb1d1338b8f2b29de8c45c8c0803675b0167.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Winsorize (winsorizing, unless clip_after_whiten), taper, FFT; Spectra for PSD whitening (whitening_type), shared between components (whitening_psd_share); each filter; List the pairs: inter-station (CC), single-station cross-component (SC), autocorrelation (AC); Band-pass copy of the data; AC pairs?; Autocorrelations: band-passed, never whitened; CC or PCC (cc_type_single_station_AC); each group of inter-station pairs (whitening = C: same and cross components apart); cc_type = CC (else PCC)?; FFT of the raw data (to be whitened) or of the band-passed copy; whiten this group (whitening = A, or C and different components)?; Whiten in the filter band (whitening_type: B, PSD or HANN); clip_after_whiten?; Winsorize the whitened traces, band-limit again; Correlate in the frequency domain, normalise (cc_normalisation) (myCorr2); Phase cross-correlation of the band-passed data, whitened if asked (pcc_xcorr); SC pairs?; Same-station cross-components: as inter-station, CC or PCC (cc_type_single_station_SC); keep_all?; Write every window's CCF; keep_days?; Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -285,21 +286,22 @@ about a quarter of the power into odd harmonics outside the band).</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>CC and SC, <code class="docutils literal notranslate"><span class="pre">cc_type</span></code> CC</p></td>
-<td><p>normalise (broadband) → whiten → correlate</p></td>
-<td><p>whiten → normalise → band-limit → correlate</p></td>
+<td><p>normalise (broadband), whiten, correlate</p></td>
+<td><p>whiten, normalise, band-limit, correlate</p></td>
 </tr>
 <tr class="row-odd"><td><p>CC and SC, <code class="docutils literal notranslate"><span class="pre">cc_type</span></code> PCC</p></td>
-<td><p>normalise (broadband) → band-pass → whiten if asked → PCC</p></td>
-<td><p>band-pass → whiten if asked → normalise → PCC</p></td>
+<td><p>normalise (broadband), band-pass, whiten if asked, PCC</p></td>
+<td><p>band-pass, whiten if asked, normalise, PCC</p></td>
 </tr>
 <tr class="row-even"><td><p>AC (never whitened)</p></td>
-<td><p>normalise (broadband) → band-pass → CC or PCC</p></td>
-<td><p>band-pass → normalise → CC or PCC</p></td>
+<td><p>normalise (broadband), band-pass, CC or PCC</p></td>
+<td><p>band-pass, normalise, CC or PCC</p></td>
 </tr>
 </tbody>
 </table>
-<p>Without whitening, “whiten” is the band-pass. Band-pass → one-bit →
-whiten, in that order, is not available: whiten → one-bit did as well in
+<p>Without whitening, “whiten” is the band-pass. Band-pass, then one-bit,
+then whiten, in that order, is not available: whiten then one-bit did as
+well in
 the test above (stacked SNR 140 against 115 with a microseism 30 times
 stronger than the signal).</p>
 <p>The correlation in the frequency domain is circular: lags near
@@ -482,7 +484,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

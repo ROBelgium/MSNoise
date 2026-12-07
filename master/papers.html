@@ -7,7 +7,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reproducible Papers client (MRP) &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+  <title>MSNoise Reproducible Papers (MRP) client &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -59,22 +59,23 @@
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Reproducible Papers client (MRP)</a><ul>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">MSNoise Reproducible Papers (MRP) client</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#browsing-available-papers">Browsing available papers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#loading-a-paper">Loading a paper</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#cache-management">Cache management</a></li>
@@ -84,7 +85,7 @@
 <li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -92,9 +93,9 @@
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -120,7 +121,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Reproducible Papers client (MRP)</li>
+      <li class="breadcrumb-item active">MSNoise Reproducible Papers (MRP) client</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/papers.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -131,7 +132,7 @@
            <div itemprop="articleBody">
              
   <section id="module-msnoise.papers">
-<span id="reproducible-papers-client-mrp"></span><span id="msnoise-papers"></span><h1>Reproducible Papers client (MRP)<a class="headerlink" href="#module-msnoise.papers" title="Link to this heading"></a></h1>
+<span id="msnoise-reproducible-papers-mrp-client"></span><span id="msnoise-papers"></span><h1>MSNoise Reproducible Papers (MRP) client<a class="headerlink" href="#module-msnoise.papers" title="Link to this heading"></a></h1>
 <p>MSNoise Reproducible Papers (MRP) client.</p>
 <p>Provides programmatic access to the <a class="reference external" href="https://github.com/ROBelgium/MSNoise_Reproducible_Papers">MSNoise Reproducible Papers</a> registry — a
 curated collection of <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code> files and optional data bundles that
@@ -349,7 +350,7 @@ not specified.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

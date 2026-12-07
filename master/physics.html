@@ -33,7 +33,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="The web interface" href="web_interface.html" />
-    <link rel="prev" title="Workflow Concepts (MSNoise 2.x)" href="workflow_concepts.html" /> 
+    <link rel="prev" title="Workflow concepts" href="workflow_concepts.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -61,7 +61,7 @@
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">From noise to dv/v: the physics</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#correlations-of-noise">Correlations of noise</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#coda-wave-interferometry">Coda-wave interferometry</a></li>
@@ -74,20 +74,21 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -95,9 +96,9 @@
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -140,8 +141,8 @@ equations of each step are on its page (<a class="reference internal" href="work
 <a class="reference internal" href="workflow_dvv/0000_intro.html#workflow-dvv"><span class="std std-ref">Workflow: dv/v</span></a>).</p>
 <section id="correlations-of-noise">
 <h2>Correlations of noise<a class="headerlink" href="#correlations-of-noise" title="Link to this heading"></a></h2>
-<p>In a diffuse wavefield — waves arriving from all directions with equal energy,
-as after many scatterings or from sources all around — the correlation of the
+<p>In a diffuse wavefield (waves arriving from all directions with equal energy,
+as after many scatterings or from sources all around), the correlation of the
 records at two stations A and B converges to the waves that would travel
 between them: its time derivative is, up to an amplitude factor and the sign
 convention, the difference of the causal and acausal Green’s functions,</p>
@@ -155,7 +156,7 @@ are uneven and change with the seasons, so the two sides of a CCF differ and
 the direct waves can be biased. Long averages, temporal normalisation and
 whitening (<a class="reference internal" href="workflow_ccf/005_compute_cc.html#step-cc"><span class="std std-ref">Cross-correlation: daily CCFs</span></a>) make the CCF closer to the Green’s function
 (Shapiro and Campillo<a class="footnote-reference brackets" href="#footcite-shapirocampillo2004" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>, Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>).</p>
-<p>For monitoring, the CCF only needs to be <strong>stable</strong>: the same sources give the
+<p>For monitoring, the CCF only needs to be stable: the same sources give the
 same CCF, and a change of the medium changes it. The coda (late lags) is
 more stable than the direct waves when the noise sources move
 (Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2009" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>), which is why the dv/v steps measure in a lag
@@ -181,7 +182,7 @@ a line per frequency.</p></li>
 </ul>
 <p>They agree when the assumptions hold and differ in noise and bias
 (Yuan <em>et al.</em><a class="footnote-reference brackets" href="#footcite-yuan2021" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a>, <a class="reference internal" href="notebooks/nb_unit_08_dvv_methods.html"><span class="doc">Unit 08: three dv/v methods on the same input</span></a>).</p>
-<p>A <strong>local</strong> change gives a delay that is not proportional to lag: it grows
+<p>A local change gives a delay that is not proportional to lag: it grows
 with the time the waves spend in the changed zone. The measured dv/v is then
 an average weighted by the sensitivity of the coda to each place, which
 depends on lag, frequency and the scattering of the medium. Early coda is
@@ -303,7 +304,7 @@ maintenance.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="workflow_concepts.html" class="btn btn-neutral float-left" title="Workflow Concepts (MSNoise 2.x)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="workflow_concepts.html" class="btn btn-neutral float-left" title="Workflow concepts" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="web_interface.html" class="btn btn-neutral float-right" title="The web interface" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -311,7 +312,7 @@ maintenance.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

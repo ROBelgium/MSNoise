@@ -61,13 +61,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: dv/v</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="007_compute_mwcs.html">MWCS: delays between moving stacks and the reference</a></li>
@@ -85,17 +85,18 @@
 <li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html#functions">Functions</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -103,9 +104,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -191,7 +192,8 @@ moving stack:</p>
 </div>
 <p>variables <code class="docutils literal notranslate"><span class="pre">WXamp</span></code> (cross-wavelet amplitude), <code class="docutils literal notranslate"><span class="pre">Wcoh</span></code> (coherence) and
 <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> (delay, s), dimensions <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">freqs,</span> <span class="pre">taxis)</span></code>, and <code class="docutils literal notranslate"><span class="pre">KAPPA</span></code>
-(delay calibration, below), <code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">taxis)</span></code> for a fixed reference,
+(delay calibration, below) and <code class="docutils literal notranslate"><span class="pre">TEFF</span></code> (effective lag of each sample, s,
+for the dt/t errors), <code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">taxis)</span></code> for a fixed reference,
 <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">freqs,</span> <span class="pre">taxis)</span></code> for a rolling one.</p>
 </li>
 </ul>
@@ -212,7 +214,7 @@ moving stack:</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id10">
-<div class="graphviz"><object data="../_images/graphviz-2db2b660ccd5f978703b4350608b377e9212d541.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-8a0620fd48d5fbeddd9121c7b7468494e37152ac.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s08_compute_wct.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets; each component; fixed reference?; Read the REF (whitened if wct_whiten), precompute its wavelet transform; each moving stack; Read the stacks of the batch's days (whitened if wct_whiten); rolling reference: mean of earlier stacks; each stack; Wavelet coherence with the reference: amplitude, coherence, delay per frequency and lag (apply_wct); fused mode?; dt/t per frequency for each wavelet_dtt set (compute_wct_dtt); Keep the WCT arrays; fused mode?; Write DTT, ERR, COH of each wavelet_dtt set; Write WXamp, Wcoh, WXdt; Mark Done, create the next jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -262,7 +264,10 @@ as the lag, so <code class="docutils literal notranslate"><span class="pre">WXdt
 give the dv/v within 2–4 % at every frequency (was up to 16 %) and 1 % for
 the band, for delays below about one period. A ratio per sample was exact
 on noise-free data but doubled the scatter on real 1-day stacks: it follows
-details of the reference that a noisy day does not share. A phase is only defined within
+details of the reference that a noisy day does not share. It is kept as
+<code class="docutils literal notranslate"><span class="pre">TEFF</span></code> (<code class="xref py py-func docutils literal notranslate"><span class="pre">wct_lagmap()</span></code>): the departure of the
+delays from <span class="math notranslate nohighlight">\(t/\kappa\)</span> is a misfit proportional to dv/v, the same for
+every day, that the dt/t errors leave out (<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>). A phase is only defined within
 <span class="math notranslate nohighlight">\(\pm\pi\)</span>: the delay is unambiguous for <span class="math notranslate nohighlight">\(|\delta t| &lt; 1/(2f)\)</span>. Kernel:
 <a class="reference internal" href="../core.html#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.apply_wct()</span></code></a>; smoothing:
 <a class="reference internal" href="../core.html#msnoise.core.signal.smoothCFS" title="msnoise.core.signal.smoothCFS"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.smoothCFS()</span></code></a>.</p>
@@ -354,7 +359,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../work
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

@@ -30,7 +30,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Project Initialization" href="workflow_000/0000_intro.html" />
+    <link rel="next" title="Project initialisation" href="workflow_000/0000_intro.html" />
     <link rel="prev" title="From noise to dv/v: the physics" href="physics.html" /> 
 </head>
 
@@ -59,7 +59,7 @@
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">The web interface</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pages">Pages</a></li>
@@ -71,20 +71,21 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -92,9 +93,9 @@
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -142,32 +143,39 @@ msnoise<span class="w"> </span>admin<span class="w"> </span>--host<span class="w
 </div>
 <section id="pages">
 <h2>Pages<a class="headerlink" href="#pages" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><strong>Overview</strong> — a getting-started checklist for new projects, the
-parameter checks (see below) and the progress of every step.</p></li>
-<li><p><strong>Stations &amp; data</strong> — data sources, a station map and the number of
-stations with data per day.</p></li>
-<li><p><strong>Parameters</strong> — every step and its parameter sets, indented as they
-follow each other in the workflow, with the number of changed values,
-check results and job counts. <em>New set</em>, <em>Copy</em> (added next to the
-original in the workflow) and <em>Delete</em> (on a filter: the whole band). Open a set to edit it: what the
-step does, its main parameters (the others are under <em>Advanced</em>), units,
-defaults and help, with live checks and previews. A parameter with no
-effect for the current values (e.g. <code class="docutils literal notranslate"><span class="pre">pws_power</span></code> with
+<dl class="simple">
+<dt><strong>Overview</strong></dt><dd><p>A checklist for new projects, the parameter checks (see below) and the
+progress of every step.</p>
+</dd>
+<dt><strong>Stations &amp; data</strong></dt><dd><p>Data sources, a station map and the number of stations with data per
+day.</p>
+</dd>
+<dt><strong>Parameters</strong></dt><dd><p>Every step and its parameter sets, indented as they follow each other in
+the workflow, with the number of changed values, check results and job
+counts. <em>New set</em>, <em>Copy</em> (added next to the original in the workflow)
+and <em>Delete</em> (on a filter: the whole band). Open a set to edit it: what
+the step does, its main parameters (the others are under <em>Advanced</em>),
+units, defaults and help, with checks and previews as you type. A
+parameter with no effect for the current values (e.g. <code class="docutils literal notranslate"><span class="pre">pws_power</span></code> with
 <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = linear) is greyed out with the reason, updated while
-typing; its help says when it is used.</p></li>
-<li><p><strong>Workflow</strong> — the graph of steps; <em>Add a frequency band</em> creates a
-complete branch for a new band (same as <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span></code>).</p></li>
-<li><p><strong>Jobs</strong> — job counts per step, <em>Retry failed/stuck</em> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">STEP</span></code>)
-and <em>Recompute</em> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">STEP</span> <span class="pre">-a</span> <span class="pre">-d</span></code>), and the list of jobs.</p></li>
-<li><p><strong>Results</strong> — the network dv/v curves of every dv/v step.</p></li>
-<li><p><strong>Tables</strong> (link at the bottom, <code class="docutils literal notranslate"><span class="pre">/admin/</span></code>) — the raw database tables,
-for expert edits (stations used/unused, single links, steps on/off).</p></li>
-</ul>
+typing. Its help says when it is used.</p>
+</dd>
+<dt><strong>Workflow</strong></dt><dd><p>The graph of steps. <em>Add a frequency band</em> creates a complete branch for
+a new band (same as <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span></code>).</p>
+</dd>
+<dt><strong>Jobs</strong></dt><dd><p>Job counts per step, <em>Retry failed/stuck</em> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">STEP</span></code>) and
+<em>Recompute</em> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">STEP</span> <span class="pre">-a</span> <span class="pre">-d</span></code>), and the list of jobs.</p>
+</dd>
+<dt><strong>Results</strong></dt><dd><p>The network dv/v curves of every dv/v step.</p>
+</dd>
+<dt><strong>Tables</strong> (link at the bottom, <code class="docutils literal notranslate"><span class="pre">/admin/</span></code>)</dt><dd><p>The raw database tables, for expert edits (stations used or unused,
+single links, steps on or off).</p>
+</dd>
+</dl>
 </section>
 <section id="checks-and-previews-while-you-type">
 <h2>Checks and previews while you type<a class="headerlink" href="#checks-and-previews-while-you-type" title="Link to this heading"></a></h2>
-<p>On a step page, every change is checked <strong>before it is saved</strong>: the
+<p>On a step page, every change is checked before it is saved: the
 <em>Checks</em> panel lists what would not work with the new values, and the
 <em>What these values do</em> panel redraws interactive plots of their effect:</p>
 <ul class="simple">
@@ -193,8 +201,8 @@ already computed: recompute the step from the <em>Jobs</em> page.</p>
 <code class="docutils literal notranslate"><span class="pre">stack_1</span></code> and <code class="docutils literal notranslate"><span class="pre">stack_2</span></code>, <code class="docutils literal notranslate"><span class="pre">stack_1</span></code> and <code class="docutils literal notranslate"><span class="pre">refstack_1</span></code> for two
 frequency bands… By default a link is used by every lineage that reaches its
 first step, so every combination is computed. To keep only some, limit the
-link to lineages through given steps (<em>Workflow → Which lineages use each
-link</em>, or the command line):</p>
+link to lineages through given steps (<em>Workflow</em>, then <em>Which lineages use
+each link</em>, or the command line):</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># two moving stacks share mwcs_1; one dt/t set per stack</span>
 msnoise<span class="w"> </span>config<span class="w"> </span>link<span class="w"> </span>mwcs_1<span class="w"> </span>mwcs_dtt_1<span class="w"> </span>--via<span class="w"> </span>stack_1
 msnoise<span class="w"> </span>config<span class="w"> </span>link<span class="w"> </span>mwcs_1<span class="w"> </span>mwcs_dtt_2<span class="w"> </span>--via<span class="w"> </span>stack_2
@@ -232,14 +240,14 @@ stations or responses.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="physics.html" class="btn btn-neutral float-left" title="From noise to dv/v: the physics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="workflow_000/0000_intro.html" class="btn btn-neutral float-right" title="Project Initialization" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="workflow_000/0000_intro.html" class="btn btn-neutral float-right" title="Project initialisation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

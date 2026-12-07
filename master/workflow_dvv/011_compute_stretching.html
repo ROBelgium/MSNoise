@@ -61,13 +61,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: dv/v</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="007_compute_mwcs.html">MWCS: delays between moving stacks and the reference</a></li>
@@ -85,17 +85,18 @@
 <li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html#functions">Functions</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -103,9 +104,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -242,7 +243,7 @@ the two sides (<code class="xref py py-func docutils literal notranslate"><span 
 falls with a later, longer window, a higher frequency and a higher
 correlation. On synthetic coda the reported error is 0.8–1.7 times the
 actual scatter (about 1.2: slightly conservative). It is the weight of each
-pair in <code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv.dvv_weighted_mean</span></code>.</p>
+pair in <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_weighted_mean</span></code></a>.</p>
 <p>Before 2.0, <code class="docutils literal notranslate"><span class="pre">Error</span></code> was the half-width at half-maximum of the
 <span class="math notranslate nohighlight">\(CC(\varepsilon)\)</span> peak: a resolution of the grid search, 10–300 times
 the scatter, not an uncertainty.</p>
@@ -251,7 +252,7 @@ lag (<span class="math notranslate nohighlight">\(\delta t / t = -dv/v\)</span>)
 The stretch factor is reported so that <code class="docutils literal notranslate"><span class="pre">Delta</span> <span class="pre">-</span> <span class="pre">1</span></code> is the signed dv/v.
 Stretching assumes the same relative change at every lag of the window; it
 is robust to decorrelation (shape changes) but biased if the frequency
-content of the noise changes between reference and current — whitening
+content of the noise changes between reference and current. Whitening
 (<a class="reference internal" href="../config_reference.html#confval-stretching.stretching_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching.stretching_whiten</span></code></a>) reduces that bias.</p>
 <p>With <a class="reference internal" href="../config_reference.html#confval-stretching.stretching_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching.stretching_whiten</span></code></a> the stack and reference are first
 divided by their smoothed amplitude spectra (<a class="reference internal" href="../workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p>
@@ -369,7 +370,7 @@ NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

@@ -1369,7 +1369,7 @@ Configuration set category: ``wavelet_dtt``
 
    str · default ``phasor`` · one of ``auto/phasor/huber/ls``
 
-   Fit of the delays against lag at each frequency: phasor (default: fit on the phase circle; a delay beyond half a period still fits, and noise that wraps the phases does not pull dv/v to zero), auto (phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once |dv/v|·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).
+   Fit of the delays against lag at each frequency: phasor (default: fit on the phase circle; a delay beyond half a period still fits, and noise that wraps the phases does not pull dv/v to zero), auto (phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once abs(dv/v)·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).
 
 
 .. _wavelet_dtt_dvv_params:

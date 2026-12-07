@@ -71,26 +71,27 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -98,9 +99,9 @@
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -140,7 +141,7 @@
 <span id="getting-started"></span><h1>Getting started: a first project in 10 steps<a class="headerlink" href="#getting-started-a-first-project-in-10-steps" title="Link to this heading"></a></h1>
 <p>This page takes you from an empty folder to a dv/v curve with the default
 settings, using a local waveform archive (SDS) and StationXML files. Every
-command below is run from the <strong>project folder</strong>. Later pages explain each
+command below is run from the project folder. Later pages explain each
 step and its parameters in detail.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -163,9 +164,9 @@ parallel workers use MSNoiseDB (see <a class="reference internal" href="installa
 msnoise<span class="w"> </span>db<span class="w"> </span>init<span class="w"> </span>--tech<span class="w"> </span><span class="m">1</span><span class="w"> </span>-y
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">-y</span></code> accepts the defaults and creates the default workflow: preprocess →
-cc → filter → stack / refstack → MWCS, stretching and wavelet dv/v, plus the
-PSD branch. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">show-workflow-graph</span></code> prints it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">-y</span></code> accepts the defaults and creates the default workflow: preprocess,
+cc, filter, stack and refstack, then MWCS, stretching and wavelet dv/v, plus
+the PSD branch. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">show-workflow-graph</span></code> prints it.</p>
 </section>
 <section id="point-msnoise-to-your-waveforms">
 <h2>3. Point MSNoise to your waveforms<a class="headerlink" href="#point-msnoise-to-your-waveforms" title="Link to this heading"></a></h2>
@@ -174,7 +175,7 @@ msnoise<span class="w"> </span>datasource<span class="w"> </span>list
 </pre></div>
 </div>
 <p>Other layouts: <code class="docutils literal notranslate"><span class="pre">BUD</span></code>, <code class="docutils literal notranslate"><span class="pre">IDDS</span></code>, <code class="docutils literal notranslate"><span class="pre">PDF</span></code> or a custom pattern; FDSN/EIDA
-services: <code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code> (see <a class="reference internal" href="workflow_000/0000_intro.html#workflow"><span class="std std-ref">Project Initialization</span></a>).</p>
+services: <code class="docutils literal notranslate"><span class="pre">--uri</span> <span class="pre">fdsn://https://…</span></code> (see <a class="reference internal" href="workflow_000/0000_intro.html#workflow"><span class="std std-ref">Project initialisation</span></a>).</p>
 </section>
 <section id="import-stations-and-instrument-responses">
 <h2>4. Import stations and instrument responses<a class="headerlink" href="#import-stations-and-instrument-responses" title="Link to this heading"></a></h2>
@@ -185,7 +186,7 @@ services: <code class="docutils literal notranslate"><span class="pre">--uri</sp
 the responses in the <code class="docutils literal notranslate"><span class="pre">response_path</span></code> folder for the preprocessing.</p>
 <p>Large inventory or archive, few stations: filter the import
 (<code class="docutils literal notranslate"><span class="pre">-s</span> <span class="pre">&quot;BE.UCC,BE.M*&quot;</span> <span class="pre">-c</span> <span class="pre">&quot;HH?&quot;</span></code>), or add the stations by hand with
-<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span> <span class="pre">add</span></code> before scanning (see <a class="reference internal" href="workflow_000/002_populate.html#populate"><span class="std std-ref">Managing Stations</span></a>).</p>
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span> <span class="pre">add</span></code> before scanning (see <a class="reference internal" href="workflow_000/002_populate.html#populate"><span class="std std-ref">Managing stations</span></a>).</p>
 </section>
 <section id="set-the-period-and-the-key-parameters">
 <h2>5. Set the period and the key parameters<a class="headerlink" href="#set-the-period-and-the-key-parameters" title="Link to this heading"></a></h2>
@@ -229,7 +230,7 @@ Failed jobs: the worker log says why; fix the cause, then
 </section>
 <section id="where-the-outputs-are">
 <h2>8. Where the outputs are<a class="headerlink" href="#where-the-outputs-are" title="Link to this heading"></a></h2>
-<p>Moving stacks and dv/v are stamped at the <strong>end</strong> of their window (the
+<p>Moving stacks and dv/v are stamped at the end of their window (the
 stack of 2014-06-20 is labelled 2014-06-21 00:00).</p>
 <p>Everything is written under <code class="docutils literal notranslate"><span class="pre">OUTPUT/</span></code> (<code class="docutils literal notranslate"><span class="pre">global.output_folder</span></code>), in one
 folder per workflow step, nested by lineage, e.g.
@@ -278,7 +279,7 @@ missing components, reference periods outside the data, etc.
 <li><p>Keep the project as a file: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">export-yaml</span> <span class="pre">project.yaml</span></code>;
 rebuild it elsewhere with
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span> <span class="pre">--tech</span> <span class="pre">1</span> <span class="pre">-y</span> <span class="pre">--from-yaml</span> <span class="pre">project.yaml</span></code>
-(see <a class="reference internal" href="workflow_000/005_configsets.html"><span class="doc">Setting up a Multi-Branch Project</span></a>).</p></li>
+(see <a class="reference internal" href="workflow_000/005_configsets.html"><span class="doc">Setting up a multi-branch project</span></a>).</p></li>
 <li><p>Set up, check and follow the project in a browser: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code>
 (<a class="reference external" href="http://127.0.0.1:5000">http://127.0.0.1:5000</a>, see <a class="reference internal" href="web_interface.html"><span class="doc">The web interface</span></a>).</p></li>
 <li><p>Radial / transverse components (R, T): compute the 9 Z/E/N combinations
@@ -287,7 +288,7 @@ rotated ones in <code class="docutils literal notranslate"><span class="pre">cc.
 the stacked CCFs between the stack and dv/v steps (<code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">rotate</span></code> is not
 run by <code class="docutils literal notranslate"><span class="pre">run_workflow</span></code>):</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--until<span class="w"> </span>refstack
-msnoise<span class="w"> </span>cc<span class="w"> </span>rotate<span class="w">                    </span><span class="c1"># every filter → stack branch</span>
+msnoise<span class="w"> </span>cc<span class="w"> </span>rotate<span class="w">                    </span><span class="c1"># every filter/stack branch</span>
 msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--from<span class="w"> </span>mwcs
 </pre></div>
 </div>
@@ -310,7 +311,7 @@ options such as whitening are refused).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

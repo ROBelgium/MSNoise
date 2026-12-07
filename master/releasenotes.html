@@ -30,7 +30,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="MSNoise 2.0" href="releasenotes/msnoise-2.0.html" />
+    <link rel="next" title="Highlights" href="releasenotes/msnoise-2.0.html" />
     <link rel="prev" title="Contributors" href="contributors.html" /> 
 </head>
 
@@ -59,26 +59,27 @@
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -86,9 +87,9 @@
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -98,7 +99,20 @@
 <li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Release Notes</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html">MSNoise 2.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html">Highlights</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#upgrading-from-1-x">Upgrading from 1.x</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#cross-correlation">Cross-correlation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#stacking-and-reference">Stacking and reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#dv-v-methods-common-changes">dv/v methods: common changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#mwcs">MWCS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#stretching">Stretching</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#wavelet-coherence-wct">Wavelet coherence (WCT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#dv-v-aggregation">dv/v aggregation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#workflow-cli-and-web-interface">Workflow, CLI and web interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#documentation">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#removed-renamed">Removed / renamed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-2.0.html#contributors">Contributors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-1.6.1.html">MSNoise 1.6.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-1.6.html">MSNoise 1.6</a></li>
 <li class="toctree-l2"><a class="reference internal" href="releasenotes/msnoise-1.5.html">MSNoise 1.5</a></li>
@@ -144,7 +158,20 @@
 <h1>Release Notes<a class="headerlink" href="#release-notes" title="Link to this heading"></a></h1>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html">MSNoise 2.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html">Highlights</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#upgrading-from-1-x">Upgrading from 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#preprocessing">Preprocessing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#cross-correlation">Cross-correlation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#stacking-and-reference">Stacking and reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#dv-v-methods-common-changes">dv/v methods: common changes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#mwcs">MWCS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#stretching">Stretching</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#wavelet-coherence-wct">Wavelet coherence (WCT)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#dv-v-aggregation">dv/v aggregation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#workflow-cli-and-web-interface">Workflow, CLI and web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#documentation">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#removed-renamed">Removed / renamed</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-2.0.html#contributors">Contributors</a></li>
 <li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-1.6.1.html">MSNoise 1.6.1</a></li>
 <li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-1.6.html">MSNoise 1.6</a></li>
 <li class="toctree-l1"><a class="reference internal" href="releasenotes/msnoise-1.5.html">MSNoise 1.5</a></li>
@@ -167,14 +194,14 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="contributors.html" class="btn btn-neutral float-left" title="Contributors" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="releasenotes/msnoise-2.0.html" class="btn btn-neutral float-right" title="MSNoise 2.0" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="releasenotes/msnoise-2.0.html" class="btn btn-neutral float-right" title="Highlights" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

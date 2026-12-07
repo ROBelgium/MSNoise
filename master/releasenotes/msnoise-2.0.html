@@ -7,7 +7,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MSNoise 2.0 &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+  <title>Highlights &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -59,26 +59,27 @@
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -86,9 +87,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -98,7 +99,20 @@
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../releasenotes.html">Release Notes</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">MSNoise 2.0</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Highlights</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#upgrading-from-1-x">Upgrading from 1.x</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#preprocessing">Preprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#cross-correlation">Cross-correlation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#stacking-and-reference">Stacking and reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#dv-v-methods-common-changes">dv/v methods: common changes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#mwcs">MWCS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#stretching">Stretching</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#wavelet-coherence-wct">Wavelet coherence (WCT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#dv-v-aggregation">dv/v aggregation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#workflow-cli-and-web-interface">Workflow, CLI and web interface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#documentation">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#removed-renamed">Removed / renamed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#contributors">Contributors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.1.html">MSNoise 1.6.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.html">MSNoise 1.6</a></li>
 <li class="toctree-l2"><a class="reference internal" href="msnoise-1.5.html">MSNoise 1.5</a></li>
@@ -131,7 +145,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../releasenotes.html">Release Notes</a></li>
-      <li class="breadcrumb-item active">MSNoise 2.0</li>
+      <li class="breadcrumb-item active">Highlights</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/releasenotes/msnoise-2.0.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -141,8 +155,7 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="msnoise-2-0">
-<h1>MSNoise 2.0<a class="headerlink" href="#msnoise-2-0" title="Link to this heading"></a></h1>
+  <p>MSNoise 2.0</p>
 <p>Release type: <strong>major</strong></p>
 <p>MSNoise 2.0 is a rewrite of the processing model. The pipeline is a
 <strong>workflow graph</strong> of config sets, steps and lineages; it replaces the 1.x
@@ -153,31 +166,31 @@ single branch of flat files.</p>
 earlier 2.0 development versions. Numbers quoted below come from synthetics
 with a known dv/v, or from real data (5 stations, 2019, California); see
 <a class="reference internal" href="../benchmarks.html"><span class="doc">Benchmarks: what each step does</span></a>.</p>
-<nav class="contents local" id="contents">
+<nav class="contents local" id="contents" role="doc-toc">
 <ul class="simple">
-<li><p><a class="reference internal" href="#highlights" id="id3">Highlights</a></p></li>
-<li><p><a class="reference internal" href="#upgrading-from-1-x" id="id4">Upgrading from 1.x</a></p></li>
-<li><p><a class="reference internal" href="#preprocessing" id="id5">Preprocessing</a></p></li>
-<li><p><a class="reference internal" href="#cross-correlation" id="id6">Cross-correlation</a></p></li>
-<li><p><a class="reference internal" href="#stacking-and-reference" id="id7">Stacking and reference</a></p></li>
-<li><p><a class="reference internal" href="#dv-v-methods-common-changes" id="id8">dv/v methods: common changes</a></p></li>
-<li><p><a class="reference internal" href="#mwcs" id="id9">MWCS</a></p></li>
-<li><p><a class="reference internal" href="#stretching" id="id10">Stretching</a></p></li>
-<li><p><a class="reference internal" href="#wavelet-coherence-wct" id="id11">Wavelet coherence (WCT)</a></p></li>
-<li><p><a class="reference internal" href="#dv-v-aggregation" id="id12">dv/v aggregation</a></p></li>
-<li><p><a class="reference internal" href="#workflow-cli-and-web-interface" id="id13">Workflow, CLI and web interface</a></p></li>
-<li><p><a class="reference internal" href="#documentation" id="id14">Documentation</a></p></li>
-<li><p><a class="reference internal" href="#removed-renamed" id="id15">Removed / renamed</a></p></li>
-<li><p><a class="reference internal" href="#contributors" id="id16">Contributors</a></p></li>
+<li><p><a class="reference internal" href="#highlights" id="id1">Highlights</a></p></li>
+<li><p><a class="reference internal" href="#upgrading-from-1-x" id="id2">Upgrading from 1.x</a></p></li>
+<li><p><a class="reference internal" href="#preprocessing" id="id3">Preprocessing</a></p></li>
+<li><p><a class="reference internal" href="#cross-correlation" id="id4">Cross-correlation</a></p></li>
+<li><p><a class="reference internal" href="#stacking-and-reference" id="id5">Stacking and reference</a></p></li>
+<li><p><a class="reference internal" href="#dv-v-methods-common-changes" id="id6">dv/v methods: common changes</a></p></li>
+<li><p><a class="reference internal" href="#mwcs" id="id7">MWCS</a></p></li>
+<li><p><a class="reference internal" href="#stretching" id="id8">Stretching</a></p></li>
+<li><p><a class="reference internal" href="#wavelet-coherence-wct" id="id9">Wavelet coherence (WCT)</a></p></li>
+<li><p><a class="reference internal" href="#dv-v-aggregation" id="id10">dv/v aggregation</a></p></li>
+<li><p><a class="reference internal" href="#workflow-cli-and-web-interface" id="id11">Workflow, CLI and web interface</a></p></li>
+<li><p><a class="reference internal" href="#documentation" id="id12">Documentation</a></p></li>
+<li><p><a class="reference internal" href="#removed-renamed" id="id13">Removed / renamed</a></p></li>
+<li><p><a class="reference internal" href="#contributors" id="id14">Contributors</a></p></li>
 </ul>
 </nav>
 <section id="highlights">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Highlights</a><a class="headerlink" href="#highlights" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id1" role="doc-backlink">Highlights</a><a class="headerlink" href="#highlights" title="Link to this heading"></a></h1>
 <ul class="simple">
 <li><p><strong>Config sets and a workflow graph.</strong> Several bands, moving stacks,
 references and dv/v methods live in one project. Each path through the
 graph (a lineage) is processed and stored separately. See
-<a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow Concepts (MSNoise 2.x)</span></a>.</p></li>
+<a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow concepts</span></a>.</p></li>
 <li><p><strong>New steps.</strong> Preprocessing (cached per day), reference stack (fixed or
 rolling), rotation to R/T, stretching, wavelet coherence (WCT) dt/t,
 network dv/v aggregation, PSD and PSD-RMS quality control.</p></li>
@@ -205,9 +218,9 @@ bundles.</p></li>
 </ul>
 </section>
 <section id="upgrading-from-1-x">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">Upgrading from 1.x</a><a class="headerlink" href="#upgrading-from-1-x" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id2" role="doc-backlink">Upgrading from 1.x</a><a class="headerlink" href="#upgrading-from-1-x" title="Link to this heading"></a></h1>
 <section id="database">
-<h3>Database<a class="headerlink" href="#database" title="Link to this heading"></a></h3>
+<h2>Database<a class="headerlink" href="#database" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>A 1.x database cannot be upgraded. Create a <strong>new project in a new
 folder</strong>, set your parameters again and import the stations again. Keep
@@ -219,7 +232,7 @@ PostgreSQL run by the user).</p></li>
 </ul>
 </section>
 <section id="config-names">
-<h3>Config names<a class="headerlink" href="#config-names" title="Link to this heading"></a></h3>
+<h2>Config names<a class="headerlink" href="#config-names" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>One config table and a <code class="docutils literal notranslate"><span class="pre">filters</span></code> table become numbered <strong>config sets</strong>
 per step: <code class="docutils literal notranslate"><span class="pre">cc_1</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_1</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_2</span></code>, <code class="docutils literal notranslate"><span class="pre">stack_1</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_1</span></code>…
@@ -235,7 +248,7 @@ fixed REF over the last 100 days). For a fixed REF, use dates.</p></li>
 </ul>
 </section>
 <section id="outputs">
-<h3>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h3>
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Results are NetCDF files under <code class="docutils literal notranslate"><span class="pre">OUTPUT/&lt;lineage&gt;/_output/</span></code>. Read them
 with <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>, not by path (see
@@ -244,6 +257,168 @@ with <a class="reference internal" href="../results.html#msnoise.results.MSNoise
 <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC:NET.STA.LOC</span></code>.</p></li>
 <li><p>The aggregated dv/v is in percent by default (<code class="docutils literal notranslate"><span class="pre">dvv_output_percent</span></code>).
 Per-pair dt/t and stretching files stay fractions.</p></li>
+<li><p><strong>Config sets and a workflow graph</strong>: several bands, moving stacks,
+references and dv/v methods in one project, each lineage stored
+separately; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span></code>; link scopes.</p></li>
+<li><p><strong>New steps</strong>: preprocessing (cached per day), reference stack (fixed or
+rolling), rotation to R/T (<code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">rotate</span></code>), stretching, wavelet coherence
+dt/t, network dv/v aggregation (mean, weighted, trimmed, percentiles, per
+pair type and component), PSD and PSD-RMS.</p></li>
+<li><p><strong>NetCDF/xarray results</strong>, sub-daily CCFs and moving stacks
+(<code class="docutils literal notranslate"><span class="pre">mov_stack</span></code> as <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code> pairs), read with
+<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>.</p></li>
+<li><p><strong>Location codes</strong> everywhere; <strong>data sources</strong> (local archives,
+FDSN/EIDA) per station; SQLite, MySQL/MariaDB, PostgreSQL and MSNoiseDB.</p></li>
+<li><p><strong>One command for the whole workflow</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code>
+(dry run, partial runs, HPC mode, shell-script export). Failed batches
+are marked Failed and the run goes on; new or modified data re-queue
+exactly the results that depend on them (cron).</p></li>
+<li><p><strong>Checks and a web interface</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> / <code class="docutils literal notranslate"><span class="pre">explain</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code> with live checks and previews.</p></li>
+<li><p><strong>Parameters documented in one place</strong> (the config CSVs): description,
+unit, level and when each parameter is used; parameters without effect
+for the current values are greyed out in the web forms and flagged by
+the CLI (see <a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration Parameter Reference</span></a>).</p></li>
+<li><p><strong>Stations from the command line</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span> <span class="pre">list|add|set|remove</span></code>
+(scan only a few stations of a large archive) and filters for
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">import-stationxml</span></code>.</p></li>
+<li><p><strong>Revised defaults and methods</strong> (IMPACT on results): MWCS dt/t limits
+back to their 1.6 values, WCT time smoothing (<code class="docutils literal notranslate"><span class="pre">wct_nt</span></code> 0.25) and a
+RAMN window, sub-sample
+alignment without taper. Details in the changelog.</p></li>
+<li><p><strong>MWCS at low SNR</strong> (IMPACT on results): dv/v was underestimated on
+noisy stacks (about 2/3 recovered at SNR 1 on a long lag window). The
+coherence is now smoothed over 7 independent frequencies
+(<code class="docutils literal notranslate"><span class="pre">mwcs.mwcs_coh_smoothing</span></code>: pure noise ≈ 0.4 instead of 0.8, so
+<code class="docutils literal notranslate"><span class="pre">dtt_mincoh</span></code> 0.65 rejects noise windows), the delay is the one that best
+aligns the phases (<code class="docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span> <span class="pre">=</span> <span class="pre">coherent</span></code>, no unwrapping) and
+dt/t is a robust Huber fit (<code class="docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span> <span class="pre">=</span> <span class="pre">huber</span></code>): 94 % at SNR 1.
+The 1.x behaviour: <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">unwrap</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">ls</span></code>.</p></li>
+<li><p><strong>dv/v errors are standard deviations</strong> (IMPACT on errors and on
+<code class="docutils literal notranslate"><span class="pre">dvv_weighted_mean</span></code>): stretching <code class="docutils literal notranslate"><span class="pre">Error</span></code> is the standard error of
+Weaver et al. (2011) (was the half-width of the correlation peak, 10–300×
+the scatter); WCT errors account for the correlation of the samples along
+lag (were 5–12× too small) and the band error for the independent
+frequencies. Checked by Monte Carlo and on real stacks (reported /
+actual scatter 0.8–1.5). Re-run the stretching and wavelet steps to update
+stored errors. MWCS: window errors <code class="docutils literal notranslate"><span class="pre">EM</span></code> account for the correlated
+frequency bins (were 3–4× too small), dt/t errors for overlapping
+windows and few windows (were 1.3–2.5× too small).</p></li>
+<li><p><strong>Band and sampling rate</strong> (IMPACT with whitening_type PSD or
+cc_sampling_rate ≠ 20 Hz): the CC whitening taper is 10 % of the filter
+band (was sampling_rate/200 Hz); PSD whitening now smooths the spectrum
+(±10 % of the band; it was unsmoothed, i.e. brutal). New config checks
+for ramn_window, pws_timegate, wiener_nlen and response_prefilt against
+the filter band.</p></li>
+<li><p><strong>dtt_maxerr_cycles</strong> (MWCS dt/t): the limit on the window delay error
+is a phase error, in cycles at the centre of the MWCS band (default 0.2 =
+0.36 s at 0.55 Hz), so it suits any band (replaces <code class="docutils literal notranslate"><span class="pre">dtt_maxerr</span></code>, s).</p></li>
+<li><p><strong>WCT in periods and octaves</strong> (IMPACT on WCT results): log frequency grid
+only (<code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> per octave; <code class="docutils literal notranslate"><span class="pre">wct_freq_grid</span></code> and <code class="docutils literal notranslate"><span class="pre">wct_nptsfreq</span></code>
+removed), scale smoothing in octaves (<code class="docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code>, 0.6; replaces
+<code class="docutils literal notranslate"><span class="pre">wct_ns</span></code>, in grid rows) with reflected edges: results no longer depend on
+the band, the sampling rate or the grid density; 3–7× faster and smaller
+than the 100-point linear grid at the same accuracy. New check: the largest
+dv/v measurable before the WCT phase wraps (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code>).</p></li>
+<li><p><strong>WCT dt/t weights and fit</strong> (IMPACT on WCT results): coherence weights
+sqrt(R²/(1−R²)) on top of the log-amplitude ones and a robust Huber fit
+(<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code>): a dv/v added to real 1-day stacks is
+recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93); with the
+band median (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code>, now the default) at 0.95.</p></li>
+<li><p><strong>Stretching edges</strong>: a correlation maximum on the first or last stretch
+(dv/v beyond <code class="docutils literal notranslate"><span class="pre">stretching_max</span></code>, or a peak wider than the range) gives
+NaN instead of ±``stretching_max``. New checks: <code class="docutils literal notranslate"><span class="pre">stretching.resolution</span></code>
+(peak half width ≈ 0.187 / (f_c t_rms) larger than the range) and
+<code class="docutils literal notranslate"><span class="pre">stretching.nsteps</span></code> (step coarser than a tenth of it).</p></li>
+<li><p><strong>Rolling reference as a time span</strong>: <code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>
+also take negative time spans (<code class="docutils literal notranslate"><span class="pre">-5D</span></code> … <code class="docutils literal notranslate"><span class="pre">-1D</span></code>, <code class="docutils literal notranslate"><span class="pre">-12h</span></code> … <code class="docutils literal notranslate"><span class="pre">-1h</span></code>):
+the reference is the mean of the stacks in that interval before each one,
+whatever the moving-stack step; a data gap leaves fewer stacks in it, never
+older ones (a gap longer than the span leaves none: the levels on either
+side are then not compared). Negative integers still count windows. The
+dv/v reconstruction uses the same time windows.</p></li>
+<li><p><strong>Rotation: same windows on all nine components</strong> (IMPACT on rotated
+components): with <code class="docutils literal notranslate"><span class="pre">cc.rotation_components</span></code> set, the stack and
+reference steps average only the CCF windows present on all nine Z/E/N
+pairs, so a gap on one component no longer mixes time spans in the
+rotated tensor.</p></li>
+<li><p><strong>MWCS delay search</strong> (IMPACT at high frequency): the coherent search
+covers ±half a window (was ±1/(2 freqmin), 0.25 s at 2 Hz, which clipped
+larger delays without a flag); a maximum on the edge of the search gives
+NaN, and a NaN window no longer turns the whole dt/t row into NaN. New
+check <code class="docutils literal notranslate"><span class="pre">mwcs.bandwidth</span></code>: (freqmax − freqmin) × mwcs_wlen &lt; 3.</p></li>
+<li><p><strong>WCT fit on the phase circle</strong> (IMPACT on WCT results;
+<code class="docutils literal notranslate"><span class="pre">wct_fit</span> <span class="pre">=</span> <span class="pre">phasor</span></code>, the default): dt/t maximises the von Mises
+likelihood of the phases (from the Huber fit; a distant maximum only when
+clearly higher; NaN on the bound or for an alias), so delays wrapped by a
+large dv/v or by noise no longer pull dv/v to zero. Synthetics 2–8 Hz,
+60-period window, dv/v 1 %: 0.98–1.00 (Huber ~0); 0.1–1 Hz at SNR 1:
+0.87–0.88 (Huber 0.75–0.84). <code class="docutils literal notranslate"><span class="pre">auto</span></code> keeps Huber where a delay within
+<code class="docutils literal notranslate"><span class="pre">wct_maxdtt</span></code> cannot wrap.
+The <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wrap</span></code> check applies to <code class="docutils literal notranslate"><span class="pre">huber</span></code>/<code class="docutils literal notranslate"><span class="pre">ls</span></code> only. The WCT
+time smoothing no longer wraps +maxlag onto −maxlag (zero padding).</p></li>
+<li><p><strong>WCT dv/v band and coherence mask</strong> (IMPACT on WCT dv/v):
+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></code>/<code class="docutils literal notranslate"><span class="pre">dvv_freqmax</span></code> are empty by default and
+then use the band of the WCT dt/t step (the 0.1–1 Hz defaults kept half
+the band, or none, when the filter was changed).
+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_quality_min</span></code> is 0 by default (was 0.5).
+Ridgecrest, 1-day stacks, agreement with stretching: correlation 0.65
+and rms 0.027 % over 0.5–2 Hz, against 0.1 over 0.5–1 Hz; the 0.5 mask
+did not change it but raised the scatter on noisy days.</p></li>
+<li><p><strong>Workflow from a YAML</strong> : a <code class="docutils literal notranslate"><span class="pre">refstack</span></code> declared <code class="docutils literal notranslate"><span class="pre">after</span></code> its filter
+only is also linked after the stacks of that filter, as <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span>
+<span class="pre">init</span></code> builds it. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns about a step that no
+lineage reaches (its parameters were skipped without a word).</p></li>
+<li><p><strong>MWCS effective lags</strong> stay increasing: a window whose effective lag
+would cross a neighbour’s keeps its centre.</p></li>
+<li><p><strong>WCT lag window in seconds</strong> (IMPACT on WCT results): new
+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_width</span></code> (30 s, as <code class="docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_width</span></code>); the window
+is at least <code class="docutils literal notranslate"><span class="pre">wct_codacycles</span></code> periods. The 5-period window was 2.5 s of
+coda at 2 Hz: the dv/v scatter was 2–8× that of MWCS and the errors
+0.5–0.8 of the scatter. Now the scatter is 1–1.5× that of MWCS and the
+errors 0.8–1.1 of the scatter (synthetics, 0.1–8 Hz, SNR 0.5–10).
+<code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> default 8 (was 12): same results, faster.</p></li>
+<li><p><strong>MWCS and WCT delays calibrated</strong> (IMPACT on dv/v, about +1–2 %): MWCS
+window lags are effective lags (where the energy is, from the reference
+stretched by 0.01 %); WCT fits use the effective lags t/κ of the same
+calibration (new variable <code class="docutils literal notranslate"><span class="pre">KAPPA</span></code> in the WCT files), so <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> stays
+phase / 2πf and wraps every 1/f (2–8 Hz, 0.5 %: 0.83 → 0.98–1.01 at
+8 Hz). Noise-free synthetics: MWCS 0.98–0.99
+→ 0.99–1.00 of the dv/v, WCT per frequency 0.84–1.17 → 0.96–1.02.</p></li>
+<li><p><strong>WCT band error</strong> (IMPACT on WCT errors, +10–30 %): the number of
+independent frequencies accounts for the scale smoothing
+(<code class="docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code>); the band errors were 0.8–0.9 of the scatter at
+0.6 octave, now 1.0–1.1 (0.1–2 Hz).</p></li>
+<li><p><strong>WCT errors at high frequency</strong> (IMPACT on WCT errors, −10–60 % at
+2–8 Hz): the residuals of the dt/t fit are taken against the effective
+lag of each sample (new variable <code class="docutils literal notranslate"><span class="pre">TEFF</span></code> in the WCT files, from the
+reference stretched by 0.01 %), not t/κ: their difference is a misfit
+proportional to dv/v, the same for every day, and counted as scatter.
+The decorrelation time is 2.7 periods (was 3.3), with a
+degrees-of-freedom correction N/(N−1) for windows of few periods.
+Reported / actual scatter, band median / mean (synthetics, 6
+references, SNR 1–10, dv/v 0.01–0.1 %, phasor and Huber; median of
+cases): 2–8 Hz 1.29 / 1.24 → 1.05 / 1.06, 0.5–2 Hz 1.00 / 0.97 →
+0.98 / 0.98, 0.1–1 Hz 1.05 / 0.87 → 1.06 / 0.97; per frequency 2–8 Hz
+1.17 → 1.03. dv/v of 1 %: 2–8 Hz 2.3 → 1.4, 0.5–2 Hz 1.35 → 1.0. dv/v
+unchanged.</p></li>
+<li><p><strong>dt/t needs three degrees of freedom</strong> (IMPACT on MWCS results): <code class="docutils literal notranslate"><span class="pre">m0</span></code>
+needs 4 valid windows, <code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">a</span></code> 5, otherwise NaN (with fewer, on
+1-day stacks, <code class="docutils literal notranslate"><span class="pre">m</span></code> was far off and its error 5× too small). The Huber
+error with intercept falls back to least squares when the inliers are
+too few or bunched in lag.</p></li>
+<li><p><strong>Faster MWCS and WCT</strong>: the robust fits use a faster median, the WCT
+smooths all frequencies at once, MWCS smooths only the bins of the band:
+WCT about 2×, MWCS 1.2–2.4× faster at the same settings, same results.</p></li>
+<li><p><strong>Network dv/v</strong> (IMPACT on rolling-reference results and errors): new
+<code class="docutils literal notranslate"><span class="pre">mean_err</span></code> and <code class="docutils literal notranslate"><span class="pre">weighted_mean_err</span></code> (errors of the mean, with the
+Birge ratio for the weighted one; lower bounds, since pairs sharing a
+station are not independent); without an anchor period, the
+reconstructions use the period common to all pairs (a pair starting
+later added its own constant: 0.06 % on a 0.3 % step); the anchor end
+day is included in full; MWCS dt/t files keep every row (NaN), so the
+reconstruction does not shift after a failed fit.</p></li>
 <li><p><strong>Time labels</strong> (IMPACT when comparing with 1.x): a moving stack is
 labelled at the <strong>end</strong> of its window. The daily stack of 2024-01-01 is
 labelled 2024-01-02 00:00 (1.x: 2024-01-01), so 2.0 series are one day
@@ -251,21 +426,21 @@ later than 1.x ones. See <a class="reference internal" href="../workflow_concept
 </ul>
 </section>
 <section id="workflow">
-<h3>Workflow<a class="headerlink" href="#workflow" title="Link to this heading"></a></h3>
+<h2>Workflow<a class="headerlink" href="#workflow" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Preprocessing is its own step (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>), before the
 cross-correlation.</p></li>
 <li><p>The reference stack is a separate step, run <strong>after</strong> the moving stacks
 (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack_refstack</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code> runs every step in order. It is the
-recommended way to process a project (<a class="reference internal" href="../how_tos.html#run-workflow"><span class="std std-ref">Run the full workflow automatically</span></a>).</p></li>
+recommended way to process a project (<a class="reference internal" href="../how_tos.html#run-workflow"><span class="std std-ref">Run the whole workflow</span></a>).</p></li>
 <li><p>Changing which pairs exist (autocorrelations, new components) needs the
 CC jobs recreated from the preprocessing: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">preprocess</span> <span class="pre">-a</span>
 <span class="pre">-d</span></code>.</p></li>
 </ul>
 </section>
 <section id="cli">
-<h3>CLI<a class="headerlink" href="#cli" title="Link to this heading"></a></h3>
+<h2>CLI<a class="headerlink" href="#cli" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Commands are grouped by step: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute_cc</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span>
 <span class="pre">dtt</span> <span class="pre">compute_mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">mwcs_dvv</span></code>… The full map is
@@ -275,7 +450,7 @@ prints its 2.x equivalent and exits with code 2.</p></li>
 </ul>
 </section>
 <section id="results-that-differ-from-1-x">
-<h3>Results that differ from 1.x<a class="headerlink" href="#results-that-differ-from-1-x" title="Link to this heading"></a></h3>
+<h2>Results that differ from 1.x<a class="headerlink" href="#results-that-differ-from-1-x" title="Link to this heading"></a></h2>
 <p>The main changes in computed values (details in the sections below):</p>
 <ul class="simple">
 <li><p>time labels, one day later (above);</p></li>
@@ -290,7 +465,7 @@ prints its 2.x equivalent and exits with code 2.</p></li>
 </ul>
 </section>
 <section id="coming-from-an-earlier-2-0-development-version">
-<h3>Coming from an earlier 2.0 development version<a class="headerlink" href="#coming-from-an-earlier-2-0-development-version" title="Link to this heading"></a></h3>
+<h2>Coming from an earlier 2.0 development version<a class="headerlink" href="#coming-from-an-earlier-2-0-development-version" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>New defaults apply to new projects and new config sets. Existing
 projects keep their stored values (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">explain</span> <span class="pre">NAME</span></code> shows
@@ -302,7 +477,7 @@ prints their old values.</p></li>
 </section>
 </section>
 <section id="preprocessing">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Preprocessing</a><a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id3" role="doc-backlink">Preprocessing</a><a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h1>
 <p>Step: <a class="reference internal" href="../workflow_ccf/004b_preprocess.html#module-msnoise.s02_preprocessing" title="msnoise.s02_preprocessing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s02_preprocessing</span></code></a>.</p>
 <ul class="simple">
 <li><p>Preprocessing is a separate step, cached per day.</p></li>
@@ -319,7 +494,7 @@ and aliases when going from 50 to 20 Hz).</p></li>
 </ul>
 </section>
 <section id="cross-correlation">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">Cross-correlation</a><a class="headerlink" href="#cross-correlation" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id4" role="doc-backlink">Cross-correlation</a><a class="headerlink" href="#cross-correlation" title="Link to this heading"></a></h1>
 <p>Steps: <a class="reference internal" href="../workflow_ccf/005_compute_cc.html#module-msnoise.s03_compute_no_rotation" title="msnoise.s03_compute_no_rotation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s03_compute_no_rotation</span></code></a>, <a class="reference internal" href="../workflow_ccf/006d_rotate.html#module-msnoise.s04_rotate" title="msnoise.s04_rotate"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_rotate</span></code></a>.</p>
 <ul class="simple">
 <li><p>Sub-daily CCFs (<code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> windows, all kept with
@@ -351,7 +526,7 @@ the relative amplitudes of Z, E and N, and refuses otherwise.</p></li>
 </ul>
 </section>
 <section id="stacking-and-reference">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">Stacking and reference</a><a class="headerlink" href="#stacking-and-reference" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id5" role="doc-backlink">Stacking and reference</a><a class="headerlink" href="#stacking-and-reference" title="Link to this heading"></a></h1>
 <p>Steps: <a class="reference internal" href="../workflow_ccf/006_stack.html#module-msnoise.s04_stack_mov" title="msnoise.s04_stack_mov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_stack_mov</span></code></a>, <a class="reference internal" href="../workflow_ccf/006c_stack_refstack.html#module-msnoise.s04_stack_refstack" title="msnoise.s04_stack_refstack"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_stack_refstack</span></code></a>.</p>
 <ul class="simple">
 <li><p>Moving stacks are <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code> pairs, e.g. <code class="docutils literal notranslate"><span class="pre">('5D','1D')</span></code> or
@@ -379,7 +554,7 @@ spans in the rotated tensor.</p></li>
 </ul>
 </section>
 <section id="dv-v-methods-common-changes">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">dv/v methods: common changes</a><a class="headerlink" href="#dv-v-methods-common-changes" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id6" role="doc-backlink">dv/v methods: common changes</a><a class="headerlink" href="#dv-v-methods-common-changes" title="Link to this heading"></a></h1>
 <ul class="simple">
 <li><p><strong>IMPACT on errors</strong> — dv/v errors are standard deviations for every
 method, checked by Monte Carlo and on real stacks (reported / actual
@@ -394,7 +569,7 @@ autocorrelation are the same samples, so the errors were √2 too small.</p></li
 </ul>
 </section>
 <section id="mwcs">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">MWCS</a><a class="headerlink" href="#mwcs" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id7" role="doc-backlink">MWCS</a><a class="headerlink" href="#mwcs" title="Link to this heading"></a></h1>
 <p>Steps: <a class="reference internal" href="../workflow_dvv/007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s05_compute_mwcs</span></code></a>, <a class="reference internal" href="../workflow_dvv/008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>.</p>
 <ul>
 <li><p><strong>IMPACT — low SNR.</strong> dv/v was underestimated on noisy stacks (about 2/3
@@ -442,7 +617,7 @@ a faster median (1.2–2.4×, same results).</p></li>
 </ul>
 </section>
 <section id="stretching">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">Stretching</a><a class="headerlink" href="#stretching" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id8" role="doc-backlink">Stretching</a><a class="headerlink" href="#stretching" title="Link to this heading"></a></h1>
 <p>Step: <a class="reference internal" href="../workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s10_stretching</span></code></a>.</p>
 <ul class="simple">
 <li><p>New stretching step, with its own dv/v aggregation
@@ -459,7 +634,7 @@ coarser than a tenth of it).</p></li>
 </ul>
 </section>
 <section id="wavelet-coherence-wct">
-<h2><a class="toc-backref" href="#id11" role="doc-backlink">Wavelet coherence (WCT)</a><a class="headerlink" href="#wavelet-coherence-wct" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id9" role="doc-backlink">Wavelet coherence (WCT)</a><a class="headerlink" href="#wavelet-coherence-wct" title="Link to this heading"></a></h1>
 <p>Steps: <a class="reference internal" href="../workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>, <a class="reference internal" href="../workflow_dvv/010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>.</p>
 <ul class="simple">
 <li><p><strong>Fused mode</strong> (<a class="reference internal" href="../config_reference.html#confval-wavelet.wct_compute_dtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_compute_dtt</span></code></a>, default <code class="docutils literal notranslate"><span class="pre">Y</span></code>): dt/t
@@ -510,7 +685,7 @@ phase wraps (for <code class="docutils literal notranslate"><span class="pre">wc
 </ul>
 </section>
 <section id="dv-v-aggregation">
-<h2><a class="toc-backref" href="#id12" role="doc-backlink">dv/v aggregation</a><a class="headerlink" href="#dv-v-aggregation" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id10" role="doc-backlink">dv/v aggregation</a><a class="headerlink" href="#dv-v-aggregation" title="Link to this heading"></a></h1>
 <p>Steps: <a class="reference internal" href="../workflow_dvv/009_compute_dvv.html#module-msnoise.s07_compute_dvv" title="msnoise.s07_compute_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s07_compute_dvv</span></code></a>; rolling references:
 <a class="reference internal" href="../workflow_dvv/012_rolling_reference.html#module-msnoise.core.dvv_reconstruct" title="msnoise.core.dvv_reconstruct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.dvv_reconstruct</span></code></a>.</p>
 <ul class="simple">
@@ -545,14 +720,14 @@ noisy days.</p></li>
 </ul>
 </section>
 <section id="workflow-cli-and-web-interface">
-<h2><a class="toc-backref" href="#id13" role="doc-backlink">Workflow, CLI and web interface</a><a class="headerlink" href="#workflow-cli-and-web-interface" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id11" role="doc-backlink">Workflow, CLI and web interface</a><a class="headerlink" href="#workflow-cli-and-web-interface" title="Link to this heading"></a></h1>
 <section id="config-sets-and-lineages">
-<h3>Config sets and lineages<a class="headerlink" href="#config-sets-and-lineages" title="Link to this heading"></a></h3>
+<h2>Config sets and lineages<a class="headerlink" href="#config-sets-and-lineages" title="Link to this heading"></a></h2>
 <p>Every step category (<code class="docutils literal notranslate"><span class="pre">cc</span></code>, <code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">stack</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>…) can have
 several numbered config sets. Each path through the graph is a <em>lineage</em>,
 written as <code class="docutils literal notranslate"><span class="pre">/</span></code>-separated step names, and is also the output folder:
 <code class="docutils literal notranslate"><span class="pre">OUTPUT/preprocess_1/cc_1/filter_1/stack_1/mwcs_1/_output/…</span></code>. See
-<a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow Concepts (MSNoise 2.x)</span></a>.</p>
+<a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow concepts</span></a>.</p>
 <ul class="simple">
 <li><p>Several filter bands: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span> <span class="pre">FMIN</span> <span class="pre">FMAX</span></code> adds a
 filter and every step after it. Branches are processed and stored
@@ -567,7 +742,7 @@ builds it (<a class="reference internal" href="../workflow_000/005_configsets.ht
 </ul>
 </section>
 <section id="checks-and-parameter-documentation">
-<h3>Checks and parameter documentation<a class="headerlink" href="#checks-and-parameter-documentation" title="Link to this heading"></a></h3>
+<h2>Checks and parameter documentation<a class="headerlink" href="#checks-and-parameter-documentation" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> runs before <code class="docutils literal notranslate"><span class="pre">run_workflow</span></code> and from the
 command line; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">explain</span> <span class="pre">NAME</span></code> documents one parameter.</p></li>
@@ -582,15 +757,15 @@ parameters were skipped silently).</p></li>
 </ul>
 </section>
 <section id="web-interface">
-<h3>Web interface<a class="headerlink" href="#web-interface" title="Link to this heading"></a></h3>
+<h2>Web interface<a class="headerlink" href="#web-interface" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code> (<a class="reference internal" href="../web_interface.html#web-interface"><span class="std std-ref">The web interface</span></a>) shows the parameters as the
 workflow tree, checks them while you type and previews their effect with
 interactive plots. It also shows the workflow, jobs and results.</p>
 </section>
 <section id="running">
-<h3>Running<a class="headerlink" href="#running" title="Link to this heading"></a></h3>
+<h2>Running<a class="headerlink" href="#running" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code> (<a class="reference internal" href="../how_tos.html#run-workflow"><span class="std std-ref">Run the full workflow automatically</span></a>): <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>,
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code> (<a class="reference internal" href="../how_tos.html#run-workflow"><span class="std std-ref">Run the whole workflow</span></a>): <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>,
 <code class="docutils literal notranslate"><span class="pre">--from</span></code> / <code class="docutils literal notranslate"><span class="pre">--until</span></code>, HPC mode, export as a shell script. Failed
 jobs are reported and the run carries on with the other pairs; it exits
 1 at the end.</p></li>
@@ -599,7 +774,7 @@ jobs are reported and the run carries on with the other pairs; it exits
 </ul>
 </section>
 <section id="new-cli-commands">
-<h3>New CLI commands<a class="headerlink" href="#new-cli-commands" title="Link to this heading"></a></h3>
+<h2>New CLI commands<a class="headerlink" href="#new-cli-commands" title="Link to this heading"></a></h2>
 <p>Config management:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>list-sets
 msnoise<span class="w"> </span>config<span class="w"> </span>create-set<span class="w"> </span>stack
@@ -633,7 +808,7 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>create_psd_jobs<span
 </div>
 </section>
 <section id="psd-quality-control">
-<h3>PSD quality control<a class="headerlink" href="#psd-quality-control" title="Link to this heading"></a></h3>
+<h2>PSD quality control<a class="headerlink" href="#psd-quality-control" title="Link to this heading"></a></h2>
 <p>A PSD pipeline, independent of the CC pipeline:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../workflow_psd/009_compute_psd.html#module-msnoise.s20_psd_compute" title="msnoise.s20_psd_compute"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s20_psd_compute</span></code></a>: per-day PSD with ObsPy PPSD;</p></li>
@@ -641,7 +816,7 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>create_psd_jobs<span
 </ul>
 </section>
 <section id="plugins">
-<h3>Plugins<a class="headerlink" href="#plugins" title="Link to this heading"></a></h3>
+<h2>Plugins<a class="headerlink" href="#plugins" title="Link to this heading"></a></h2>
 <p>The plugin system follows the workflow graph (<a class="reference internal" href="../plugins.html"><span class="doc">Extending MSNoise with Plugins</span></a>). Plugins
 can:</p>
 <ul class="simple">
@@ -654,20 +829,20 @@ with <code class="docutils literal notranslate"><span class="pre">msnoise</span>
 </section>
 </section>
 <section id="documentation">
-<h2><a class="toc-backref" href="#id14" role="doc-backlink">Documentation</a><a class="headerlink" href="#documentation" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id12" role="doc-backlink">Documentation</a><a class="headerlink" href="#documentation" title="Link to this heading"></a></h1>
 <ul class="simple">
-<li><p><a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow Concepts (MSNoise 2.x)</span></a>: config sets, lineages, jobs, time labels.</p></li>
+<li><p><a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow concepts</span></a>: config sets, lineages, jobs, time labels.</p></li>
 <li><p><a class="reference internal" href="../migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a>: command map and pitfalls for 1.x users.</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration Parameter Reference</span></a>: every parameter, generated from the config
 CSVs.</p></li>
 <li><p><a class="reference internal" href="../benchmarks.html"><span class="doc">Benchmarks: what each step does</span></a>: one notebook per step, with synthetics of known
 dv/v.</p></li>
 <li><p><a class="reference internal" href="../web_interface.html#web-interface"><span class="std std-ref">The web interface</span></a>, <a class="reference internal" href="../results.html"><span class="doc">Reading outputs with MSNoiseResult</span></a>, <a class="reference internal" href="../project.html"><span class="doc">Unified project access (MSNoiseProject)</span></a>,
-<a class="reference internal" href="../papers.html"><span class="doc">Reproducible Papers client (MRP)</span></a>.</p></li>
+<a class="reference internal" href="../papers.html"><span class="doc">MSNoise Reproducible Papers (MRP) client</span></a>.</p></li>
 </ul>
 </section>
 <section id="removed-renamed">
-<h2><a class="toc-backref" href="#id15" role="doc-backlink">Removed / renamed</a><a class="headerlink" href="#removed-renamed" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id13" role="doc-backlink">Removed / renamed</a><a class="headerlink" href="#removed-renamed" title="Link to this heading"></a></h1>
 <p>Parameters (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> removes the old ones from a 2.x project
 and prints their values):</p>
 <ul class="simple">
@@ -697,12 +872,16 @@ removed: use <code class="docutils literal notranslate"><span class="pre">msnois
 <code class="docutils literal notranslate"><span class="pre">category.name</span></code> or <code class="docutils literal notranslate"><span class="pre">category.N.name</span></code>.</p>
 </section>
 <section id="contributors">
-<h2><a class="toc-backref" href="#id16" role="doc-backlink">Contributors</a><a class="headerlink" href="#contributors" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id14" role="doc-backlink">Contributors</a><a class="headerlink" href="#contributors" title="Link to this heading"></a></h1>
 <p>Xavier Béguin, Laure Brenot, Corentin Caudron, Clare Donaldson, Raphaël De
 Plaen, Robert Green, Damiam Kula, Thomas Lecocq, Aurélien Mordret, Lukas E.
 Preiswerk, Carmelo Sammarco, Arnaud Watlet, Alec Yates, Julien Govoorts,
-Hong-Mao Huang.</p>
-</section>
+Hong-Mao Huang.
+- <code class="docutils literal notranslate"><span class="pre">LayeredParams</span></code> class renamed to <code class="docutils literal notranslate"><span class="pre">MSNoiseParams</span></code>
+- <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-c/--custom</span></code> (custom plot scripts in the project folder) is</p>
+<blockquote>
+<div><p>removed: read the results with <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> and plot them yourself</p>
+</div></blockquote>
 </section>
 
 
@@ -717,7 +896,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

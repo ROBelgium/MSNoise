@@ -58,26 +58,27 @@
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -85,9 +86,9 @@
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -139,15 +140,15 @@ to dv/v; and PSD to RMS noise levels. Click a box to open its page.</p></object>
 <h2>Start here<a class="headerlink" href="#start-here" title="Link to this heading"></a></h2>
 <ul class="start-paths">
 <li><p><strong>New to MSNoise?</strong></p>
-<p><a class="reference internal" href="installation.html"><span class="doc">Installation</span></a>, then <a class="reference internal" href="getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a> — from an empty folder to
-a dv/v curve in ten commands.</p>
+<p><a class="reference internal" href="installation.html"><span class="doc">Installation</span></a>, then <a class="reference internal" href="getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a>: from an empty folder to
+a dv/v curve in ten steps.</p>
 </li>
 <li><p><strong>Coming from MSNoise 1.x?</strong></p>
 <p><a class="reference internal" href="migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a> maps the old commands and parameters to 2.x.</p>
 </li>
 <li><p><strong>Want to understand a step?</strong></p>
 <p><a class="reference internal" href="physics.html"><span class="doc">From noise to dv/v: the physics</span></a> explains what the processing assumes;
-<a class="reference internal" href="workflow_concepts.html"><span class="doc">Workflow Concepts (MSNoise 2.x)</span></a> explains config sets, lineages and jobs;
+<a class="reference internal" href="workflow_concepts.html"><span class="doc">Workflow concepts</span></a> explains config sets, lineages and jobs;
 <a class="reference internal" href="benchmarks.html"><span class="doc">Benchmarks: what each step does</span></a> shows what each step does to a known input.</p>
 </li>
 <li><p><strong>Looking something up?</strong></p>
@@ -159,14 +160,18 @@ the outputs).</p>
 </section>
 <section id="how-these-pages-are-organised">
 <h2>How these pages are organised<a class="headerlink" href="#how-these-pages-are-organised" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><strong>Getting started</strong> — install, a first project, the concepts.</p></li>
-<li><p><strong>Workflows</strong> — each step in order: what it does, its parameters, the
-command that runs it, and the plot that checks it.</p></li>
-<li><p><strong>Using MSNoise</strong> — reading results, recipes, troubleshooting,
-benchmarks and example notebooks.</p></li>
-<li><p><strong>Reference</strong> — parameters, commands, Python API, database tables.</p></li>
-</ul>
+<dl class="simple">
+<dt>Getting started</dt><dd><p>Install, a first project, the concepts.</p>
+</dd>
+<dt>Workflows</dt><dd><p>Each step in order: what it does, its parameters, the command that runs
+it, and the plot that checks it.</p>
+</dd>
+<dt>Using MSNoise</dt><dd><p>Reading results, recipes, troubleshooting, benchmarks and example
+notebooks.</p>
+</dd>
+<dt>Reference</dt><dd><p>Parameters, commands, Python API, database tables.</p>
+</dd>
+</dl>
 <p>If you use MSNoise for your research, please cite Lecocq <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lecocq2014" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <div class="docutils container" id="id2">
 <aside class="footnote-list brackets">
@@ -200,7 +205,7 @@ benchmarks and example notebooks.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

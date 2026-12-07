@@ -59,22 +59,23 @@
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Troubleshooting</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#a-step-reports-failed-jobs">A step reports Failed jobs</a></li>
@@ -88,7 +89,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -96,9 +97,9 @@
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -137,7 +138,7 @@
   <section id="troubleshooting">
 <span id="id1"></span><h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h1>
 <p>Start with these two commands. They answer most questions:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>info<span class="w"> </span>-j<span class="w">          </span><span class="c1"># jobs per step: To do / In progress / Done / Failed</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>info<span class="w"> </span>-j<span class="w">          </span><span class="c1"># jobs per step: Todo / In progress / Done / Failed</span>
 msnoise<span class="w"> </span>config<span class="w"> </span>check<span class="w">     </span><span class="c1"># parameters that do not work together</span>
 </pre></div>
 </div>
@@ -145,7 +146,7 @@ msnoise<span class="w"> </span>config<span class="w"> </span>check<span class="w
 <section id="a-step-reports-failed-jobs">
 <h2>A step reports Failed jobs<a class="headerlink" href="#a-step-reports-failed-jobs" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">run_workflow</span></code> prints <code class="docutils literal notranslate"><span class="pre">⚠</span> <span class="pre">…</span> <span class="pre">N</span> <span class="pre">job(s)</span> <span class="pre">Failed</span></code>. The worker log above that
-line says why. Fix the cause, then put the jobs back to To do and run again:</p>
+line says why. Fix the cause, then put the jobs back to Todo and run again:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>reset<span class="w"> </span>mwcs_1<span class="w">          </span><span class="c1"># Failed (and In progress) jobs of mwcs_1</span>
 msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
 </pre></div>
@@ -157,7 +158,7 @@ the next jobs. One bad pair does not stop the step.</p>
 <h2>Jobs stay In progress<a class="headerlink" href="#jobs-stay-in-progress" title="Link to this heading"></a></h2>
 <p>A worker was killed (Ctrl-C, out of memory, end of an HPC allocation) while it
 held jobs. <code class="docutils literal notranslate"><span class="pre">run_workflow</span></code> says <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">job(s)</span> <span class="pre">left</span> <span class="pre">In</span> <span class="pre">progress</span></code>. When no worker
-is running, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;step&gt;</span></code> puts them back to To do. The web Jobs page
+is running, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;step&gt;</span></code> puts them back to Todo. The web Jobs page
 does the same with <em>Retry failed/stuck</em>.</p>
 </section>
 <section id="no-ref-for-refstack-jobs-failed">
@@ -172,12 +173,12 @@ does the same with <em>Retry failed/stuck</em>.</p>
 </section>
 <section id="nothing-to-do">
 <h2>“Nothing to do”<a class="headerlink" href="#nothing-to-do" title="Link to this heading"></a></h2>
-<p>No job is To do. What to run depends on what changed:</p>
+<p>No job is Todo. What to run depends on what changed:</p>
 <ul class="simple">
-<li><p><strong>New data:</strong> <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan_archive</span></code> then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code>.</p></li>
-<li><p><strong>A parameter changed:</strong> <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;step&gt;</span> <span class="pre">-a</span> <span class="pre">-d</span></code>. <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">set</span></code>
+<li><p>New data: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan_archive</span></code> then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code>.</p></li>
+<li><p>A parameter changed: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;step&gt;</span> <span class="pre">-a</span> <span class="pre">-d</span></code>. <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">set</span></code>
 prints this command, with the number of jobs it concerns.</p></li>
-<li><p><strong>A new set or band:</strong> <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;upstream</span> <span class="pre">step&gt;</span> <span class="pre">-a</span> <span class="pre">-d</span></code>. For
+<li><p>A new set or band: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;upstream</span> <span class="pre">step&gt;</span> <span class="pre">-a</span> <span class="pre">-d</span></code>. For
 example, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">cc</span> <span class="pre">-a</span> <span class="pre">-d</span></code> after <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">add-band</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">refstack</span> <span class="pre">-a</span> <span class="pre">-d</span></code> after copying an MWCS set.</p></li>
 </ul>
@@ -190,7 +191,7 @@ for parallel processing.</p>
 </section>
 <section id="a-dv-v-curve-in-the-web-results-looks-old">
 <h2>A dv/v curve in the web Results looks old<a class="headerlink" href="#a-dv-v-curve-in-the-web-results-looks-old" title="Link to this heading"></a></h2>
-<p>The Results page says <em>Not up to date</em> when jobs are still To do or Failed
+<p>The Results page says <em>Not up to date</em> when jobs are still Todo or Failed
 in the dv/v step or before it. Run the workflow, or fix the failed jobs.</p>
 </section>
 <section id="the-modified-data-of-a-day-are-not-reprocessed">
@@ -221,7 +222,7 @@ and <code class="docutils literal notranslate"><span class="pre">msnoise</span> 
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 

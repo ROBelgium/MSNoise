@@ -1,20 +1,20 @@
-Core Modules
+Core modules
 ============
 
 .. module:: msnoise
    :no-index:
 
-The ``msnoise.core`` package contains all internal implementation modules.
-Plugin authors should import from :mod:`msnoise.plugins` for a stable API.
+The ``msnoise.core`` package holds the internal modules. Plugins should
+import from :mod:`msnoise.plugins`, whose API stays stable.
 
-Database & Connection
----------------------
+Database and connection
+-----------------------
 
 .. automodule:: msnoise.core.db
    :members:
 
-Configuration & Params
------------------------
+Configuration and parameters
+----------------------------
 
 .. automodule:: msnoise.core.config
    :members:
@@ -22,8 +22,8 @@ Configuration & Params
 .. automodule:: msnoise.params
    :members: MSNoiseParams
 
-Workflow & Jobs
----------------
+Workflow and jobs
+-----------------
 
 .. automodule:: msnoise.core.workflow
    :members:
@@ -34,7 +34,7 @@ I/O
 .. automodule:: msnoise.core.io
    :members:
 
-Signal Processing
+Signal processing
 -----------------
 
 .. automodule:: msnoise.core.signal
@@ -54,14 +54,14 @@ Preprocessing
 .. automodule:: msnoise.core.preprocessing
    :members:
 
-Stations & Data Sources
------------------------
+Stations and data sources
+-------------------------
 
 .. automodule:: msnoise.core.stations
    :members:
 
-FDSN / EIDA Data Access
-------------------------
+FDSN and EIDA data access
+-------------------------
 
 .. automodule:: msnoise.core.fdsn
    :members:
@@ -78,7 +78,7 @@ Flow charts
 .. automodule:: msnoise.core.flowchart
    :members: flow_dot
 
-Project Archive I/O
+Project archive I/O
 --------------------
 
 .. automodule:: msnoise.core.project_io

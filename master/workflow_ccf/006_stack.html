@@ -61,13 +61,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: cross-correlations</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="004b_preprocess.html">Preprocessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="005_compute_cc.html">Cross-correlation: daily CCFs</a></li>
@@ -79,17 +79,18 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
@@ -97,9 +98,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -193,7 +194,7 @@ labels), <a class="reference internal" href="../notebooks/nb_unit_03_stacking.ht
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-7dbcc712741dc8782c8c356d5c61604023e9dbc1.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-c56940d6c2b9c2cf1f2f904707255c3814f1d0db.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_mov.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Add the earlier days the longest window needs (and margins for the Wiener filter); Read the daily (or per-window, keep_all) CCFs; wienerfilt?; Wiener filter on the CCFs (lag × day); each moving stack (window, step); window = step?; Mean over consecutive windows; Rolling stack over the window (stack_method), sampled every step; Drop the labels of the added days; Write the stacks; Mark Done, create the reference and dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -234,24 +235,22 @@ shows up that much before its time label.</p>
 </section>
 <section id="stacking-methods">
 <span id="id3"></span><h2>Stacking methods<a class="headerlink" href="#stacking-methods" title="Link to this heading"></a></h2>
-<p>MSNoise supports three stacking methods, selected via the <code class="docutils literal notranslate"><span class="pre">stack_method</span></code>
-configuration key (valid for both the moving stack and the reference stack).
-All three reduce an array of <span class="math notranslate nohighlight">\(N\)</span> daily CCF traces
-<span class="math notranslate nohighlight">\(\{d_j(t)\}_{j=1}^{N}\)</span> to a single representative trace.</p>
+<p>MSNoise has three stacking methods, set by <a class="reference internal" href="../config_reference.html#confval-stack.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.stack_method</span></code></a>
+(and <a class="reference internal" href="../config_reference.html#confval-refstack.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.stack_method</span></code></a> for the reference). Each turns
+<span class="math notranslate nohighlight">\(N\)</span> daily CCFs <span class="math notranslate nohighlight">\(\{d_j(t)\}_{j=1}^{N}\)</span> into one trace.</p>
 <section id="linear-stack">
 <h3>Linear stack<a class="headerlink" href="#linear-stack" title="Link to this heading"></a></h3>
 <p>The arithmetic mean:</p>
 <div class="math notranslate nohighlight">
 \[s(t) = \frac{1}{N} \sum_{j=1}^{N} d_j(t)\]</div>
-<p>Incoherent noise cancels at a rate of <span class="math notranslate nohighlight">\(1/\sqrt{N}\)</span>.  This is the
-fastest and most transparent option.  It provides no suppression of
-high-amplitude transients (earthquakes, instrument glitches) that survive
-pre-processing.</p>
-<p>Set <code class="docutils literal notranslate"><span class="pre">stack_method</span> <span class="pre">=</span> <span class="pre">linear</span></code> in the stack or refstack configset.</p>
+<p>Incoherent noise decreases as <span class="math notranslate nohighlight">\(1/\sqrt{N}\)</span>. It is the fastest method
+and the simplest to interpret. It does not reduce the large transients
+(earthquakes, instrument glitches) left after preprocessing.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">stack_method</span> <span class="pre">=</span> <span class="pre">linear</span></code> in the stack or refstack config set.</p>
 </section>
 <section id="phase-weighted-stack-pws">
 <h3>Phase-weighted stack (<code class="docutils literal notranslate"><span class="pre">pws</span></code>)<a class="headerlink" href="#phase-weighted-stack-pws" title="Link to this heading"></a></h3>
-<p>Introduced by Schimmel and Paulssen<a class="footnote-reference brackets" href="#footcite-schimmel1997" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.  Each sample is weighted by the
+<p>From Schimmel and Paulssen<a class="footnote-reference brackets" href="#footcite-schimmel1997" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. Each sample is weighted by the
 instantaneous <em>phase coherence</em> <span class="math notranslate nohighlight">\(c(t)\)</span> of the analytic signal across
 all traces:</p>
 <div class="math notranslate nohighlight">
@@ -260,30 +259,29 @@ all traces:</p>
 \right|, \qquad c(t) \in [0,\,1]\]</div>
 <p>where <span class="math notranslate nohighlight">\(\phi_j(t) = \arg\!\bigl(d_j(t) + i\,\mathcal{H}\{d_j\}(t)\bigr)\)</span>
 is the instantaneous phase of trace <span class="math notranslate nohighlight">\(j\)</span> obtained via the Hilbert
-transform <span class="math notranslate nohighlight">\(\mathcal{H}\)</span>.  The coherence is smoothed with a boxcar
+transform <span class="math notranslate nohighlight">\(\mathcal{H}\)</span>. The coherence is smoothed with a boxcar
 window of <code class="docutils literal notranslate"><span class="pre">pws_timegate</span></code> seconds and then raised to the power
 <span class="math notranslate nohighlight">\(v\)</span> = <code class="docutils literal notranslate"><span class="pre">pws_power</span></code>:</p>
 <div class="math notranslate nohighlight">
 \[s(t) = \frac{1}{N} \sum_{j=1}^{N} d_j(t) \cdot c(t)^v\]</div>
 <p>Incoherent transients produce random instantaneous phases across traces, so
-<span class="math notranslate nohighlight">\(c(t) \approx 0\)</span> at those times; truly coherent arrivals yield
-<span class="math notranslate nohighlight">\(c(t) \approx 1\)</span> and are preserved.</p>
+<span class="math notranslate nohighlight">\(c(t) \approx 0\)</span> at those times. Coherent arrivals give
+<span class="math notranslate nohighlight">\(c(t) \approx 1\)</span> and are kept.</p>
 <p>Practical notes:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">pws_timegate</span></code> (default 10 s) controls the width of the boxcar
-smoothing applied to <span class="math notranslate nohighlight">\(c(t)\)</span> before the power is taken.  Shorter
-gates resolve rapid phase changes; longer gates produce a smoother weight
-and are more robust with few traces.</p></li>
+smoothing of <span class="math notranslate nohighlight">\(c(t)\)</span> before the power is taken. Shorter gates
+follow rapid phase changes. Longer gates give a smoother weight, more
+stable with few traces.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pws_power</span></code> (default 2): higher values increase selectivity at the cost
 of amplitude fidelity on weak coherent arrivals.</p></li>
 </ul>
 </section>
 <section id="time-frequency-phase-weighted-stack-tfpws">
 <h3>Time-frequency phase-weighted stack (<code class="docutils literal notranslate"><span class="pre">tfpws</span></code>)<a class="headerlink" href="#time-frequency-phase-weighted-stack-tfpws" title="Link to this heading"></a></h3>
-<p>The TF extension of PWS introduced by Schimmel and Gallart<a class="footnote-reference brackets" href="#footcite-schimmel2007" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.  Phase
-coherence is evaluated independently at each scale of a continuous wavelet
-transform (CWT), yielding a time–frequency coherence map
-<span class="math notranslate nohighlight">\(c(a, t)\)</span> that is both scale- and time-dependent.</p>
+<p>The time-frequency version of PWS, from Schimmel and Gallart<a class="footnote-reference brackets" href="#footcite-schimmel2007" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. The
+phase coherence is computed at each scale of a continuous wavelet transform
+(CWT), which gives a coherence map <span class="math notranslate nohighlight">\(c(a, t)\)</span> over scale and time.</p>
 <p>A complex Morlet wavelet is used:</p>
 <div class="math notranslate nohighlight">
 \[\psi_{s}(t) =
@@ -291,16 +289,16 @@ transform (CWT), yielding a time–frequency coherence map
     e^{i\omega_0 t/s}\,
     e^{-t^2/(2s^2)}, \qquad \omega_0 = 5\]</div>
 <p>Scales <span class="math notranslate nohighlight">\(\{s_k\}\)</span> are log-spaced between <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> and <code class="docutils literal notranslate"><span class="pre">freqmax</span></code>
-(inherited from the parent filter configset), with the scale–frequency
-relationship <span class="math notranslate nohighlight">\(s_k = \omega_0 f_s / (2\pi f_k)\)</span>.</p>
+(from the filter config set above the stack), with the scale-frequency
+relation <span class="math notranslate nohighlight">\(s_k = \omega_0 f_s / (2\pi f_k)\)</span>.</p>
 <p>The phase coherence at each (scale, lag) point is:</p>
 <div class="math notranslate nohighlight">
 \[c(s_k, t) = \frac{1}{N} \left|
     \sum_{j=1}^{N} e^{i\,\arg\mathcal{W}_j(s_k,\,t)}
 \right|\]</div>
 <p>where <span class="math notranslate nohighlight">\(\mathcal{W}_j(s_k, t)\)</span> is the CWT coefficient of trace
-<span class="math notranslate nohighlight">\(j\)</span>.  Averaging over the <span class="math notranslate nohighlight">\(A\)</span> = <code class="docutils literal notranslate"><span class="pre">tfpws_nscales</span></code> scales and
-raising to the power <span class="math notranslate nohighlight">\(v\)</span> yields the per-lag weight:</p>
+<span class="math notranslate nohighlight">\(j\)</span>. Averaging over the <span class="math notranslate nohighlight">\(A\)</span> = <code class="docutils literal notranslate"><span class="pre">tfpws_nscales</span></code> scales and
+raising to the power <span class="math notranslate nohighlight">\(v\)</span> gives the weight of each lag:</p>
 <div class="math notranslate nohighlight">
 \[w(t) = \left[
     \frac{1}{A} \sum_{k=1}^{A} c(s_k,\,t)
@@ -316,9 +314,9 @@ Schimmel and Gallart<a class="footnote-reference brackets" href="#footcite-schim
 autocorrelations at 3–18 Hz.</p>
 <p>Practical notes:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">tfpws_nscales</span></code> (default 20): more scales improve frequency resolution
-but increase memory and compute time proportionally.
-Memory scales as <span class="math notranslate nohighlight">\(O(N \times A \times T)\)</span> complex128.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tfpws_nscales</span></code> (default 20): more scales give a finer frequency
+sampling, with memory and computing time in proportion. The memory is
+<span class="math notranslate nohighlight">\(O(N \times A \times T)\)</span> complex128 values.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pws_power</span></code> is shared with the <code class="docutils literal notranslate"><span class="pre">pws</span></code> method (default 2).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">freqmin</span></code> and <code class="docutils literal notranslate"><span class="pre">freqmax</span></code> come from the filter set above this stack.</p></li>
 </ul>
@@ -403,7 +401,7 @@ Memory scales as <span class="math notranslate nohighlight">\(O(N \times A \time
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 21:11.
+      <span class="lastupdated">Last updated on 2026-12-07 21:52.
       </span></p>
   </div>
 
