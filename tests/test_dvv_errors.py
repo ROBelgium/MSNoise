@@ -103,7 +103,7 @@ def test_wct_lagmap_leaves_out_stretch_misfit():
 
 def test_wct_errors_match_scatter_high_frequency():
     """2-8 Hz, SNR 10, dv/v 0.1 %, 30-s window (60-240 periods): errors were
-    ~1.5x the scatter before the lag map and tau = 2.6 periods."""
+    ~1.5x the scatter before the lag map and tau = 2.7 periods."""
     from msnoise.core.signal import wct_independent_frequencies
     t = synth.lag_axis(60.0, 50.0)
     band = (2.0, 8.0)

@@ -233,11 +233,12 @@ Outputs
   lag of each sample (new variable ``TEFF`` in the WCT files, from the
   reference stretched by 0.01 %), not t/κ: their difference is a misfit
   proportional to dv/v, the same for every day, and counted as scatter.
-  The decorrelation time is 2.6 periods (was 3.3), with a
+  The decorrelation time is 2.7 periods (was 3.3), with a
   degrees-of-freedom correction N/(N−1) for windows of few periods.
-  Reported / actual scatter, band median (synthetics, SNR 1–10, dv/v
-  0.01–0.1 %, phasor and Huber; median of cases): 2–8 Hz 1.29 → 1.12,
-  0.5–2 Hz 1.00 → 0.92, 0.1–1 Hz 1.05 → 1.05; per frequency 2–8 Hz
+  Reported / actual scatter, band median / mean (synthetics, 6
+  references, SNR 1–10, dv/v 0.01–0.1 %, phasor and Huber; median of
+  cases): 2–8 Hz 1.29 / 1.24 → 1.05 / 1.06, 0.5–2 Hz 1.00 / 0.97 →
+  0.98 / 0.98, 0.1–1 Hz 1.05 / 0.87 → 1.06 / 0.97; per frequency 2–8 Hz
   1.17 → 1.03. dv/v of 1 %: 2–8 Hz 2.3 → 1.4, 0.5–2 Hz 1.35 → 1.0. dv/v
   unchanged.
 - **dt/t needs three degrees of freedom** (IMPACT on MWCS results): ``m0``

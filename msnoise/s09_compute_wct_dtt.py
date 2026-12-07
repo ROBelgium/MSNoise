@@ -193,7 +193,7 @@ delays are correlated over about
 
 .. math::
 
-    \tau = 2.6\,\sqrt{1 + 4 n_t}\; / f
+    \tau = 2.7\,\sqrt{1 + 4 n_t}\; / f
 
 (the wavelet and the time smoothing :confval:`wavelet.wct_nt`), so the
 :math:`n` samples of the fit hold :math:`N = n/(\tau f_s)` independent ones
@@ -208,7 +208,7 @@ aggregate step is the mean (median) of the per-frequency errors over
 :math:`\sqrt{N_f}`, :math:`N_f` the number of independent frequencies
 (:func:`~msnoise.core.signal.wct_independent_frequencies`). On synthetics
 (0.1–1, 0.5–2 and 2–8 Hz, SNR 1–10, dv/v 0.01–0.1 %, 30-s window, phasor
-and Huber), reported / actual scatter is 0.9–1.15 per frequency and for
+and Huber), reported / actual scatter is 0.95–1.1 per frequency and for
 the band median and mean. Delays above about one period (dv/v of 1 % at
 2–8 Hz) decorrelate the frequencies: the band error is then about 1.4
 times the scatter (conservative). With a window of a few periods only the

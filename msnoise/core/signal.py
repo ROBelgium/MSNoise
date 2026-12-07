@@ -931,11 +931,11 @@ def _wct_lag_index(tvec, lag_min, lag_max, sides="both"):
 
 #: Decorrelation time of the WCT delays, in periods, for ``nt = 0``:
 #: ``tau = WCT_TAU_PERIODS * sqrt(1 + 4 nt) / f`` (Morlet, ω0 = 6). Monte
-#: Carlo over 0.1–8 Hz, 30-s windows (5–240 periods), with the
+#: Carlo over 0.1–8 Hz, 30-s windows (5–240 periods), 6 synthetic references, with the
 #: degrees-of-freedom correction of :func:`_wct_err_inflation`; 3.3 before,
 #: without it (short windows: the residuals then underestimate the scatter,
 #: which a longer tau made up for).
-WCT_TAU_PERIODS = 2.6
+WCT_TAU_PERIODS = 2.7
 
 
 def _wct_err_inflation(f, nt, fs, n):
@@ -1154,7 +1154,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     :returns: Tuple of (dt/t, err, weighting_function).
 
     **Error.** The regression error assumes independent samples; the WCT
-    delays are correlated over :math:`\\tau = 2.6\\sqrt{1 + 4 n_t}/f`
+    delays are correlated over :math:`\\tau = 2.7\\sqrt{1 + 4 n_t}/f`
     (the wavelet and the time smoothing). The :math:`n` samples fitted hold
     :math:`N = n / (\\tau f_s)` independent ones (:math:`f_s` sampling rate):
     the error is multiplied by :math:`\\sqrt{\\min(\\tau f_s,\\ n)\\,N/(N-1)}`
@@ -1165,7 +1165,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     the same for every trace, is not scatter. It made the errors up to 1.5×
     too large at 2–8 Hz for a dv/v of 0.1 % (2–5× at 1 %, high SNR).
     Monte Carlo (0.1–1, 0.5–2, 2–8 Hz; SNR 1–10; dv/v 0.01–0.1 %; 30-s
-    window; phasor and Huber): reported / actual scatter 0.9–1.15, per
+    window; phasor and Huber): reported / actual scatter 0.95–1.1, per
     frequency and for the band median and mean
     (:func:`wct_independent_frequencies`). 2–8 Hz with a dv/v of 1 %
     (delays above one period): 1.4 for the band median, the frequencies
