@@ -241,3 +241,18 @@ def test_band_window_after_one_bit():
     P = np.abs(G[0, :nfft // 2]) ** 2
     assert 1 - P[(fv >= 0.45) & (fv <= 1.05)].sum() / P.sum() < 1e-9
     assert np.abs(sf.ifft(G, axis=1).imag).max() < 1e-9   # still real
+
+
+def test_day_windows_on_midnight_grid():
+    from obspy import Stream, UTCDateTime
+    from msnoise.core.signal import day_windows
+    fs = 20.0
+    x = np.zeros(int(20 * 3600 * fs), dtype=np.float32)
+    tr = _trace(x, 0, fs, "A")
+    tr.stats.starttime = UTCDateTime("2020-01-01T03:17:00.05")
+    w = list(day_windows(Stream([tr]), "2020-01-01", 1800.0, 0.0, 1 / fs))
+    starts = [ws[0].stats.starttime for ws in w]
+    full = [ws for ws in w if ws[0].stats.npts == 36000]
+    assert all(((s - UTCDateTime("2020-01-01")) % 1800) < 1.0 for s in starts[1:])
+    assert len(full) == len(w) - 2          # first and last windows partial
+    assert full[-1][0].stats.endtime < UTCDateTime("2020-01-02")
