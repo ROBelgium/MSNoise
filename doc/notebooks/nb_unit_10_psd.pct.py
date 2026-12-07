@@ -50,7 +50,7 @@ from obspy import Trace, UTCDateTime
 from obspy.signal import PPSD
 
 from msnoise.core.io import psd_ppsd_to_dataset
-from msnoise.core.signal import psd_df_rms
+from msnoise.core.signal import ppsd_max_period, psd_df_rms
 from msnoise.demo import defaults
 
 pp = defaults("psd")
@@ -66,11 +66,14 @@ tr.stats.update(dict(network="SY", station="S1", location="00", channel="HHZ",
                      sampling_rate=fs, starttime=UTCDateTime("2024-01-01")))
 flat = {"gain": 1.0, "poles": [], "zeros": [], "sensitivity": 1.0}   # m/s
 
+# as the step: periods the segments cannot resolve at this smoothing are clipped
+pmax = ppsd_max_period(pp.psd_ppsd_length, fs, pp.psd_ppsd_period_smoothing_width_octaves)
+limits = (pp.psd_ppsd_period_limits[0], min(pp.psd_ppsd_period_limits[1], pmax))
 ppsd = PPSD(tr.stats, metadata=flat, ppsd_length=pp.psd_ppsd_length,
             overlap=pp.psd_ppsd_overlap,
             period_smoothing_width_octaves=pp.psd_ppsd_period_smoothing_width_octaves,
             period_step_octaves=pp.psd_ppsd_period_step_octaves,
-            period_limits=pp.psd_ppsd_period_limits, db_bins=pp.psd_ppsd_db_bins)
+            period_limits=limits, db_bins=pp.psd_ppsd_db_bins)
 ppsd.add(tr)
 ds = psd_ppsd_to_dataset(ppsd)
 print(ds)

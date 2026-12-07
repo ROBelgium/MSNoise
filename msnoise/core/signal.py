@@ -801,10 +801,10 @@ def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
 
 
 def wct_kappa(ref_wct_data):
-    """Calibration :math:`\kappa(f, t)` of a prepared reference
+    """Calibration :math:`\\kappa(f, t)` of a prepared reference
     (:func:`prepare_ref_wct`), ``(n_freqs, n_lags)``: the delay of a dv/v
     measured at lag :math:`t` is that of the effective lag
-    :math:`t / \kappa`. Pass it to :func:`compute_wct_dtt` (``kappa=``)."""
+    :math:`t / \\kappa`. Pass it to :func:`compute_wct_dtt` (``kappa=``)."""
     return ref_wct_data[11]
 
 
@@ -832,9 +832,9 @@ def apply_wct(ref_wct_data, trace_current):
     :param trace_current: Current-day signal (1-D numpy array, same length as ref).
     :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``
 
-    ``WXdt`` is the phase divided by :math:`2\pi f` (known modulo
+    ``WXdt`` is the phase divided by :math:`2\\pi f` (known modulo
     :math:`1/f`). It is the delay of a dv/v at the effective lag
-    :math:`t / \kappa(f, t)`, not at :math:`t` (:func:`wct_kappa`), which
+    :math:`t / \\kappa(f, t)`, not at :math:`t` (:func:`wct_kappa`), which
     :func:`compute_wct_dtt` fits against.
     """
     (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,
@@ -1250,7 +1250,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
         *coda_cycles* periods); 0: *coda_cycles* periods only.
     :param kappa: Calibration of the reference (:func:`wct_kappa`),
         ``(n_freqs, n_lags)``: the delays are fitted against the effective
-        lags :math:`t/\kappa`. ``None``: the lags themselves.
+        lags :math:`t/\\kappa`. ``None``: the lags themselves.
     :param lagmap: Effective lag of each sample (:func:`wct_lagmap`),
         ``(n_freqs, n_lags)``, for the error (below). ``None``: the fitted
         lags.
@@ -1463,10 +1463,13 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
         else:
             dvv[ii], err[ii] = np.nan, np.nan
     if problematic_freqs:
-        logger.warning(
-            f"Covariance issues at {min(problematic_freqs):.2f}-{max(problematic_freqs):.2f} Hz: "
-            f"consider adjusting min_nonzero={min_nonzero}, mincoh={mincoh}, "
-            f"maxdtt={maxdtt}, coda_cycles={coda_cycles}"
+        # expected (phasor fit on the search bound or an alias, too few points
+        # within maxdtt): the frequency is NaN; not worth a warning per trace
+        logger.debug(
+            f"dt/t NaN at {len(problematic_freqs)} frequencies "
+            f"({min(problematic_freqs):.2f}-{max(problematic_freqs):.2f} Hz): fit on the "
+            f"search bound, an alias or too few points (maxdtt={maxdtt}, "
+            f"min_nonzero={min_nonzero}, mincoh={mincoh})"
         )
     if pmax and fits:
         p = _wct_phase_pvalue(fits, maxdtt, freqs, ns, nt, fs_t)
