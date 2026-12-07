@@ -22,7 +22,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s07_compute_dvv.py:177&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s07_compute_dvv.py:189&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="610.62,-1091.17 557.94,-1116.69 452.59,-1116.69 399.91,-1091.17 452.59,-1065.64 557.94,-1065.64 610.62,-1091.17"/>
 <text xml:space="preserve" text-anchor="middle" x="505.26" y="-1094.42" font-family="Helvetica,sans-Serif" font-size="10.00">next job To do (one per</text>
 <text xml:space="preserve" text-anchor="middle" x="505.26" y="-1081.67" font-family="Helvetica,sans-Serif" font-size="10.00">moving stack set)</text>
@@ -51,7 +51,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s07_compute_dvv.py:180&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s07_compute_dvv.py:192&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M493.53,-1032.39C493.53,-1032.39 435,-1032.39 435,-1032.39 429,-1032.39 423,-1026.39 423,-1020.39 423,-1020.39 423,-1008.39 423,-1008.39 423,-1002.39 429,-996.39 435,-996.39 435,-996.39 493.53,-996.39 493.53,-996.39 499.53,-996.39 505.53,-1002.39 505.53,-1008.39 505.53,-1008.39 505.53,-1020.39 505.53,-1020.39 505.53,-1026.39 499.53,-1032.39 493.53,-1032.39"/>
 <text xml:space="preserve" text-anchor="middle" x="464.26" y="-1011.27" font-family="Helvetica,sans-Serif" font-size="10.00">Claim the job</text>
 </a>
@@ -67,7 +67,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s07_compute_dvv.py:219&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s07_compute_dvv.py:231&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M480.78,-973.39C480.78,-973.39 387.75,-973.39 387.75,-973.39 381.75,-973.39 375.75,-967.39 375.75,-961.39 375.75,-961.39 375.75,-949.39 375.75,-949.39 375.75,-943.39 381.75,-937.39 387.75,-937.39 387.75,-937.39 480.78,-937.39 480.78,-937.39 486.78,-937.39 492.78,-943.39 492.78,-949.39 492.78,-949.39 492.78,-961.39 492.78,-961.39 492.78,-967.39 486.78,-973.39 480.78,-973.39"/>
 <text xml:space="preserve" text-anchor="middle" x="434.26" y="-958.64" font-family="Helvetica,sans-Serif" font-size="10.00">List the station pairs</text>
 <text xml:space="preserve" text-anchor="middle" x="434.26" y="-945.89" font-family="Helvetica,sans-Serif" font-size="10.00">and components</text>
@@ -83,7 +83,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s07_compute_dvv.py:238&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s07_compute_dvv.py:250&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M442.4,-914.39C442.4,-914.39 332.12,-914.39 332.12,-914.39 326.12,-914.39 320.12,-908.39 320.12,-902.39 320.12,-902.39 320.12,-869.63 320.12,-869.63 320.12,-863.63 326.12,-857.63 332.12,-857.63 332.12,-857.63 442.4,-857.63 442.4,-857.63 448.4,-857.63 454.4,-863.63 454.4,-869.63 454.4,-869.63 454.4,-902.39 454.4,-902.39 454.4,-908.39 448.4,-914.39 442.4,-914.39"/>
 <text xml:space="preserve" text-anchor="middle" x="387.26" y="-902.01" font-family="Helvetica,sans-Serif" font-size="10.00">Group by pair type</text>
 <text xml:space="preserve" text-anchor="middle" x="387.26" y="-889.26" font-family="Helvetica,sans-Serif" font-size="10.00">(dvv_split_pair_type)</text>
@@ -101,7 +101,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s07_compute_dvv.py:255&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s07_compute_dvv.py:267&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="325.9,-809.11 271.08,-834.63 161.45,-834.63 106.63,-809.11 161.45,-783.59 271.08,-783.59 325.9,-809.11"/>
 <text xml:space="preserve" text-anchor="middle" x="216.26" y="-812.36" font-family="Helvetica,sans-Serif" font-size="10.00">each moving stack, pair</text>
 <text xml:space="preserve" text-anchor="middle" x="216.26" y="-799.61" font-family="Helvetica,sans-Serif" font-size="10.00">type, component group</text>
@@ -117,7 +117,7 @@
 <!-- n16 -->
 <g id="node9" class="node">
 <title>n16</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s07_compute_dvv.py:305&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s07_compute_dvv.py:317&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M58.53,-717.06C58.53,-717.06 12,-717.06 12,-717.06 6,-717.06 0,-711.06 0,-705.06 0,-705.06 0,-693.06 0,-693.06 0,-687.06 6,-681.06 12,-681.06 12,-681.06 58.53,-681.06 58.53,-681.06 64.53,-681.06 70.53,-687.06 70.53,-693.06 70.53,-693.06 70.53,-705.06 70.53,-705.06 70.53,-711.06 64.53,-717.06 58.53,-717.06"/>
 <text xml:space="preserve" text-anchor="middle" x="35.27" y="-695.94" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done</text>
 </a>
@@ -150,7 +150,7 @@
 <!-- n15 -->
 <g id="node8" class="node">
 <title>n15</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s07_compute_dvv.py:285&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s07_compute_dvv.py:297&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M419.53,-83C419.53,-83 313,-83 313,-83 307,-83 301,-77 301,-71 301,-71 301,-59 301,-59 301,-53 307,-47 313,-47 313,-47 419.53,-47 419.53,-47 425.53,-47 431.53,-53 431.53,-59 431.53,-59 431.53,-71 431.53,-71 431.53,-77 425.53,-83 419.53,-83"/>
 <text xml:space="preserve" text-anchor="middle" x="366.26" y="-68.25" font-family="Helvetica,sans-Serif" font-size="10.00">Write the statistics and</text>
 <text xml:space="preserve" text-anchor="middle" x="366.26" y="-55.5" font-family="Helvetica,sans-Serif" font-size="10.00">the per&#45;pair series</text>
@@ -236,7 +236,7 @@
 <!-- n10 -->
 <g id="node14" class="node">
 <title>n10</title>
-<g id="a_node14"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1399&#39;)">
+<g id="a_node14"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1425&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M386.03,-432.27C386.03,-432.27 294.5,-432.27 294.5,-432.27 288.5,-432.27 282.5,-426.27 282.5,-420.27 282.5,-420.27 282.5,-400.26 282.5,-400.26 282.5,-394.26 288.5,-388.26 294.5,-388.26 294.5,-388.26 386.03,-388.26 386.03,-388.26 392.03,-388.26 398.03,-394.26 398.03,-400.26 398.03,-400.26 398.03,-420.27 398.03,-420.27 398.03,-426.27 392.03,-432.27 386.03,-432.27"/>
 <text xml:space="preserve" text-anchor="middle" x="340.26" y="-419.89" font-family="Helvetica,sans-Serif" font-size="10.00">Across pairs at each</text>
 <text xml:space="preserve" text-anchor="middle" x="340.26" y="-407.14" font-family="Helvetica,sans-Serif" font-size="10.00">time: mean, std,</text>
@@ -260,7 +260,7 @@
 <!-- n11 -->
 <g id="node15" class="node">
 <title>n11</title>
-<g id="a_node15"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1406&#39;)">
+<g id="a_node15"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1432&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="340.26,-365.26 238.22,-347.26 340.26,-329.26 442.31,-347.26 340.26,-365.26"/>
 <text xml:space="preserve" text-anchor="middle" x="340.26" y="-344.13" font-family="Helvetica,sans-Serif" font-size="10.00">dvv_weighted_mean?</text>
 </a>
@@ -275,7 +275,7 @@
 <!-- n12 -->
 <g id="node16" class="node">
 <title>n12</title>
-<g id="a_node16"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1414&#39;)">
+<g id="a_node16"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1440&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M339.65,-296.01C339.65,-296.01 230.88,-296.01 230.88,-296.01 224.88,-296.01 218.88,-290.01 218.88,-284.01 218.88,-284.01 218.88,-272.01 218.88,-272.01 218.88,-266.01 224.88,-260.01 230.88,-260.01 230.88,-260.01 339.65,-260.01 339.65,-260.01 345.65,-260.01 351.65,-266.01 351.65,-272.01 351.65,-272.01 351.65,-284.01 351.65,-284.01 351.65,-290.01 345.65,-296.01 339.65,-296.01"/>
 <text xml:space="preserve" text-anchor="middle" x="285.26" y="-281.26" font-family="Helvetica,sans-Serif" font-size="10.00">Weighted mean and std</text>
 <text xml:space="preserve" text-anchor="middle" x="285.26" y="-268.51" font-family="Helvetica,sans-Serif" font-size="10.00">(weights 1/err²)</text>
@@ -292,7 +292,7 @@
 <!-- n13 -->
 <g id="node17" class="node">
 <title>n13</title>
-<g id="a_node17"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1426&#39;)">
+<g id="a_node17"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1461&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="366.26,-237.01 266.69,-219.01 366.26,-201.01 465.84,-219.01 366.26,-237.01"/>
 <text xml:space="preserve" text-anchor="middle" x="366.26" y="-215.88" font-family="Helvetica,sans-Serif" font-size="10.00">dvv_trimmed_mean?</text>
 </a>
@@ -321,7 +321,7 @@
 <!-- n14 -->
 <g id="node18" class="node">
 <title>n14</title>
-<g id="a_node18"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1432&#39;)">
+<g id="a_node18"><a xlink:title="(&#39;aggregate_dvv_pairs&#39;, &#39;io.py:1467&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M344.53,-167.76C344.53,-167.76 244,-167.76 244,-167.76 238,-167.76 232,-161.76 232,-155.76 232,-155.76 232,-123 232,-123 232,-117 238,-111 244,-111 244,-111 344.53,-111 344.53,-111 350.53,-111 356.53,-117 356.53,-123 356.53,-123 356.53,-155.76 356.53,-155.76 356.53,-161.76 350.53,-167.76 344.53,-167.76"/>
 <text xml:space="preserve" text-anchor="middle" x="294.26" y="-155.38" font-family="Helvetica,sans-Serif" font-size="10.00">Trimmed mean: reject</text>
 <text xml:space="preserve" text-anchor="middle" x="294.26" y="-142.63" font-family="Helvetica,sans-Serif" font-size="10.00">pairs beyond</text>

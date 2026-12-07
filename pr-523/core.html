@@ -3040,6 +3040,12 @@ Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao202
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(WXamp,</span> <span class="pre">WXspec,</span> <span class="pre">WXangle,</span> <span class="pre">Wcoh,</span> <span class="pre">WXdt,</span> <span class="pre">freqs,</span> <span class="pre">coi)</span></code></p>
 </dd>
 </dl>
+<p><code class="docutils literal notranslate"><span class="pre">WXdt</span></code> is the phase divided by <span class="math notranslate nohighlight">\(2\pi f\)</span>, times the calibration
+<span class="math notranslate nohighlight">\(\kappa(f, t)\)</span> of <a class="reference internal" href="#msnoise.core.signal.prepare_ref_wct" title="msnoise.core.signal.prepare_ref_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_ref_wct()</span></code></a> (the true / measured
+delay for the reference stretched by 0.01 %, over about 10 periods of
+lag): the delay at lag
+<span class="math notranslate nohighlight">\(t\)</span> for a delay proportional to the lag (a dv/v). The
+correlation is assumed centred on zero lag.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -3144,7 +3150,7 @@ lag window. Keep <em>mute</em> at or before the start of the lag window.
 <p>Moved from <code class="docutils literal notranslate"><span class="pre">msnoise/move2obspy.py</span></code>.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.compute.mwcs">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh_smoothing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'coherent'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh_smoothing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'coherent'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">effective_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs" title="Link to this definition"></a></dt>
 <dd><p>Moving Window Cross-Spectrum (MWCS) time-delay measurement.</p>
 <blockquote>
 <div><p>Both time series are sliced into overlapping windows. Each window is
@@ -3505,7 +3511,7 @@ when <em>whiten_type</em> is <code class="docutils literal notranslate"><span cl
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.compute.compute_wct_dtt_batch">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">compute_wct_dtt_batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXdt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtt_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dist</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.compute_wct_dtt_batch" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">compute_wct_dtt_batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Wcoh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WXdt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtt_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dist</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">autocorrelation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#bool" title="(in Python v2.7)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.compute_wct_dtt_batch" title="Link to this definition"></a></dt>
 <dd><p>Compute WCT dt/t and average coherence for one time-step.</p>
 <p>Shared implementation used by both the fused path in s08 (where WXamp/Wcoh/WXdt
 are freshly computed in memory) and the standalone s09 path (where they are
@@ -3520,6 +3526,8 @@ loaded from a WCT NetCDF file).</p>
 <li><p><strong>WXdt</strong> – 2-D time-delay array <code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">taxis)</span></code>.</p></li>
 <li><p><strong>dtt_params</strong> – Merged params object containing <code class="docutils literal notranslate"><span class="pre">wavelet_dtt.*</span></code> attributes.</p></li>
 <li><p><strong>dist</strong> – Interstation distance in km (for dynamic lag). Default 0.</p></li>
+<li><p><strong>autocorrelation</strong> – <code class="docutils literal notranslate"><span class="pre">wct_sides</span> <span class="pre">=</span> <span class="pre">both</span></code> then uses the positive lags
+only (<code class="xref py py-func docutils literal notranslate"><span class="pre">lag_sides()</span></code>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -3594,7 +3602,7 @@ and dims <code class="docutils literal notranslate"><span class="pre">(times,</s
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.compute.mwcs_windows">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh_smoothing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'coherent'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs_windows" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh_smoothing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'coherent'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">effective_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs_windows" title="Link to this definition"></a></dt>
 <dd><p>MWCS of many current traces at once: the kernel of the <code class="docutils literal notranslate"><span class="pre">mwcs</span></code> step.</p>
 <p>Same measurement as <a class="reference internal" href="#msnoise.core.compute.mwcs" title="msnoise.core.compute.mwcs"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs()</span></code></a> (which calls this function with one
 trace), vectorised over traces.</p>
@@ -3612,15 +3620,24 @@ independent frequencies (<code class="docutils literal notranslate"><span class=
 <li><p><strong>delay</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;coherent&quot;</span></code>: delay maximising the weighted coherent sum
 of the phases (no unwrapping); <code class="docutils literal notranslate"><span class="pre">&quot;unwrap&quot;</span></code>: least squares on the
 unwrapped phase (MSNoise &lt; 2.0).</p></li>
+<li><p><strong>effective_time</strong> – Return the effective lag of each window instead
+of its centre (see below).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(t,</span> <span class="pre">M,</span> <span class="pre">E,</span> <span class="pre">MCOH)</span></code>: window centres <code class="docutils literal notranslate"><span class="pre">(n_windows,)</span></code> and
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(t,</span> <span class="pre">M,</span> <span class="pre">E,</span> <span class="pre">MCOH)</span></code>: window lags <code class="docutils literal notranslate"><span class="pre">(n_windows,)</span></code> and
 delay (s), its error and the mean coherence, each
 <code class="docutils literal notranslate"><span class="pre">(n_times,</span> <span class="pre">n_windows)</span></code>. A window with no coherent bin (e.g. only
 zeros) gives <code class="docutils literal notranslate"><span class="pre">M</span> <span class="pre">=</span> <span class="pre">E</span> <span class="pre">=</span> <span class="pre">NaN</span></code> and <code class="docutils literal notranslate"><span class="pre">MCOH</span> <span class="pre">=</span> <span class="pre">0</span></code>.</p>
 </dd>
 </dl>
+<p>The delay of a window is that of the lags where its energy is, not of
+its centre: in a coda, the energy within a window is uneven (on
+synthetics the delay of a dv/v was 0.95–1.08 of that at the centre,
+0.99 on average). <em>t</em> is therefore the lag at which the delay of a
+dv/v is measured: the delay of the reference stretched by 0.01 %,
+divided by 0.01 % (the mean of the references for a rolling reference).
+A constant delay (clock error) is measured the same either way.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -5365,7 +5382,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 16:24.
+      <span class="lastupdated">Last updated on 2026-12-07 17:48.
       </span></p>
   </div>
 

@@ -154,8 +154,11 @@ rejected by the quality threshold are unknowns without a measurement.
 
 The reconstruction is well posed except for the constant and the slowest
 changes, so the default $\lambda = 0.01$ hardly smooths: the result has the
-time resolution (and the noise) of a fixed-reference measurement. Larger
-values smooth over more rows.
+time resolution of a fixed-reference measurement. Not its noise: each value
+sums the measurement errors back to the anchor, so the error grows with the
+distance to it (2–4 times the measurement noise over 400 rows with
+`-5/-1`, see the error band below). Larger values of $\lambda$ smooth over
+more rows.
 """
 
 # %%

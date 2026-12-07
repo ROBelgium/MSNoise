@@ -125,6 +125,11 @@ Highlights
   0.5–0.8 of the scatter. Now the scatter is 1–1.5× that of MWCS and the
   errors 0.8–1.1 of the scatter (synthetics, 0.1–8 Hz, SNR 0.5–10).
   ``wct_vpo`` default 8 (was 12): same results, faster.
+- **MWCS and WCT delays calibrated** (IMPACT on dv/v, about +1–2 %): MWCS
+  window lags are effective lags (where the energy is, from the reference
+  stretched by 0.01 %); WCT delays use the same calibration per frequency
+  and lag, instead of phase / 2πf. Noise-free synthetics: MWCS 0.98–0.99
+  → 0.99–1.00 of the dv/v, WCT per frequency 0.84–1.17 → 0.96–1.02.
 - **dt/t needs three degrees of freedom** (IMPACT on MWCS results): ``m0``
   needs 4 valid windows, ``m`` and ``a`` 5, otherwise NaN (with fewer, on
   1-day stacks, ``m`` was far off and its error 5× too small). The Huber
@@ -133,6 +138,21 @@ Highlights
 - **Faster MWCS and WCT**: the robust fits use a faster median, the WCT
   smooths all frequencies at once, MWCS smooths only the bins of the band:
   WCT about 2×, MWCS 1.2–2.4× faster at the same settings, same results.
+- **Network dv/v** (IMPACT on rolling-reference results and errors): new
+  ``mean_err`` and ``weighted_mean_err`` (errors of the mean, with the
+  Birge ratio for the weighted one; lower bounds, since pairs sharing a
+  station are not independent); without an anchor period, the
+  reconstructions use the period common to all pairs (a pair starting
+  later added its own constant: 0.06 % on a 0.3 % step); the anchor end
+  day is included in full; MWCS dt/t files keep every row (NaN), so the
+  reconstruction does not shift after a failed fit.
+- **Time labels** (IMPACT when comparing with 1.x): a moving stack is
+  labelled at the end of its window; the daily stack of 2024-01-01 is
+  labelled 2024-01-02 00:00 (1.x: 2024-01-01), so 2.0 series are one day
+  later than 1.x ones. See :ref:`concepts_time_labels`.
+- **Autocorrelations on one lag side** (IMPACT on AC errors): with ``*_sides = both``,
+  MWCS, stretching and WCT use the positive lags only; both sides are the
+  same samples, so the errors were √2 too small.
 - **CC step** (IMPACT on CCFs with these options): ``clip_after_whiten``
   band-limits the clipped spectrum again (one-bit
   left a quarter of the power out of band); one channel per component

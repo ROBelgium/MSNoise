@@ -409,7 +409,8 @@ window, on a fixed grid (multiples of <code class="docutils literal notranslate"
 labelled <code class="docutils literal notranslate"><span class="pre">L</span></code> holds the CC windows ending in <code class="docutils literal notranslate"><span class="pre">(L</span> <span class="pre">-</span> <span class="pre">rolling,</span> <span class="pre">L]</span></code>. The
 daily stack of 2024-01-01 is labelled 2024-01-02 00:00; the <code class="docutils literal notranslate"><span class="pre">('2h','1h')</span></code>
 stack labelled 06:00 holds the data of 04:00–06:00. MWCS, stretching, WCT
-and dv/v keep these labels. A job for day <code class="docutils literal notranslate"><span class="pre">d</span></code> recomputes every label whose
+and dv/v keep these labels. MSNoise 1.x labelled the daily stack of
+2024-01-01 as 2024-01-01: compared with 1.x, a 2.0 series is one day later. A job for day <code class="docutils literal notranslate"><span class="pre">d</span></code> recomputes every label whose
 window contains part of <code class="docutils literal notranslate"><span class="pre">d</span></code> (<code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">&lt;</span> <span class="pre">L</span> <span class="pre">&lt;</span> <span class="pre">d</span> <span class="pre">+</span> <span class="pre">1</span> <span class="pre">day</span> <span class="pre">+</span> <span class="pre">rolling</span></code>).</p>
 <p><strong>PSD and RMS</strong> keep ObsPy’s PPSD convention: a time is the <strong>start</strong> of
 its PSD window.</p>
@@ -417,7 +418,8 @@ its PSD window.</p>
 <code class="docutils literal notranslate"><span class="pre">1/cc_sampling_rate</span></code>, zero lag in the middle.</p>
 <p><strong>Lag windows</strong> (MWCS dt/t, stretching, WCT) keep
 <code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">≤</span> <span class="pre">|lag|</span> <span class="pre">≤</span> <span class="pre">start</span> <span class="pre">+</span> <span class="pre">width</span></code> on both sides (or one side with
-<code class="docutils literal notranslate"><span class="pre">*_sides</span></code>). <code class="docutils literal notranslate"><span class="pre">start</span></code> is <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> (<code class="docutils literal notranslate"><span class="pre">*_lag</span> <span class="pre">=</span> <span class="pre">static</span></code>) or, by
+<code class="docutils literal notranslate"><span class="pre">*_sides</span></code>; autocorrelations use the positive lags only, their two sides
+being the same samples). <code class="docutils literal notranslate"><span class="pre">start</span></code> is <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> (<code class="docutils literal notranslate"><span class="pre">*_lag</span> <span class="pre">=</span> <span class="pre">static</span></code>) or, by
 default, <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> after the direct wave: interstation distance /
 <code class="docutils literal notranslate"><span class="pre">*_v</span></code> + <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> (<code class="docutils literal notranslate"><span class="pre">dynamic</span></code>; autocorrelations start at
 <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code>). MWCS uses the windows lying entirely in that range; WCT
@@ -528,7 +530,7 @@ other values. The synthetic tests are in the notebooks of the documentation.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 16:24.
+      <span class="lastupdated">Last updated on 2026-12-07 17:48.
       </span></p>
   </div>
 
