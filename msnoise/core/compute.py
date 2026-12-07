@@ -722,7 +722,8 @@ def _taper_enbw(n, p=0.85):
 def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win,
                          window_samples=1000):
     """Number of FFT bins over which the MWCS phase residuals are
-    correlated: :math:`B = \\sqrt{(c\\,p)^2 + (2\\,h)^2}`.
+    correlated: :math:`B = \\sqrt{(c\\,p)^2 + (4h/3)^2}`, the equivalent
+    noise bandwidths (bins) of the two kernels, added in quadrature.
 
     - *p*: bins per independent frequency (``padd / window_samples``, the
       zero padding). The noise of two bins *k* apart is correlated as
@@ -730,18 +731,30 @@ def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win,
       :math:`w`; its sum over *k* (Parseval) is
       :math:`c\\,p`, :math:`c = n\\sum w^4/(\\sum w^2)^2` = 1.74 (85 %
       cosine taper; 1.5 was used before 2.0).
-    - *h*: half-width of the Hann phase smoothing (``hann(2h+1)``, so
-      *h* = 1 does not smooth). Empirical: 2 *h* (the Hann kernel alone
-      gives 4 *h* / 3; the coherence weights add the rest).
+    - *h*: half-width of the Hann phase smoothing ``hann(2h+1)``:
+      :math:`(\\sum g)^2/\\sum g^2 = 4h/3` (*h* = 1 does not smooth).
 
-    Monte Carlo (synthetic coda, SNR 2, windows 4–30 s, *h* 0–20, *p* 2–10,
-    with :func:`mwcs_error_inflation`): reported / actual variance 0.92–1.44
-    (median 1.02) where *n* ≥ 2 *B*; 0.59–1.21 (median 0.88) before 2.0.
+    Calibrated on the mean of the squared errors (Monte Carlo: synthetic
+    coda, SNR 2, windows 4–30 s, *h* 0–20, *p* 2–10, with
+    :func:`mwcs_error_inflation`): reported / actual variance median 1.04,
+    0.55–1.28 (old 1.5 *p*, 2.8 *h*, min(B, n): 1.03, 0.13–1.45). The
+    coherence smoothing is not modelled: 0.8 at ``coh_smoothing`` 0, 1.25 at
+    15 (7: 1.0).
+
+    Notes (study, not implemented): a window's χ² has only 2.5–8 effective
+    degrees of freedom, so the *median* error is 0.75–0.85 of the rms one;
+    the 2.8 *h* of MSNoise < 2.0 was fitted to the median. The smoothed
+    phase noise also varies with :math:`|R|^2` from bin to bin, which the
+    coherence weights do not follow (×1.2 at *h* = 5, ×1.5 at *h* = 10,
+    depends on ``coh_smoothing``; these partly cancel in the quadrature
+    sum). A linearised sandwich error built from the reference spectrum,
+    the kernels and the actual weights has no constant and follows
+    ``coh_smoothing`` (actual / reported variance 0.8–1.1, 1.37 at *p* = 10).
     """
     h = float(smoothing_half_win or 0)
     h = h if h > 1 else 0.0
     c = _taper_enbw(window_samples)
-    return float(np.sqrt((c * bins_per_frequency) ** 2 + (2.0 * h) ** 2))
+    return float(np.sqrt((c * bins_per_frequency) ** 2 + (4.0 * h / 3.0) ** 2))
 
 
 def mwcs_error_inflation(bcorr, n):
@@ -753,7 +766,7 @@ def mwcs_error_inflation(bcorr, n):
     :math:`(n-B)/(n-1)` (one fitted parameter removes *B* bins' worth).
     The bound 2 applies where the band holds few independent frequencies
     (*n* < 2 *B*: short windows or strong smoothing); there the error can
-    still be too small (reported / actual variance 0.4–1.4).
+    still be off (reported / actual variance 0.55–1.22).
     """
     n = np.maximum(np.asarray(n, dtype=float), 1.0)
     d = n - bcorr

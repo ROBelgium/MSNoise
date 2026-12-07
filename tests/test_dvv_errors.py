@@ -99,7 +99,7 @@ def test_mwcs_bin_correlation():
     assert mwcs_bin_correlation(4.0, 0, 120) == pytest.approx(4 * _taper_enbw(120))
     # hann(3) = [0, 1, 0]: h = 1 does not smooth
     assert mwcs_bin_correlation(4.0, 1) == mwcs_bin_correlation(4.0, 0)
-    assert mwcs_bin_correlation(0.0, 5) == pytest.approx(10.0)
+    assert mwcs_bin_correlation(0.0, 6) == pytest.approx(8.0)   # 4h/3
     # many bins: the factor is B; few bins: larger, bounded by 2B
     assert mwcs_error_inflation(10.0, 1e6) == pytest.approx(10.0, rel=1e-4)
     assert mwcs_error_inflation(10.0, 40) == pytest.approx(10 * 39 / 30)
@@ -117,8 +117,9 @@ def test_mwcs_errors_short_window_strong_smoothing(stacks):
                               smoothing_half_win=15)
     sel = np.flatnonzero((np.abs(t) >= L + 2) & (np.abs(t) <= L + W - 2))
     rsd = [1.4826 * np.nanmedian(np.abs(M[:, j] - np.nanmedian(M[:, j]))) for j in sel]
-    ratio_w = np.nanmedian(np.nanmedian(E[:, sel], 0) / rsd)
-    assert 0.8 < ratio_w < 1.5      # 0.95 (0.74 with B' = min(B, n))
+    # calibrated on the mean squared error
+    ratio_w = np.nanmedian(np.sqrt(np.nanmean(E[:, sel] ** 2, 0)) / rsd)
+    assert 0.8 < ratio_w < 1.5
 
 
 def test_mwcs_window_overlap():
