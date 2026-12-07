@@ -68,6 +68,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#time-labels-and-lag-windows">Time labels and lag windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#whitening-before-dv-v">Whitening before dv/v</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#reading-the-results">Reading the results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-the-numbers-in-this-documentation-were-obtained">How the numbers in this documentation were obtained</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
@@ -168,6 +169,7 @@ This page explains the key concepts — <strong>config sets</strong>, <strong>wo
 <li><p><a class="reference internal" href="#time-labels-and-lag-windows" id="id18">Time labels and lag windows</a></p></li>
 <li><p><a class="reference internal" href="#whitening-before-dv-v" id="id19">Whitening before dv/v</a></p></li>
 <li><p><a class="reference internal" href="#reading-the-results" id="id20">Reading the results</a></p></li>
+<li><p><a class="reference internal" href="#how-the-numbers-in-this-documentation-were-obtained" id="id21">How the numbers in this documentation were obtained</a></p></li>
 </ul>
 </nav>
 <section id="config-sets">
@@ -448,8 +450,8 @@ spectrum removes this.</p></li>
 the dominant period of the coda and looks like a dilation
 <a class="footnote-reference brackets" href="#footcite-zhan2013" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. On synthetics, a spectral tilt with no velocity
 change gave ±1 % of spurious dv/v; ±0.01 % once whitened. On real
-correlations (Ridgecrest 2019, a known dv/v injected), the day-to-day
-error of stretching fell from 0.17 % to 0.01 %.</p></li>
+correlations with a known dv/v added (<a class="reference internal" href="#test-data"><span class="std std-ref">test data</span></a>), the
+day-to-day error of stretching fell from 0.17 % to 0.01 %.</p></li>
 </ul>
 <p><em>Single-station pairs</em> (autocorrelations, cross-components): their
 zero-lag peak is the source and instrument spectrum, not coda. It is muted
@@ -470,11 +472,13 @@ long lag windows, whose late windows have the largest weight. Before 2.0 the
 coherence of pure noise was about 0.8 (smoothed over about one independent
 frequency): dv/v was underestimated at low SNR (synthetic coda, true dv/v
 0.3 %, 15–95 s lag window: 68 % recovered at SNR 1, 37 % at SNR 0.5; on real
-one-day stacks at Ridgecrest, about 65 %). The defaults now measure the
+one-day stacks, about 65 %). The defaults now measure the
 coherence over 7 independent frequencies (<a class="reference internal" href="config_reference.html#confval-mwcs.mwcs_coh_smoothing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_coh_smoothing</span></code></a>;
 noise ≈ 0.4), the delay without unwrapping (<a class="reference internal" href="config_reference.html#confval-mwcs.mwcs_delay"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span></code></a>) and
 fit robustly (<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a>): 94 % at SNR 1, 82 % at SNR 0.5
-(<a class="reference internal" href="workflow_dvv/007_compute_mwcs.html#step-mwcs"><span class="std std-ref">MWCS: delays between moving stacks and the reference</span></a>). Stretching stays unbiased at these SNRs. At very low
+in the same test (<a class="reference internal" href="workflow_dvv/007_compute_mwcs.html#step-mwcs"><span class="std std-ref">MWCS: delays between moving stacks and the reference</span></a>). The gain is there when the lag window
+reaches the noise level; with a lag window in good coda (the default 30 s)
+the old and new settings give the same result. Stretching stays unbiased at these SNRs. At very low
 SNR, stack longer.</p>
 <div class="docutils container" id="id3">
 <aside class="footnote-list brackets">
@@ -495,6 +499,21 @@ SNR, stack longer.</p>
 lineage, <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods returning xarray objects): see
 <a class="reference internal" href="results.html#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>.</p>
 </section>
+<section id="how-the-numbers-in-this-documentation-were-obtained">
+<span id="test-data"></span><h2><a class="toc-backref" href="#id21" role="doc-backlink">How the numbers in this documentation were obtained</a><a class="headerlink" href="#how-the-numbers-in-this-documentation-were-obtained" title="Link to this heading"></a></h2>
+<p><em>Synthetics</em>: correlations from <a class="reference internal" href="core.html#module-msnoise.demo.synth" title="msnoise.demo.synth"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.demo.synth</span></code></a> (band-limited
+coda with an exponential decay, a known stretch, band-limited noise at a
+given signal-to-noise ratio in the lag window), 60–480 realisations per
+case.</p>
+<p><em>Real data</em>: two weeks of 1-day and 5-day stacks of five stations in
+California (2019, 0.5–2 Hz, before a large earthquake), with a known
+dv/v (a 0.3 % sine over the period) added to the stacks. The dv/v measured
+with and without it gives the recovered fraction. This tests the
+measurement, not the medium: stretching the whole correlation also
+stretches what does not come from the medium.</p>
+<p>The numbers hold for these tests; other data, bands or windows can give
+other values. The synthetic tests are in the notebooks of the documentation.</p>
+</section>
 </section>
 
 
@@ -509,7 +528,7 @@ lineage, <code class="docutils literal notranslate"><span class="pre">get_*</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 15:33.
+      <span class="lastupdated">Last updated on 2026-12-07 15:54.
       </span></p>
   </div>
 

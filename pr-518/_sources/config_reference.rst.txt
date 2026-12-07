@@ -355,7 +355,7 @@ Configuration set category: ``cc``
 
    str · default ``PCC`` · one of ``CC/PCC``
 
-   Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (Ridgecrest 1-day stacks, 0.5–2 Hz: correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC; injected dv/v recovered 1.00 vs 0.28 by stretching).
+   Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (on real 1-day stacks at 0.5–2 Hz, correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC).
 
    *Used when components_to_compute_single_station is set.*
 
@@ -1197,7 +1197,7 @@ Configuration set category: ``wavelet``
 
    octaves · float · default ``0.6`` · essential
 
-   Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). On Ridgecrest 1-day stacks 0.6 recovered more of an injected dv/v than 0.25 (0.72 vs 0.65).
+   Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence & Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f).
 
 .. _param-wavelet-wct_nt:
 
@@ -1211,9 +1211,9 @@ Configuration set category: ``wavelet``
 
 .. confval:: wavelet.wct_vpo
 
-   int · default ``12``
+   int · default ``8``
 
-   Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo; 8–12 are enough, more costs time and storage.
+   Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo; 8 is enough, more costs time and storage.
 
 .. _param-wavelet-wct_norm:
 
@@ -1337,7 +1337,15 @@ Configuration set category: ``wavelet_dtt``
 
    periods · int · default ``5`` · essential
 
-   Width of the lag window in periods of each frequency: lag_min … lag_min + N·period.
+   Shortest lag window, in periods of each frequency (it sets the window at low frequencies, where wct_width holds few periods).
+
+.. _param-wavelet_dtt-wct_width:
+
+.. confval:: wavelet_dtt.wct_width
+
+   s · float · default ``30.0`` · essential
+
+   Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag.
 
 .. _param-wavelet_dtt-wct_min_nonzero:
 
@@ -1385,7 +1393,7 @@ Configuration set category: ``wavelet_dtt_dvv``
 
    str · default ``median`` · one of ``mean/median`` · essential
 
-   How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): on Ridgecrest 1-day stacks the median recovered 0.95 of an injected dv/v, the mean 0.84.
+   How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): the median is less sensitive to them.
 
 .. _param-wavelet_dtt_dvv-dvv_quality_min:
 
