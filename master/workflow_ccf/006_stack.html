@@ -192,7 +192,7 @@ labels), <a class="reference internal" href="../notebooks/nb_unit_03_stacking.ht
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id8">
-<div class="graphviz"><object data="../_images/graphviz-66bba75fe9e4c62b6a738821f994ff8ec2114422.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-9bdd87b929e0f5e99c355bad5f30e9d6eae66e36.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_mov.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Add the earlier days the longest window needs (and margins for the Wiener filter); Read the daily (or per-window, keep_all) CCFs; wienerfilt?; Wiener filter on the CCFs (lag × day); each moving stack (window, step); window = step?; Mean over consecutive windows; Rolling stack over the window (stack_method), sampled every step; Drop the labels of the added days; Write the stacks; Mark Done, create the reference and dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -393,7 +393,7 @@ configset — no extra configuration is needed.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 01:57.
+      <span class="lastupdated">Last updated on 2026-12-07 02:32.
       </span></p>
   </div>
 
