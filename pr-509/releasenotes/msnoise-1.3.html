@@ -1,0 +1,549 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSNoise 1.3 &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="MSNoise 1.2.5" href="msnoise-1.2.5.html" />
+    <link rel="prev" title="MSNoise 1.3.1" href="msnoise-1.3.1.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow Concepts (MSNoise 2.x)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project Initialization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: Power Spectral Densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">Reproducible Papers client (MRP)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example Notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table Definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">About Databases and Performances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../releasenotes.html">Release Notes</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="msnoise-2.0.html">MSNoise 2.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.1.html">MSNoise 1.6.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.html">MSNoise 1.6</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.5.html">MSNoise 1.5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.4.html">MSNoise 1.4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.3.1.html">MSNoise 1.3.1</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">MSNoise 1.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.5.html">MSNoise 1.2.5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.4.html">MSNoise 1.2.4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.3.html">MSNoise 1.2.3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.2.html">MSNoise 1.2.2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.1.html">MSNoise 1.2.1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.2.html">MSNoise 1.2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="msnoise-1.0.html">MSNoise 1.0</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../releasenotes.html">Release Notes</a></li>
+      <li class="breadcrumb-item active">MSNoise 1.3</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/releasenotes/msnoise-1.3.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="msnoise-1-3">
+<h1>MSNoise 1.3<a class="headerlink" href="#msnoise-1-3" title="Link to this heading"></a></h1>
+<p>Release date: 20 March 2015</p>
+<p>Release type: major</p>
+<p>Release notes:</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#introduction" id="id4">Introduction</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-is-a-real-python-package" id="id5">MSNoise is a real Python Package</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-is-now-a-top-level-command" id="id6"><code class="docutils literal notranslate"><span class="pre">msnoise</span></code> is now a top-level command</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-plot-plotting-made-easy" id="id7"><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span></code>: Plotting made easy</a></p></li>
+<li><p><a class="reference internal" href="#new-functionality-dynamic-time-lags" id="id8">New functionality: Dynamic time lags</a></p></li>
+<li><p><a class="reference internal" href="#math-updates-bugfixes" id="id9">Math updates &amp; bugfixes</a></p></li>
+<li><p><a class="reference internal" href="#performance-improvements" id="id10">Performance improvements</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-has-a-proper-api-hacking-msnoise" id="id11">MSNoise has a proper API: Hacking MSNoise</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-is-tested" id="id12">MSNoise is tested</a></p></li>
+<li><p><a class="reference internal" href="#upgrading-an-existing-project-to-msnoise-1-3" id="id13">Upgrading an existing project to MSNoise 1.3</a></p></li>
+<li><p><a class="reference internal" href="#a-note-on-parallel-processing" id="id14">A note on parallel processing</a></p></li>
+</ul>
+</nav>
+<section id="introduction">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Introduction</a><a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
+<p>8 months after the last bugfix release (<a class="reference internal" href="msnoise-1.2.5.html"><span class="doc">MSNoise 1.2.5</span></a>), and
+17 months after the last major release (<a class="reference internal" href="msnoise-1.2.html"><span class="doc">MSNoise 1.2</span></a>) we are
+proud to announce the new <a class="reference internal" href="#"><span class="doc">MSNoise 1.3</span></a>.
+It is a <strong>major</strong> release, with a massive amount of work since the
+last release: in <a class="reference external" href="https://github.com/ROBelgium/MSNoise/graphs/contributors?from=2014-06-28&amp;to=2015-03-19&amp;type=c">GitHub numbers</a>
+, it’s over 100 commits and about 3500 new lines of code and documentation
+added ! MSNoise 1.3 introduces a <strong>brand new</strong> way of executing the
+workflow. The workflow in itself doesn’t change, so experienced users as well as
+new users reading the SRL publication will find their way easily!</p>
+<p><strong>MSNoise is now a Python Package</strong>, allowing a single (and easy) install for
+all your projects and/or all users using <code class="docutils literal notranslate"><span class="pre">pip</span></code>. The new top-level <code class="docutils literal notranslate"><span class="pre">msnoise</span></code>
+command contains all the steps of the workflow, plus new additions, as the very
+useful <code class="docutils literal notranslate"><span class="pre">reset</span></code> command to easily mark all jobs “T”odo. The <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span></code>
+command group which includes seven plots, all directly callable from the command
+line, without needing to hack/edit the source codes. About hacking: MSNoise has
+now a proper documented API which allows pythonistas to write their own plots,
+computation steps, …, while interacting with the database and the data
+archive! The “dynamic time lag” allows to use parts of the coda that is
+dependent from the interstation distance (provided station coordinates are
+defined).
+Finally, MSNoise is now <em>tested</em> and automatically checked by Travis-CI!</p>
+<p>This version has benefited from outputs/ideas/pull requests/questions from
+several users:</p>
+<ul class="simple">
+<li><p>Rebecca Kramer</p></li>
+<li><p>Carmelo Sammarco</p></li>
+<li><p>Oscar Alberto Castro Artola</p></li>
+<li><p>Kasper van Wijk</p></li>
+<li><p>Kohtaro R. Araragi</p></li>
+<li><p>Esteban Chaves</p></li>
+<li><p>Adrian Shelley</p></li>
+<li><p>Weston Thelen</p></li>
+<li><p>Robert Abbott</p></li>
+<li><p>Jean Battaglia</p></li>
+<li><p>Sébastien Carniato</p></li>
+<li><p>Xiao Wang</p></li>
+<li><p>Lion Krisher</p></li>
+<li><p>Tobias Megies</p></li>
+<li><p>all participants to the 2014 Pre-AGU MSNoise workshop</p></li>
+<li><p>all others (don’t be mad :-) )</p></li>
+</ul>
+<p>Thanks to all for using MSNoise, and please, let us know why/how you use it
+(and please cite it!)!</p>
+<p><em>Thomas Lecocq &amp; Corentin Caudron</em></p>
+<hr class="docutils" />
+<p>PS: if you use MSNoise for your research and prepare publications, please
+consider citing it:</p>
+<p>Please cite Lecocq <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lecocq2014" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
+<div class="docutils container" id="id2">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-lecocq2014" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>T. Lecocq, C. Caudron, and F. Brenguier. MSNoise, a Python package for monitoring seismic velocity changes using ambient seismic noise. <em>Seismological Research Letters</em>, 85(3):715–726, 2014. <a class="reference external" href="https://doi.org/10.1785/0220130073">doi:10.1785/0220130073</a>.</p>
+</aside>
+</aside>
+</div>
+</section>
+<section id="msnoise-is-a-real-python-package">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">MSNoise is a real Python Package</a><a class="headerlink" href="#msnoise-is-a-real-python-package" title="Link to this heading"></a></h2>
+<p>This is probably the most important change since the original release of
+MSNoise 1.0 (August 2013), it represents a massive amount of work since the
+last release (1.2.5 in June 2014), and is probably the most needed by users!
+In  <a class="reference external" href="https://github.com/ROBelgium/MSNoise/graphs/contributors?from=2014-06-28&amp;to=2015-03-19&amp;type=c">GitHub numbers</a>
+, it’s over 100 commits and about 3500 new lines of code (and of documentation!)
+added !</p>
+<p>In practice, what does change ?</p>
+<ul class="simple">
+<li><p>MSNoise is installable using <code class="docutils literal notranslate"><span class="pre">pip</span></code> or <code class="docutils literal notranslate"><span class="pre">easy_install</span></code>, soon using <code class="docutils literal notranslate"><span class="pre">conda</span></code></p></li>
+<li><p>MSNoise is installed in the common “site-package/” folder of one’s python
+install.</p></li>
+<li><p>Once installed, it is available for all users, all projects.</p></li>
+<li><p>It allows updating MSNoise for all projects at once.</p></li>
+<li><p>It removes all python files from project folders, which is much cleaner.</p></li>
+</ul>
+<p>MSNoise being installed in the standard lib directories means it shouldn’t
+write or output anything in those folders. To facilitate the launch of commnands
+a new top level <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> command has been created, and should be available
+right after installing.</p>
+</section>
+<section id="msnoise-is-now-a-top-level-command">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">msnoise</span></code> is now a top-level command</a><a class="headerlink" href="#msnoise-is-now-a-top-level-command" title="Link to this heading"></a></h2>
+<p>Users of MSNoise will have to change the way they call the steps, i.e.:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">s000_installer.py</span></code>  becomes <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">install</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">s001_configurator.py</span></code>  becomes <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">s002_populate_station_table.py</span></code>  becomes <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">populate</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">s01_scan_archive.py</span></code> becomes <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan_archive</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">s02_new_jobs.py</span></code> becomes <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">s03_compute_cc.py</span></code> becomes <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_cc</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">s04_stack.py</span></code> becomes <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stack</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">s05_compute_mwcs.py</span></code> becomes <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_mwcs</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">s06_compute_dtt.py</span></code> becomes <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_dtt</span></code></p></li>
+</ul>
+<p>All the commands are visible using the <code class="docutils literal notranslate"><span class="pre">--help</span></code> argument:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>--help
+
+Usage:<span class="w"> </span>msnoise-script.py<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+
+Options:
+<span class="w">  </span>-t,<span class="w"> </span>--threads<span class="w"> </span>INTEGER<span class="w">  </span>Number<span class="w"> </span>of<span class="w"> </span>threads<span class="w"> </span>to<span class="w"> </span>use<span class="w"> </span><span class="o">(</span>only<span class="w"> </span>affects<span class="w"> </span>modules<span class="w"> </span>that
+<span class="w">                         </span>are<span class="w"> </span>designed<span class="w"> </span>to<span class="w"> </span><span class="k">do</span><span class="w"> </span>parallel<span class="w"> </span>processing<span class="o">)</span>
+<span class="w">  </span>--help<span class="w">                 </span>Show<span class="w"> </span>this<span class="w"> </span>message<span class="w"> </span>and<span class="w"> </span>exit.
+
+Commands:
+<span class="w">  </span>bugreport<span class="w">           </span>This<span class="w"> </span><span class="nb">command</span><span class="w"> </span>launches<span class="w"> </span>the<span class="w"> </span>Bug<span class="w"> </span>Report<span class="w"> </span>script.
+<span class="w">  </span>compute_cc<span class="w">          </span>Computes<span class="w"> </span>the<span class="w"> </span>CC<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span><span class="o">(</span>based<span class="w"> </span>on<span class="w"> </span>the<span class="w"> </span><span class="s2">"New Jobs"</span>...
+<span class="w">  </span>compute_dtt<span class="w">         </span>Computes<span class="w"> </span>the<span class="w"> </span>dt/t<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>based<span class="w"> </span>on<span class="w"> </span>the<span class="w"> </span>new<span class="w"> </span>MWCS...
+<span class="w">  </span>compute_mwcs<span class="w">        </span>Computes<span class="w"> </span>the<span class="w"> </span>MWCS<span class="w"> </span>based<span class="w"> </span>on<span class="w"> </span>the<span class="w"> </span>new<span class="w"> </span>stacked...
+<span class="w">  </span>compute_stretching<span class="w">  </span><span class="o">[</span>experimental<span class="o">]</span><span class="w"> </span>Computes<span class="w"> </span>the<span class="w"> </span>stretching<span class="w"> </span>based...
+<span class="w">  </span>config<span class="w">              </span>This<span class="w"> </span><span class="nb">command</span><span class="w"> </span>launches<span class="w"> </span>the<span class="w"> </span>Configurator.
+<span class="w">  </span>info<span class="w">                </span>Outputs<span class="w"> </span>general<span class="w"> </span>information<span class="w"> </span>about<span class="w"> </span>the<span class="w"> </span>current...
+<span class="w">  </span>install<span class="w">             </span>This<span class="w"> </span><span class="nb">command</span><span class="w"> </span>launches<span class="w"> </span>the<span class="w"> </span>installer.
+<span class="w">  </span>ipython<span class="w">             </span>Launches<span class="w"> </span>an<span class="w"> </span>ipython<span class="w"> </span>notebook<span class="w"> </span><span class="k">in</span><span class="w"> </span>the<span class="w"> </span>current...
+<span class="w">  </span>new_jobs<span class="w">            </span>Determines<span class="w"> </span><span class="k">if</span><span class="w"> </span>new<span class="w"> </span>CC<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>are<span class="w"> </span>to<span class="w"> </span>be<span class="w"> </span>defined
+<span class="w">  </span>plot<span class="w">                </span>Top<span class="w"> </span>level<span class="w"> </span><span class="nb">command</span><span class="w"> </span>to<span class="w"> </span>trigger<span class="w"> </span>different<span class="w"> </span>plots
+<span class="w">  </span>populate<span class="w">            </span>Rapidly<span class="w"> </span>scan<span class="w"> </span>the<span class="w"> </span>archive<span class="w"> </span>filenames<span class="w"> </span>and<span class="w"> </span>find...
+<span class="w">  </span>reset<span class="w">               </span>Resets<span class="w"> </span>the<span class="w"> </span>job<span class="w"> </span>to<span class="w"> </span><span class="s2">"T"</span>odo.
+<span class="w">  </span>scan_archive<span class="w">        </span>Scan<span class="w"> </span>the<span class="w"> </span>archive<span class="w"> </span>and<span class="w"> </span>insert<span class="w"> </span>into<span class="w"> </span>the<span class="w"> </span>Data...
+<span class="w">  </span>stack<span class="w">               </span>Stacks<span class="w"> </span>the<span class="w"> </span><span class="o">[</span>REF<span class="o">]</span><span class="w"> </span>and/or<span class="w"> </span><span class="o">[</span>MOV<span class="o">]</span><span class="w"> </span>windows
+<span class="w">  </span><span class="nb">test</span><span class="w">                </span>Runs<span class="w"> </span>the<span class="w"> </span><span class="nb">test</span><span class="w"> </span>suite,<span class="w"> </span>should<span class="w"> </span>be<span class="w"> </span>executed<span class="w"> </span><span class="k">in</span><span class="w"> </span>an...
+<span class="w">  </span>upgrade_db<span class="w">          </span>Upgrade<span class="w"> </span>the<span class="w"> </span>database<span class="w"> </span>from<span class="w"> </span>pre-1.3<span class="w"> </span>to<span class="w"> </span>MSNoise...
+</pre></div>
+</div>
+<p>The parameters/arguments of each command are explained using its own <code class="docutils literal notranslate"><span class="pre">--help</span></code>
+, for example:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>reset<span class="w"> </span>--help
+
+Usage:<span class="w"> </span>msnoise-script.py<span class="w"> </span>reset<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>JOBTYPE
+
+<span class="w">  </span>Resets<span class="w"> </span>the<span class="w"> </span>job<span class="w"> </span>to<span class="w"> </span><span class="s2">"T"</span>odo.<span class="w"> </span>ARG<span class="w"> </span>is<span class="w"> </span><span class="o">[</span>CC<span class="o">]</span><span class="w"> </span>or<span class="w"> </span><span class="o">[</span>DTT<span class="o">]</span>.<span class="w"> </span>By<span class="w"> </span>default<span class="w"> </span>only<span class="w"> </span>resets
+<span class="w">  </span><span class="nb">jobs</span><span class="w"> </span><span class="s2">"I"</span>n<span class="w"> </span>progress.<span class="w"> </span>--all<span class="w"> </span>resets<span class="w"> </span>all<span class="w"> </span>jobs,<span class="w"> </span>whatever<span class="w"> </span>the<span class="w"> </span>flag<span class="w"> </span>value
+
+Options:
+<span class="w">  </span>-a,<span class="w"> </span>--all<span class="w">  </span>Reset<span class="w"> </span>all<span class="w"> </span><span class="nb">jobs</span>
+<span class="w">  </span>--help<span class="w">     </span>Show<span class="w"> </span>this<span class="w"> </span>message<span class="w"> </span>and<span class="w"> </span>exit.
+</pre></div>
+</div>
+<p>The description of each step has been updated in the documentation.</p>
+</section>
+<section id="msnoise-plot-plotting-made-easy">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span></code>: Plotting made easy</a><a class="headerlink" href="#msnoise-plot-plotting-made-easy" title="Link to this heading"></a></h2>
+<p>As explained above, <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> is a top level command available in your
+command prompt. MSNoise 1.3 includes several plots which are available using the
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span></code> command. See Plotting to view all plots!</p>
+<p>All the available plots are listed using the <code class="docutils literal notranslate"><span class="pre">--help</span></code> argument:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>plot<span class="w"> </span>--help
+
+Usage:<span class="w"> </span>msnoise-script.py<span class="w"> </span>plot<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+
+<span class="w">  </span>Top<span class="w"> </span>level<span class="w"> </span><span class="nb">command</span><span class="w"> </span>to<span class="w"> </span>trigger<span class="w"> </span>different<span class="w"> </span>plots
+
+Options:
+<span class="w">  </span>--help<span class="w">  </span>Show<span class="w"> </span>this<span class="w"> </span>message<span class="w"> </span>and<span class="w"> </span>exit.
+
+Commands:
+<span class="w">  </span>ccftime<span class="w">            </span>Plots<span class="w"> </span>the<span class="w"> </span>dv/v<span class="w"> </span><span class="o">(</span>parses<span class="w"> </span>the<span class="w"> </span>dt/t<span class="w"> </span>results<span class="o">)</span>
+<span class="w">  </span>data_availability<span class="w">  </span>Plots<span class="w"> </span>the<span class="w"> </span>Data<span class="w"> </span>Availability<span class="w"> </span>vs<span class="w"> </span><span class="nb">time</span>
+<span class="w">  </span>distance<span class="w">           </span>Plots<span class="w"> </span>the<span class="w"> </span>REFs<span class="w"> </span>of<span class="w"> </span>all<span class="w"> </span>pairs<span class="w"> </span>vs<span class="w"> </span>distance
+<span class="w">  </span>dvv<span class="w">                </span>Plots<span class="w"> </span>the<span class="w"> </span>dv/v<span class="w"> </span><span class="o">(</span>parses<span class="w"> </span>the<span class="w"> </span>dt/t<span class="w"> </span>results<span class="o">)</span>
+<span class="w">  </span>interferogram<span class="w">      </span>Plots<span class="w"> </span>the<span class="w"> </span>interferogram<span class="w"> </span>between<span class="w"> </span>sta1<span class="w"> </span>and<span class="w"> </span>sta2...
+<span class="w">  </span>mwcs<span class="w">               </span>Plots<span class="w"> </span>the<span class="w"> </span>mwcs<span class="w"> </span>results<span class="w"> </span>between<span class="w"> </span>sta1<span class="w"> </span>and<span class="w"> </span>sta2...
+<span class="w">  </span>station_map<span class="w">        </span>Plots<span class="w"> </span>the<span class="w"> </span>station<span class="w"> </span>map<span class="w"> </span><span class="o">(</span>very<span class="w"> </span>basic<span class="o">)</span>
+</pre></div>
+</div>
+<p>Same as above, sub-commands have their own <code class="docutils literal notranslate"><span class="pre">--help</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc plot interferogram --help
+
+Usage: msnoise cc plot interferogram [OPTIONS] STA1 STA2 [EXTRA_ARGS]...
+
+  Plot the interferogram between STA1 and STA2 STA1 and STA2 must be provided
+  with this format: NET.STA.LOC !
+
+Options:
+  -p, --preprocessid INTEGER   Preprocessing step ID
+  -cc, --ccid INTEGER          CC step ID
+  -f, --filterid INTEGER       Filter ID
+  -m, --stackid INTEGER        Stack step ID
+  -mi, --stackid_item INTEGER  Mov Stack item within that Stack step ID
+  -rs, --refstackid INTEGER    REF Stack step ID
+  -c, --comp TEXT              Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
+  --no-show                    Do not open a window (same as -s False).
+  -s, --show BOOLEAN           Show figure interactively? (or --no-show)
+  -o, --outfile TEXT           Output filename (?=auto). Supports any
+                               matplotlib format, e.g. ?.pdf for PDF with
+                               automatic naming.
+  -r, --refilter TEXT          Refilter CCFs before plotting (e.g. 4:8 for
+                               filtering CCFs between 4.0 and 8.0 Hz. This
+                               will update the plot title.
+  --help                       Show this message and exit.
+</pre></div>
+</div>
+<img alt="Examples of the plots added in MSNoise 1.3" src="../_images/13newplots.png" />
+</section>
+<section id="new-functionality-dynamic-time-lags">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">New functionality: Dynamic time lags</a><a class="headerlink" href="#new-functionality-dynamic-time-lags" title="Link to this heading"></a></h2>
+<p>As before, the dt/t is determined as the slope of the delays vs time lags.
+the slope is calculated a weighted linear regression (WLS) through selected
+points.
+The selection of points is first based on the time lag criteria.
+The minimum time lag can either be defined absolutely or dynamically.
+When <code class="docutils literal notranslate"><span class="pre">dtt_lag</span></code> is set to “dynamic” in the database, the inter-station
+distance is used to determine the minimum time lag. This lag is calculated from
+the distance and a velocity configured (<code class="docutils literal notranslate"><span class="pre">dtt_v</span></code>). The velocity is determined
+by the user so that the minlag doesn’t include the ballistic waves. For example
+if ballistic waves are visible with a velocity of 2 km/s, one could configure
+dtt_v=1.0.
+This way, if stations are located 15 km apart, the minimum lag time will be
+set to 15 s. The <code class="docutils literal notranslate"><span class="pre">dtt_width</span></code> determines the width of the lag window used. A
+value of 30.0 means the process will use time lags between 15 and 45 s in the
+example above, on both sides if configured (<code class="docutils literal notranslate"><span class="pre">dtt_sides</span></code>), or only causal or
+acausal parts of the CCF.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>It seems obvious that these parameters are frequency-dependent, but
+they are currently common for all filters !</p>
+</div>
+<p>New parameters have been added to the configuration:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dtt_lag</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dtt_v</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dtt_width</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dtt_sides</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dtt_mincoh</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dtt_maxerr</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dtt_maxdt</span></code></p></li>
+</ul>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The description of the <a class="reference internal" href="../workflow_dvv/008_compute_dtt.html#step-mwcs-dtt"><span class="std std-ref">MWCS dt/t: dv/v from the MWCS delays</span></a> step in the
+workflow.</p>
+</div>
+</section>
+<section id="math-updates-bugfixes">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Math updates &amp; bugfixes</a><a class="headerlink" href="#math-updates-bugfixes" title="Link to this heading"></a></h2>
+<p>Some improvements to the maths have been done for MSNoise 1.3:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">whiten</span></code>: the symmetric hermitian was not properly defined and could lead to
+a 1 sample shift in the negative frequencies.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compute_cc</span></code>: it is now possible to define an overlap of the windows</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compute_cc</span></code>: setting <code class="docutils literal notranslate"><span class="pre">winsorizing</span></code> to <code class="docutils literal notranslate"><span class="pre">-1</span></code> now computes the 1-bit
+normalization of the trace. Reminder: <code class="docutils literal notranslate"><span class="pre">0</span></code>: no normalization, <code class="docutils literal notranslate"><span class="pre">N</span></code>: N*rms
+clipping.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mwcs</span></code>: the tapering of the windowed CCF has been improved in order to
+optimize the calculation for the center of the window.</p></li>
+</ul>
+</section>
+<section id="performance-improvements">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">Performance improvements</a><a class="headerlink" href="#performance-improvements" title="Link to this heading"></a></h2>
+<p>Improvements in terms of performances have also been done for MSNoise 1.3:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">new_jobs</span></code>: the procedure has been completely rewritten and should be a lot
+faster, certainly for large (to very-large) archives and/or number of days.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keep_all</span></code>: if set to <code class="docutils literal notranslate"><span class="pre">Y</span></code> (=True) in the config, all CCF are now stored in
+a single HDF5 file, which makes it much nicer to backup/transfer/delete.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compute_cc</span></code>: if only ZZ components are to be computed, the whitened windows
+are pre-computed, which makes the process faster. This could lead to memory
+issues if the job contains a lot of stations, a lot of filters are configured
+and a large number of windows.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compute_mwcs</span></code>: The procedure updates the jobs all at once, which brings a
+big gain in transaction time.</p></li>
+</ul>
+</section>
+<section id="msnoise-has-a-proper-api-hacking-msnoise">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">MSNoise has a proper API: Hacking MSNoise</a><a class="headerlink" href="#msnoise-has-a-proper-api-hacking-msnoise" title="Link to this heading"></a></h2>
+<p>The former <code class="docutils literal notranslate"><span class="pre">database_tools.py</span></code> has been renamed to <code class="docutils literal notranslate"><span class="pre">api.py</span></code> and all the
+functions are now documented (in <a class="reference internal" href="../api.html"><span class="doc">MSNoise API</span></a>) so they can be used from the
+console or from custom scripts.</p>
+<p>Using the <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">ipython</span></code> command, one triggers the start of an IPython
+notebook in the current project folder. Once in a new notebook, one could</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span><span class="p">,</span> <span class="n">get_config</span>
+<span class="n">session</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
+<span class="nb">print</span> <span class="n">get_config</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"mov_stack"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>to get the current configuration of the <code class="docutils literal notranslate"><span class="pre">mov_stack</span></code> parameter ! Enjoy Hacking!</p>
+</section>
+<section id="msnoise-is-tested">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">MSNoise is tested</a><a class="headerlink" href="#msnoise-is-tested" title="Link to this heading"></a></h2>
+<p>UnitTests are now defined for some (not all, yet) MSNoise functions, and most of
+the workflow is tested automatically by launching <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">test</span></code> in a new
+folder.</p>
+<p>This will allow contributors to easily know the code they want to be merged in
+the next versions of MSNoise doesn’t break anything.
+<a class="reference external" href="https://travis-ci.org/ROBelgium/MSNoise">Travis-CI</a> runs automatically on
+every push or pull request made on GitHub.</p>
+</section>
+<section id="upgrading-an-existing-project-to-msnoise-1-3">
+<span id="upgradingto13"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">Upgrading an existing project to MSNoise 1.3</a><a class="headerlink" href="#upgrading-an-existing-project-to-msnoise-1-3" title="Link to this heading"></a></h2>
+<p>Some users will want to keep their current project without recomputing
+everything. This requires:</p>
+<ol class="arabic simple">
+<li><p>adding a few configuration parameters to the database</p></li>
+<li><p>modifying the structure of the <code class="docutils literal notranslate"><span class="pre">jobs</span></code> table.</p></li>
+</ol>
+<p>Running the following command will do both parts for MySQL and only the first
+part for SQLite:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>upgrade_db
+</pre></div>
+</div>
+<p>The second part is a little different if you are using SQLite as it
+can’t be done automatically. This is because SQLite doesn’t support “ALTER”
+commands. Ultimately we want the <code class="docutils literal notranslate"><span class="pre">jobs.type</span></code> to be renamed to
+<code class="docutils literal notranslate"><span class="pre">jobs.jobtype</span></code>. You will have to do this operation manually:</p>
+<ul class="simple">
+<li><p>Open SQLite database browser (<a class="reference external" href="https://addons.mozilla.org/firefox/addon/sqlite-manager/">SQLiteManager</a>
+extension for Firefox, for example)</p></li>
+<li><p>Open the msnoise.sqlite file</p></li>
+<li><p>Select the jobs table</p></li>
+<li><p>Edit the <code class="docutils literal notranslate"><span class="pre">type</span></code> field and rename it to <code class="docutils literal notranslate"><span class="pre">jobtype</span></code></p></li>
+<li><p>Ignore the warnings (it should work, although it could fail!)</p></li>
+<li><p>Close the database</p></li>
+</ul>
+</section>
+<section id="a-note-on-parallel-processing">
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">A note on parallel processing</a><a class="headerlink" href="#a-note-on-parallel-processing" title="Link to this heading"></a></h2>
+<p>Although the <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> command accepts the
+<code class="docutils literal notranslate"><span class="pre">-t</span> <span class="pre">INTEGER</span></code> argument to launch a number of threads in parallel, it currently
+only works with <code class="docutils literal notranslate"><span class="pre">scan_archive</span></code>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">4</span> <span class="pre">scan_archive</span></code> will run the
+scan on four folders in parallel. For the other steps, one has still to run
+multiple commands in a console. This should change in the future.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="msnoise-1.3.1.html" class="btn btn-neutral float-left" title="MSNoise 1.3.1" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="msnoise-1.2.5.html" class="btn btn-neutral float-right" title="MSNoise 1.2.5" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-07 01:09.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
