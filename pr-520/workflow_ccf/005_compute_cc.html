@@ -175,7 +175,7 @@ jobs.</p>
 <li><p><a class="reference internal" href="../config_reference.html#confval-cc.pws_power"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.pws_power</span></code></a> — If <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> is <code class="docutils literal notranslate"><span class="pre">pws</span></code> or <code class="docutils literal notranslate"><span class="pre">tfpws</span></code>, power of the coherence weight (default <code class="docutils literal notranslate"><span class="pre">2.0</span></code>)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-cc.tfpws_nscales"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.tfpws_nscales</span></code></a> — Number of log-spaced CWT scales for tf-PWS daily stacking (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = tfpws only) (default <code class="docutils literal notranslate"><span class="pre">20</span></code>)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type</span></code></a> — Correlation type: CC, classical FFT correlation; PCC, phase cross-correlation (FastPCC PCC2, Ventosa et al.), amplitude-independent. (default <code class="docutils literal notranslate"><span class="pre">CC</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code></a> — Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (Ridgecrest 1-day stacks, 0.5–2 Hz: correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC; injected dv/v recovered 1.00 vs 0.28 by stretching). (default <code class="docutils literal notranslate"><span class="pre">PCC</span></code>)</p></li>
+<li><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code></a> — Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (on real 1-day stacks at 0.5–2 Hz, correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC). (default <code class="docutils literal notranslate"><span class="pre">PCC</span></code>)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_SC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type_single_station_SC</span></code></a> — Cross-Correlation type for Cross-Components (same as for cc_type: CC or PCC) (default <code class="docutils literal notranslate"><span class="pre">CC</span></code>)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_taper_fraction"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_taper_fraction</span></code></a> — Fraction of each trace to taper (cosine) before cross-correlation. Applied symmetrically to both ends. Standard seismological convention is 0.04 (4%). Range: 0.0 (no taper) to 0.5 (full Hann window). (default <code class="docutils literal notranslate"><span class="pre">0.04</span></code>, fraction)</p></li>
 <li><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_components</span></code></a> — Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them</p></li>
@@ -338,10 +338,10 @@ autocorrelation of each trace, the inverse Fourier transform of its power
 spectrum. Its coda is the zero-offset reflection response under the
 station (Romero and Schimmel<a class="footnote-reference brackets" href="#footcite-romero2018" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>); see De Plaen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-deplaen2016" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a> and,
 with PCC, De Plaen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-deplaen2019" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a> for volcano monitoring.</p>
-<p>We use PCC by default (<a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code></a>): on 1-day
-stacks at Ridgecrest, its coda was far more stable from day to day than
-the classic one (correlation with the reference 0.89 against 0.2–0.3, one
-dataset). Both have a peak of 1 at zero lag.</p>
+<p>We use PCC by default (<a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span></code></a>): on the
+1-day stacks of our real test dataset (<a class="reference internal" href="../workflow_concepts.html#test-data"><span class="std std-ref">test data</span></a>), its
+coda was far more stable from day to day than the classic one (correlation
+with the reference 0.89 against 0.2–0.3). Both have a peak of 1 at zero lag.</p>
 <p>Autocorrelations are not whitened: whitening sets the amplitude spectrum,
 and the autocorrelation is the transform of that spectrum, so its coda would
 be the same every day by construction. They use the band-passed data; the
@@ -432,7 +432,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 12:01.
+      <span class="lastupdated">Last updated on 2026-12-07 16:18.
       </span></p>
   </div>
 
