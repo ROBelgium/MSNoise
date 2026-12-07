@@ -7,7 +7,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MSNoise 2.0 &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+  <title>Highlights &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -98,7 +98,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../releasenotes.html">Release Notes</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">MSNoise 2.0</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Highlights</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#config-sets-and-workflow-lineages">Config Sets and Workflow Lineages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#new-cli-commands">New CLI commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#psd-pipeline-new">PSD pipeline (new)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#wct-fused-mode">WCT fused mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#datasource-abstraction">DataSource abstraction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#plugin-api">Plugin API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#removed-renamed">Removed / renamed</a></li>
 <li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.1.html">MSNoise 1.6.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.html">MSNoise 1.6</a></li>
 <li class="toctree-l2"><a class="reference internal" href="msnoise-1.5.html">MSNoise 1.5</a></li>
@@ -131,7 +138,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../releasenotes.html">Release Notes</a></li>
-      <li class="breadcrumb-item active">MSNoise 2.0</li>
+      <li class="breadcrumb-item active">Highlights</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/releasenotes/msnoise-2.0.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -141,15 +148,14 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="msnoise-2-0">
-<h1>MSNoise 2.0<a class="headerlink" href="#msnoise-2-0" title="Link to this heading"></a></h1>
+  <p>MSNoise 2.0</p>
 <p>Release type: <strong>major</strong></p>
 <p>MSNoise 2.0 is a complete architectural overhaul.  The processing pipeline
 is now driven by a <strong>workflow DAG</strong> of config sets, steps, and lineages,
 replacing the 1.x single-branch flat-file approach.</p>
 <p>1.x projects are not upgraded in place: create a 2.x project and follow
 <a class="reference internal" href="../migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a> (command map, pitfalls) and <a class="reference internal" href="../getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a>.</p>
-<nav class="contents local" id="contents">
+<nav class="contents local" id="contents" role="doc-toc">
 <ul class="simple">
 <li><p><a class="reference internal" href="#highlights" id="id1">Highlights</a></p></li>
 <li><p><a class="reference internal" href="#config-sets-and-workflow-lineages" id="id2">Config Sets and Workflow Lineages</a></p></li>
@@ -162,7 +168,7 @@ replacing the 1.x single-branch flat-file approach.</p>
 </ul>
 </nav>
 <section id="highlights">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">Highlights</a><a class="headerlink" href="#highlights" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id1" role="doc-backlink">Highlights</a><a class="headerlink" href="#highlights" title="Link to this heading"></a></h1>
 <ul class="simple">
 <li><p><strong>Config sets and a workflow graph</strong>: several bands, moving stacks,
 references and dv/v methods in one project, each lineage stored
@@ -233,6 +239,18 @@ sqrt(R²/(1−R²)) on top of the log-amplitude ones and a robust Huber fit
 (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt.wct_fit</span></code>): an injected dv/v on Ridgecrest 1-day stacks is
 recovered at 0.84 instead of 0.72 (5-day: 0.98 instead of 0.93); with the
 band median (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code>, now the default) at 0.95.</p></li>
+<li><p><strong>Stretching edges</strong>: a correlation maximum on the first or last stretch
+(dv/v beyond <code class="docutils literal notranslate"><span class="pre">stretching_max</span></code>, or a peak wider than the range) gives
+NaN instead of ±``stretching_max``. New checks: <code class="docutils literal notranslate"><span class="pre">stretching.resolution</span></code>
+(peak half width ≈ 0.187 / (f_c t_rms) larger than the range) and
+<code class="docutils literal notranslate"><span class="pre">stretching.nsteps</span></code> (step coarser than a tenth of it).</p></li>
+<li><p><strong>Rolling reference as a time span</strong>: <code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>
+also take negative time spans (<code class="docutils literal notranslate"><span class="pre">-5D</span></code> … <code class="docutils literal notranslate"><span class="pre">-1D</span></code>, <code class="docutils literal notranslate"><span class="pre">-12h</span></code> … <code class="docutils literal notranslate"><span class="pre">-1h</span></code>):
+the reference is the mean of the stacks in that interval before each one,
+whatever the moving-stack step; a data gap leaves fewer stacks in it, never
+older ones (a gap longer than the span leaves none: the levels on either
+side are then not compared). Negative integers still count windows. The
+dv/v reconstruction uses the same time windows.</p></li>
 <li><p><strong>Rotation: same windows on all nine components</strong> (IMPACT on rotated
 components): with <code class="docutils literal notranslate"><span class="pre">cc.rotation_components</span></code> set, the stack and
 reference steps average only the CCF windows present on all nine Z/E/N
@@ -251,7 +269,7 @@ value). See <a class="reference internal" href="../workflow_dvv/010_compute_wct.
 </ul>
 </section>
 <section id="config-sets-and-workflow-lineages">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">Config Sets and Workflow Lineages</a><a class="headerlink" href="#config-sets-and-workflow-lineages" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id2" role="doc-backlink">Config Sets and Workflow Lineages</a><a class="headerlink" href="#config-sets-and-workflow-lineages" title="Link to this heading"></a></h1>
 <p>The central innovation in 2.0 is the <strong>config set</strong> system.  Every processing
 category (<code class="docutils literal notranslate"><span class="pre">cc</span></code>, <code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">stack</span></code>, …) can have multiple
 parameterised instances running in parallel.  Each unique path through the DAG
@@ -277,7 +295,7 @@ so reusing a set does not multiply every combination.</p></li>
 </ul>
 </section>
 <section id="new-cli-commands">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">New CLI commands</a><a class="headerlink" href="#new-cli-commands" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id3" role="doc-backlink">New CLI commands</a><a class="headerlink" href="#new-cli-commands" title="Link to this heading"></a></h1>
 <p>Config management:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>list-sets
 msnoise<span class="w"> </span>config<span class="w"> </span>create-set<span class="w"> </span>stack
@@ -309,7 +327,7 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>create_psd_jobs<span
 </div>
 </section>
 <section id="psd-pipeline-new">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">PSD pipeline (new)</a><a class="headerlink" href="#psd-pipeline-new" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id4" role="doc-backlink">PSD pipeline (new)</a><a class="headerlink" href="#psd-pipeline-new" title="Link to this heading"></a></h1>
 <p>MSNoise 2.0 adds a dedicated PSD quality-control pipeline, independent
 of the CC pipeline:</p>
 <ul class="simple">
@@ -318,7 +336,7 @@ of the CC pipeline:</p>
 </ul>
 </section>
 <section id="wct-fused-mode">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">WCT fused mode</a><a class="headerlink" href="#wct-fused-mode" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id5" role="doc-backlink">WCT fused mode</a><a class="headerlink" href="#wct-fused-mode" title="Link to this heading"></a></h1>
 <p>The Wavelet Coherence Transform step (<a class="reference internal" href="../workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>) now
 supports a <strong>fused mode</strong> (<code class="docutils literal notranslate"><span class="pre">wavelet.wct_compute_dtt</span></code> = <code class="docutils literal notranslate"><span class="pre">True</span></code>, default):
 dt/t results are computed and written directly inline, skipping intermediate
@@ -327,13 +345,13 @@ WCT file storage (~2000× storage reduction per pair/year).  The standalone
 existing WCT files.</p>
 </section>
 <section id="datasource-abstraction">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">DataSource abstraction</a><a class="headerlink" href="#datasource-abstraction" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id6" role="doc-backlink">DataSource abstraction</a><a class="headerlink" href="#datasource-abstraction" title="Link to this heading"></a></h1>
 <p>Stations can now be associated with individual data sources (local SDS archive
 or FDSN/EIDA remote service) via the <code class="docutils literal notranslate"><span class="pre">DataSource</span></code> table.  This enables
 mixed local+remote network processing in a single project.</p>
 </section>
 <section id="plugin-api">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">Plugin API</a><a class="headerlink" href="#plugin-api" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id7" role="doc-backlink">Plugin API</a><a class="headerlink" href="#plugin-api" title="Link to this heading"></a></h1>
 <p>The plugin system is now fully topology-aware.  Plugins can:</p>
 <ul class="simple">
 <li><p>Register new workflow categories via <code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_chains</span></code>
@@ -346,7 +364,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 <p>See <a class="reference internal" href="../plugins.html"><span class="doc">Extending MSNoise with Plugins</span></a> for the full guide.</p>
 </section>
 <section id="removed-renamed">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">Removed / renamed</a><a class="headerlink" href="#removed-renamed" title="Link to this heading"></a></h2>
+<h1><a class="toc-backref" href="#id8" role="doc-backlink">Removed / renamed</a><a class="headerlink" href="#removed-renamed" title="Link to this heading"></a></h1>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise/move2obspy.py</span></code> → <code class="docutils literal notranslate"><span class="pre">msnoise/core/compute.py</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise/preprocessing.py</span></code> → <code class="docutils literal notranslate"><span class="pre">msnoise/core/preprocessing.py</span></code></p></li>
@@ -355,7 +373,6 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise/psd_compute_rms.py</span></code> → <code class="docutils literal notranslate"><span class="pre">msnoise/s21_psd_compute_rms.py</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">LayeredParams</span></code> class renamed to <code class="docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></p></li>
 </ul>
-</section>
 </section>
 
 
@@ -370,7 +387,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 00:33.
+      <span class="lastupdated">Last updated on 2026-12-07 01:59.
       </span></p>
   </div>
 
