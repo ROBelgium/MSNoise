@@ -175,7 +175,18 @@ def n_rows_without_ref(ref_end):
     return max(1, -int(ref_end))
 
 
-def rolling_ref_operator(n, ref_begin, ref_end):
+def _rows_to_sparse(n_rows, n_cols, rows):
+    """CSR matrix from ``rows = [(i, cols, vals), …]``."""
+    import scipy.sparse as sp
+    if not rows:
+        return sp.csr_matrix((n_rows, n_cols))
+    ii = np.concatenate([np.full(len(c), i) for i, c, _ in rows])
+    jj = np.concatenate([c for _, c, _ in rows])
+    vv = np.concatenate([v for _, _, v in rows])
+    return sp.csr_matrix((vv, (ii, jj)), shape=(n_rows, n_cols))
+
+
+def rolling_ref_operator(n, ref_begin, ref_end, dense=True):
     """Matrix ``I - K_ref`` of the rolling reference on ``n`` rows.
 
     Row ``i`` is ``e_i - mean(e_k, k = max(0, i+b) … i+e)``, the same
@@ -183,24 +194,26 @@ def rolling_ref_operator(n, ref_begin, ref_end):
     :func:`~msnoise.core.workflow.compute_rolling_ref`. Rows without a
     reference are all zero.
 
-    :returns: ``(H, has_ref)``: dense ``(n, n)`` array and boolean mask.
+    :param dense: return a dense array (default) or a sparse CSR matrix.
+    :returns: ``(H, has_ref)``: ``(n, n)`` matrix and boolean mask.
     """
     b, e = int(ref_begin), int(ref_end)
     if e >= 0:
         e = -1
-    H = np.eye(n)
+    rows = []
     has_ref = np.zeros(n, dtype=bool)
     for i in range(n):
         lo, hi = max(0, i + b), i + e + 1
         if hi <= lo:
-            H[i, i] = 0.0
             continue
-        H[i, lo:hi] -= 1.0 / (hi - lo)
+        k = np.arange(lo, hi)
+        rows.append((i, np.r_[i, k], np.r_[1.0, np.full(k.size, -1.0 / k.size)]))
         has_ref[i] = True
-    return H, has_ref
+    H = _rows_to_sparse(n, n, rows)
+    return (H.toarray() if dense else H), has_ref
 
 
-def rolling_span_operator(row_times, present, ref_begin, ref_end):
+def rolling_span_operator(row_times, present, ref_begin, ref_end, dense=True):
     """``I - K_ref`` for a rolling reference over time spans.
 
     Row ``i`` is ``e_i - mean(e_k)`` over the earlier rows ``k`` that are
@@ -210,11 +223,12 @@ def rolling_span_operator(row_times, present, ref_begin, ref_end):
     :param row_times: regular ``datetime64`` grid.
     :param present: boolean mask, rows that hold a stack.
     :param ref_begin, ref_end: ``timedelta64`` offsets (negative).
+    :param dense: return a dense array (default) or a sparse CSR matrix.
     :returns: ``(H, has_ref)``.
     """
     t = np.asarray(row_times, dtype="datetime64[ns]")
     n = len(t)
-    H = np.eye(n)
+    rows = []
     has_ref = np.zeros(n, dtype=bool)
     lo = np.searchsorted(t, t + ref_begin, side="left")
     hi = np.searchsorted(t, t + ref_end, side="right")
@@ -222,14 +236,14 @@ def rolling_span_operator(row_times, present, ref_begin, ref_end):
         k = np.arange(lo[i], min(hi[i], i))
         k = k[present[k]]
         if not len(k):
-            H[i, i] = 0.0
             continue
-        H[i, k] -= 1.0 / len(k)
+        rows.append((i, np.r_[i, k], np.r_[1.0, np.full(k.size, -1.0 / k.size)]))
         has_ref[i] = True
-    return H, has_ref
+    H = _rows_to_sparse(n, n, rows)
+    return (H.toarray() if dense else H), has_ref
 
 
-def moving_stack_operator(row_times, grid_times, window):
+def moving_stack_operator(row_times, grid_times, window, dense=True):
     """Matrix ``K_R``: each row (label = end of its window) is the mean of
     the grid points (step windows, also end-labelled) with
     ``label - window < t <= label``.
@@ -237,12 +251,12 @@ def moving_stack_operator(row_times, grid_times, window):
     rt = np.asarray(row_times, dtype="datetime64[ns]")
     gt = np.asarray(grid_times, dtype="datetime64[ns]")
     w = np.timedelta64(pd.to_timedelta(window).value, "ns")
-    K = np.zeros((len(rt), len(gt)))
-    for i, L in enumerate(rt):
-        sel = (gt > L - w) & (gt <= L)
-        if sel.any():
-            K[i, sel] = 1.0 / sel.sum()
-    return K
+    lo = np.searchsorted(gt, rt - w, side="right")
+    hi = np.searchsorted(gt, rt, side="right")
+    rows = [(i, np.arange(lo[i], hi[i]), np.full(hi[i] - lo[i], 1.0 / (hi[i] - lo[i])))
+            for i in range(len(rt)) if hi[i] > lo[i]]
+    K = _rows_to_sparse(len(rt), len(gt), rows)
+    return K.toarray() if dense else K
 
 
 def recursive(m, ref_begin, ref_end):
@@ -321,7 +335,7 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         # are not in the files
         lead = n_rows_without_ref(ref_end)
         row_times = np.concatenate([times[0] - step * np.arange(lead, 0, -1), times])
-        Hr, has_ref = rolling_ref_operator(lead + n, ref_begin, ref_end)
+        Hr, has_ref = rolling_ref_operator(lead + n, ref_begin, ref_end, dense=False)
         meas_rows = lead + np.arange(n)
     else:
         # time spans: a regular grid of steps; the reference of a row is the
@@ -337,7 +351,7 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         present = np.zeros(len(row_times), dtype=bool)
         present[:lead] = True                  # before the first measured row
         present[meas_rows] = True
-        Hr, has_ref = rolling_span_operator(row_times, present, b, e)
+        Hr, has_ref = rolling_span_operator(row_times, present, b, e, dense=False)
         # a gap longer than |ref_begin| leaves rows whose reference is empty:
         # the series before and after are not compared, their offset is
         # set by the smoothing only
@@ -354,7 +368,7 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         window = np.timedelta64(pd.to_timedelta(mov_stack[0]).value, "ns")
         n_back = int(np.ceil(window / step))
         grid = np.arange(row_times[0] - step * (n_back - 1), row_times[-1] + step, step)
-        H = Hr @ moving_stack_operator(row_times, grid, mov_stack[0])
+        H = (Hr @ moving_stack_operator(row_times, grid, mov_stack[0], dense=False)).tocsr()
         unk_times = grid
     else:
         H = Hr
@@ -374,9 +388,13 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     w = 1.0 / e**2
     wbar = 1.0 / med**2
 
+    import scipy.sparse as sp
+    import scipy.sparse.linalg as spla
     nu = A.shape[1]
-    D = np.diff(np.eye(nu), 2, axis=0)
-    N = A.T @ (w[:, None] * A) + smooth * wbar * (D.T @ D)
+    A = sp.csr_matrix(A)
+    D = sp.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(max(nu - 2, 0), nu))
+    M = (A.T @ sp.diags(w) @ A).tocsr()          # A^T W A
+    N = M + smooth * wbar * (D.T @ D)
     rhs = A.T @ (w * d)
 
     # anchor: mean over the anchor period (or the measured rows) = 0
@@ -395,18 +413,37 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
             sel[:] = True
     a = sel / sel.sum()
 
-    K = np.zeros((nu + 1, nu + 1))
-    K[:nu, :nu] = N
-    K[:nu, nu] = a
-    K[nu, :nu] = a
+    # N is banded and singular along the constants only (a rolling
+    # reference cannot see a constant): fix the first unknown to 0, solve
+    # the banded system by sparse LU, then shift by the constant that puts
+    # the anchor mean to 0, x = P x0 with P = I - 1 a^T. (The dense inverse
+    # of the bordered system was O(n^3): 14 s for 2000 rows.)
+    B = (A.T @ sp.diags(np.sqrt(w))).tocsc()    # A^T W^1/2: M = B B^T
     try:
-        Kinv = np.linalg.inv(K)
-    except np.linalg.LinAlgError:
-        Kinv = np.linalg.pinv(K)
-    G = Kinv[:nu, :nu]
-    x = G @ rhs
-    # noise propagation: x = G A^T W m → cov = G (A^T W A) G
-    var = np.clip(np.einsum("ij,jk,ik->i", G, A.T @ (w[:, None] * A), G), 0, None)
+        lu = spla.splu(N[1:, 1:].tocsc())
+    except RuntimeError:
+        lu = None
+    if lu is not None:
+        x0 = np.r_[0.0, lu.solve(np.asarray(rhs)[1:])]
+        x = x0 - a @ x0
+        # cov(x0) = Y Y^T with Y = N0^-1 B (first row 0); cov(x) = P C P^T:
+        # var_i = C_ii - 2 (C a)_i + a^T C a, accumulated by blocks of columns
+        diagC = np.zeros(nu)
+        Ca = np.zeros(nu)
+        for c0 in range(0, B.shape[1], 256):
+            Bc = B[1:, c0:c0 + 256].toarray()
+            Y = np.vstack([np.zeros((1, Bc.shape[1])), lu.solve(Bc)])
+            diagC += np.sum(Y ** 2, axis=1)
+            Ca += Y @ (Y.T @ a)
+        var = np.clip(diagC - 2 * Ca + a @ Ca, 0, None)
+    else:                                       # singular: dense fallback
+        Kd = np.zeros((nu + 1, nu + 1))
+        Kd[:nu, :nu] = N.toarray()
+        Kd[:nu, nu] = a
+        Kd[nu, :nu] = a
+        G = np.linalg.pinv(Kd)[:nu, :nu]
+        x = G @ np.asarray(rhs)
+        var = np.clip(np.einsum("ij,jk,ik->i", G, M.toarray(), G), 0, None)
     idx = np.searchsorted(unk_times, times)
     out, out_err = x[idx], np.sqrt(var[idx])
     # rows without a measurement were solved for (they are in the references
