@@ -237,7 +237,9 @@ band median (<code class="docutils literal notranslate"><span class="pre">wavele
 also take negative time spans (<code class="docutils literal notranslate"><span class="pre">-5D</span></code> … <code class="docutils literal notranslate"><span class="pre">-1D</span></code>, <code class="docutils literal notranslate"><span class="pre">-12h</span></code> … <code class="docutils literal notranslate"><span class="pre">-1h</span></code>):
 the reference is the mean of the stacks in that interval before each one,
 whatever the moving-stack step; a data gap leaves fewer stacks in it, never
-older ones. Negative integers still count windows.</p></li>
+older ones (a gap longer than the span leaves none: the levels on either
+side are then not compared). Negative integers still count windows. The
+dv/v reconstruction uses the same time windows.</p></li>
 <li><p><strong>Autocorrelations</strong> (IMPACT on AC results): PCC by default
 (<code class="docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code>). The cross-correlation
 band-pass is order 4 (was 8, whose ringing made a deterministic AC coda).</p></li>
@@ -370,7 +372,7 @@ and in <code class="docutils literal notranslate"><span class="pre">MSNoiseResul
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 00:02.
+      <span class="lastupdated">Last updated on 2026-12-07 00:29.
       </span></p>
   </div>
 

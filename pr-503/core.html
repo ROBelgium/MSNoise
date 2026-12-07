@@ -872,8 +872,8 @@ mean of rows <code class="docutils literal notranslate"><span class="pre">i</spa
 <li><p><strong>time spans</strong> (negative <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Timedelta.html#pandas.Timedelta" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.Timedelta</span></code></a> strings, e.g.
 <code class="docutils literal notranslate"><span class="pre">(&quot;-5D&quot;,</span> <span class="pre">&quot;-1D&quot;)</span></code> or <code class="docutils literal notranslate"><span class="pre">(&quot;-12h&quot;,</span> <span class="pre">&quot;-1h&quot;)</span></code>): the mean of the rows whose
 time lies in <code class="docutils literal notranslate"><span class="pre">[t_i</span> <span class="pre">+</span> <span class="pre">ref_begin,</span> <span class="pre">t_i</span> <span class="pre">+</span> <span class="pre">ref_end]</span></code>. Independent of the
-moving-stack step and of data gaps: a gap leaves fewer rows in the
-reference, never older ones.</p></li>
+moving-stack step; a gap leaves fewer rows in the reference, never
+older ones, and a gap longer than <code class="docutils literal notranslate"><span class="pre">-ref_begin</span></code> leaves none.</p></li>
 </ul>
 <p>The current row is never part of its own reference (<code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>
 is read as “up to the previous row”, with a warning). Uses
@@ -5323,7 +5323,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 00:02.
+      <span class="lastupdated">Last updated on 2026-12-07 00:29.
       </span></p>
   </div>
 

@@ -198,7 +198,7 @@ distance; the direct waves should line up (<a class="reference internal" href="0
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id1">
-<div class="graphviz"><object data="../_images/graphviz-b0d42e0504eba76dc874bd5dc7d9e5b7b620a47c.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-9c6a186ca899a8bba94bcbee4d7fe507ecaf2a10.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_refstack.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; rolling reference?; Nothing to write: mark Done, create the dv/v jobs; no new day inside ref_begin…ref_end (REF already written)?; Mark Done (REF unchanged); each component; Read the daily (or per-window) CCFs between ref_begin and ref_end; wienerfilt?; Wiener filter on the CCFs (lag × day); Stack them (stack_method: linear, pws, tfpws); Write the REF; no valid data for any component?; Mark the batch Failed; Mark Done, create the dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -223,7 +223,10 @@ at the start). The first <span class="math notranslate nohighlight">\(|e|\)</spa
 measured. With time spans the window is a time interval,
 <span class="math notranslate nohighlight">\(W_i = \{k &lt; i : t_i + b \le t_k \le t_i + e\}\)</span>: the same reference
 length whatever the moving-stack step, and a data gap leaves fewer stacks in
-it, never older ones (window counts reach across gaps). The measurements are then changes relative to the recent past, not
+it, never older ones (window counts reach across gaps). The other side: a gap
+longer than <span class="math notranslate nohighlight">\(|b|\)</span> leaves the first stack after it without a reference,
+so the dv/v before and after the gap are not measured against each other (the
+reconstruction warns; their offset then comes from the smoothing only). The measurements are then changes relative to the recent past, not
 dv/v(t): see <a class="reference internal" href="../workflow_dvv/012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a> for what that implies and how the
 aggregate step reconstructs dv/v.</p>
 </section>
@@ -241,7 +244,7 @@ aggregate step reconstructs dv/v.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 00:02.
+      <span class="lastupdated">Last updated on 2026-12-07 00:29.
       </span></p>
   </div>
 
