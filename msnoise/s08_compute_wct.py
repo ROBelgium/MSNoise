@@ -107,8 +107,21 @@ current trace at every frequency and lag (:footcite:t:`Mao2020`, eq. 1):
 
     \delta t(f, t) = \frac{\arg S\!\left(s^{-1} W_{rc}\right)}{2\pi f},
 
-``WXdt``. A phase is only defined within :math:`\pm\pi`: the delay is
-unambiguous for :math:`|\delta t| < 1/(2f)`. Kernel:
+times a calibration :math:`\kappa(f, t)`, is ``WXdt``. Dividing by
+:math:`2\pi f` assumes the signal under the wavelet is at the wavelet's
+frequency and the lag is the one of the sample. Neither holds exactly: at
+the edges of a band the signal sits towards the band centre (2–8 Hz: 0.85
+of the delay at 8 Hz, 1.16 at 2 Hz), and the wavelet and the time
+smoothing weight the lags by the power, which decays along the coda
+(0.1 Hz: 4–8 % low). :math:`\kappa` is the true / measured delay for the
+reference stretched by 0.01 %, a least-squares ratio over about 10 periods
+of lag (:func:`~msnoise.core.signal.prepare_ref_wct`). Noise-free
+synthetics then give the dv/v within 2–4 % at every frequency (was up to
+16 %) and 1 % for the band, for delays below about one period. A ratio per
+sample was exact on noise-free data but doubled the scatter on real 1-day
+stacks: it follows details of the reference that a noisy day does not
+share. A phase is only defined within
+:math:`\pm\pi`: the delay is unambiguous for :math:`|\delta t| < 1/(2f)`. Kernel:
 :func:`msnoise.core.signal.apply_wct`; smoothing:
 :func:`msnoise.core.signal.smoothCFS`.
 

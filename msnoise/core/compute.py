@@ -536,7 +536,8 @@ def smooth(x, window='boxcar', half_win=3):
     return y[half_win:len(y) - half_win]
 
 def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
-         smoothing_half_win=5, coh_smoothing=7, delay="coherent"):
+         smoothing_half_win=5, coh_smoothing=7, delay="coherent",
+         effective_time=True):
     """Moving Window Cross-Spectrum (MWCS) time-delay measurement.
 
     Both time series are sliced into overlapping windows. Each window is
@@ -653,7 +654,8 @@ def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
     """
     t, M, E, C = mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
                               window_length, step, smoothing_half_win,
-                              coh_smoothing=coh_smoothing, delay=delay)
+                              coh_smoothing=coh_smoothing, delay=delay,
+                              effective_time=effective_time)
     return np.array([t, M[0], E[0], C[0]]).T
 
 
@@ -721,7 +723,7 @@ def mwcs_window_overlap(window_length, step):
 
 def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
                  window_length, step, smoothing_half_win=5, coh_smoothing=7,
-                 delay="coherent"):
+                 delay="coherent", effective_time=True):
     """MWCS of many current traces at once: the kernel of the ``mwcs`` step.
 
     Same measurement as :func:`mwcs` (which calls this function with one
@@ -738,10 +740,20 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     :param delay: ``"coherent"``: delay maximising the weighted coherent sum
         of the phases (no unwrapping); ``"unwrap"``: least squares on the
         unwrapped phase (MSNoise < 2.0).
-    :returns: ``(t, M, E, MCOH)``: window centres ``(n_windows,)`` and
+    :param effective_time: Return the effective lag of each window instead
+        of its centre (see below).
+    :returns: ``(t, M, E, MCOH)``: window lags ``(n_windows,)`` and
         delay (s), its error and the mean coherence, each
         ``(n_times, n_windows)``. A window with no coherent bin (e.g. only
         zeros) gives ``M = E = NaN`` and ``MCOH = 0``.
+
+    The delay of a window is that of the lags where its energy is, not of
+    its centre: in a coda, the energy within a window is uneven (on
+    synthetics the delay of a dv/v was 0.95–1.08 of that at the centre,
+    0.99 on average). *t* is therefore the lag at which the delay of a
+    dv/v is measured: the delay of the reference stretched by 0.01 %,
+    divided by 0.01 % (the mean of the references for a rolling reference).
+    A constant delay (clock error) is measured the same either way.
     """
     from .signal import nextpow2, get_window
     if delay not in ("coherent", "unwrap"):
@@ -880,7 +892,24 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     M, E, C = np.array(out_m).T, np.array(out_e).T, np.array(out_c).T
     if bad.any() and M.size:
         M[bad], E[bad], C[bad] = np.nan, np.nan, 0.0
-    return np.array(out_t), M, E, C
+    tc = np.array(out_t)
+    if effective_time and tc.size:
+        r1 = ref if ref.ndim == 1 else ref.mean(axis=0)
+        n = r1.size
+        eps0 = 1e-4
+        lag = tmin + np.arange(n) / df
+        nf2 = sf.next_fast_len(2 * n)
+        drdt = sf.irfft(2j * np.pi * sf.rfftfreq(nf2, 1. / df) * sf.rfft(r1, nf2), nf2)[:n]
+        _, Mc, _, _ = mwcs_windows(r1 + eps0 * lag * drdt, r1, freqmin, freqmax, df,
+                                   tmin, window_length, step, smoothing_half_win,
+                                   coh_smoothing, delay, effective_time=False)
+        teff = -Mc[0] / eps0
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ratio = teff / tc
+        ok = (np.isfinite(ratio) & (ratio > 0.5) & (ratio < 2.0)
+              & (np.abs(tc) > window_length))
+        tc = np.where(ok, teff, tc)
+    return tc, M, E, C
 
 
 def _nanmedian_rows(a):

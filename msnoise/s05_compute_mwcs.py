@@ -42,10 +42,20 @@ One NetCDF file per pair, component and moving stack::
     <output_folder>/<lineage>/mwcs_N/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
 
 Variable ``MWCS`` with dimensions ``(times, taxis, keys)``: ``taxis`` is the
-centre lag of each window (s), ``keys`` are ``M`` (delay, s), ``EM`` (its
+effective lag of each window (s), ``keys`` are ``M`` (delay, s), ``EM`` (its
 error, s) and ``MCOH`` (mean coherence in the band). ``times`` are the moving
 stack labels (:ref:`concepts_time_labels`). With a rolling reference, the
 first stacks (no reference yet) are not written.
+
+**Effective lag of a window.** The delay measured in a window is that of
+the lags where its energy is, not of its centre: in a coda the energy within
+a window is uneven. On synthetics the delay of a dv/v was 0.95–1.08 of the
+delay at the window centre, 0.99 on average, so the dv/v came out 1–2 %
+low. ``taxis`` is therefore the lag at which the window measures a dv/v: the
+delay of the reference stretched by 0.01 %, divided by 0.01 %
+(:func:`~msnoise.core.compute.mwcs_windows`; with a rolling reference, of
+the mean reference). Noise-free synthetics then give the dv/v within
+0.1–0.8 %. A constant delay (clock error) is measured the same either way.
 
 In Python (:ref:`msnoise_result`):
 
