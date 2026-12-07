@@ -2900,8 +2900,16 @@ def parse_rolling_ref(ref_begin, ref_end):
     vals = []
     for v in (ref_begin, ref_end):
         v = str(v).strip()
-        if v.lstrip("-").isdigit():
-            vals.append(("rows", int(v)))
+        try:
+            num = float(v)          # "-5", "-5.0": windows ("-5.0" was -5 ns)
+        except ValueError:
+            num = None
+        if num is not None:
+            if not num.is_integer():
+                raise ValueError(f"Rolling reference: {v!r} is not a whole number "
+                                 f"of windows; use a time span with a unit "
+                                 f"(e.g. '-12h') instead.")
+            vals.append(("rows", int(num)))
         else:
             try:
                 vals.append(("span", pd.Timedelta(v)))

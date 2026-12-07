@@ -84,9 +84,16 @@ with :math:`\mu` and :math:`\sigma^2` the local mean and variance in the box
 and :math:`\nu^2` the noise variance (the mean of the local variances). Where
 the local variance is close to the noise, the CCF is replaced by its local
 mean; where a coherent arrival stands out, it is kept. Continuous segments
-are filtered separately (no smoothing across data gaps);
-:confval:`stack.wiener_mode` ``adaptive`` uses a centred odd box with
-reflected edges (:func:`~msnoise.core.signal.wiener2d`).
+are filtered separately (no smoothing across data gaps).
+:confval:`stack.wiener_mode` ``adaptive`` (default) uses a centred odd box
+with reflected edges (:func:`~msnoise.core.signal.wiener2d`); ``scipy``
+(MSNoise 1.x) uses ``scipy.signal.wiener``, whose even boxes (the default
+48 windows × 10 lags) shift the output by half a cell, +0.025 s in lag and
+15 min in time, and whose zero-padded edges pull the ends down.
+
+The box is centred: a CCF is smoothed with the windows after it as well
+(half of :confval:`stack.wiener_mlen`, 12 h by default), so a sudden change
+shows up that much before its time label.
 
 .. _stacking_methods:
 
@@ -321,7 +328,7 @@ def main(stype, loglevel="INFO"):
         wiener_mlen = params.stack.wiener_mlen
         wiener_nlen = params.stack.wiener_nlen
         wienerfilt = params.stack.wienerfilt
-        wiener_mode = getattr(params.stack, "wiener_mode", "scipy")
+        wiener_mode = getattr(params.stack, "wiener_mode", "adaptive")
         wiener_M = int(pd.to_timedelta(wiener_mlen).total_seconds() / params.cc.corr_duration)
         wiener_N = int(pd.to_timedelta(wiener_nlen).total_seconds() * params.cc.cc_sampling_rate)
 
@@ -526,10 +533,19 @@ def main(stype, loglevel="INFO"):
                     # rolling_stack: O(N) for linear, O(N×W) for pws/tfpws.
                     # xarray rolling is O(N×W) when NaN handling disables
                     # its cumsum fast-path; rolling_mean_nan avoids that.
+                    # pws/tfpws: only the rows the sampling keeps (the
+                    # last of each step), not every window
+                    _rows = None
+                    if stack_method != "linear":
+                        _ix = xr.Dataset({"i": ("times", np.arange(dr.sizes["times"], dtype=float))},
+                                         coords={"times": dr["times"]})
+                        _rows = sample_rolled_stack(_ix, mov_sample)["i"].values
+                        _rows = _rows[np.isfinite(_rows)].astype(int)
                     rolled = rolling_stack(
                         dr["CCF"].values, duration_to_windows,
                         stack_method=stack_method,
                         min_periods=1,
+                        rows=_rows,
                         pws_timegate=pws_timegate,
                         pws_power=pws_power,
                         goal_sampling_rate=params.cc.cc_sampling_rate,

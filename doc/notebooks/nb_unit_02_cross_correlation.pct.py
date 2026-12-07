@@ -158,6 +158,9 @@ two days.
 - `ambient_records(..., transients=0)`: all set-ups agree.
 - Add more days (convergence with time) or `local_snr=0.5`.
 - `winsorizing=-2` (running-mean normalisation, `ramn_window`).
+- `clip_after_whiten="Y"` with one-bit: the normalisation per filter, after
+  the band-pass. It matters when a stronger microseism lies below the band
+  (see the recipe "One-bit or RAMN normalisation").
 - `clock={"S2": 0.1}`: the CCFs shift by 0.1 s — what MWCS's intercept
   measures (Unit 05).
 """

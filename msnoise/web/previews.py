@@ -233,7 +233,12 @@ def preview_cc(p, ctx):
     f1 = _fig(d1, "Time-domain normalisation (synthetic hour with an earthquake)",
               {"title": {"text": "Time (s)"}}, {"title": {"text": "Amplitude"}},
               "winsorizing > 0 clips at N×RMS, −1 = 1-bit, −2 = RAMN, 0 = off. "
-              "The earthquake should not dominate the correlation.", height=280)
+              "The earthquake should not dominate the correlation. "
+              + ("Applied per filter, after the whitening (clip_after_whiten)."
+                 if str(_s(cc, "clip_after_whiten", "N")).upper() in ("Y", "TRUE", "1")
+                 else "Applied to the broadband trace; with 1-bit or RAMN and a "
+                      "band above the microseism, set clip_after_whiten = Y."),
+              height=280)
     # whitening
     whit = str(_s(cc, "whitening", "N")).upper()
     wtype = str(_s(cc, "whitening_type", "B")).upper()

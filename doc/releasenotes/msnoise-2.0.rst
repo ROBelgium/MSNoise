@@ -153,6 +153,22 @@ Highlights
 - **Autocorrelations on one lag side** (IMPACT on AC errors): with ``*_sides = both``,
   MWCS, stretching and WCT use the positive lags only; both sides are the
   same samples, so the errors were √2 too small.
+- **CC step** (IMPACT on CCFs with these options): ``clip_after_whiten``
+  band-limits the clipped spectrum again (one-bit
+  left a quarter of the power out of band); one channel per component
+  (HHZ and BHZ at one location overwrote each other: the highest sampling
+  rate is kept, with a warning); ``Decimate`` accepts a header rate off by
+  up to 1e-4 (100.0001 Hz); ``refstack.ref_begin = -5.0`` means 5 windows
+  (it was 5 ns).
+- **Stack step**: ``wiener_mode`` default ``adaptive`` (the 1.x ``scipy``
+  mode shifts the output by half a cell: +0.025 s and 15 min with the
+  defaults); rolling PWS / tf-PWS computed at the sampled labels only (48×
+  faster with 30-min windows and a daily step); the linear REF of
+  per-window CCFs is a running sum, 30 days at a time (10 years of 30-min
+  windows took ~7 GB per pair).
+- **One-bit / RAMN before the band-pass**: as in Bensen et al. (2007),
+  NoisePy and MSNoise 1.x, but one normalisation serves all filters. New
+  check ``cc.normalisation_band`` and documented numbers.
 - **Fixes from a code review**: the network weighted mean no longer counts
   a pair without dv/v as 0; Lanczos resampling uses 20 lobes (was 1: ~13 %
   error and aliases at 50 → 20 Hz); MULTIPLEX archives are read again (the

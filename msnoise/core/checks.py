@@ -828,6 +828,26 @@ def _rule_band_scale(p, names, ctx):
                              f"Use ramn_window ≈ {0.25 / fmin:g}–{0.5 / fmin:g} s "
                              f"(Bensen et al. 2007: window ≈ half the longest period).",
                              (cst, fst), ("cc.ramn_window", "filter.freqmin")))
+        # one-bit / RAMN act on the pre-processed (broadband) trace, before
+        # the band-pass: a record dominated by lower frequencies (microseism)
+        # then loses SNR in this band
+        pp = _layer(p, "preprocess")
+        hp = _f(pp, "preprocess_highpass") if pp is not None else None
+        caw = str(_s(cc, "clip_after_whiten", "N")).upper() in ("Y", "TRUE", "1")
+        if win in (-1, -2) and not caw and hp is not None and hp < 0.5 * fmin:
+            out.append(Issue("info", "cc.normalisation_band",
+                             f"{'One-bit' if win == -1 else 'RAMN'} normalises the "
+                             f"pre-processed trace ({hp:g} Hz and up) before the "
+                             f"{fmin:g}–{fmax:g} Hz band-pass: where the record is "
+                             f"dominated by lower frequencies (microseism), this band "
+                             f"loses signal-to-noise ratio (synthetics: one-bit 2× "
+                             f"lower SNR with a microseism 3× stronger than the "
+                             f"signal, 7× lower at 10×).",
+                             "Set cc.clip_after_whiten = Y (normalise the whitened "
+                             "trace), clip at 3σ (winsorizing 3), or raise "
+                             "preprocess_highpass for this lineage.",
+                             (cst, fst), ("cc.winsorizing", "cc.clip_after_whiten",
+                                          "preprocess.preprocess_highpass")))
     for cat in ("cc", "stack", "refstack"):
         lay = _layer(p, cat)
         if lay is None:

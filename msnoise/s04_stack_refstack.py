@@ -208,7 +208,7 @@ def main(loglevel="INFO"):
         # Wiener params now live on the refstack configset (params.refstack.*),
         # since refstack is no longer a child of stack and has no stack layer.
         wienerfilt  = params.refstack.wienerfilt
-        wiener_mode = getattr(params.refstack, "wiener_mode", "scipy")
+        wiener_mode = getattr(params.refstack, "wiener_mode", "adaptive")
         wiener_M    = None
         wiener_N    = None
         gap_threshold = None
@@ -251,6 +251,50 @@ def main(loglevel="INFO"):
                     _common_cache.update(key=_key, times=ccf_common_times(
                         params.global_.output_folder, lineage_names_cc, sta1, sta2, _rot, datelist))
                 keep = _common_cache["times"]
+
+            # linear stack without Wiener filter: a running sum, 30 days at a
+            # time (all the 30-min windows of 10 years took ~7 GB per pair)
+            if (params.refstack.stack_method == "linear" and not wienerfilt
+                    and params.cc.keep_all):
+                # flow: Linear stack: running sum of the CCFs, 30 days at a time
+                tot, nrow, nnan, nall = None, 0, 0, 0
+                for k in range(0, len(datelist), 30):
+                    ck = xr_load_ccf_for_stack(
+                        params.global_.output_folder, lineage_names_cc,
+                        sta1, sta2, components, datelist[k:k + 30], keep_times=keep,
+                        daily_fallback=False)
+                    if ck is None or not ck.data_vars or "CCF" not in ck:
+                        continue
+                    arr = ck["CCF"].values
+                    del ck
+                    nnan += int(np.isnan(arr).sum())
+                    nall += arr.size
+                    good = ~np.isnan(arr).any(axis=1)
+                    if good.any():
+                        part = arr[good].sum(axis=0, dtype=np.float64)
+                        tot = part if tot is None else tot + part
+                        nrow += int(good.sum())
+                    del arr
+                if nall and not nrow:
+                    logger.error(f"Invalid reference data for {sta1}:{sta2}-{components}: "
+                                 f"no complete CCF window between {start} and {end}")
+                    n_invalid += 1
+                    continue
+                if nrow:
+                    if nnan:
+                        logger.warning(f"{sta1}:{sta2}-{components}: Reference stack contains "
+                                       f"{100 * nnan / nall:.1f}% NaN values")
+                    ref_stack = xr.DataArray(
+                        (tot / nrow).astype(np.float32), dims=["taxis"],
+                        coords={"taxis": taxis}).rename("REF")
+                    xr_save_ref(
+                        params.global_.output_folder, lineage_names, step.step_name,
+                        sta1, sta2, components, taxis, ref_stack.to_dataset(),
+                    )
+                    logger.info(f"REF stack written (linear, {nrow} windows): "
+                                f"{sta1}:{sta2}-{components}")
+                    continue
+                # no per-window file at all: read the daily stacks below
 
             # flow: Read the daily (or per-window) CCFs between ref_begin and ref_end
             if params.cc.keep_all:

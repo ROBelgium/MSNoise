@@ -388,6 +388,34 @@ def whiten(data, Nfft, delta, freqmin, freqmax, plot=False, returntime=False):
         return np.real(sf.ifft(FFTRawSign, Nfft))[:len(data)]
     return FFTRawSign
 
+def _whiten_taper(Nfft, low, high, porte1, porte2):
+    """Spectral window of :func:`whiten2` on the ``Nfft // 2 + 1``
+    non-negative frequencies: 0 below *low*, cos² up to *porte1*, 1 to
+    *porte2*, cos² down to 0 at *high*, 0 above."""
+    taper = np.ones(Nfft // 2 + 1)
+    taper[0:low] *= 0
+    taper[low:porte1] *= np.cos(np.linspace(np.pi / 2., 0, porte1 - low)) ** 2
+    taper[porte2:high] *= np.cos(
+        np.linspace(0., np.pi / 2., high - porte2)) ** 2
+    taper[high:] *= 0
+    return taper
+
+
+def band_window(Nfft, low, high, porte1, porte2):
+    """The :func:`whiten2` window on the full (two-sided) FFT of length
+    *Nfft*. Multiplying a spectrum by it limits it to the filter band again,
+    e.g. after a clip or one-bit in the time domain
+    (``cc.clip_after_whiten``), which spreads energy out of the band (odd
+    harmonics: a quarter of the power for one-bit)."""
+    t = _whiten_taper(Nfft, low, high, porte1, porte2)
+    full = np.zeros(Nfft)
+    full[:Nfft // 2 + 1] = t
+    nneg = (Nfft - 1) // 2
+    if nneg:
+        full[Nfft - nneg:] = t[1:nneg + 1][::-1]
+    return full
+
+
 def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
     """Vectorised in-place spectral whitening for a batch of pre-computed FFTs.
 
@@ -443,15 +471,7 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
         ``"PSD"``.
     :returns: None (modifies *fft* in-place).
     """
-    taper = np.ones(Nfft // 2 + 1)
-    taper[0:low] *= 0
-    taper[low:porte1] *= np.cos(np.linspace(np.pi / 2., 0, porte1 - low)) ** 2
-    taper[porte2:high] *= np.cos(
-        np.linspace(0., np.pi / 2., high - porte2)) ** 2
-    taper[high:] *= 0
-    # NOTE: a stray ``taper *= taper`` used to sit here, making the PSD-branch
-    # taper cos^4 while whiten() and the brutal branch use cos^2.  Removed so
-    # all three whitening shapes share the same spectral window.
+    taper = _whiten_taper(Nfft, low, high, porte1, porte2)
 
     hann = scipy.signal.windows.hann(porte2 - porte1 + 1)  # / float(porte2-porte1)
     nneg = (Nfft - 1) // 2   # number of negative-frequency bins

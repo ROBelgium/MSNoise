@@ -461,7 +461,7 @@ def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_netw
 
 
 def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, dates,
-                          keep_times=None):
+                          keep_times=None, daily_fallback=True):
     """Load per-day CCF data for stacking — the higher-level replacement for ``get_results_all``.
 
     Reads the daily CCF NetCDF files written by :func:`~msnoise.s03_compute_no_rotation`
@@ -487,6 +487,8 @@ def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, d
     :param keep_times: Optional array of ``datetime64``: keep only these
         rows (the windows common to all Z/E/N components, for rotation; see
         :func:`ccf_common_times`).
+    :param daily_fallback: Read the daily stacks when no per-window file is
+        found (``False``: per-window files only).
     :returns: :class:`xarray.Dataset` with variable ``CCF`` and dims
         ``(times, taxis)``, sorted by ``times``.  Empty Dataset if no data found.
     """
@@ -527,7 +529,7 @@ def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, d
                 f"{components} {date_str}: {e}"
             )
 
-    if not times_list:
+    if not times_list and daily_fallback:
         # Fallback: daily stacks from keep_days (xr_save_ccf_daily)
         for date in dates:
             date_str = date if isinstance(date, str) else date.strftime('%Y-%m-%d')

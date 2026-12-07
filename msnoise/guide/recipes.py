@@ -389,6 +389,30 @@ and prints their versions, with system information:
 
 Paste its output when you report an issue.
 
+.. _recipe_onebit:
+
+One-bit or RAMN normalisation
+-----------------------------
+
+With ``cc.winsorizing = -1`` (one-bit) or ``-2`` (RAMN), the normalisation
+acts by default on the pre-processed broadband trace, once for all the
+filters. If the microseism dominates the record and the filter is above it
+(e.g. 1–5 Hz), one-bit then keeps the sign of the microseism, not of the
+signal of the band. Apply it per filter, after the band-pass:
+
+.. code-block:: sh
+
+    msnoise config set cc.winsorizing -1
+    msnoise config set cc.clip_after_whiten Y
+
+On synthetics (1–5 Hz signal, microseism 3, 10 and 30 times stronger), the
+stacked SNR with one-bit on the broadband trace was 2, 7 and 24 times
+lower; with ``clip_after_whiten = Y`` it was as good as with one-bit after
+a band-pass. RAMN lost 1.1–1.2 times, clipping at 3σ (the default) nothing.
+For RAMN, ``ramn_window`` then follows the band (:ref:`recipe_band`).
+``msnoise config check`` flags the broadband case
+(``cc.normalisation_band``).
+
 .. _recipe_band:
 
 Work in another frequency band

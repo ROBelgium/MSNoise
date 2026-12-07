@@ -294,3 +294,12 @@ def test_mwcs_delay_beyond_half_period():
     t, M, E, C = mwcs_windows(cur[None, :], g, 2.0, 8.0, fs, tax[0], 4.0, 1.0)
     sel = (np.abs(t) > 6) & (np.abs(t) < 20)
     assert np.nanmedian(M[0, sel]) == pytest.approx(0.3, abs=0.02)
+
+
+def test_onebit_broadband_info(project):
+    _set(project, "filter.freqmin", "1")
+    _set(project, "filter.freqmax", "5")
+    _set(project, "cc.winsorizing", "-1")
+    assert "cc.normalisation_band" in _codes(project, "info")
+    _set(project, "cc.clip_after_whiten", "Y")
+    assert "cc.normalisation_band" not in _codes(project)
