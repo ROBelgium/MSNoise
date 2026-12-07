@@ -177,7 +177,8 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                 trace.data = trace.data[::int(factor)]
             elif resamp_method == "Lanczos":
                 trace.data = np.array(trace.data)
-                trace.interpolate(method="lanczos", sampling_rate=cc_sr, a=1.0)
+                # a = 20 lobes (a = 1 left ~13 % error and aliases at 50 -> 20 Hz)
+                trace.interpolate(method="lanczos", sampling_rate=cc_sr, a=20)
             trace.stats.sampling_rate = cc_sr
 
     if bad_traces:
@@ -291,7 +292,9 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                             _ = read(fn, format=getattr(params.global_, 'archive_format', None) or None)
                             traces = []
                             for tr in _:
-                                if "%s.%s" % (tr.stats.network, tr.stats.station) in stations and tr.stats.channel[-1] in comps:
+                                # stations are NET.STA.LOC: compare the NET.STA. prefix
+                                _ns = "%s.%s." % (tr.stats.network, tr.stats.station)
+                                if any(s_.startswith(_ns) for s_ in stations) and tr.stats.channel[-1] in comps:
                                     traces.append(tr)
                             del _
                             _ = Stream(traces=traces)

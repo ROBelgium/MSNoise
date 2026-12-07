@@ -521,7 +521,7 @@ def main(stype, loglevel="INFO"):
                     else:
                         duration_to_windows = mov_rolling / 86400.0
                     if not duration_to_windows.is_integer():
-                        logger.print("Warning, rounding down the number of windows to roll over")
+                        logger.warning("Moving stack %s: window not a multiple of the CC windows, rounded down" % (mov_stack,))
                     duration_to_windows = int(max(1, math.floor(duration_to_windows)))
                     # rolling_stack: O(N) for linear, O(N×W) for pws/tfpws.
                     # xarray rolling is O(N×W) when NaN handling disables
