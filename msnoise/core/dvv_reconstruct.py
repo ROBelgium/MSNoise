@@ -54,8 +54,11 @@ misinterpretation.
 Inversion
 ~~~~~~~~~
 
-We know of no published method for this inversion; the derivation below is
-MSNoise's own, and it is checked on synthetic series in
+The inversion is closely related to that of measurements made against
+several references, by least squares with a constraint on the constant
+(Sens-Schönfelder et al. 2014; Brenguier et al. 2014). The derivation below
+is written for the MSNoise rolling reference and checked on synthetic series
+in
 :doc:`/notebooks/nb_unit_09_rolling_reference` and ``tests/test_dvv_reconstruct.py``.
 The regularised least squares is standard (Tikhonov).
 
@@ -124,8 +127,19 @@ Choosing the reference
   first ``|ref_end|`` rows get no rolling reference, so without ``--clear``
   the old fixed-reference values of those rows stay in the files and are
   taken as measurements.
+- Data added or recomputed later (a late station day, a re-run of the
+  preprocessing) change the reference of the rows after it, up to
+  ``|ref_begin|`` windows later. Only the rows of the new days are
+  recomputed: reset the dv/v step from that day on, e.g. ``msnoise reset
+  mwcs_1 -a -d -r "day>='2024-03-01'"`` (or the stretching/WCT step), so
+  that the later rows are measured against the new reference.
+- Every row of the stack must be in the dt/t files, NaN when nothing was
+  measured: the reconstruction counts rows. The dv/v steps write them all.
 - Long series: anchor on a quiet period, and compare pairs with the same
-  anchor. Slow changes (seasonal, multi-year) are better measured with a
+  anchor (without an anchor period, the network statistics use the period
+  common to all pairs).
+- The λ of ``dvv_reconstruct_smooth`` is per row: the same value smooths
+  over a shorter time with hourly than with daily steps. Slow changes (seasonal, multi-year) are better measured with a
   fixed reference; a rolling reference follows waveform changes that are not
   dv/v (source, instrument) and gives sharper relative measurements.
 
@@ -284,7 +298,8 @@ def recursive(m, ref_begin, ref_end):
 
 
 def parse_anchor(value):
-    """``""`` → ``None``; ``"YYYY-MM-DD,YYYY-MM-DD"`` → two datetime64."""
+    """``""`` → ``None``; ``"YYYY-MM-DD,YYYY-MM-DD"`` → two datetime64, the
+    end day included in full."""
     v = str(value or "").strip()
     if not v or v.upper() in ("N", "NONE"):
         return None
@@ -292,7 +307,11 @@ def parse_anchor(value):
     if len(parts) != 2:
         raise ValueError(f"dvv_reconstruct_anchor must be 'YYYY-MM-DD,YYYY-MM-DD', "
                          f"got {value!r}")
-    return tuple(np.datetime64(pd.Timestamp(p), "ns") for p in parts)
+    a0, a1 = (pd.Timestamp(p) for p in parts)
+    if a1 == a1.normalize() and len(parts[1]) <= 10:
+        # a date: the whole day (labels 06:00, 12:00… of sub-daily stacks)
+        a1 = a1 + pd.Timedelta(days=1) - pd.Timedelta(1, "ns")
+    return np.datetime64(a0, "ns"), np.datetime64(a1, "ns")
 
 
 def _step(times, mov_stack):
@@ -383,6 +402,9 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     d = m[mi]
     e = err[mi]
     good_e = np.isfinite(e) & (e > 0)
+    # no usable error at all: equal weights, and no error to report (the
+    # 1.0 used before was an error in whatever unit dv/v was in)
+    no_err = not good_e.any()
     med = np.median(e[good_e]) if good_e.any() else 1.0
     e = np.where(good_e, np.maximum(e, 0.1 * med), med)
     w = 1.0 / e**2
@@ -401,7 +423,7 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     if anchor is not None:
         sel = (unk_times >= anchor[0]) & (unk_times <= anchor[1])
         if not sel.any():
-            logger.info("dv/v reconstruction: no data in the anchor period "
+            logger.warning("dv/v reconstruction: no data in the anchor period "
                         "%s–%s; anchored on the whole series." % anchor)
     else:
         sel = None
@@ -450,4 +472,6 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
     # of later rows) but are not reported: no measurement, no value
     out[~ok] = np.nan
     out_err[~ok] = np.nan
+    if no_err:
+        out_err[:] = np.nan
     return out, out_err

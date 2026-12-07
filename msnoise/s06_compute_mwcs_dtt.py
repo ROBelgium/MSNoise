@@ -271,8 +271,8 @@ def main(loglevel="INFO"):
                 # ── Time filtering ───────────────────────────────────────
                 mask = labels_for_days(ds.coords["times"].values, days, mov_stack)
                 ds = ds.isel(times=mask)
-                # Drop times where all MWCS values are NaN
-                ds = ds.dropna("times", how="all")
+                # rows without a measurement are kept (NaN): the dv/v
+                # reconstruction of a rolling reference counts rows
                 if ds.sizes["times"] == 0:
                     continue
 
@@ -310,8 +310,9 @@ def main(loglevel="INFO"):
                 m0_all, em0_all = fit["m0"], fit["em0"]
                 mcoh_all = fit["mcoh"]
 
-                # ── Collect results for valid time steps ──────────────
-                out_mask   = good
+                # ── All rows, NaN where the fit failed (rows must not go
+                # missing: the rolling-reference reconstruction counts them)
+                out_mask   = np.ones_like(good, dtype=bool)
                 out_times  = times[out_mask]
                 m_vals     = m_all[out_mask]
                 em_vals    = em_all[out_mask]
