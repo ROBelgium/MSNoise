@@ -105,6 +105,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :caption: Using MSNoise
 
     results
+    plotting
     project
     papers
     how_tos

@@ -13,6 +13,7 @@ code they describe (``help(msnoise.guide.concepts)``):
 - :mod:`~msnoise.guide.stations` — managing stations.
 - :mod:`~msnoise.guide.fdsn_download` — downloading waveforms from FDSN/EIDA.
 - :mod:`~msnoise.guide.recipes` — how-to recipes.
+- :mod:`~msnoise.guide.plots` — the plot commands.
 - :mod:`~msnoise.guide.troubleshooting` — when something goes wrong.
 - :mod:`~msnoise.guide.web_interface` — the web interface.
 - :mod:`~msnoise.guide.database` — databases and performance.
