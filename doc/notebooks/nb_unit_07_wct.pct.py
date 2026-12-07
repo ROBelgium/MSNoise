@@ -67,13 +67,13 @@ def wct(ref, cur):
     """The wavelet step for one current trace (normalised as wct_norm=Y)."""
     return xwt(ref / np.abs(ref).max(), cur / np.abs(cur).max(), fs, float(pw.wct_ns_octaves),
                float(pw.wct_nt), int(pw.wct_vpo), pw.wct_freqmin, pw.wct_freqmax,
-               ("Morlet", 6.0), return_kappa=True)
+               ("Morlet", 6.0), return_kappa=True, return_lagmap=True)
 
 
 def dvv_per_freq(ref, cur, params=pdt, dist=distance):
-    WXamp, _, _, Wcoh, WXdt, freqs, _, kappa = wct(ref, cur)
+    WXamp, _, _, Wcoh, WXdt, freqs, _, kappa, teff = wct(ref, cur)
     dtt, err, coh, f = compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt,
-                                             params, dist=dist, kappa=kappa)
+                                             params, dist=dist, kappa=kappa, lagmap=teff)
     return f, -dtt * 100, err * 100, coh, (WXamp, Wcoh, WXdt, freqs)
 
 

@@ -789,8 +789,15 @@ def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
     with np.errstate(invalid="ignore", divide="ignore"):
         kappa = num / den
     kappa = np.where(np.isfinite(kappa) & (kappa > 0.5) & (kappa < 2.0), kappa, 1.0)
+    # the effective lag of each sample (no smoothing): the delay of a dv/v
+    # at that sample, per unit dv/v. Its departure from t / kappa follows the
+    # reference (instantaneous frequency): a misfit proportional to dv/v,
+    # the same for every current trace, that the dt/t errors leave out
+    # (compute_wct_dtt, lagmap)
+    sgn = 1.0 if np.nansum(meas * t_ref[None, :]) >= 0 else -1.0
+    lagmap = np.where(np.isfinite(meas), meas / (sgn * eps0), t_ref[None, :] / kappa)
     return (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,
-            mother, rows, nt, kappa)
+            mother, rows, nt, kappa, lagmap)
 
 
 def wct_kappa(ref_wct_data):
@@ -798,7 +805,19 @@ def wct_kappa(ref_wct_data):
     (:func:`prepare_ref_wct`), ``(n_freqs, n_lags)``: the delay of a dv/v
     measured at lag :math:`t` is that of the effective lag
     :math:`t / \kappa`. Pass it to :func:`compute_wct_dtt` (``kappa=``)."""
-    return ref_wct_data[-1]
+    return ref_wct_data[11]
+
+
+def wct_lagmap(ref_wct_data):
+    """Effective lag of each sample of a prepared reference
+    (:func:`prepare_ref_wct`), ``(n_freqs, n_lags)``, in s: the delay that a
+    dv/v of 1 gives at that sample (measured on the reference stretched by
+    1e-4, no smoothing along the lags). It departs from :math:`t/\\kappa`
+    with the reference (its instantaneous frequency): a misfit proportional
+    to dv/v, the same for every current trace. Pass it to
+    :func:`compute_wct_dtt` (``lagmap=``) so that the dt/t errors leave it
+    out."""
+    return ref_wct_data[12]
 
 
 def apply_wct(ref_wct_data, trace_current):
@@ -819,7 +838,7 @@ def apply_wct(ref_wct_data, trace_current):
     :func:`compute_wct_dtt` fits against.
     """
     (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,
-     mother, rows, nt, kappa) = ref_wct_data
+     mother, rows, nt, kappa, _lagmap) = ref_wct_data
     trace_current = np.asarray(trace_current, dtype=float)
     nonfinite = not np.isfinite(trace_current).all()
     if nonfinite:          # no measurement: NaN coherence and delays below
@@ -858,7 +877,8 @@ def apply_wct(ref_wct_data, trace_current):
 
 
 def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
-        freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.), return_kappa=False):
+        freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.), return_kappa=False,
+        return_lagmap=False):
     """Wavelet Coherence Transform (WCT) between two time series
     (:footcite:t:`Grinsted2004`; traveltime estimation: :footcite:t:`Mao2020`).
 
@@ -876,14 +896,19 @@ def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
     :param freqmax: Highest frequency of interest (Hz).
     :param wavelet_type: ``(name, param)`` tuple passed to :func:`get_wavelet_type`.
     :param return_kappa: Also return the calibration :func:`wct_kappa`.
+    :param return_lagmap: Also return the lag map :func:`wct_lagmap`.
     :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``, plus
-        ``kappa`` with *return_kappa*.
+        ``kappa`` with *return_kappa*, then ``lagmap`` with *return_lagmap*.
     """
     mother = get_wavelet_type(wavelet_type)
     ref_data = prepare_ref_wct(trace_ref, fs, ns, nt, vpo,
                                freqmin, freqmax, mother)
     out = apply_wct(ref_data, trace_current)
-    return out + (wct_kappa(ref_data),) if return_kappa else out
+    if return_kappa:
+        out = out + (wct_kappa(ref_data),)
+    if return_lagmap:
+        out = out + (wct_lagmap(ref_data),)
+    return out
 
 
 
@@ -905,9 +930,25 @@ def _wct_lag_index(tvec, lag_min, lag_max, sides="both"):
 
 
 #: Decorrelation time of the WCT delays, in periods, for ``nt = 0``:
-#: ``tau = WCT_TAU_PERIODS * sqrt(1 + 4 nt) / f`` (Morlet, ω0 = 6; Monte Carlo
-#: calibration over 0.1–4 Hz, nt 0.25–5, linear and log grids).
-WCT_TAU_PERIODS = 3.3
+#: ``tau = WCT_TAU_PERIODS * sqrt(1 + 4 nt) / f`` (Morlet, ω0 = 6). Monte
+#: Carlo over 0.1–8 Hz, 30-s windows (5–240 periods), 6 synthetic references, with the
+#: degrees-of-freedom correction of :func:`_wct_err_inflation`; 3.3 before,
+#: without it (short windows: the residuals then underestimate the scatter,
+#: which a longer tau made up for).
+WCT_TAU_PERIODS = 2.7
+
+
+def _wct_err_inflation(f, nt, fs, n):
+    """Factor of the regression error of *n* samples of WCT delays at *f*
+    (sampling rate *fs*): :math:`\\sqrt{\\min(k, n)\\,N/(N-1)}`,
+    :math:`k = \\tau f_s` samples per independent one, :math:`N = n/k`
+    independent samples (at least 1.5). The first term: correlated samples;
+    the second: the residuals of :math:`N` independent samples
+    underestimate their scatter by :math:`(N-1)/N` (a window of a few
+    periods at low frequency)."""
+    k = WCT_TAU_PERIODS * np.sqrt(1.0 + 4.0 * float(nt)) / f * fs
+    N = max(n / k, 1.5)
+    return float(np.sqrt(min(k, n) * N / (N - 1.0)))
 
 #: One independent frequency per this width in ln(f) for the band average of
 #: WCT dt/t (Morlet, ω0 = 6; same calibration).
@@ -1073,9 +1114,10 @@ def wct_independent_frequencies(fmin, fmax, ns=0.0):
     return np.maximum(np.nan_to_num(n, nan=1.0), 1.0)
 
 
-def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10):
+def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10, u=None):
     """Slope through the origin of *y* against *t*, weights *w* (1/σ):
-    least squares or Huber IRLS; returns ``(slope, standard error)``."""
+    least squares or Huber IRLS; returns ``(slope, standard error)``.
+    *u*: lags of the error residuals :math:`y - m u` (default *t*)."""
     from .compute import _huber_factor, _huber_se
     w2 = (w ** 2)[None, :]
     tt, yy = t, y[None, :]
@@ -1098,10 +1140,11 @@ def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10):
                 break
         # sandwich error, at least the least-squares one at the Huber slope
         # (the sandwich alone was ~0.7x the scatter at SNR 1)
-        em = max(_huber_se(w2, tt, yy - m * tt, valid, n, intercept=False)[0][0],
-                 np.sqrt(np.sum(w2 * (yy - m * tt) ** 2) / max(y.size - 1, 1) / S))
+        r = yy - m * (tt if u is None else u)
+        em = max(_huber_se(w2, tt, r, valid, n, intercept=False)[0][0],
+                 np.sqrt(np.sum(w2 * r ** 2) / max(y.size - 1, 1) / S))
     elif fit == "ls":
-        chi2 = np.sum(w2 * (yy - m * tt) ** 2)
+        chi2 = np.sum(w2 * (yy - m * (tt if u is None else u)) ** 2)
         em = np.sqrt(chi2 / max(y.size - 1, 1) / S)
     else:
         raise ValueError(f"compute_wct_dtt: fit must be 'phasor', 'huber' or 'ls', not {fit!r}")
@@ -1109,7 +1152,7 @@ def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10):
 
 
 def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
-                    coh=None, newton_iter=8):
+                    coh=None, newton_iter=8, u=None):
     """Slope of the delays *y* (s) against *t* at frequency *f*, fitted on the
     phase circle: maximise :math:`J(m) = \\sum w^2 \\cos 2\\pi f (y - m t)`
     over :math:`|m| \\le` *maxdtt*. A delay beyond half a period, wrapped by
@@ -1123,7 +1166,8 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
     :math:`\\sqrt{\\sum w^4}` times *infl* (correlated samples): at low
     coherence noise makes many maxima of similar height, the straight-line
     one is the safe choice there. *z_jump* = 1 is empirical (synthetics and
-    one dataset). NaN when the maximum is within one grid step of
+    one dataset). *u*: lags of the error residuals :math:`y - m u` (default
+    *t*). NaN when the maximum is within one grid step of
     ±*maxdtt*, or when the mean cosine of the residual phases is below half
     the mean :math:`\\sqrt{R^2}` of *coh* (an alias of a dv/v beyond
     *maxdtt*).
@@ -1173,6 +1217,8 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
     H = np.sum(k2 * np.cos(r) * (om * t) ** 2)
     if H <= 0:
         return float(m), np.nan
+    if u is not None:
+        r = om * (y - m * u)
     # sandwich: scatter of the score over the curvature
     em = np.sqrt(np.sum((k2 * np.sin(r) * om * t) ** 2) * y.size
                  / max(y.size - 1, 1)) / H
@@ -1182,7 +1228,7 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
                     freqmax=2.0, sides="both", nt=0.25, fit="phasor", width=0.0,
-                    kappa=None, pmax=0.05, ns=0.6):
+                    kappa=None, lagmap=None, pmax=0.05, ns=0.6):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
@@ -1205,6 +1251,9 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     :param kappa: Calibration of the reference (:func:`wct_kappa`),
         ``(n_freqs, n_lags)``: the delays are fitted against the effective
         lags :math:`t/\kappa`. ``None``: the lags themselves.
+    :param lagmap: Effective lag of each sample (:func:`wct_lagmap`),
+        ``(n_freqs, n_lags)``, for the error (below). ``None``: the fitted
+        lags.
     :param mincoh: Minimum coherence threshold.
     :param maxdtt: Largest ``abs(dt/t)`` (fraction), as ``mwcs_dtt.dtt_maxdtt``
         for MWCS: the search range of the phasor fit; for the straight-line
@@ -1267,13 +1316,22 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     :returns: Tuple of (dt/t, err, weighting_function).
 
     **Error.** The regression error assumes independent samples; the WCT
-    delays are correlated over :math:`\\tau = 3.3\\sqrt{1 + 4 n_t}/f`
-    (the wavelet and the time smoothing). The error is multiplied by
-    :math:`\\sqrt{\\min(\\tau f_s,\\ n)}` (:math:`n` samples fitted,
-    :math:`f_s` sampling rate): the regression of :math:`n` samples holds
-    :math:`n / (\\tau f_s)` independent ones. Monte Carlo, band median, 30-s window:
-    reported / actual scatter 0.75–1.35 (0.5–0.8 with a 5-period window);
-    without the factor the errors were 5–12× too small.
+    delays are correlated over :math:`\\tau = 2.7\\sqrt{1 + 4 n_t}/f`
+    (the wavelet and the time smoothing). The :math:`n` samples fitted hold
+    :math:`N = n / (\\tau f_s)` independent ones (:math:`f_s` sampling rate):
+    the error is multiplied by :math:`\\sqrt{\\min(\\tau f_s,\\ n)\\,N/(N-1)}`
+    (:math:`N \\ge 1.5`; :math:`N/(N-1)`: the residuals of :math:`N`
+    independent samples underestimate their scatter).
+    The residuals are taken against *lagmap* (:func:`wct_lagmap`), not
+    :math:`t/\\kappa`: the difference, a misfit proportional to dv/v and
+    the same for every trace, is not scatter. It made the errors up to 1.5×
+    too large at 2–8 Hz for a dv/v of 0.1 % (2–5× at 1 %, high SNR).
+    Monte Carlo (0.1–1, 0.5–2, 2–8 Hz; SNR 1–10; dv/v 0.01–0.1 %; 30-s
+    window; phasor and Huber): reported / actual scatter 0.95–1.1, per
+    frequency and for the band median and mean
+    (:func:`wct_independent_frequencies`). 2–8 Hz with a dv/v of 1 %
+    (delays above one period): 1.4 for the band median, the frequencies
+    decorrelate.
 
     .. warning::
 
@@ -1361,6 +1419,13 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
             sel = tindex[w[tindex] > 0]
             if nzc_perc >= min_nonzero and len(sel) > 2:
                 tt_, yy_ = teff[ifreq][sel], delta_t[ifreq][sel]
+                # error residuals against the lag of each sample (lagmap):
+                # the misfit of t/kappa, proportional to dv/v and the same
+                # for every trace, is not scatter
+                uu_ = None
+                if lagmap is not None:
+                    uu_ = np.asarray(lagmap[ifreq], float)[sel]
+                    uu_ = np.where(np.isfinite(uu_), uu_, tt_)
                 # auto: the phase fit only where a delay within maxdtt can
                 # wrap (|dt| > half a period), Huber elsewhere
                 fit_f = fit
@@ -1381,16 +1446,16 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
                     m, em = _wct_fit_phasor(tt_, yy_, w[sel], freqs[ifreq], maxdtt,
                                             m_start=m0,
                                             infl=np.sqrt(min(tau * fs_t, float(len(sel)))),
-                                            coh=np.real(np.asarray(Wcoh[ifreq]))[sel])
+                                            coh=np.real(np.asarray(Wcoh[ifreq]))[sel], u=uu_)
                 elif np.count_nonzero(ok_) > 2:
-                    m, em = _wct_fit_slope(tt_[ok_], yy_[ok_], w[sel][ok_], fit_f)
+                    m, em = _wct_fit_slope(tt_[ok_], yy_[ok_], w[sel][ok_], fit_f,
+                                           u=None if uu_ is None else uu_[ok_])
                 else:
                     m, em = np.nan, np.nan
                 if not np.isfinite(em):
                     problematic_freqs.append(freqs[ifreq])
                 # correlated samples: n fitted, n / (tau fs) independent
-                tau = WCT_TAU_PERIODS * np.sqrt(1.0 + 4.0 * float(nt)) / freqs[ifreq]
-                infl = np.sqrt(min(tau * fs_t, float(len(sel))))
+                infl = _wct_err_inflation(freqs[ifreq], nt, fs_t, float(len(sel)))
                 dvv[ii], err[ii] = m, em * infl
                 fits.append((tt_, yy_, np.real(np.asarray(Wcoh[ifreq]))[sel], ifreq, sel))
             else:

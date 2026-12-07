@@ -92,6 +92,65 @@ def test_wct_decorrelated_is_nan(stacks):
     assert all(valid(c) for c in curs[:20])
 
 
+def _wct_hf(curs, g, t, lagmap=True):
+    """2-8 Hz WCT dt/t (dv/v %) and errors per frequency, 30-s window."""
+    from msnoise.core import signal as S
+    R = S.prepare_ref_wct(g, 50.0, freqmin=2.0, freqmax=8.0)
+    D, E = [], []
+    for c in curs:
+        A, _, _, coh, dt, fr, _ = S.apply_wct(R, c)
+        d, e, _ = S.compute_wct_dtt(fr, t, A, coh, dt, lag_min=15.0, coda_cycles=5,
+                                    width=30.0, mincoh=0, maxdtt=0.02, min_nonzero=0.1,
+                                    freqmin=2.0, freqmax=8.0, kappa=S.wct_kappa(R),
+                                    lagmap=S.wct_lagmap(R) if lagmap else None)
+        D.append(-d * 100)
+        E.append(e * 100)
+    return np.array(D), np.array(E), fr[(fr >= 2.0) & (fr <= 8.0)]
+
+
+def test_wct_lagmap_leaves_out_stretch_misfit():
+    """Noise-free 2-8 Hz, dv/v 0.1 %: the delays depart from t/kappa with the
+    reference (a misfit proportional to dv/v, no scatter); the errors
+    against the lag map leave it out."""
+    t = synth.lag_axis(60.0, 50.0)
+    g = synth.greens_function(t, band=(2.0, 8.0), distance=10, velocity=1,
+                              decay=40, seed=1)
+    cur = synth.stretch(g, t, 0.1)[None, :]
+    D, E0, _ = _wct_hf(cur, g, t, lagmap=False)
+    _, E1, _ = _wct_hf(cur, g, t)
+    np.testing.assert_allclose(D, 0.1, rtol=0.03)
+    assert np.nanmedian(E1 / E0) < 0.15          # 0.08
+
+
+def test_wct_errors_match_scatter_high_frequency():
+    """2-8 Hz, SNR 10, dv/v 0.1 %, 30-s window (60-240 periods): errors were
+    ~1.5x the scatter before the lag map and tau = 2.7 periods."""
+    from msnoise.core.signal import wct_independent_frequencies
+    t = synth.lag_axis(60.0, 50.0)
+    band = (2.0, 8.0)
+    g = synth.greens_function(t, band=band, distance=10, velocity=1, decay=40, seed=11)
+    cur0 = synth.stretch(g, t, 0.1)
+    curs = [synth.add_noise(cur0, t, 10.0, band=band, window=(15.0, 45.0), seed=500 + k)
+            for k in range(40)]
+    D, E, f = _wct_hf(curs, g, t)
+    ratio = np.nanmedian(np.nanmedian(E, 0) / np.nanstd(D, 0, ddof=1))
+    assert 0.8 < ratio < 1.3
+    band_err = np.nanmedian(E, 1) / np.sqrt(wct_independent_frequencies(f.min(), f.max(), 0.6))
+    ratio_b = np.median(band_err) / np.std(np.nanmedian(D, 1), ddof=1)
+    assert 0.75 < ratio_b < 1.35
+
+
+def test_wct_err_inflation():
+    from msnoise.core.signal import WCT_TAU_PERIODS, _wct_err_inflation
+    k = WCT_TAU_PERIODS * np.sqrt(2.0) / 1.0 * 20.0       # 1 Hz, nt 0.25, 20 Hz
+    # many independent samples: sqrt(tau fs)
+    assert _wct_err_inflation(1.0, 0.25, 20.0, 1e6) == pytest.approx(np.sqrt(k), rel=1e-4)
+    # few: the residuals underestimate the scatter, N/(N-1)
+    assert _wct_err_inflation(1.0, 0.25, 20.0, 3 * k) == pytest.approx(np.sqrt(1.5 * k))
+    # fewer than 1.5 independent samples: capped at N = 1.5
+    assert _wct_err_inflation(1.0, 0.25, 20.0, k / 2) == pytest.approx(np.sqrt(3 * k / 2))
+
+
 def test_wct_independent_frequencies():
     from msnoise.core.signal import wct_independent_frequencies
     assert wct_independent_frequencies(0.1, 1.0) == pytest.approx(np.log(10) / 0.46)
@@ -110,6 +169,37 @@ def test_mwcs_errors_match_scatter(stacks):
                      maxerr=1e9, maxdtt=0.1)
     ratio = np.sqrt(np.nanmean(f["em0"] ** 2)) / np.nanstd(f["m0"])
     assert 0.7 < ratio < 1.6
+
+
+def test_mwcs_bin_correlation():
+    from msnoise.core.compute import (_taper_enbw, mwcs_bin_correlation,
+                                      mwcs_error_inflation)
+    # zero-padding term: ENBW of the squared 85 % cosine taper times p
+    assert _taper_enbw(1000) == pytest.approx(1.74, abs=0.01)
+    assert mwcs_bin_correlation(4.0, 0, 120) == pytest.approx(4 * _taper_enbw(120))
+    # hann(3) = [0, 1, 0]: h = 1 does not smooth
+    assert mwcs_bin_correlation(4.0, 1) == mwcs_bin_correlation(4.0, 0)
+    assert mwcs_bin_correlation(0.0, 6) == pytest.approx(8.0)   # 4h/3
+    # many bins: the factor is B; few bins: larger, bounded by 2B
+    assert mwcs_error_inflation(10.0, 1e6) == pytest.approx(10.0, rel=1e-4)
+    assert mwcs_error_inflation(10.0, 40) == pytest.approx(10 * 39 / 30)
+    assert mwcs_error_inflation(10.0, 12) == pytest.approx(20.0)
+    assert mwcs_error_inflation(10.0, 5) == pytest.approx(20.0)
+    assert np.all(np.diff(mwcs_error_inflation(10.0, np.arange(2, 200))) <= 0)
+
+
+def test_mwcs_errors_short_window_strong_smoothing(stacks):
+    """Few band bins per correlation length (n < 2B): the residuals
+    underestimate their variance; the error accounts for it."""
+    from msnoise.core.compute import mwcs_windows
+    g, curs = stacks
+    t, M, E, C = mwcs_windows(curs, g, BAND[0], BAND[1], FS, TAXIS[0], 4.0, 1.0,
+                              smoothing_half_win=15)
+    sel = np.flatnonzero((np.abs(t) >= L + 2) & (np.abs(t) <= L + W - 2))
+    rsd = [1.4826 * np.nanmedian(np.abs(M[:, j] - np.nanmedian(M[:, j]))) for j in sel]
+    # calibrated on the mean squared error
+    ratio_w = np.nanmedian(np.sqrt(np.nanmean(E[:, sel] ** 2, 0)) / rsd)
+    assert 0.8 < ratio_w < 1.5
 
 
 def test_mwcs_window_overlap():
@@ -131,3 +221,17 @@ def test_mwcs_dtt_ignores_nan_window():
     f = mwcs_dtt_fit(M, E, C, t, start=10, width=25, wlen=6.0, mincoh=0.5,
                      maxerr=1e9, maxdtt=0.1)
     assert f["m0"][0] == pytest.approx(0.001, rel=1e-6)
+
+
+def test_mwcs_dtt_intercept_errors_match_scatter(stacks):
+    """The slope error with intercept (em) is calibrated like em0, on the
+    mean squared error. (median(em) / std(m) is not a calibration: the
+    errors of rows with few windows are large, and so is their scatter.)"""
+    from msnoise.core.compute import mwcs_dtt_fit, mwcs_windows
+    g, curs = stacks
+    t, M, E, C = mwcs_windows(curs, g, BAND[0], BAND[1], FS, TAXIS[0], 6.0, 1.0)
+    f = mwcs_dtt_fit(M, E, C, t, start=L, width=W, wlen=6.0, mincoh=0.65,
+                     maxerr=1e9, maxdtt=0.1)
+    for k in ("m", "m0"):
+        ratio = np.nanmean(f["e" + k] ** 2) / np.nanvar(f[k])
+        assert 0.7 < ratio < 1.4, (k, ratio)        # m 1.02, m0 1.00

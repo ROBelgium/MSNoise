@@ -275,10 +275,13 @@ def test_stretching_edge_is_nan():
 
 
 def test_mwcs_bandwidth(project):
-    assert "mwcs.bandwidth" not in _codes(project, "warning")
+    assert "mwcs.bandwidth" not in _codes(project)       # 0.9 Hz × 12 s
     _set(project, "mwcs.freqmin", "0.2")
-    _set(project, "mwcs.freqmax", "0.3")
+    _set(project, "mwcs.freqmax", "0.5")                  # K = 3.6
     assert "mwcs.bandwidth" in _codes(project, "warning")
+    assert "mwcs.bandwidth" not in _codes(project, "error")
+    _set(project, "mwcs.freqmax", "0.3")                  # K = 1.2
+    assert "mwcs.bandwidth" in _codes(project, "error")
 
 
 def test_mwcs_delay_beyond_half_period():
