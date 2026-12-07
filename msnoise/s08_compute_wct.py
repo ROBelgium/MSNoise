@@ -480,6 +480,8 @@ def main(loglevel="INFO"):
                                     dtt_row, err_row, coh_row, freqs_sub = compute_wct_dtt_batch(
                                         freqs, taxis, WXamp, Wcoh, WXdt,
                                         dtt_params, dist=_dist,
+                                        autocorrelation=(station1 == station2
+                                                         and component[0] == component[-1]),
                                     )
                                     acc["dtt"].append(dtt_row)
                                     acc["err"].append(err_row)

@@ -86,7 +86,9 @@ on both sides.
 only if every step before is linear and the same on Z, E and N: response
 removal and band-pass are fine; clipping, one-bit / RAMN, per-component
 whitening, the Wiener filter and non-linear stacks (PWS) are not. E and N must
-have the same gain and point east and north.
+have the same gain and point east and north: a misoriented sensor is not
+detected. With projected (UTM) station coordinates the azimuths are grid
+azimuths, off true north by the meridian convergence (up to a few degrees).
 
 **Same windows on all nine.** The stacks must average the same time windows
 on the nine components: a gap on one of them (E down for a day, say) would

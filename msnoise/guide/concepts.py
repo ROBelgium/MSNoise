@@ -292,7 +292,8 @@ window, on a fixed grid (multiples of ``step`` since 1970-01-01): the stack
 labelled ``L`` holds the CC windows ending in ``(L - rolling, L]``. The
 daily stack of 2024-01-01 is labelled 2024-01-02 00:00; the ``('2h','1h')``
 stack labelled 06:00 holds the data of 04:00–06:00. MWCS, stretching, WCT
-and dv/v keep these labels. A job for day ``d`` recomputes every label whose
+and dv/v keep these labels. MSNoise 1.x labelled the daily stack of
+2024-01-01 as 2024-01-01: compared with 1.x, a 2.0 series is one day later. A job for day ``d`` recomputes every label whose
 window contains part of ``d`` (``d < L < d + 1 day + rolling``).
 
 **PSD and RMS** keep ObsPy's PPSD convention: a time is the **start** of
@@ -303,7 +304,8 @@ its PSD window.
 
 **Lag windows** (MWCS dt/t, stretching, WCT) keep
 ``start ≤ |lag| ≤ start + width`` on both sides (or one side with
-``*_sides``). ``start`` is ``*_minlag`` (``*_lag = static``) or, by
+``*_sides``; autocorrelations use the positive lags only, their two sides
+being the same samples). ``start`` is ``*_minlag`` (``*_lag = static``) or, by
 default, ``*_minlag`` after the direct wave: interstation distance /
 ``*_v`` + ``*_minlag`` (``dynamic``; autocorrelations start at
 ``*_minlag``). MWCS uses the windows lying entirely in that range; WCT

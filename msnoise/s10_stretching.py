@@ -130,7 +130,7 @@ from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
-from .core.compute import coda_lag_start
+from .core.compute import coda_lag_start, lag_sides
 from .core.signal import whiten_ccf
 from .core.rotation import components_with_rotated, is_rotated_only
 
@@ -498,7 +498,7 @@ def main(loglevel="INFO"):
             maxlag2 = minlag + params.stretching.stretching_width
             mid = int(round(params.cc.cc_sampling_rate * params.cc.maxlag))
             str_range = params.stretching.stretching_max
-            sides = params.stretching.stretching_sides
+            sides = params.stretching.stretching_sides  # per component below
             # whitening (stretching_whiten) in the filter band; single-station
             # pairs: mute the lags before the window (zero-lag peak)
             _whiten = (dict(taxis=taxis, fs=params.cc.cc_sampling_rate,
@@ -545,7 +545,7 @@ def main(loglevel="INFO"):
                     ref = whiten_ccf(ref, **_whiten)
                 ref_stretched, deltas = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
                 apply_coda_mask(ref_stretched, mid, minlag, maxlag2,
-                                goal_sampling_rate, sides=sides)
+                                goal_sampling_rate, sides=lag_sides(sides, station1, station2, components))
 
             # flow: ? each moving stack
             for mov_stack in mov_stacks:
@@ -589,7 +589,7 @@ def main(loglevel="INFO"):
                 # between -maxlag and -maxlag2 while the reference had zeros
                 # there — an asymmetric coda window.
                 apply_coda_mask(data_values, mid, minlag, maxlag2,
-                                params.cc.cc_sampling_rate, sides=sides)
+                                params.cc.cc_sampling_rate, sides=lag_sides(sides, station1, station2, components))
                 num_days = data_values.shape[0]
 
                 # flow: ? rolling reference?
@@ -613,7 +613,7 @@ def main(loglevel="INFO"):
                             ref_rolling[i_row], str_range=str_range, nstr=nstr
                         )
                         apply_coda_mask(ref_str_row, mid, minlag, maxlag2,
-                                        goal_sampling_rate, sides=sides)
+                                        goal_sampling_rate, sides=lag_sides(sides, station1, station2, components))
                         d_, c_, e_, _ = stretching_measure(
                             ref_str_row, deltas_row, data_values[i_row],
                             str_range, nstr, band=_band,

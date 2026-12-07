@@ -3,7 +3,7 @@ dtt_minlag,5.0,"Start of the lag window (s): with ``dtt_lag`` = dynamic (default
 dtt_width,30.0,"Length of the lag window (s), from its start.",float,,s,essential,
 dtt_lag,dynamic,"dynamic (default): window starts ``dtt_minlag`` after the direct wave, at interstation distance / ``dtt_v`` + ``dtt_minlag``; static: at ``dtt_minlag`` for every pair.",str,static/dynamic,,essential,
 dtt_v,1.0,Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.,float,,km/s,essential,dtt_lag=dynamic
-dtt_sides,both,"Lags used for the fit: both, left (negative lags) or right (positive lags).",str,both/left/right,,essential,
+dtt_sides,both,"Lags used for the fit: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).",str,both/left/right,,essential,
 dtt_mincoh,0.65,MWCS windows with a lower coherence are left out of the dt/t fit (0–1).,float,,0–1,essential,
 dtt_maxerr_cycles,0.2,"MWCS windows whose delay error ``EM`` exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit.",float,,cycles,essential,
 dtt_maxdtt,0.02,"MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).",float,,fraction,essential,

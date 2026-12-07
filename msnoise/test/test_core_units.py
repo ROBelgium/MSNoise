@@ -1925,3 +1925,12 @@ class TestMwcsWctTuning:
         d1, _, _ = compute_wct_dtt(freqs, t, amp, coh, dt.copy(), width=30.0, **kw)
         np.testing.assert_allclose(d0[0], -0.001, rtol=1e-6)
         assert abs(d1[0] + 0.001) > 1e-4
+
+
+class TestLagSides:
+    def test_autocorrelation_uses_one_side(self):
+        from ..core.compute import lag_sides
+        assert lag_sides("both", "A.B.00", "A.B.00", "ZZ") == "right"
+        assert lag_sides("both", "A.B.00", "A.B.00", "ZE") == "both"
+        assert lag_sides("both", "A.B.00", "C.D.00", "ZZ") == "both"
+        assert lag_sides("left", "A.B.00", "A.B.00", "ZZ") == "left"

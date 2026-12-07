@@ -4,7 +4,7 @@ wct_dtt_freqmax,1.0,The upper frequency bound to compute the dv/v from the WCT,f
 wct_minlag,5.0,"Start of the lag window (s): with ``wct_lag`` = dynamic (default), the margin after the direct wave (distance / ``wct_v`` + this; autocorrelations start here); with static, the start itself.",float,,s,essential,
 wct_lag,dynamic,"dynamic (default): window starts ``wct_minlag`` after the direct wave, at interstation distance / ``wct_v`` + ``wct_minlag``; static: at ``wct_minlag`` for every pair.",str,static/dynamic,,essential,
 wct_v,1.0,Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.,float,,km/s,essential,wct_lag=dynamic
-wct_sides,both,"Which lags to use: both, left (negative lags) or right (positive lags)",str,both/left/right,,essential,
+wct_sides,both,"Which lags to use: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).",str,both/left/right,,essential,
 wct_mincoh,0.0,Points with a lower wavelet coherence are left out of the dt/t fit (0–1).,float,,0–1,essential,
 wct_maxdtt,0.02,"Largest abs(dt/t) measured (fraction; 0.02 = 2 %), as mwcs_dtt.dtt_maxdtt for MWCS. Phasor fit: the search range of dt/t. Huber/ls fits: points with a larger abs(dt/t) are left out. Raise it for large changes.",float,,fraction,essential,
 wct_codacycles,5,"Shortest lag window, in periods of each frequency (it sets the window at low frequencies, where wct_width holds few periods).",int,,periods,essential,
