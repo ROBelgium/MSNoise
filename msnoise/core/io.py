@@ -1335,6 +1335,26 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                                "dvv_reconstruct_smooth", 0.01))
         anchor = parse_anchor(getattr(params.category_layer,
                                       "dvv_reconstruct_anchor", ""))
+        if anchor is None and len(pair_dvv) > 1:
+            # one datum for all pairs: the period they all measured. Each
+            # pair anchored on its own coverage adds its own constant to the
+            # network mean (12 % of a step for a pair starting later)
+            spans = [(t[np.isfinite(d)].min(), t[np.isfinite(d)].max())
+                     for t, d, _ in pair_dvv if np.isfinite(d).any()]
+            if spans:
+                a0 = max(s for s, _ in spans)
+                a1 = min(e for _, e in spans)
+                if a0 < a1:
+                    anchor = (np.datetime64(a0, "ns"), np.datetime64(a1, "ns"))
+                    logging.getLogger("msnoise").info(
+                        f"dv/v reconstruction: anchored on the period common "
+                        f"to all pairs, {a0} – {a1}.")
+                else:
+                    logging.getLogger("msnoise").warning(
+                        "dv/v reconstruction: the pairs have no period in "
+                        "common; each is anchored on its own series, so the "
+                        "network statistics mix different constants. Set "
+                        "dvv_reconstruct_anchor.")
         pair_rel, rec = [], []
         for times, dv, err in pair_dvv:
             o = np.argsort(times)
@@ -1386,8 +1406,14 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         if many.any():
             std_dv[many] = np.nanstd(dv_mat[:, many], axis=0, ddof=1)
 
+    # error of the mean, if the pairs were independent (they are not when
+    # they share stations, or for several components of one pair): a lower
+    # bound. std is the spread of the pairs, not an error.
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mean_err = std_dv / np.sqrt(n_fin)
     data_vars = {
         "mean":     ("times", mean_dv),
+        "mean_err": ("times", mean_err),
         "std":      ("times", std_dv),
         "median":   ("times", median_dv),
         "n_pairs":  ("times", n_pairs),
@@ -1414,7 +1440,16 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         wvar  = np.nansum(w_mat * (np.nan_to_num(dv_mat) - wmean[None, :])**2,
                            axis=0) / w_sum_safe
         wstd  = np.sqrt(wvar)
+        # error of the weighted mean: 1/sqrt(sum w), times the Birge ratio
+        # sqrt(chi2/(n-1)) when the pairs scatter more than their errors
+        # say (same independence caveat as mean_err)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            chi2 = np.nansum(w_mat * (np.nan_to_num(dv_mat) - wmean[None, :])**2, axis=0)
+            nw = (w_mat > 0).sum(axis=0)
+            birge = np.sqrt(np.where(nw > 1, chi2 / np.maximum(nw - 1, 1), 1.0))
+            werr = np.where(w_sum > 0, 1.0 / np.sqrt(w_sum_safe), np.nan) * np.maximum(1.0, birge)
         data_vars["weighted_mean"] = ("times", wmean)
+        data_vars["weighted_mean_err"] = ("times", werr)
         data_vars["weighted_std"]  = ("times", wstd)
 
     # Trimmed mean/std: robust sigma-clipping around the median, with the

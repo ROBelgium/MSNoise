@@ -133,6 +133,14 @@ Highlights
 - **Faster MWCS and WCT**: the robust fits use a faster median, the WCT
   smooths all frequencies at once, MWCS smooths only the bins of the band:
   WCT about 2×, MWCS 1.2–2.4× faster at the same settings, same results.
+- **Network dv/v** (IMPACT on rolling-reference results and errors): new
+  ``mean_err`` and ``weighted_mean_err`` (errors of the mean, with the
+  Birge ratio for the weighted one; lower bounds, since pairs sharing a
+  station are not independent); without an anchor period, the
+  reconstructions use the period common to all pairs (a pair starting
+  later added its own constant: 0.06 % on a 0.3 % step); the anchor end
+  day is included in full; MWCS dt/t files keep every row (NaN), so the
+  reconstruction does not shift after a failed fit.
 - **Fixes from a code review**: the network weighted mean no longer counts
   a pair without dv/v as 0; Lanczos resampling uses 20 lobes (was 1: ~13 %
   error and aliases at 50 → 20 Hz); MULTIPLEX archives are read again (the

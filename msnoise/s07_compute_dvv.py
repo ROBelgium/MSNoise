@@ -40,7 +40,8 @@ One NetCDF per moving stack, pair type and component::
 ``pair_type`` is ``CC`` (inter-station), ``SC`` (single station, cross
 components), ``AC`` (autocorrelation) or ``ALL``; ``comp`` is e.g. ``ZZ`` or
 ``ALL`` (see the split parameters). Variables along ``times``: ``mean``,
-``std``, ``median``, ``n_pairs``, and if enabled ``weighted_mean``, ``weighted_std``,
+``mean_err``, ``std``, ``median``, ``n_pairs``, and if enabled
+``weighted_mean``, ``weighted_mean_err``, ``weighted_std``,
 ``trimmed_mean``, ``trimmed_std``, percentiles. Units: percent if
 :confval:`mwcs_dtt_dvv.dvv_output_percent` is ``Y``. The attribute
 ``dvv_reference`` says how the reference was handled (fixed, rolling
@@ -91,7 +92,9 @@ dv/v calibrated on synthetic Monte Carlo tests (reported / actual scatter
 :math:`x_i` (dv/v) and an error :math:`\sigma_i`:
 
 - ``mean``, ``std`` (sample, :math:`n-1`), ``median``, percentiles
-  ``qNN`` (:confval:`mwcs_dtt_dvv.dvv_percentiles`), ``n_pairs``;
+  ``qNN`` (:confval:`mwcs_dtt_dvv.dvv_percentiles`), ``n_pairs`` (series:
+  with components pooled, each component of a pair counts);
+- ``mean_err`` = ``std`` / :math:`\sqrt{n}`, the error of the mean;
 - ``weighted_mean`` and ``weighted_std``, inverse-variance weights:
 
   .. math::
@@ -100,10 +103,16 @@ dv/v calibrated on synthetic Monte Carlo tests (reported / actual scatter
       s_w = \sqrt{\frac{\sum_i w_i (x_i - \bar{x}_w)^2}{\sum_i w_i}}, \qquad
       w_i = \frac{1}{\sigma_i^2}.
 
-  :math:`s_w` is the weighted spread of the pairs, not the error of
-  :math:`\bar{x}_w` (which would be :math:`(\sum_i w_i)^{-1/2}` if the
-  per-pair errors were exact and independent; pairs sharing a station are
-  not independent).
+  :math:`s_w` is the weighted spread of the pairs, not an error.
+  ``weighted_mean_err`` is the error of :math:`\bar{x}_w`,
+  :math:`(\sum_i w_i)^{-1/2}` multiplied by the Birge ratio
+  :math:`\max(1, \sqrt{\chi^2/(n-1)})` when the pairs scatter more than
+  their errors say.
+
+  Both errors of the mean assume independent pairs. Pairs that share a
+  station share its noise, clock and instrument, and the components of one
+  pair share everything: the true error is larger. Read them as lower
+  bounds.
 - ``trimmed_mean`` and ``trimmed_std``: mean and standard deviation of the
   pairs with :math:`|x_i - \tilde{x}| \le k\,\hat\sigma`, :math:`k` =
   :confval:`mwcs_dtt_dvv.dvv_trim_limit`, :math:`\tilde{x}` the median and
@@ -131,7 +140,10 @@ constant is invisible and a step shows as a pulse. With
 first inverted into a dv/v series (what a fixed reference would give, up to a
 constant fixed by :confval:`mwcs_dtt_dvv.dvv_reconstruct_anchor`), then
 aggregated; ``deconvolve`` also removes the moving-stack smoothing. The
-relative series is kept as ``dvv_relative`` in the per-pair file. See
+relative series is kept as ``dvv_relative`` in the per-pair file. Without an
+anchor period, all pairs are anchored on the period they all measured, so
+the network mean does not add a different constant per pair; a pair without
+data there is anchored on its own series (warning). See
 :ref:`rolling_reference`.
 
 .. footbibliography::

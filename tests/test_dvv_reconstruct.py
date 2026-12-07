@@ -280,3 +280,44 @@ def test_reconstruct_time_span_gap():
                         mov_stack=("1D", "1D"), smooth=1e-6)
     tr = x[ok] - x[ok].mean()
     assert np.nanmax(np.abs(xr - tr)) < 0.01 * 0.1
+
+
+def test_anchor_end_day_included():
+    from msnoise.core.dvv_reconstruct import parse_anchor
+    a0, a1 = parse_anchor("2020-03-15,2020-04-15")
+    assert a1 > np.datetime64("2020-04-15T18:00", "ns")
+    assert a1 < np.datetime64("2020-04-16", "ns")
+
+
+def test_no_errors_gives_nan_errors():
+    t = np.arange(np.datetime64("2020-01-01"), np.datetime64("2020-03-01")).astype("datetime64[ns]")
+    m = np.random.default_rng(0).normal(0, 0.01, t.size)
+    x, xe = reconstruct(t, m, np.full(t.size, np.nan), -5, -1)
+    assert np.isfinite(x[np.isfinite(m)][10:]).all()
+    assert np.isnan(xe).all()
+
+
+def test_network_common_anchor(monkeypatch):
+    """Two pairs with the same dv/v, the second measured only from day 30:
+    with the common anchor period their series agree (no constant offset)."""
+    import xarray as xr
+    import msnoise.core.io as io
+    eps_s = stack(scenario("drop"), 5) / 100
+    t, m, lead = measure(eps_s, -10, -6)
+
+    def str_ds(root, lin, s1, s2, comp, ms):
+        mm = m.copy()
+        if s1.startswith("E"):
+            mm[:30] = np.nan
+        v = np.stack([1 + mm, np.full(len(mm), 0.9), np.full(len(mm), 1e-5)], axis=1)
+        return xr.Dataset({"STR": (("times", "keys"), v)},
+                          coords={"times": T[lead:], "keys": ["Delta", "Coeff", "Error"]})
+    monkeypatch.setattr(io, "_xr_get_stretching", str_ds)
+    ds, dp = io.aggregate_dvv_pairs(
+        "/x", ["a"], "a", "stretching", ("5D", "1D"), "ZZ", "CC",
+        [("A.B.00", "C.D.00"), ("E.F.00", "G.H.00")], _params())
+    d = dp["dvv"].values
+    both = np.isfinite(d).all(0)
+    assert both.sum() > 20
+    assert np.abs(d[0, both] - d[1, both]).max() < 0.01        # percent
+    assert "mean_err" in ds and "weighted_mean_err" in ds
