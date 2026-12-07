@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 10 · PSD and RMS — a known signal, its level in dB and its RMS
+# Unit 10: PSD and RMS of a known signal
 
 **Steps:** `psd` (ObsPy PPSD, McNamara & Buland 2004) → `psd_rms` (RMS in
 frequency bands). **Functions used:** `obspy.signal.PPSD` with the

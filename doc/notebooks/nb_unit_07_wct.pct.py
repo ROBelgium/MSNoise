@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 07 · Wavelet coherence (WCT) — dv/v per frequency
+# Unit 07: wavelet coherence (WCT), dv/v per frequency
 
 **Steps:** `wavelet` (cross-wavelet transform) → `wavelet_dtt` (dt/t per
 frequency; fused into `wavelet` by default). **Functions used:**

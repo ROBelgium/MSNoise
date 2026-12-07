@@ -14,7 +14,7 @@
 
 # %% [markdown]
 """
-# Unit 05 · MWCS and dt/t — known delays in, dv/v out
+# Unit 05: MWCS and dt/t on a known delay
 
 **Steps:** `mwcs` (delay in moving windows) → `mwcs_dtt` (dt/t from the
 delays).  **Functions used** (the ones the steps run):

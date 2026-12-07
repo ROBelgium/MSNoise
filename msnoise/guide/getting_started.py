@@ -27,8 +27,9 @@ Follow :doc:`installation`, then check the installation:
 2. Create the project
 ---------------------
 
-One folder per project. SQLite is fine to start with (use PostgreSQL or
-MySQL for many stations or parallel workers, see :doc:`installation`).
+One folder per project. SQLite is fine to start with; for many stations or
+parallel workers use MSNoiseDB (see :doc:`installation` and
+:ref:`aboutdbandperformances`).
 
 .. code-block:: sh
 
