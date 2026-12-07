@@ -47,6 +47,17 @@ error, s) and ``MCOH`` (mean coherence in the band). ``times`` are the moving
 stack labels (:ref:`concepts_time_labels`). With a rolling reference, the
 first stacks (no reference yet) are not written.
 
+For the phase test of :mod:`msnoise.s06_compute_mwcs_dtt`
+(:confval:`mwcs_dtt.dtt_pmax`): ``GRE``/``GIM`` ``(times, taxis, gbin)``,
+the coherency :math:`X/\sqrt{P_r \bar P_c}` of each window at one band bin
+per independent frequency (``gbin``: FFT bin numbers); ``RRE``/``RIM``
+``(taxis, rbin)`` the spectrum of each reference window and ``PREF`` its
+power (with a rolling reference, also along ``times``); ``GWIN`` (the phase
+smoothing) and ``MW_WL``, ``MW_PADD``, ``MW_ST``, ``MW_DF``, ``MW_CFAC``
+(window, FFT length and step in samples, sampling rate, power factor).
+About 18 kB per row at 0.5–2 Hz with 12-s windows on a ±120 s lag axis
+(6.5 MB per pair and year of daily stacks, before compression).
+
 **Effective lag of a window.** The delay measured in a window is that of
 the lags where its energy is, not of its centre: in a coda the energy within
 a window is uneven. On synthetics the delay of a dv/v was 0.95–1.08 of the
@@ -189,7 +200,7 @@ from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.signal import whiten_ccf
 from .core.compute import mwcs_windows
-from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs
+from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs, mwcs_phase_vars
 from .core.rotation import components_with_rotated, is_rotated_only
 
 @resilient_worker
@@ -353,13 +364,13 @@ def main(loglevel="INFO"):
                     logger.warning('mwcs_step of %g s incompatible with %i Hz sampling rate. Step size of %g s used instead' %
                                    (params.mwcs.mwcs_step, goal_sampling_rate, step_samples/goal_sampling_rate))
                 # flow: Delay, error and coherence in each lag window (mwcs_windows)
-                t_centers, M_arr, E_arr, MCOH_arr = mwcs_windows(
+                t_centers, M_arr, E_arr, MCOH_arr, phase = mwcs_windows(
                     data.values, rolling_used if rolling_mode else ref_used,
                     freqmin, freqmax, goal_sampling_rate, taxis[0],
                     params.mwcs.mwcs_wlen, params.mwcs.mwcs_step,
                     smoothing_half_win,
                     coh_smoothing=params.mwcs.mwcs_coh_smoothing,
-                    delay=params.mwcs.mwcs_delay)
+                    delay=params.mwcs.mwcs_delay, return_gamma=True)
 
                 times_coord = data.times.values
                 ds_out = xr.Dataset(
@@ -372,10 +383,12 @@ def main(loglevel="INFO"):
                                 "taxis": t_centers,
                                 "keys":  ["M", "EM", "MCOH"],
                             },
-                        )
+                        ),
+                        # phase test of the mwcs_dtt step (mwcs_phase_pvalue)
+                        **mwcs_phase_vars(phase, times_coord, t_centers),
                     }
                 )
-                # flow: Write M, EM, MCOH
+                # flow: Write M, EM, MCOH and the coherencies
                 xr_save_mwcs(params.global_.output_folder, lineage_names, step.step_name,
                               station1, station2, components, mov_stack, taxis, ds_out)
                 del data, ds_out

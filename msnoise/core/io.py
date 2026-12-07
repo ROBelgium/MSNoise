@@ -698,6 +698,52 @@ def xr_open_ccf_mfdataset(root, lineage_names, station1, station2, components, d
 # ── MWCS ────────────────────────────────────────────────────
 
 
+_MWCS_SCALARS = ("wl", "padd", "st", "df", "cfac")
+
+
+def mwcs_phase_vars(extra, times, taxis):
+    """Variables of the MWCS file for the phase test of the ``mwcs_dtt``
+    step, from the dict of :func:`~msnoise.core.compute.mwcs_windows`
+    (``return_gamma=True``): ``GRE``/``GIM`` (coherency, ``times, taxis,
+    gbin``), ``RRE``/``RIM`` (reference spectrum, ``[times,] taxis, rbin``),
+    ``PREF`` (reference power), ``GWIN`` and the scalars ``MW_*``."""
+    G = np.asarray(extra["gamma"])
+    R = np.asarray(extra["rspec"])
+    P = np.asarray(extra["pref"], dtype="float32")
+    gb, rb = np.asarray(extra["gbin"]), np.asarray(extra["rbin"])
+    tdims = ["times", "taxis"] if R.ndim == 3 else ["taxis"]
+    tcoord = {"times": times, "taxis": taxis} if R.ndim == 3 else {"taxis": taxis}
+    out = {
+        "GRE": xr.DataArray(G.real.astype("float32"), dims=["times", "taxis", "gbin"],
+                            coords={"times": times, "taxis": taxis, "gbin": gb}),
+        "GIM": xr.DataArray(G.imag.astype("float32"), dims=["times", "taxis", "gbin"],
+                            coords={"times": times, "taxis": taxis, "gbin": gb}),
+        "RRE": xr.DataArray(R.real.astype("float32"), dims=tdims + ["rbin"],
+                            coords=dict(tcoord, rbin=rb)),
+        "RIM": xr.DataArray(R.imag.astype("float32"), dims=tdims + ["rbin"],
+                            coords=dict(tcoord, rbin=rb)),
+        "PREF": xr.DataArray(P, dims=tdims + ["gbin"], coords=dict(tcoord, gbin=gb)),
+        "GWIN": xr.DataArray(np.asarray(extra["gwin"], dtype="float64"), dims=["gwin"]),
+    }
+    for k in _MWCS_SCALARS:
+        out["MW_" + k.upper()] = xr.DataArray(float(extra[k]))
+    return out
+
+
+def mwcs_phase_from_dataset(ds):
+    """The dict of :func:`mwcs_phase_vars` read back from an MWCS dataset
+    (``None`` if the file has no phase-test variables)."""
+    if "GRE" not in ds:
+        return None
+    d = {"gamma": ds["GRE"].values + 1j * ds["GIM"].values,
+         "rspec": ds["RRE"].values + 1j * ds["RIM"].values,
+         "pref": ds["PREF"].values, "gbin": ds["gbin"].values.astype(int),
+         "rbin": ds["rbin"].values.astype(int), "gwin": ds["GWIN"].values}
+    for k in _MWCS_SCALARS:
+        d[k] = float(ds["MW_" + k.upper()].values)
+    return d
+
+
 def xr_save_mwcs(root, lineage, step_name, station1, station2, components, mov_stack, taxis, dataset):
     """Save MWCS results to a NetCDF file.
 

@@ -195,6 +195,46 @@ Windows used:
   :math:`|\delta t/t|` ≤
   :confval:`mwcs_dtt.dtt_maxdtt`.
 
+**Decorrelated time steps** (:confval:`mwcs_dtt.dtt_pmax`, 0.05; 0: off).
+A current CCF that no longer resembles the reference (after a large
+earthquake, a broken sensor) has delays at random, and with short windows or
+little coherence smoothing enough of them pass the gates above to give a
+dv/v. The time step is kept only if the phases of all the windows of the lag
+window, at all frequencies, agree with one dt/t better than those of a
+current trace independent of the reference would: the score
+
+.. math::
+
+    Z(\epsilon) = \sum_j \sum_k \mathrm{Re}\,\gamma_{jk}\,
+    e^{-2\pi i f_k \epsilon t_j}, \qquad |\epsilon| \le \epsilon_{max},
+
+:math:`\gamma_{jk}` the coherency of window *j* at frequency :math:`f_k`
+(one per independent frequency, stored by :mod:`msnoise.s05_compute_mwcs`).
+Its null distribution is derived, not fitted: for a current trace of white
+noise, :math:`Z` is linear in its samples, so its variance follows from the
+reference spectrum of each window, the taper, the phase smoothing and the
+overlap of the windows, exactly
+(:func:`~msnoise.core.compute.mwcs_phase_pvalue`); only the normalisation
+by the measured power of the current window needs a first-order correction.
+The maximum of :math:`Z/\sigma_Z` over :math:`\epsilon` is tested with the
+Rice formula. Above ``dtt_pmax``, ``m``, ``em``, ``a``, ``ea``, ``m0``,
+``em0`` are NaN.
+
+Tests. Pure noise, :math:`p \le 0.05`: 2.5–6.2 % of the traces over
+0.1–1, 0.5–2 and 2–8 Hz, ``mwcs_wlen`` 6–30 s, ``mwcs_step`` 1–6 s, phase
+smoothing 1–10 bins, ``mwcs_coh_smoothing`` 0–15 (27 settings, 400 traces
+and 8 references each). Synthetics: SNR 0.5 kept 96–100 %, SNR ≥ 1 and
+noise-free 100 %, with unchanged values. Real data (2019, California,
+0.5–2 Hz, 10 pairs; after the M7.1 the daily stacks are decorrelated from
+the reference): every pre-event day with an MWCS dv/v kept (1-day and
+5-day stacks); 97 % (1-day) and 98 % (5-day) of the post-event days fail
+the test. Cost: about 1 ms per row (0.5–2 Hz, 12-s windows; 7 % of the MWCS
+step), up to 15 ms at 2–8 Hz with 30-s windows.
+
+The test assumes no clock error: a constant delay :math:`a` turns the phases
+by :math:`2\pi f a`, so a clock error of a sizeable fraction of a period can
+make a valid day fail.
+
 Kernel: :func:`msnoise.core.compute.mwcs_dtt_fit`.
 
 .. footbibliography::
@@ -207,7 +247,7 @@ import xarray as xr
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
 from .core.workflow import (resilient_worker, extend_days, labels_for_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
-from .core.io import xr_get_mwcs, xr_save_dtt
+from .core.io import xr_get_mwcs, xr_save_dtt, mwcs_phase_from_dataset
 from .core.compute import coda_lag_start, mwcs_dtt_fit, lag_sides
 from .core.rotation import components_with_rotated, is_rotated_only
 
@@ -317,6 +357,7 @@ def main(loglevel="INFO"):
                 MCOH = da.sel(keys="MCOH").values.copy()
                 tArray = da.coords["taxis"].values        # (taxis,)
                 times  = ds.coords["times"].values
+                phase = mwcs_phase_from_dataset(ds)
                 ds.close()  # release lazy file handle — all needed data is now in numpy
 
                 # ── Lag window + weighted regressions (core kernel) ──────
@@ -338,7 +379,9 @@ def main(loglevel="INFO"):
                     mincoh=params.mwcs_dtt.dtt_mincoh,
                     maxerr=maxerr_s,
                     maxdtt=params.mwcs_dtt.dtt_maxdtt,
-                    fit=params.mwcs_dtt.dtt_fit)
+                    fit=params.mwcs_dtt.dtt_fit,
+                    gamma=phase,
+                    pmax=float(getattr(params.mwcs_dtt, "dtt_pmax", 0.05) or 0))
                 good = fit["good"]
                 m_all, em_all = fit["m"], fit["em"]
                 a_all, ea_all = fit["a"], fit["ea"]

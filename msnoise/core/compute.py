@@ -16,6 +16,7 @@ __all__ = [
     "build_wct_dtt_dataset",
     "mwcs_windows",
     "mwcs_dtt_fit",
+    "mwcs_phase_pvalue",
 ]
 
 import logging
@@ -794,9 +795,170 @@ def mwcs_window_overlap(window_length, step):
     return float(F)
 
 
+def _band_power(a, win):
+    """Power spectrum *a* (last axis: the band bins) smoothed by *win*
+    within the band only: :math:`\\sum_j g_{k-j} a_j / \\sum_j g_{k-j}`
+    over the band bins (no smoothing: the band mean)."""
+    from scipy.ndimage import convolve1d
+    if win is None:
+        return np.broadcast_to(a.mean(axis=-1, keepdims=True), a.shape)
+    g = np.real(np.asarray(win))
+    num = convolve1d(a, g, axis=-1, mode="constant")
+    den = convolve1d(np.ones(a.shape[-1]), g, mode="constant")
+    return num / den
+
+
+def mwcs_null_power_factor(wl, padd, nbins, win=None):
+    """Factor :math:`c` of the null variance of the MWCS coherency for the
+    normalisation by the measured band-mean power :math:`\\bar P` of the
+    current window: to first order (delta method, Gaussian moments)
+    :math:`E[|X|^2/\\bar P] = c\\,E|X|^2/E\\bar P`,
+    :math:`c = 1 - \\mathrm{Cov}(|X|^2, \\bar P)/(E|X|^2\\,E\\bar P)
+    + \\mathrm{Var}\\,\\bar P/(E\\bar P)^2`, with the correlation :math:`\\tau`
+    of the FFT bins of the tapered window (*wl* samples, FFT length
+    *padd*), over the *nbins* band bins; *win*: the phase smoothing. Close to
+    1 (one over the number of independent frequencies of the band)."""
+    tp = cosine_taper(wl, 0.85)
+    A = sf.fft(tp ** 2, padd)
+    A = A / A[0]
+
+    def tau(d):
+        return A[np.asarray(d) % padd]
+    g = np.ones(1) if win is None else np.real(np.asarray(win))
+    h = (g.size - 1) // 2
+    ia = np.arange(g.size) - h
+    a1, a2 = np.meshgrid(ia, ia, indexing="ij")
+    ga = np.outer(g, g)
+    EX = np.sum(ga * np.abs(tau(a1 - a2)) ** 2)
+    kk = np.arange(nbins)
+    k1, k2 = np.meshgrid(kk, kk, indexing="ij")
+    vp = np.sum(np.abs(tau(k1 - k2)) ** 2) / nbins ** 2
+    cs = []
+    for k in (0, nbins // 2, nbins - 1):
+        ib = kk - k
+        cov = np.sum([np.sum(ga * np.conj(tau(a2 - a1)) * tau(b - a1) * tau(a2 - b))
+                      for b in ib]) / nbins
+        cs.append(1.0 - np.real(cov) / EX + vp)
+    return float(np.mean(cs))
+
+
+def mwcs_phase_pvalue(gd, taxis, tindex, maxdtt=0.02, full=False):
+    """p-value of the phase consistency of each row of MWCS windows: the
+    probability that a current trace independent of the reference agrees
+    as well with one dt/t in ``±maxdtt``.
+
+    *gd*: the dict of :func:`mwcs_windows` (``return_gamma=True``). Score:
+    the coherencies :math:`\\gamma_{jk} = X_{jk}/\\sqrt{P_{r,jk}\\bar P_{c,j}}`
+    of the windows *tindex* (every *q*-th band bin) projected on the phases
+    of one dt/t, :math:`Z(m) = \\sum_j \\sum_k \\mathrm{Re}\\,\\gamma_{jk}
+    e^{-2\\pi i f_k m t_j}`.
+
+    Null distribution, derived, conditional on the reference: for a
+    current trace of white noise, :math:`Z(m)` is linear in its samples,
+    :math:`Z = \\mathrm{Re}\\sum_n x_n \\Psi_n(m)` with
+    :math:`\\Psi_n = \\sum_j w_{n-s_j}\\Phi_{j,n-s_j}`, :math:`w` the taper
+    of window *j* (start :math:`s_j`), :math:`\\Phi_j` the inverse FFT of
+    :math:`c_{jp} = R_{jp}\\sum_k g_{k-p}\\,e^{-2\\pi i f_k m t_j}/
+    \\sqrt{P_{r,jk}}` (:math:`R` the FFT of the reference window,
+    :math:`g` the phase smoothing). So :math:`\\mathrm{Var}\\,Z =
+    \\frac{c}{2}\\sum_n|\\Psi_n|^2/\\sum w^2` exactly (window overlap,
+    bin correlation and the reference spectrum included), :math:`c` the
+    correction for the measured current power
+    (:func:`mwcs_null_power_factor`); likewise for :math:`Z'`. The maximum
+    :math:`u` of :math:`Z/\\sigma_Z` over :math:`|m| \\le` *maxdtt* is tested
+    with the Rice formula, :math:`p = Q(u) + \\frac{e^{-u^2/2}}{2\\pi}
+    \\int\\sqrt{\\lambda_2(m)}\\,dm`, :math:`\\lambda_2` the variance of
+    the derivative of :math:`Z/\\sigma_Z` (:math:`\\sigma_Z` and
+    :math:`\\lambda_2` on 33 values of :math:`m`, once per reference). No
+    fitted constant.
+    """
+    import math
+    G = np.asarray(gd["gamma"])
+    n_rows = G.shape[0]
+    p = np.full(n_rows, np.nan)
+    uu, ll = p.copy(), p.copy()
+    tindex = np.asarray(tindex, dtype=int)
+    if tindex.size == 0 or G.size == 0:
+        return (p, uu, ll) if full else p
+    wl, padd, st, df = int(gd["wl"]), int(gd["padd"]), int(gd["st"]), float(gd["df"])
+    kb = np.asarray(gd["gbin"], int)
+    rb = np.asarray(gd["rbin"], int)
+    g = np.real(np.asarray(gd["gwin"], float))
+    hh = (g.size - 1) // 2
+    R = np.asarray(gd["rspec"])
+    Pr = np.asarray(gd["pref"], float)
+    cfac = float(gd.get("cfac", 1.0))
+    v = 2 * np.pi * kb * df / padd
+    t = np.asarray(taxis, float)[tindex]
+    # smoothing of the reference bins into the stored bins: Gm[k, p] = g[k - p]
+    d = kb[:, None] - rb[None, :]
+    Gm = np.where(np.abs(d) <= hh, g[np.clip(d + hh, 0, g.size - 1)], 0.0)
+    tp = cosine_taper(wl, 0.85)
+    W2 = float(np.sum(tp ** 2))
+    Gs = G[:, tindex, :]
+    tmax = np.abs(t).max()
+    M = maxdtt or 0.5 / (v.min() / (2 * np.pi) * tmax)
+    step = 2 * np.pi / (16 * v.max() * tmax)
+    grid = np.arange(-M, M + step / 2, step)
+    ph = np.exp(-1j * v[None, None, :] * grid[:, None, None] * t[None, :, None])
+    starts = tindex * st
+    nabs = int(starts.max()) + wl
+    # null sd and Rice density on a coarse grid of m (they vary slowly
+    # with m); the same for all rows of a fixed reference
+    mc = np.linspace(-M, M, 33)
+    cache = {}
+
+    def null(r, okw):
+        key = (r if R.ndim == 3 else -1, okw.tobytes())
+        if key in cache:
+            return cache[key]
+        Rr = (R if R.ndim == 2 else R[r])[tindex][okw]       # (nw, nr)
+        Pw = (Pr if Pr.ndim == 2 else Pr[r])[tindex][okw]     # (nw, nb)
+        tw = t[okw]
+        sw = starts[okw]
+        sig, rl = [], []
+        for m in mc:
+            al = np.exp(-1j * v[None, :] * m * tw[:, None]) / np.sqrt(np.maximum(Pw, 1e-300))
+            T = np.zeros((2, nabs), complex)
+            for X, row in ((al, 0), (al * (-1j * v[None, :] * tw[:, None]), 1)):
+                c = Rr * (X @ Gm)                              # (nw, nr)
+                Cf = np.zeros((c.shape[0], padd), complex)
+                np.add.at(Cf, (slice(None), rb % padd), c)
+                Phi = sf.ifft(Cf, axis=-1)[:, :wl] * padd * tp[None, :]
+                for jj, s0 in enumerate(sw):
+                    T[row, s0:s0 + wl] += Phi[jj]
+            vz = 0.5 * cfac * np.sum(np.abs(T[0]) ** 2) / W2
+            vzz = 0.5 * cfac * np.sum(np.abs(T[1]) ** 2) / W2
+            cz = 0.5 * cfac * np.real(np.sum(T[0] * np.conj(T[1]))) / W2
+            sig.append(math.sqrt(max(vz, 1e-300)))
+            rl.append(math.sqrt(max(vzz * vz - cz * cz, 0.0)) / max(vz, 1e-300))
+        sig, rl = np.array(sig), np.array(rl)
+        # expected upcrossings of u by Z/sigma over the range: e^{-u²/2}/2π ∫ sqrt(λ2) dm
+        cache[key] = (sig, np.trapezoid(rl, mc) / (2 * np.pi))
+        return cache[key]
+
+    for r in range(n_rows):
+        gr = Gs[r]
+        okw = np.isfinite(gr).all(axis=1) & (np.abs(gr).sum(axis=1) > 0)
+        if not okw.any():
+            continue
+        gr = np.where(okw[:, None], gr, 0)
+        sig, nrice = null(r, okw)
+        if not np.all(sig > 0):
+            continue
+        Y = np.real(np.einsum("gwk,wk->g", ph, gr)) / np.interp(grid, mc, sig)
+        i = int(np.argmax(Y))
+        fine = np.linspace(max(grid[i] - step, -M), min(grid[i] + step, M), 9)
+        phf = np.exp(-1j * v[None, None, :] * fine[:, None, None] * t[None, :, None])
+        u = float(np.max(np.real(np.einsum("gwk,wk->g", phf, gr)) / np.interp(fine, mc, sig)))
+        uu[r], ll[r] = u, nrice
+        p[r] = min(1.0, 0.5 * math.erfc(u / math.sqrt(2)) + nrice * math.exp(-u * u / 2))
+    return (p, uu, ll) if full else p
+
+
 def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
                  window_length, step, smoothing_half_win=5, coh_smoothing=7,
-                 delay="coherent", effective_time=True):
+                 delay="coherent", effective_time=True, return_gamma=False):
     """MWCS of many current traces at once: the kernel of the ``mwcs`` step.
 
     Same measurement as :func:`mwcs` (which calls this function with one
@@ -819,6 +981,15 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         delay (s), its error and the mean coherence, each
         ``(n_times, n_windows)``. A window with no coherent bin (e.g. only
         zeros) gives ``M = E = NaN`` and ``MCOH = 0``.
+    :param return_gamma: Also return a dict for the phase test of
+        :func:`mwcs_dtt_fit` (:func:`mwcs_phase_pvalue`): ``gamma``, the
+        coherency :math:`X/\\sqrt{P_r \\bar P_c}` of each window
+        ``(n_times, n_windows, n_bins)`` at every *q*-th band bin
+        (*q* = ``padd // wl``: one per independent frequency or more;
+        ``gbin``, ``gfreq``), the reference spectrum of each window
+        (``rspec``, bins ``rbin``: the band and the smoothing margin) and
+        power (``pref``), the smoothing ``gwin``, ``wl``, ``padd``, ``st``,
+        ``df`` and ``cfac`` (:func:`mwcs_null_power_factor`).
 
     The delay of a window is that of the lags where its energy is, not of
     its centre: in a coda, the energy within a window is uneven (on
@@ -884,6 +1055,10 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         gidx = np.r_[np.arange(nfg - mg, nfg), np.arange(0, mg + 1)]
         grid = np.arange(-mg, mg + 1) / (nfg * df_bin)
     out_t, out_m, out_e, out_c = [], [], [], []
+    q = max(1, padd // wl)
+    out_g, out_r, out_p = [], [], []
+    _hh = (len(win) - 1) // 2 if win is not None else 0
+    rbin = np.arange(index_range[0] - _hh, index_range[-1] + _hh + 1)
     count = 0
     start = 0
     while start + wl <= cur.shape[1]:
@@ -959,6 +1134,17 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
         out_m.append(m)                 # slope of phi(2πf): the delay (s)
         out_e.append(e)
         out_c.append(mcoh)
+        if return_gamma:
+            # reference power smoothed inside the band only (normalised
+            # convolution: the band-passed spectrum falls off outside it);
+            # current: band mean (white within the band on the null)
+            pr = _band_power(np.abs(fref[..., i0:i1 + 1]) ** 2, win_c)[..., ::q]
+            pcm = np.mean(np.abs(fcur[..., i0:i1 + 1]) ** 2, axis=-1)
+            den = np.sqrt(np.maximum(np.atleast_2d(pr) * pcm[:, None], 0.0))
+            gam = np.divide(Xr[:, ::q], den, out=np.zeros(den.shape, complex), where=den > 0)
+            out_g.append(gam.astype(np.complex64))
+            out_r.append(fref[..., rbin % padd].astype(np.complex64))
+            out_p.append(pr.astype(np.float32))
         count += 1
         start += st
     used = (count - 1) * st + wl if count else 0
@@ -993,6 +1179,22 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
             ok[bad_t] = ok[bad_t + 1] = False
             t_new = np.where(ok, teff, tc)
         tc = t_new
+    if return_gamma:
+        Gm = (np.transpose(np.array(out_g), (1, 0, 2)) if out_g
+              else np.zeros((cur.shape[0], 0, 0), np.complex64))
+        if bad.any() and Gm.size:
+            Gm[bad] = np.nan
+        two = ref.ndim == 2
+        Rs = np.array(out_r)                  # (nw, nr) or (nw, rows, nr)
+        Ps = np.array(out_p)
+        if two:
+            Rs, Ps = np.transpose(Rs, (1, 0, 2)), np.transpose(Ps, (1, 0, 2))
+        extra = dict(gamma=Gm, gbin=index_range[::q], gfreq=freq_vec[index_range][::q],
+                     rbin=rbin, rspec=Rs, pref=Ps,
+                     gwin=(np.real(win) if win is not None else np.ones(1)),
+                     wl=wl, padd=padd, st=st, df=float(df),
+                     cfac=mwcs_null_power_factor(wl, padd, len(index_range), win))
+        return tc, M, E, C, extra
     return tc, M, E, C
 
 
@@ -1139,7 +1341,8 @@ def lag_sides(sides, station1, station2, components):
 
 
 def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
-                 mincoh=0.65, maxerr=0.1, maxdtt=0.1, fit="huber", huber_iter=10):
+                 mincoh=0.65, maxerr=0.1, maxdtt=0.1, fit="huber", huber_iter=10,
+                 gamma=None, pmax=0.05):
     """dt/t of each row from MWCS delays: the kernel of the ``mwcs_dtt`` step.
 
     1. **Lag window**: keep the MWCS windows (centres *taxis*, length
@@ -1164,7 +1367,14 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     :returns: dict of ``(n_times,)`` arrays: ``m, em, a, ea, m0, em0, mcoh``
         and ``good`` (at least 2 valid windows), plus ``tindex`` (windows in
         the lag window) and ``valid`` (``(n_times, n_windows)`` mask used).
-        dt/t = ``m`` (dv/v = ``-m``).
+        dt/t = ``m`` (dv/v = ``-m``), and ``p``, the p-value of the phase
+        test (NaN without *gamma*).
+    :param gamma: the dict of :func:`mwcs_windows` (``return_gamma=True``):
+        the phase test.
+    :param pmax: Rows whose phases (windows of the lag window, all bins)
+        agree with one dt/t within *maxdtt* no better than a current trace
+        independent of the reference would, at this p-value
+        (:func:`mwcs_phase_pvalue`), are NaN; 0 or ``None``: no test.
     """
     M = np.array(M, dtype=float)
     EM = np.array(EM, dtype=float)
@@ -1257,6 +1467,15 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     a, ea = np.where(few1, np.nan, a), np.where(few1, np.nan, ea)
     good = ~few0
 
+    # phase test: a current trace decorrelated from the reference
+    p = np.full(n_times, np.nan)
+    if gamma is not None and pmax and len(tindex):
+        p = mwcs_phase_pvalue(gamma, tArray, tindex, maxdtt)
+        dec = np.isfinite(p) & (p > pmax)
+        for arr in (m0, em0, m, em, a, ea):
+            arr[dec] = np.nan
+        good = good & ~dec
+
     if len(tindex):
         coh_sum = MCOH[:, tindex].sum(axis=1)
         coh_cnt = np.maximum((MCOH[:, tindex] != 0).sum(axis=1), 1)
@@ -1264,7 +1483,7 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     else:
         mcoh = np.zeros(n_times)
     return {"m": m, "em": em, "a": a, "ea": ea, "m0": m0, "em0": em0,
-            "mcoh": mcoh, "good": good, "tindex": tindex, "valid": valid}
+            "mcoh": mcoh, "good": good, "tindex": tindex, "valid": valid, "p": p}
 
 def coda_lag_start(mode, minlag, v=None, dist=0.0) -> float:
     """Start of the coda (lag) window, in s, shared by MWCS, stretching
