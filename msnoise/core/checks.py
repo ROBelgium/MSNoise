@@ -535,10 +535,10 @@ def _rule_wavelet(p, names, ctx):
         # phase wrap: the WCT delay is the phase / (2 pi f), unambiguous while
         # |dt| = |dv/v| t < 1 / (2 f): at the highest frequency and the end of
         # its lag window, larger dv/v wrap and are measured wrong
-        # (the phasor fit, the default, has no such limit)
+        # (the phasor fit, used by the default auto, handles it)
         fmax = _f(wd, "wct_dtt_freqmax")
-        wfit = str(_s(wd, "wct_fit", "phasor")).lower()
-        if fmax and cyc and minlag is not None and wfit != "phasor":
+        wfit = str(_s(wd, "wct_fit", "auto")).lower()
+        if fmax and cyc and minlag is not None and wfit not in ("phasor", "auto"):
             dmax = 0.0
             v = _f(wd, "wct_v")
             if str(_s(wd, "wct_lag", "static")).lower() == "dynamic" and v and ctx.get("distances"):

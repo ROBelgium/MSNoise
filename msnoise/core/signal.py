@@ -470,7 +470,11 @@ def smoothCFS(cfs, scales, dt, ns, nt):
     """
     import scipy.fft as sf
     N = cfs.shape[1]
-    npad = sf.next_fast_len(N, real=True)
+    # zero padding beyond 4 standard deviations of the widest Gaussian: the
+    # FFT convolution must not wrap one end of the lag axis onto the other
+    # (it mixed +maxlag into -maxlag, where the delays have opposite signs)
+    sig_max = np.sqrt(2.0 * float(nt)) * float(np.max(scales)) / dt
+    npad = sf.next_fast_len(int(N + 4 * sig_max) + 1, real=True)
     omega = np.arange(1, np.trunc(npad / 2) + 1, 1).tolist()
     omega = np.array(omega) * ((2 * np.pi) / npad)
     omega_save = -omega[int(np.trunc((npad - 1) / 2)) - 1:0:-1]
@@ -874,18 +878,24 @@ def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10):
 
 
 def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
-                    newton_iter=8):
+                    coh=None, newton_iter=8):
     """Slope of the delays *y* (s) against *t* at frequency *f*, fitted on the
     phase circle: maximise :math:`J(m) = \\sum w^2 \\cos 2\\pi f (y - m t)`
-    over :math:`|m| \\le` *maxdtt*. No wrap limit: a delay beyond half a
-    period, wrapped by the WCT, still fits.
+    over :math:`|m| \\le` *maxdtt*. A delay beyond half a period, wrapped by
+    the WCT, still fits, as long as the coherence holds (a delay of more
+    than 1–2 periods decorrelates the waveforms).
 
     Two candidates: the maximum nearest *m_start* (Newton from it; the
     straight-line estimate) and the global one (grid, 8 steps per wrap, then
     Newton). The global one is kept only if :math:`J` is higher by more than
-    *z_jump* noise standard deviations, :math:`\\sqrt{\\sum w^4/2}` times
-    *infl* (correlated samples): at low coherence noise makes many maxima of
-    similar height, the straight-line one is the safe choice there.
+    *z_jump* noise standard deviations of the difference,
+    :math:`\\sqrt{\\sum w^4}` times *infl* (correlated samples): at low
+    coherence noise makes many maxima of similar height, the straight-line
+    one is the safe choice there. *z_jump* = 1 is empirical (synthetics and
+    one dataset). NaN when the maximum is within one grid step of
+    ±*maxdtt*, or when the mean cosine of the residual phases is below half
+    the mean :math:`\\sqrt{R^2}` of *coh* (an alias of a dv/v beyond
+    *maxdtt*).
     Returns ``(slope, sandwich standard error)``."""
     k2 = w ** 2
     om = 2 * np.pi * f
@@ -915,7 +925,19 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
     grid = np.arange(-maxdtt, maxdtt + step / 2, step)
     m_g = newton(float(grid[np.argmax(J(grid))]))
     j_loc, j_g = J(m_loc)[0], J(m_g)[0]
-    m = m_g if j_g - j_loc > z_jump * infl * np.sqrt(np.sum(k2 ** 2) / 2) else m_loc
+    # difference of two sums, each with noise sd sqrt(sum w^4 / 2) * infl
+    m = m_g if j_g - j_loc > z_jump * infl * np.sqrt(np.sum(k2 ** 2)) else m_loc
+    if abs(m) > maxdtt - min(step, 0.1 * maxdtt):
+        # on the bound of the search: beyond maxdtt, or no maximum inside
+        return np.nan, np.nan
+    if coh is not None:
+        # the residual phases must agree as well as the coherence says: a
+        # dv/v beyond maxdtt leaves an alias maximum inside the range whose
+        # residuals drift across the window (mean cosine far below sqrt(R²))
+        r_fit = J(m)[0] / np.sum(k2)
+        r_exp = np.sum(k2 * np.sqrt(np.clip(coh, 0, 1))) / np.sum(k2)
+        if r_fit < 0.5 * r_exp:
+            return np.nan, np.nan
     r = om * (y - m * t)
     H = np.sum(k2 * np.cos(r) * (om * t) ** 2)
     if H <= 0:
@@ -928,7 +950,7 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
 
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
-                    freqmax=2.0, sides="both", nt=0.25, fit="phasor"):
+                    freqmax=2.0, sides="both", nt=0.25, fit="auto"):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
@@ -954,7 +976,9 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     :param freqmin: Lower frequency bound for regression.
     :param freqmax: Upper frequency bound for regression.
     :param nt: Time smoothing of the WCT (``wavelet.wct_nt``), for the error.
-    :param fit: ``"phasor"`` (default): fit on the phase circle (below);
+    :param fit: ``"auto"`` (default): ``"phasor"`` at the frequencies where a
+        delay within *maxdtt* can wrap (``maxdtt · t_max · f ≥ 0.5``),
+        ``"huber"`` elsewhere; ``"phasor"``: fit on the phase circle (below);
         ``"huber"``: robust straight-line fit (Huber IRLS, sandwich error);
         ``"ls"``: weighted least squares.
 
@@ -966,12 +990,13 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     candidates: the maximum nearest the Huber fit of the unwrapped points
     (Newton from it) and the global one (grid, 8 steps per wrap, then
     Newton); the global one is kept only if it is higher by more than the
-    noise of the sum. No wrap limit; *maxdtt* bounds the search instead of
-    rejecting points. 2–8 Hz synthetics, 60-period window: dv/v of 1–2 %
-    recovered at 0.97–1.00 (straight-line fits: ~0). Injection into
-    Ridgecrest 1-day CC stacks: 0.97 (Huber 0.89). The global search alone
-    jumped to wrong lobes at low coherence there (0.72). Error: sandwich
-    (score scatter over curvature).
+    noise of the difference. *maxdtt* bounds the search instead of
+    rejecting points; a maximum on the bound, or residual phases that agree
+    much worse than the coherence says (an alias of a dv/v beyond *maxdtt*),
+    give NaN. Tested on synthetics (2–8 Hz, 60-period window: dv/v of 1 %
+    recovered at 0.98–1.00, straight-line fits ~0) and one dataset (dv/v
+    injected into Ridgecrest 1-day CC stacks, 0.5–2 Hz: 0.98, Huber 0.89).
+    Error: sandwich (score scatter over curvature).
 
     **Weights.** :math:`w = a \\sqrt{R^2/(1-R^2)}`: the log-amplitude weight
     :math:`a` of :footcite:t:`Mao2020` (min-max normalised) times a coherence
@@ -1045,7 +1070,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     # biasing dt/t (and hence dv/v) towards one sign.
     with np.errstate(invalid="ignore"):          # NaN coherence/delay: rejected
         reject = ~(Wcoh >= mincoh)
-        if maxdtt and fit != "phasor":
+        if maxdtt and fit not in ("phasor", "auto"):
             # |dt/t| per point; the lag axis is the last one of delta_t
             reject = reject | ~(np.abs(delta_t)
                                 <= maxdtt * np.abs(np.asarray(tvec))[None, :])
@@ -1073,19 +1098,30 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
             # as degrees of freedom and shrink em
             sel = tindex[w[tindex] > 0]
             if nzc_perc >= min_nonzero and len(sel) > 2:
-                if fit == "phasor":
+                tt_, yy_ = np.asarray(tvec, float)[sel], delta_t[ifreq][sel]
+                # auto: the phase fit only where a delay within maxdtt can
+                # wrap (|dt| > half a period), Huber elsewhere
+                fit_f = fit
+                if fit == "auto":
+                    fit_f = ("phasor" if not maxdtt or
+                             maxdtt * np.max(np.abs(tt_)) * freqs[ifreq] >= 0.5
+                             else "huber")
+                # points within maxdtt (the straight-line fits use only these)
+                ok_ = (np.abs(yy_) <= maxdtt * np.abs(tt_)) if maxdtt \
+                    else np.ones(tt_.size, dtype=bool)
+                if fit_f == "phasor":
                     # start: the Huber fit of the points that do not wrap
-                    tt_, yy_ = np.asarray(tvec, float)[sel], delta_t[ifreq][sel]
-                    ok_ = (np.abs(yy_) <= maxdtt * np.abs(tt_)) if maxdtt else slice(None)
                     m0 = (_wct_fit_slope(tt_[ok_], yy_[ok_], w[sel][ok_], "huber")[0]
                           if np.count_nonzero(ok_) > 2 else 0.0)
                     tau = WCT_TAU_PERIODS * np.sqrt(1.0 + 4.0 * float(nt)) / freqs[ifreq]
                     m, em = _wct_fit_phasor(tt_, yy_, w[sel], freqs[ifreq], maxdtt,
                                             m_start=m0,
-                                            infl=np.sqrt(min(tau * fs_t, float(len(sel)))))
+                                            infl=np.sqrt(min(tau * fs_t, float(len(sel)))),
+                                            coh=np.real(np.asarray(Wcoh[ifreq]))[sel])
+                elif np.count_nonzero(ok_) > 2:
+                    m, em = _wct_fit_slope(tt_[ok_], yy_[ok_], w[sel][ok_], fit_f)
                 else:
-                    m, em = _wct_fit_slope(np.asarray(tvec, float)[sel],
-                                           delta_t[ifreq][sel], w[sel], fit)
+                    m, em = np.nan, np.nan
                 if not np.isfinite(em):
                     problematic_freqs.append(freqs[ifreq])
                 # correlated samples: n fitted, n / (tau fs) independent

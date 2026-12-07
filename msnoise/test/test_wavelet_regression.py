@@ -460,6 +460,26 @@ class TestWctDttScience:
         assert abs(d[0] - dtt) < 3 * e[0] and e[0] < 1e-3
         dh, _, _ = compute_wct_dtt(f, taxis, A, C, delta, fit="huber", **kw)
         assert abs(dh[0] - dtt) > 0.3 * dtt
+        # beyond the search range: NaN, not a value on the bound
+        kw["maxdtt"] = 0.005
+        d2, e2, _ = compute_wct_dtt(f, taxis, A, C, delta, fit="phasor", **kw)
+        assert np.isnan(d2[0]) and np.isnan(e2[0])
+
+    def test_smoothing_does_not_wrap_the_lag_axis(self):
+        """Time smoothing is not circular: the delay near +maxlag is not
+        mixed with the opposite one near -maxlag."""
+        from ..core.signal import xwt
+        from msnoise.demo import synth
+        fs = 20.0
+        taxis = np.arange(-120, 120 + 1 / fs, 1 / fs)
+        g = synth.greens_function(taxis, band=(0.1, 1.0), distance=10,
+                                  velocity=1, decay=200, seed=3)
+        c = synth.stretch(g, taxis, -0.2)
+        _, _, _, coh, dt, fr, _ = xwt(g / abs(g).max(), c / abs(c).max(), fs,
+                                      0.6, 0.25, 12, 0.1, 1.0)
+        i = np.argmin(abs(fr - 0.2))
+        j = np.argmin(abs(taxis - 110))
+        assert dt[i, j] == pytest.approx(0.002 * 110, rel=0.2)
 
     def test_does_not_mutate_the_delay_array(self):
         from ..core.signal import compute_wct_dtt

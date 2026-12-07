@@ -245,10 +245,10 @@ fig.tight_layout()
 The delay is a phase: it is unambiguous only while
 $|\delta t| = |dv/v|\, t < 1/(2f)$. At 1 Hz and 20 s of lag that is
 2.5 %; at 8 Hz and 15 s, 0.4 %. Beyond, the delays wrap and a straight-line
-fit (`wct_fit = huber` or `ls`) is pulled towards zero. The default fit,
-`wct_fit = phasor`, fits on the phase circle (maximises
+fit (`wct_fit = huber` or `ls`) is pulled towards zero. The default,
+`wct_fit = auto`, fits on the phase circle where delays can wrap (maximises
 $\sum w^2 \cos 2\pi f(\delta t - \epsilon t)$ over $|\epsilon| \le$
-`wct_maxdtt`) and has no such limit. Below, dv/v = 3 % over a 40-period
+`wct_maxdtt`), until the delay is so large that the waveforms decorrelate. Below, dv/v = 3 % over a 40-period
 window (`wct_codacycles = 40`):
 """
 
@@ -256,7 +256,7 @@ window (`wct_codacycles = 40`):
 cur3 = synth.add_noise(synth.stretch(ref, taxis, 3.0), taxis, 4.0,
                        window=(lag0, lag0 + 30), seed=1)
 fig, ax = plt.subplots(figsize=(8, 3))
-for fit in ["phasor", "huber"]:
+for fit in ["auto", "huber"]:
     p3 = AttribDict(wavelet_dtt=AttribDict(dict(pdt.wavelet_dtt, wct_fit=fit,
                                                 wct_maxdtt=0.05,
                                                 wct_codacycles=40)), wavelet=pw)
