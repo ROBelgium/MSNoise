@@ -1242,8 +1242,14 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
 
     # WCT-specific params
     if parent_category == "wavelet_dtt":
-        wct_freqmin  = params.category_layer.dvv_freqmin
-        wct_freqmax  = params.category_layer.dvv_freqmax
+        # Empty dvv band: the band of the WCT dt/t step
+        _wd = getattr(params, "wavelet_dtt", None)
+        wct_freqmin  = getattr(params.category_layer, "dvv_freqmin", None)
+        wct_freqmax  = getattr(params.category_layer, "dvv_freqmax", None)
+        if wct_freqmin in (None, ""):
+            wct_freqmin = float(_wd.wct_dtt_freqmin)
+        if wct_freqmax in (None, ""):
+            wct_freqmax = float(_wd.wct_dtt_freqmax)
         wct_freq_agg = str(params.category_layer.dvv_freq_agg)
 
     # ── 1. Collect per-pair 1-D time series ─────────────────────────────

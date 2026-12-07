@@ -460,6 +460,22 @@ def create_project_from_yaml(session, yaml_path):
         step_by_yaml_key[yaml_key] = step
         created_steps.append(f"{category}_{set_number}")
 
+    # A refstack after a filter only also needs the stack(s) of that filter
+    # (lineage …/stack_N/refstack_M/…, as msnoise db init builds it).
+    _cat_of = {k: c for k, c, _s, _a, _o in entries}
+    for yaml_key, cat, _sn, after_list, _overrides in entries:
+        if cat != "refstack" or any(_cat_of.get(p) == "stack" for p in after_list):
+            continue
+        filters = [p for p in after_list if _cat_of.get(p) == "filter"]
+        stacks = [k for k, c, _s, a, _o in entries
+                  if c == "stack" and set(a) & set(filters)]
+        if stacks:
+            after_list.extend(stacks)
+            w = (f"{yaml_key!r}: linked after {', '.join(stacks)} too "
+                 f"(a reference is computed for the moving stacks of its filter).")
+            warnings.append(w)
+            logger.info(w)
+
     # Pass 2: create links from after declarations.
     for yaml_key, _cat, _sn, after_list, _overrides in entries:
         if yaml_key not in step_by_yaml_key:
@@ -865,7 +881,8 @@ def _check_components_and_rates(name, value):
 def _validate_config_row(row, raw):
     """Return the string to store for config *row* given user input *raw*.
 
-    ``None`` or ``"NULL"`` clears the value (stored as an empty string).
+    ``None`` or ``"NULL"`` clears the value (stored as an empty string), as
+    does an empty string for a parameter whose default is empty.
     Booleans are normalised to ``Y``/``N``; other types are checked with
     :func:`_cast_config_value` and against ``possible_values`` when the
     parameter declares them.
@@ -873,6 +890,8 @@ def _validate_config_row(row, raw):
     :raises ValueError: when *raw* is not valid for the parameter.
     """
     if raw is None or str(raw).strip().upper() == "NULL":
+        return ""
+    if str(raw).strip() == "" and not (getattr(row, "default_value", None) or ""):
         return ""
     ptype = (row.param_type or "str").lower()
     value = _cast_config_value(row.name, str(raw).strip() if ptype != "str"

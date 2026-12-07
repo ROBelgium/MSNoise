@@ -75,7 +75,8 @@ How it works
 (:confval:`mwcs_dtt_dvv.dvv_cc_value` …); stretching: ``Delta − 1``; wavelet:
 mean or median (:confval:`wavelet_dtt_dvv.dvv_freq_agg`) of the dv/v between
 :confval:`wavelet_dtt_dvv.dvv_freqmin` and
-:confval:`wavelet_dtt_dvv.dvv_freqmax`. Values with quality below
+:confval:`wavelet_dtt_dvv.dvv_freqmax` (empty by default: the band of the
+WCT dt/t step). Values with quality below
 :confval:`mwcs_dtt_dvv.dvv_quality_min` (coherence or correlation coefficient)
 are left out.
 

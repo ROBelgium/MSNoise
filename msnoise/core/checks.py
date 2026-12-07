@@ -1209,6 +1209,17 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
                                             max_paths=max_paths)
         except Exception:
             continue
+        if not paths and not only_steps:
+            k = ("workflow.no_lineage", s.step_name)
+            if k not in seen:
+                seen.add(k)
+                issues.append(Issue(
+                    "warning", "workflow.no_lineage",
+                    f"{s.step_name}: no valid lineage reaches this step, its "
+                    f"parameters are not checked (missing link, e.g. stack → refstack?).",
+                    "Link the steps as msnoise db init does (msnoise admin, Workflow).",
+                    (s.step_name,), ()))
+            continue
         # prefer lineages through a stack step (refstack has two parents)
         paths = sorted(paths, key=lambda pth: -sum(1 for x in pth if x.category == "stack"))
         for path in paths:
