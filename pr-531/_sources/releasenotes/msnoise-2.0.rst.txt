@@ -158,10 +158,10 @@ Step: :mod:`msnoise.s02_preprocessing`.
 - Data sources (``DataSource`` table): each station reads from a local
   archive (SDS or other structures) or from an FDSN/EIDA service (with
   authentication). Local and remote stations can be mixed in one project.
-- **IMPACT** — sub-sample alignment of misaligned chunks: no more
-  per-chunk demean, detrend and taper before the shift. They left offset
-  steps and amplitude notches at every join.
-- **IMPACT** — Lanczos resampling uses 20 lobes (was 1: about 13 % error
+- Sub-sample alignment of misaligned chunks: no more per-chunk demean,
+  detrend and taper before the shift. They left offset steps and
+  amplitude notches at every join.
+- Lanczos resampling uses 20 lobes (was 1: about 13 % error
   and aliases when going from 50 to 20 Hz).
 - MULTIPLEX archives are read again (the station filter compared
   ``NET.STA`` with ``NET.STA.LOC``).
@@ -553,7 +553,9 @@ Modules and classes:
 - ``LayeredParams`` → ``MSNoiseParams``
 
 Commands: the 1.x names print the 2.x command to use (see
-:doc:`../migration_1x`).
+:doc:`../migration_1x`). ``msnoise config set name=value`` (1.x form) is
+removed: use ``msnoise config set NAME VALUE``, where NAME is ``name``,
+``category.name`` or ``category.N.name``.
 
 
 Contributors
