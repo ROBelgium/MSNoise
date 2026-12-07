@@ -78,7 +78,7 @@ frequency: 5 periods at 2 Hz is 2.5 s of coda. On synthetic correlations
 that of MWCS on the same data, and the errors 0.5–0.8 of the scatter. With
 30 s the scatter is that of MWCS (1.2 times at 0.5–2 Hz) and the errors
 0.8–1.2 of the scatter. A long window at high frequency means larger
-delays in periods: the phase-circle fit (``wct_fit = auto``) handles them
+delays in periods: the phase-circle fit (``wct_fit = phasor``) handles them
 up to about one period. The fit uses the effective lags :math:`t/\kappa`
 (``KAPPA``, :mod:`msnoise.s08_compute_wct`): ``WXdt`` keeps its
 :math:`1/f` wrap period.
@@ -101,10 +101,19 @@ the straight-line fits, where :math:`|\delta t| > \epsilon_{max} |t|`,
 **Fit on the phase circle.** The WCT delay is a phase,
 :math:`\delta t = \phi / 2\pi f`, known modulo one period: it wraps once
 :math:`|dv/v|\, t > 1/(2f)` (high frequencies, late lags, large changes).
-With :confval:`wavelet_dtt.wct_fit` = ``auto`` (default) this fit is used
-at the frequencies where a delay within :math:`\epsilon_{max}` can wrap
-(:math:`\epsilon_{max}\, t_{max} f \ge 0.5`), the Huber fit below
-elsewhere; ``phasor`` uses it everywhere. dt/t maximises
+With :confval:`wavelet_dtt.wct_fit` = ``phasor`` (default) this fit is
+used at every frequency; ``auto`` uses it only where a delay within
+:math:`\epsilon_{max}` can wrap (:math:`\epsilon_{max}\, t_{max} f \ge
+0.5`), the Huber fit below elsewhere.
+
+Noise wraps phases too: at low coherence some phases cross :math:`\pm\pi`,
+and a straight-line fit of the wrapped delays is pulled towards zero. On
+synthetics at 0.1–1 Hz, SNR 1 (three coda realisations, 200 traces each),
+the Huber fit recovered 0.75–0.84 of the dv/v, this fit 0.87–0.88; at SNR
+0.5, 0.48–0.55 against 0.61–0.64, with the same scatter. At SNR 2 and above
+both agree. On real 1-day stacks with a known dv/v added (0.5–2 Hz) it
+recovered 0.99, Huber 0.88. Some attenuation remains at low SNR (MWCS:
+about 0.9 at SNR 1). dt/t maximises
 
 .. math::
 

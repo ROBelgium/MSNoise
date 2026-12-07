@@ -110,12 +110,13 @@ Highlights
   NaN, and a NaN window no longer turns the whole dt/t row into NaN. New
   check ``mwcs.bandwidth``: (freqmax − freqmin) × mwcs_wlen < 3.
 - **WCT fit on the phase circle** (IMPACT on WCT results;
-  ``wct_fit = auto``, the default): where a delay within ``wct_maxdtt`` can
-  exceed half a period, dt/t maximises the von Mises likelihood of the
-  phases (from the Huber fit; a distant maximum only when clearly higher;
-  NaN on the bound or for an alias), so wrapped delays no longer pull dv/v
-  to zero. Huber elsewhere. Synthetics 2–8 Hz, 60-period window, dv/v 1 %:
-  0.98–1.00 (Huber ~0).
+  ``wct_fit = phasor``, the default): dt/t maximises the von Mises
+  likelihood of the phases (from the Huber fit; a distant maximum only when
+  clearly higher; NaN on the bound or for an alias), so delays wrapped by a
+  large dv/v or by noise no longer pull dv/v to zero. Synthetics 2–8 Hz,
+  60-period window, dv/v 1 %: 0.98–1.00 (Huber ~0); 0.1–1 Hz at SNR 1:
+  0.87–0.88 (Huber 0.75–0.84). ``auto`` keeps Huber where a delay within
+  ``wct_maxdtt`` cannot wrap.
   The ``wavelet_dtt.wrap`` check applies to ``huber``/``ls`` only. The WCT
   time smoothing no longer wraps +maxlag onto −maxlag (zero padding).
 - **WCT lag window in seconds** (IMPACT on WCT results): new

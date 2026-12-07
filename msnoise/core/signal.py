@@ -1039,7 +1039,7 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
 
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
-                    freqmax=2.0, sides="both", nt=0.25, fit="auto", width=0.0,
+                    freqmax=2.0, sides="both", nt=0.25, fit="phasor", width=0.0,
                     kappa=None):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
@@ -1201,6 +1201,8 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
                 # auto: the phase fit only where a delay within maxdtt can
                 # wrap (|dt| > half a period), Huber elsewhere
                 fit_f = fit
+                if fit == "phasor" and not maxdtt:
+                    fit_f = "huber"     # no search range: straight line
                 if fit == "auto":
                     fit_f = ("phasor" if maxdtt and
                              maxdtt * np.max(np.abs(tt_)) * freqs[ifreq] >= 0.5

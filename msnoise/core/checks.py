@@ -539,7 +539,7 @@ def _rule_wavelet(p, names, ctx):
         # its lag window, larger dv/v wrap and are measured wrong
         # (the phasor fit, used by the default auto, handles it)
         fmax = _f(wd, "wct_dtt_freqmax")
-        wfit = str(_s(wd, "wct_fit", "auto")).lower()
+        wfit = str(_s(wd, "wct_fit", "phasor")).lower()
         if fmax and cyc and minlag is not None and wfit not in ("phasor", "auto"):
             dmax = 0.0
             v = _f(wd, "wct_v")
