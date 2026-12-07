@@ -267,7 +267,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">mwcs.bandwidth</span></code></dt><dd><ul class="simple">
-<li><p><strong>warning</strong> — Band …–… Hz × mwcs_wlen … s = … independent frequencies: the coherence of pure noise often passes dtt_mincoh, the errors are too small and dv/v is underestimated (0.6–0.7 on synthetics below 2). <em>Fix:</em> Use mwcs_wlen ≥ … s or a wider band.</p></li>
+<li><p><strong>error / warning</strong> — Band …–… Hz × mwcs_wlen … s = … independent frequencies per window: the window delays skip cycles, dv/v is a fraction of the true one (0.15–0.8 on synthetics below 2.5) and its errors are 1.5–20× too small. / dv/v is underestimated at low SNR (0.75–0.95 on synthetics at 3–4.5, SNR 1–3; 0.95–1 from 5). <em>Fix:</em> Use mwcs_wlen ≥ … s or a wider band.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">mwcs.step</span></code></dt><dd><ul class="simple">
@@ -544,7 +544,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 22:24.
+      <span class="lastupdated">Last updated on 2026-12-07 22:37.
       </span></p>
   </div>
 
