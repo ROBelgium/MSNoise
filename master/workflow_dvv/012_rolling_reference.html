@@ -287,22 +287,25 @@ noise and smoothing, deconvolution, and the waveform-level check.</p>
 </section>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.rolling_ref_operator">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">rolling_ref_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.rolling_ref_operator" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">rolling_ref_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.rolling_ref_operator" title="Link to this definition"></a></dt>
 <dd><p>Matrix <code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">-</span> <span class="pre">K_ref</span></code> of the rolling reference on <code class="docutils literal notranslate"><span class="pre">n</span></code> rows.</p>
 <p>Row <code class="docutils literal notranslate"><span class="pre">i</span></code> is <code class="docutils literal notranslate"><span class="pre">e_i</span> <span class="pre">-</span> <span class="pre">mean(e_k,</span> <span class="pre">k</span> <span class="pre">=</span> <span class="pre">max(0,</span> <span class="pre">i+b)</span> <span class="pre">…</span> <span class="pre">i+e)</span></code>, the same
 partial windows at the start as
 <a class="reference internal" href="../core.html#msnoise.core.workflow.compute_rolling_ref" title="msnoise.core.workflow.compute_rolling_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_rolling_ref()</span></code></a>. Rows without a
 reference are all zero.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">has_ref)</span></code>: dense <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code> array and boolean mask.</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dense</strong> – return a dense array (default) or a sparse CSR matrix.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">has_ref)</span></code>: <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">n)</span></code> matrix and boolean mask.</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.rolling_span_operator">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">rolling_span_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">present</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.rolling_span_operator" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">rolling_span_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">present</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.rolling_span_operator" title="Link to this definition"></a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">-</span> <span class="pre">K_ref</span></code> for a rolling reference over time spans.</p>
 <p>Row <code class="docutils literal notranslate"><span class="pre">i</span></code> is <code class="docutils literal notranslate"><span class="pre">e_i</span> <span class="pre">-</span> <span class="pre">mean(e_k)</span></code> over the earlier rows <code class="docutils literal notranslate"><span class="pre">k</span></code> that are
 <em>present</em> (hold a stack) with <code class="docutils literal notranslate"><span class="pre">t_i</span> <span class="pre">+</span> <span class="pre">ref_begin</span> <span class="pre">&lt;=</span> <span class="pre">t_k</span> <span class="pre">&lt;=</span> <span class="pre">t_i</span> <span class="pre">+</span> <span class="pre">ref_end</span></code>,
@@ -313,6 +316,7 @@ as <a class="reference internal" href="../core.html#msnoise.core.workflow.comput
 <li><p><strong>row_times</strong> – regular <code class="docutils literal notranslate"><span class="pre">datetime64</span></code> grid.</p></li>
 <li><p><strong>present</strong> – boolean mask, rows that hold a stack.</p></li>
 <li><p><strong>ref_end</strong> (<em>ref_begin</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">timedelta64</span></code> offsets (negative).</p></li>
+<li><p><strong>dense</strong> – return a dense array (default) or a sparse CSR matrix.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -323,7 +327,7 @@ as <a class="reference internal" href="../core.html#msnoise.core.workflow.comput
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.moving_stack_operator">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">moving_stack_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.moving_stack_operator" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">moving_stack_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.moving_stack_operator" title="Link to this definition"></a></dt>
 <dd><p>Matrix <code class="docutils literal notranslate"><span class="pre">K_R</span></code>: each row (label = end of its window) is the mean of
 the grid points (step windows, also end-labelled) with
 <code class="docutils literal notranslate"><span class="pre">label</span> <span class="pre">-</span> <span class="pre">window</span> <span class="pre">&lt;</span> <span class="pre">t</span> <span class="pre">&lt;=</span> <span class="pre">label</span></code>.</p>
@@ -405,7 +409,7 @@ reference when <code class="docutils literal notranslate"><span class="pre">i</s
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 04:04.
+      <span class="lastupdated">Last updated on 2026-12-07 04:23.
       </span></p>
   </div>
 
