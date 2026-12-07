@@ -1863,3 +1863,65 @@ class TestPhaseShift:
         before = tr.data.copy()
         check_and_phase_shift(tr)
         assert np.array_equal(tr.data, before)
+
+
+class TestMwcsWctTuning:
+    """Speed-ups give the same numbers; dt/t needs 3 degrees of freedom;
+    the WCT lag window takes wct_width seconds."""
+
+    def test_nanmedian_rows(self):
+        import warnings
+        from ..core.compute import _nanmedian_rows
+        rng = np.random.default_rng(0)
+        for _ in range(100):
+            a = rng.normal(size=(4, rng.integers(1, 9)))
+            a[rng.random(a.shape) < 0.3] = np.nan
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                ref = np.nanmedian(a, axis=1)
+            np.testing.assert_allclose(_nanmedian_rows(a), ref, equal_nan=True)
+
+    def test_smooth_band_equals_full(self):
+        from ..core.compute import _smooth_spectrum, _smooth_band
+        from ..core.signal import get_window
+        rng = np.random.default_rng(1)
+        a = rng.normal(size=(3, 64)) + 1j * rng.normal(size=(3, 64))
+        for half in (1, 5, 12):
+            win = get_window("hanning", half).real
+            for i0, i1 in ((0, 10), (3, 20), (50, 63)):
+                np.testing.assert_allclose(_smooth_band(a, win, i0, i1),
+                                           _smooth_spectrum(a, win)[:, i0:i1 + 1],
+                                           atol=1e-12)
+
+    def test_dtt_needs_three_dof(self):
+        from ..core.compute import mwcs_dtt_fit
+        t = np.arange(10.0, 41.0, 2.0)
+        n = t.size
+        M = np.tile(0.001 * t, (2, 1))
+        EM = np.full((2, n), 0.01)
+        C = np.full((2, n), 0.9)
+        C[0, 3:] = 0.0                           # row 0: 3 valid windows
+        f = mwcs_dtt_fit(M, EM, C, t, start=5.0, width=40.0, wlen=2.0,
+                         sides="right", mincoh=0.5, maxerr=0, maxdtt=0.1)
+        assert np.isnan(f["m0"][0]) and np.isnan(f["m"][0])
+        assert not f["good"][0]
+        np.testing.assert_allclose(f["m0"][1], 0.001, rtol=1e-6)
+        np.testing.assert_allclose(f["m"][1], 0.001, rtol=1e-6)
+
+    def test_wct_width_extends_window(self):
+        from ..core.signal import compute_wct_dtt
+        fs = 20.0
+        t = np.arange(-60, 60 + 1 / fs, 1 / fs)
+        freqs = np.array([2.0])
+        dt = -0.001 * t[None, :]
+        # garbage beyond 5 periods after the window start (10 + 0.5 s)
+        end5 = 10.0 + 0.5 + 5 * 0.5
+        dt[:, np.abs(t) > end5] = 0.05 * np.sign(t[np.abs(t) > end5])
+        amp = np.ones_like(dt)
+        coh = np.full_like(dt, 0.9)
+        kw = dict(lag_min=10.0, coda_cycles=5, mincoh=0.0, maxdtt=None,
+                  min_nonzero=0.1, freqmin=1.0, freqmax=3.0, fit="ls")
+        d0, _, _ = compute_wct_dtt(freqs, t, amp, coh, dt.copy(), **kw)
+        d1, _, _ = compute_wct_dtt(freqs, t, amp, coh, dt.copy(), width=30.0, **kw)
+        np.testing.assert_allclose(d0[0], -0.001, rtol=1e-6)
+        assert abs(d1[0] + 0.001) > 1e-4

@@ -114,8 +114,13 @@ residuals :math:`\chi^2 = \sum_j w_j^2 r_j^2` over :math:`n` windows,
   :func:`~msnoise.core.compute.mwcs_window_overlap`).
 
 Monte Carlo (0.1–8 Hz, SNR 1–10, steps of 1/6 and 1/2 window): reported /
-actual scatter 0.9–1.4 (``huber``); before, 0.4–0.8. On pre-event Ridgecrest
-1-day stacks: 0.96.
+actual scatter 0.9–1.4 (``huber``); before, 0.4–0.8.
+
+A fit needs at least three degrees of freedom: ``m0`` at least 4 valid
+windows, ``m`` and ``a`` at least 5; otherwise NaN. With fewer windows the
+residuals say nothing about the noise and one window decides the slope: on
+real 1-day stacks where only 1–3 windows passed the coherence threshold,
+``m`` was far off and its error 5 times too small.
 
 **Robust fit** (:confval:`mwcs_dtt.dtt_fit` = ``huber``, default). The two
 fits are repeated ten times with the weights :math:`w_j^2 h_j`, with the

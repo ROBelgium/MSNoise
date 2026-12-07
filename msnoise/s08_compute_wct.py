@@ -125,7 +125,8 @@ results do not depend on the band, the sampling rate or the grid density:
   :confval:`wavelet.wct_nt` (0.25, the MATLAB value; on synthetic CCFs the
   earlier default 5 underestimated dv/v by about 20 %: the smoothing mixes
   neighbouring lags);
-- **lag window**: :confval:`wavelet_dtt.wct_codacycles` periods
+- **lag window**: :confval:`wavelet_dtt.wct_width` seconds, at least
+  :confval:`wavelet_dtt.wct_codacycles` periods
   (:mod:`msnoise.s09_compute_wct_dtt`); errors from the decorrelation time
   in periods.
 
@@ -143,10 +144,9 @@ came from weighting the high frequencies, not from more information).
 The band dv/v (aggregate step) is the median (default) or mean over the grid
 (:confval:`wavelet_dtt_dvv.dvv_freq_agg`): on a log grid, every octave counts
 the same. The per-frequency dv/v of noisy stacks has heavy tails (a few
-frequencies far off), so the median is the default: on Ridgecrest 1-day
-stacks it recovered 0.95 of an injected dv/v, the mean 0.84 (MWCS 0.94,
-stretching 0.96 in the same test). Autocorrelations of 1-day stacks are too
-noisy for any method there (correlation with the REF ≈ 0.26).
+frequencies far off), so the median is the default: on real 1-day stacks
+with a known dv/v added (:ref:`test data <test_data>`), the error of the
+median was a third of that of the mean.
 
 **Phase wrap.** The delay is unambiguous while :math:`|\delta t| =
 |dv/v|\, t < 1/(2f)`: at high frequency and late lag a moderate dv/v wraps

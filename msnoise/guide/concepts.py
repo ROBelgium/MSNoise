@@ -343,8 +343,8 @@ exactly; only the spectral shape is removed.
   the dominant period of the coda and looks like a dilation
   :footcite:p:`Zhan2013`. On synthetics, a spectral tilt with no velocity
   change gave ±1 % of spurious dv/v; ±0.01 % once whitened. On real
-  correlations (Ridgecrest 2019, a known dv/v injected), the day-to-day
-  error of stretching fell from 0.17 % to 0.01 %.
+  correlations with a known dv/v added (:ref:`test data <test_data>`), the
+  day-to-day error of stretching fell from 0.17 % to 0.01 %.
 
 *Single-station pairs* (autocorrelations, cross-components): their
 zero-lag peak is the source and instrument spectrum, not coda. It is muted
@@ -367,11 +367,13 @@ long lag windows, whose late windows have the largest weight. Before 2.0 the
 coherence of pure noise was about 0.8 (smoothed over about one independent
 frequency): dv/v was underestimated at low SNR (synthetic coda, true dv/v
 0.3 %, 15–95 s lag window: 68 % recovered at SNR 1, 37 % at SNR 0.5; on real
-one-day stacks at Ridgecrest, about 65 %). The defaults now measure the
+one-day stacks, about 65 %). The defaults now measure the
 coherence over 7 independent frequencies (:confval:`mwcs.mwcs_coh_smoothing`;
 noise ≈ 0.4), the delay without unwrapping (:confval:`mwcs.mwcs_delay`) and
 fit robustly (:confval:`mwcs_dtt.dtt_fit`): 94 % at SNR 1, 82 % at SNR 0.5
-(:ref:`step_mwcs`). Stretching stays unbiased at these SNRs. At very low
+in the same test (:ref:`step_mwcs`). The gain is there when the lag window
+reaches the noise level; with a lag window in good coda (the default 30 s)
+the old and new settings give the same result. Stretching stays unbiased at these SNRs. At very low
 SNR, stack longer.
 
 .. footbibliography::
@@ -386,4 +388,23 @@ Read every output with :class:`~msnoise.results.MSNoiseResult` (one object per
 lineage, ``get_*`` methods returning xarray objects): see
 :ref:`msnoise_result`.
 
+.. _test_data:
+
+How the numbers in this documentation were obtained
+===================================================
+
+*Synthetics*: correlations from :mod:`msnoise.demo.synth` (band-limited
+coda with an exponential decay, a known stretch, band-limited noise at a
+given signal-to-noise ratio in the lag window), 60–480 realisations per
+case.
+
+*Real data*: two weeks of 1-day and 5-day stacks of five stations in
+California (2019, 0.5–2 Hz, before a large earthquake), with a known
+dv/v (a 0.3 % sine over the period) added to the stacks. The dv/v measured
+with and without it gives the recovered fraction. This tests the
+measurement, not the medium: stretching the whole correlation also
+stretches what does not come from the medium.
+
+The numbers hold for these tests; other data, bands or windows can give
+other values. The synthetic tests are in the notebooks of the documentation.
 '''

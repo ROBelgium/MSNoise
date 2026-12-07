@@ -454,7 +454,8 @@ Rules behind the table:
   ``maxlag``.
 
 What scales by itself: the WCT (grid ``wct_vpo`` per octave, smoothing in
-octaves and wavelet scales, lag window ``wct_codacycles`` in periods),
+octaves and wavelet scales; only its minimum lag window,
+``wct_codacycles``, is in periods),
 ``dtt_maxerr_cycles``, ``dtt_maxdtt`` / ``stretching_max`` (fractions), the
 whitening tapers (fractions of the band) and all error estimates.
 ``msnoise config check`` flags the parameters that do not fit the band.

@@ -475,17 +475,16 @@ def smoothCFS(cfs, scales, dt, ns, nt):
     # (it mixed +maxlag into -maxlag, where the delays have opposite signs)
     sig_max = np.sqrt(2.0 * float(nt)) * float(np.max(scales)) / dt
     npad = sf.next_fast_len(int(N + 4 * sig_max) + 1, real=True)
-    omega = np.arange(1, np.trunc(npad / 2) + 1, 1).tolist()
-    omega = np.array(omega) * ((2 * np.pi) / npad)
-    omega_save = -omega[int(np.trunc((npad - 1) / 2)) - 1:0:-1]
-    omega_2 = np.concatenate((0., omega), axis=None)
-    omega_2 = np.concatenate((omega_2, omega_save), axis=None)
-    omega = np.concatenate((omega_2, -omega[0]), axis=None)
-    normscales = scales / dt
-    for kk in range(cfs.shape[0]):
-        F = np.exp(-nt * (normscales[kk] ** 2) * omega ** 2)
-        smooth = np.fft.ifft(F * np.fft.fft(cfs[kk], npad))
-        cfs[kk] = smooth[0:N]
+    normscales = (np.asarray(scales, float) / dt).reshape(-1, 1)
+    # all rows at once; a real input (the powers) takes the real FFT
+    if np.iscomplexobj(cfs):
+        omega = 2 * np.pi * sf.fftfreq(npad)
+        F = np.exp(-nt * normscales ** 2 * omega[None, :] ** 2)
+        cfs = sf.ifft(F * sf.fft(cfs, npad, axis=1), axis=1)[:, :N]
+    else:
+        omega = 2 * np.pi * sf.rfftfreq(npad)
+        F = np.exp(-nt * normscales ** 2 * omega[None, :] ** 2)
+        cfs = sf.irfft(F * sf.rfft(cfs, npad, axis=1), npad, axis=1)[:, :N]
     # scale smoothing: boxcar of *ns* rows (fractional widths allowed: the
     # end rows get partial weights), edges reflected so the first and last
     # frequencies are not damped
@@ -676,7 +675,7 @@ def get_wavelet_type(wavelet_type):
 
 
 
-def wct_frequencies(freqmin, freqmax, vpo=12):
+def wct_frequencies(freqmin, freqmax, vpo=8):
     """WCT frequency grid: *vpo* frequencies per octave, log-spaced from
     *freqmax* down to *freqmin* (both included), as MATLAB ``wcoherence`` and
     :footcite:t:`Mao2020`.
@@ -692,7 +691,7 @@ def wct_frequencies(freqmin, freqmax, vpo=12):
     return np.geomspace(fmax, fmin, num=n)
 
 
-def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=12,
+def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
                     freqmin=0.1, freqmax=8.0, mother=None):
     """Pre-compute the CWT and smoothed power of the **reference** trace.
 
@@ -726,7 +725,7 @@ def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=12,
         x_ref, dt, dj, s0, -1, mother, freqs=freqlim)
     scales_col = np.array([[kk] for kk in scales])
     invscales = np.kron(np.ones((1, nx)), 1.0 / scales_col)
-    power_ref = (invscales * abs(cwt_ref) ** 2).astype(complex)
+    power_ref = invscales * abs(cwt_ref) ** 2
     rows = float(ns) * float(vpo)          # scale smoothing in grid rows
     cfs1 = smoothCFS(power_ref, scales_col, dt, rows, nt)
     return (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,
@@ -761,7 +760,7 @@ def apply_wct(ref_wct_data, trace_current):
         x_cur, dt, 1.0 / 12, -1, -1, mother, freqs=freqlim)
     # Recompute invscales for current length (same as ref if length unchanged)
     inv_cur = np.kron(np.ones((1, nx)), 1.0 / scales_col)
-    power_cur = (inv_cur * abs(cwt_cur) ** 2).astype(complex)
+    power_cur = inv_cur * abs(cwt_cur) ** 2
     crossCFS_raw = cwt_ref * np.conj(cwt_cur)
     WXamp = abs(crossCFS_raw)
     cross_spectrum = (inv_cur * crossCFS_raw).astype(complex)
@@ -769,7 +768,7 @@ def apply_wct(ref_wct_data, trace_current):
     crossCFS = smoothCFS(cross_spectrum, scales_col, dt, rows, nt)
     valid_mask = (cfs1 > 0) & (cfs2 > 0)
     WXspec = np.full_like(crossCFS, np.nan, dtype=complex)
-    Wcoh   = np.full_like(crossCFS, np.nan)
+    Wcoh   = np.full(crossCFS.shape, np.nan)
     WXspec[valid_mask] = crossCFS[valid_mask] / (
         np.sqrt(cfs1[valid_mask]) * np.sqrt(cfs2[valid_mask]))
     Wcoh[valid_mask] = (abs(crossCFS[valid_mask]) ** 2
@@ -784,7 +783,7 @@ def apply_wct(ref_wct_data, trace_current):
     return WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi
 
 
-def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=12,
+def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
         freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.)):
     """Wavelet Coherence Transform (WCT) between two time series
     (:footcite:t:`Grinsted2004`; traveltime estimation: :footcite:t:`Mao2020`).
@@ -864,7 +863,11 @@ def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10):
             Sh = np.sum(w2 * h * tt ** 2)
             if Sh <= 0:
                 break
-            m = np.sum(w2 * h * tt * yy) / Sh
+            m_new = np.sum(w2 * h * tt * yy) / Sh
+            done = abs(m_new - m) <= 1e-9
+            m = m_new
+            if done:                          # converged (dt/t to 1e-9)
+                break
         # sandwich error, at least the least-squares one at the Huber slope
         # (the sandwich alone was ~0.7x the scatter at SNR 1)
         em = max(_huber_se(w2, tt, yy - m * tt, valid, n, intercept=False)[0][0],
@@ -950,7 +953,7 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
 
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
-                    freqmax=2.0, sides="both", nt=0.25, fit="auto"):
+                    freqmax=2.0, sides="both", nt=0.25, fit="auto", width=0.0):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
@@ -966,7 +969,10 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     :param delta_t: Time delay array (freqs × taxis).
     :param lag_min: Start of the coda window (s); each frequency starts one
         period later, so that its wavelet lies in the coda.
-    :param coda_cycles: Number of periods to use as coda window width.
+    :param coda_cycles: Minimum length of the lag window, in periods of
+        each frequency.
+    :param width: Length of the lag window in seconds (at least
+        *coda_cycles* periods); 0: *coda_cycles* periods only.
     :param mincoh: Minimum coherence threshold.
     :param maxdtt: Largest ``abs(dt/t)`` (fraction), as ``mwcs_dtt.dtt_maxdtt``
         for MWCS: the search range of the phasor fit; for the straight-line
@@ -994,8 +1000,8 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     rejecting points; a maximum on the bound, or residual phases that agree
     much worse than the coherence says (an alias of a dv/v beyond *maxdtt*),
     give NaN. Tested on synthetics (2–8 Hz, 60-period window: dv/v of 1 %
-    recovered at 0.98–1.00, straight-line fits ~0) and one dataset (dv/v
-    injected into Ridgecrest 1-day CC stacks, 0.5–2 Hz: 0.98, Huber 0.89).
+    recovered at 0.98–1.00, straight-line fits ~0) and on real 1-day
+    stacks with a known dv/v added.
     Error: sandwich (score scatter over curvature).
 
     **Weights.** :math:`w = a \\sqrt{R^2/(1-R^2)}`: the log-amplitude weight
@@ -1004,9 +1010,8 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     coherence the phase of a point is nearly uniform: a delay change moves
     some points across :math:`\\pm\\pi`, so their mean response is ~0 and they
     pull dv/v towards zero. Down-weighting them (coherence weight) and the
-    wrapped outliers (Huber) recovered 0.84 of a dv/v injected into Ridgecrest
-    1-day stacks (0.72 with amplitude weights and least squares) and 0.98 on
-    5-day stacks (0.93).
+    wrapped outliers (Huber) removes most of that bias on real 1-day stacks
+    with a known dv/v added.
     :returns: Tuple of (dt/t, err, weighting_function).
 
     **Error.** The regression error assumes independent samples; the WCT
@@ -1014,9 +1019,9 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     (the wavelet and the time smoothing). The error is multiplied by
     :math:`\\sqrt{\\min(\\tau f_s,\\ n)}` (:math:`n` samples fitted,
     :math:`f_s` sampling rate): the regression of :math:`n` samples holds
-    :math:`n / (\\tau f_s)` independent ones. Calibrated by Monte Carlo
-    (reported / actual scatter 0.85–1.06); without it the errors were 5–12×
-    too small.
+    :math:`n / (\\tau f_s)` independent ones. Monte Carlo, band median, 30-s window:
+    reported / actual scatter 0.75–1.35 (0.5–0.8 with a 5-period window);
+    without the factor the errors were 5–12× too small.
 
     .. warning::
 
@@ -1082,7 +1087,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
         # one period after lag_min: the wavelet (about one period long)
         # stays in the coda, away from zero lag and the direct wave
         f_lag_min = lag_min + period
-        lag_max = f_lag_min + (period * coda_cycles)
+        lag_max = f_lag_min + max(period * coda_cycles, width or 0.0)
         tindex = _wct_lag_index(tvec, f_lag_min, lag_max, sides)
         # len(tindex), not len(tvec): the coda window can be empty (or nearly
         # so) when lag_min exceeds the lag axis — with dynamic lag and a long
@@ -1143,7 +1148,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
 
 
 def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=20,
-                   sides="both"):
+                   sides="both", width=0.0):
     """
     Calculate average wavelet coherence over a frequency range and coda window.
 
@@ -1153,7 +1158,9 @@ def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=2
     :param freqmin: Lower frequency bound.
     :param freqmax: Upper frequency bound.
     :param lag_min: Minimum coda lag in seconds.
-    :param coda_cycles: Number of periods to use as coda window width.
+    :param coda_cycles: Minimum length of the lag window, in periods.
+    :param width: Length of the lag window in seconds (see
+        :func:`compute_wct_dtt`).
     :returns: Average coherence per frequency bin within [freqmin, freqmax].
     """
     inx = np.where((freqs >= freqmin) & (freqs <= freqmax))
@@ -1163,7 +1170,7 @@ def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=2
         # one period after lag_min: the wavelet (about one period long)
         # stays in the coda, away from zero lag and the direct wave
         f_lag_min = lag_min + period
-        lag_max = f_lag_min + (period * coda_cycles)
+        lag_max = f_lag_min + max(period * coda_cycles, width or 0.0)
         tindex = _wct_lag_index(tvec, f_lag_min, lag_max, sides)
         if len(tindex) > 2:   # was len(tvec) — see compute_wct_dtt
             if not np.any(wcoh[ifreq]) or wcoh[ifreq][tindex].size == 0:
