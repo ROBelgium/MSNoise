@@ -127,8 +127,10 @@ Highlights
   ``wct_vpo`` default 8 (was 12): same results, faster.
 - **MWCS and WCT delays calibrated** (IMPACT on dv/v, about +1–2 %): MWCS
   window lags are effective lags (where the energy is, from the reference
-  stretched by 0.01 %); WCT delays use the same calibration per frequency
-  and lag, instead of phase / 2πf. Noise-free synthetics: MWCS 0.98–0.99
+  stretched by 0.01 %); WCT fits use the effective lags t/κ of the same
+  calibration (new variable ``KAPPA`` in the WCT files), so ``WXdt`` stays
+  phase / 2πf and wraps every 1/f (2–8 Hz, 0.5 %: 0.83 → 0.98–1.01 at
+  8 Hz). Noise-free synthetics: MWCS 0.98–0.99
   → 0.99–1.00 of the dv/v, WCT per frequency 0.84–1.17 → 0.96–1.02.
 - **WCT band error** (IMPACT on WCT errors, +10–30 %): the number of
   independent frequencies accounts for the scale smoothing

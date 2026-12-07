@@ -793,6 +793,14 @@ def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
             mother, rows, nt, kappa)
 
 
+def wct_kappa(ref_wct_data):
+    """Calibration :math:`\kappa(f, t)` of a prepared reference
+    (:func:`prepare_ref_wct`), ``(n_freqs, n_lags)``: the delay of a dv/v
+    measured at lag :math:`t` is that of the effective lag
+    :math:`t / \kappa`. Pass it to :func:`compute_wct_dtt` (``kappa=``)."""
+    return ref_wct_data[-1]
+
+
 def apply_wct(ref_wct_data, trace_current):
     """Compute WCT for one current-day trace given pre-computed reference data.
 
@@ -805,12 +813,10 @@ def apply_wct(ref_wct_data, trace_current):
     :param trace_current: Current-day signal (1-D numpy array, same length as ref).
     :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``
 
-    ``WXdt`` is the phase divided by :math:`2\pi f`, times the calibration
-    :math:`\kappa(f, t)` of :func:`prepare_ref_wct` (the true / measured
-    delay for the reference stretched by 0.01 %, over about 10 periods of
-    lag): the delay at lag
-    :math:`t` for a delay proportional to the lag (a dv/v). The
-    correlation is assumed centred on zero lag.
+    ``WXdt`` is the phase divided by :math:`2\pi f` (known modulo
+    :math:`1/f`). It is the delay of a dv/v at the effective lag
+    :math:`t / \kappa(f, t)`, not at :math:`t` (:func:`wct_kappa`), which
+    :func:`compute_wct_dtt` fits against.
     """
     (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,
      mother, rows, nt, kappa) = ref_wct_data
@@ -844,7 +850,7 @@ def apply_wct(ref_wct_data, trace_current):
     WXangle = np.angle(WXspec)
     Wcoh = np.clip(Wcoh, 0.0, 1.0)
     pp2 = 2 * np.pi * np.asarray(freqs, float)[:, None]
-    WXdt = WXangle / pp2 * kappa
+    WXdt = WXangle / pp2
     if nonfinite:
         Wcoh = np.full_like(Wcoh, np.nan)
         WXdt = np.full_like(WXdt, np.nan)
@@ -852,7 +858,7 @@ def apply_wct(ref_wct_data, trace_current):
 
 
 def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
-        freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.)):
+        freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.), return_kappa=False):
     """Wavelet Coherence Transform (WCT) between two time series
     (:footcite:t:`Grinsted2004`; traveltime estimation: :footcite:t:`Mao2020`).
 
@@ -869,12 +875,15 @@ def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
     :param freqmin: Lowest frequency of interest (Hz).
     :param freqmax: Highest frequency of interest (Hz).
     :param wavelet_type: ``(name, param)`` tuple passed to :func:`get_wavelet_type`.
-    :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``
+    :param return_kappa: Also return the calibration :func:`wct_kappa`.
+    :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``, plus
+        ``kappa`` with *return_kappa*.
     """
     mother = get_wavelet_type(wavelet_type)
     ref_data = prepare_ref_wct(trace_ref, fs, ns, nt, vpo,
                                freqmin, freqmax, mother)
-    return apply_wct(ref_data, trace_current)
+    out = apply_wct(ref_data, trace_current)
+    return out + (wct_kappa(ref_data),) if return_kappa else out
 
 
 
@@ -1030,7 +1039,8 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
 
 def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20,
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
-                    freqmax=2.0, sides="both", nt=0.25, fit="auto", width=0.0):
+                    freqmax=2.0, sides="both", nt=0.25, fit="auto", width=0.0,
+                    kappa=None):
     """Compute dv/v and associated errors from WCT results following
     :footcite:t:`Mao2020`.
 
@@ -1050,6 +1060,9 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
         each frequency.
     :param width: Length of the lag window in seconds (at least
         *coda_cycles* periods); 0: *coda_cycles* periods only.
+    :param kappa: Calibration of the reference (:func:`wct_kappa`),
+        ``(n_freqs, n_lags)``: the delays are fitted against the effective
+        lags :math:`t/\kappa`. ``None``: the lags themselves.
     :param mincoh: Minimum coherence threshold.
     :param maxdtt: Largest ``abs(dt/t)`` (fraction), as ``mwcs_dtt.dtt_maxdtt``
         for MWCS: the search range of the phasor fit; for the straight-line
@@ -1152,10 +1165,14 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     # biasing dt/t (and hence dv/v) towards one sign.
     with np.errstate(invalid="ignore"):          # NaN coherence/delay: rejected
         reject = ~(Wcoh >= mincoh)
+        # effective lag of each point (t / kappa): the lag at which the
+        # delay of a dv/v is measured (see apply_wct)
+        teff = np.broadcast_to(np.asarray(tvec, float)[None, :], delta_t.shape)
+        if kappa is not None:
+            teff = teff / np.where(np.isfinite(kappa) & (kappa > 0), kappa, 1.0)
         if maxdtt and fit not in ("phasor", "auto"):
             # |dt/t| per point; the lag axis is the last one of delta_t
-            reject = reject | ~(np.abs(delta_t)
-                                <= maxdtt * np.abs(np.asarray(tvec))[None, :])
+            reject = reject | ~(np.abs(delta_t) <= maxdtt * np.abs(teff))
     wf[np.where(reject)] = 0
 
     problematic_freqs = []
@@ -1180,7 +1197,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
             # as degrees of freedom and shrink em
             sel = tindex[w[tindex] > 0]
             if nzc_perc >= min_nonzero and len(sel) > 2:
-                tt_, yy_ = np.asarray(tvec, float)[sel], delta_t[ifreq][sel]
+                tt_, yy_ = teff[ifreq][sel], delta_t[ifreq][sel]
                 # auto: the phase fit only where a delay within maxdtt can
                 # wrap (|dt| > half a period), Huber elsewhere
                 fit_f = fit

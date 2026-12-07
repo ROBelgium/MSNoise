@@ -136,9 +136,11 @@ def test_mwcs_wct_unbiased_noise_free():
     assert -f["m0"][0] * 100 == pytest.approx(dvv, rel=0.01)
     R = S.prepare_ref_wct(g, fs, freqmin=band[0], freqmax=band[1])
     A, _, _, coh, dt, fr, _ = S.apply_wct(R, cur)
+    kap = S.wct_kappa(R)
     d, _, _ = S.compute_wct_dtt(fr, t, A, coh, dt, lag_min=15.0, coda_cycles=5,
                                 width=30.0, mincoh=0.0, maxdtt=0.02,
-                                min_nonzero=0.1, freqmin=band[0], freqmax=band[1])
+                                min_nonzero=0.1, freqmin=band[0], freqmax=band[1],
+                                kappa=kap)
     m = (fr >= band[0]) & (fr <= band[1])
     np.testing.assert_allclose(-np.asarray(d)[m] * 100, dvv, rtol=0.02)
 
@@ -256,3 +258,21 @@ def test_day_windows_on_midnight_grid():
     assert all(((s - UTCDateTime("2020-01-01")) % 1800) < 1.0 for s in starts[1:])
     assert len(full) == len(w) - 2          # first and last windows partial
     assert full[-1][0].stats.endtime < UTCDateTime("2020-01-02")
+
+
+def test_wct_wrapped_delays_with_kappa():
+    """2-8 Hz, 0.5 %: delays up to ~1.8 periods at 8 Hz. The phase-circle
+    fit on the effective lags t/kappa keeps the 1/f wrap period."""
+    from msnoise.demo import synth
+    from msnoise.core import signal as S
+    fs, band, dvv = 50.0, (2.0, 8.0), 0.5
+    t = synth.lag_axis(150.0, fs)
+    g = synth.greens_function(t, band=band, distance=10.0, velocity=1.0, decay=40.0, seed=1)
+    cur = synth.stretch(g, t, dvv)
+    R = S.prepare_ref_wct(g, fs, freqmin=band[0], freqmax=band[1])
+    A, _, _, coh, dt, fr, _ = S.apply_wct(R, cur)
+    d, _, _ = S.compute_wct_dtt(fr, t, A, coh, dt, lag_min=15.0, coda_cycles=5,
+                                width=30.0, mincoh=0.0, maxdtt=0.02, min_nonzero=0.1,
+                                freqmin=band[0], freqmax=band[1], kappa=S.wct_kappa(R))
+    m = (fr >= band[0]) & (fr <= band[1])
+    np.testing.assert_allclose(-np.asarray(d)[m] * 100, dvv, rtol=0.03)
