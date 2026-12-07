@@ -1,7 +1,6 @@
 .. include:: ../configs.hrst
 
 MSNoise 2.0
-===========
 
 Release type: **major**
 
@@ -568,3 +567,6 @@ Xavier Béguin, Laure Brenot, Corentin Caudron, Clare Donaldson, Raphaël De
 Plaen, Robert Green, Damiam Kula, Thomas Lecocq, Aurélien Mordret, Lukas E.
 Preiswerk, Carmelo Sammarco, Arnaud Watlet, Alec Yates, Julien Govoorts,
 Hong-Mao Huang.
+- ``LayeredParams`` class renamed to ``MSNoiseParams``
+- ``msnoise -c/--custom`` (custom plot scripts in the project folder) is
+  removed: read the results with ``MSNoiseResult`` and plot them yourself
