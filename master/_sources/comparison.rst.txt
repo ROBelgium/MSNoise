@@ -15,6 +15,12 @@ of its release date. Inputs were identical: stations, days, frequency band and
 moving stacks. The figures on this page are static: they were made once,
 before the 2.0 release, and are not rebuilt with the documentation.
 
+The 2.0 runs used a lag window starting 5 s after distance / velocity, the
+default at the time. The default is now 0 s for station pairs
+(:confval:`mwcs_dtt.dtt_minlag`); rerun on Ridgecrest, the injection recovery
+is the same or better (MWCS, 1-day stacks: +0.03; other methods ±0.01) and the
+autocorrelations are unchanged.
+
 .. contents::
    :local:
    :depth: 1

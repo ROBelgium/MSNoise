@@ -154,6 +154,11 @@
 of its release date. Inputs were identical: stations, days, frequency band and
 moving stacks. The figures on this page are static: they were made once,
 before the 2.0 release, and are not rebuilt with the documentation.</p>
+<p>The 2.0 runs used a lag window starting 5 s after distance / velocity, the
+default at the time. The default is now 0 s for station pairs
+(<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_minlag</span></code></a>); rerun on Ridgecrest, the injection recovery
+is the same or better (MWCS, 1-day stacks: +0.03; other methods ±0.01) and the
+autocorrelations are unchanged.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
 <li><p><a class="reference internal" href="#data-sets" id="id10">Data sets</a></p></li>
@@ -470,7 +475,7 @@ closed form (#543).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 11:51.
+      <span class="lastupdated">Last updated on 2026-12-08 12:15.
       </span></p>
   </div>
 
