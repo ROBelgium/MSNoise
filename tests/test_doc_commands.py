@@ -73,6 +73,51 @@ def _find_bad():
     return bad
 
 
+_OPT_RE = re.compile(r"(?<![\w])(--?[A-Za-z][\w-]*)")
+
+
+def _leaf(words):
+    """The click command reached by *words*, and the number of words used."""
+    group = cli
+    for i, w in enumerate(words):
+        if not isinstance(group, click.Group):
+            return group, i
+        cmd = group.get_command(None, w)
+        if cmd is None:
+            return (group, i) if not isinstance(group, click.Group) else (None, i)
+        group = cmd
+    return (group, len(words)) if not isinstance(group, click.Group) else (None, len(words))
+
+
+def _find_bad_options():
+    """Options shown after a full ``msnoise …`` command in a code line
+    (a line that starts with ``msnoise``) must exist on that command."""
+    bad = []
+    for path in _files():
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            code = line.strip().split("#")[0]
+            if not code.startswith("msnoise "):
+                continue
+            words = code.split()[1:]
+            cmd, n = _leaf(words)
+            if cmd is None:
+                continue
+            known = {o for p_ in cmd.params for o in p_.opts + p_.secondary_opts}
+            known |= {"--help"}
+            for tok in words[n:]:
+                m = _OPT_RE.fullmatch(tok.split("=")[0])
+                if m and m.group(1) not in known:
+                    bad.append(f"{path.relative_to(ROOT)}:{lineno}: "
+                               f"{' '.join(['msnoise'] + words[:n])} {m.group(1)}")
+    return bad
+
+
+def test_doc_command_options_exist():
+    bad = _find_bad_options()
+    assert not bad, "Unknown options in documented msnoise commands:\n" + "\n".join(bad)
+
+
 def test_doc_commands_exist():
     bad = _find_bad()
     assert not bad, "Unknown msnoise commands referenced:\n" + "\n".join(bad)
