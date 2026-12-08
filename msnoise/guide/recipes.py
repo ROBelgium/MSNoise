@@ -541,7 +541,14 @@ dv/v steps (:ref:`workflow_configsets`):
 - The two WCT curves differ by about 0.45 % at every date: the pre-event
   medium was faster than in October. Against the pre-event reference only
   1–4 of the 10 pairs pass the WCT phase test after the M7.1 (3–10 against
-  the October one): read ``n_pairs`` in the dv/v files with the curve. All three methods give 0.25–0.5 %
+  the October one): read ``n_pairs`` in the dv/v files with the curve.
+- Those WCT values are not false alarms: with the reference of another pair
+  (no shared signal) the phase test passes 4 % of the pair-days, as
+  expected from :confval:`wavelet_dtt.wct_pmax`. They come from the low end
+  of the band: after the M7.1, 35 % of the frequency bins pass at 0.5–0.9 Hz,
+  16 % at 2 Hz. The low frequencies keep more of the noise wavefield; a lower
+  band, or the WCT per frequency (``msnoise cc dtt dvv plot wavelet_dvv -v
+  heatmap``), sees more. All three methods give 0.25–0.5 %
   between the two references.
 - Even in October the stacks correlate with the pre-event reference at only
   0.1–0.15 (0.6 with the October one): the wavefield has not returned to its
