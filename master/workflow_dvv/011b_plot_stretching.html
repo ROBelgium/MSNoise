@@ -152,9 +152,10 @@
 <span id="module-msnoise.plots.stretching_dvv"></span><h1>Plot: dv/v (stretching)<a class="headerlink" href="#plot-dv-v-stretching" title="Link to this heading"></a></h1>
 <p>The network dv/v from stretching against time, as <a class="reference internal" href="009b_plot_dvv.html#module-msnoise.plots.mwcs_dtt_dvv" title="msnoise.plots.mwcs_dtt_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.mwcs_dtt_dvv</span></code></a>.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>stretching_dvv
-msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>stretching_dvv<span class="w"> </span>-f<span class="w"> </span><span class="m">2</span><span class="w"> </span>-mi<span class="w"> </span><span class="m">1</span><span class="w"> </span>-c<span class="w"> </span>ZZ
+msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>stretching_dvv<span class="w"> </span>-f<span class="w"> </span><span class="m">2</span><span class="w"> </span>-m<span class="w"> </span><span class="m">1</span><span class="w"> </span>-c<span class="w"> </span>ZZ
 </pre></div>
 </div>
+<img alt="Example stretching dv/v plot: network dv/v against time for two moving stacks" src="../_images/stretching_dvv.png" />
 <p>Data from <a class="reference internal" href="009_compute_dvv.html#step-dvv"><span class="std std-ref">dv/v aggregate: one curve from all pairs</span></a>.</p>
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading"></a></h2>
@@ -166,6 +167,8 @@ Usage: msnoise cc dtt dvv plot stretching_dvv [OPTIONS]
 
 Options:
   -f, --filterid INTEGER          Filter ID
+  -rs, --refstackid INTEGER       REF stack config set number (default: the
+                                  first lineage found)
   -S, --stretchingid INTEGER      Stretching config set number
   -D, --dvvid INTEGER             DVV aggregate config set number
   -c, --comp TEXT                 Components (ZZ, ZE, NZ, 1E,...). Defaults to
@@ -197,7 +200,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 11:22.
+      <span class="lastupdated">Last updated on 2026-12-08 11:51.
       </span></p>
   </div>
 

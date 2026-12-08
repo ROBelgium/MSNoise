@@ -241,8 +241,8 @@ rolling reference the first 6 days have no measurement.</span><a class="headerli
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-616bfa573420b588fb611ede1821132d332ed7f5.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-a79da1af7d030522c0a349f94d04102eaea99bac.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done (Failed if a file could not be written)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
@@ -342,7 +342,7 @@ data there is anchored on its own series (warning). See
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 11:22.
+      <span class="lastupdated">Last updated on 2026-12-08 11:51.
       </span></p>
   </div>
 

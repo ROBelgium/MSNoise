@@ -203,6 +203,8 @@ msnoise cc dtt dvv plot stretching_dvv
     
     Options:
       -f, --filterid INTEGER          Filter ID
+      -rs, --refstackid INTEGER       REF stack config set number (default: the
+                                      first lineage found)
       -S, --stretchingid INTEGER      Stretching config set number
       -D, --dvvid INTEGER             DVV aggregate config set number
       -c, --comp TEXT                 Components (ZZ, ZE, NZ, 1E,...). Defaults to
@@ -232,6 +234,8 @@ msnoise cc dtt dvv plot wavelet_dvv
     
     Options:
       -f, --filterid INTEGER          Filter ID
+      -rs, --refstackid INTEGER       REF stack config set number (default: the
+                                      first lineage found)
       -c, --comp TEXT                 Components (ZZ, ZE, NZ, 1E,...). Defaults to
                                       ZZ
       -m, --mov_stack INTEGER         Plot specific mov stack (1-based index,
@@ -326,17 +330,20 @@ msnoise cc dtt plot mwcs_dtt_timing
       highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC.
     
     Options:
-      -f, --filterid INTEGER   Filter ID
-      -w, --mwcsid INTEGER     MWCS step set number
-      -d, --dttid INTEGER      MWCS-DTT step set number
-      -c, --comp TEXT          Components (ZZ, ZR,...). Defaults to ZZ
-      -m, --mov_stack INTEGER  Plot specific mov stack (1-based index, 0=all)
-      -p, --pair TEXT          Highlight a specific pair (NET.STA.LOC:NET.STA.LOC)
-      -M, --dttname TEXT       DTT column: m (slope=dt/t) or m0 (zero-intercept)
-      --no-show                Do not open a window (same as -s False).
-      -s, --show BOOLEAN       Show figure interactively? (or --no-show)
-      -o, --outfile TEXT       Output filename (?=auto). Supports any matplotlib
-                               format, e.g. ?.pdf for PDF with automatic naming.
-      --help                   Show this message and exit.
+      -f, --filterid INTEGER     Filter ID
+      -rs, --refstackid INTEGER  REF stack config set number (default: the first
+                                 lineage found)
+      -w, --mwcsid INTEGER       MWCS step set number
+      -d, --dttid INTEGER        MWCS-DTT step set number
+      -c, --comp TEXT            Components (ZZ, ZR,...). Defaults to ZZ
+      -m, --mov_stack INTEGER    Plot specific mov stack (1-based index, 0=all)
+      -p, --pair TEXT            Highlight a specific pair
+                                 (NET.STA.LOC:NET.STA.LOC)
+      -M, --dttname TEXT         DTT column: m (slope=dt/t) or m0 (zero-intercept)
+      --no-show                  Do not open a window (same as -s False).
+      -s, --show BOOLEAN         Show figure interactively? (or --no-show)
+      -o, --outfile TEXT         Output filename (?=auto). Supports any matplotlib
+                                 format, e.g. ?.pdf for PDF with automatic naming.
+      --help                     Show this message and exit.
 
 
