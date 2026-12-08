@@ -2983,33 +2983,36 @@ local mean is not pulled towards zero at segment/lag ends.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.wiener_filt">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wiener_filt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">M</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'scipy'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row_spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segment_by_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wiener_filt" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">wiener_filt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">M</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'scipy'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row_spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segment_by_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.wiener_filt" title="Link to this definition"></a></dt>
 <dd><p>Apply a 2-D Wiener filter to the CCF dataset, segment by segment.</p>
 <p>Denoising of the (time × lag) CCF matrix with an adaptive 2-D Wiener
 filter (local adaptive Wiener, as <code class="docutils literal notranslate"><span class="pre">scipy.signal.wiener</span></code>), following
 Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2011" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>; related, not implemented: the SVD-based
 Wiener filter of Moreau <em>et al.</em><a class="footnote-reference brackets" href="#footcite-moreau2017" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>.</p>
-<p>Operates only on continuous (non-NaN) segments of the time axis to avoid
-smearing across data gaps.</p>
+<p>Each contiguous block of complete rows is filtered on its own, so CCFs
+on both sides of a gap are never mixed. A gap is a missing time row
+(absent, or all NaN) or a row with any NaN value. Such rows are left as
+they are: NaN rows stay NaN, a partly NaN row is not filtered (a NaN
+inside the box would turn the whole block NaN).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>data</strong> – xarray Dataset containing a <code class="docutils literal notranslate"><span class="pre">CCF</span></code> variable (times × taxis).</p></li>
 <li><p><strong>M</strong> – Wiener filter window size along the time axis.</p></li>
 <li><p><strong>N</strong> – Wiener filter window size along the lag axis.</p></li>
-<li><p><strong>gap_threshold</strong> – Passed to <a class="reference internal" href="#msnoise.core.signal.find_segments" title="msnoise.core.signal.find_segments"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_segments()</span></code></a> (mode=”scipy”) or,
-with <em>row_spacing</em> set, to <a class="reference internal" href="#msnoise.core.signal.find_segments_times" title="msnoise.core.signal.find_segments_times"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_segments_times()</span></code></a>
-(mode=”adaptive”).</p></li>
-<li><p><strong>mode</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;scipy&quot;</span></code> (default, original behaviour) or <code class="docutils literal notranslate"><span class="pre">&quot;adaptive&quot;</span></code>
-for the centred/reflect-padded <a class="reference internal" href="#msnoise.core.signal.wiener2d" title="msnoise.core.signal.wiener2d"><code class="xref py py-func docutils literal notranslate"><span class="pre">wiener2d()</span></code></a> with timestamp-aware
-segmentation (requires <em>row_spacing</em>).</p></li>
-<li><p><strong>row_spacing</strong> – nominal spacing of the time rows (e.g. the CC
-<code class="docutils literal notranslate"><span class="pre">corr_duration</span></code>); used in <code class="docutils literal notranslate"><span class="pre">&quot;adaptive&quot;</span></code> mode and with
-<em>segment_by_time</em>.</p></li>
-<li><p><strong>segment_by_time</strong> – in <code class="docutils literal notranslate"><span class="pre">&quot;scipy&quot;</span></code> mode, split segments on the
-timestamps (<a class="reference internal" href="#msnoise.core.signal.find_segments_times" title="msnoise.core.signal.find_segments_times"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_segments_times()</span></code></a>, <em>gap_threshold</em> is then a
-duration) instead of on NaN rows — needed when missing windows are
-absent rather than NaN (e.g. the raw CCFs of a REF stack).</p></li>
+<li><p><strong>gap_threshold</strong> – Shortest missing span that splits two blocks.
+With <em>row_spacing</em> (<code class="docutils literal notranslate"><span class="pre">&quot;adaptive&quot;</span></code> mode or <em>segment_by_time</em>) a
+duration; <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) is half of <em>row_spacing</em>, i.e. one
+missing row is enough. Without <em>row_spacing</em> (legacy index mode) a
+number of rows passed to <a class="reference internal" href="#msnoise.core.signal.find_segments" title="msnoise.core.signal.find_segments"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_segments()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">None</span></code> is 1.</p></li>
+<li><p><strong>mode</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;scipy&quot;</span></code> (default, original filter kernel) or
+<code class="docutils literal notranslate"><span class="pre">&quot;adaptive&quot;</span></code> for the centred/reflect-padded <a class="reference internal" href="#msnoise.core.signal.wiener2d" title="msnoise.core.signal.wiener2d"><code class="xref py py-func docutils literal notranslate"><span class="pre">wiener2d()</span></code></a>
+(requires <em>row_spacing</em>).</p></li>
+<li><p><strong>row_spacing</strong> – nominal spacing of the time rows (the CC step);
+used in <code class="docutils literal notranslate"><span class="pre">&quot;adaptive&quot;</span></code> mode and with <em>segment_by_time</em>.</p></li>
+<li><p><strong>segment_by_time</strong> – in <code class="docutils literal notranslate"><span class="pre">&quot;scipy&quot;</span></code> mode, split blocks on the
+timestamps (<a class="reference internal" href="#msnoise.core.signal.find_segments_times" title="msnoise.core.signal.find_segments_times"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_segments_times()</span></code></a>) instead of on the row
+index; needed when missing windows are absent rather than NaN.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -3704,7 +3707,11 @@ zeros) gives <code class="docutils literal notranslate"><span class="pre">M</spa
 <p>The delay of a window is that of the lags where its energy is, not of
 its centre: in a coda, the energy within a window is uneven (on
 synthetics the delay of a dv/v was 0.95–1.08 of that at the centre,
-0.99 on average). <em>t</em> is therefore the lag at which the delay of a
+0.99 on average). Fitted at the window centres, dt/t gave 0.94–0.99 of
+the dv/v (noise free, 12-s windows, coda decay 5–40 s, lag windows
+starting at 10–20 s; the shorter the decay, the lower), with the energy
+centroid of the tapered reference window 0.99, with the effective lags
+1.00. <em>t</em> is therefore the lag at which the delay of a
 dv/v is measured: the delay of the reference stretched by 0.01 %,
 divided by 0.01 % (the mean of the references for a rolling reference).
 A constant delay (clock error) is measured the same either way.
@@ -5498,7 +5505,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:18.
+      <span class="lastupdated">Last updated on 2026-12-08 21:54.
       </span></p>
   </div>
 
