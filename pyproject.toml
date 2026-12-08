@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64", "wheel", "setuptools_scm[toml]>=7"]
+requires = ["setuptools>=77", "wheel", "setuptools_scm[toml]>=7"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "msnoise"
 dynamic = ["version"]
 description = "A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise"
 readme = "README.md"
-license = { text = "EUPL-1.1" }
+license = "EUPL-1.1"
 authors = [
     { name = "Thomas Lecocq & MSNoise dev team", email = "Thomas.Lecocq@seismology.be" }
 ]
@@ -90,7 +90,6 @@ include-package-data = true
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["msnoise", "msnoise.*"]
-exclude = ["msnoise.test", "msnoise.test.*", "msnoise.unused", "msnoise.unused.*"]
 
 [tool.setuptools_scm]
 fallback_version = "0.0.0"

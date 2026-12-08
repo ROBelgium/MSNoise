@@ -123,11 +123,6 @@ jobs:
 #          conda env update -n test3.14 -f .github/environment.yml
 #          pip install -e .
 #
-#      - name: Test 3C data
-#        shell: bash -l {0}
-#        run: |
-#          pytest -s --cov msnoise msnoise/test/tests-threecomponent.py --cov-report=xml
-#
 #      - name: Upload coverage to Codecov
 #        uses: codecov/codecov-action@v7
 #        env:
