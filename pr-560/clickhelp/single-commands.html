@@ -1,0 +1,358 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>msnoise (single commands) &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="msnoise cc" href="group-cc.html" />
+    <link rel="prev" title="Command reference" href="msnoise.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="msnoise.html">Command reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">msnoise (single commands)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-cc.html">msnoise cc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-cc-dtt.html">msnoise cc dtt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-config.html">msnoise config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-datasource.html">msnoise datasource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-db.html">msnoise db</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-plot.html">msnoise plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-plugin.html">msnoise plugin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-project.html">msnoise project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-qc.html">msnoise qc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-station.html">msnoise station</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-utils.html">msnoise utils</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="msnoise.html">Command reference</a></li>
+      <li class="breadcrumb-item active">msnoise (single commands)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/clickhelp/single-commands.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="msnoise-single-commands">
+<span id="cli-top"></span><h1>msnoise (single commands)<a class="headerlink" href="#msnoise-single-commands" title="Link to this heading"></a></h1>
+<p>Commands that are not in a group.</p>
+<nav class="contents local" id="commands">
+<p class="topic-title">Commands</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#msnoise-admin" id="id1">msnoise admin</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-info" id="id2">msnoise info</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-new-jobs" id="id3">msnoise new_jobs</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-populate" id="id4">msnoise populate</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-reset" id="id5">msnoise reset</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-scan-archive" id="id6">msnoise scan_archive</a></p></li>
+</ul>
+</nav>
+<section id="msnoise-admin">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise admin</a><a class="headerlink" href="#msnoise-admin" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise admin --help
+
+Usage: msnoise admin [OPTIONS]
+
+  Start the web interface (http://127.0.0.1:5000 by default).
+
+  Step pages with live checks and previews of the parameters, workflow, jobs,
+  stations and results; raw tables under /admin/. Run it from the project
+  folder (where db.ini is).
+
+Options:
+  -p, --port INTEGER  Port to open  [default: 5000]
+  --host TEXT         Interface to bind. The admin has no authentication: only
+                      use 0.0.0.0 on a trusted network.  [default: 127.0.0.1]
+  --debug             Enable the Flask/Werkzeug debugger (allows code
+                      execution; never on a shared host).
+  --help              Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-info">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise info</a><a class="headerlink" href="#msnoise-info" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise info --help
+
+Usage: msnoise info [OPTIONS]
+
+  Outputs general information about the current install and config, plus
+  information about jobs and their status.
+
+Options:
+  -j, --jobs  Jobs Info only
+  --help      Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-new-jobs">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise new_jobs</a><a class="headerlink" href="#msnoise-new-jobs" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise new_jobs --help
+
+Usage: msnoise new_jobs [OPTIONS]
+
+  Create jobs for new or modified data (and the next steps)
+
+Options:
+  -i, --init    First run ? This disables the check for existing jobs.
+  --nocc        Disable the creation of CC jobs.
+  --after TEXT  Create the next runnable jobs in the workflow based on DONE
+                jobs of the given config-set type/category (e.g. 'cc',
+                'stack', 'mwcs'), skipping filter steps in between. Example:
+                'msnoise new_jobs --after cc' will create STACK jobs from CC
+                jobs marked D (via CC -&gt; filter -&gt; stack).
+  --help        Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-populate">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise populate</a><a class="headerlink" href="#msnoise-populate" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise populate --help
+
+Usage: msnoise populate [OPTIONS]
+
+  Rapidly scan the archive filenames and find Network/Stations, only works
+  with known archive structures, or with a custom code provided by the user.
+
+Options:
+  --fromDA  Populates the station table using network and station codes found
+            in the data_availability table, overrides the default workflow
+            step.
+  --help    Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-reset">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">msnoise reset</a><a class="headerlink" href="#msnoise-reset" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise reset --help
+
+Usage: msnoise reset [OPTIONS] JOBTYPE
+
+  Reset jobs to "T"odo.
+
+  JOBTYPE can be a step name (e.g. cc_1) or a category (e.g. cc, stack). A
+  category resets all active steps of that category. ``DA`` marks all data
+  files Modified (new_jobs then re-queues their days). --downstream
+  additionally resets every step reachable via WorkflowLinks.
+
+  Examples:
+
+    msnoise reset cc_1          # reset in-progress and failed cc_1 jobs
+    msnoise reset cc            # reset all cc_N steps
+    msnoise reset cc_1 -a       # reset all cc_1 jobs (any flag)
+    msnoise reset cc_1 -a -d    # reset cc_1 and everything downstream
+    msnoise reset cc -a -d      # reset all cc_N and everything downstream
+    msnoise reset refstack_1 -a -d --clear   # also delete their results
+
+  Results are merged into the existing files: a change that writes fewer times
+  (another reference, moving stack or period) leaves the old values of the
+  other times. --clear deletes the results of the reset steps first.
+
+Options:
+  -a, --all         Reset all jobs regardless of flag (default: only I and F).
+  -d, --downstream  Also reset all steps reachable downstream from JOBTYPE.
+  -r, --rule TEXT   Only jobs matching this SQL condition, e.g.
+                    "day&gt;='2019-01-01'".
+  --clear           Also delete the results of the reset steps (needs -a, not
+                    with --rule), so nothing of the previous run remains.
+  -y, --yes         With --clear: do not ask.
+  --help            Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-scan-archive">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise scan_archive</a><a class="headerlink" href="#msnoise-scan-archive" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise scan_archive --help
+
+Usage: msnoise scan_archive [OPTIONS]
+
+  Scan the archive and insert into the Data Availability table.
+
+Options:
+  -i, --init         First run ?
+  --path TEXT        Scan all files in specific folder, overrides the default
+                     workflow step.
+  -r, --recursively  When scanning a path, walk subfolders automatically ?
+  --crondays TEXT    Number of past days to monitor, typically used in cron
+                     jobs (overrides the 'crondays' configuration value). Must
+                     be a float representing a number of days, or designate
+                     weeks, days, and/or hours using the format 'Xw Xd Xh'.
+  --help             Show this message and exit.
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="msnoise.html" class="btn btn-neutral float-left" title="Command reference" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="group-cc.html" class="btn btn-neutral float-right" title="msnoise cc" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-08 15:07.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
