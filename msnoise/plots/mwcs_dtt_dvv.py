@@ -32,7 +32,7 @@ from ..results import MSNoiseResult
 
 def main(preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=None, refstackid=1,
          mwcsid=1, mwcsdttid=1, dvvid=1,
-         dttname="m", components='ZZ', pair_type="CC", show=False, outfile=None, loglevel="INFO"):
+         components='ZZ', pair_type="CC", show=False, outfile=None, loglevel="INFO"):
     """Plot network-level dv/v from the MWCS-DTT aggregate.
 
     Requires the ``mwcs_dtt_dvv`` step to have been run first
@@ -41,8 +41,6 @@ def main(preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=None, refst
     :param dvvid: ``mwcs_dtt_dvv`` config set number.
     :param stackid_item: 1-based index into ``params.stack.mov_stack``.
         ``None`` or ``0`` plots all moving-stack windows.
-    :param dttname: Ignored (kept for CLI compat). The aggregate always shows
-        all available statistics (mean, weighted_mean, trimmed_mean, median).
     :param components: Component pair string, comma-separated for multiple.
     :param show: Display the figure interactively.
     :param outfile: Save path (``?`` = auto-name).

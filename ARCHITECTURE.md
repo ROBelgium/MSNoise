@@ -623,7 +623,6 @@ msnoise db init --from-yaml project.yaml # seed from project YAML (category_N + 
 msnoise db export-yaml project.yaml      # snapshot current DB → project YAML (only non-defaults)
 msnoise db export-yaml project.yaml --all-values  # include all keys explicitly
 msnoise db upgrade          # add new config params to existing DB (all categories)
-msnoise db clean_duplicates # remove duplicate job rows
 msnoise db dump             # export DB to CSV
 ```
 

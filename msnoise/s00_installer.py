@@ -71,7 +71,7 @@ import logging
 import os
 import sys
 from getpass import getpass
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 import pickle
@@ -118,37 +118,6 @@ def create_database_inifile(tech, hostname, database, username, password,
     pickle.dump([tech, hostname, database, username, password, prefix], f,
                  protocol=2)
     f.close()
-
-
-def create_indices(session, prefix):
-    """
-    Create indices in the database, using the provided sqlalchemy session.
-    """
-    if prefix:
-        prefix += '_'
-    try:
-        session.execute(text("CREATE UNIQUE INDEX job_index ON %sjobs (day, pair, "
-                             "jobtype)" % prefix))
-        session.commit()
-    except Exception:
-        logging.info("It looks like the v1.5 'job_index' is already in the DB")
-        session.rollback()
-
-    try:
-        session.execute(text("CREATE INDEX job_index2 ON %sjobs (jobtype, flag)"
-                             % prefix))
-        session.commit()
-    except Exception:
-        logging.info("It looks like the v1.6 'job_index2' is already in the DB")
-        session.rollback()
-
-    try:
-        session.execute(text("CREATE UNIQUE INDEX da_index ON %sdata_availability ("
-                             "path, file, net, sta, comp)" % prefix))
-        session.commit()
-    except Exception:
-        logging.info("It looks like the v1.5 'da_index' is already in the DB")
-        session.rollback()
 
 
 def main(tech=None, hostname=None, username=None, password=None,
@@ -289,8 +258,6 @@ def main(tech=None, hostname=None, username=None, password=None,
     session.add(default_source)
     session.commit()
     logging.info("Created default DataSource 'local' (id=1)")
-
-    create_indices(session, prefix)
 
     session.close()
     print("Project created. Next: set the data source and dates, e.g.\n"

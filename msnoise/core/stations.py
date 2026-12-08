@@ -190,7 +190,7 @@ def update_station(session, net, sta, X, Y, altitude, coordinates='UTM',
 
 
 
-def get_station_pairs(session, used=None, net=None, include_single_station=False):
+def get_station_pairs(session, net=None, include_single_station=False):
     """Returns an iterator over all possible station pairs.
     If auto-correlation is configured in the database, returns N*N pairs,
     otherwise returns N*(N-1)/2 pairs.
@@ -198,9 +198,6 @@ def get_station_pairs(session, used=None, net=None, include_single_station=False
     :type session: :class:`sqlalchemy.orm.session.Session`
     :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
         obtained by :func:`connect`
-    :type used: bool, int
-    :param used: Select only stations marked used if False (default) or all
-        stations present in the database if True
     :type net: str
     :param net: Network code to filter for the pairs.
 

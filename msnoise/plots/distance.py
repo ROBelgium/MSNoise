@@ -53,7 +53,7 @@ def main(filterid, components, ampli=1, show=True, outfile=None,
     from ..core.workflow import get_t_axis
     taxis = get_t_axis(params)
 
-    pairs = get_station_pairs(db, used=1)
+    pairs = get_station_pairs(db)
 
     if refilter:
         freqmin, freqmax = refilter.split(':')
