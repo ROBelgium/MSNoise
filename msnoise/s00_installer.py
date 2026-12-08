@@ -196,7 +196,7 @@ def main(tech=None, hostname=None, username=None, password=None,
                              DEFAULT_INPUTS['table_prefix'])
     else:
         tech = int(tech)
-        prefix = ""
+        prefix = prefix or ""
 
     if tech == 1:
         if not filename:
@@ -229,8 +229,9 @@ def main(tech=None, hostname=None, username=None, password=None,
     create_database_inifile(tech, hostname, database, username, password,
                             prefix)
 
-    schema = declare_tables(prefix)
-    schema.Base.metadata.create_all(engine)
+    from .msnoise_table_def import Base, DataSource, set_table_prefix
+    set_table_prefix(prefix)
+    Base.metadata.create_all(engine)
 
     Session = sessionmaker(bind=engine)
     session = Session()
@@ -248,7 +249,6 @@ def main(tech=None, hostname=None, username=None, password=None,
         return 1
 
     # Create the default DataSource (id=1, local SDS archive)
-    DataSource = schema.DataSource
     default_source = DataSource(
         name="local",
         uri="",

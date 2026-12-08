@@ -17,7 +17,7 @@ from sqlalchemy.sql import text
 # here: workflow.py imports this module).
 
 
-def declare_tables(prefix=None):
+def _build_tables(prefix=None):
     """
     Define classes mapped to relational database tables and return the declared
     classes in a namedtuple.
@@ -107,9 +107,9 @@ def declare_tables(prefix=None):
 
         # Unique constraint ensuring one parameter per name/category/set combination
         __table_args__ = (
-            UniqueConstraint('name', 'category', 'set_number', name='_config_param_unique'),
-            Index('idx_config_category_set', 'category', 'set_number'),
-            Index('idx_config_name', 'name'),
+            UniqueConstraint('name', 'category', 'set_number', name=f'{tp}_config_param_unique'),
+            Index(f'{tp}idx_config_category_set', 'category', 'set_number'),
+            Index(f'{tp}idx_config_name', 'name'),
         )
         
         def __init__(self, name=None, value=None, category='global', set_number=None, 
@@ -297,8 +297,8 @@ def declare_tables(prefix=None):
 
         __table_args__ = (
             # Updated unique constraint to include workflow context
-            Index('job_index', "day", "pair", "step_id", "lineage_id", unique=True),
-            Index('job_index2', "flag", "step_id", "priority", unique=False),
+            Index(f'{tp}job_index', "day", "pair", "step_id", "lineage_id", unique=True),
+            Index(f'{tp}job_index2', "flag", "step_id", "priority", unique=False),
         )
 
         def __init__(self, day=None, pair=None, flag=None,
@@ -390,7 +390,7 @@ def declare_tables(prefix=None):
         # Comma-separated channel filter for scan_archive ("*" = all)
 
         __table_args__ = (
-            Index('idx_datasource_name', 'name'),
+            Index(f'{tp}idx_datasource_name', 'name'),
         )
 
         def __init__(self, name=None, uri="", data_structure="SDS",
@@ -455,10 +455,10 @@ def declare_tables(prefix=None):
         # NULL → use project default DataSource (id=1)
 
         __table_args__ = (
-            UniqueConstraint('net', 'sta', name='_station_unique'),
-            Index('idx_station_datasource', 'data_source_id'),
-            Index('idx_station_net', 'net'),
-            Index('idx_station_used', 'used'),
+            UniqueConstraint('net', 'sta', name=f'{tp}_station_unique'),
+            Index(f'{tp}idx_station_datasource', 'data_source_id'),
+            Index(f'{tp}idx_station_net', 'net'),
+            Index(f'{tp}idx_station_used', 'used'),
         )
 
         def __init__(self, net=None, sta=None, X=None, Y=None, altitude=None,
@@ -541,11 +541,11 @@ def declare_tables(prefix=None):
         flag = Column(String(1))
 
         __table_args__ = (
-            Index('da_index', "path", "file", "net", "sta", "loc", "chan", unique=True),
-            Index('idx_da_net_sta', 'net', 'sta'),
-            Index('idx_da_time', 'starttime', 'endtime'),
-            Index('idx_da_flag', 'flag'),
-            Index('idx_da_datasource', 'data_source_id'),
+            Index(f'{tp}da_index', "path", "file", "net", "sta", "loc", "chan", unique=True),
+            Index(f'{tp}idx_da_net_sta', 'net', 'sta'),
+            Index(f'{tp}idx_da_time', 'starttime', 'endtime'),
+            Index(f'{tp}idx_da_flag', 'flag'),
+            Index(f'{tp}idx_da_datasource', 'data_source_id'),
         )
 
         def __init__(self, net=None, sta=None, loc=None, chan=None, path=None, file=None,
@@ -597,8 +597,8 @@ def declare_tables(prefix=None):
 
         # Constraints
         __table_args__ = (
-            UniqueConstraint('step_name', name='unique_step_name'),
-            UniqueConstraint('category', 'set_number', name='unique_config_per_category'),
+            UniqueConstraint('step_name', name=f'{tp}unique_step_name'),
+            UniqueConstraint('category', 'set_number', name=f'{tp}unique_config_per_category'),
         )
 
         def __repr__(self):
@@ -635,8 +635,8 @@ def declare_tables(prefix=None):
 
         # Constraints
         __table_args__ = (
-            UniqueConstraint('from_step_id', 'to_step_id', name='unique_link'),
-            CheckConstraint('from_step_id != to_step_id', name='no_self_links'),
+            UniqueConstraint('from_step_id', 'to_step_id', name=f'{tp}unique_link'),
+            CheckConstraint('from_step_id != to_step_id', name=f'{tp}no_self_links'),
         )
 
         # Lineage scope (see WorkflowLinkScope): empty = the link is used by
@@ -669,7 +669,7 @@ def declare_tables(prefix=None):
                             backref=backref("scope_refs", cascade="all, delete-orphan"))
 
         __table_args__ = (
-            UniqueConstraint('link_id', 'step_id', name='unique_link_scope'),
+            UniqueConstraint('link_id', 'step_id', name=f'{tp}unique_link_scope'),
         )
 
         def __repr__(self):
@@ -711,7 +711,39 @@ def declare_tables(prefix=None):
                      Lineage, DataSource, WorkflowLinkScope)
     # end of declare_tables()
 
-Base, PrefixerBase, Job, Station, Config, DataAvailability, WorkflowStep, WorkflowLink, Lineage, DataSource, WorkflowLinkScope = declare_tables()
+_SCHEMA = _build_tables()
+Base, PrefixerBase, Job, Station, Config, DataAvailability, WorkflowStep, WorkflowLink, Lineage, DataSource, WorkflowLinkScope = _SCHEMA
+
+
+def declare_tables(prefix=None):
+    """The mapped classes, as a namedtuple (``Job``, ``Station``…).
+
+    Without *prefix*: the module-level classes, whose table names follow the
+    prefix of the project opened by :func:`~msnoise.core.db.connect` (see
+    :func:`set_table_prefix`). With *prefix*: a separate set of classes bound
+    to ``<prefix>_<table>``.
+    """
+    if not prefix:
+        return _SCHEMA
+    return _build_tables(prefix)
+
+
+def set_table_prefix(prefix):
+    """Point the module-level classes (``Job``, ``Station``…) at the tables of
+    *prefix* (``abc`` → ``abc_jobs``); ``""`` restores the plain names.
+
+    Called by :func:`~msnoise.core.db.connect` with the prefix of ``db.ini``,
+    so several projects can share one database. Indexes and constraints get
+    the prefix too: their names are unique per database.
+    """
+    tp = f"{prefix}_" if prefix else ""
+    for table in Base.metadata.tables.values():
+        for obj in [table, *table.indexes, *table.constraints]:
+            if not obj.name:
+                continue
+            base = obj.info.setdefault("msnoise_name", obj.name)
+            obj.name = tp + base
+        table.fullname = table.name
 
 
 

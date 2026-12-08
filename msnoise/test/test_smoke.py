@@ -1147,8 +1147,16 @@ def test_smoke_27_bulk_upsert_jobs_chunked_dedup(smoke_db):
     ]
     to_insert.append(dict(to_insert[0]))  # exact duplicate -> must be skipped, not crash
     created, bumped = bulk_upsert_jobs(db, to_insert, [], now)
-    db.rollback()
-    assert created == len(to_insert)
+    from ..msnoise_table_def import Job
+    unique = {(r["day"], r["pair"]) for r in to_insert}
+    test_jobs = db.query(Job).filter(Job.day.like("2099-%"))
+    assert created == len(unique) == test_jobs.count()
+    # 10 rows already present + 5 new: the 5 new ones are inserted, none lost
+    more = to_insert[:10] + [dict(r, day="2099-02-01") for r in to_insert[:5]]
+    created2, _ = bulk_upsert_jobs(db, more, [], now)
+    assert created2 == 5 and test_jobs.count() == len(unique) + 5
+    test_jobs.delete(synchronize_session=False)
+    db.commit()
 
 
 @pytest.mark.order(28)
