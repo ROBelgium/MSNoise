@@ -6,7 +6,10 @@ The network dv/v from stretching against time, as :mod:`msnoise.plots.mwcs_dtt_d
 .. code-block:: sh
 
     msnoise cc dtt dvv plot stretching_dvv
-    msnoise cc dtt dvv plot stretching_dvv -f 2 -mi 1 -c ZZ
+    msnoise cc dtt dvv plot stretching_dvv -f 2 -m 1 -c ZZ
+
+.. image:: /.static/stretching_dvv.png
+    :alt: Example stretching dv/v plot: network dv/v against time for two moving stacks
 
 Data from :ref:`step_dvv`.
 

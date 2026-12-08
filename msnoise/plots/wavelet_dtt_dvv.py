@@ -15,6 +15,12 @@ Two styles (``--visualize``):
     msnoise cc dtt dvv plot wavelet_dvv
     msnoise cc dtt dvv plot wavelet_dvv -v heatmap -f 1 -w 1 -d 1
 
+.. image:: /.static/wavelet_dvv.png
+    :alt: Example wavelet dv/v plot: network dv/v against time for two moving stacks
+
+.. image:: /.static/wavelet_heatmap.png
+    :alt: Example wavelet heatmap: dt/t, error and coherence of one pair against time and frequency
+
 Options
 ~~~~~~~
 

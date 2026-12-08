@@ -10,8 +10,8 @@ one with ``--pair``.
     msnoise cc dtt plot mwcs_dtt_timing
     msnoise cc dtt plot mwcs_dtt_timing -M m0 -p BE.UCC.--:BE.MEM.--
 
-.. image:: /.static/dvv.png
-    :alt: Example dv/v plot: dv/v of the network against time, with the spread across pairs
+.. image:: /.static/timing.png
+    :alt: Example dt/t timing plot: network mean and median dv/v from the MWCS dt/t of every pair
 
 Data from :ref:`step_mwcs_dtt`.
 
