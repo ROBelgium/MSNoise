@@ -1,0 +1,509 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clustering correlation functions: Ridgecrest 2019 &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="MRP — 2014 Lecocq et al. (MSNoise/UnderVolc)" href="nb_mrp_2014_lecocq.html" />
+    <link rel="prev" title="CC vs PCC — Side-by-side Comparison" href="nb_cc_vs_pcc.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nb_cc_vs_pcc.html">CC vs PCC — Side-by-side Comparison</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Clustering correlation functions: Ridgecrest 2019</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_stack_methods.html">Stack Method Comparison — linear / pws / tf-PWS Reference Stacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_01_preprocessing.html">Unit 01: preprocessing, alignment, gaps and resampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_02_cross_correlation.html">Unit 02: cross-correlation of known records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_03_stacking.html">Unit 03: stacking, linear and phase-weighted</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_04_moving_stacks.html">Unit 04: moving stacks, which data and which time label</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_05_mwcs.html">Unit 05: MWCS and dt/t on a known delay</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_06_stretching.html">Unit 06: stretching on a known dilation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_07_wct.html">Unit 07: wavelet coherence (WCT), dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_08_dvv_methods.html">Unit 08: three dv/v methods on the same input</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_09_rolling_reference.html">Unit 09: rolling references, what they measure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_10_psd.html">Unit 10: PSD and RMS of a known signal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_11_autocorrelation.html">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_99_end_to_end.html">Unit 99: a known dv/v through the whole workflow</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
+      <li class="breadcrumb-item active">Clustering correlation functions: Ridgecrest 2019</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_clustering_ridgecrest.pct.py.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Clustering-correlation-functions:-Ridgecrest-2019">
+<h1>Clustering correlation functions: Ridgecrest 2019<a class="headerlink" href="#Clustering-correlation-functions:-Ridgecrest-2019" title="Link to this heading"></a></h1>
+<p>Hierarchical clustering groups correlation functions (CCFs) by shape, without a reference period (Yates et al., 2023, <a class="reference external" href="https://doi.org/10.1093/gji/ggac469">https://doi.org/10.1093/gji/ggac469</a>). Here it is applied to the 30-minute window CCFs of one station pair across the 2019 Ridgecrest sequence (M6.4 on July 4, M7.1 on July 6).</p>
+<ul class="simple">
+<li><p><strong>Data:</strong> CI.JRC2 and CI.TOW2 (20 km apart), vertical, 2019-06-20 → 07-20, downloaded from SCEDC.</p></li>
+<li><p><strong>MSNoise:</strong> preprocessing and cross-correlation only, with <code class="docutils literal notranslate"><span class="pre">keep_all</span> <span class="pre">=</span> <span class="pre">Y</span></code> (the CCF of every 30-minute window is kept), 0.5–2 Hz.</p></li>
+<li><p><strong>Clustering:</strong> each window CCF (lags ±30 s) normalised to unit length; Ward linkage on Euclidean distances (<code class="docutils literal notranslate"><span class="pre">scipy.cluster.hierarchy</span></code>).</p></li>
+</ul>
+<p>The question: is the change of the CCFs after the earthquakes a change of the medium, or of the noise sources?</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.dates</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mdates</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.cluster.hierarchy</span><span class="w"> </span><span class="kn">import</span> <span class="n">dendrogram</span><span class="p">,</span> <span class="n">fcluster</span><span class="p">,</span> <span class="n">linkage</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
+<span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_WORK"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"msnoise_nb_clustering"</span><span class="p">))</span>
+<span class="n">sds</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_RC_SDS"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"SDS"</span><span class="p">))</span>
+<span class="n">START</span><span class="p">,</span> <span class="n">END</span> <span class="o">=</span> <span class="s2">"2019-06-20"</span><span class="p">,</span> <span class="s2">"2019-07-20"</span>
+<span class="n">STATIONS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"CI.JRC2"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">117.80885</span><span class="p">,</span> <span class="mf">35.98249</span><span class="p">),</span> <span class="s2">"CI.TOW2"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">117.76488</span><span class="p">,</span> <span class="mf">35.80856</span><span class="p">)}</span>
+<span class="n">EVENTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"M6.4"</span><span class="p">:</span> <span class="s2">"2019-07-04 17:33"</span><span class="p">,</span> <span class="s2">"M7.1"</span><span class="p">:</span> <span class="s2">"2019-07-06 03:19"</span><span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<section id="1-·-Download-the-data-(cached)">
+<h2>1 · Download the data (cached)<a class="headerlink" href="#1-·-Download-the-data-(cached)" title="Link to this heading"></a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">obspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTCDateTime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">obspy.clients.fdsn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Client</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">Client</span><span class="p">(</span><span class="s2">"SCEDC"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">STATIONS</span><span class="p">:</span>
+    <span class="n">net</span><span class="p">,</span> <span class="n">sta</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="n">END</span><span class="p">):</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">UTCDateTime</span><span class="p">(</span><span class="n">day</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sds</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">t</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">net</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">/BHZ.D/</span><span class="si">{</span><span class="n">net</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">..BHZ.D.</span><span class="si">{</span><span class="n">t</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">t</span><span class="o">.</span><span class="n">julday</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="n">st</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_waveforms</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">sta</span><span class="p">,</span> <span class="s2">"*"</span><span class="p">,</span> <span class="s2">"BHZ"</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">86400</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">st</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"MSEED"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"archive:"</span><span class="p">,</span> <span class="n">sds</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+archive: /tmp/msnoise_nb_clustering/SDS
+</pre></div></div>
+</div>
+</section>
+<section id="2-·-Preprocessing-and-cross-correlation">
+<h2>2 · Preprocessing and cross-correlation<a class="headerlink" href="#2-·-Preprocessing-and-cross-correlation" title="Link to this heading"></a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"project"</span><span class="p">),</span> <span class="n">sds</span><span class="p">,</span> <span class="n">stations</span><span class="o">=</span><span class="n">STATIONS</span><span class="p">,</span>
+                   <span class="n">startdate</span><span class="o">=</span><span class="n">START</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="n">END</span><span class="p">,</span>
+                   <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"preprocess.preprocess_components"</span><span class="p">:</span> <span class="s2">"Z"</span><span class="p">,</span>
+                           <span class="s2">"preprocess.remove_response"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span>
+                           <span class="s2">"cc.components_to_compute"</span><span class="p">:</span> <span class="s2">"ZZ"</span><span class="p">,</span>
+                           <span class="s2">"cc.keep_all"</span><span class="p">:</span> <span class="s2">"Y"</span><span class="p">,</span>
+                           <span class="s2">"filter.freqmin"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"filter.freqmax"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span>
+                           <span class="s2">"filter.CC"</span><span class="p">:</span> <span class="s2">"Y"</span><span class="p">,</span> <span class="s2">"filter.AC"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">})</span>
+<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="s2">"preprocess"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="s2">"compute_cc"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&#39;2026-12-08 12:03:14.959804 msnoise [pid 3201][INFO]: *** Starting: Compute CC ***\n2026-12-08 12:03:14.982409 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:14.987402 msnoise [INFO]: New CC Job: 2019-06-20 (1 pairs with 2 stations)\n2026-12-08 12:03:15.346771 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:15.448496 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:15.451613 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:15.454268 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:15.458234 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:15.468194 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:15.473049 msnoise [INFO]: [--after cc] REFSTACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:15.473125 msnoise [INFO]: Job Finished. It took 0.49 seconds (preprocess: 0.05 s &amp; process 0.44 s)\n2026-12-08 12:03:15.483209 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:15.485405 msnoise [INFO]: New CC Job: 2019-06-21 (1 pairs with 2 stations)\n2026-12-08 12:03:15.780898 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:15.785351 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:15.786611 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:15.788039 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:15.790771 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:15.797027 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:15.798827 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:15.798905 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:15.808303 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:15.810451 msnoise [INFO]: New CC Job: 2019-06-22 (1 pairs with 2 stations)\n2026-12-08 12:03:16.101835 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:16.106273 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:16.107537 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:16.108924 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:16.111567 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:16.117736 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:16.119574 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:16.119650 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:16.129584 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:16.131724 msnoise [INFO]: New CC Job: 2019-06-23 (1 pairs with 2 stations)\n2026-12-08 12:03:16.424056 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:16.428413 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:16.429770 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:16.431259 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:16.433966 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:16.440377 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:16.442140 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:16.442215 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:16.451863 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:16.453997 msnoise [INFO]: New CC Job: 2019-06-24 (1 pairs with 2 stations)\n2026-12-08 12:03:16.751410 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:16.755846 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:16.757126 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:16.758515 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:16.761464 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:16.767722 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:16.769508 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:16.769584 msnoise [INFO]: Job Finished. It took 0.32 seconds (preprocess: 0.02 s &amp; process 0.30 s)\n2026-12-08 12:03:16.779285 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:16.781437 msnoise [INFO]: New CC Job: 2019-06-25 (1 pairs with 2 stations)\n2026-12-08 12:03:17.073668 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:17.078229 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:17.079573 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:17.081114 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:17.084419 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:17.090840 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:17.092616 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:17.092692 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:17.102259 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:17.104490 msnoise [INFO]: New CC Job: 2019-06-26 (1 pairs with 2 stations)\n2026-12-08 12:03:17.397697 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:17.402361 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:17.403633 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:17.405126 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:17.407778 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:17.413991 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:17.415942 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:17.416053 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:17.425676 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:17.427845 msnoise [INFO]: New CC Job: 2019-06-27 (1 pairs with 2 stations)\n2026-12-08 12:03:17.720066 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:17.724552 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:17.726288 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:17.727910 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:17.730900 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:17.737511 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:17.739329 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:17.739406 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:17.748932 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:17.751216 msnoise [INFO]: New CC Job: 2019-06-28 (1 pairs with 2 stations)\n2026-12-08 12:03:18.044079 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:18.048487 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:18.049861 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:18.051311 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:18.054091 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:18.060491 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:18.062281 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:18.062357 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:18.072088 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:18.074268 msnoise [INFO]: New CC Job: 2019-06-29 (1 pairs with 2 stations)\n2026-12-08 12:03:18.366957 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:18.371871 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:18.373138 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:18.374563 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:18.377195 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:18.383609 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:18.385431 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:18.385508 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:18.395336 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:18.397542 msnoise [INFO]: New CC Job: 2019-06-30 (1 pairs with 2 stations)\n2026-12-08 12:03:18.690475 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:18.694843 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:18.696168 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:18.697598 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:18.700764 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:18.707099 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:18.708850 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:18.708923 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:18.718809 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:18.721150 msnoise [INFO]: New CC Job: 2019-07-01 (1 pairs with 2 stations)\n2026-12-08 12:03:19.011992 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:19.016476 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:19.017724 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:19.019159 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:19.021651 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:19.028117 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:19.029955 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:19.030047 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:19.039660 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:19.041865 msnoise [INFO]: New CC Job: 2019-07-02 (1 pairs with 2 stations)\n2026-12-08 12:03:19.335733 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:19.340289 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:19.341603 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:19.343068 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:19.345964 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:19.352118 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:19.354005 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:19.354076 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:19.366815 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:19.368889 msnoise [INFO]: New CC Job: 2019-07-03 (1 pairs with 2 stations)\n2026-12-08 12:03:19.661662 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:19.666107 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:19.667385 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:19.668842 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:19.671614 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:19.677866 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:19.679896 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:19.679987 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:19.689727 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:19.692002 msnoise [INFO]: New CC Job: 2019-07-04 (1 pairs with 2 stations)\n2026-12-08 12:03:19.986700 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:19.991341 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:19.992554 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:19.994058 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:19.996638 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:20.003022 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:20.004769 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:20.004842 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:20.014774 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:20.016961 msnoise [INFO]: New CC Job: 2019-07-05 (1 pairs with 2 stations)\n2026-12-08 12:03:20.570211 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:20.574938 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:20.576293 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:20.577834 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:20.580951 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:20.587201 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:20.589050 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:20.589141 msnoise [INFO]: Job Finished. It took 0.57 seconds (preprocess: 0.02 s &amp; process 0.55 s)\n2026-12-08 12:03:20.599239 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:20.601516 msnoise [INFO]: New CC Job: 2019-07-06 (1 pairs with 2 stations)\n2026-12-08 12:03:20.897167 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:20.901591 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:20.902864 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:20.904274 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:20.906937 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:20.913137 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:20.914832 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:20.914903 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:20.924361 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:20.926448 msnoise [INFO]: New CC Job: 2019-07-07 (1 pairs with 2 stations)\n2026-12-08 12:03:21.218689 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:21.223208 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:21.224439 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:21.225842 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:21.228463 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:21.234960 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:21.236751 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:21.236826 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:21.246321 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:21.248496 msnoise [INFO]: New CC Job: 2019-07-08 (1 pairs with 2 stations)\n2026-12-08 12:03:21.538164 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:21.542657 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:21.543868 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:21.545293 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:21.547922 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:21.554225 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:21.556176 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:21.556249 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:21.565519 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:21.567614 msnoise [INFO]: New CC Job: 2019-07-09 (1 pairs with 2 stations)\n2026-12-08 12:03:21.859608 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:21.863909 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:21.865218 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:21.866694 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:21.869289 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:21.875456 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:21.877556 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:21.877635 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:21.887553 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:21.889940 msnoise [INFO]: New CC Job: 2019-07-10 (1 pairs with 2 stations)\n2026-12-08 12:03:22.190945 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:22.195388 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:22.196701 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:22.198179 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:22.201054 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:22.207313 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:22.209309 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:22.209402 msnoise [INFO]: Job Finished. It took 0.32 seconds (preprocess: 0.02 s &amp; process 0.30 s)\n2026-12-08 12:03:22.222340 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:22.224567 msnoise [INFO]: New CC Job: 2019-07-11 (1 pairs with 2 stations)\n2026-12-08 12:03:22.520670 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:22.525121 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:22.526426 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:22.528000 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:22.531913 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:22.539823 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:22.541910 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:22.542005 msnoise [INFO]: Job Finished. It took 0.32 seconds (preprocess: 0.02 s &amp; process 0.30 s)\n2026-12-08 12:03:22.552062 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:22.554258 msnoise [INFO]: New CC Job: 2019-07-12 (1 pairs with 2 stations)\n2026-12-08 12:03:22.849109 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:22.853832 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:22.855118 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:22.856611 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:22.859354 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:22.865581 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:22.867302 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:22.867373 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:22.877205 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:22.879488 msnoise [INFO]: New CC Job: 2019-07-13 (1 pairs with 2 stations)\n2026-12-08 12:03:23.173986 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:23.178302 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:23.179651 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:23.181101 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:23.183777 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:23.190065 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:23.191824 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:23.191898 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:23.201563 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:23.203696 msnoise [INFO]: New CC Job: 2019-07-14 (1 pairs with 2 stations)\n2026-12-08 12:03:23.500063 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:23.504517 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:23.505743 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:23.507152 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:23.509948 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:23.516208 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:23.517948 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:23.518038 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:23.528195 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:23.530460 msnoise [INFO]: New CC Job: 2019-07-15 (1 pairs with 2 stations)\n2026-12-08 12:03:23.825493 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:23.830046 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:23.831319 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:23.832733 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:23.835739 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:23.841915 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:23.843680 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:23.843755 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:23.853226 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:23.855407 msnoise [INFO]: New CC Job: 2019-07-16 (1 pairs with 2 stations)\n2026-12-08 12:03:24.146865 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:24.151322 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:24.152575 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:24.154012 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:24.156695 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:24.163000 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:24.164758 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:24.164832 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:24.174833 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:24.176967 msnoise [INFO]: New CC Job: 2019-07-17 (1 pairs with 2 stations)\n2026-12-08 12:03:24.472562 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:24.476934 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:24.478211 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:24.479750 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:24.482376 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:24.488582 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:24.490448 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:24.490528 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:24.499738 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:24.501918 msnoise [INFO]: New CC Job: 2019-07-18 (1 pairs with 2 stations)\n2026-12-08 12:03:24.795845 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:24.800398 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:24.801924 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:24.803496 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:24.806137 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:24.812424 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:24.814222 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:24.814295 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:24.824518 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:24.826641 msnoise [INFO]: New CC Job: 2019-07-19 (1 pairs with 2 stations)\n2026-12-08 12:03:25.119178 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:25.123633 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:25.124880 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:25.126302 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:25.128988 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:25.135186 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:25.136950 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:25.137037 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:25.146764 msnoise [INFO]: New CC batch: pair=CI.JRC2.--:CI.TOW2.-- n=1 group_by=day_lineage lineage=preprocess_1/cc_1\n2026-12-08 12:03:25.148887 msnoise [INFO]: New CC Job: 2019-07-20 (1 pairs with 2 stations)\n2026-12-08 12:03:25.443171 msnoise [INFO]: [--after cc] active cc_steps=1 active stack_steps=1\n2026-12-08 12:03:25.447567 msnoise [INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=1\n2026-12-08 12:03:25.448807 msnoise [INFO]: [--after cc] desired STACK jobs: 1\n2026-12-08 12:03:25.450340 msnoise [INFO]: [--after cc] to_insert=1, to_bump=0\n2026-12-08 12:03:25.453116 msnoise [INFO]: [--after cc] MOV STACK jobs: created=1, bumped_to_T=0\n2026-12-08 12:03:25.459382 msnoise [INFO]: [--after cc] desired REFSTACK REF jobs: 1\n2026-12-08 12:03:25.461144 msnoise [INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0\n2026-12-08 12:03:25.461217 msnoise [INFO]: Job Finished. It took 0.31 seconds (preprocess: 0.02 s &amp; process 0.29 s)\n2026-12-08 12:03:25.461737 msnoise [INFO]: *** Finished: Compute CC ***\n&#39;
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+<span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">get_ccf_raw</span><span class="p">(</span><span class="n">components</span><span class="o">=</span><span class="s2">"ZZ"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
+<span class="n">pair</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">raw</span><span class="p">})[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">das</span> <span class="o">=</span> <span class="p">[</span><span class="n">raw</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pair</span><span class="p">]</span>
+<span class="n">times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">d</span><span class="o">.</span><span class="n">times</span><span class="o">.</span><span class="n">values</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">das</span><span class="p">]))</span>
+<span class="n">taxis</span> <span class="o">=</span> <span class="n">das</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">taxis</span><span class="o">.</span><span class="n">values</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">d</span><span class="o">.</span><span class="n">values</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">das</span><span class="p">])</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">"windows × lags"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+CI.JRC2.--:CI.TOW2.-- (1488, 4801) windows × lags
+</pre></div></div>
+</div>
+</section>
+<section id="3-·-Hierarchical-clustering">
+<h2>3 · Hierarchical clustering<a class="headerlink" href="#3-·-Hierarchical-clustering" title="Link to this heading"></a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">lags</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">taxis</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">30</span>
+<span class="n">Y</span> <span class="o">=</span> <span class="n">X</span><span class="p">[:,</span> <span class="n">lags</span><span class="p">]</span>
+<span class="n">ok</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">Y</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Y</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">ok</span> <span class="o">&amp;=</span> <span class="n">times</span> <span class="o">&lt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">END</span><span class="p">)</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="s2">"1D"</span><span class="p">)</span>
+<span class="n">Y</span><span class="p">,</span> <span class="n">times</span> <span class="o">=</span> <span class="n">Y</span><span class="p">[</span><span class="n">ok</span><span class="p">],</span> <span class="n">times</span><span class="p">[</span><span class="n">ok</span><span class="p">]</span>
+<span class="n">Y</span> <span class="o">=</span> <span class="n">Y</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="n">linkage</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="s2">"ward"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="s2">"clusters, sizes:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">fcluster</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="s2">"maxclust"</span><span class="p">))[</span><span class="mi">1</span><span class="p">:])</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+2 clusters, sizes: [595 892]
+3 clusters, sizes: [595  45 847]
+4 clusters, sizes: [595  45 130 717]
+5 clusters, sizes: [595  22  23 130 717]
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">K</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">fcluster</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="s2">"maxclust"</span><span class="p">)</span>
+<span class="c1"># number the clusters by the median time of their windows</span>
+<span class="n">mid</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">times</span><span class="p">[</span><span class="n">labels</span> <span class="o">==</span> <span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">asi8</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">K</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)}</span>
+<span class="n">order</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">mid</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">mid</span><span class="o">.</span><span class="n">get</span><span class="p">))}</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">order</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">])</span>
+<span class="n">colors</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">tab10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">dendrogram</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">no_labels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">truncate_mode</span><span class="o">=</span><span class="s2">"lastp"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+           <span class="n">color_threshold</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">above_threshold_color</span><span class="o">=</span><span class="s2">"0.4"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">((</span><span class="n">Z</span><span class="p">[</span><span class="o">-</span><span class="n">K</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">Z</span><span class="p">[</span><span class="o">-</span><span class="n">K</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Ward distance"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">Y</span><span class="p">)</span><span class="si">}</span><span class="s2"> window CCFs, cut at </span><span class="si">{</span><span class="n">K</span><span class="si">}</span><span class="s2"> clusters"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_9_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_9_0.png" />
+</div>
+</div>
+</section>
+<section id="4-·-When-does-each-cluster-occur?">
+<h2>4 · When does each cluster occur?<a class="headerlink" href="#4-·-When-does-each-cluster-occur?" title="Link to this heading"></a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">day</span> <span class="o">=</span> <span class="n">times</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"D"</span><span class="p">)</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">bottom</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">counts</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">counts</span><span class="p">[</span><span class="n">c</span><span class="p">],</span> <span class="n">bottom</span><span class="o">=</span><span class="n">bottom</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">c</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">width</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"cluster </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">bottom</span> <span class="o">+=</span> <span class="n">counts</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">EVENTS</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">bottom</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.02</span> <span class="o">+</span> <span class="mf">0.08</span> <span class="o">*</span> <span class="n">i</span><span class="p">),</span> <span class="n">name</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"30-min windows per day"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">DateFormatter</span><span class="p">(</span><span class="s2">"%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="n">K</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_11_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_11_0.png" />
+</div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">K</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">Y</span><span class="p">[</span><span class="n">labels</span> <span class="o">==</span> <span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">taxis</span><span class="p">[</span><span class="n">lags</span><span class="p">],</span> <span class="n">s</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mf">2.2</span> <span class="o">*</span> <span class="p">(</span><span class="n">c</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">c</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="o">-</span><span class="mi">29</span><span class="p">,</span> <span class="mf">2.2</span> <span class="o">*</span> <span class="p">(</span><span class="n">c</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.6</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"cluster </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">labels</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="si">}</span><span class="s2"> windows"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"lag (s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Mean CCF of each cluster"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_12_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_12_0.png" />
+</div>
+</div>
+</section>
+<section id="5-·-Stacking-one-cluster-only">
+<h2>5 · Stacking one cluster only<a class="headerlink" href="#5-·-Stacking-one-cluster-only" title="Link to this heading"></a></h2>
+<p>The reference is the mean of the pre-event cluster before the M6.4 (so the pre-event days are partly compared with themselves). The daily stack of all windows loses its match with it after the M7.1; the daily stack of the windows of the pre-event cluster keeps part of it.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">c0</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="n">times</span> <span class="o">&lt;</span> <span class="n">EVENTS</span><span class="p">[</span><span class="s2">"M6.4"</span><span class="p">]])</span><span class="o">.</span><span class="n">mode</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>   <span class="c1"># the pre-event cluster</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">Y</span><span class="p">[(</span><span class="n">labels</span> <span class="o">==</span> <span class="n">c0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">times</span> <span class="o">&lt;</span> <span class="n">EVENTS</span><span class="p">[</span><span class="s2">"M6.4"</span><span class="p">])]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">day</span><span class="o">.</span><span class="n">unique</span><span class="p">():</span>
+    <span class="n">allw</span> <span class="o">=</span> <span class="n">day</span> <span class="o">==</span> <span class="n">d</span>
+    <span class="n">sel</span> <span class="o">=</span> <span class="n">allw</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">labels</span> <span class="o">==</span> <span class="n">c0</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">d</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">Y</span><span class="p">[</span><span class="n">allw</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">ref</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+                 <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">Y</span><span class="p">[</span><span class="n">sel</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">ref</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">sel</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">3</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">sel</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"day"</span><span class="p">,</span> <span class="s2">"all windows"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"cluster </span><span class="si">{</span><span class="n">c0</span><span class="si">}</span><span class="s2"> only"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"day"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"all windows"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"cluster </span><span class="si">{</span><span class="n">c0</span><span class="si">}</span><span class="s2"> only"</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">r</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">col</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">EVENTS</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"correlation with reference"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">DateFormatter</span><span class="p">(</span><span class="s2">"%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_14_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_14_0.png" />
+</div>
+</div>
+</section>
+<section id="Reading-the-result">
+<h2>Reading the result<a class="headerlink" href="#Reading-the-result" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Cluster 1 holds about two thirds of the windows before the M6.4: the ambient noise. Cluster 2 is present before (about a third of the windows) and takes over after the M6.4.</p></li>
+<li><p>Clusters 3 and 4 appear only after the M7.1. Their mean CCFs have arrivals that are not in the noise CCF (near +15 to +17 s): aftershocks along the rupture become a dominant, localised source.</p></li>
+<li><p>4 to 15 windows a day still belong to the noise cluster after the M7.1. Their stack keeps part of the match with the pre-event reference (0.1–0.3, 0.75–0.85 before), where the stack of all windows loses it.</p></li>
+<li><p>The change of the daily CCFs after the earthquakes is mainly a change of source. A dv/v measured across the event with a pre-event reference compares two different wavefields; MSNoise returns NaN for most of these days (see <a class="reference internal" href="../comparison.html"><span class="doc">the comparison with 1.x</span></a>).</p></li>
+</ul>
+</section>
+<section id="Try-it">
+<h2>Try it<a class="headerlink" href="#Try-it" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Change <code class="docutils literal notranslate"><span class="pre">K</span></code>: the noise cluster stays, the aftershock windows split.</p></li>
+<li><p>Restrict <code class="docutils literal notranslate"><span class="pre">lags</span></code> to the coda (|lag| &gt; 20 s), or use <code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> linkage on <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">−</span> <span class="pre">correlation</span></code>.</p></li>
+<li><p>Add a station (CI.CLC, CI.WRC2 or CI.SLA).</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nb_cc_vs_pcc.html" class="btn btn-neutral float-left" title="CC vs PCC — Side-by-side Comparison" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_mrp_2014_lecocq.html" class="btn btn-neutral float-right" title="MRP — 2014 Lecocq et al. (MSNoise/UnderVolc)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-08 12:18.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
