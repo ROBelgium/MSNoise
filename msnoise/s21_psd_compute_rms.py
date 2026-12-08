@@ -121,6 +121,7 @@ def main(loglevel="INFO"):
             continue
 
         jobs   = batch["jobs"]
+        failed = False   # an error in the batch: mark it Failed
         step   = batch["step"]
         params = batch["params"]
 
@@ -212,6 +213,7 @@ def main(loglevel="INFO"):
             except Exception:
                 logger.error(f"psd_df_rms failed for {seed_id}")
                 traceback.print_exc()
+                failed = True
                 continue
 
             try:
@@ -224,11 +226,12 @@ def main(loglevel="INFO"):
             except Exception:
                 logger.error(f"Failed saving RMS NC for {seed_id}")
                 traceback.print_exc()
+                failed = True
 
             del data, rms
 
-        # flow: Mark Done
-        massive_update_job(db, jobs, "D")
+        # flow: Mark Done (Failed after an error)
+        massive_update_job(db, jobs, "F" if failed else "D")
         logger.debug("Batch done")
 
     logger.info("*** Finished: Compute PSD RMS ***")
