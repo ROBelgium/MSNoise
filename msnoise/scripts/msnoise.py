@@ -386,49 +386,6 @@ def admin(port, host, debug):
     from ..msnoise_admin import main
     main(port=port, host=host, debug=debug)
 
-_LEGACY_1X = {
-    "install": "msnoise db init",
-    "upgrade_db": "msnoise db upgrade",
-    "compute_cc": "msnoise cc compute_cc",
-    "stack": "msnoise cc stack  (then: msnoise cc stack_refstack)",
-    "compute_mwcs": "msnoise cc dtt compute_mwcs",
-    "compute_dtt": "msnoise cc dtt compute_mwcs_dtt  (then: msnoise cc dtt dvv compute_mwcs_dtt_dvv)",
-    "compute_stretching": "msnoise cc dtt compute_stretching",
-    "bugreport": "msnoise utils bugreport",
-    "upgrade-db": "msnoise db upgrade",
-    "compute_cc_rot": "msnoise cc compute_cc, then msnoise cc stack, then msnoise cc rotate",
-    "test": "msnoise utils test",
-    "jupyter": "msnoise utils jupyter",
-}
-
-# 1.x "msnoise plot X" -> 2.x location; registered on the plot group below
-_LEGACY_1X_PLOT = {
-    "dvv": "msnoise cc dtt dvv plot mwcs_dvv  (also stretching_dvv, wavelet_dvv)",
-    "ccftime": "msnoise cc plot ccftime NET.STA.LOC NET.STA.LOC",
-    "interferogram": "msnoise cc plot interferogram NET.STA.LOC NET.STA.LOC",
-    "distance": "msnoise cc plot distance",
-    "mwcs": "msnoise cc dtt plot mwcs NET.STA.LOC NET.STA.LOC",
-    "dtt": "msnoise cc dtt plot mwcs_dtt_day NET.STA.LOC NET.STA.LOC DAY",
-    "timing": "msnoise cc dtt plot mwcs_dtt_timing",
-    "spectime": "msnoise cc plot spectime NET.STA.LOC NET.STA.LOC",
-}
-
-
-def _make_legacy(old, new, group=None, prefix=""):
-    group = group or cli
-    @group.command(name=old, hidden=True,
-                 context_settings=dict(ignore_unknown_options=True,
-                                       allow_extra_args=True))
-    def _legacy():
-        click.secho(f"'msnoise {prefix}{old}' is a MSNoise 1.x command. In 2.x use: {new}\n"
-                    f"Or run the whole workflow with 'msnoise utils run_workflow'.",
-                    fg='yellow', err=True)
-        sys.exit(2)
-    return _legacy
-
-
-for _old, _new in _LEGACY_1X.items():
-    _make_legacy(_old, _new)
 
 
 @cli.group(cls=OrderedGroup)
@@ -1358,9 +1315,6 @@ def config():
     pass
 
 
-
-_make_legacy("gui", "msnoise admin  (web interface on http://127.0.0.1:5000)",
-             group=config, prefix="config ")
 
 @config.command(name='sync')
 def config_sync():
@@ -2567,9 +2521,6 @@ dvvid_option   = click.option('-D', '--dvvid', default=1,
 
 
 
-for _old, _new in _LEGACY_1X_PLOT.items():
-    _make_legacy(_old, _new, group=plot, prefix="plot ")
-
 @plot.command(name='data_availability')
 @click.option('-c', '--chan', default="?HZ", help="Channel, you can use the ? wildcard, e.g. '?HZ' (default) or "
                                                   "'HH?', etc.")
@@ -2660,50 +2611,17 @@ def cc_compute_cc(ctx, chunk_size):
     run_threaded(main, ctx, chunk_size=chunk_size)
 
 
-@cc.command(name='compute_cc_rot', hidden=True)
-@click.pass_context
-def cc_compute_cc_rot(ctx):
-    """Removed in 2.0: rotation is done on stacked CCFs by 'cc rotate'."""
-    import sys
-    click.secho(
-        "ERROR: 'msnoise cc compute_cc_rot' was removed in 2.0. Rotation is no "
-        "longer done during the cross-correlation:\n"
-        "  1. compute the full tensor (cc.components_to_compute = "
-        "ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN) with 'msnoise cc compute_cc',\n"
-        "  2. stack ('msnoise cc stack', 'msnoise cc stack_refstack'),\n"
-        "  3. rotate the stacked tensors with 'msnoise cc rotate'.",
-        fg='red', err=True)
-    sys.exit(1)
-
-
 @cc.command(name="stack")
 @click.pass_context
-@click.option('-m', '--mov', is_flag=True,
-              help='Compute the moving stacks (default when no flag is given)')
-@click.option('-r', '--ref', is_flag=True, hidden=True,
-              help='Removed: use "msnoise cc stack_refstack"')
-@click.option('-s', '--step', is_flag=True, hidden=True,
-              help='Compute STEP stacks (experimental)')
-def cc_stack(ctx, ref, mov, step):
+def cc_stack(ctx):
     """Compute the moving stacks (stack_N jobs).
 
     Reference stacks are computed by 'msnoise cc stack_refstack', which
     must run AFTER this command (it reads the Done stack days).
     Documentation: https://docs.msnoise.org/latest/workflow_ccf/006_stack.html
     """
-    if ref:
-        click.secho(
-            "ERROR: 'msnoise cc stack -r' was removed in 2.0.\n"
-            "Run 'msnoise cc stack' (moving stacks) first, then "
-            "'msnoise cc stack_refstack' (reference stacks).",
-            fg='red', err=True)
-        sys.exit(1)
-
     from ..s04_stack_mov import main
-    if step:
-        run_threaded(main, ctx, 'step')
-    if mov or not step:
-        run_threaded(main, ctx, 'mov')
+    run_threaded(main, ctx, 'mov')
 
 
 @cc.command(name="stack_refstack")
