@@ -17,7 +17,8 @@ single branch of flat files.
 Entries marked **IMPACT** change computed values, compared with 1.x or with
 earlier 2.0 development versions. Numbers quoted below come from synthetics
 with a known dv/v, or from real data (5 stations, 2019, California); see
-:doc:`../benchmarks`.
+:doc:`../benchmarks`. :doc:`../comparison` runs 1.6.5, pre-2.0 and 2.0 on
+the same data.
 
 .. contents::
     :local:
@@ -732,6 +733,7 @@ Documentation
   CSVs.
 - :doc:`../benchmarks`: one notebook per step, with synthetics of known
   dv/v.
+- :doc:`../comparison`: 2.0 against 1.6.5 and pre-2.0 on real data.
 - :ref:`web_interface`, :doc:`../results`, :doc:`../project`,
   :doc:`../papers`.
 
