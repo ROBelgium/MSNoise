@@ -388,6 +388,69 @@ def _ref_inputs_changed(window, t_ref, cc_day_times):
     return False
 
 
+def _rolling_ref_reach(session, ref_step, stack_step):
+    """How far after a stack day a rolling reference reaches.
+
+    The rolling reference of a row is built from the rows before it, so a
+    stack day added or recomputed later (backfill) changes the reference of
+    the rows after it. Returns ``None`` for a fixed reference, else
+    ``(kind, n)``: ``("rows", n)`` the next *n* stack days of the pair
+    (window offsets count rows and reach across gaps), ``("days", n)`` the
+    next *n* calendar days (time spans). One day of margin for the labels.
+    """
+    import math
+    import pandas as pd
+    from .core.workflow import parse_rolling_ref
+    try:
+        b = str(get_config(session, "ref_begin", category="refstack",
+                           set_number=ref_step.set_number)).strip()
+        e = str(get_config(session, "ref_end", category="refstack",
+                           set_number=ref_step.set_number)).strip()
+    except Exception:
+        return None
+    if not b.startswith("-"):
+        return None
+    if not b.lstrip("-").isdigit() and e == "0":
+        e = "0D"
+    try:
+        kind, rb, _ = parse_rolling_ref(b, e)
+    except ValueError:
+        return None
+    if kind == "span":
+        return "days", math.ceil(-rb / pd.Timedelta("1D")) + 1
+    try:
+        cfg = get_config_set_details(session, "stack", stack_step.set_number,
+                                     format="AttribDict")
+        ms = cfg.mov_stack
+        if isinstance(ms, str):
+            from .core.config import cast_config_value
+            ms = cast_config_value(ms, "tuple")
+        step = max(pd.to_timedelta(w[1]) for w in ms)
+    except Exception:
+        step = pd.Timedelta("1D")
+    return "rows", math.ceil(-rb * step / pd.Timedelta("1D")) + 1
+
+
+def _rolling_ref_later_days(sorted_days, reach):
+    """``{day: [later days whose rolling reference uses it]}`` among the
+    stack days *sorted_days* (ISO strings), for *reach* from
+    :func:`_rolling_ref_reach`."""
+    import bisect
+    kind, n = reach
+    out = {}
+    for i, day in enumerate(sorted_days):
+        if kind == "rows":
+            out[day] = sorted_days[i + 1:i + 1 + n]
+        else:
+            try:
+                d0 = datetime.date.fromisoformat(day[:10])
+            except ValueError:
+                continue
+            lim = (d0 + datetime.timedelta(days=n)).isoformat()
+            out[day] = sorted_days[i + 1:bisect.bisect_right(sorted_days, lim)]
+    return out
+
+
 def propagate_refstack_jobs_from_cc_done(session, days=None):
     """
     From DONE CC jobs, create TODO refstack jobs with day="REF".
@@ -773,6 +836,13 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
 
     desired: dict = {}
     dvv_categories = set(get_workflow_chains().get("refstack", {}).get("next_steps", []))
+    _reach_cache: dict = {}
+
+    def _rolling_ref_reach_cached(ref_step, stack_step):
+        k = (ref_step.step_id, stack_step.step_id)
+        if k not in _reach_cache:
+            _reach_cache[k] = _rolling_ref_reach(session, ref_step, stack_step)
+        return _reach_cache[k]
 
     for ref_step in refstack_steps:
         dvv_successors = (
@@ -814,6 +884,11 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
                         continue
 
                     joint_prefix = stack_lineage + "/" + ref_step.step_name
+                    # rolling reference: a stack day newer than the dv/v rows
+                    # after it (backfill) re-queues them too
+                    reach = _rolling_ref_reach_cached(ref_step, stack_step)
+                    later = (_rolling_ref_later_days(sorted(days), reach)
+                             if reach else {})
                     for day in days:
                         for dvv_step in dvv_successors:
                             dvv_lineage = joint_prefix + "/" + dvv_step.step_name
@@ -826,6 +901,11 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
                                                _naive(ref_row.lastmod)) if t]
                             if _ts:
                                 up_time[key] = max(_ts + ([up_time[key]] if key in up_time else []))
+                            _t = stack_time.get((stack_step.step_id, pair, stack_lid, day))
+                            for d2 in (later.get(day, ()) if _t else ()):
+                                k2 = (dvv_step.step_id, d2, pair, lid)
+                                if k2 not in up_time or _t > up_time[k2]:
+                                    up_time[k2] = _t
 
     logger.info(f"[--after refstack] desired MWCS/stretching/wavelet jobs: {len(desired)}")
     if not desired:

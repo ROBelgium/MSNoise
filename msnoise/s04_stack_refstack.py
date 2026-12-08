@@ -264,21 +264,11 @@ def main(loglevel="INFO"):
         # since refstack is no longer a child of stack and has no stack layer.
         wienerfilt  = params.refstack.wienerfilt
         wiener_mode = getattr(params.refstack, "wiener_mode", "adaptive")
-        wiener_M    = None
         wiener_N    = None
-        gap_threshold = None
         if wienerfilt:
-            wiener_M = int(
-                pd.to_timedelta(params.refstack.wiener_mlen).total_seconds()
-                / params.cc.corr_duration
-            )
             wiener_N = int(
                 pd.to_timedelta(params.refstack.wiener_nlen).total_seconds()
                 * params.cc.cc_sampling_rate
-            )
-            gap_threshold = (
-                wiener_M if params.cc.keep_all
-                else pd.to_timedelta(params.refstack.wiener_mlen).days
             )
             logger.info("Wiener filter enabled for REF stack")
 
@@ -387,14 +377,17 @@ def main(loglevel="INFO"):
                 # flow: Wiener filter on the CCFs (lag × day)
                 # raw CCF rows: missing windows are absent (not NaN), so
                 # segments are split on the timestamps in both modes
-                _row_s = params.cc.corr_duration if params.cc.keep_all else 86400.0
+                # (rows are one CC step apart: corr_duration * (1 - overlap));
+                # one missing row splits the blocks, filtered on their own
+                _row_s = (params.cc.corr_duration
+                          * (1.0 - float(getattr(params.cc, "overlap", 0.0) or 0.0))
+                          if params.cc.keep_all else 86400.0)
                 _M = max(1, int(round(pd.to_timedelta(
                     params.refstack.wiener_mlen).total_seconds() / _row_s)))
-                c = wiener_filt(c, _M, wiener_N,
-                                pd.to_timedelta(params.refstack.wiener_mlen),
+                c = wiener_filt(c, _M, wiener_N, None,
                                 mode=wiener_mode,
                                 row_spacing=pd.to_timedelta(_row_s, unit="s"),
-                                segment_by_time=(wiener_mode == "scipy"))
+                                segment_by_time=True)
 
             # Dispatch to stack() — handles linear / pws / tfpws.
             # freqmin/freqmax from the parent filter configset (params.filter)

@@ -96,8 +96,10 @@ filter over a box of :math:`M \times N` samples
 with :math:`\mu` and :math:`\sigma^2` the local mean and variance in the box
 and :math:`\nu^2` the noise variance (the mean of the local variances). Where
 the local variance is close to the noise, the CCF is replaced by its local
-mean; where a coherent arrival stands out, it is kept. Continuous segments
-are filtered separately (no smoothing across data gaps).
+mean; where a coherent arrival stands out, it is kept. Each contiguous
+block of CCFs is filtered on its own: one missing window (or day) splits
+the image, so CCFs on both sides of a gap are never mixed. Missing rows stay
+missing; a row with some NaN values is left unfiltered.
 :confval:`stack.wiener_mode` ``adaptive`` (default) uses a centred odd box
 with reflected edges (:func:`~msnoise.core.signal.wiener2d`); ``scipy``
 (MSNoise 1.x) uses ``scipy.signal.wiener``, whose even boxes (the default
@@ -339,14 +341,7 @@ def main(stype, loglevel="INFO"):
         wiener_nlen = params.stack.wiener_nlen
         wienerfilt = params.stack.wienerfilt
         wiener_mode = getattr(params.stack, "wiener_mode", "adaptive")
-        wiener_M = int(pd.to_timedelta(wiener_mlen).total_seconds() / params.cc.corr_duration)
         wiener_N = int(pd.to_timedelta(wiener_nlen).total_seconds() * params.cc.cc_sampling_rate)
-
-        # is there a better alternative for threshold?
-        if params.cc.keep_all:
-            wiener_gap_threshold = wiener_M  # no. indices which will be considered adjacent by wiener
-        else:
-            wiener_gap_threshold = pd.to_timedelta(wiener_mlen).days
 
         if wienerfilt:
             logger.info('Wiener filter enabled, will apply to CCFs before stacking')
@@ -495,11 +490,12 @@ def main(stype, loglevel="INFO"):
                 # time window M is counted in rows of that spacing
                 _row_s = params.cc.corr_duration if params.cc.keep_all else 86400.0
                 _M = max(1, int(round(pd.to_timedelta(wiener_mlen).total_seconds() / _row_s)))
-                dr = wiener_filt(dr, _M, wiener_N,
-                                 wiener_gap_threshold if wiener_mode == "scipy"
-                                 else pd.to_timedelta(wiener_mlen),
+                # each contiguous block of rows is filtered on its own: one
+                # missing (NaN) row splits, so no CCFs across a gap are mixed
+                dr = wiener_filt(dr, _M, wiener_N, None,
                                  mode=wiener_mode,
-                                 row_spacing=pd.to_timedelta(_row_s, unit="s"))
+                                 row_spacing=pd.to_timedelta(_row_s, unit="s"),
+                                 segment_by_time=True)
                 logger.debug(f"  [timing] wiener_filt: {time.time()-_t0:.2f}s")
 
             # Validate the resampled stack (dr), not the raw windowed data (c).

@@ -80,3 +80,72 @@ def test_update_job_lastmod_only_on_state_change(project):
     db.expire_all()
     r = db.query(Job).filter(Job.ref == j.ref).one()
     assert r.flag == "D" and r.lastmod.replace(tzinfo=None) == T0
+
+
+def _rolling_setup(db, begin, end, stack_days, x):
+    """Done stacks at T0 (day *x* recomputed at T2, backfill), Done mwcs
+    rows at T1 between the two, a Done rolling REF."""
+    from msnoise.core.config import set_config_value
+    set_config_value(db, "refstack", 1, "ref_begin", begin)
+    set_config_value(db, "refstack", 1, "ref_end", end)
+    st, rs, mw = _step(db, "stack_1"), _step(db, "refstack_1"), _step(db, "mwcs_1")
+    T2 = T1 + datetime.timedelta(hours=1)
+    lin = "preprocess_1/cc_1/filter_1"
+    _job(db, rs, "REF", lin + "/refstack_1", "D", T0)
+    jobs = {}
+    for d in stack_days:
+        _job(db, st, d, lin + "/stack_1", "D", T2 if d == x else T0)
+        jobs[d] = _job(db, mw, d, lin + "/stack_1/refstack_1/mwcs_1", "D",
+                       T1 - datetime.timedelta(hours=12))
+    return jobs
+
+
+def _days(a, b):
+    return [(datetime.date(2026, 1, 1) + datetime.timedelta(days=k)).isoformat()
+            for k in range(a, b)]
+
+
+def test_rolling_ref_backfill_requeues_later_rows(project):
+    from msnoise.s02_new_jobs import propagate_mwcs_jobs_from_refstack_done
+    db = project
+    days = _days(0, 20)
+    x = days[4]
+    jobs = _rolling_setup(db, "-5", "-1", days, x)
+    propagate_mwcs_jobs_from_refstack_done(db)
+    flags = {d: _flag(db, j) for d, j in jobs.items()}
+    # x itself, and the 5 rows after it (+1 day margin) are queued again
+    assert [d for d in days if flags[d] == "T"] == days[4:11]
+    assert all(flags[d] == "D" for d in days[:4] + days[11:])
+
+
+def test_rolling_ref_rows_reach_across_gaps(project):
+    from msnoise.s02_new_jobs import propagate_mwcs_jobs_from_refstack_done
+    db = project
+    days = _days(0, 5) + _days(10, 25)   # 5 days missing after day 4
+    x = days[4]
+    jobs = _rolling_setup(db, "-5", "-1", days, x)
+    propagate_mwcs_jobs_from_refstack_done(db)
+    queued = [d for d, j in jobs.items() if _flag(db, j) == "T"]
+    # window offsets count rows: the next 6 stack days, across the gap
+    assert queued == days[4:11]
+
+
+def test_rolling_ref_span_reach_in_days(project):
+    from msnoise.s02_new_jobs import propagate_mwcs_jobs_from_refstack_done
+    db = project
+    days = _days(0, 5) + _days(8, 25)
+    x = days[4]                          # 2026-01-05
+    jobs = _rolling_setup(db, "-5D", "-1D", days, x)
+    propagate_mwcs_jobs_from_refstack_done(db)
+    queued = [d for d, j in jobs.items() if _flag(db, j) == "T"]
+    # time spans do not reach across gaps: calendar days up to x + 6
+    assert queued == [x, "2026-01-09", "2026-01-10", "2026-01-11"]
+
+
+def test_fixed_ref_backfill_requeues_only_its_day(project):
+    from msnoise.s02_new_jobs import propagate_mwcs_jobs_from_refstack_done
+    db = project
+    days = _days(0, 10)
+    jobs = _rolling_setup(db, "2026-01-01", "2026-01-03", days, days[4])
+    propagate_mwcs_jobs_from_refstack_done(db)
+    assert [d for d, j in jobs.items() if _flag(db, j) == "T"] == [days[4]]

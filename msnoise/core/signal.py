@@ -2208,7 +2208,7 @@ def wiener2d(im, size, noise=None):
     return np.where(l_var <= noise, l_mean, out)
 
 
-def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None,
+def wiener_filt(data, M, N, gap_threshold=None, mode="scipy", row_spacing=None,
                 segment_by_time=False):
     """Apply a 2-D Wiener filter to the CCF dataset, segment by segment.
 
@@ -2217,56 +2217,64 @@ def wiener_filt(data, M, N, gap_threshold, mode="scipy", row_spacing=None,
     :footcite:t:`Hadziioannou2011`; related, not implemented: the SVD-based
     Wiener filter of :footcite:t:`Moreau2017`.
 
-    Operates only on continuous (non-NaN) segments of the time axis to avoid
-    smearing across data gaps.
+    Each contiguous block of complete rows is filtered on its own, so CCFs
+    on both sides of a gap are never mixed. A gap is a missing time row
+    (absent, or all NaN) or a row with any NaN value. Such rows are left as
+    they are: NaN rows stay NaN, a partly NaN row is not filtered (a NaN
+    inside the box would turn the whole block NaN).
 
     :param data: xarray Dataset containing a ``CCF`` variable (times × taxis).
     :param M: Wiener filter window size along the time axis.
     :param N: Wiener filter window size along the lag axis.
-    :param gap_threshold: Passed to :func:`find_segments` (mode="scipy") or,
-        with *row_spacing* set, to :func:`find_segments_times`
-        (mode="adaptive").
-    :param mode: ``"scipy"`` (default, original behaviour) or ``"adaptive"``
-        for the centred/reflect-padded :func:`wiener2d` with timestamp-aware
-        segmentation (requires *row_spacing*).
-    :param row_spacing: nominal spacing of the time rows (e.g. the CC
-        ``corr_duration``); used in ``"adaptive"`` mode and with
-        *segment_by_time*.
-    :param segment_by_time: in ``"scipy"`` mode, split segments on the
-        timestamps (:func:`find_segments_times`, *gap_threshold* is then a
-        duration) instead of on NaN rows — needed when missing windows are
-        absent rather than NaN (e.g. the raw CCFs of a REF stack).
+    :param gap_threshold: Shortest missing span that splits two blocks.
+        With *row_spacing* (``"adaptive"`` mode or *segment_by_time*) a
+        duration; ``None`` (default) is half of *row_spacing*, i.e. one
+        missing row is enough. Without *row_spacing* (legacy index mode) a
+        number of rows passed to :func:`find_segments`; ``None`` is 1.
+    :param mode: ``"scipy"`` (default, original filter kernel) or
+        ``"adaptive"`` for the centred/reflect-padded :func:`wiener2d`
+        (requires *row_spacing*).
+    :param row_spacing: nominal spacing of the time rows (the CC step);
+        used in ``"adaptive"`` mode and with *segment_by_time*.
+    :param segment_by_time: in ``"scipy"`` mode, split blocks on the
+        timestamps (:func:`find_segments_times`) instead of on the row
+        index; needed when missing windows are absent rather than NaN.
     :returns: Copy of *data* with the filtered ``CCF`` variable.
     """
     from scipy.signal import wiener as _wiener
     import xarray as xr
+    import pandas as pd
 
     ccfs = data["CCF"]
+    vals = ccfs.values
+    # complete rows only: an all-NaN row is a gap, a partly NaN row too
+    rows = np.flatnonzero(np.isfinite(vals).all(axis=1))
     if mode == "adaptive":
         if row_spacing is None:
             raise ValueError("wiener_filt mode='adaptive' requires row_spacing")
-        rows = np.flatnonzero(~np.isnan(ccfs.values).all(axis=1))
-        segments = [rows[seg] for seg in
-                    find_segments_times(ccfs.times.values[rows], row_spacing,
-                                        gap_threshold)]
         filt = lambda arr: wiener2d(arr, (M, N))
-    elif segment_by_time:
-        if row_spacing is None:
+    else:
+        if segment_by_time and row_spacing is None:
             raise ValueError("segment_by_time=True requires row_spacing")
-        rows = np.flatnonzero(~np.isnan(ccfs.values).all(axis=1))
+        filt = lambda arr: _wiener(arr, (M, N))
+    if mode == "adaptive" or segment_by_time:
+        if gap_threshold is None:
+            gap_threshold = pd.Timedelta(row_spacing) / 2
         segments = [rows[seg] for seg in
                     find_segments_times(ccfs.times.values[rows], row_spacing,
                                         gap_threshold)]
-        filt = lambda arr: _wiener(arr, (M, N))
     else:
-        segments = find_segments(ccfs, gap_threshold)
-        filt = lambda arr: _wiener(arr, (M, N))
+        # legacy index mode: a jump of more than gap_threshold rows splits
+        thr = 1 if gap_threshold is None else gap_threshold
+        segments = np.split(rows, np.flatnonzero(np.diff(rows) > thr) + 1) \
+            if len(rows) else []
 
     # Work on a single numpy array (one allocation) rather than two deep
     # DataArray/Dataset copies; peak memory is now ~2× CCF instead of ~3×.
-    filtered_values = ccfs.values.copy()
+    filtered_values = vals.copy()
     for segment in segments:
-        filtered_values[segment, :] = filt(ccfs.values[segment, :])
+        if len(segment):
+            filtered_values[segment, :] = filt(vals[segment, :])
 
     filtered_data = data.copy(deep=False)   # shallow: copies Dataset shell only
     filtered_data["CCF"] = xr.DataArray(

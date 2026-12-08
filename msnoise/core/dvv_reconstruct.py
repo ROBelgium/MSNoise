@@ -159,11 +159,14 @@ Choosing the reference
   the old fixed-reference values of those rows stay in the files and are
   taken as measurements.
 - Data added or recomputed later (a late station day, a re-run of the
-  preprocessing) change the reference of the rows after it, up to
-  ``|ref_begin|`` windows later. Only the rows of the new days are
-  recomputed: reset the dv/v step from that day on, e.g. ``msnoise reset
-  mwcs_1 -a -d -r "day>='2024-03-01'"`` (or the stretching/WCT step), so
-  that the later rows are measured against the new reference.
+  preprocessing) change the reference of the rows after it. When the stack
+  of that day is done, the dv/v rows that use it in their reference are
+  queued again (``new_jobs``, or inline with ``hpc=N``): the next
+  ``|ref_begin|`` windows of stacks (window offsets count rows, so across
+  gaps), or the next ``|ref_begin|`` days (time spans), with one day of
+  margin. Their dt/t and dv/v follow. To redo a longer range by hand:
+  ``msnoise reset mwcs_1 -a -d -r "day>='2024-03-01'"`` (or the
+  stretching/WCT step).
 - Every row of the stack must be in the dt/t files, NaN when nothing was
   measured: the reconstruction counts rows. The dv/v steps write them all.
 - Long series: anchor on a quiet period, and compare pairs with the same
