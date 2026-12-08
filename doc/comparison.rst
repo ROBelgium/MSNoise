@@ -95,10 +95,13 @@ Accuracy: a known dv/v
   parameter values does not improve them (MWCS, 1 day: 0.50 and 0.48).
 - **Quality gates.** 2.0 rejects low-quality 1-day values: it keeps 34 % of
   MWCS and 29 % of stretching pair-days.
+
   - On the pair-days 2.0 keeps, 1.6.5 MWCS recovers 0.92 and pre-2.0 0.97.
   - The selection therefore explains part of the MWCS gain.
+
 - **Autocorrelations.** Single-station dv/v is now usable with every method.
   The changes behind it:
+
   - phase cross-correlation;
   - one lag side;
   - no whitening of the autocorrelation;
@@ -115,6 +118,7 @@ Quality on real data
 
   - MWCS, 1 day: 0.40 (1.6.5), 0.15 (pre-2.0), **0.70** (2.0).
   - WCT, 1 day: 0.04 (pre-2.0), **0.69** (2.0).
+
 - **Error bars.** The table gives the reported error divided by the day-to-day
   scatter; a value near 1 means the error bar is the right size.
 
@@ -158,8 +162,10 @@ After the M7.1: when dv/v cannot be measured
 - **1.x still reports a value** on 55–100 % of these pair-days: noise of
   ±0.5–1 %, with error bars that do not flag it.
 - **2.0 returns NaN** on almost all of them:
+
   - MWCS and stretching: their quality gates;
   - WCT: the phase-consistency test (:confval:`wavelet_dtt.wct_pmax`).
+
 - **A rolling reference does not help**
   (:mod:`~msnoise.s04_stack_refstack`). Tried with the 10 to 5 and the 3 to 1 days before each
   day: consecutive post-event days do not correlate in this band either.
@@ -180,12 +186,16 @@ UnderVolc: the 2014 result
 - **Stretching:** the three versions give the same curve (correlation
   0.96–1.00).
 - **MWCS:**
+
   - 5-day and 10-day stacks: the same curve (0.94–0.98).
   - 1-day stacks: 2.0 agrees with stretching about as well as 1.6.5 (0.84 and
     0.89), and better than pre-2.0 (0.72).
+
 - **WCT:**
+
   - 2.0 follows stretching (0.83–0.91).
   - pre-2.0 WCT is noise.
+
 - **WCT amplitude.** 2.0 WCT dv/v is 0.6–0.7 times the stretching dv/v.
   A known dv/v injected into these stacks is recovered at 1.01, so this is not
   a bias: WCT averages over frequency and lag differently, which matters if the
