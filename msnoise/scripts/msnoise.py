@@ -849,7 +849,10 @@ def db():
               help='Seed config sets and links from a project YAML (category_N + after keys).')
 @click.option('--yes', '-y', is_flag=True, default=False,
               help='Skip interactive prompts, accepting all defaults (e.g. auto-create jobs).')
-def db_init(tech, auto_workflow, from_yaml, yes):
+@click.option('--prefix', default=None,
+              help='Table prefix, to share one database between projects '
+                   '(asked interactively when --tech is not given).')
+def db_init(tech, auto_workflow, from_yaml, yes, prefix):
     """Create an MSNoise project in the current folder (database + db.ini).
 
     Refuses to run in a folder that is already a project."""
@@ -876,7 +879,7 @@ def db_init(tech, auto_workflow, from_yaml, yes):
         tech = 1  # non-interactive: SQLite with default file name
     click.echo('Launching the init')
     from ..s00_installer import main
-    result = main(int(tech) if tech is not None else None)
+    result = main(int(tech) if tech is not None else None, prefix=prefix)
     if result != 0:
         raise click.ClickException("Database initialisation failed.")
 
@@ -1265,26 +1268,25 @@ def db_export_yaml(output, all_values):
 @click.option("--format", default="csv", show_default=True,
               help="File format (pandas writer name, e.g. csv).")
 def db_dump(format):
-    """Dump the complete database to files (CSV by default).
-    """
-    from ..core.db import get_engine
-    from sqlalchemy import MetaData
+    """Dump the tables of this project to CSV files (``jobs.csv``…, without
+    the table prefix)."""
+    from ..core.db import connect
+    from ..msnoise_table_def import Base
     import pandas as pd
 
-    if format == "csv":
-        engine = get_engine(inifile=os.path.join(os.getcwd(), 'db.ini'))
-
-        meta = MetaData()
-        meta.reflect(bind=engine)
-
-        for table in meta.sorted_tables:
-            with engine.connect() as conn:
-                rows = conn.execute(table.select()).all()
-            df = pd.DataFrame(rows)
-            click.echo("Dumping table %s to %s.csv" % (table.name, table.name))
-            df.to_csv("%s.csv" % table.name, index=False)
-    else:
+    if format != "csv":
         click.echo("Currently only the csv format is supported, sorry.", err=True)
+        return
+    db = connect()          # sets the table prefix of db.ini
+    engine = db.get_bind()
+    for table in Base.metadata.sorted_tables:
+        name = table.info.get("msnoise_name", table.name)
+        with engine.connect() as conn:
+            rows = conn.execute(table.select()).all()
+        df = pd.DataFrame(rows, columns=[c.name for c in table.columns])
+        click.echo("Dumping table %s to %s.csv" % (table.name, name))
+        df.to_csv("%s.csv" % name, index=False)
+    db.close()
 
 
 @db.command(name="import")
@@ -1305,6 +1307,8 @@ def db_import(table, format, force):
         engine = get_engine(inifile=os.path.join(os.getcwd(), 'db.ini'))
         logger.info("Loading table %s from %s.csv" % (table, table))
         df = pd.read_csv("%s.csv" % table)
+        if dbini.prefix:
+            table = f"{dbini.prefix}_{table}"
         if force:
             if_exists = "replace"
         else:

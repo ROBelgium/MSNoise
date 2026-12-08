@@ -136,7 +136,7 @@ def setup_environment():
     print(f"Tests will be running in the {test_dir} folder")
 
     # Set environment variables
-    os.environ["PREFIX"] = ""
+    os.environ.setdefault("PREFIX", "")
     os.environ["hash"] = "h" + test_dir[-10:]
     os.environ["TECH"] = "1"
 

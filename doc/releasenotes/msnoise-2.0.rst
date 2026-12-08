@@ -704,6 +704,17 @@ Running
 - PSD: stations with an empty location code were all marked Failed ("No
   files in DataAvailability"): the worker looked for location ``""`` where
   the archive scan stores ``--``.
+- Table prefix (several projects in one database): ``msnoise db init
+  --prefix NAME``; every command now uses the prefixed tables (before, only
+  ``db init`` created them and the rest of MSNoise used the plain names).
+  Index and constraint names are prefixed too. ``db dump`` writes only the
+  tables of the project, as ``jobs.csv``…; ``db import`` loads them back into
+  the prefixed tables. ``declare_tables()`` now returns the module classes
+  (it built a new set on every call).
+- New jobs: a duplicate in a batch of new jobs dropped the whole batch (and
+  the batches before it) while counting them as created. Duplicates are now
+  removed first; rows inserted meanwhile by another worker are skipped one
+  by one.
 - ``msnoise populate --fromDA`` keeps the coordinates of known stations
   (#463). ``utils test`` exits non-zero when tests fail. ``qc plot_psd_rms``
   follows ``-v``/``-q``. ``utils jupyter`` listens on localhost only.

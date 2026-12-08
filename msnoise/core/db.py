@@ -105,6 +105,8 @@ def connect(inifile=None):
     if not inifile:
         inifile = os.path.join(os.getcwd(), 'db.ini')
 
+    from ..msnoise_table_def import set_table_prefix
+    set_table_prefix(read_db_inifile(inifile).prefix)
     engine = get_engine(inifile)
     session = sessionmaker(bind=engine)
     return session()

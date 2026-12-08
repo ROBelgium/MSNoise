@@ -103,6 +103,7 @@ import time
 
 import numpy as np
 import pandas as pd
+from sqlalchemy.exc import IntegrityError
 
 from .db import connect, get_logger
 import logging
@@ -1375,15 +1376,28 @@ def bulk_upsert_jobs(session, to_insert, to_bump_refs, now, *, bump_flag_filter=
                 to_bump_refs = [r for r in to_bump_refs if r in ok_refs]
 
     if to_insert:
-        for chunk_start in range(0, len(to_insert), _CHUNK):
-            chunk = to_insert[chunk_start:chunk_start + _CHUNK]
+        # one row per unique key (day, pair, step_id, lineage_id)
+        seen, rows = set(), []
+        for r in to_insert:
+            k = (r["day"], r["pair"], r["step_id"], r.get("lineage_id"))
+            if k not in seen:
+                seen.add(k)
+                rows.append(r)
+        for chunk_start in range(0, len(rows), _CHUNK):
+            chunk = rows[chunk_start:chunk_start + _CHUNK]
             try:
-                session.bulk_insert_mappings(Job, chunk)
-                session.flush()
-            except Exception:
-                # Duplicate rows (e.g. concurrent worker on PostgreSQL) — skip
-                session.rollback()
-        created = len(to_insert)
+                with session.begin_nested():
+                    session.bulk_insert_mappings(Job, chunk)
+                created += len(chunk)
+            except IntegrityError:
+                # some rows inserted meanwhile (another worker): row by row
+                for r in chunk:
+                    try:
+                        with session.begin_nested():
+                            session.bulk_insert_mappings(Job, [r])
+                        created += 1
+                    except IntegrityError:
+                        pass
 
     if to_bump_refs:
         for i in range(0, len(to_bump_refs), _CHUNK):
