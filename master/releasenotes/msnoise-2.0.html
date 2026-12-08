@@ -282,6 +282,10 @@ the CLI (see <a class="reference internal" href="../config_reference.html#config
 back to their 1.6 values, WCT time smoothing (<code class="docutils literal notranslate"><span class="pre">wct_nt</span></code> 0.25) and a
 RAMN window, sub-sample
 alignment without taper. Details in the changelog.</p></li>
+<li><p><strong>Lag window start</strong> (IMPACT on results): station pairs start at
+distance / <code class="docutils literal notranslate"><span class="pre">*_v</span></code> (<code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code>, <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>
+now 0, as in 1.x; was +5 s). Single-station pairs start at the new
+<code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>, <code class="docutils literal notranslate"><span class="pre">stretching_ac_minlag</span></code>, <code class="docutils literal notranslate"><span class="pre">wct_ac_minlag</span></code> (5 s).</p></li>
 <li><p><strong>MWCS at low SNR</strong> (IMPACT on results): dv/v was underestimated on
 noisy stacks (about 2/3 recovered at SNR 1 on a long lag window). The
 coherence is now smoothed over 7 independent frequencies
@@ -939,7 +943,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 06:56.
+      <span class="lastupdated">Last updated on 2026-12-08 11:22.
       </span></p>
   </div>
 

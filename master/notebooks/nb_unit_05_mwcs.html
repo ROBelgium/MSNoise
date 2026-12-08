@@ -86,6 +86,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="nb_cc_vs_pcc.html">CC vs PCC — Side-by-side Comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_clustering_ridgecrest.html">Clustering correlation functions: Ridgecrest 2019</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_stack_methods.html">Stack Method Comparison — linear / pws / tf-PWS Reference Stacks</a></li>
@@ -199,7 +200,7 @@ m = -\varepsilon,\; a = \tau .\]</div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 mwcs: {&#39;freqmin&#39;: 0.1, &#39;freqmax&#39;: 1.0, &#39;mwcs_wlen&#39;: 12.0, &#39;mwcs_step&#39;: 2.0, &#39;mwcs_whiten&#39;: False, &#39;mwcs_whiten_smooth&#39;: 0.1, &#39;mwcs_whiten_mute&#39;: 5.0, &#39;mwcs_coh_smoothing&#39;: 7.0, &#39;mwcs_delay&#39;: &#39;coherent&#39;}
-mwcs_dtt: {&#39;dtt_minlag&#39;: 5.0, &#39;dtt_width&#39;: 30.0, &#39;dtt_lag&#39;: &#39;dynamic&#39;, &#39;dtt_v&#39;: 1.0, &#39;dtt_sides&#39;: &#39;both&#39;, &#39;dtt_mincoh&#39;: 0.65, &#39;dtt_maxerr_cycles&#39;: 0.2, &#39;dtt_maxdtt&#39;: 0.02, &#39;dtt_fit&#39;: &#39;huber&#39;, &#39;dtt_pmax&#39;: 0.05}
+mwcs_dtt: {&#39;dtt_minlag&#39;: 0.0, &#39;dtt_ac_minlag&#39;: 5.0, &#39;dtt_width&#39;: 30.0, &#39;dtt_lag&#39;: &#39;dynamic&#39;, &#39;dtt_v&#39;: 1.0, &#39;dtt_sides&#39;: &#39;both&#39;, &#39;dtt_mincoh&#39;: 0.65, &#39;dtt_maxerr_cycles&#39;: 0.2, &#39;dtt_maxdtt&#39;: 0.02, &#39;dtt_fit&#39;: &#39;huber&#39;, &#39;dtt_pmax&#39;: 0.05}
 </pre></div></div>
 </div>
 </section>
@@ -239,7 +240,7 @@ mwcs_dtt: {&#39;dtt_minlag&#39;: 5.0, &#39;dtt_width&#39;: 30.0, &#39;dtt_lag&#3
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-lag window: 15.0 – 45.0 s (both sides)
+lag window: 10.0 – 40.0 s (both sides)
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -326,11 +327,11 @@ lag window: 15.0 – 45.0 s (both sides)
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-windows used: 18 of 115
+windows used: 20 of 115
 truth      : m = -0.00200   a = +0.0500 s
-with a     : m = -0.00175 ± 0.00024   a = +0.0454 ± 0.0064 s
-through 0  : m0 = -0.00229 ± 0.00097
-dv/v = -m  : +0.1755 %   (truth +0.2000 %)
+with a     : m = -0.00178 ± 0.00024   a = +0.0519 ± 0.0055 s
+through 0  : m0 = -0.00277 ± 0.00097
+dv/v = -m  : +0.1785 %   (truth +0.2000 %)
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -407,10 +408,10 @@ dv/v = -m  : +0.1755 %   (truth +0.2000 %)
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-defaults       lag window  30 s: SNR inf: 1.00  SNR 4: 0.98  SNR 2: 1.02  SNR 1: 0.96  SNR 0.7: 1.03
-defaults       lag window  80 s: SNR inf: 1.00  SNR 4: 0.97  SNR 2: 1.00  SNR 1: 0.96  SNR 0.7: 0.91
-MSNoise &lt; 2.0  lag window  30 s: SNR inf: 1.00  SNR 4: 0.99  SNR 2: 1.01  SNR 1: 0.97  SNR 0.7: 0.95
-MSNoise &lt; 2.0  lag window  80 s: SNR inf: 1.00  SNR 4: 0.98  SNR 2: 0.96  SNR 1: 0.80  SNR 0.7: 0.46
+defaults       lag window  30 s: SNR inf: 1.00  SNR 4: 1.00  SNR 2: 1.03  SNR 1: 0.98  SNR 0.7: 0.97
+defaults       lag window  80 s: SNR inf: 1.00  SNR 4: 0.97  SNR 2: 1.00  SNR 1: 0.96  SNR 0.7: 0.89
+MSNoise &lt; 2.0  lag window  30 s: SNR inf: 1.00  SNR 4: 1.00  SNR 2: 1.01  SNR 1: 0.94  SNR 0.7: 0.97
+MSNoise &lt; 2.0  lag window  80 s: SNR inf: 1.00  SNR 4: 0.98  SNR 2: 0.96  SNR 1: 0.85  SNR 0.7: 0.58
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -446,10 +447,10 @@ at low SNR. Some attenuation remains at very low SNR: stack longer, or compare w
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-wlen  6.0 s, step  1.5 s: slope 0.96  RMS 0.054 %
-wlen  6.0 s, step  3.0 s: slope 0.96  RMS 0.061 %
-wlen 12.0 s, step  3.0 s: slope 0.99  RMS 0.050 %
-wlen 12.0 s, step  6.0 s: slope 0.98  RMS 0.060 %
+wlen  6.0 s, step  1.5 s: slope 0.95  RMS 0.059 %
+wlen  6.0 s, step  3.0 s: slope 0.94  RMS 0.070 %
+wlen 12.0 s, step  3.0 s: slope 0.98  RMS 0.054 %
+wlen 12.0 s, step  6.0 s: slope 0.96  RMS 0.062 %
 wlen 24.0 s, step  6.0 s: slope nan  RMS nan %
 wlen 24.0 s, step 12.0 s: slope nan  RMS nan %
 </pre></div></div>
@@ -523,7 +524,7 @@ lag 15–35 s: dv/v = +0.2009 % (truth 0.2), a = +0.0505 s (truth 0.05)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 06:56.
+      <span class="lastupdated">Last updated on 2026-12-08 11:22.
       </span></p>
   </div>
 

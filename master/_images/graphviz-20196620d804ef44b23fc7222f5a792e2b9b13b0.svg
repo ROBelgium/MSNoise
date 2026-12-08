@@ -112,7 +112,7 @@
 <!-- n17 -->
 <g id="node19" class="node">
 <title>n17</title>
-<g id="a_node19"><a xlink:title="(None, &#39;s08_compute_wct.py:636&#39;)">
+<g id="a_node19"><a xlink:title="(None, &#39;s08_compute_wct.py:637&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M408.86,-653.29C408.86,-653.29 306.83,-653.29 306.83,-653.29 300.83,-653.29 294.83,-647.29 294.83,-641.29 294.83,-641.29 294.83,-629.29 294.83,-629.29 294.83,-623.29 300.83,-617.29 306.83,-617.29 306.83,-617.29 408.86,-617.29 408.86,-617.29 414.86,-617.29 420.86,-623.29 420.86,-629.29 420.86,-629.29 420.86,-641.29 420.86,-641.29 420.86,-647.29 414.86,-653.29 408.86,-653.29"/>
 <text xml:space="preserve" text-anchor="middle" x="357.84" y="-638.54" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done, create the</text>
 <text xml:space="preserve" text-anchor="middle" x="357.84" y="-625.79" font-family="Helvetica,sans-Serif" font-size="10.00">next jobs</text>
@@ -232,7 +232,7 @@
 <!-- n14 -->
 <g id="node16" class="node">
 <title>n14</title>
-<g id="a_node16"><a xlink:title="(None, &#39;s08_compute_wct.py:550&#39;)">
+<g id="a_node16"><a xlink:title="(None, &#39;s08_compute_wct.py:551&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="351.84,-246.26 285.66,-228.26 351.84,-210.26 418.03,-228.26 351.84,-246.26"/>
 <text xml:space="preserve" text-anchor="middle" x="351.84" y="-225.14" font-family="Helvetica,sans-Serif" font-size="10.00">fused mode?</text>
 </a>
@@ -281,7 +281,7 @@
 <!-- n13 -->
 <g id="node15" class="node">
 <title>n13</title>
-<g id="a_node15"><a xlink:title="(None, &#39;s08_compute_wct.py:535&#39;)">
+<g id="a_node15"><a xlink:title="(None, &#39;s08_compute_wct.py:536&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M374.48,-87C374.48,-87 279.2,-87 279.2,-87 273.2,-87 267.2,-81 267.2,-75 267.2,-75 267.2,-63 267.2,-63 267.2,-57 273.2,-51 279.2,-51 279.2,-51 374.48,-51 374.48,-51 380.48,-51 386.48,-57 386.48,-63 386.48,-63 386.48,-75 386.48,-75 386.48,-81 380.48,-87 374.48,-87"/>
 <text xml:space="preserve" text-anchor="middle" x="326.84" y="-65.88" font-family="Helvetica,sans-Serif" font-size="10.00">Keep the WCT arrays</text>
 </a>
@@ -309,7 +309,7 @@
 <!-- n15 -->
 <g id="node17" class="node">
 <title>n15</title>
-<g id="a_node17"><a xlink:title="(None, &#39;s08_compute_wct.py:553&#39;)">
+<g id="a_node17"><a xlink:title="(None, &#39;s08_compute_wct.py:554&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M404.86,-160.26C404.86,-160.26 296.83,-160.26 296.83,-160.26 290.83,-160.26 284.83,-154.26 284.83,-148.26 284.83,-148.26 284.83,-136.26 284.83,-136.26 284.83,-130.26 290.83,-124.26 296.83,-124.26 296.83,-124.26 404.86,-124.26 404.86,-124.26 410.86,-124.26 416.86,-130.26 416.86,-136.26 416.86,-136.26 416.86,-148.26 416.86,-148.26 416.86,-154.26 410.86,-160.26 404.86,-160.26"/>
 <text xml:space="preserve" text-anchor="middle" x="350.84" y="-145.51" font-family="Helvetica,sans-Serif" font-size="10.00">Write DTT, ERR, COH of</text>
 <text xml:space="preserve" text-anchor="middle" x="350.84" y="-132.76" font-family="Helvetica,sans-Serif" font-size="10.00">each wavelet_dtt set</text>
@@ -326,7 +326,7 @@
 <!-- n16 -->
 <g id="node18" class="node">
 <title>n16</title>
-<g id="a_node18"><a xlink:title="(None, &#39;s08_compute_wct.py:587&#39;)">
+<g id="a_node18"><a xlink:title="(None, &#39;s08_compute_wct.py:588&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M576.86,-160.26C576.86,-160.26 450.83,-160.26 450.83,-160.26 444.83,-160.26 438.83,-154.26 438.83,-148.26 438.83,-148.26 438.83,-136.26 438.83,-136.26 438.83,-130.26 444.83,-124.26 450.83,-124.26 450.83,-124.26 576.86,-124.26 576.86,-124.26 582.86,-124.26 588.86,-130.26 588.86,-136.26 588.86,-136.26 588.86,-148.26 588.86,-148.26 588.86,-154.26 582.86,-160.26 576.86,-160.26"/>
 <text xml:space="preserve" text-anchor="middle" x="513.84" y="-139.13" font-family="Helvetica,sans-Serif" font-size="10.00">Write WXamp, Wcoh, WXdt</text>
 </a>

@@ -86,6 +86,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="nb_cc_vs_pcc.html">CC vs PCC — Side-by-side Comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_clustering_ridgecrest.html">Clustering correlation functions: Ridgecrest 2019</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_stack_methods.html">Stack Method Comparison — linear / pws / tf-PWS Reference Stacks</a></li>
@@ -220,8 +221,8 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-{&#39;stretching_minlag&#39;: 5.0, &#39;stretching_width&#39;: 30.0, &#39;stretching_lag&#39;: &#39;dynamic&#39;, &#39;stretching_v&#39;: 1.0, &#39;stretching_sides&#39;: &#39;both&#39;, &#39;stretching_max&#39;: 0.02, &#39;stretching_nsteps&#39;: 1000, &#39;stretching_whiten&#39;: False, &#39;stretching_whiten_smooth&#39;: 0.1}
-coda window 15–45 s
+{&#39;stretching_minlag&#39;: 0.0, &#39;stretching_ac_minlag&#39;: 5.0, &#39;stretching_width&#39;: 30.0, &#39;stretching_lag&#39;: &#39;dynamic&#39;, &#39;stretching_v&#39;: 1.0, &#39;stretching_sides&#39;: &#39;both&#39;, &#39;stretching_max&#39;: 0.02, &#39;stretching_nsteps&#39;: 1000, &#39;stretching_whiten&#39;: False, &#39;stretching_whiten_smooth&#39;: 0.1}
+coda window 10–40 s
 </pre></div></div>
 </div>
 </section>
@@ -257,7 +258,7 @@ coda window 15–45 s
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-dv/v = +0.1822 ± 0.0262 %  (truth +0.2000 %), Coeff = 0.973
+dv/v = +0.1902 ± 0.0295 %  (truth +0.2000 %), Coeff = 0.972
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -294,10 +295,10 @@ dv/v = +0.1822 ± 0.0262 %  (truth +0.2000 %), Coeff = 0.973
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 SNR  inf: slope 1.00   RMS 0.002 %   median Error 0.000 %
-SNR    4: slope 1.02   RMS 0.015 %   median Error 0.028 %
-SNR    2: slope 0.93   RMS 0.048 %   median Error 0.055 %
-SNR    1: slope 0.96   RMS 0.064 %   median Error 0.109 %
-SNR  0.7: slope 1.11   RMS 0.109 %   median Error 0.163 %
+SNR    4: slope 1.03   RMS 0.016 %   median Error 0.031 %
+SNR    2: slope 0.94   RMS 0.050 %   median Error 0.062 %
+SNR    1: slope 0.94   RMS 0.072 %   median Error 0.121 %
+SNR  0.7: slope 0.98   RMS 0.115 %   median Error 0.184 %
 </pre></div></div>
 </div>
 <p>The scatter grows as the SNR drops, but the slope only fluctuates around 1: stretching correlates whole waveforms, and noise does not pull the estimate towards zero (compare MWCS, Unit 05). The median <code class="docutils literal notranslate"><span class="pre">Error</span></code> follows the RMS (it is larger, 1.2–1.7× on synthetic coda: conservative).</p>
@@ -358,7 +359,7 @@ max 0.1 %, 1000 steps (spacing 0.0002 %): measured [nan nan nan nan]  (truth [-0
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 clock error 0.05 s, sides=both : dv/v = +0.0180 %  (truth 0)
-clock error 0.05 s, sides=right: dv/v = -0.1702 %  (truth 0)
+clock error 0.05 s, sides=right: dv/v = -0.1862 %  (truth 0)
 spectral tilt -1, synthetic (flat spectrum) : dv/v = -0.0140 %  (truth 0)
 spectral tilt -1, real (peaked spectrum)    : dv/v = -0.5786 %  (truth 0)
 spectral tilt +1, synthetic (flat spectrum) : dv/v = +0.0020 %  (truth 0)
@@ -414,7 +415,7 @@ window 15–35 s: slope 1.01  RMS 0.019 %
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 06:56.
+      <span class="lastupdated">Last updated on 2026-12-08 11:22.
       </span></p>
   </div>
 

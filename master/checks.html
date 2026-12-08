@@ -288,6 +288,7 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">mwcs_dtt.lag</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — …: …_minlag … s ≥ maxlag … s: empty lag window. <em>Fix:</em> Use …_minlag &lt; … s.</p></li>
+<li><p><strong>warning</strong> — …: single-station lag window …–… s is cut at maxlag … s. <em>Fix:</em> Use …_ac_minlag + …_width ≤ … s.</p></li>
 <li><p><strong>warning</strong> — …: dynamic lag (distance / … km/s + … s) starts after maxlag … s for … of … pairs (max distance … km): no measurement for them. <em>Fix:</em> Raise maxlag above … s or …_v.</p></li>
 <li><p><strong>warning</strong> — …: lag window …–… s is cut at maxlag … s. <em>Fix:</em> Use …_width ≤ … s.</p></li>
 </ul>
@@ -381,6 +382,7 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stretching.lag</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — …: …_minlag … s ≥ maxlag … s: empty lag window. <em>Fix:</em> Use …_minlag &lt; … s.</p></li>
+<li><p><strong>warning</strong> — …: single-station lag window …–… s is cut at maxlag … s. <em>Fix:</em> Use …_ac_minlag + …_width ≤ … s.</p></li>
 <li><p><strong>warning</strong> — …: dynamic lag (distance / … km/s + … s) starts after maxlag … s for … of … pairs (max distance … km): no measurement for them. <em>Fix:</em> Raise maxlag above … s or …_v.</p></li>
 <li><p><strong>warning</strong> — …: lag window …–… s is cut at maxlag … s. <em>Fix:</em> Use …_width ≤ … s.</p></li>
 </ul>
@@ -551,7 +553,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 06:56.
+      <span class="lastupdated">Last updated on 2026-12-08 11:22.
       </span></p>
   </div>
 

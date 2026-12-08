@@ -737,7 +737,7 @@ Configuration set category: ``mwcs``
 
    s · float · default ``5.0``
 
-   Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ ``dtt_minlag``.
+   Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ ``dtt_ac_minlag``.
 
    *Used when mwcs_whiten = Y.*
 
@@ -769,9 +769,17 @@ Configuration set category: ``mwcs_dtt``
 
 .. confval:: mwcs_dtt.dtt_minlag
 
+   s · float · default ``0.0`` · essential
+
+   Start of the lag window (s) for station pairs: with ``dtt_lag`` = dynamic (default), the margin after the direct wave (window starts at distance / ``dtt_v`` + this); with static, the start itself. Single-station pairs use ``dtt_ac_minlag``.
+
+.. _param-mwcs_dtt-dtt_ac_minlag:
+
+.. confval:: mwcs_dtt.dtt_ac_minlag
+
    s · float · default ``5.0`` · essential
 
-   Start of the lag window (s): with ``dtt_lag`` = dynamic (default), the margin after the direct wave (distance / ``dtt_v`` + this; autocorrelations start here); with static, the start itself.
+   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.
 
 .. _param-mwcs_dtt-dtt_width:
 
@@ -787,7 +795,7 @@ Configuration set category: ``mwcs_dtt``
 
    str · default ``dynamic`` · one of ``static/dynamic`` · essential
 
-   dynamic (default): window starts ``dtt_minlag`` after the direct wave, at interstation distance / ``dtt_v`` + ``dtt_minlag``; static: at ``dtt_minlag`` for every pair.
+   dynamic (default): window starts at interstation distance / ``dtt_v`` + ``dtt_minlag``; static: at ``dtt_minlag``. Single-station pairs start at ``dtt_ac_minlag`` in both modes.
 
 .. _param-mwcs_dtt-dtt_v:
 
@@ -1009,9 +1017,17 @@ Configuration set category: ``stretching``
 
 .. confval:: stretching.stretching_minlag
 
+   s · float · default ``0.0`` · essential
+
+   Start of the lag window (s) for station pairs: with ``stretching_lag`` = dynamic (default), the margin after the direct wave (window starts at distance / ``stretching_v`` + this); with static, the start itself. Single-station pairs use ``stretching_ac_minlag``.
+
+.. _param-stretching-stretching_ac_minlag:
+
+.. confval:: stretching.stretching_ac_minlag
+
    s · float · default ``5.0`` · essential
 
-   Start of the lag window (s): with ``stretching_lag`` = dynamic (default), the margin after the direct wave (distance / ``stretching_v`` + this; autocorrelations start here); with static, the start itself.
+   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.
 
 .. _param-stretching-stretching_width:
 
@@ -1027,7 +1043,7 @@ Configuration set category: ``stretching``
 
    str · default ``dynamic`` · one of ``static/dynamic`` · essential
 
-   dynamic (default): window starts ``stretching_minlag`` after the direct wave, at interstation distance / ``stretching_v`` + ``stretching_minlag``; static: at ``stretching_minlag`` for every pair.
+   dynamic (default): window starts at interstation distance / ``stretching_v`` + ``stretching_minlag``; static: at ``stretching_minlag``. Single-station pairs start at ``stretching_ac_minlag`` in both modes.
 
 .. _param-stretching-stretching_v:
 
@@ -1301,9 +1317,17 @@ Configuration set category: ``wavelet_dtt``
 
 .. confval:: wavelet_dtt.wct_minlag
 
+   s · float · default ``0.0`` · essential
+
+   Start of the lag window (s) for station pairs: with ``wct_lag`` = dynamic (default), the margin after the direct wave (window starts at distance / ``wct_v`` + this); with static, the start itself. Single-station pairs use ``wct_ac_minlag``.
+
+.. _param-wavelet_dtt-wct_ac_minlag:
+
+.. confval:: wavelet_dtt.wct_ac_minlag
+
    s · float · default ``5.0`` · essential
 
-   Start of the lag window (s): with ``wct_lag`` = dynamic (default), the margin after the direct wave (distance / ``wct_v`` + this; autocorrelations start here); with static, the start itself.
+   Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.
 
 .. _param-wavelet_dtt-wct_lag:
 
@@ -1311,7 +1335,7 @@ Configuration set category: ``wavelet_dtt``
 
    str · default ``dynamic`` · one of ``static/dynamic`` · essential
 
-   dynamic (default): window starts ``wct_minlag`` after the direct wave, at interstation distance / ``wct_v`` + ``wct_minlag``; static: at ``wct_minlag`` for every pair.
+   dynamic (default): window starts at interstation distance / ``wct_v`` + ``wct_minlag``; static: at ``wct_minlag``. Single-station pairs start at ``wct_ac_minlag`` in both modes.
 
 .. _param-wavelet_dtt-wct_v:
 

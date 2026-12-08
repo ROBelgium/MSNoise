@@ -563,6 +563,8 @@
 </li>
         <li><a href="config_reference.html#confval-mwcs.mwcs_wlen">mwcs.mwcs_wlen</a>
 </li>
+        <li><a href="config_reference.html#confval-mwcs_dtt.dtt_ac_minlag">mwcs_dtt.dtt_ac_minlag</a>
+</li>
         <li><a href="config_reference.html#confval-mwcs_dtt.dtt_fit">mwcs_dtt.dtt_fit</a>
 </li>
         <li><a href="config_reference.html#confval-mwcs_dtt.dtt_lag">mwcs_dtt.dtt_lag</a>
@@ -693,6 +695,8 @@
 </li>
         <li><a href="config_reference.html#confval-stack.wienerfilt">stack.wienerfilt</a>
 </li>
+        <li><a href="config_reference.html#confval-stretching.stretching_ac_minlag">stretching.stretching_ac_minlag</a>
+</li>
         <li><a href="config_reference.html#confval-stretching.stretching_lag">stretching.stretching_lag</a>
 </li>
         <li><a href="config_reference.html#confval-stretching.stretching_max">stretching.stretching_max</a>
@@ -752,6 +756,8 @@
         <li><a href="config_reference.html#confval-wavelet.wct_whiten">wavelet.wct_whiten</a>
 </li>
         <li><a href="config_reference.html#confval-wavelet.wct_whiten_smooth">wavelet.wct_whiten_smooth</a>
+</li>
+        <li><a href="config_reference.html#confval-wavelet_dtt.wct_ac_minlag">wavelet_dtt.wct_ac_minlag</a>
 </li>
         <li><a href="config_reference.html#confval-wavelet_dtt.wct_codacycles">wavelet_dtt.wct_codacycles</a>
 </li>
@@ -1673,8 +1679,6 @@
         <li><a href="workflow_psd/010_plot_psd.html#module-msnoise.plots.ppsd">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     msnoise.plots.psd_rms
 
@@ -1682,6 +1686,8 @@
         <li><a href="workflow_psd/010b_plot_psd_rms.html#module-msnoise.plots.psd_rms">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     msnoise.plots.spectime
 
@@ -1929,6 +1935,13 @@
 
       <ul>
         <li><a href="config_reference.html#confval-mwcs.mwcs_wlen">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    mwcs_dtt.dtt_ac_minlag
+
+      <ul>
+        <li><a href="config_reference.html#confval-mwcs_dtt.dtt_ac_minlag">configuration value</a>
 </li>
       </ul></li>
       <li>
@@ -2612,14 +2625,21 @@
 </li>
       <li><a href="core.html#msnoise.demo.synth.stretch">stretch() (in module msnoise.demo.synth)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="workflow_dvv/011_compute_stretching.html#msnoise.s10_stretching.stretch_mat_creation">stretch_mat_creation() (in module msnoise.s10_stretching)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="glossary.html#term-stretching"><strong>stretching</strong></a>
 </li>
       <li><a href="core.html#msnoise.demo.dvv.stretching">stretching() (in module msnoise.demo.dvv)</a>
 </li>
+      <li>
+    stretching.stretching_ac_minlag
+
+      <ul>
+        <li><a href="config_reference.html#confval-stretching.stretching_ac_minlag">configuration value</a>
+</li>
+      </ul></li>
       <li>
     stretching.stretching_lag
 
@@ -2888,6 +2908,13 @@
 
       <ul>
         <li><a href="config_reference.html#confval-wavelet.wct_whiten_smooth">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    wavelet_dtt.wct_ac_minlag
+
+      <ul>
+        <li><a href="config_reference.html#confval-wavelet_dtt.wct_ac_minlag">configuration value</a>
 </li>
       </ul></li>
       <li>
@@ -3196,7 +3223,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 06:56.
+      <span class="lastupdated">Last updated on 2026-12-08 11:22.
       </span></p>
   </div>
 

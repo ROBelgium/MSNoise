@@ -126,6 +126,10 @@ Outputs
   back to their 1.6 values, WCT time smoothing (``wct_nt`` 0.25) and a
   RAMN window, sub-sample
   alignment without taper. Details in the changelog.
+- **Lag window start** (IMPACT on results): station pairs start at
+  distance / ``*_v`` (``dtt_minlag``, ``stretching_minlag``, ``wct_minlag``
+  now 0, as in 1.x; was +5 s). Single-station pairs start at the new
+  ``dtt_ac_minlag``, ``stretching_ac_minlag``, ``wct_ac_minlag`` (5 s).
 - **MWCS at low SNR** (IMPACT on results): dv/v was underestimated on
   noisy stacks (about 2/3 recovered at SNR 1 on a long lag window). The
   coherence is now smoothed over 7 independent frequencies

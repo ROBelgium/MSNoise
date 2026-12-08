@@ -766,7 +766,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs.mwcs_whiten_mute">
 <span class="sig-name descname"><span class="pre">mwcs.mwcs_whiten_mute</span></span><a class="headerlink" href="#confval-mwcs.mwcs_whiten_mute" title="Link to this definition"></a></dt>
 <dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code></p>
-<p>Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>.</p>
+<p>Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>.</p>
 <p><em>Used when mwcs_whiten = Y.</em></p>
 </dd></dl>
 
@@ -791,8 +791,15 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-mwcs-dtt-dtt-minlag">
 <dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_minlag">
 <span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_minlag</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_minlag" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code> · essential</p>
+<p>Start of the lag window (s) for station pairs: with <code class="docutils literal notranslate"><span class="pre">dtt_lag</span></code> = dynamic (default), the margin after the direct wave (window starts at distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + this); with static, the start itself. Single-station pairs use <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-mwcs-dtt-dtt-ac-minlag">
+<dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_ac_minlag">
+<span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_ac_minlag</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_ac_minlag" title="Link to this definition"></a></dt>
 <dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code> · essential</p>
-<p>Start of the lag window (s): with <code class="docutils literal notranslate"><span class="pre">dtt_lag</span></code> = dynamic (default), the margin after the direct wave (distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + this; autocorrelations start here); with static, the start itself.</p>
+<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dtt-width">
@@ -806,7 +813,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs_dtt.dtt_lag">
 <span class="sig-name descname"><span class="pre">mwcs_dtt.dtt_lag</span></span><a class="headerlink" href="#confval-mwcs_dtt.dtt_lag" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> · one of <code class="docutils literal notranslate"><span class="pre">static/dynamic</span></code> · essential</p>
-<p>dynamic (default): window starts <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code> after the direct wave, at interstation distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code> for every pair.</p>
+<p>dynamic (default): window starts at interstation distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>. Single-station pairs start at <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code> in both modes.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dtt-v">
@@ -992,8 +999,15 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-stretching-stretching-minlag">
 <dt class="sig sig-object std" id="confval-stretching.stretching_minlag">
 <span class="sig-name descname"><span class="pre">stretching.stretching_minlag</span></span><a class="headerlink" href="#confval-stretching.stretching_minlag" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code> · essential</p>
+<p>Start of the lag window (s) for station pairs: with <code class="docutils literal notranslate"><span class="pre">stretching_lag</span></code> = dynamic (default), the margin after the direct wave (window starts at distance / <code class="docutils literal notranslate"><span class="pre">stretching_v</span></code> + this); with static, the start itself. Single-station pairs use <code class="docutils literal notranslate"><span class="pre">stretching_ac_minlag</span></code>.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-stretching-stretching-ac-minlag">
+<dt class="sig sig-object std" id="confval-stretching.stretching_ac_minlag">
+<span class="sig-name descname"><span class="pre">stretching.stretching_ac_minlag</span></span><a class="headerlink" href="#confval-stretching.stretching_ac_minlag" title="Link to this definition"></a></dt>
 <dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code> · essential</p>
-<p>Start of the lag window (s): with <code class="docutils literal notranslate"><span class="pre">stretching_lag</span></code> = dynamic (default), the margin after the direct wave (distance / <code class="docutils literal notranslate"><span class="pre">stretching_v</span></code> + this; autocorrelations start here); with static, the start itself.</p>
+<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-stretching-stretching-width">
@@ -1007,7 +1021,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-stretching.stretching_lag">
 <span class="sig-name descname"><span class="pre">stretching.stretching_lag</span></span><a class="headerlink" href="#confval-stretching.stretching_lag" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> · one of <code class="docutils literal notranslate"><span class="pre">static/dynamic</span></code> · essential</p>
-<p>dynamic (default): window starts <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code> after the direct wave, at interstation distance / <code class="docutils literal notranslate"><span class="pre">stretching_v</span></code> + <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code> for every pair.</p>
+<p>dynamic (default): window starts at interstation distance / <code class="docutils literal notranslate"><span class="pre">stretching_v</span></code> + <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code>. Single-station pairs start at <code class="docutils literal notranslate"><span class="pre">stretching_ac_minlag</span></code> in both modes.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-stretching-stretching-v">
@@ -1234,15 +1248,22 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-wavelet-dtt-wct-minlag">
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_minlag">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_minlag</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_minlag" title="Link to this definition"></a></dt>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code> · essential</p>
+<p>Start of the lag window (s) for station pairs: with <code class="docutils literal notranslate"><span class="pre">wct_lag</span></code> = dynamic (default), the margin after the direct wave (window starts at distance / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> + this); with static, the start itself. Single-station pairs use <code class="docutils literal notranslate"><span class="pre">wct_ac_minlag</span></code>.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-wavelet-dtt-wct-ac-minlag">
+<dt class="sig sig-object std" id="confval-wavelet_dtt.wct_ac_minlag">
+<span class="sig-name descname"><span class="pre">wavelet_dtt.wct_ac_minlag</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_ac_minlag" title="Link to this definition"></a></dt>
 <dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">5.0</span></code> · essential</p>
-<p>Start of the lag window (s): with <code class="docutils literal notranslate"><span class="pre">wct_lag</span></code> = dynamic (default), the margin after the direct wave (distance / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> + this; autocorrelations start here); with static, the start itself.</p>
+<p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-wct-lag">
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_lag">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_lag</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_lag" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> · one of <code class="docutils literal notranslate"><span class="pre">static/dynamic</span></code> · essential</p>
-<p>dynamic (default): window starts <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code> after the direct wave, at interstation distance / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> + <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code> for every pair.</p>
+<p>dynamic (default): window starts at interstation distance / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> + <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">wct_minlag</span></code>. Single-station pairs start at <code class="docutils literal notranslate"><span class="pre">wct_ac_minlag</span></code> in both modes.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-wct-v">
@@ -1500,7 +1521,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 06:56.
+      <span class="lastupdated">Last updated on 2026-12-08 11:22.
       </span></p>
   </div>
 

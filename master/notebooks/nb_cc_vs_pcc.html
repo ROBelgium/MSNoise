@@ -33,7 +33,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="MRP — 2014 Lecocq et al. (MSNoise/UnderVolc)" href="nb_mrp_2014_lecocq.html" />
+    <link rel="next" title="Clustering correlation functions: Ridgecrest 2019" href="nb_clustering_ridgecrest.html" />
     <link rel="prev" title="Example notebooks" href="index.html" /> 
 </head>
 
@@ -86,6 +86,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">CC vs PCC — Side-by-side Comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_clustering_ridgecrest.html">Clustering correlation functions: Ridgecrest 2019</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_stack_methods.html">Stack Method Comparison — linear / pws / tf-PWS Reference Stacks</a></li>
@@ -336,8 +337,8 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-Created temporary project directory: /tmp/msnoise_ccvspcc_j9tadnnq
-Database created: /tmp/msnoise_ccvspcc_j9tadnnq/msnoise.sqlite
+Created temporary project directory: /tmp/msnoise_ccvspcc_2tliryl9
+Database created: /tmp/msnoise_ccvspcc_2tliryl9/msnoise.sqlite
 </pre></div></div>
 </div>
 </section>
@@ -422,7 +423,7 @@ Database created: /tmp/msnoise_ccvspcc_j9tadnnq/msnoise.sqlite
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-  global.output_folder = &#39;/tmp/msnoise_ccvspcc_j9tadnnq/OUTPUT&#39;
+  global.output_folder = &#39;/tmp/msnoise_ccvspcc_2tliryl9/OUTPUT&#39;
   global.startdate = &#39;2010-09-01&#39;
   global.enddate = &#39;2010-09-01&#39;
   global.hpc = &#39;N&#39;
@@ -563,7 +564,7 @@ stack_1:  ((&#39;1h&#39;,&#39;1h&#39;),)
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-DataSource created: uri=&#39;/tmp/msnoise_ccvspcc_j9tadnnq/C:\\Users\\tlecocq\\AppData\\Local\\msnoise-testdata\\msnoise-testdata\\Cache\\1.1\\classic\\data&#39;
+DataSource created: uri=&#39;/tmp/msnoise_ccvspcc_2tliryl9/C:\\Users\\tlecocq\\AppData\\Local\\msnoise-testdata\\msnoise-testdata\\Cache\\1.1\\classic\\data&#39;
                     data_structure=&#39;PDF&#39;
   Added station YA.UV05  (29.735°E, -17.817°N)
   Added station YA.UV06  (29.785°E, -17.827°N)
@@ -651,19 +652,19 @@ Workflow steps present: [&#39;cc_1&#39;, &#39;cc_2&#39;, &#39;filter_1&#39;, &#3
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-2026-12-08 06:39:33.269331 msnoise [INFO]: *** Starting: Scan Archive ***
-2026-12-08 06:39:33.270659 msnoise [INFO]: Will work on 1 thread(s)
-2026-12-08 06:39:33.271052 msnoise [INFO]: Initializing: updating availability using the whole archive (should be run only once)
-2026-12-08 06:39:33.274140 msnoise [INFO]: Will search for files between 2010-09-01 and 2010-09-01.
-2026-12-08 06:39:33.279289 msnoise [WARNING]: DataSource &#39;local&#39;: folder &#39;/tmp/msnoise_ccvspcc_j9tadnnq/C:\\Users\\tlecocq\\AppData\\Local\\msnoise-testdata\\msnoise-testdata\\Cache\\1.1\\classic\\data&#39; not found, skipping.
-2026-12-08 06:39:33.279643 msnoise [INFO]: *** Finished: Scan Archive ***
-2026-12-08 06:39:33.280222 msnoise [INFO]: It took 0.01 seconds
+2026-12-08 11:04:08.315906 msnoise [INFO]: *** Starting: Scan Archive ***
+2026-12-08 11:04:08.317150 msnoise [INFO]: Will work on 1 thread(s)
+2026-12-08 11:04:08.317483 msnoise [INFO]: Initializing: updating availability using the whole archive (should be run only once)
+2026-12-08 11:04:08.320289 msnoise [INFO]: Will search for files between 2010-09-01 and 2010-09-01.
+2026-12-08 11:04:08.325300 msnoise [WARNING]: DataSource &#39;local&#39;: folder &#39;/tmp/msnoise_ccvspcc_2tliryl9/C:\\Users\\tlecocq\\AppData\\Local\\msnoise-testdata\\msnoise-testdata\\Cache\\1.1\\classic\\data&#39; not found, skipping.
+2026-12-08 11:04:08.325733 msnoise [INFO]: *** Finished: Scan Archive ***
+2026-12-08 11:04:08.326072 msnoise [INFO]: It took 0.01 seconds
 DataAvailability rows: 0
-2026-12-08 06:39:33.311825 msnoise [INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-08 06:39:33.315466 msnoise [INFO]: Entry steps (jobs from the data): preprocess_1, psd_1
-2026-12-08 06:39:33.315748 msnoise [INFO]: Scanning New/Modified files
-2026-12-08 06:39:33.322601 msnoise [INFO]: 0 preprocess/PSD job(s) created or queued again for new or modified data
-2026-12-08 06:39:33.322902 msnoise [INFO]: *** Finished: New Jobs (Workflow-aware) ***
+2026-12-08 11:04:08.357685 msnoise [INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-08 11:04:08.361093 msnoise [INFO]: Entry steps (jobs from the data): preprocess_1, psd_1
+2026-12-08 11:04:08.361538 msnoise [INFO]: Scanning New/Modified files
+2026-12-08 11:04:08.367870 msnoise [INFO]: 0 preprocess/PSD job(s) created or queued again for new or modified data
+2026-12-08 11:04:08.368168 msnoise [INFO]: *** Finished: New Jobs (Workflow-aware) ***
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -711,28 +712,28 @@ DataAvailability rows: 0
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 ── preprocess ─────────────────────────────────────────────────────
-2026-12-08 06:39:33.331012 msnoise [pid 2688][INFO]: *** Starting: Preprocessing Step ***
-2026-12-08 06:39:33.334434 msnoise [pid 2688][INFO]: *** Finished: Preprocessing Step ***
+2026-12-08 11:04:08.376090 msnoise [pid 2608][INFO]: *** Starting: Preprocessing Step ***
+2026-12-08 11:04:08.379380 msnoise [pid 2608][INFO]: *** Finished: Preprocessing Step ***
 ── new_jobs --after preprocess ────────────────────────────────────
-2026-12-08 06:39:33.334820 msnoise [pid 2688][INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-08 06:39:33.345875 msnoise [pid 2688][INFO]: Creating CC jobs from completed preprocess jobs
-2026-12-08 06:39:33.361045 msnoise [pid 2688][INFO]: Propagation from category &#34;preprocess&#34; created or queued again 0 CC job(s)
+2026-12-08 11:04:08.379922 msnoise [pid 2608][INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-08 11:04:08.390149 msnoise [pid 2608][INFO]: Creating CC jobs from completed preprocess jobs
+2026-12-08 11:04:08.404585 msnoise [pid 2608][INFO]: Propagation from category &#34;preprocess&#34; created or queued again 0 CC job(s)
 ── compute_cc (cc_1 = CC  and  cc_2 = PCC) ───────────────────────
-2026-12-08 06:39:33.361508 msnoise [pid 2688][INFO]: *** Starting: Compute CC ***
-2026-12-08 06:39:33.364389 msnoise [pid 2688][INFO]: *** Finished: Compute CC ***
+2026-12-08 11:04:08.405035 msnoise [pid 2608][INFO]: *** Starting: Compute CC ***
+2026-12-08 11:04:08.407659 msnoise [pid 2608][INFO]: *** Finished: Compute CC ***
 ── new_jobs --after cc ────────────────────────────────────────────
-2026-12-08 06:39:33.364822 msnoise [pid 2688][INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-08 06:39:33.377219 msnoise [pid 2688][INFO]: [--after cc] active cc_steps=2 active stack_steps=1
-2026-12-08 06:39:33.385690 msnoise [pid 2688][INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=0
-2026-12-08 06:39:33.386253 msnoise [pid 2688][INFO]: [--after cc] cc_step=cc_2 done_cc_jobs=0
-2026-12-08 06:39:33.386537 msnoise [pid 2688][INFO]: [--after cc] desired STACK jobs: 0
-2026-12-08 06:39:33.390105 msnoise [pid 2688][INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0
-2026-12-08 06:39:33.390398 msnoise [pid 2688][INFO]: Propagation from category &#34;cc&#34; created/updated 0 STACK+REFSTACK job(s)
+2026-12-08 11:04:08.408069 msnoise [pid 2608][INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-08 11:04:08.419678 msnoise [pid 2608][INFO]: [--after cc] active cc_steps=2 active stack_steps=1
+2026-12-08 11:04:08.427819 msnoise [pid 2608][INFO]: [--after cc] cc_step=cc_1 done_cc_jobs=0
+2026-12-08 11:04:08.428554 msnoise [pid 2608][INFO]: [--after cc] cc_step=cc_2 done_cc_jobs=0
+2026-12-08 11:04:08.428797 msnoise [pid 2608][INFO]: [--after cc] desired STACK jobs: 0
+2026-12-08 11:04:08.432056 msnoise [pid 2608][INFO]: [--after cc] REFSTACK jobs: created=0, bumped_to_T=0
+2026-12-08 11:04:08.432420 msnoise [pid 2608][INFO]: Propagation from category &#34;cc&#34; created/updated 0 STACK+REFSTACK job(s)
 ── stack_mov ──────────────────────────────────────────────────────
 ── new_jobs --after stack ─────────────────────────────────────────
-2026-12-08 06:39:33.393272 msnoise [pid 2688][INFO]: *** Starting: New Jobs (Workflow-aware) ***
-2026-12-08 06:39:33.406085 msnoise [pid 2688][INFO]: [--after refstack] No Done REF jobs found.
-2026-12-08 06:39:33.416163 msnoise [pid 2688][INFO]: Propagation from category &#34;stack&#34; created 0 MWCS/stretching/wavelet job(s)
+2026-12-08 11:04:08.435492 msnoise [pid 2608][INFO]: *** Starting: New Jobs (Workflow-aware) ***
+2026-12-08 11:04:08.447690 msnoise [pid 2608][INFO]: [--after refstack] No Done REF jobs found.
+2026-12-08 11:04:08.457572 msnoise [pid 2608][INFO]: Propagation from category &#34;stack&#34; created 0 MWCS/stretching/wavelet job(s)
 Done.
 </pre></div></div>
 </div>
@@ -1025,14 +1026,14 @@ Index: []
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="index.html" class="btn btn-neutral float-left" title="Example notebooks" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="nb_mrp_2014_lecocq.html" class="btn btn-neutral float-right" title="MRP — 2014 Lecocq et al. (MSNoise/UnderVolc)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="nb_clustering_ridgecrest.html" class="btn btn-neutral float-right" title="Clustering correlation functions: Ridgecrest 2019" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 06:56.
+      <span class="lastupdated">Last updated on 2026-12-08 11:22.
       </span></p>
   </div>
 
