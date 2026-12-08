@@ -1,3 +1,5 @@
+# The docstring below is the page "Benchmarks" of the documentation. Its figures
+# (doc/.static/benchmarks) come from the published notebooks: see extract.py there.
 r""".. _benchmarks:
 
 Benchmarks: what each step does
