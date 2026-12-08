@@ -250,6 +250,7 @@ def main(loglevel="INFO"):
         lineage_str = batch["lineage_str"]
         step = batch["step"]
         missing_ref = False
+        failed = False   # an unexpected error in the batch: mark it Failed
         root = params.global_.output_folder
 
         logger.info(f"New WCT Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
@@ -402,6 +403,7 @@ def main(loglevel="INFO"):
                         continue
                     except Exception as e:
                         logger.error(f"Error getting reference waveform: {str(e)}")
+                        failed = True
                         continue
 
                 if not len(ref):
@@ -531,6 +533,7 @@ def main(loglevel="INFO"):
                                     logger.error(
                                         f"Fused DTT error for {sname}/{date}: {e_dtt}"
                                     )
+                                    failed = True
                             dates_list.append(date)
                         else:
                             # flow: Keep the WCT arrays
@@ -543,6 +546,7 @@ def main(loglevel="INFO"):
                             dates_list.append(date)
                     except Exception as e:
                         logger.error(f"Error in WCT for {date}: {str(e)}")
+                        failed = True
                         continue
 
                 if not dates_list:
@@ -584,6 +588,7 @@ def main(loglevel="INFO"):
                             logger.error(
                                 f"Error saving fused DTT for {sname}: {e}"
                             )
+                            failed = True
                 else:
                     # flow: Write WXamp, Wcoh, WXdt
                     # ── Standard mode: store full WCT arrays ─────────────────────
@@ -630,8 +635,11 @@ def main(loglevel="INFO"):
                                     wct_ds)
                     except Exception as e:
                         logger.error(f"Error saving WCT: {str(e)}")
+                        failed = True
 
-        if missing_ref:
+        if missing_ref or failed:
+            if failed:
+                logger.error("Errors in this batch (above): its jobs are marked Failed.")
             massive_update_job(db, jobs, "F")
             continue
         # flow: Mark Done, create the next jobs

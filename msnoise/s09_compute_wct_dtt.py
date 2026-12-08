@@ -346,6 +346,7 @@ def main(loglevel="INFO"):
             continue
 
         jobs = batch["jobs"]
+        failed = False   # an unexpected error in the batch: mark it Failed
         pair = batch["pair"]
         days = batch["days"]
         params = batch["params"]
@@ -413,6 +414,7 @@ def main(loglevel="INFO"):
                     logger.error(
                         f"Error loading WCT data for {pair}/{component}/{mov_stack}: {e}"
                     )
+                    failed = True
                     continue
 
                 freqs = ds.coords["freqs"].values
@@ -474,6 +476,7 @@ def main(loglevel="INFO"):
                         logger.error(
                             f"DVV computation error for {pair}/{component} at {t}: {e}"
                         )
+                        failed = True
                         continue
 
                     dates_out.append(t)
@@ -510,8 +513,13 @@ def main(loglevel="INFO"):
                     logger.error(
                         f"Error saving WCT DTT for {pair}/{component}/{mov_stack}: {e}"
                     )
+                    failed = True
 
         # flow: Mark Done, create the dv/v aggregate jobs
+        if failed:
+            logger.error("Errors in this batch (above): its jobs are marked Failed.")
+            massive_update_job(db, jobs, "F")
+            continue
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
