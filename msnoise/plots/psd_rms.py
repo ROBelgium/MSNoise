@@ -246,7 +246,7 @@ DEFAULT_DAY_NIGHT = DayNightWindow()
 
 def localize_tz_and_reindex(
     df: pd.DataFrame,
-    freq: str = "15min",
+    freq: str = "auto",
     time_zone: str = "UTC",
     agg_func: Union[str, Callable] = "mean",
 ) -> pd.DataFrame:
@@ -258,7 +258,9 @@ def localize_tz_and_reindex(
     df:
         DataFrame with a timezone-naive UTC :class:`~pandas.DatetimeIndex`.
     freq:
-        Pandas offset string for resampling (default ``"15min"``).
+        Pandas offset string for resampling. ``"auto"`` (default) uses the
+        spacing of the data (the PSD segment step); a finer bin than the
+        data would leave every other bin empty, so it is widened to it.
     time_zone:
         Target timezone string (default ``"UTC"``).
     agg_func:
@@ -275,6 +277,11 @@ def localize_tz_and_reindex(
     -------
     :class:`~pandas.DataFrame`
     """
+    step = df.index.to_series().diff().median() if len(df) > 1 else None
+    if freq in (None, "", "auto"):
+        freq = step if step is not None and step > pd.Timedelta(0) else "30min"
+    elif step is not None and pd.Timedelta(pd.tseries.frequencies.to_offset(freq)) < step:
+        freq = step
     out = (
         df.copy()
         .tz_localize("UTC")
@@ -540,7 +547,7 @@ def plot_timeseries(
     unit: str = "nm",
     annotations: Optional[dict] = None,
     time_zone: str = "UTC",
-    resample_freq: str = "30min",
+    resample_freq: str = "auto",
     agg_func: Union[str, Callable] = "mean",
     day_night: Optional[DayNightWindow] = None,
     logo: Optional[str] = None,
@@ -658,7 +665,7 @@ def plot_clockplot(
     unit: str = "nm",
     split_date: Optional[str] = None,
     time_zone: str = "UTC",
-    resample_freq: str = "30min",
+    resample_freq: str = "auto",
     agg_func: Union[str, Callable] = "mean",
     day_night: Optional[DayNightWindow] = None,
     show: bool = True,
@@ -757,7 +764,7 @@ def plot_hourmap(
     unit: str = "nm",
     annotations: Optional[dict] = None,
     time_zone: str = "UTC",
-    resample_freq: str = "30min",
+    resample_freq: str = "auto",
     agg_func: Union[str, Callable] = "mean",
     day_night: Optional[DayNightWindow] = None,
     show: bool = True,
@@ -855,7 +862,7 @@ def plot_gridmap(
     unit: str = "nm",
     annotations: Optional[dict] = None,
     time_zone: str = "UTC",
-    resample_freq: str = "30min",
+    resample_freq: str = "auto",
     agg_func: Union[str, Callable] = "mean",
     day_night: Optional[DayNightWindow] = None,
     show: bool = True,
@@ -912,7 +919,9 @@ def plot_gridmap(
     pm = ax.pcolormesh(X, Y, pivoted.values.T,
                        vmin=vmin, vmax=vmax, rasterized=True, antialiased=True)
     plt.colorbar(pm, ax=ax, shrink=0.7, pad=0.01).set_label(f"Amplitude ({unit})")
-    ax.set_xticks(pd.date_range(X[0], X[-1], freq="W-MON").to_pydatetime())
+    span = (X[-1] - X[0]).days
+    tick = "D" if span <= 21 else ("W-MON" if span <= 120 else "MS")
+    ax.set_xticks(pd.date_range(X[0], X[-1], freq=tick).to_pydatetime())
     ax.set_yticks(np.arange(25))
     ax.set_yticklabels([f"{h:d} h" for h in range(25)])
     ax.grid(True, which="both", c="k")
@@ -953,7 +962,7 @@ def plot_dailyplot(
     unit: str = "nm",
     split_date: Optional[str] = None,
     time_zone: str = "UTC",
-    resample_freq: str = "30min",
+    resample_freq: str = "auto",
     agg_func: Union[str, Callable] = "mean",
     day_night: Optional[DayNightWindow] = None,
     show: bool = True,
@@ -1074,7 +1083,7 @@ def main(
     outfile: Optional[str] = None,
     show: bool = True,
     loglevel: str = "INFO",
-    resample_freq: str = "30min",
+    resample_freq: str = "auto",
     agg_func: str = "mean",
 ) -> None:
     """CLI/script entry point: load RMS data and dispatch to plot function(s).
@@ -1138,9 +1147,13 @@ def main(
 
     dnw = DayNightWindow(day_start=day_start, day_end=day_end)
 
+    several = plot_type in ("all", "*")
+
     def _outfile(suffix: str) -> Optional[str]:
         if not outfile:
             return None
+        if not several:                 # one figure: the name as given
+            return outfile if "." in outfile else f"{outfile}.png"
         base, _, ext = outfile.rpartition(".")
         return f"{base}_{suffix}.{ext}" if ext else f"{outfile}_{suffix}.png"
 
@@ -1185,7 +1198,7 @@ def main(
 
     for pt in types:
         if pt not in _dispatch:
-            logger.warning("Unknown plot type '%s' -- skipping", pt)
+            logger.warning(f"Unknown plot type {pt!r}: skipping")
             continue
-        logger.info("Plotting %s", pt)
+        logger.info(f"Plotting {pt}")
         _dispatch[pt]()
