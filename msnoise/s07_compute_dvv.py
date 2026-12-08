@@ -74,7 +74,7 @@ Check
    synthetic archive (3 stations, 20 days, a drop of 0.3 % recovering over 4
    days), with a fixed (top) and a rolling ``-10``, ``-6`` reference (bottom),
    for 1-day and 5-day stacks. With the fixed reference and 5-day stacks the
-   slopes are 0.895 (MWCS), 0.966 (stretching) and 1.048 (WCT). With the
+   slopes are 0.871 (MWCS), 0.985 (stretching) and 1.048 (WCT). With the
    rolling reference the first 6 days have no measurement.
 
 How it works

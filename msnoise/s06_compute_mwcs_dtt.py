@@ -60,18 +60,18 @@ Check
 
    What the benchmark shows (Unit 05): the windows used (blue) and
    rejected (grey), and the two fits. Truth: dv/v = +0.2 %, clock error
-   0.05 s. With an intercept: m = −0.00175 ± 0.00024 (dv/v = +0.18 %), a =
-   0.045 ± 0.006 s. Through the origin: m0 = −0.00229 ± 0.00097.
+   0.05 s. With an intercept: m = −0.00178 ± 0.00024 (dv/v = +0.18 %), a =
+   0.052 ± 0.006 s. Through the origin: m0 = −0.00277 ± 0.00097.
 
 .. figure:: /.static/benchmarks/unit_05_low_snr.png
    :width: 75%
    :alt: Recovered over true dv/v against SNR for four cases; three stay near
-         1, the MSNoise 1.x settings with an 80-second lag window fall to 0.46
+         1, the MSNoise 1.x settings with an 80-second lag window fall to 0.58
          at SNR 0.7.
 
    Recovered over true dv/v against the SNR in the lag window (Unit 05).
-   The defaults stay between 0.91 and 1.03 down to SNR 0.7. The MSNoise 1.x
-   settings with an 80-s lag window fall to 0.46: windows of pure noise pass
+   The defaults stay between 0.89 and 1.03 down to SNR 0.7. The MSNoise 1.x
+   settings with an 80-s lag window fall to 0.58: windows of pure noise pass
    the coherence threshold and pull the fit towards zero.
 
 How it works
