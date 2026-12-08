@@ -64,20 +64,27 @@ Calibration
 
 .. figure:: /.static/methods/tests.png
    :width: 100%
-   :alt: Left: histogram of MWCS p-values on pure noise, flat at small p with a
-         peak at 1.
-         Right: percentage of days kept against SNR for MWCS, rising from
-         about 40 % at SNR 0.25 to 100 % at SNR 1, and a WCT point near 5 %
-         for pure noise.
+   :alt: Left: fraction of pure-noise days with p at most alpha against
+         alpha: on the diagonal up to about 0.5, below it after; a WCT point
+         near the diagonal at 0.05. Right: percentage of days kept against
+         SNR for MWCS, from about 40 % at SNR 0.25 to 100 % at SNR 1.
 
-   Left: p-values of the MWCS test on pure noise: uniform at small values,
-   which is what ``pmax`` uses; the Rice formula is an upper bound
-   (conservative), so large values pile up at 1. Right: days kept at
-   ``pmax`` = 0.05.
-   Pure noise: MWCS 4 % (150 traces), WCT 3 % (100 traces). With
+   Left: fraction of pure-noise days with :math:`p \le \alpha` (600 MWCS
+   traces; WCT: 100 traces at α = 0.05). On the diagonal the test is exact.
+   Right: days kept at ``pmax`` = 0.05; pure noise: MWCS 4 %, WCT 3 %. With
    signal, MWCS keeps 42 % of the days at SNR 0.25, 90 % at 0.5, all from
    SNR 1.
 
+- **Exact where it is used.** The Rice formula counts the expected number of
+  up-crossings of :math:`u`, an upper bound on the probability of the
+  maximum that is exact when the maximum is large (small :math:`p`). On 1000
+  noise traces, the MWCS test gives :math:`p \le \alpha` for 0.6, 1.6,
+  5.1, 10.3, 19.4 and 29.2 % of them at α = 1, 2, 5, 10, 20 and 30 %. Above
+  about 0.5 the bound exceeds the true probability (10–15 % of the noise days
+  have :math:`p` = 1). ``pmax`` values up to 0.3 are therefore exact; larger
+  ones keep fewer noise days than their value.
+- The WCT test keeps 0.7, 2.7 and 14.7 % of 150 noise traces at
+  ``wct_pmax`` = 0.01, 0.05 and 0.2: on the conservative side.
 - Synthetics: pure noise keeps 3.5–7 % of the WCT time steps over a wide
   range of settings (0.1–8 Hz, :math:`n_s` 0.3–1, :math:`n_t` 0.1–1, 10–60 s
   windows); SNR ≥ 0.5 keeps 100 %.

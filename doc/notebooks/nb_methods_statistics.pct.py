@@ -184,33 +184,44 @@ fig.tight_layout(); plt.show()
 """
 ## 3 · Errors against the actual scatter
 
-30 realisations per SNR (noise in the lag window), dv/v = 0.1 %. Reported:
-the median error of the method; actual: the standard deviation of the 30
-dv/v. A ratio of 1 means the error bars are right.
+100 realisations per SNR (40 for the WCT; noise in the lag window),
+dv/v = 0.1 %. Reported:
+the root mean square of the errors (an error is a standard deviation, so its
+square is a variance); actual: the standard deviation of the dv/v. A ratio
+of 1 means the error bars are right. Dashed: the median error instead of the
+rms: at low SNR the MWCS errors are skewed (a few days with large errors),
+so the median error is smaller than the scatter although the variance is
+right.
 """
 
 # %%
 SNRS = (1, 2, 5)
-N = 30
+N, NWCT = 100, 40
 rows = []
 for snr in SNRS:
-    curs = [noisy(0.001, snr, 1000 * snr + k) for k in range(N)]
+    curs = [noisy(0.1, snr, 1000 * snr + k) for k in range(N)]
     d = mwcs_rows(np.array(curs), pmax=0)
     s = np.array([stretching_one(c) for c in curs])
-    wv = [wct_one(c, pmax=0) for c in curs]
+    wv = [wct_one(c, pmax=0) for c in curs[:NWCT]]
     i = np.argmin(np.abs(wv[0][2] - 0.5))           # one frequency, 0.5 Hz
     wd = np.array([x[0][i] for x in wv]); we = np.array([x[1][i] for x in wv])
+    rms = lambda e: np.sqrt(np.nanmean(np.asarray(e) ** 2))
     rows.append((snr,
+                 rms(d["em"]) / np.nanstd(d["m"]),
+                 rms(s[:, 1]) / np.nanstd(s[:, 0]),
+                 rms(we) / np.nanstd(wd),
                  np.nanmedian(d["em"]) / np.nanstd(d["m"]),
                  np.nanmedian(s[:, 1]) / np.nanstd(s[:, 0]),
                  np.nanmedian(we) / np.nanstd(wd)))
-    print(f"SNR {snr}: reported / actual  MWCS {rows[-1][1]:.2f}  stretching "
-          f"{rows[-1][2]:.2f}  WCT (0.5 Hz) {rows[-1][3]:.2f}")
+    print(f"SNR {snr}: rms error / scatter  MWCS {rows[-1][1]:.2f}  stretching "
+          f"{rows[-1][2]:.2f}  WCT (0.5 Hz) {rows[-1][3]:.2f}   (median error: "
+          f"{rows[-1][4]:.2f}, {rows[-1][5]:.2f}, {rows[-1][6]:.2f})")
 r = np.array(rows)
 fig, ax = plt.subplots(figsize=(6, 3.6))
 for j, (lab, c) in enumerate((("MWCS", "tab:blue"), ("stretching", "tab:green"),
                               ("WCT, 0.5 Hz", "tab:purple")), 1):
     ax.plot(r[:, 0], r[:, j], "o-", color=c, label=lab)
+    ax.plot(r[:, 0], r[:, j + 3], "--", color=c, lw=0.8)
 ax.axhline(1, color="k", lw=0.8); ax.axhspan(0.8, 1.25, color="0.85", alpha=0.5)
 ax.set(xscale="log", xticks=SNRS, xticklabels=SNRS, xlabel="SNR in the lag window",
        ylabel="reported / actual error", ylim=(0, 2)); ax.legend(fontsize=8)
@@ -223,14 +234,16 @@ fig.tight_layout(); plt.show()
 
 A current trace of pure noise, independent of the reference, still gives a
 dv/v and an error. The tests compute the probability *p* that such a trace
-agrees with one dt/t as well as the measured one. On noise, small values of
-*p* are uniform, so ``pmax`` = 0.05 keeps about 5 % of the noise days; the
-Rice formula is an upper bound, so large values pile up at 1. With signal,
-*p* falls to 0 and every day is kept.
+agrees with one dt/t as well as the measured one. If the null distribution
+is right, the fraction of noise days with *p* ≤ α is α: ``pmax`` = 0.05 keeps
+5 % of them. The Rice formula is an upper bound that is exact for small *p*
+(large maxima) and too large for large *p*: the curve follows the diagonal up
+to about 0.5, then stays below. With signal, *p* falls to 0 and every day is
+kept.
 """
 
 # %%
-NN = 150
+NN = 600
 noise = np.array([synth.band_noise(taxis.size, fs, BAND, seed=5000 + k) for k in range(NN)])
 p_noise = mwcs_rows(noise, pmax=1)["p"]     # pmax 1: p computed, nothing rejected
 print(f"MWCS on noise: kept at pmax 0.05: {np.mean(p_noise <= 0.05) * 100:.1f} %")
@@ -239,19 +252,20 @@ w_kept = np.mean([np.isfinite(wct_one(n, pmax=0.05)[0]).any() for n in noise[:NW
 print(f"WCT on noise ({NW} traces): kept at wct_pmax 0.05: {w_kept * 100:.1f} %")
 kept = []
 for snr in (0.25, 0.5, 1, 2):
-    curs = np.array([noisy(0.001, snr, 9000 + k) for k in range(40)])
+    curs = np.array([noisy(0.1, snr, 9000 + k) for k in range(40)])
     kept.append((snr, np.mean(mwcs_rows(curs, pmax=1)["p"] <= 0.05)))
     print(f"MWCS, SNR {snr}: kept {kept[-1][1] * 100:.0f} %")
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.6))
-ax[0].hist(p_noise, bins=np.linspace(0, 1, 21), color="0.6", edgecolor="w", density=True)
-ax[0].axhline(1, color="k", lw=0.8)
-ax[0].set(xlabel="p (MWCS test, pure noise)", ylabel="density",
-          title=f"{NN} noise traces")
+al = np.linspace(0, 1, 101)
+ax[0].plot(al, [np.mean(p_noise <= a) for a in al], color="tab:blue", label=f"MWCS, {NN} noise traces")
+ax[0].plot([0, 1], [0, 1], color="k", lw=0.8, ls=":", label="exact")
+ax[0].plot([0.05], [w_kept], "s", color="tab:purple", label=f"WCT, {NW} traces")
+ax[0].set(xlabel="α", ylabel="fraction of noise days with p ≤ α", xlim=(0, 1), ylim=(0, 1))
+ax[0].legend(fontsize=8)
 k_ = np.array(kept)
 ax[1].plot(k_[:, 0], k_[:, 1] * 100, "o-", color="tab:blue", label="MWCS, signal + noise")
 ax[1].axhline(5, color="k", ls=":", label="pure noise (expected 5 %)")
-ax[1].plot([0.25], [w_kept * 100], "s", color="tab:purple", label=f"WCT, pure noise: {w_kept * 100:.0f} %")
 ax[1].set(xscale="log", xlabel="SNR in the lag window", ylabel="days kept (%)",
           xticks=[0.25, 0.5, 1, 2], xticklabels=["0.25", "0.5", "1", "2"], ylim=(0, 105))
 ax[1].legend(fontsize=8); ax[1].xaxis.set_minor_formatter(NullFormatter())

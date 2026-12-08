@@ -99,13 +99,25 @@ Checks
 .. figure:: /.static/methods/errors.png
    :width: 70%
    :alt: Reported over actual error against SNR for MWCS, stretching and the
-         WCT at 0.5 Hz; values between 0.5 and 1.7 around the line at 1.
+         WCT at 0.5 Hz: solid lines (rms of the errors) between 1.1 and 1.4;
+         dashed lines (median error) lower for MWCS at SNR 1.
 
-   Reported error (median) over the actual scatter of the dv/v, 30
-   synthetic realisations per SNR. Grey band: 0.8–1.25.
-   Stretching is conservative (1.5–1.7); the WCT within 0.9–1.4; MWCS is
-   right at SNR 2–5 (1.05–1.2) but about half the scatter at SNR 1 in this
-   test (30 realisations: ±15 % on each ratio).
+   Reported over actual error of the dv/v: solid, the rms of the reported
+   errors (100 synthetic realisations per SNR, 40 for the WCT); dashed, the
+   median error. Grey band: 0.8–1.25.
+
+- **All three methods are slightly conservative**: rms error / scatter
+  1.1–1.3 (MWCS), about 1.4 (stretching), about 1.3 (WCT at 0.5 Hz) from
+  SNR 1 to 5. A larger error than the scatter is the safe side: it does not
+  make a change look significant when it is not.
+- **Median or rms.** An error bar is a standard deviation: what it predicts
+  is the *variance* of the values, so it is checked with the rms of the
+  errors. At low SNR the MWCS errors are skewed: most days have a small
+  error, a few have a large one (windows near the noise level). The *median*
+  error is then 0.6 times the scatter at SNR 1 while the rms is 1.2: the
+  variance is right, and the network average, weighted by
+  :math:`1/\sigma^2`, uses the right weights. On a plot, read a single MWCS
+  error bar at low SNR as a typical value, not a bound.
 
 On real data the check is the day-to-day scatter, which also holds real
 changes (so it is an upper bound on the noise). On Ridgecrest 2019, 1-day
