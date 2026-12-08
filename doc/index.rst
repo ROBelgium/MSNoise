@@ -50,7 +50,8 @@ Start here
 
   :doc:`physics` explains what the processing assumes;
   :doc:`workflow_concepts` explains config sets, lineages and jobs;
-  :doc:`benchmarks` shows what each step does to a known input.
+  :doc:`benchmarks` shows what each step does to a known input;
+  :doc:`comparison` compares 2.0 with 1.x on real data.
 
 - **Looking something up?**
 
@@ -120,6 +121,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 
     physics
     benchmarks
+    comparison
     notebooks/index
 
 .. toctree::

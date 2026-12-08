@@ -17,6 +17,10 @@ stretching, dv/v) but organises a project differently. This page maps the
    ``msnoise config set`` (table below) and import the stations again. Keep
    the 1.x folder to compare results.
 
+   :doc:`comparison` shows what to expect: the same long-term dv/v, NaN
+   where 1.x reported noise (decorrelated days), and day labels one day
+   later than 1.6.5 (2.0 labels a stack by the end of its window).
+
 What changed, in five points
 ----------------------------
 
