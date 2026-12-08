@@ -1,0 +1,308 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glossary &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Project checks" href="checks.html" />
+    <link rel="prev" title="Troubleshooting" href="troubleshooting.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Glossary</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/glossary.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="glossary">
+<span id="id1"></span><h1>Glossary<a class="headerlink" href="#glossary" title="Link to this heading"></a></h1>
+<p>The terms used across MSNoise, its documentation and its outputs. Link to one
+with <code class="docutils literal notranslate"><span class="pre">:term:`CCF`</span></code>.</p>
+<dl class="simple glossary">
+<dt id="term-AC">AC<a class="headerlink" href="#term-AC" title="Link to this term"></a></dt><dt id="term-autocorrelation">autocorrelation<a class="headerlink" href="#term-autocorrelation" title="Link to this term"></a></dt><dd><p>A trace correlated with itself: see <a class="reference internal" href="#term-pair-type"><span class="xref std std-term">pair type</span></a>.</p>
+</dd>
+<dt id="term-batch">batch<a class="headerlink" href="#term-batch" title="Link to this term"></a></dt><dd><p>The jobs a worker claims together (e.g. all days of one pair).</p>
+</dd>
+<dt id="term-CCF">CCF<a class="headerlink" href="#term-CCF" title="Link to this term"></a></dt><dt id="term-cross-correlation-function">cross-correlation function<a class="headerlink" href="#term-cross-correlation-function" title="Link to this term"></a></dt><dd><p>The correlation of the noise recorded at two stations (or two components
+of one station) as a function of lag time. Its coda is used to measure
+<a class="reference internal" href="#term-dv-v"><span class="xref std std-term">dv/v</span></a>. Computed per window by <a class="reference internal" href="workflow_ccf/005_compute_cc.html#module-msnoise.s03_compute_no_rotation" title="msnoise.s03_compute_no_rotation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s03_compute_no_rotation</span></code></a>
+and stacked per day.</p>
+</dd>
+<dt id="term-coda">coda<a class="headerlink" href="#term-coda" title="Link to this term"></a></dt><dt id="term-lag-window">lag window<a class="headerlink" href="#term-lag-window" title="Link to this term"></a></dt><dd><p>The later part of a <a class="reference internal" href="#term-CCF"><span class="xref std std-term">CCF</span></a> (multiply scattered waves), where a
+velocity change gives a delay growing with lag. The dv/v methods measure
+in a lag window that starts after the direct wave (<code class="docutils literal notranslate"><span class="pre">dynamic</span></code>) or at a
+fixed lag (<code class="docutils literal notranslate"><span class="pre">static</span></code>).</p>
+</dd>
+<dt id="term-component">component<a class="headerlink" href="#term-component" title="Link to this term"></a></dt><dd><p>Two letters for the two traces correlated, e.g. <code class="docutils literal notranslate"><span class="pre">ZZ</span></code>, <code class="docutils literal notranslate"><span class="pre">ZE</span></code>, <code class="docutils literal notranslate"><span class="pre">RT</span></code>
+(R/T after <a class="reference internal" href="workflow_ccf/006d_rotate.html#module-msnoise.s04_rotate" title="msnoise.s04_rotate"><code class="xref py py-mod docutils literal notranslate"><span class="pre">rotation</span></code></a>).</p>
+</dd>
+<dt id="term-config-set">config set<a class="headerlink" href="#term-config-set" title="Link to this term"></a></dt><dd><p>A numbered set of parameters for one step category, e.g. <code class="docutils literal notranslate"><span class="pre">mwcs_1</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mwcs_2</span></code> (<a class="reference internal" href="workflow_concepts.html#concepts-configsets"><span class="std std-ref">Config sets</span></a>).</p>
+</dd>
+<dt id="term-data-availability">data availability<a class="headerlink" href="#term-data-availability" title="Link to this term"></a></dt><dd><p>The table of waveform files found by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan_archive</span></code>; the
+preprocessing reads through it.</p>
+</dd>
+<dt id="term-data-source">data source<a class="headerlink" href="#term-data-source" title="Link to this term"></a></dt><dd><p>Where waveforms are read: a local archive (SDS, …) or an FDSN / EIDA
+service (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span></code>).</p>
+</dd>
+<dt id="term-dt-t">dt/t<a class="headerlink" href="#term-dt-t" title="Link to this term"></a></dt><dd><p>Delay divided by lag time, <span class="math notranslate nohighlight">\(-dv/v\)</span>; the slope fitted by
+<a class="reference internal" href="workflow_dvv/008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a> and <a class="reference internal" href="workflow_dvv/010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>.</p>
+</dd>
+<dt id="term-dv-v">dv/v<a class="headerlink" href="#term-dv-v" title="Link to this term"></a></dt><dd><p>Relative change of seismic velocity, in percent or fraction. A
+homogeneous change gives <span class="math notranslate nohighlight">\(\delta t / t = -dv/v\)</span> in the coda.</p>
+</dd>
+<dt id="term-filter">filter<a class="headerlink" href="#term-filter" title="Link to this term"></a></dt><dd><p>A frequency band (<code class="docutils literal notranslate"><span class="pre">filter.freqmin</span></code>–<code class="docutils literal notranslate"><span class="pre">freqmax</span></code>) and the pair types to
+compute in it. A <a class="reference internal" href="#term-config-set"><span class="xref std std-term">config set</span></a> of category <code class="docutils literal notranslate"><span class="pre">filter</span></code>.</p>
+</dd>
+<dt id="term-fixed-reference">fixed reference<a class="headerlink" href="#term-fixed-reference" title="Link to this term"></a></dt><dd><p>A REF stacked over a date range (<code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code> …
+<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>); dv/v is relative to that period.</p>
+</dd>
+<dt id="term-hpc">hpc<a class="headerlink" href="#term-hpc" title="Link to this term"></a></dt><dd><p><code class="docutils literal notranslate"><span class="pre">global.hpc</span> <span class="pre">=</span> <span class="pre">Y</span></code>: Done jobs do not create the next step’s jobs;
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> does, between steps (clusters).</p>
+</dd>
+<dt id="term-job">job<a class="headerlink" href="#term-job" title="Link to this term"></a></dt><dd><p>One unit of work for one step: a day, a pair and day, a station and day…
+Its flag is <code class="docutils literal notranslate"><span class="pre">T</span></code> (Todo), <code class="docutils literal notranslate"><span class="pre">I</span></code> (In progress), <code class="docutils literal notranslate"><span class="pre">D</span></code> (Done) or <code class="docutils literal notranslate"><span class="pre">F</span></code>
+(Failed) (<a class="reference internal" href="workflow_concepts.html#concepts-jobs"><span class="std std-ref">Jobs</span></a>).</p>
+</dd>
+<dt id="term-lag">lag<a class="headerlink" href="#term-lag" title="Link to this term"></a></dt><dt id="term-lag-time">lag time<a class="headerlink" href="#term-lag-time" title="Link to this term"></a></dt><dd><p>Time axis of a <a class="reference internal" href="#term-CCF"><span class="xref std std-term">CCF</span></a>, from <code class="docutils literal notranslate"><span class="pre">-maxlag</span></code> to <code class="docutils literal notranslate"><span class="pre">+maxlag</span></code>. Positive
+lags: waves from station 1 to station 2.</p>
+</dd>
+<dt id="term-lineage">lineage<a class="headerlink" href="#term-lineage" title="Link to this term"></a></dt><dd><p>The chain of steps from preprocessing to a result, e.g.
+<code class="docutils literal notranslate"><span class="pre">preprocess_1/cc_1/filter_1/stack_1</span></code>; it is also the output path
+(<a class="reference internal" href="workflow_concepts.html#concepts-lineages"><span class="std std-ref">Lineages</span></a>).</p>
+</dd>
+<dt id="term-moving-stack">moving stack<a class="headerlink" href="#term-moving-stack" title="Link to this term"></a></dt><dt id="term-mov_stack">mov_stack<a class="headerlink" href="#term-mov_stack" title="Link to this term"></a></dt><dd><p>Mean of the daily CCFs over a window, sampled every step: <code class="docutils literal notranslate"><span class="pre">('7D',</span>
+<span class="pre">'1D')</span></code> is a 7-day stack every day (<code class="docutils literal notranslate"><span class="pre">stack.mov_stack</span></code>,
+<a class="reference internal" href="workflow_ccf/006_stack.html#module-msnoise.s04_stack_mov" title="msnoise.s04_stack_mov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_stack_mov</span></code></a>).</p>
+</dd>
+<dt id="term-MSNoiseResult">MSNoiseResult<a class="headerlink" href="#term-MSNoiseResult" title="Link to this term"></a></dt><dd><p>The Python object that reads the outputs of a lineage
+(<a class="reference internal" href="results.html#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>).</p>
+</dd>
+<dt id="term-MWCS">MWCS<a class="headerlink" href="#term-MWCS" title="Link to this term"></a></dt><dd><p>Moving-Window Cross-Spectral method: delays between a stack and the
+<a class="reference internal" href="#term-REF"><span class="xref std std-term">REF</span></a> in sliding lag windows, from the cross-spectrum phase
+(<a class="reference internal" href="workflow_dvv/007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s05_compute_mwcs</span></code></a>).</p>
+</dd>
+<dt id="term-pair-type">pair type<a class="headerlink" href="#term-pair-type" title="Link to this term"></a></dt><dd><p><code class="docutils literal notranslate"><span class="pre">CC</span></code>: two stations (inter-station); <code class="docutils literal notranslate"><span class="pre">SC</span></code>: two components of one
+station (single-station cross-component); <code class="docutils literal notranslate"><span class="pre">AC</span></code>: a component with itself
+(autocorrelation). Set per <a class="reference internal" href="#term-filter"><span class="xref std std-term">filter</span></a> (<code class="docutils literal notranslate"><span class="pre">filter.CC</span></code>, <code class="docutils literal notranslate"><span class="pre">SC</span></code>,
+<code class="docutils literal notranslate"><span class="pre">AC</span></code>); the <a class="reference internal" href="#term-dv-v"><span class="xref std std-term">dv/v</span></a> aggregate can keep them apart.</p>
+</dd>
+<dt id="term-PCC">PCC<a class="headerlink" href="#term-PCC" title="Link to this term"></a></dt><dd><p>Phase cross-correlation (PCC2): a correlation of the instantaneous
+phases, insensitive to amplitude transients (<code class="docutils literal notranslate"><span class="pre">cc.cc_type</span></code>).</p>
+</dd>
+<dt id="term-PPSD">PPSD<a class="headerlink" href="#term-PPSD" title="Link to this term"></a></dt><dt id="term-PSD">PSD<a class="headerlink" href="#term-PSD" title="Link to this term"></a></dt><dd><p>Probabilistic power spectral density (McNamara &amp; Buland): a noise
+spectrum per window, per station and channel (<a class="reference internal" href="workflow_psd/009_compute_psd.html#module-msnoise.s20_psd_compute" title="msnoise.s20_psd_compute"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s20_psd_compute</span></code></a>).</p>
+</dd>
+<dt id="term-REF">REF<a class="headerlink" href="#term-REF" title="Link to this term"></a></dt><dt id="term-reference">reference<a class="headerlink" href="#term-reference" title="Link to this term"></a></dt><dd><p>The CCF every moving stack is compared with
+(<a class="reference internal" href="workflow_ccf/006c_stack_refstack.html#module-msnoise.s04_stack_refstack" title="msnoise.s04_stack_refstack"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_stack_refstack</span></code></a>). See <a class="reference internal" href="#term-fixed-reference"><span class="xref std std-term">fixed reference</span></a>,
+<a class="reference internal" href="#term-rolling-reference"><span class="xref std std-term">rolling reference</span></a>.</p>
+</dd>
+<dt id="term-rolling-reference">rolling reference<a class="headerlink" href="#term-rolling-reference" title="Link to this term"></a></dt><dd><p>Each stack is compared with the mean of earlier stacks (negative
+<code class="docutils literal notranslate"><span class="pre">ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>). The measurements are relative changes; the
+aggregate step reconstructs dv/v (<a class="reference internal" href="workflow_dvv/012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a>).</p>
+</dd>
+<dt id="term-SC">SC<a class="headerlink" href="#term-SC" title="Link to this term"></a></dt><dd><p>Single-station cross-component correlation: see <a class="reference internal" href="#term-pair-type"><span class="xref std std-term">pair type</span></a>.</p>
+</dd>
+<dt id="term-step">step<a class="headerlink" href="#term-step" title="Link to this term"></a></dt><dd><p>One config set placed in the workflow, e.g. <code class="docutils literal notranslate"><span class="pre">stack_1</span></code>; steps are
+linked into a graph (<a class="reference internal" href="workflow_concepts.html#concepts-steps-links"><span class="std std-ref">Workflow steps and links</span></a>).</p>
+</dd>
+<dt id="term-stretching">stretching<a class="headerlink" href="#term-stretching" title="Link to this term"></a></dt><dd><p>dv/v from the dilation of the <a class="reference internal" href="#term-REF"><span class="xref std std-term">REF</span></a> coda that best matches a stack
+(<a class="reference internal" href="workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s10_stretching</span></code></a>).</p>
+</dd>
+<dt id="term-time-label">time label<a class="headerlink" href="#term-time-label" title="Link to this term"></a></dt><dd><p>The time of a moving stack: the end of its window
+(<a class="reference internal" href="workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>).</p>
+</dd>
+<dt id="term-WCT">WCT<a class="headerlink" href="#term-WCT" title="Link to this term"></a></dt><dt id="term-wavelet-coherence">wavelet coherence<a class="headerlink" href="#term-wavelet-coherence" title="Link to this term"></a></dt><dd><p>Wavelet coherence transform: delays per frequency and lag
+(<a class="reference internal" href="workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>).</p>
+</dd>
+<dt id="term-whitening">whitening<a class="headerlink" href="#term-whitening" title="Link to this term"></a></dt><dd><p>Dividing a spectrum by its (smoothed) amplitude, keeping the phase.
+Before correlation (<code class="docutils literal notranslate"><span class="pre">cc.whitening</span></code>) it balances frequencies; before
+dv/v (<code class="docutils literal notranslate"><span class="pre">mwcs_whiten</span></code> …) it removes the bias of a peaked spectrum
+(<a class="reference internal" href="workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p>
+</dd>
+<dt id="term-worker">worker<a class="headerlink" href="#term-worker" title="Link to this term"></a></dt><dd><p>A process running one step: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">4</span> <span class="pre">cc</span> <span class="pre">stack</span></code> starts four.</p>
+</dd>
+</dl>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="troubleshooting.html" class="btn btn-neutral float-left" title="Troubleshooting" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="checks.html" class="btn btn-neutral float-right" title="Project checks" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-08 21:18.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
