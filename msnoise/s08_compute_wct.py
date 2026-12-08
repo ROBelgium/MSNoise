@@ -69,7 +69,7 @@ Check
          negative lags, blue at positive lags). White curves mark the lag window
          at each frequency.
 
-   What the benchmark shows (Unit 07): coherence (left) and delay (right,
+   What the benchmark shows (Benchmark 07): coherence (left) and delay (right,
    where the coherence is above 0.6) for a dv/v of +0.2 % at every frequency.
    The delays grow with lag, with opposite signs on the two sides. White
    lines: the lag window of each frequency, later and longer at low

@@ -53,6 +53,9 @@ Check
   STA1 STA2`` (after the stack step): the CCFs against time
   (:mod:`msnoise.plots.ccftime`, :mod:`msnoise.plots.interferogram`).
 - Benchmark on a known Green's function: :doc:`/notebooks/nb_unit_02_cross_correlation`.
+- Tutorials on real records: normalisation and whitening
+  (:doc:`/notebooks/nb_tutorial_preprocessing`), CC against PCC
+  (:doc:`/notebooks/nb_tutorial_cc_pcc`).
 
 .. figure:: /.static/benchmarks/unit_02_ccf_vs_truth.png
    :width: 100%
@@ -60,7 +63,7 @@ Check
          the true Green's function in grey; the panel without normalisation does
          not match the truth.
 
-   What the benchmark shows (Unit 02): the CCF of a station pair 20 km apart
+   What the benchmark shows (Benchmark 02): the CCF of a station pair 20 km apart
    (red) against the Green's function the records were built from (grey), for
    four set-ups. Correlation with the truth: 0.825 with the defaults, 0.017
    without temporal normalisation, 0.892 with one-bit normalisation, 0.832
@@ -306,7 +309,7 @@ that does not come from the medium:
 
    Autocorrelations of two independent days of white noise, band-passed
    0.5 to 2 Hz. Order 8 (left): the days share a coda, X = 0.47. Order 4
-   (right): X = 0.06 (Unit 11).
+   (right): X = 0.06 (Benchmark 11).
 
 To keep the relative amplitudes of the Z, E, N autocorrelations (e.g. for
 diffuse-field H/V ratios), use ``cc_type_single_station_AC = CC``,

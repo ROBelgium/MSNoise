@@ -13,8 +13,8 @@
 # ---
 
 # %% [markdown]
-"""
-# Measurement methods: fits, errors and tests
+r"""
+# Methods: fits, errors and tests
 
 The figures of the pages on how dv/v is measured
 ([delays and fits](../methods_fits.rst), [the WCT phasor fit](../methods_phasor.rst),
@@ -105,7 +105,7 @@ def noisy(dvv, snr, seed):
                            window=(START, START + pd_.dtt_width), seed=seed)
 
 # %% [markdown]
-"""
+r"""
 ## 1 · Least squares and Huber
 
 Delays of 20 MWCS windows for dv/v = +0.2 % and a clock error of 0.05 s,
@@ -145,7 +145,7 @@ ax[1].set(xlabel="residual / s", ylabel="Huber weight factor", ylim=(0, 1.05))
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 ## 2 · The WCT phasor fit
 
 At 0.8 Hz (period 1.25 s) a dv/v of 2 % delays the lag 40 s by 0.8 s,
@@ -181,7 +181,7 @@ ax[1].set(xlabel="trial dv/v (%)", ylabel="J(m) / max"); ax[1].legend(fontsize=8
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 ## 3 · Errors against the actual scatter
 
 100 realisations per SNR (40 for the WCT; noise in the lag window),
@@ -229,7 +229,7 @@ ax.xaxis.set_minor_formatter(NullFormatter())
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 ## 4 · Significance tests
 
 A current trace of pure noise, independent of the reference, still gives a

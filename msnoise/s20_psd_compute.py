@@ -51,7 +51,7 @@ Check
    :alt: Acceleration PSD in dB against frequency: the PPSD lies on the
          theoretical white-noise line, with a small bump at 2 Hz.
 
-   What the benchmark shows (Unit 10): mean PPSD of a day of white noise
+   What the benchmark shows (Benchmark 10): mean PPSD of a day of white noise
    and a 2-Hz sine, against the theory for the noise. The noise level is
    within 0.3 dB of the theory. The sine is flattened by the 1/8-octave
    smoothing: see :ref:`step_psd_rms` for what that does to a band RMS.

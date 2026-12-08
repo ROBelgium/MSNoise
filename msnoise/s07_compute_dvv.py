@@ -70,7 +70,7 @@ Check
          expected curve: fixed (top) and rolling (bottom) reference, 1-day
          (left) and 5-day (right) stacks.
 
-   What the benchmark shows (Unit 99): network dv/v computed from a raw
+   What the benchmark shows (Benchmark 99): network dv/v computed from a raw
    synthetic archive (3 stations, 20 days, a drop of 0.3 % recovering over 4
    days), with a fixed (top) and a rolling ``-10``, ``-6`` reference (bottom),
    for 1-day and 5-day stacks. With the fixed reference and 5-day stacks the

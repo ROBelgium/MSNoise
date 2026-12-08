@@ -61,7 +61,7 @@ Check
    :alt: Left: reference and current CCF, zero outside the coda window.
          Right: correlation against trial dv/v, a broad peak near 0.2 %.
 
-   What the benchmark shows (Unit 06): reference and current CCF after the
+   What the benchmark shows (Benchmark 06): reference and current CCF after the
    coda mask (left), and their correlation against the trial dv/v (right).
    Truth +0.2 %; measured +0.190 ± 0.030 %, ``Coeff`` 0.972. The peak is about
    1 % wide: a resolution of the grid search, not the uncertainty.

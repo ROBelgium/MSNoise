@@ -171,23 +171,23 @@ class MRP:
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_suffix(".tmp")
 
+        last = [-1]
+
         def _reporthook(block_num, block_size, total_size):
-            downloaded = block_num * block_size
-            if total_size > 0:
-                pct = min(100, downloaded * 100 // total_size)
-                mb = downloaded / 1e6
-                total_mb = total_size / 1e6
-                sys.stdout.write(f"\r  {pct:3d}%  {mb:.1f} / {total_mb:.1f} MB")
-            else:
-                sys.stdout.write(f"\r  {downloaded / 1e6:.1f} MB downloaded")
-            sys.stdout.flush()
+            # one line per 10 % (a notebook keeps every "\r" update)
+            if total_size < 1e6:
+                return
+            pct = min(100, block_num * block_size * 100 // total_size)
+            if pct // 10 > last[0]:
+                last[0] = pct // 10
+                sys.stdout.write(f"  {pct:3d}%  {min(block_num * block_size, total_size) / 1e6:.1f}"
+                                 f" / {total_size / 1e6:.1f} MB\n")
+                sys.stdout.flush()
 
         try:
             urllib.request.urlretrieve(url, str(tmp), reporthook=_reporthook)
-            sys.stdout.write("\n")
             tmp.replace(dest)
         except Exception:
-            sys.stdout.write("\n")
             tmp.unlink(missing_ok=True)
             raise
 

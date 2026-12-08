@@ -13,13 +13,13 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 04: moving stacks, which data and which time label
+r"""
+# Benchmark 04: moving stacks, which data and which time label
 
 **Steps:** `cc` (windows of `corr_duration`) → `stack` (moving stacks,
 `stack.mov_stack`), run by MSNoise on a synthetic archive.
 
-## What the unit does
+## What the step does
 
 - Each CC window of `corr_duration` seconds is labelled by its **end**.
 - A moving stack `(window, step)` is computed every `step`; the stack
@@ -68,7 +68,7 @@ log = project.msnoise(p, "utils", "run_workflow", "--until", "refstack")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %% [markdown]
-"""
+r"""
 ## Measure every stack
 """
 
@@ -116,7 +116,7 @@ ax.legend(fontsize=8)
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 Each marker sits at the **end** of the period it describes: the 1-day
 stack labelled 2024-01-03 shows the value of 2024-01-02; the 2-day stacks
 average two days; the 12-hour stacks resolve each day twice.

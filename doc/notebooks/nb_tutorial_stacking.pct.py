@@ -13,7 +13,7 @@
 # ---
 
 # %% [markdown]
-"""
+r"""
 # Tutorial 2: stacking, and why more windows give a better CCF
 
 A correlation of 30 minutes of noise is mostly noise. Averaging many of
@@ -29,7 +29,7 @@ it on real data, and compares the linear stack with the phase-weighted ones
 
 Parameters: `stack.stack_method`, `refstack.stack_method`,
 `stack.pws_timegate`, `stack.pws_power`. Benchmark:
-[Unit 03](nb_unit_03_stacking.ipynb).
+[Benchmark 03](nb_unit_03_stacking.ipynb).
 """
 
 # %%
@@ -50,7 +50,7 @@ FS = 20.0
 rng = np.random.default_rng(7)
 
 # %% [markdown]
-"""
+r"""
 ## 1 · The √N law
 
 Each window gives the Green's function $G$ plus noise $n_j$ that changes from
@@ -92,7 +92,7 @@ ax[1].set(xlim=(-40, 40), xlabel="lag (s)", yticks=[], title="linear stacks"); a
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 **Phase-weighted stacking** multiplies the linear stack by the coherence of
 the instantaneous phases, $c(t)^\nu$ (Schimmel and Paulssen, 1997). Where the
 windows agree, $c \approx 1$; where they hold only noise, $c$ is small. It
@@ -116,7 +116,7 @@ ax.set(xlabel="N windows", ylabel="direct-wave amplitude / truth")
 ax.legend(fontsize=8); fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 The linear stack overshoots for small $N$ (the noise adds to the peak) and
 settles on the true amplitude. The pws amplitude drops to a few percent of the
 truth and stays there: with a one-window SNR of 0.1 the phases of single
@@ -125,7 +125,7 @@ waveform shape is fine (correlation above), the amplitude is not.
 """
 
 # %% [markdown]
-"""
+r"""
 ## 2 · Real records: how fast does a CCF converge?
 
 CI.JRC2 and CI.TOW2 (20 km apart), 0.5–2 Hz, 2019-06-20 to 07-03 (before
@@ -134,24 +134,14 @@ the M6.4): 14 days of 30-minute windows, kept by MSNoise (`cc.keep_all = Y`).
 
 # %%
 from obspy import UTCDateTime
-from obspy.clients.fdsn import Client
+from msnoise.demo.data import RIDGECREST, fetch_ridgecrest
 
 from msnoise.demo import project
 
 work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_ridgecrest"))
-sds = os.environ.get("MSNOISE_RC_SDS", os.path.join(work, "SDS"))
-STATIONS = {"CI.JRC2": (-117.80885, 35.98249), "CI.TOW2": (-117.76488, 35.80856)}
+STATIONS = RIDGECREST
 START, END = "2019-06-20", "2019-07-03"
-client = Client("SCEDC", timeout=120)
-for code in STATIONS:
-    net, sta = code.split(".")
-    for day in pd.date_range(START, END):
-        u = UTCDateTime(day.strftime("%Y-%m-%d"))
-        path = f"{sds}/{u.year}/{net}/{sta}/BHZ.D/{net}.{sta}..BHZ.D.{u.year}.{u.julday:03d}"
-        if not os.path.exists(path):
-            st = client.get_waveforms(net, sta, "*", "BHZ", u, u + 86400)
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            st.write(path, format="MSEED")
+sds = fetch_ridgecrest(START, END)   # SCEDC, cached after the first run
 
 p = project.create(os.path.join(work, "tutorial2"), sds, stations=STATIONS,
                    startdate=START, enddate=END,
@@ -178,7 +168,7 @@ lag = das[0].taxis.values
 print(X.shape[0], "windows of 30 min")
 
 # %% [markdown]
-"""
+r"""
 The converged CCF is not known on real data. Split the windows at random
 into two halves: the stack of one half (up to 300 windows) is compared with
 the stack of the *other* half, so a window is never compared with itself.
@@ -222,7 +212,7 @@ print(f"one 30-min window: SNR {s1:.2f}; r = 0.9 × r_ref after {4 / s1 ** 2:.0f
       f"({4 / s1 ** 2 / 48:.1f} days)")
 
 # %% [markdown]
-"""
+r"""
 ## Reading the result
 
 - The real CCF follows the √N law: the SNR of one 30-minute window, fitted

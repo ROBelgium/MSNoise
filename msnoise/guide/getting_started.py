@@ -185,4 +185,11 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
 
   See the rotation pitfalls in :doc:`migration_1x` (amplitude-changing
   options such as whitening are refused).
+
+Learn more
+----------
+
+- :doc:`notebooks/index`: the tutorials (start with Tutorial 1, from noise
+  records to a correlation function), then the benchmarks, the methods and
+  the case studies.
 '''

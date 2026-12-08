@@ -45,7 +45,7 @@ Check
          amplitude spectra of two stations with the input sines at their true
          amplitude and no energy above 8 Hz.
 
-   What the benchmark shows (Unit 01): a 4-s gap, shorter than
+   What the benchmark shows (Benchmark 01): a 4-s gap, shorter than
    :confval:`preprocess.preprocess_max_gap`, is interpolated (top). The three
    sines keep their amplitude (crosses) and nothing is left above
    :confval:`preprocess.preprocess_lowpass` (bottom). Station B, 13 ms late in

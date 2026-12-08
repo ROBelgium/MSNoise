@@ -92,7 +92,7 @@ Check
          green lag windows and scattered outside. Bottom: coherence per window,
          high in the lag windows, with the dtt_mincoh threshold.
 
-   What the benchmark shows (Unit 05): delay (top) and coherence (bottom)
+   What the benchmark shows (Benchmark 05): delay (top) and coherence (bottom)
    of each window for a known dv/v of +0.2 % and a clock error of 0.05 s. The
    delays follow the truth where the coda has energy; where it has decayed,
    the coherence drops and the delays scatter. The dt/t step keeps the

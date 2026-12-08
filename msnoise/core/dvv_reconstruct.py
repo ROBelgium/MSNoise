@@ -70,7 +70,7 @@ misinterpretation.
    What a rolling reference (``-10``, ``-6``) measures for a trend, a drop
    and a step with recovery (orange), against a fixed reference (blue) with
    ``('5D','1D')`` stacks. The cumulative sum of the measurements (red dashes)
-   is wrong here; it is right only for ``-1``, ``-1`` (Unit 09).
+   is wrong here; it is right only for ``-1``, ``-1`` (Benchmark 09).
 
 Inversion
 ~~~~~~~~~
@@ -136,7 +136,7 @@ window (``-1``/``-1``) drifts most.
 
    Reconstruction of noisy measurements (σ = 0.02 %, 4 rejected rows) with
    :math:`\lambda` = 0.01, 3 and 100, against the fixed-reference curve (blue).
-   Grey: ±1 error for :math:`\lambda` = 0.01 (Unit 09).
+   Grey: ±1 error for :math:`\lambda` = 0.01 (Benchmark 09).
 
 Removing the moving stack
 ~~~~~~~~~~~~~~~~~~~~~~~~~

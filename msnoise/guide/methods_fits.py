@@ -106,7 +106,7 @@ when the residuals are not Gaussian.
 
 On synthetic codas with noise, Huber keeps the slope within 0.91–1.03 of the
 truth down to SNR 0.7, where least squares with the 1.x settings falls to
-0.58 (:ref:`benchmarks`, Unit 05). Least squares remains available
+0.58 (:ref:`benchmarks`, Benchmark 05). Least squares remains available
 (``dtt_fit = ls``).
 
 The WCT fits its delays the same way at each frequency, with the phasor fit

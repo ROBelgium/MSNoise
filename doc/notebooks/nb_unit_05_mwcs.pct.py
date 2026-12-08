@@ -13,14 +13,14 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 05: MWCS and dt/t on a known delay
+r"""
+# Benchmark 05: MWCS and dt/t on a known delay
 
 **Steps:** `mwcs` (delay in moving windows) → `mwcs_dtt` (dt/t from the
 delays).  **Functions used** (the ones the steps run):
 `msnoise.core.compute.mwcs` and `msnoise.core.compute.mwcs_dtt_fit`.
 
-## What the unit does
+## What the step does
 
 1. **MWCS.** The reference and the current CCF are cut in windows of
    `mwcs_wlen` seconds every `mwcs_step` seconds. In each window, the
@@ -64,7 +64,7 @@ print("mwcs_dtt:", dict(pd_))
 MAXERR = pd_.dtt_maxerr_cycles * 2 / (pm.freqmin + pm.freqmax)
 
 # %% [markdown]
-"""
+r"""
 ## Input
 
 A synthetic Green's function (0.1–1 Hz, stations 10 km apart, 1 km/s, coda
@@ -97,8 +97,8 @@ ax[1].set_xlabel("lag (s)")
 fig.tight_layout()
 
 # %% [markdown]
-"""
-## Step 1 — MWCS: one delay per window
+r"""
+## Step 1: MWCS: one delay per window
 """
 
 # %%
@@ -124,13 +124,13 @@ for a in ax:
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 Where the coda has decayed into the noise the coherence drops and the delays
 scatter; around zero lag the windows mix both sides and the direct waves.
 That is why the dt/t step keeps only the coherent windows inside the green
 lag window.
 
-## Step 2 — dt/t: lag window, rejection, weighted fits
+## Step 2: dt/t: lag window, rejection, weighted fits
 """
 
 # %%
@@ -160,7 +160,7 @@ ax.legend(fontsize=8)
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 The clock error is the intercept `a`, and `m` recovers dv/v. The
 through-origin slope `m0` cannot represent a constant: a clock error cancels
 in it only if the windows of the two sides weigh exactly the same, and leaks
@@ -169,7 +169,7 @@ other than `both`). This is why inter-station pairs use `m`
 (`dvv_cc_value=m`) and single-station pairs, which have no clock error, the
 better-constrained `m0`.
 
-## Parameter sweep 1 — noise: dv/v at low SNR, defaults vs MSNoise < 2.0
+## Parameter sweep 1: noise: dv/v at low SNR, defaults vs MSNoise < 2.0
 
 Noise is added to the current CCF over all lags (SNR measured in the lag
 window), 40 realisations per SNR; the slope of the recovered against the
@@ -232,7 +232,7 @@ ax.legend(fontsize=8)
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 With the MSNoise < 2.0 settings the slope falls well below 1 as the SNR
 drops, worst for the long lag window: with a 5-bin smoothing of a 4×-padded
 spectrum (about one independent frequency), pure noise has a coherence near
@@ -241,9 +241,9 @@ delays near zero and pull the fit towards 0. The defaults measure the
 coherence over 7 independent frequencies (noise ≈ 0.4), find the delay
 without unwrapping, and fit robustly: the bias stays small at low SNR.
 Some attenuation remains at very low SNR: stack longer, or compare with
-stretching (Unit 08).
+stretching (Benchmark 08).
 
-## Parameter sweep 2 — window length and step
+## Parameter sweep 2: window length and step
 """
 
 # %%
@@ -258,7 +258,7 @@ for wlen in (6.0, 12.0, 24.0):
               f"RMS {r['rms']:.3f} %")
 
 # %% [markdown]
-"""
+r"""
 Longer windows average more cycles (less scatter) but fewer of them fit in
 the lag window: with `dtt_width = 30` s, 24-s windows leave fewer than three
 points per side and no fit (NaN). A step larger than half the window skips
@@ -267,7 +267,7 @@ data (`msnoise config check` warns).
 ## Real waveform
 
 The same measurement on a real reference (3C test data, PF.FJS–PF.FOR, ZZ,
-3 days): the coda is short, so coherence drops quickly with lag — the lag
+3 days): the coda is short, so coherence drops quickly with lag: the lag
 window must sit where the CCF has energy.
 """
 
@@ -292,7 +292,7 @@ for s_ in (5.0, 15.0):
           f"(truth {dvv_true}), a = {f['a'][0]:+.4f} s (truth {clock_true})")
 
 # %% [markdown]
-"""
+r"""
 ## Try it
 
 - Change `dvv_true`, `clock_true`, the band (`pm.freqmin/freqmax`) or the

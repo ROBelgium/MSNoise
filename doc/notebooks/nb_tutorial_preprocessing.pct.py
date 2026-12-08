@@ -13,7 +13,7 @@
 # ---
 
 # %% [markdown]
-"""
+r"""
 # Tutorial 1: from noise records to a correlation function
 
 Before two records are correlated, MSNoise normalises them in time
@@ -31,7 +31,7 @@ records, in time and in frequency, and then to the correlation functions
 The parameters are in the `cc` step (`cc.winsorizing`,
 `cc.clip_after_whiten`, `cc.whitening`); the checks of the
 cross-correlation against a known answer are in the benchmark
-[Unit 02](nb_unit_02_cross_correlation.ipynb).
+[Benchmark 02](nb_unit_02_cross_correlation.ipynb).
 """
 
 # %%
@@ -83,7 +83,7 @@ def spectrum(x, fs=FS):
     return rfftfreq(x.size, 1 / fs), np.abs(rfft(x * np.hanning(x.size))) / x.size
 
 # %% [markdown]
-"""
+r"""
 ## 1 · One hour of synthetic noise
 
 A record like most seismic stations see: a strong secondary microseism
@@ -125,7 +125,7 @@ ax[0, 1].set_title("amplitude spectrum (normalised); green: 0.5–2 Hz", fontsiz
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 What to see:
 
 - **Clipping at 3 × RMS** cuts the earthquake to the level of the
@@ -178,7 +178,7 @@ for name, y in cases.items():
           " / ".join(f"{a[np.argmin(abs(f - h))]:.3f}" for h in (0.6, 1.0, 1.4)))
 
 # %% [markdown]
-"""
+r"""
 One-bit puts 42 % of the microseism amplitude at 0.6 Hz ($4/3\pi$) and
 25 % at 1 Hz; clipping at half the amplitude, 14 % and 3 %; at 90 %, about
 3 % and 2 %. This is the reason for
@@ -195,22 +195,12 @@ come from SCEDC (cached after the first run).
 
 # %%
 from obspy import UTCDateTime
-from obspy.clients.fdsn import Client
+from msnoise.demo.data import RIDGECREST, fetch_ridgecrest
 
 work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_ridgecrest"))
-sds = os.environ.get("MSNOISE_RC_SDS", os.path.join(work, "SDS"))
-STATIONS = {"CI.JRC2": (-117.80885, 35.98249), "CI.TOW2": (-117.76488, 35.80856)}
+STATIONS = RIDGECREST
 DAYS = list(pd.date_range("2019-06-27", "2019-07-09"))
-client = Client("SCEDC", timeout=120)
-for code in STATIONS:
-    net, sta = code.split(".")
-    for day in DAYS:
-        u = UTCDateTime(day.strftime("%Y-%m-%d"))
-        path = f"{sds}/{u.year}/{net}/{sta}/BHZ.D/{net}.{sta}..BHZ.D.{u.year}.{u.julday:03d}"
-        if not os.path.exists(path):
-            st = client.get_waveforms(net, sta, "*", "BHZ", u, u + 86400)
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            st.write(path, format="MSEED")
+sds = fetch_ridgecrest(DAYS[0], DAYS[-1])   # SCEDC, cached after the first run
 
 from obspy import read
 day_pre, day_post = DAYS[3], DAYS[-2]
@@ -225,7 +215,7 @@ ax[-1].set_xlabel("hours")
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 ## 4 · The same choices, run by MSNoise
 
 One project, one `cc` config set per choice (``msnoise config copy-set``),
@@ -233,7 +223,7 @@ the same preprocessing, filter (0.5–2 Hz) and daily stacks:
 
 | set | winsorizing | clip_after_whiten | whitening |
 |---|---|---|---|
-| cc_1 | 3 (clip at 3 × RMS) | N | A — **defaults** |
+| cc_1 | 3 (clip at 3 × RMS) | N | A (**defaults**) |
 | cc_2 | 0 (none) | N | N (raw) |
 | cc_3 | −1 (one-bit) | N (broadband) | A |
 | cc_4 | −1 (one-bit) | Y (in the band) | A |
@@ -282,7 +272,7 @@ pre = times < "2019-07-04"
 post = times >= "2019-07-07"
 
 # %% [markdown]
-"""
+r"""
 ## 5 · Daily CCFs, in time and frequency
 
 Grey: the seven days before the M6.4; orange: July 4–6 (the two
@@ -307,7 +297,7 @@ ax[-1, 0].set_xlabel("lag (s)"); ax[-1, 1].set_xlabel("frequency (Hz)")
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 ## 6 · An honest comparison
 
 Three measures per choice, on the daily CCFs:
@@ -346,7 +336,7 @@ for n_, name in labels.items():
 pd.DataFrame(tab).T.round(2)
 
 # %% [markdown]
-"""
+r"""
 ## Reading the result
 
 The table gives the numbers for this pair and band; the general points:

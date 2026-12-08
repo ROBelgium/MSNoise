@@ -387,7 +387,7 @@ exactly; only the spectral shape is removed.
          stretching, and with whitening (right), near zero.
 
    No dv/v, but the noise spectrum tilts with a seasonal cycle over 60 days
-   (Unit 08). Left: spurious dv/v without whitening, up to 0.579 % for
+   (Benchmark 08). Left: spurious dv/v without whitening, up to 0.579 % for
    stretching. Right: with ``*_whiten = Y``, 0.002 % for stretching, 0.045 % for
    WCT.
 
