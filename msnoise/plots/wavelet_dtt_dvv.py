@@ -144,6 +144,7 @@ def _plot_heatmap(result, mov_stack, comp, logger):
                  ("coh", "Coherence", "RdYlGn", 0, 1)]
 
     for ax, (var, label, cmap, vmin, vmax) in zip(axes, variables):
+        var = var.upper() if var.upper() in ds else var   # DTT, ERR, COH
         vdf = (ds[var].to_dataframe()
                .unstack(level="frequency")
                .droplevel(0, axis=1))
@@ -173,6 +174,7 @@ def _plot_heatmap(result, mov_stack, comp, logger):
 
 
 def main(mov_stackid=0, components="ZZ", pair_type="CC", filterid=1, wctid=1, dttid=1,
+         refstackid=None,
          dvvid=1, pairs=None, showALL=False, start="1970-01-01", end="2100-01-01",
          visualize="timeseries", ranges="[0.5, 1.0], [1.0, 2.0], [2.0, 4.0]",
          show=True, outfile=None, loglevel="INFO"):
@@ -225,6 +227,7 @@ def main(mov_stackid=0, components="ZZ", pair_type="CC", filterid=1, wctid=1, dt
          if filter_step  in r.lineage_names
          and wct_step    in r.lineage_names
          and wct_dtt_step in r.lineage_names
+         and (refstackid is None or f"refstack_{refstackid}" in r.lineage_names)
          and r.lineage_names[-1] == target_step),
         None
     )

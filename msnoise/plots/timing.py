@@ -32,7 +32,7 @@ from ..results import MSNoiseResult
 
 
 def main(mov_stackid=None, dttname="m", components="ZZ",
-         filterid=1, mwcsid=1, dttid=1,
+         filterid=1, mwcsid=1, dttid=1, refstackid=None,
          pairs=None, showALL=False,
          show=False, outfile=None, loglevel="INFO"):
     """Plot per-pair and network-mean dt/t timeseries.
@@ -69,6 +69,7 @@ def main(mov_stackid=None, dttname="m", components="ZZ",
         (r for r in all_results
          if filter_step in r.lineage_names
          and mwcs_step in r.lineage_names
+         and (refstackid is None or f"refstack_{refstackid}" in r.lineage_names)
          and r.lineage_names[-1] == dtt_step),
         None
     )
