@@ -1,0 +1,150 @@
+.. _cli_top:
+
+msnoise (single commands)
+=========================
+
+Commands that are not in a group.
+
+.. contents:: Commands
+   :local:
+   :depth: 1
+
+msnoise admin
+-------------
+.. code-block:: text
+
+    msnoise admin --help
+
+    Usage: msnoise admin [OPTIONS]
+    
+      Start the web interface (http://127.0.0.1:5000 by default).
+    
+      Step pages with live checks and previews of the parameters, workflow, jobs,
+      stations and results; raw tables under /admin/. Run it from the project
+      folder (where db.ini is).
+    
+    Options:
+      -p, --port INTEGER  Port to open  [default: 5000]
+      --host TEXT         Interface to bind. The admin has no authentication: only
+                          use 0.0.0.0 on a trusted network.  [default: 127.0.0.1]
+      --debug             Enable the Flask/Werkzeug debugger (allows code
+                          execution; never on a shared host).
+      --help              Show this message and exit.
+
+
+msnoise info
+------------
+.. code-block:: text
+
+    msnoise info --help
+
+    Usage: msnoise info [OPTIONS]
+    
+      Outputs general information about the current install and config, plus
+      information about jobs and their status.
+    
+    Options:
+      -j, --jobs  Jobs Info only
+      --help      Show this message and exit.
+
+
+msnoise new_jobs
+----------------
+.. code-block:: text
+
+    msnoise new_jobs --help
+
+    Usage: msnoise new_jobs [OPTIONS]
+    
+      Create jobs for new or modified data (and the next steps)
+    
+    Options:
+      -i, --init    First run ? This disables the check for existing jobs.
+      --nocc        Disable the creation of CC jobs.
+      --after TEXT  Create the next runnable jobs in the workflow based on DONE
+                    jobs of the given config-set type/category (e.g. 'cc',
+                    'stack', 'mwcs'), skipping filter steps in between. Example:
+                    'msnoise new_jobs --after cc' will create STACK jobs from CC
+                    jobs marked D (via CC -> filter -> stack).
+      --help        Show this message and exit.
+
+
+msnoise populate
+----------------
+.. code-block:: text
+
+    msnoise populate --help
+
+    Usage: msnoise populate [OPTIONS]
+    
+      Rapidly scan the archive filenames and find Network/Stations, only works
+      with known archive structures, or with a custom code provided by the user.
+    
+    Options:
+      --fromDA  Populates the station table using network and station codes found
+                in the data_availability table, overrides the default workflow
+                step.
+      --help    Show this message and exit.
+
+
+msnoise reset
+-------------
+.. code-block:: text
+
+    msnoise reset --help
+
+    Usage: msnoise reset [OPTIONS] JOBTYPE
+    
+      Reset jobs to "T"odo.
+    
+      JOBTYPE can be a step name (e.g. cc_1) or a category (e.g. cc, stack). A
+      category resets all active steps of that category. ``DA`` marks all data
+      files Modified (new_jobs then re-queues their days). --downstream
+      additionally resets every step reachable via WorkflowLinks.
+    
+      Examples:
+    
+        msnoise reset cc_1          # reset in-progress and failed cc_1 jobs
+        msnoise reset cc            # reset all cc_N steps
+        msnoise reset cc_1 -a       # reset all cc_1 jobs (any flag)
+        msnoise reset cc_1 -a -d    # reset cc_1 and everything downstream
+        msnoise reset cc -a -d      # reset all cc_N and everything downstream
+        msnoise reset refstack_1 -a -d --clear   # also delete their results
+    
+      Results are merged into the existing files: a change that writes fewer times
+      (another reference, moving stack or period) leaves the old values of the
+      other times. --clear deletes the results of the reset steps first.
+    
+    Options:
+      -a, --all         Reset all jobs regardless of flag (default: only I and F).
+      -d, --downstream  Also reset all steps reachable downstream from JOBTYPE.
+      -r, --rule TEXT   Only jobs matching this SQL condition, e.g.
+                        "day>='2019-01-01'".
+      --clear           Also delete the results of the reset steps (needs -a, not
+                        with --rule), so nothing of the previous run remains.
+      -y, --yes         With --clear: do not ask.
+      --help            Show this message and exit.
+
+
+msnoise scan_archive
+--------------------
+.. code-block:: text
+
+    msnoise scan_archive --help
+
+    Usage: msnoise scan_archive [OPTIONS]
+    
+      Scan the archive and insert into the Data Availability table.
+    
+    Options:
+      -i, --init         First run ?
+      --path TEXT        Scan all files in specific folder, overrides the default
+                         workflow step.
+      -r, --recursively  When scanning a path, walk subfolders automatically ?
+      --crondays TEXT    Number of past days to monitor, typically used in cron
+                         jobs (overrides the 'crondays' configuration value). Must
+                         be a float representing a number of days, or designate
+                         weeks, days, and/or hours using the format 'Xw Xd Xh'.
+      --help             Show this message and exit.
+
+

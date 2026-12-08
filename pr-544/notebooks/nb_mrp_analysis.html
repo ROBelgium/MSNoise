@@ -1,0 +1,486 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSNoise Reproducible Papers — Analysis Notebook &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Stack Method Comparison — linear / pws / tf-PWS Reference Stacks" href="nb_stack_methods.html" />
+    <link rel="prev" title="MRP — 2014 Lecocq et al. (MSNoise/UnderVolc)" href="nb_mrp_2014_lecocq.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nb_cc_vs_pcc.html">CC vs PCC — Side-by-side Comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">MSNoise Reproducible Papers — Analysis Notebook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_stack_methods.html">Stack Method Comparison — linear / pws / tf-PWS Reference Stacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_01_preprocessing.html">Unit 01: preprocessing, alignment, gaps and resampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_02_cross_correlation.html">Unit 02: cross-correlation of known records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_03_stacking.html">Unit 03: stacking, linear and phase-weighted</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_04_moving_stacks.html">Unit 04: moving stacks, which data and which time label</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_05_mwcs.html">Unit 05: MWCS and dt/t on a known delay</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_06_stretching.html">Unit 06: stretching on a known dilation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_07_wct.html">Unit 07: wavelet coherence (WCT), dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_08_dvv_methods.html">Unit 08: three dv/v methods on the same input</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_09_rolling_reference.html">Unit 09: rolling references, what they measure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_10_psd.html">Unit 10: PSD and RMS of a known signal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_11_autocorrelation.html">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_unit_99_end_to_end.html">Unit 99: a known dv/v through the whole workflow</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
+      <li class="breadcrumb-item active">MSNoise Reproducible Papers — Analysis Notebook</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_mrp_analysis.pct.py.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="MSNoise-Reproducible-Papers-—-Analysis-Notebook">
+<h1>MSNoise Reproducible Papers — Analysis Notebook<a class="headerlink" href="#MSNoise-Reproducible-Papers-—-Analysis-Notebook" title="Link to this heading"></a></h1>
+<p>This notebook demonstrates the three entry paths into <code class="docutils literal notranslate"><span class="pre">MSNoiseProject</span></code> and then shows canonical analyses that work identically regardless of how the project was loaded:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Section</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>0 — Load</strong></p></td>
+<td><p>Path A (live), B (local archive), C (MRP registry)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>1 — CCF matrix</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">project.list(&quot;stack&quot;)</span></code> → waveform overview per pair</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>2 — REF stacks</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">result.branches()</span></code> → refstack waveform comparison</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>3 — dv/v timeseries</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">project.list(&quot;mwcs_dtt_dvv&quot;)</span></code> → network-level velocity changes</p></td>
+</tr>
+</tbody>
+</table>
+<section id="Prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#Prerequisites" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>MSNoise ≥ 2.0 installed (including <code class="docutils literal notranslate"><span class="pre">pooch</span></code>, <code class="docutils literal notranslate"><span class="pre">zstandard</span></code>, <code class="docutils literal notranslate"><span class="pre">platformdirs</span></code>).</p></li>
+<li><p>For <strong>Path A</strong>: a live project directory with <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>.</p></li>
+<li><p>For <strong>Path B</strong>: a <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> project archive (produced by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">project</span> <span class="pre">export</span></code>).</p></li>
+<li><p>For <strong>Path C</strong>: network access to the MRP registry; the paper must have a <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code> with the requested level.</p></li>
+</ul>
+</section>
+<section id="0-·-Load-the-project">
+<h2>0 · Load the project<a class="headerlink" href="#0-·-Load-the-project" title="Link to this heading"></a></h2>
+<p>Run exactly <strong>one</strong> of the three cells below, then continue from Section 1.</p>
+<section id="Path-A-—-live-project-(cwd-has-db.ini)">
+<h3>Path A — live project (cwd has <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>)<a class="headerlink" href="#Path-A-—-live-project-(cwd-has-db.ini)" title="Link to this heading"></a></h3>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># from msnoise.project import MSNoiseProject
+# project = MSNoiseProject.from_current(".")   # or pass an explicit path
+# print(project.project_dir)
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Path-B-—-local-project-archive">
+<h3>Path B — local project archive<a class="headerlink" href="#Path-B-—-local-project-archive" title="Link to this heading"></a></h3>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># from msnoise.project import MSNoiseProject
+# project = MSNoiseProject.from_archive("level_stack.tar.zst")
+# print(project.project_dir)
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Path-C-—-MSNoise-Reproducible-Papers-registry-(default-for-this-notebook)">
+<h3>Path C — MSNoise Reproducible Papers registry <em>(default for this notebook)</em><a class="headerlink" href="#Path-C-—-MSNoise-Reproducible-Papers-registry-(default-for-this-notebook)" title="Link to this heading"></a></h3>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>from msnoise.papers import MRP
+
+mrp = MRP()
+mrp.list_papers()
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># +
+PAPER_ID = "2016_DePlaen_PitonDeLaFournaise"   # ← change as needed
+LEVEL    = "stack"                               # "stack" | "dvv" | …
+
+paper = mrp.get_paper(PAPER_ID)
+paper.info()
+# -
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>project = paper.get_project(LEVEL)
+print("Project dir:", project.project_dir)
+</pre></div>
+</div>
+</div>
+</section>
+</section>
+<section id="1-·-CCF-matrix-overview">
+<h2>1 · CCF matrix overview<a class="headerlink" href="#1-·-CCF-matrix-overview" title="Link to this heading"></a></h2>
+<p>Load all stacked CCF results for the requested filter / mov_stack combination and plot an overview matrix: one row per pair, lag time on the x-axis.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># +
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+
+# Parameters — adjust to match the paper's filter / mov_stack settings
+COMPONENT = "ZZ"
+MOV_STACK = ("1D", "1D")    # (duration, step) as stored in the NetCDF
+
+results = project.list("stack")
+print(f"Found {len(results)} stack lineage(s).")
+
+fig, axes = plt.subplots(
+    len(results), 1,
+    figsize=(12, 2.5 * max(len(results), 1)),
+    squeeze=False,
+)
+
+for ax, result in zip(axes[:, 0], results):
+    try:
+        ds = result.get_ccf(component=COMPONENT, mov_stack=MOV_STACK)
+    except Exception as exc:
+        ax.set_visible(False)
+        print(f"  Skipped {result.lineage_names[-1]}: {exc}")
+        continue
+
+    pairs = ds.coords["pair"].values if "pair" in ds.coords else ds.coords.get("pairs", [None]).values
+    times = ds.coords.get("times", None)
+    taxis = ds.coords.get("taxis", None)
+
+    if taxis is None or times is None:
+        ax.set_visible(False)
+        continue
+
+    data = ds["ccf"].values if "ccf" in ds else ds[list(ds.data_vars)[0]].values
+    # data shape: (times, pairs, taxis) or (pairs, taxis) for REF
+    if data.ndim == 3:
+        data = data.mean(axis=0)   # collapse times → (pairs, taxis)
+
+    t = taxis.values
+    for i, (row, pair) in enumerate(zip(data, pairs)):
+        norm = np.abs(row).max() or 1.0
+        ax.plot(t, row / norm + i, lw=0.8, color="steelblue")
+        ax.text(t[-1] + 0.1, i, str(pair), fontsize=6, va="center")
+
+    ax.set_title(f"{result.lineage_names[-1]}  ({COMPONENT}, {MOV_STACK})", fontsize=9)
+    ax.set_xlabel("Lag (s)")
+    ax.set_ylabel("Pair index")
+    ax.xaxis.set_minor_locator(mticker.AutoMinorLocator())
+
+    if hasattr(ds, "close"):
+        ds.close()
+
+fig.tight_layout()
+plt.show()
+# -
+</pre></div>
+</div>
+</div>
+</section>
+<section id="2-·-REF-stack-comparison">
+<h2>2 · REF stack comparison<a class="headerlink" href="#2-·-REF-stack-comparison" title="Link to this heading"></a></h2>
+<p>For each stack lineage, traverse to the sibling refstack(s) and overlay their reference waveforms for a selected pair.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># +
+PAIR = None    # set to e.g. "BE.UCC..HHZ:BE.MEM..HHZ" or leave None for first pair
+
+fig2, ax2 = plt.subplots(figsize=(12, 4))
+
+for result in results:
+    try:
+        branches = result.branches()
+    except Exception:
+        branches = []
+
+    for branch in branches:
+        if branch.category != "refstack":
+            continue
+        try:
+            ds_ref = branch.get_ref(component=COMPONENT)
+        except Exception:
+            continue
+
+        pairs_in = ds_ref.coords.get("pair", ds_ref.coords.get("pairs", None))
+        if pairs_in is None:
+            continue
+
+        target_pair = PAIR or str(pairs_in.values[0])
+        taxis_ref = ds_ref.coords.get("taxis", None)
+        if taxis_ref is None:
+            continue
+
+        idx = list(pairs_in.values).index(target_pair) if target_pair in pairs_in.values else 0
+        waveform = ds_ref["ref"].values[idx] if "ref" in ds_ref else ds_ref[list(ds_ref.data_vars)[0]].values[idx]
+        norm = np.abs(waveform).max() or 1.0
+        ax2.plot(taxis_ref.values, waveform / norm,
+                 label=f"{branch.lineage_names[-1]}", alpha=0.8, lw=1.2)
+
+        if hasattr(ds_ref, "close"):
+            ds_ref.close()
+
+ax2.set_title(f"REF stack comparison — pair: {PAIR or '(first available)'} — {COMPONENT}", fontsize=10)
+ax2.set_xlabel("Lag (s)")
+ax2.set_ylabel("Normalised amplitude")
+ax2.legend(fontsize=8, loc="upper right")
+ax2.xaxis.set_minor_locator(mticker.AutoMinorLocator())
+fig2.tight_layout()
+plt.show()
+# -
+</pre></div>
+</div>
+</div>
+</section>
+<section id="3-·-dv/v-timeseries">
+<h2>3 · dv/v timeseries<a class="headerlink" href="#3-·-dv/v-timeseries" title="Link to this heading"></a></h2>
+<p>Load the final DVV aggregates (requires a project loaded at level <code class="docutils literal notranslate"><span class="pre">&quot;dvv&quot;</span></code>). If the current project was loaded at the <code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code> level the cell below gracefully skips with a message.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># +
+dvv_results = project.list("mwcs_dtt_dvv")
+
+if not dvv_results:
+    print(
+        "No mwcs_dtt_dvv outputs found in this project.\n"
+        "Load at level='dvv' to access the final dv/v aggregates:\n"
+        "    project = paper.get_project('dvv')"
+    )
+else:
+    fig3, ax3 = plt.subplots(figsize=(12, 4))
+
+    for dvv_result in dvv_results:
+        try:
+            ds_dvv = dvv_result.get_dvv(pair_type="CC", components=COMPONENT,
+                                        mov_stack=MOV_STACK)
+        except Exception as exc:
+            print(f"  Skipped {dvv_result.lineage_names[-1]}: {exc}")
+            continue
+
+        t = ds_dvv.coords["times"].values
+        k = 1.0 if ds_dvv.attrs.get("dvv_unit") == "percent" else 100.0
+        m, sd = ds_dvv["mean"] * k, ds_dvv["std"] * k
+        ax3.plot(t, m, label=dvv_result.lineage_names[-1], lw=1.2)
+        ax3.fill_between(t, m - sd, m + sd, alpha=0.2)
+        ds_dvv.close()
+
+    ax3.axhline(0, color="k", lw=0.6, ls="--")
+    ax3.set_title(f"dv/v — {COMPONENT}  {MOV_STACK}", fontsize=10)
+    ax3.set_xlabel("Date")
+    ax3.set_ylabel("dv/v (%)")
+    ax3.legend(fontsize=8)
+    fig3.tight_layout()
+    plt.show()
+# -
+</pre></div>
+</div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nb_mrp_2014_lecocq.html" class="btn btn-neutral float-left" title="MRP — 2014 Lecocq et al. (MSNoise/UnderVolc)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_stack_methods.html" class="btn btn-neutral float-right" title="Stack Method Comparison — linear / pws / tf-PWS Reference Stacks" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-08 01:13.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
