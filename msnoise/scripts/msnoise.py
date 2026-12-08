@@ -22,7 +22,6 @@ except ImportError:
 from .. import MSNoiseError, DBConfigNotFoundError
 from ..core.db import connect, get_logger
 from ..core.config import (delete_config_set, get_config, get_config_set_details, list_config_sets)
-from ..core.stations import update_station
 
 from ..msnoise_table_def import DataAvailability
 
@@ -1241,43 +1240,6 @@ def db_upgrade():
     except Exception as e:
         click.echo(f"⚠ Could not sync workflow steps/links: {e}", err=True)
 
-    # Legacy index creation (idempotent — errors are expected on up-to-date DBs)
-    for stmt, label in [
-        (f"CREATE UNIQUE INDEX job_index ON {prefix}jobs "
-         "(day, pair, jobtype)", "v1.5 job_index"),
-        (f"CREATE INDEX job_index2 ON {prefix}jobs "
-         "(jobtype, flag)", "v1.6 job_index2"),
-        (f"CREATE UNIQUE INDEX da_index ON {prefix}data_availability "
-         "(path, file, net, sta, loc, chan)", "v1.5 da_index"),
-    ]:
-        try:
-            db.execute(text(stmt))
-            db.commit()
-        except Exception:
-            db.rollback()
-
-    db.close()
-
-
-@db.command(name='clean_duplicates')
-def db_clean_duplicates():
-    """Delete duplicate entries in the jobs table"""
-    from msnoise.core.db import connect, read_db_inifile
-
-    dbini = read_db_inifile()
-    prefix = (dbini.prefix + '_') if dbini.prefix != '' else ''
-    db = connect()
-    if dbini.tech == 1:
-        # SQlite case
-        query = "WITH cte AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY day, pair, jobtype ORDER BY ref) AS rn FROM {0}jobs) DELETE FROM {0}jobs WHERE ref IN (SELECT ref FROM cte WHERE rn > 1);".format(prefix)
-    elif dbini.tech == 2:
-        # Mysql/mariadb
-        query = "DELETE j1 FROM {0}jobs j1 INNER JOIN {0}jobs j2 ON j1.ref > j2.ref AND j1.day = j2.day AND j1.pair = j2.pair AND j1.jobtype = j2.jobtype;".format(prefix)
-    else:
-        # postgresql
-        query = "DELETE FROM {0}jobs WHERE ref NOT IN (SELECT MIN(ref) FROM {0}jobs GROUP BY day, pair, jobtype);".format(prefix)
-    db.execute(text(query))
-    db.commit()
     db.close()
 
 
@@ -2537,16 +2499,11 @@ def populate(ctx, fromda):
         stations = db.query(DataAvailability.net, DataAvailability.sta). \
             group_by(DataAvailability.net, DataAvailability.sta)
 
+        from ..core.stations import _add_scanned_station
         for net, sta in stations:
             logger.info('Adding: %s.%s' % (net, sta))
-            X = 0.0
-            Y = 0.0
-            altitude = 0.0
-            coordinates = 'UTM'
-            instrument = 'N/A'
-            update_station(db, net=net, sta=sta, X=X, Y=Y,
-                           altitude=altitude, coordinates=coordinates,
-                           instrument=instrument)
+            # no coordinates in the archive: keep those already known (#463)
+            _add_scanned_station(db, net, sta, 0.0, 0.0, 0.0, 'UTM')
         logger.info("Checking the available loc ids and chans...")
         ctx.invoke(db_da_stations_update_loc_chan)
     else:
@@ -3119,13 +3076,12 @@ def dtt_dvv_plot():
 @dtt_dvv_plot.command(name="mwcs_dvv")
 @mwcsdtt_options
 @dvvid_option
-@click.option('-M', '--dttname', default="m", help='DTT column: m (slope) or m0 (zero-intercept slope)')
 @pair_type_option
 @show_option
 @outfile_option
 @click.pass_context
 def dtt_dvv_plot_mwcs(ctx, preprocessid, ccid, filterid, stackid, stackid_item,
-                      refstackid, mwcsid, mwcsdttid, dvvid, comp, dttname, pair_type, show, outfile):
+                      refstackid, mwcsid, mwcsdttid, dvvid, comp, pair_type, show, outfile):
     """Plot dv/v from MWCS-DTT aggregate. Requires mwcs_dtt_dvv step."""
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.mwcs_dtt_dvv import main
@@ -3133,7 +3089,7 @@ def dtt_dvv_plot_mwcs(ctx, preprocessid, ccid, filterid, stackid, stackid_item,
     try:
         main(preprocessid, ccid, filterid, stackid, stackid_item, refstackid,
              mwcsid, mwcsdttid, dvvid=dvvid, components=comp,
-             dttname=dttname, pair_type=pair_type, show=show, outfile=outfile, loglevel=loglevel)
+             pair_type=pair_type, show=show, outfile=outfile, loglevel=loglevel)
     except NothingToPlot as e:
         raise click.ClickException(str(e))
 
@@ -3404,7 +3360,7 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
             date_str, _, label = pair.partition('=')
             annotations[date_str.strip()] = label.strip()
 
-    loglevel = ctx.obj.get('LOGLEVEL', 'INFO') if ctx.obj else 'INFO'
+    loglevel = ctx.obj['MSNOISE_verbosity']
     plot_main(
         seed_ids=list(seed_ids),
         psd_id=psd_id,
@@ -3517,11 +3473,12 @@ def utils_test(prefix, tech, content, fast):
     exit_code = pytest.main(args)
     if exit_code != 0:
         print("Tests failed.")
+        sys.exit(int(exit_code))
 
 @utils.command(name="jupyter")
 def utils_jupyter():
     """Launch a Jupyter notebook in the current folder"""
-    os.system("jupyter notebook --ip 0.0.0.0 --no-browser")
+    os.system("jupyter notebook --no-browser")
 
 
 @utils.command(name="export-params")

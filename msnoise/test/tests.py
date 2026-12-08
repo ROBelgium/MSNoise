@@ -1539,7 +1539,6 @@ def test_20000_invoke_script(setup_environment):
     for cmd in [
         msnoise_script.config_sync,
         msnoise_script.db_upgrade,
-        msnoise_script.db_clean_duplicates,
         ]:
 
         result = runner.invoke(cmd)

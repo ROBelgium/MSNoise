@@ -704,6 +704,14 @@ Running
 - PSD: stations with an empty location code were all marked Failed ("No
   files in DataAvailability"): the worker looked for location ``""`` where
   the archive scan stores ``--``.
+- ``msnoise populate --fromDA`` keeps the coordinates of known stations
+  (#463). ``utils test`` exits non-zero when tests fail. ``qc plot_psd_rms``
+  follows ``-v``/``-q``. ``utils jupyter`` listens on localhost only.
+- Removed: ``msnoise db clean_duplicates`` (it deleted valid jobs of other
+  lineages; the unique index already prevents duplicates), the no-op
+  ``--dttname`` of ``plot mwcs_dvv``, the ``used`` argument of
+  ``get_station_pairs`` (ignored), and the 1.x index creation in ``db init``
+  and ``db upgrade`` (always failed silently).
 
 New CLI commands
 ~~~~~~~~~~~~~~~~
