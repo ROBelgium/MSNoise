@@ -53,6 +53,17 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
+Examples become notebooks (2026-12-08):
+
+* The scripts of examples/ (sphinx-gallery, needed a project of your own)
+  are now two notebooks run with the documentation: "Results: plotting a
+  project" (REF, interferogram, aurelogram on the synthetic project of
+  Benchmark 99) and "Case study: three-component records" (PSD, RMS, H/V
+  from PSDs and from autocorrelations, rotated CCFs and particle motion,
+  on the 3C test data). The winsorizing and dv/v comparison examples were
+  removed: Tutorials 1 and 4 and Benchmark 08 cover them. examples/ is
+  deleted.
+
 Benchmarks: known input, known output (2026-12-06):
 
 * New msnoise.demo: synthetics with ground truth (dv/v scenarios, Green's
