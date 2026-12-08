@@ -443,14 +443,8 @@ def main(loglevel="INFO", chunk_size=0):
         stream = get_preprocessed_stream(
             _preprocess_out, _preprocess_step, goal_day, stations
         )
-        # TODO PREPROCESS IF THE "PREPROCESS_ON_THE_FLY" config?
-        # comps = np.unique(comps)
-        # with concurrent.futures.ProcessPoolExecutor(max_workers=1) as executor:
-        #     stream = executor.submit(preprocess, stations, comps, goal_day, params, responses, loglevel).result()
-        # logger.info("Received preprocessed traces")
 
 
-        # stream = preprocess(db, stations, comps, goal_day, params, responses)
         # flow: ? no data?
         if not len(stream):
             logger.debug("Not enough data for this day !")
@@ -533,7 +527,6 @@ def main(loglevel="INFO", chunk_size=0):
 
             # flow: Winsorize (winsorizing, unless clip_after_whiten), taper, FFT
             if not params.cc.clip_after_whiten:
-                # logger.debug("Winsorizing (clipping) data before whiten")
                 data = winsorizing(data, params) #inplace
 
             # Time-domain cosine taper fraction (config: cc_taper_fraction, default 4%).
@@ -662,13 +655,9 @@ def main(loglevel="INFO", chunk_size=0):
                                     ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp[::-1]),
                                     names_idx[tuple(sta2)], names_idx[tuple(sta1)]])
 
-                # logger.debug("CC index: %s" % cc_index)
-                # logger.debug("single station AC: ", single_station_pair_index_ac)
-                # logger.debug("single station SC: ", single_station_pair_index_sc)
 
                 filterlow = float(filter.freqmin)
                 filterhigh = float(filter.freqmax)
-                # logger.debug("Filter: %s - %s Hz" % (filterlow, filterhigh))
                 freq_sel = np.where((freq_vec >= filterlow) & (freq_vec <= filterhigh))[0]
                 napod = max(3, int(round(0.1 * (filterhigh - filterlow)
                                          / (freq_vec[1] - freq_vec[0]))))

@@ -3,15 +3,12 @@ import logging
 import os
 import sys
 
-# import importlib_metadata
 import sqlalchemy
 from sqlalchemy import text
 import time
 
 import ast
 import click
-# from click_plugins import with_plugins
-# import importlib.metadata
 
 try:
     from .._version import version as __version__
@@ -145,7 +142,6 @@ def run_threaded(main_func, ctx, *args, **kwargs):
 
 def parse_extra_args(ctx, param, extra_args):
     """Click callback: turn ``key=value`` extra arguments into a dict."""
-    # extra_args = extra_args.split(" ")
     kwargs = {}
     for e in extra_args:
         kw, value = e.split("=")
@@ -330,12 +326,7 @@ def info_plugins(db):
                 click.echo(' %s' % row["name"])
 
 
-# if sys.version_info < (3, 11):
-#     click_command_tree_entry_points = importlib.metadata.entry_points().get('click_command_tree', [])
-# else:
-#     click_command_tree_entry_points = importlib.metadata.entry_points.select(group='click_command_tree')
 
-# @with_plugins(click_command_tree_entry_points)
 @click.group(context_settings=dict(max_content_width=120), cls=OrderedGroup)
 @click.option('-t', '--threads', default=1, help='Number of threads to use \
 (only affects modules that are designed to do parallel processing)')
@@ -2914,9 +2905,6 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
     """Plot the CCF vs time between STA1 and STA2
     STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
     loglevel = ctx.obj['MSNOISE_verbosity']
-    # if sta1 > sta2:
-    #     click.echo("Stations STA1 and STA2 must be sorted alphabetically.")
-    #     return
     from ..plots.ccftime import main
     main(sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item, comp,
          ampli, seismic, show, outfile,
@@ -3386,7 +3374,6 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
 
 
 
-# @with_plugins(iter_entry_points('msnoise.plugins'))
 @cli.group(cls=TolerantGroup)
 def plugin():
     """Commands added by the plugins listed in global.plugins."""
@@ -3434,7 +3421,6 @@ def utils():
 def utils_bugreport(ctx, sys, modules, env, all):
     """Print system and package information for bug reports."""
     click.echo('Let\'s Bug Report MSNoise !')
-    # click.echo('Working on %i threads' % ctx.obj['MSNOISE_threads'])
     from ..bugreport import main
     main(sys, modules, env, all)
 

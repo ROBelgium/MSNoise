@@ -7,7 +7,6 @@ numpydoc
 sphinx-gallery
 # MSNoise runtime deps needed for autodoc + conf.py CLI generation
 click
-click-plugins
 click-command-tree
 matplotlib
 obspy
@@ -20,6 +19,5 @@ rich
 sqlalchemy
 xarray
 pandas
-markdown
 sphinxcontrib-jquery
 sphinxcontrib-bibtex

@@ -508,7 +508,6 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
             fft[i][porte1:porte2 + 1] *= hann
             fft[i][porte2 + 1:] *= 0.0
         else:
-            # print("Doing the classic Brutal Whiten")
             # a bin with no energy has no phase: it stays 0 (exp(1j·angle(0))
             # would be 1, turning an all-zero trace into a flat spectrum)
             empty = fft[i] == 0

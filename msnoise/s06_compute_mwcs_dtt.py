@@ -296,7 +296,6 @@ def main(loglevel="INFO"):
     _log.start(logger, 'mwcs_dtt')
     db = connect()
 
-    # start, end, datelist = build_movstack_datelist(db)
 
     interstations = {}
     for sta1, sta2 in get_station_pairs(db):

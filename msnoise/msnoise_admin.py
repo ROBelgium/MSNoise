@@ -816,15 +816,6 @@ class ConfigSetView(BaseView):
                             validators=[Optional()]
                         )
 
-            # # Add units to description if available
-            # if config.units:
-            #     current_desc = field.description or ""
-            #     field.description = f"{current_desc} (Units: {config.units})".strip()
-            #
-            # # Add possible values to description if available and not already a select field
-            # if config.possible_values and not isinstance(field, SelectField):
-            #     current_desc = field.description or ""
-            #     field.description = f"{current_desc} Possible values: {config.possible_values}".strip()
 
             extra = []
             if config.units:

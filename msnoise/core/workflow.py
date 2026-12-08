@@ -2493,7 +2493,6 @@ def get_next_lineage_batch(
         group_by=group_by,
         flag="T",
         chunk_size=chunk_size,
-        # day_value=day_value,  # enable once you add day filtering to scheduler
     )
 
     if not jobs:

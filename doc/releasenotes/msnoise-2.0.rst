@@ -704,6 +704,9 @@ Running
 - PSD: stations with an empty location code were all marked Failed ("No
   files in DataAvailability"): the worker looked for location ``""`` where
   the archive scan stores ``--``.
+- Dependencies: ``tables`` (PyTables), ``click-plugins`` and ``markdown``
+  are no longer required (nothing used them). ``msnoise utils bugreport``
+  lists MSNoise's actual requirements and extras.
 - Removed unused functions: ``set_station_source``, ``set_network_source``,
   ``set_all_stations_source`` (use ``msnoise station add --source`` or the
   web UI), ``xr_open_ccf_mfdataset``, ``psd_ppsd_to_dataframe``, the

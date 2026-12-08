@@ -1,123 +1,70 @@
-# -*- coding: utf-8 -*-
 """``msnoise utils bugreport``: system, Python modules and MSNoise info for issues."""
+import importlib.metadata as md
 import os
 import platform
+import re
 import sys
-import importlib
 
-def ispresent(module, how=None):
+#: optional packages worth reporting (not in MSNoise's requirements)
+OPTIONAL = ["psutil", "IPython", "notebook", "jupyterlab", "dask", "h5netcdf"]
+
+
+def ispresent(module):
     """``[X] module: version`` when installed, ``[ ] module`` otherwise."""
     try:
-        ver = importlib.metadata.version(module)
-        if ver:
-            return "[X] %s: %s"%(module, ver)
-        else:
-            return "[X] %s: present (no version)"%module
-    except Exception:
-        return "[ ] %s: not found"% (module)
+        return f"[X] {module}: {md.version(module)}"
+    except md.PackageNotFoundError:
+        return f"[ ] {module}: not found"
+
+
+def _requirements():
+    """MSNoise's own requirements: ``(required, {extra: [names]})``."""
+    try:
+        reqs = md.requires("msnoise") or []
+    except md.PackageNotFoundError:
+        return [], {}
+    required, extras = [], {}
+    for r in reqs:
+        name = re.split(r"[ ;<>=!~\[]", r, maxsplit=1)[0]
+        m = re.search(r'extra == "([^"]+)"', r)
+        (extras.setdefault(m.group(1), []) if m else required).append(name)
+    return required, extras
 
 
 def main(system=False, modules=False, env=False, all=False, show=True):
-    """Text report for bug reports (``msnoise utils bugreport``): system,
-    Python packages, environment variables (values of variables whose name
-    contains PASS, TOKEN, SECRET or KEY are hidden). Printed when ``show``,
-    else returned as a list of lines."""
-    output = []
-    output += "\n" + "************* Computer Report *************"
-    
+    """Text report for bug reports: system, Python packages (MSNoise's
+    requirements, extras, a few optional ones), environment variables (values
+    of variables whose name contains PASS, TOKEN, SECRET or KEY are hidden).
+    Printed when ``show``, else returned as a list of lines."""
+    out = ["************* Computer Report *************", ""]
     if system or all:
-        output += "\n"
-        output += "\n" + "----------------+SYSTEM+-------------------"
-        output += "\n" + "\n".join(platform.uname())
-        output += "\n"
-
-    output += "\n" + "----------------+PYTHON+-------------------"
-    output += "\n" + "Python:" + sys.version
-    output += "\n"
-    output += "\n" + "This script is at " + os.path.abspath(__file__)
-    output += "\n"
+        out += ["----------------+SYSTEM+-------------------",
+                *platform.uname(), ""]
+    out += ["----------------+PYTHON+-------------------",
+            "Python: " + sys.version, "",
+            "MSNoise: " + ispresent("msnoise").split(": ", 1)[-1]
+            + " at " + os.path.dirname(os.path.abspath(__file__)), ""]
     if modules or all:
-        output += "\n" + "---------------+MODULES+-------------------"
-        output += "\n"
-        output += "\n" + "Required:"
-        output += "\n" + ispresent('setuptools')
-        output += "\n" + ispresent('numpy')
-        output += "\n" + ispresent('scipy')
-        output += "\n" + ispresent('pandas')
-        output += "\n" + ispresent('matplotlib')
-        output += "\n" + ispresent('sqlalchemy')
-        output += "\n" + ispresent('sqlalchemy_utils')
-        output += "\n" + ispresent('obspy')
-        output += "\n" + ispresent('click')
-        output += "\n" + ispresent('pymysql')
-        output += "\n" + ispresent('flask')
-        output += "\n" + ispresent('flask_admin')
-        output += "\n" + ispresent('markdown')
-        output += "\n" + ispresent('wtforms')
-        output += "\n" + ispresent('folium')
-        output += "\n" + ispresent('jinja2')
-        output += "\n" + ispresent('tables') + " (pytables)"
-        output += "\n" + ispresent('xarray')
-        # pycwt vendored into core.signal — no longer a runtime dependency
-
-        output += "\n"
-        output += "\n" + "Only necessary if you plan to build the doc locally:"
-        output += "\n" + ispresent('sphinx')
-        output += "\n" + ispresent('sphinx_bootstrap_theme')
-        output += "\n" + ispresent('sphinx_rtd_theme')
-        output += "\n" + ispresent('sphinx_gallery')
-        output += "\n" + ispresent('numpydoc')
-
-        # output += "\n"
-        # output += "\n" + "Graphical Backends:"
-        # output += "\n" + ispresent('wx')
-        # output += "\n" + ispresent('qt')
-        # output += "\n" + ispresent('qt4')
-        # output += "\n" + ispresent('qt5')
-        # output += "\n" + ispresent('pyqt')
-        # output += "\n" + ispresent('PyQt4')
-        # output += "\n" + ispresent('PyQt5')
-        # output += "\n" + ispresent('PySide')
-        
-        output += "\n"
-        output += "\n" + "Not required, just checking:"
-        output += "\n" + ispresent('json')
-        output += "\n" + ispresent('psutil')
-        output += "\n" + ispresent('reportlab')
-        output += "\n" + ispresent('configobj')
-        output += "\n" + ispresent('paramiko')
-        output += "\n" + ispresent('ctypes')
-        output += "\n" + ispresent('pyparsing')
-        output += "\n" + ispresent('distutils')
-        output += "\n" + ispresent('IPython')
-        output += "\n" + ispresent('notebook')
-        # output += "\n" + ispresent('vtk')
-        # output += "\n" + ispresent('enable')
-        # output += "\n" + ispresent('traitsui')
-        # output += "\n" + ispresent('traits')
-        # output += "\n" + ispresent('scikits.samplerate')
-        
-        output += "\n"
-    
-    if env or all:    
-        output += "\n" + "------------------+ENV+--------------------"
-
-        for key in os.environ.keys():
-            output += "\n" + key
+        required, extras = _requirements()
+        out += ["---------------+MODULES+-------------------", "Required:"]
+        out += [ispresent(m) for m in required]
+        for extra, names in extras.items():
+            out += ["", f"Extra [{extra}]:"] + [ispresent(m) for m in names]
+        out += ["", "Optional:"] + [ispresent(m) for m in OPTIONAL] + [""]
+    if env or all:
+        out.append("------------------+ENV+--------------------")
+        for key, value in sorted(os.environ.items()):
+            out.append(key)
             if any(w in key.upper() for w in ("PASS", "TOKEN", "SECRET", "KEY")):
-                output += "\n  (hidden)"
+                out.append("  (hidden)")
                 continue
-            for value in os.environ[key].split(';'):
-                if os.path.isdir(value) or os.path.isfile(value) :
-                    dir = "[X]"
-                else:
-                    dir = "[ ]"
-                output += "\n" + " ", dir, value
-    output = "".join(output)
+            for v in value.split(os.pathsep):
+                out.append(f"  [{'X' if os.path.exists(v) else ' '}] {v}")
     if show:
-        print(output)
+        print("\n".join(out))
     else:
-        return output.split("\n")
-    
+        return out
+
+
 if __name__ == "__main__":
-    main()
+    main(all=True)

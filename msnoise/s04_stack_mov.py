@@ -440,7 +440,7 @@ def main(stype, loglevel="INFO"):
                 keep = _common_cache["times"]
             # flow: Read the daily (or per-window, keep_all) CCFs
             if params.cc.keep_all:
-                # Always use the eager loader (P14 path): opens each file once,
+                # Always use the eager loader: opens each file once,
                 # reads float32 data directly, single numpy concat.
                 # A lazy/dask path (open_mfdataset) opens every file
                 # twice on GPFS (once for timestamp metadata, once for data) and
@@ -589,8 +589,5 @@ def main(stype, loglevel="INFO"):
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
-
-        # legacy hpc comment (pre-P48):
-        # if stype != "step" and not params.global_.hpc: update MWCS/WCT/STR
 
     _log.end(logger, 'stack')
