@@ -4,7 +4,8 @@ Example notebooks
 Every notebook runs when the documentation is built: the figures are those
 of the current version. Download any of them (link at the top of each page)
 to run it yourself and change the parameters. The data come from SCEDC
-(Ridgecrest 2019) or are synthetic; the downloads are cached.
+(Ridgecrest 2019), from the MSNoise test data (Piton de la Fournaise 2014)
+or are synthetic; the downloads are cached.
 
 Tutorials
 ---------
@@ -59,16 +60,19 @@ MSNoise on real records, from the data to a result.
 
 .. nbgallery::
 
+   nb_case_three_components
    nb_clustering_ridgecrest
 
 Results and reproducible papers
 -------------------------------
 
 Reading the results of a project, an archive or a published paper
-(:doc:`../project`, :doc:`../papers`). They download small result
-archives from the MSNoise Reproducible Papers registry (cached).
+(:doc:`../project`, :doc:`../papers`). The first one plots a small
+synthetic project; the two others download small result archives from the
+MSNoise Reproducible Papers registry (cached).
 
 .. nbgallery::
 
+   nb_results_plots
    nb_mrp_analysis
    nb_mrp_2014_lecocq
