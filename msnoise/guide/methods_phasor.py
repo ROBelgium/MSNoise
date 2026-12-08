@@ -31,6 +31,29 @@ into the cross-wavelet spectrum and the coherence
 :math:`\delta t` is known modulo one period :math:`1/f`: it wraps at
 :math:`\pm 1/(2f)`.
 
+Phase to delay: the frequency of the signal
+-------------------------------------------
+
+:math:`\arg W_{RC} / 2\pi f` uses the nominal frequency of the scale. The
+signal under the wavelet is not at that frequency: near the band edges its
+spectrum is tilted, and the time smoothing weights the lags by the power,
+which decays along the coda. The reference is therefore measured against
+itself stretched by :math:`10^{-4}`; the ratio of the true to the measured
+delay, :math:`\kappa(f, t)` (``KAPPA`` in the WCT files), gives the
+effective lag :math:`t/\kappa` that the fit uses (:ref:`step_wct`).
+Noise-free synthetics, dv/v 0.05 and 0.3 % (exact band-limited stretch,
+4 references):
+
+- nominal frequency: 0.91–0.93 of the true dv/v at the top of the 0.1–1,
+  0.5–2 and 2–8 Hz bands; at the bottom 1.02–1.08 (0.5–2, 2–8 Hz) or
+  0.90–0.96 (0.1–1 Hz, where the decay of the coda weighs more);
+- with :math:`\kappa`: 0.98–1.03 at every frequency of these bands and of
+  0.2–6 Hz, except 0.96–0.98 at 0.10–0.13 Hz (a 50-s window holds 5
+  periods).
+
+The calibration is per reference: it follows the spectrum of the reference,
+not that of each current trace.
+
 Why a straight line fails
 -------------------------
 
@@ -99,7 +122,11 @@ Morlet wavelet (:math:`\omega_0 = 6`) is correlated over 0.46 in
     N_f = \frac{\ln(f_{max}/f_{min})}{\sqrt{0.46^2 + (n_s \ln 2)^2}}
 
 independent frequencies, which sets the error of the band average
-(:ref:`methods_errors`). A dv/v that varies with frequency (depth) is
+(:ref:`methods_errors`). It depends on the band and the smoothing, not on
+the grid (:confval:`wavelet.wct_vpo`). Monte Carlo, 0.1–1 Hz, SNR 3: rms
+band error / scatter of the band mean 1.00, 0.96, 0.97, 1.00 and 1.12 for
+:math:`n_s` = 0, 0.3, 0.6, 1 and 1.5 octaves, the same at 8 and 12 voices
+per octave. Without the :math:`n_s` term it would be 0.75 at 1 octave. A dv/v that varies with frequency (depth) is
 resolved over about one independent frequency (0.66 octave at the
 defaults).
 

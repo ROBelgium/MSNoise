@@ -308,3 +308,102 @@ def test_mwcs_dtt_errors_rms_low_frequency(stacks_lf, snr):
         assert ok.mean() > 0.9
         ratio = np.sqrt(np.mean(f["e" + k][ok] ** 2)) / np.std(f[k][ok])
         assert 0.8 < ratio < 1.4, (k, ratio)
+
+def _fourier_stretch(x, t, dvv):
+    """x(t (1 + dvv/100)) by band-limited (Fourier) interpolation: exact at
+    every frequency, unlike the cubic spline of synth.stretch near Nyquist."""
+    n, dt = x.size, t[1] - t[0]
+    X, f = np.fft.rfft(x), np.fft.rfftfreq(n, dt)
+    w = np.full(f.size, 2.0)
+    w[0] = 1.0
+    if n % 2 == 0:
+        w[-1] = 1.0
+    tn = t * (1 + dvv / 100.0) - t[0]
+    return np.real(np.exp(2j * np.pi * np.outer(tn, f)) @ (X * w)) / n
+
+
+def _wct_run(g, curs, t, fs, band, ns=0.6, kappa=True, pmax=0.0, lag_min=5.0):
+    """dv/v (%) and errors per frequency, defaults of the WCT steps."""
+    from msnoise.core import signal as S
+    R = S.prepare_ref_wct(g, fs, ns, 0.25, 8, band[0], band[1])
+    D, E = [], []
+    for c in curs:
+        A, _, _, coh, dt, fr, _ = S.apply_wct(R, c)
+        d, e, _ = S.compute_wct_dtt(fr, t, A, coh, dt, lag_min=lag_min, coda_cycles=5,
+                                    width=30.0, mincoh=0.0, maxdtt=0.02, min_nonzero=0.1,
+                                    freqmin=band[0], freqmax=band[1], ns=ns, pmax=pmax,
+                                    kappa=S.wct_kappa(R) if kappa else None,
+                                    lagmap=S.wct_lagmap(R) if kappa else None)
+        D.append(-d * 100)
+        E.append(e * 100)
+    return np.array(D), np.array(E), fr[(fr >= band[0]) & (fr <= band[1])]
+
+
+def test_wct_delay_calibrated_at_band_edges():
+    """phase / (2 pi f) at the nominal frequency of the scale: 0.91 of the
+    delay at 2 Hz, 1.02-1.07 near 0.5 Hz (0.5-2 Hz band, noise-free). The
+    calibration kappa (and the lag map) bring every frequency within 2.5 %."""
+    fs, band, dvv = 8.0, (0.5, 2.0), 0.05
+    t = synth.lag_axis(60.0, fs)
+    ratios = {True: [], False: []}
+    for seed in range(2):
+        g = synth.greens_function(t, band=(0.35, 2.6), distance=5, decay=30, seed=seed)
+        cur = _fourier_stretch(g, t, dvv)
+        for k in (True, False):
+            D, _, _ = _wct_run(g, [cur], t, fs, band, kappa=k, lag_min=3.0)
+            ratios[k].append(D[0] / dvv)
+    on, off = np.mean(ratios[True], 0), np.mean(ratios[False], 0)
+    np.testing.assert_allclose(on, 1.0, atol=0.03)
+    assert np.max(np.abs(off - 1.0)) > 0.05
+
+
+def test_wct_band_error_follows_scale_smoothing():
+    """Band-average error with wct_ns_octaves = 1: N_f from
+    wct_independent_frequencies(ns) matches the scatter; N_f without the
+    smoothing (5.0 instead of 2.8 for 0.1-1 Hz) gives 0.75 of it."""
+    from msnoise.core.signal import wct_independent_frequencies
+    fs, band, ns = 4.0, (0.1, 1.0), 1.0
+    t = synth.lag_axis(80.0, fs)
+    gb = (0.07, 1.3)
+    g = synth.greens_function(t, band=gb, distance=10, velocity=2, decay=30, seed=100)
+    cur0 = _fourier_stretch(g, t, 0.05)
+    curs = [synth.add_noise(cur0, t, 3.0, band=gb, window=(5.0, 80.0), seed=k)
+            for k in range(40)]
+    D, E, f = _wct_run(g, curs, t, fs, band, ns=ns)
+    scatter = np.std(np.nanmean(D, 1), ddof=1)
+    rms = lambda n: np.sqrt(np.nanmean((np.nanmean(E, 1) / np.sqrt(n)) ** 2))
+    with_ns = rms(wct_independent_frequencies(f.min(), f.max(), ns)) / scatter
+    without = rms(wct_independent_frequencies(f.min(), f.max(), 0.0)) / scatter
+    assert 0.8 < with_ns < 1.3
+    assert without < with_ns
+    assert wct_independent_frequencies(0.1, 1.0, 1.0) == pytest.approx(
+        np.log(10) / np.hypot(0.46, np.log(2)))
+
+
+def test_wct_phase_test_calibration_independent_coda():
+    """p-values of the phase-consistency test on a current coda independent
+    of the reference (same envelope, no shared pulse), 0.5-2 Hz: P(p <= a)
+    close to a. This reference, 120 traces: 7.5 % at 0.05, 27.5 % at 0.2;
+    4 references x 50 traces: 5.0 and 20.0 %."""
+    import msnoise.core.signal as S
+    fs, band = 8.0, (0.5, 2.0)
+    t = synth.lag_axis(45.0, fs)
+    gb = (0.35, 2.6)
+    g = synth.greens_function(t, band=gb, distance=10, decay=30, direct=0, seed=200)
+    curs = [synth.greens_function(t, band=gb, distance=10, decay=30, direct=0,
+                                  seed=9000 + k) for k in range(120)]
+    P = []
+    orig = S._wct_phase_pvalue
+
+    def rec(*a, **k):
+        P.append(orig(*a, **k))
+        return P[-1]
+    S._wct_phase_pvalue = rec
+    try:
+        _wct_run(g, curs, t, fs, band, pmax=1.0)
+    finally:
+        S._wct_phase_pvalue = orig
+    P = np.array(P)
+    assert P.size == 120
+    assert np.mean(P <= 0.05) <= 0.11
+    assert 0.08 <= np.mean(P <= 0.2) <= 0.33

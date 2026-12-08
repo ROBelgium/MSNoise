@@ -85,6 +85,17 @@ Calibration
   ones keep fewer noise days than their value.
 - The WCT test keeps 0.7, 2.7 and 14.7 % of 150 noise traces at
   ``wct_pmax`` = 0.01, 0.05 and 0.2: on the conservative side.
+- Synthetics, :math:`P(p \le \alpha)` at α = 0.01, 0.05, 0.1, 0.2, 0.5
+  (200 traces each, defaults, 4 references). Band-passed white noise:
+  0.1–1 Hz 0.1, 5.9, 9.9, 21, 47 % (800 traces); 0.5–2 Hz 1.5, 5.0, 7.5,
+  16, 48 %; 2–8 Hz 0, 1.5, 5.5, 12.5, 30 %. A coda independent of the
+  reference but with the same envelope (no shared direct wave): 0.1–1 Hz
+  1.9, 8.6, 15, 26, 49 % (800 traces); 0.5–2 Hz 0.5, 5.0, 11, 20, 48 %;
+  2–8 Hz 0.5, 3.5, 7.5, 14, 37 %. The test is close to exact from 0.5 Hz,
+  conservative at 2–8 Hz, and keeps up to 1.7 times α of decorrelated days
+  at 0.1–1 Hz (the decaying envelope concentrates the power on fewer lags
+  than the white-noise model assumes). Two codas that share their direct
+  wave are not a null: the shared pulse is a common signal.
 - Synthetics: pure noise keeps 3.5–7 % of the WCT time steps over a wide
   range of settings (0.1–8 Hz, :math:`n_s` 0.3–1, :math:`n_t` 0.1–1, 10–60 s
   windows); SNR ≥ 0.5 keeps 100 %.

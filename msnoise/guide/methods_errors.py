@@ -103,9 +103,19 @@ At one frequency the delays are correlated over
 :math:`N = n/(\tau f_s)` independent samples; the regression error is
 multiplied by :math:`\sqrt{\min(\tau f_s, n)\,N/(N-1)}`. For the band
 average, the errors of the frequencies combine as :math:`N_f` independent
-values (:ref:`methods_phasor`). Monte Carlo (0.1–1, 0.5–2, 2–8 Hz; SNR
-1–10; dv/v 0.01–0.1 %): reported / actual 0.95–1.1, per frequency and for
-the band.
+values (:ref:`methods_phasor`).
+
+Monte Carlo at the defaults (``wct_codacycles`` 5, ``wct_width`` 30 s,
+phasor fit, :math:`n_s` 0.6, :math:`n_t` 0.25, 8 voices per octave), dv/v
+0.05 %, 3 references × 80 noise realisations, rms of the errors over the
+standard deviation of the estimates:
+
+- per frequency: median 1.02–1.20 over 0.1–1, 0.5–2 and 2–8 Hz and SNR 1,
+  3 and 10 (range 0.89–1.32). The lowest frequency at SNR 1 is 1.8: at
+  0.1 Hz the window holds 5 periods, and a few realisations have a large
+  error;
+- band mean: 0.95–1.16; band median (error divided by the same
+  :math:`\sqrt{N_f}`): 1.0–1.35, on the conservative side.
 
 Checks
 ------
