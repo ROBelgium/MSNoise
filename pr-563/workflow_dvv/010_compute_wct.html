@@ -1,0 +1,487 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wavelet coherence: delays per frequency &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Wavelet dt/t: dv/v per frequency" href="010b_compute_wct_dtt.html" />
+    <link rel="prev" title="Plot: dv/v (stretching)" href="011b_plot_stretching.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: dv/v</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="007_compute_mwcs.html">MWCS: delays between moving stacks and the reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="007b_plot_mwcs.html">Plot: MWCS delays and coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008_compute_dtt.html">MWCS dt/t: dv/v from the MWCS delays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008b_plot_mwcs_dtt_timing.html">Plots of the MWCS dt/t</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011_compute_stretching.html">Stretching: dv/v from the dilation of the coda</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011b_plot_stretching.html">Plot: dv/v (stretching)</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Wavelet coherence: delays per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010b_compute_wct_dtt.html">Wavelet dt/t: dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010c_plot_wct.html">Plot: dv/v (wavelet coherence)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009_compute_dvv.html">dv/v aggregate: one curve from all pairs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009b_plot_dvv.html">Plot: dv/v (MWCS)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html">Rolling references: from relative measurements to dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html#functions">Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: dv/v</a></li>
+      <li class="breadcrumb-item active">Wavelet coherence: delays per frequency</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflow_dvv/010_compute_wct.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="wavelet-coherence-delays-per-frequency">
+<span id="step-wct"></span><span id="module-msnoise.s08_compute_wct"></span><h1>Wavelet coherence: delays per frequency<a class="headerlink" href="#wavelet-coherence-delays-per-frequency" title="Link to this heading"></a></h1>
+<p>Computes the wavelet coherence transform (WCT, Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>;
+Morlet CWT, Torrence and Compo<a class="footnote-reference brackets" href="#footcite-torrencecompo1998" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>) between each moving stack and
+the reference, and from its phase the delay <span class="math notranslate nohighlight">\(\delta t(f, t)\)</span> at every
+frequency and lag. dt/t per frequency is then fitted by
+<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a> (Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>).</p>
+<p>Use it for dv/v as a function of frequency (depth sensitivity) from one run.
+Alternatives on the same stacks: <a class="reference internal" href="007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">MWCS</span></code></a> and
+<a class="reference internal" href="011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">stretching</span></code></a>.</p>
+<section id="run">
+<h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_wct<span class="w">           </span><span class="c1"># msnoise -t 4 cc dtt compute_wct: 4 workers</span>
+</pre></div>
+</div>
+<p>With <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_compute_dtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_compute_dtt</span></code></a> <code class="docutils literal notranslate"><span class="pre">Y</span></code> (default) this step also does
+the dt/t of every downstream <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> config set in the same pass
+(“fused mode”, below); <code class="docutils literal notranslate"><span class="pre">compute_wct_dtt</span></code> then has nothing left to do.</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_freqmin</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code> Hz</p></td>
+<td><p>Low end of the wavelet band (Hz). Inside the filter band.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_freqmax</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code> Hz</p></td>
+<td><p>High end of the wavelet band (Hz). Inside the filter band.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_ns_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.6</span></code> octaves</p></td>
+<td><p>Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_nt</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.25</span></code></p></td>
+<td><p>Smoothing of the coherence along time: Gaussian of standard deviation √(2·nt) × scale (0.25 as MATLAB wcoherence). Larger is smoother but mixes neighbouring lags: nt = 5 underestimated dv/v by ~20 % on synthetic tests.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_compute_dtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_compute_dtt</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>Y: compute dt/t during the wavelet step and write only dt/t, error and coherence (about 175 kB instead of 2.5 GB per pair, component and year). N: also write the WCT arrays, to inspect them or to rerun wavelet_dtt with other parameters.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id10">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id10" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_vpo"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_vpo</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">8</span></code></p></td>
+<td><p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo (fewer with the scale smoothing); 8 is enough, more costs time and storage.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_norm"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_norm</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>If the REF and CCF are normalized before computing wavelet</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wavelet_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_type</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">('Morlet',6.)</span></code></p></td>
+<td><p>Mother wavelet and its parameter, e.g. (‘Morlet’, 6.) (6 = non-dimensional central angular frequency ω0; Torrence &amp; Compo tabulate their constants for 6).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_whiten</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
+<td><p>Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the wavelet band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see <a class="reference internal" href="../workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_whiten_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_whiten_smooth</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code> fraction</p></td>
+<td><p>Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a>,
+<a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>, and in
+fused mode the <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> parameters.</p>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<ul>
+<li><p>Fused mode (default): no WCT file; the dt/t per frequency is written as the
+output of the <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> step (see <a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>).</p></li>
+<li><p>Standard mode (<code class="docutils literal notranslate"><span class="pre">wct_compute_dtt</span> <span class="pre">=</span> <span class="pre">N</span></code>): one NetCDF per pair, component and
+moving stack:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">output_folder</span><span class="o">&gt;/&lt;</span><span class="n">lineage</span><span class="o">&gt;/</span><span class="n">wavelet_N</span><span class="o">/</span><span class="n">_output</span><span class="o">/&lt;</span><span class="n">mov_stack</span><span class="o">&gt;/&lt;</span><span class="n">comp</span><span class="o">&gt;/&lt;</span><span class="n">sta1</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">sta2</span><span class="o">&gt;.</span><span class="n">nc</span>
+</pre></div>
+</div>
+<p>variables <code class="docutils literal notranslate"><span class="pre">WXamp</span></code> (cross-wavelet amplitude), <code class="docutils literal notranslate"><span class="pre">Wcoh</span></code> (coherence) and
+<code class="docutils literal notranslate"><span class="pre">WXdt</span></code> (delay, s), dimensions <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">freqs,</span> <span class="pre">taxis)</span></code>, and <code class="docutils literal notranslate"><span class="pre">KAPPA</span></code>
+(delay calibration, below) and <code class="docutils literal notranslate"><span class="pre">TEFF</span></code> (effective lag of each sample, s,
+for the dt/t errors), <code class="docutils literal notranslate"><span class="pre">(freqs,</span> <span class="pre">taxis)</span></code> for a fixed reference,
+<code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">freqs,</span> <span class="pre">taxis)</span></code> for a rolling one.</p>
+</li>
+</ul>
+<p>In Python, with <code class="docutils literal notranslate"><span class="pre">r</span></code> an <a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">MSNoiseResult</span></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_wct</span><span class="p">(</span><span class="n">pair</span><span class="o">=</span><span class="s2">"BE.UCC.00:BE.MEM.00"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"ZZ"</span><span class="p">,</span>
+               <span class="n">mov_stack</span><span class="o">=</span><span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>     <span class="c1"># standard mode only</span>
+</pre></div>
+</div>
+</section>
+<section id="check">
+<h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">wavelet_dvv</span></code>: dv/v per frequency and time
+(<a class="reference internal" href="010c_plot_wct.html#module-msnoise.plots.wavelet_dtt_dvv" title="msnoise.plots.wavelet_dtt_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.wavelet_dtt_dvv</span></code></a>).</p></li>
+<li><p>Benchmark on a known dv/v: <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Unit 07: wavelet coherence (WCT), dv/v per frequency</span></a>.</p></li>
+</ul>
+<figure class="align-default" id="id11">
+<a class="reference internal image-reference" href="../_images/unit_07_coherence_delays.png"><img alt="Two lag-frequency maps: coherence (left) and delay (right, red at negative lags, blue at positive lags). White curves mark the lag window at each frequency." src="../_images/unit_07_coherence_delays.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">What the benchmark shows (Unit 07): coherence (left) and delay (right,
+where the coherence is above 0.6) for a dv/v of +0.2 % at every frequency.
+The delays grow with lag, with opposite signs on the two sides. White
+lines: the lag window of each frequency, later and longer at low
+frequency.</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<figure class="align-center" id="id12">
+<div class="graphviz"><object data="../_images/graphviz-24d33c39f4a3cf7ab1ad81083014b2f73321fc48.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s08_compute_wct.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets; each component; fixed reference?; Read the REF (whitened if wct_whiten), precompute its wavelet transform; each moving stack; Read the stacks of the batch's days (whitened if wct_whiten); rolling reference: mean of earlier stacks; each stack; Wavelet coherence with the reference: amplitude, coherence, delay per frequency and lag (apply_wct); fused mode?; dt/t per frequency for each wavelet_dtt set (compute_wct_dtt); Keep the WCT arrays; fused mode?; Write DTT, ERR, COH of each wavelet_dtt set; Write WXamp, Wcoh, WXdt; Mark Done, create the next jobs</p></object></div>
+<figcaption>
+<p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p><strong>Wavelet transform.</strong> Each trace <span class="math notranslate nohighlight">\(x(t)\)</span> (reference <span class="math notranslate nohighlight">\(r\)</span>,
+current stack <span class="math notranslate nohighlight">\(c\)</span>) is transformed with a Morlet wavelet
+(Torrence and Compo<a class="footnote-reference brackets" href="#footcite-torrencecompo1998" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, computed in the Fourier domain):</p>
+<div class="math notranslate nohighlight">
+\[W_x(s, t) = \mathcal{F}^{-1}\!\left\{\sqrt{\frac{2\pi s}{\Delta t}}\;
+    \hat{x}(\omega)\, \hat{\psi}^*(s\,\omega)\right\}(t),
+\qquad
+\hat{\psi}(s\omega) = \pi^{-1/4}\, e^{-(s\omega - \omega_0)^2/2},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\Delta t\)</span> the sampling interval and <span class="math notranslate nohighlight">\(\omega_0 = 6\)</span>
+(<a class="reference internal" href="../config_reference.html#confval-wavelet.wavelet_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wavelet_type</span></code></a>). The scale of
+frequency <span class="math notranslate nohighlight">\(f\)</span> is <span class="math notranslate nohighlight">\(s = 1/(\lambda f)\)</span>, the Fourier factor
+<span class="math notranslate nohighlight">\(\lambda = 4\pi/(\omega_0 + \sqrt{2+\omega_0^2})\)</span> (<span class="math notranslate nohighlight">\(s \approx
+1/(1.03 f)\)</span>).</p>
+<p><strong>Cross-spectrum and coherence</strong> (Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>;
+Torrence and Webster<a class="footnote-reference brackets" href="#footcite-torrencewebster1999" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>):</p>
+<div class="math notranslate nohighlight">
+\[W_{rc}(s, t) = W_r(s, t)\, W_c^*(s, t),
+\qquad
+R^2(s, t) = \frac{\left|S\!\left(s^{-1} W_{rc}\right)\right|^2}
+    {S\!\left(s^{-1}|W_r|^2\right)\, S\!\left(s^{-1}|W_c|^2\right)},\]</div>
+<p>where <span class="math notranslate nohighlight">\(S\)</span> smooths along time (a Gaussian of standard deviation
+<span class="math notranslate nohighlight">\(\sqrt{2 n_t}\,s\)</span>, <span class="math notranslate nohighlight">\(n_t\)</span> = <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code></a>) and along
+scale (a moving average over <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_ns_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_ns_octaves</span></code></a> octaves,
+edges reflected).
+<span class="math notranslate nohighlight">\(0 \le R^2 \le 1\)</span> is <code class="docutils literal notranslate"><span class="pre">Wcoh</span></code>; <span class="math notranslate nohighlight">\(|W_{rc}|\)</span> is <code class="docutils literal notranslate"><span class="pre">WXamp</span></code>.</p>
+<p><strong>Delay.</strong> The phase of the smoothed cross-spectrum gives the delay of the
+current trace at every frequency and lag (Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, eq. 1):</p>
+<div class="math notranslate nohighlight">
+\[\delta t(f, t) = \frac{\arg S\!\left(s^{-1} W_{rc}\right)}{2\pi f},\]</div>
+<p>is <code class="docutils literal notranslate"><span class="pre">WXdt</span></code>. It is the delay of a dv/v at an effective lag
+<span class="math notranslate nohighlight">\(t/\kappa(f, t)\)</span>, not at the lag <span class="math notranslate nohighlight">\(t\)</span> of the sample: at the edges
+of a band the signal under the wavelet is not at the wavelet’s frequency
+(2–8 Hz: 0.85 of the delay at 8 Hz, 1.16 at 2 Hz with <span class="math notranslate nohighlight">\(t\)</span>), and the
+wavelet and the time smoothing weight the lags by the power, which decays
+along the coda (0.1 Hz: 4–8 % low). <span class="math notranslate nohighlight">\(\kappa\)</span> (<code class="docutils literal notranslate"><span class="pre">KAPPA</span></code>) is the
+true / measured delay for the reference stretched by 0.01 %, a
+least-squares ratio over about 10 periods of lag
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">wct_kappa()</span></code>). The dt/t fit uses <span class="math notranslate nohighlight">\(t/\kappa\)</span>
+as the lag, so <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> stays a phase over <span class="math notranslate nohighlight">\(2\pi f\)</span> and wraps every
+<span class="math notranslate nohighlight">\(1/f\)</span>, as the phase-circle fit expects. Noise-free synthetics then
+give the dv/v within 2–4 % at every frequency (was up to 16 %) and 1 % for
+the band, for delays below about one period. A ratio per sample was exact
+on noise-free data but doubled the scatter on real 1-day stacks: it follows
+details of the reference that a noisy day does not share. It is kept as
+<code class="docutils literal notranslate"><span class="pre">TEFF</span></code> (<code class="xref py py-func docutils literal notranslate"><span class="pre">wct_lagmap()</span></code>): the departure of the
+delays from <span class="math notranslate nohighlight">\(t/\kappa\)</span> is a misfit proportional to dv/v, the same for
+every day, that the dt/t errors leave out (<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>). A phase is only defined within
+<span class="math notranslate nohighlight">\(\pm\pi\)</span>: the delay is unambiguous for <span class="math notranslate nohighlight">\(|\delta t| &lt; 1/(2f)\)</span>. Kernel:
+<a class="reference internal" href="../core.html#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.apply_wct()</span></code></a>; smoothing:
+<a class="reference internal" href="../core.html#msnoise.core.signal.smoothCFS" title="msnoise.core.signal.smoothCFS"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.smoothCFS()</span></code></a>.</p>
+<p><strong>Periods and octaves.</strong> Every WCT parameter follows the wavelet, so the
+results do not depend on the band, the sampling rate or the grid density:</p>
+<ul class="simple">
+<li><p><strong>grid</strong>: <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_vpo"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_vpo</span></code></a> frequencies per octave between
+<a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_freqmin</span></code></a> and <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_freqmax</span></code></a>
+(<a class="reference internal" href="../core.html#msnoise.core.signal.wct_frequencies" title="msnoise.core.signal.wct_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">wct_frequencies()</span></code></a>, as MATLAB <code class="docutils literal notranslate"><span class="pre">wcoherence</span></code>
+and Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>);</p></li>
+<li><p><strong>scale smoothing</strong>: <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_ns_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_ns_octaves</span></code></a> octaves at every
+frequency;</p></li>
+<li><p><strong>time smoothing</strong>: <span class="math notranslate nohighlight">\(\sqrt{2\,n_t}\times\)</span> scale, <span class="math notranslate nohighlight">\(n_t\)</span> =
+<a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code></a> (0.25, the MATLAB value; on synthetic CCFs the
+earlier default 5 underestimated dv/v by about 20 %: the smoothing mixes
+neighbouring lags);</p></li>
+<li><p><strong>lag window</strong>: <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_width</span></code></a> seconds, at least
+<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a> periods
+(<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>); errors from the decorrelation time
+in periods.</p></li>
+</ul>
+<p>The grid only samples the transform. A band holds about
+<span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.46\)</span> independent frequencies (3 for 0.5–2 Hz,
+5 for 0.1–1 Hz: the wavelet bandwidth and the scale smoothing set it), the
+same with 8 or 24 frequencies per octave; more frequencies cost time and
+storage, not information. On synthetic CCFs (0.02–8 Hz, SNR 0.5–10, 60
+realisations, <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Unit 07: wavelet coherence (WCT), dv/v per frequency</span></a>) the band dv/v has the same
+bias and scatter with 8, 12 or 24 frequencies per octave and with a smoothing
+of 0.25 or 0.6 octave; 8 per octave is 4–7× faster and 4–6× smaller than the
+100-point linear grid of earlier versions (whose lower scatter at high SNR
+came from weighting the high frequencies, not from more information).</p>
+<p>The band dv/v (aggregate step) is the median (default) or mean over the grid
+(<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code></a>): on a log grid, every octave counts
+the same. The per-frequency dv/v of noisy stacks has heavy tails (a few
+frequencies far off), so the median is the default: on real 1-day stacks
+with a known dv/v added (<a class="reference internal" href="../workflow_concepts.html#test-data"><span class="std std-ref">test data</span></a>), the error of the
+median was a third of that of the mean.</p>
+<p><strong>Phase wrap.</strong> The delay is unambiguous while <span class="math notranslate nohighlight">\(|\delta t| =
+|dv/v|\, t &lt; 1/(2f)\)</span>: at high frequency and late lag a moderate dv/v wraps
+and is measured wrong (0.5 % at 15 s is already too much at 8 Hz). <code class="docutils literal notranslate"><span class="pre">msnoise</span>
+<span class="pre">config</span> <span class="pre">check</span></code> gives the largest measurable <span class="math notranslate nohighlight">\(|dv/v|\)</span> for the
+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> lag window; keep the window early at high frequency.</p>
+<p><strong>Fused mode</strong> (<code class="docutils literal notranslate"><span class="pre">wct_compute_dtt</span> <span class="pre">=</span> <span class="pre">Y</span></code>). For each day, the WCT arrays go
+straight to <a class="reference internal" href="../core.html#msnoise.core.signal.compute_wct_dtt" title="msnoise.core.signal.compute_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_wct_dtt()</span></code></a> for every downstream
+<code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> config set; only <code class="docutils literal notranslate"><span class="pre">DTT/ERR/COH</span></code> per frequency are written.
+One pair, one component, one year with default parameters: ~280 MB of
+compressed WCT arrays against ~150 KB of dt/t. Several <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> sets
+(e.g. 0.1–0.5 Hz and 0.5–1 Hz) are done in one pass.</p>
+<p><strong>Standard mode</strong> (<code class="docutils literal notranslate"><span class="pre">wct_compute_dtt</span> <span class="pre">=</span> <span class="pre">N</span></code>) keeps the full arrays: use it to
+re-run <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> with other parameters without recomputing the
+transform, or to look at the WCT images.</p>
+<p>With <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_whiten</span></code></a> the stack and reference are first divided
+by their smoothed amplitude spectra (<a class="reference internal" href="../workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p>
+<div class="docutils container" id="id9">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-grinsted2004" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id5">2</a>)</span>
+<p>A. Grinsted, J. C. Moore, and S. Jevrejeva. Application of the cross wavelet transform and wavelet coherence to geophysical time series. <em>Nonlinear Processes in Geophysics</em>, 11(5/6):561–566, 2004. <a class="reference external" href="https://doi.org/10.5194/npg-11-561-2004">doi:10.5194/npg-11-561-2004</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-torrencecompo1998" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id4">2</a>)</span>
+<p>C. Torrence and G. P. Compo. A practical guide to wavelet analysis. <em>Bulletin of the American Meteorological Society</em>, 79(1):61–78, 1998. <a class="reference external" href="https://doi.org/10.1175/1520-0477(1998)079&lt;0061:APGTWA&gt;2.0.CO;2">doi:10.1175/1520-0477(1998)079&lt;0061:APGTWA&gt;2.0.CO;2</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-mao2020" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id7">2</a>,<a role="doc-backlink" href="#id8">3</a>)</span>
+<p>Shujuan Mao, Aurélien Mordret, Michel Campillo, Hongjian Fang, and Robert D. van der Hilst. On the measurement of seismic traveltime changes in the time–frequency domain with wavelet cross-spectrum analysis. <em>Geophysical Journal International</em>, 221(1):550–568, 2020. <a class="reference external" href="https://doi.org/10.1093/gji/ggz495">doi:10.1093/gji/ggz495</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-torrencewebster1999" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">4</a><span class="fn-bracket">]</span></span>
+<p>Christopher Torrence and Peter J. Webster. Interdecadal changes in the ENSO–monsoon system. <em>Journal of Climate</em>, 12:2679–2690, 1999. <a class="reference external" href="https://doi.org/10.1175/1520-0442(1999)012&lt;2679:ICITEM&gt;2.0.CO;2">doi:10.1175/1520-0442(1999)012&lt;2679:ICITEM&gt;2.0.CO;2</a>.</p>
+</aside>
+</aside>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="011b_plot_stretching.html" class="btn btn-neutral float-left" title="Plot: dv/v (stretching)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="010b_compute_wct_dtt.html" class="btn btn-neutral float-right" title="Wavelet dt/t: dv/v per frequency" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-08 20:35.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
