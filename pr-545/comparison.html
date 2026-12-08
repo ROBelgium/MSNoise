@@ -253,15 +253,21 @@ Left: inter-station pairs. Right: autocorrelations.</span><a class="headerlink" 
 <li><p><strong>Parameters are not the cause.</strong> Setting the old versions to the 2.0
 parameter values does not improve them (MWCS, 1 day: 0.50 and 0.48).</p></li>
 <li><p><strong>Quality gates.</strong> 2.0 rejects low-quality 1-day values: it keeps 34 % of
-MWCS and 29 % of stretching pair-days.
-- On the pair-days 2.0 keeps, 1.6.5 MWCS recovers 0.92 and pre-2.0 0.97.
-- The selection therefore explains part of the MWCS gain.</p></li>
+MWCS and 29 % of stretching pair-days.</p>
+<ul>
+<li><p>On the pair-days 2.0 keeps, 1.6.5 MWCS recovers 0.92 and pre-2.0 0.97.</p></li>
+<li><p>The selection therefore explains part of the MWCS gain.</p></li>
+</ul>
+</li>
 <li><p><strong>Autocorrelations.</strong> Single-station dv/v is now usable with every method.
-The changes behind it:
-- phase cross-correlation;
-- one lag side;
-- no whitening of the autocorrelation;
-- a lag window that starts after the zero-lag peak.</p></li>
+The changes behind it:</p>
+<ul>
+<li><p>phase cross-correlation;</p></li>
+<li><p>one lag side;</p></li>
+<li><p>no whitening of the autocorrelation;</p></li>
+<li><p>a lag window that starts after the zero-lag peak.</p></li>
+</ul>
+</li>
 </ul>
 </section>
 <section id="quality-on-real-data">
@@ -330,9 +336,12 @@ correlate with the pre-event reference at about 0 (0.25–0.5 before):
 aftershocks dominate the wavefield.</p></li>
 <li><p><strong>1.x still reports a value</strong> on 55–100 % of these pair-days: noise of
 ±0.5–1 %, with error bars that do not flag it.</p></li>
-<li><p><strong>2.0 returns NaN</strong> on almost all of them:
-- MWCS and stretching: their quality gates;
-- WCT: the phase-consistency test (<a class="reference internal" href="config_reference.html#confval-wavelet_dtt.wct_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_pmax</span></code></a>).</p></li>
+<li><p><strong>2.0 returns NaN</strong> on almost all of them:</p>
+<ul>
+<li><p>MWCS and stretching: their quality gates;</p></li>
+<li><p>WCT: the phase-consistency test (<a class="reference internal" href="config_reference.html#confval-wavelet_dtt.wct_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_pmax</span></code></a>).</p></li>
+</ul>
+</li>
 <li><p><strong>A rolling reference does not help</strong>
 (<a class="reference internal" href="workflow_ccf/006c_stack_refstack.html#module-msnoise.s04_stack_refstack" title="msnoise.s04_stack_refstack"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s04_stack_refstack</span></code></a>). Tried with the 10 to 5 and the 3 to 1 days before each
 day: consecutive post-event days do not correlate in this band either.</p></li>
@@ -350,21 +359,24 @@ not measurable from 1-day stacks.</p></li>
 </section>
 <section id="undervolc-the-2014-result">
 <h2><a class="toc-backref" href="#id14" role="doc-backlink">UnderVolc: the 2014 result</a><a class="headerlink" href="#undervolc-the-2014-result" title="Link to this heading"></a></h2>
-<ul>
+<ul class="simple">
 <li><p><strong>All versions reproduce the 2014 result:</strong> an increase from November 2009
 to July 2010, a decrease before the October 2010 eruption, then recovery.</p></li>
 <li><p><strong>Stretching:</strong> the three versions give the same curve (correlation
 0.96–1.00).</p></li>
-<li><p><strong>MWCS:</strong>
-- 5-day and 10-day stacks: the same curve (0.94–0.98).
-- 1-day stacks: 2.0 agrees with stretching about as well as 1.6.5 (0.84 and</p>
-<blockquote>
-<div><p>0.89), and better than pre-2.0 (0.72).</p>
-</div></blockquote>
+<li><p><strong>MWCS:</strong></p>
+<ul>
+<li><p>5-day and 10-day stacks: the same curve (0.94–0.98).</p></li>
+<li><p>1-day stacks: 2.0 agrees with stretching about as well as 1.6.5 (0.84 and
+0.89), and better than pre-2.0 (0.72).</p></li>
+</ul>
 </li>
-<li><p><strong>WCT:</strong>
-- 2.0 follows stretching (0.83–0.91).
-- pre-2.0 WCT is noise.</p></li>
+<li><p><strong>WCT:</strong></p>
+<ul>
+<li><p>2.0 follows stretching (0.83–0.91).</p></li>
+<li><p>pre-2.0 WCT is noise.</p></li>
+</ul>
+</li>
 <li><p><strong>WCT amplitude.</strong> 2.0 WCT dv/v is 0.6–0.7 times the stretching dv/v.
 A known dv/v injected into these stacks is recovered at 1.01, so this is not
 a bias: WCT averages over frequency and lag differently, which matters if the
@@ -458,7 +470,7 @@ closed form (#543).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 06:19.
+      <span class="lastupdated">Last updated on 2026-12-08 06:37.
       </span></p>
   </div>
 
