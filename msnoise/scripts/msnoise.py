@@ -3123,6 +3123,8 @@ def dtt_dvv_plot_mwcs(ctx, preprocessid, ccid, filterid, stackid, stackid_item,
 
 @dtt_dvv_plot.command(name="stretching_dvv")
 @filterid_option
+@click.option('-rs', '--refstackid', default=None, type=int,
+              help='REF stack config set number (default: the first lineage found)')
 @stretchingid_option
 @dvvid_option
 @comp_option
@@ -3131,7 +3133,7 @@ def dtt_dvv_plot_mwcs(ctx, preprocessid, ccid, filterid, stackid, stackid_item,
 @show_option
 @outfile_option
 @click.pass_context
-def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, stretchingid,
+def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, refstackid, stretchingid,
                              dvvid, pair_type, show, outfile):
     """Plot dv/v from Stretching aggregate. Requires stretching_dvv step."""
     loglevel = ctx.obj['MSNOISE_verbosity']
@@ -3139,6 +3141,7 @@ def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, stretchingid,
     from ..plots import NothingToPlot
     try:
         main(mov_stackid=mov_stack, components=comp, filterid=filterid,
+             refstackid=refstackid,
              stretchingid=stretchingid, dvvid=dvvid, pair_type=pair_type,
              show=show, outfile=outfile, loglevel=loglevel)
     except NothingToPlot as e:
@@ -3147,6 +3150,8 @@ def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, stretchingid,
 
 @dtt_dvv_plot.command(name="wavelet_dvv")
 @filterid_option
+@click.option('-rs', '--refstackid', default=None, type=int,
+              help='REF stack config set number (default: the first lineage found)')
 @comp_option
 @click.option('-m', '--mov_stack', default=0, help='Plot specific mov stack (1-based index, 0=all)')
 @wctid_option
@@ -3161,7 +3166,7 @@ def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, stretchingid,
 @show_option
 @outfile_option
 @click.pass_context
-def dtt_dvv_plot_wct(ctx, filterid, comp, mov_stack, wctid, wctdttid, dvvid,
+def dtt_dvv_plot_wct(ctx, filterid, refstackid, comp, mov_stack, wctid, wctdttid, dvvid,
                      pair_type, visualize, ranges, show, outfile):
     """Plot dv/v from WCT-DTT aggregate. Use -v heatmap for per-pair frequency view."""
     loglevel = ctx.obj['MSNOISE_verbosity']
@@ -3169,7 +3174,7 @@ def dtt_dvv_plot_wct(ctx, filterid, comp, mov_stack, wctid, wctdttid, dvvid,
     from ..plots import NothingToPlot
     try:
         main(mov_stackid=mov_stack, components=comp, filterid=filterid,
-             wctid=wctid, dttid=wctdttid, dvvid=dvvid, pair_type=pair_type,
+             refstackid=refstackid, wctid=wctid, dttid=wctdttid, dvvid=dvvid, pair_type=pair_type,
              visualize=visualize, ranges=ranges, show=show, outfile=outfile, loglevel=loglevel)
     except NothingToPlot as e:
         raise click.ClickException(str(e))
@@ -3223,6 +3228,8 @@ def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
 
 @dtt_plot.command(name='mwcs_dtt_timing')
 @click.option('-f', '--filterid', default=1, help='Filter ID')
+@click.option('-rs', '--refstackid', default=None, type=int,
+              help='REF stack config set number (default: the first lineage found)')
 @click.option('-w', '--mwcsid', default=1, help='MWCS step set number')
 @click.option('-d', '--dttid', default=1, help='MWCS-DTT step set number')
 @click.option('-c', '--comp', default="ZZ", help='Components (ZZ, ZR,...). Defaults to ZZ')
@@ -3234,14 +3241,14 @@ def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
 @show_option
 @outfile_option
 @click.pass_context
-def dtt_plot_mwcs_timing(ctx, mov_stack, comp, dttname, filterid, mwcsid, dttid,
+def dtt_plot_mwcs_timing(ctx, mov_stack, comp, dttname, filterid, refstackid, mwcsid, dttid,
                          pair, show, outfile):
     """Plot the network-mean dt/t time series from MWCS-DTT results.
     Optionally highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC."""
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.timing import main
     main(mov_stackid=mov_stack, dttname=dttname, components=comp,
-         filterid=filterid, mwcsid=mwcsid, dttid=dttid,
+         filterid=filterid, refstackid=refstackid, mwcsid=mwcsid, dttid=dttid,
          pairs=list(pair), show=show, outfile=outfile, loglevel=loglevel)
 
 

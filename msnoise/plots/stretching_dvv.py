@@ -25,6 +25,7 @@ from ..results import MSNoiseResult
 
 
 def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchingid=1,
+         refstackid=None,
          dvvid=1, pairs=None, show=False, outfile=None, loglevel="INFO"):
     """Plot network-level dv/v from the stretching aggregate.
 
@@ -36,6 +37,8 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
     :param components: Component pair string, comma-separated for multiple.
     :param filterid: Filter set number.
     :param stretchingid: Stretching config set number.
+    :param refstackid: ``refstack`` config set number; None: the first
+        lineage found.
     :param dvvid: ``stretching_dvv`` config set number.
     :param show: Display the figure interactively.
     :param outfile: Save path (``?`` = auto-name).
@@ -61,6 +64,7 @@ def main(mov_stackid=None, components="ZZ", pair_type="CC", filterid=1, stretchi
         (r for r in all_results
          if filter_step     in r.lineage_names
          and stretching_step in r.lineage_names
+         and (refstackid is None or f"refstack_{refstackid}" in r.lineage_names)
          and r.lineage_names[-1] == dvv_step),
         None
     )
