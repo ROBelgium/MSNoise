@@ -60,10 +60,9 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul class="current">
@@ -87,27 +86,34 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -115,7 +121,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
 </ul>
 
         </div>
@@ -226,15 +232,26 @@ time). The delays should grow linearly with lag where the coherence is
 high (<a class="reference internal" href="007b_plot_mwcs.html#module-msnoise.plots.mwcs" title="msnoise.plots.mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.mwcs</span></code></a>).</p></li>
 <li><p>Benchmark on a known delay: <a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05: MWCS and dt/t on a known delay</span></a>.</p></li>
 </ul>
+<figure class="align-default" id="id5">
+<a class="reference internal image-reference" href="../_images/unit_05_mwcs_delays.png"><img alt="Top: MWCS delays against window centre, on a straight line in the green lag windows and scattered outside. Bottom: coherence per window, high in the lag windows, with the dtt_mincoh threshold." src="../_images/unit_05_mwcs_delays.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">What the benchmark shows (Unit 05): delay (top) and coherence (bottom)
+of each window for a known dv/v of +0.2 % and a clock error of 0.05 s. The
+delays follow the truth where the coda has energy; where it has decayed,
+the coherence drops and the delays scatter. The dt/t step keeps the
+coherent windows inside the lag window (green).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-cd691ee01ac9053af01ddc4f3831dec22b2df77f.svg" type="image/svg+xml" class="graphviz">
+<figure class="align-center" id="id6">
+<div class="graphviz"><object data="../_images/graphviz-b6e40f3d766bd6020b90be1bef58daba122be54a.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the stacks of the batch's days; rolling reference?; Reference of each stack: mean of earlier stacks; stacks without one are dropped; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH and the coherencies; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>Both functions (stack <span class="math notranslate nohighlight">\(c\)</span>, reference <span class="math notranslate nohighlight">\(r\)</span>) are cut into windows of
@@ -348,7 +365,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 00:57.
+      <span class="lastupdated">Last updated on 2026-12-08 01:31.
       </span></p>
   </div>
 

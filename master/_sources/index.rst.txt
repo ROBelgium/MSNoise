@@ -62,13 +62,18 @@ How these pages are organised
 -----------------------------
 
 Getting started
-    Install, a first project, the concepts.
+    Install, a first project, the concepts, the web interface.
 Workflows
     Each step in order: what it does, its parameters, the command that runs
     it, and the plot that checks it.
-Using MSNoise
-    Reading results, recipes, troubleshooting, benchmarks and example
-    notebooks.
+Results
+    Reading the outputs in Python, plots, project archives, and the results
+    of published papers.
+Methods and benchmarks
+    The physics behind dv/v, what each step does to a known input, and
+    example notebooks.
+Recipes and help
+    How-to recipes and troubleshooting.
 Reference
     Parameters, commands, Python API, database tables.
 
@@ -84,10 +89,9 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 
     installation
     getting_started
-    migration_1x
     workflow_concepts
-    physics
     web_interface
+    migration_1x
 
 .. toctree::
     :hidden:
@@ -102,16 +106,29 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
 .. toctree::
     :hidden:
     :maxdepth: 2
-    :caption: Using MSNoise
+    :caption: Results
 
     results
     plotting
     project
     papers
-    how_tos
-    troubleshooting
+
+.. toctree::
+    :hidden:
+    :maxdepth: 2
+    :caption: Methods and benchmarks
+
+    physics
     benchmarks
     notebooks/index
+
+.. toctree::
+    :hidden:
+    :maxdepth: 2
+    :caption: Recipes and help
+
+    how_tos
+    troubleshooting
 
 .. toctree::
     :hidden:

@@ -60,10 +60,9 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
-<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
@@ -72,22 +71,29 @@
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
-<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
-<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Core modules</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.db">Database and connection</a></li>
@@ -107,7 +113,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with Plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -115,7 +121,7 @@
 <li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
 <li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
-<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
 </ul>
 
         </div>
@@ -465,7 +471,7 @@ with all config items will be returned</p></li>
 False</p></li>
 <li><p><strong>plugin</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – if provided, gives the name of the Plugin config to use. E.g.
 if “Amazing” is provided, MSNoise will try to load the “AmazingConfig”
-entry point. See <a class="reference internal" href="plugins.html"><span class="doc">Extending MSNoise with Plugins</span></a> for details.</p></li>
+entry point. See <a class="reference internal" href="plugins.html"><span class="doc">Extending MSNoise with plugins</span></a> for details.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -628,7 +634,7 @@ obtained by <code class="xref py py-func docutils literal notranslate"><span cla
 want to use this particular parameter.</p></li>
 <li><p><strong>plugin</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – if provided, gives the name of the Plugin config to use. E.g.
 if “Amazing” is provided, MSNoise will try to load the “AmazingConfig”
-entry point. See <a class="reference internal" href="plugins.html"><span class="doc">Extending MSNoise with Plugins</span></a> for details.</p></li>
+entry point. See <a class="reference internal" href="plugins.html"><span class="doc">Extending MSNoise with plugins</span></a> for details.</p></li>
 <li><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The config category (default ‘global’). Use e.g. ‘stack’,
 ‘filter’, ‘mwcs’ to target a specific config set.</p></li>
 <li><p><strong>set_number</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a><em> or </em><em>None</em>) – The config set number within the category (default None
@@ -657,7 +663,7 @@ per batch (<code class="docutils literal notranslate"><span class="pre">batch[&q
 <span class="n">p2</span> <span class="o">=</span> <span class="n">MSNoiseParams</span><span class="o">.</span><span class="n">from_yaml</span><span class="p">(</span><span class="s2">"run_params.yaml"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Every name is a parameter of <a class="reference internal" href="config_reference.html#config-reference"><span class="std std-ref">Configuration Parameter Reference</span></a>
+<p>Every name is a parameter of <a class="reference internal" href="config_reference.html#config-reference"><span class="std std-ref">Configuration parameter reference</span></a>
 (<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_minlag</span></code></a> …).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.params.MSNoiseParams">
@@ -5477,7 +5483,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 00:57.
+      <span class="lastupdated">Last updated on 2026-12-08 01:31.
       </span></p>
   </div>
 

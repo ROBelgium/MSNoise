@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s04_stack_mov.py:301&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s04_stack_mov.py:311&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="199.68,-834.85 149.76,-860.37 49.92,-860.37 0,-834.85 49.92,-809.33 149.76,-809.33 199.68,-834.85"/>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-838.1" font-family="Helvetica,sans-Serif" font-size="10.00">next batch To do (one</text>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-825.35" font-family="Helvetica,sans-Serif" font-size="10.00">pair, a set of days)</text>
@@ -46,7 +46,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s04_stack_mov.py:304&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s04_stack_mov.py:314&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M238.73,-776.08C238.73,-776.08 126.95,-776.08 126.95,-776.08 120.95,-776.08 114.95,-770.08 114.95,-764.08 114.95,-764.08 114.95,-752.08 114.95,-752.08 114.95,-746.08 120.95,-740.08 126.95,-740.08 126.95,-740.08 238.73,-740.08 238.73,-740.08 244.73,-740.08 250.73,-746.08 250.73,-752.08 250.73,-752.08 250.73,-764.08 250.73,-764.08 250.73,-770.08 244.73,-776.08 238.73,-776.08"/>
 <text xml:space="preserve" text-anchor="middle" x="182.84" y="-761.33" font-family="Helvetica,sans-Serif" font-size="10.00">Claim the batch, mark it</text>
 <text xml:space="preserve" text-anchor="middle" x="182.84" y="-748.58" font-family="Helvetica,sans-Serif" font-size="10.00">In progress</text>
@@ -63,7 +63,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s04_stack_mov.py:354&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s04_stack_mov.py:364&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="249,-699.08 215.92,-717.08 149.76,-717.08 116.68,-699.08 149.76,-681.08 215.92,-681.08 249,-699.08"/>
 <text xml:space="preserve" text-anchor="middle" x="182.84" y="-695.95" font-family="Helvetica,sans-Serif" font-size="10.00">each component</text>
 </a>
@@ -78,7 +78,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s04_stack_mov.py:379&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s04_stack_mov.py:389&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M236.98,-647.83C236.98,-647.83 126.7,-647.83 126.7,-647.83 120.7,-647.83 114.7,-641.83 114.7,-635.83 114.7,-635.83 114.7,-603.07 114.7,-603.07 114.7,-597.07 120.7,-591.07 126.7,-591.07 126.7,-591.07 236.98,-591.07 236.98,-591.07 242.98,-591.07 248.98,-597.07 248.98,-603.07 248.98,-603.07 248.98,-635.83 248.98,-635.83 248.98,-641.83 242.98,-647.83 236.98,-647.83"/>
 <text xml:space="preserve" text-anchor="middle" x="181.84" y="-635.45" font-family="Helvetica,sans-Serif" font-size="10.00">Add the earlier days the</text>
 <text xml:space="preserve" text-anchor="middle" x="181.84" y="-622.7" font-family="Helvetica,sans-Serif" font-size="10.00">longest window needs</text>
@@ -97,7 +97,7 @@
 <!-- n14 -->
 <g id="node16" class="node">
 <title>n14</title>
-<g id="a_node16"><a xlink:title="(None, &#39;s04_stack_mov.py:579&#39;)">
+<g id="a_node16"><a xlink:title="(None, &#39;s04_stack_mov.py:589&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M390.86,-637.45C390.86,-637.45 282.83,-637.45 282.83,-637.45 276.83,-637.45 270.83,-631.45 270.83,-625.45 270.83,-625.45 270.83,-613.45 270.83,-613.45 270.83,-607.45 276.83,-601.45 282.83,-601.45 282.83,-601.45 390.86,-601.45 390.86,-601.45 396.86,-601.45 402.86,-607.45 402.86,-613.45 402.86,-613.45 402.86,-625.45 402.86,-625.45 402.86,-631.45 396.86,-637.45 390.86,-637.45"/>
 <text xml:space="preserve" text-anchor="middle" x="336.84" y="-622.7" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done, create the</text>
 <text xml:space="preserve" text-anchor="middle" x="336.84" y="-609.95" font-family="Helvetica,sans-Serif" font-size="10.00">reference and dv/v jobs</text>
@@ -114,7 +114,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s04_stack_mov.py:433&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s04_stack_mov.py:443&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M232.11,-568.07C232.11,-568.07 131.58,-568.07 131.58,-568.07 125.58,-568.07 119.58,-562.07 119.58,-556.07 119.58,-556.07 119.58,-536.06 119.58,-536.06 119.58,-530.06 125.58,-524.06 131.58,-524.06 131.58,-524.06 232.11,-524.06 232.11,-524.06 238.11,-524.06 244.11,-530.06 244.11,-536.06 244.11,-536.06 244.11,-556.07 244.11,-556.07 244.11,-562.07 238.11,-568.07 232.11,-568.07"/>
 <text xml:space="preserve" text-anchor="middle" x="181.84" y="-555.69" font-family="Helvetica,sans-Serif" font-size="10.00">Read the daily (or</text>
 <text xml:space="preserve" text-anchor="middle" x="181.84" y="-542.94" font-family="Helvetica,sans-Serif" font-size="10.00">per&#45;window, keep_all)</text>
@@ -131,7 +131,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s04_stack_mov.py:480&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s04_stack_mov.py:490&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="181.84,-490.81 125.55,-472.81 181.84,-454.81 238.13,-472.81 181.84,-490.81"/>
 <text xml:space="preserve" text-anchor="middle" x="181.84" y="-469.68" font-family="Helvetica,sans-Serif" font-size="10.00">wienerfilt?</text>
 </a>
@@ -146,7 +146,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s04_stack_mov.py:482&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s04_stack_mov.py:492&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M217.36,-421.56C217.36,-421.56 130.33,-421.56 130.33,-421.56 124.33,-421.56 118.33,-415.56 118.33,-409.56 118.33,-409.56 118.33,-397.56 118.33,-397.56 118.33,-391.56 124.33,-385.56 130.33,-385.56 130.33,-385.56 217.36,-385.56 217.36,-385.56 223.36,-385.56 229.36,-391.56 229.36,-397.56 229.36,-397.56 229.36,-409.56 229.36,-409.56 229.36,-415.56 223.36,-421.56 217.36,-421.56"/>
 <text xml:space="preserve" text-anchor="middle" x="173.84" y="-406.81" font-family="Helvetica,sans-Serif" font-size="10.00">Wiener filter on the</text>
 <text xml:space="preserve" text-anchor="middle" x="173.84" y="-394.06" font-family="Helvetica,sans-Serif" font-size="10.00">CCFs (lag × day)</text>
@@ -163,7 +163,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s04_stack_mov.py:509&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s04_stack_mov.py:519&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="349.27,-337.03 304.56,-362.56 215.13,-362.56 170.41,-337.03 215.13,-311.51 304.56,-311.51 349.27,-337.03"/>
 <text xml:space="preserve" text-anchor="middle" x="259.84" y="-340.28" font-family="Helvetica,sans-Serif" font-size="10.00">each moving stack</text>
 <text xml:space="preserve" text-anchor="middle" x="259.84" y="-327.53" font-family="Helvetica,sans-Serif" font-size="10.00">(window, step)</text>
@@ -193,7 +193,7 @@
 <!-- n9 -->
 <g id="node11" class="node">
 <title>n9</title>
-<g id="a_node11"><a xlink:title="(None, &#39;s04_stack_mov.py:514&#39;)">
+<g id="a_node11"><a xlink:title="(None, &#39;s04_stack_mov.py:524&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="259.84,-278.26 181.29,-260.26 259.84,-242.26 338.39,-260.26 259.84,-278.26"/>
 <text xml:space="preserve" text-anchor="middle" x="259.84" y="-257.13" font-family="Helvetica,sans-Serif" font-size="10.00">window = step?</text>
 </a>
@@ -209,7 +209,7 @@
 <!-- n10 -->
 <g id="node12" class="node">
 <title>n10</title>
-<g id="a_node12"><a xlink:title="(None, &#39;s04_stack_mov.py:520&#39;)">
+<g id="a_node12"><a xlink:title="(None, &#39;s04_stack_mov.py:530&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M248.11,-205C248.11,-205 141.58,-205 141.58,-205 135.58,-205 129.58,-199 129.58,-193 129.58,-193 129.58,-181 129.58,-181 129.58,-175 135.58,-169 141.58,-169 141.58,-169 248.11,-169 248.11,-169 254.11,-169 260.11,-175 260.11,-181 260.11,-181 260.11,-193 260.11,-193 260.11,-199 254.11,-205 248.11,-205"/>
 <text xml:space="preserve" text-anchor="middle" x="194.84" y="-190.25" font-family="Helvetica,sans-Serif" font-size="10.00">Mean over consecutive</text>
 <text xml:space="preserve" text-anchor="middle" x="194.84" y="-177.5" font-family="Helvetica,sans-Serif" font-size="10.00">windows</text>
@@ -226,7 +226,7 @@
 <!-- n11 -->
 <g id="node13" class="node">
 <title>n11</title>
-<g id="a_node13"><a xlink:title="(None, &#39;s04_stack_mov.py:525&#39;)">
+<g id="a_node13"><a xlink:title="(None, &#39;s04_stack_mov.py:535&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M407.48,-209.01C407.48,-209.01 294.2,-209.01 294.2,-209.01 288.2,-209.01 282.2,-203.01 282.2,-197.01 282.2,-197.01 282.2,-177 282.2,-177 282.2,-171 288.2,-165 294.2,-165 294.2,-165 407.48,-165 407.48,-165 413.48,-165 419.48,-171 419.48,-177 419.48,-177 419.48,-197.01 419.48,-197.01 419.48,-203.01 413.48,-209.01 407.48,-209.01"/>
 <text xml:space="preserve" text-anchor="middle" x="350.84" y="-196.63" font-family="Helvetica,sans-Serif" font-size="10.00">Rolling stack over the</text>
 <text xml:space="preserve" text-anchor="middle" x="350.84" y="-183.88" font-family="Helvetica,sans-Serif" font-size="10.00">window (stack_method),</text>
@@ -244,7 +244,7 @@
 <!-- n12 -->
 <g id="node14" class="node">
 <title>n12</title>
-<g id="a_node14"><a xlink:title="(None, &#39;s04_stack_mov.py:565&#39;)">
+<g id="a_node14"><a xlink:title="(None, &#39;s04_stack_mov.py:575&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M322.36,-142C322.36,-142 223.33,-142 223.33,-142 217.33,-142 211.33,-136 211.33,-130 211.33,-130 211.33,-118 211.33,-118 211.33,-112 217.33,-106 223.33,-106 223.33,-106 322.36,-106 322.36,-106 328.36,-106 334.36,-112 334.36,-118 334.36,-118 334.36,-130 334.36,-130 334.36,-136 328.36,-142 322.36,-142"/>
 <text xml:space="preserve" text-anchor="middle" x="272.84" y="-127.25" font-family="Helvetica,sans-Serif" font-size="10.00">Drop the labels of the</text>
 <text xml:space="preserve" text-anchor="middle" x="272.84" y="-114.5" font-family="Helvetica,sans-Serif" font-size="10.00">added days</text>
@@ -266,7 +266,7 @@
 <!-- n13 -->
 <g id="node15" class="node">
 <title>n13</title>
-<g id="a_node15"><a xlink:title="(None, &#39;s04_stack_mov.py:570&#39;)">
+<g id="a_node15"><a xlink:title="(None, &#39;s04_stack_mov.py:580&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M309.23,-83C309.23,-83 236.45,-83 236.45,-83 230.45,-83 224.45,-77 224.45,-71 224.45,-71 224.45,-59 224.45,-59 224.45,-53 230.45,-47 236.45,-47 236.45,-47 309.23,-47 309.23,-47 315.23,-47 321.23,-53 321.23,-59 321.23,-59 321.23,-71 321.23,-71 321.23,-77 315.23,-83 309.23,-83"/>
 <text xml:space="preserve" text-anchor="middle" x="272.84" y="-61.88" font-family="Helvetica,sans-Serif" font-size="10.00">Write the stacks</text>
 </a>

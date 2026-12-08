@@ -60,10 +60,9 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul class="current">
@@ -87,27 +86,34 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -115,7 +121,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
 </ul>
 
         </div>
@@ -218,15 +224,27 @@ next to it (<a class="reference internal" href="../results.html#msnoise.results.
 <li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_08_dvv_methods.html"><span class="doc">Unit 08: three dv/v methods on the same input</span></a> (three methods on one
 synthetic change), <a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Unit 09: rolling references, what they measure</span></a>.</p></li>
 </ul>
+<figure class="align-default" id="id4">
+<a class="reference internal image-reference" href="../_images/unit_99_end_to_end.png"><img alt="Four panels of network dv/v from MWCS, stretching and WCT against the expected curve: fixed (top) and rolling (bottom) reference, 1-day (left) and 5-day (right) stacks." src="../_images/unit_99_end_to_end.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">What the benchmark shows (Unit 99): network dv/v computed from a raw
+synthetic archive (3 stations, 20 days, a drop of 0.3 % recovering over 4
+days), with a fixed (top) and a rolling <code class="docutils literal notranslate"><span class="pre">-10</span></code>, <code class="docutils literal notranslate"><span class="pre">-6</span></code> reference (bottom),
+for 1-day and 5-day stacks. With the fixed reference and 5-day stacks the
+slopes are 0.895 (MWCS), 0.966 (stretching) and 1.048 (WCT). With the
+rolling reference the first 6 days have no measurement.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id4">
-<div class="graphviz"><object data="../_images/graphviz-26f002772b2e96edabd21f430e24f2760641a774.svg" type="image/svg+xml" class="graphviz">
+<figure class="align-center" id="id5">
+<div class="graphviz"><object data="../_images/graphviz-616bfa573420b588fb611ede1821132d332ed7f5.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><strong>Per-pair values.</strong> MWCS: <code class="docutils literal notranslate"><span class="pre">-m</span></code> or <code class="docutils literal notranslate"><span class="pre">-m0</span></code> per pair type
@@ -323,7 +341,7 @@ data there is anchored on its own series (warning). See
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 00:57.
+      <span class="lastupdated">Last updated on 2026-12-08 01:31.
       </span></p>
   </div>
 

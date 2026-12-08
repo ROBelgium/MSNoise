@@ -60,10 +60,9 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul class="current">
@@ -87,27 +86,34 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -115,7 +121,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
 </ul>
 
         </div>
@@ -149,6 +155,15 @@
 dates) or rolling (negative integers, e.g. <code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code> windows, or
 negative time spans, e.g. <code class="docutils literal notranslate"><span class="pre">-10D</span></code>/<code class="docutils literal notranslate"><span class="pre">-6D</span></code>; then the operator below averages
 the rows present in each time window, gaps included). The two do not measure the same thing.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/reference_fixed_rolling.svg"><img alt="Moving stacks as a row of boxes. Fixed reference: the mean of the stacks between two dates, compared with every stack. Rolling reference -10, -6: the reference of row i is the mean of rows i-10 to i-6." src="../_images/reference_fixed_rolling.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Fixed reference: every stack against the same REF. Rolling reference
+(<code class="docutils literal notranslate"><span class="pre">ref_begin</span> <span class="pre">=</span> <span class="pre">-10</span></code>, <code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">=</span> <span class="pre">-6</span></code>): row <span class="math notranslate nohighlight">\(i\)</span> against the mean of rows
+<span class="math notranslate nohighlight">\(i-10\)</span> to <span class="math notranslate nohighlight">\(i-6\)</span>, a window that moves with the row.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <section id="notation">
 <h2>Notation<a class="headerlink" href="#notation" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -188,6 +203,16 @@ opposite sign.</p></li>
 <p>The measurement is a <em>change relative to the recent past</em>, not dv/v(t).
 Plotting it, or averaging it over pairs, as dv/v is a common
 misinterpretation.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/unit_09_rolling_measures.png"><img alt="Three panels (trend, drop, step and recovery): true daily dv/v, fixed-reference dv/v, the rolling-reference measurement and its cumulative sum." src="../_images/unit_09_rolling_measures.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">What a rolling reference (<code class="docutils literal notranslate"><span class="pre">-10</span></code>, <code class="docutils literal notranslate"><span class="pre">-6</span></code>) measures for a trend, a drop
+and a step with recovery (orange), against a fixed reference (blue) with
+<code class="docutils literal notranslate"><span class="pre">('5D','1D')</span></code> stacks. The cumulative sum of the measurements (red dashes)
+is wrong here; it is right only for <code class="docutils literal notranslate"><span class="pre">-1</span></code>, <code class="docutils literal notranslate"><span class="pre">-1</span></code> (Unit 09).</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="inversion">
 <h2>Inversion<a class="headerlink" href="#inversion" title="Link to this heading"></a></h2>
@@ -237,6 +262,15 @@ like a random walk: the slow part of the series is only constrained through
 differences. A reference further back (<code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code> rather than
 <code class="docutils literal notranslate"><span class="pre">-5</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) compares stacks further apart and drifts less; the previous
 window (<code class="docutils literal notranslate"><span class="pre">-1</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) drifts most.</p>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="../_images/unit_09_reconstruction.png"><img alt="Measurements against a rolling reference with noise and a gap, and their reconstructions for three values of lambda, against the fixed-reference curve, with an error band." src="../_images/unit_09_reconstruction.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Reconstruction of noisy measurements (σ = 0.02 %, 4 rejected rows) with
+<span class="math notranslate nohighlight">\(\lambda\)</span> = 0.01, 3 and 100, against the fixed-reference curve (blue).
+Grey: ±1 error for <span class="math notranslate nohighlight">\(\lambda\)</span> = 0.01 (Unit 09).</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="removing-the-moving-stack">
 <h2>Removing the moving stack<a class="headerlink" href="#removing-the-moving-stack" title="Link to this heading"></a></h2>
@@ -425,7 +459,7 @@ end day included in full.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 00:57.
+      <span class="lastupdated">Last updated on 2026-12-08 01:31.
       </span></p>
   </div>
 

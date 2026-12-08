@@ -61,10 +61,9 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
@@ -73,14 +72,16 @@
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
-<ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="nb_cc_vs_pcc.html">CC vs PCC — Side-by-side Comparison</a></li>
@@ -102,16 +103,21 @@
 </ul>
 </li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -119,7 +125,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
 </ul>
 
         </div>
@@ -380,12 +386,12 @@ codacycles 10, nt 5.00: slope 1.07   RMS 0.167 %
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo  8, ns 0.25 octave:  28 frequencies,   524 ms/trace, slope 1.18, RMS 0.168 %
-vpo  8, ns 0.60 octave:  28 frequencies,   524 ms/trace, slope 1.19, RMS 0.163 %
-vpo 12, ns 0.25 octave:  41 frequencies,   759 ms/trace, slope 1.16, RMS 0.170 %
-vpo 12, ns 0.60 octave:  41 frequencies,   774 ms/trace, slope 1.18, RMS 0.163 %
-vpo 24, ns 0.25 octave:  81 frequencies,  1564 ms/trace, slope 1.16, RMS 0.171 %
-vpo 24, ns 0.60 octave:  81 frequencies,  1646 ms/trace, slope 1.18, RMS 0.163 %
+vpo  8, ns 0.25 octave:  28 frequencies,   809 ms/trace, slope 1.18, RMS 0.168 %
+vpo  8, ns 0.60 octave:  28 frequencies,   814 ms/trace, slope 1.19, RMS 0.163 %
+vpo 12, ns 0.25 octave:  41 frequencies,  1192 ms/trace, slope 1.16, RMS 0.170 %
+vpo 12, ns 0.60 octave:  41 frequencies,  1211 ms/trace, slope 1.18, RMS 0.163 %
+vpo 24, ns 0.25 octave:  81 frequencies,  2419 ms/trace, slope 1.16, RMS 0.171 %
+vpo 24, ns 0.60 octave:  81 frequencies,  2531 ms/trace, slope 1.18, RMS 0.163 %
 </pre></div></div>
 </div>
 <p>Slope and RMS do not change with <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> (beyond the noise): the band holds about <span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.46\)</span> independent frequencies whatever the grid, and more points per octave only cost time and storage. A wider scale smoothing gives a smoother dv/v(f) with fewer independent frequencies. Earlier versions used a 100-point linear grid: as accurate, 4–7× slower, and its band average weighted the high frequencies (more points per octave there), which lowered the scatter at high SNR; on
@@ -477,7 +483,7 @@ decorrelate. Below, dv/v = 3 % over a 40-period window (<code class="docutils li
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 00:57.
+      <span class="lastupdated">Last updated on 2026-12-08 01:31.
       </span></p>
   </div>
 

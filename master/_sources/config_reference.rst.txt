@@ -1,7 +1,7 @@
 .. _config_reference:
 
-Configuration Parameter Reference
-==================================
+Configuration parameter reference
+=================================
 
 All MSNoise configuration parameters, auto-generated from
 ``msnoise/config/config_*.csv`` at documentation build time.

@@ -1,6 +1,7 @@
 .. include:: ../configs.hrst
 
 MSNoise 2.0
+===========
 
 Release type: **major**
 
@@ -765,6 +766,8 @@ Commands: the 1.x names print the 2.x command to use (see
 :doc:`../migration_1x`). ``msnoise config set name=value`` (1.x form) is
 removed: use ``msnoise config set NAME VALUE``, where NAME is ``name``,
 ``category.name`` or ``category.N.name``.
+``msnoise -c/--custom`` (custom plot scripts in the project folder) is
+removed: read the results with ``MSNoiseResult`` and plot them yourself.
 
 
 Contributors
@@ -777,6 +780,3 @@ Xavier Béguin, Laure Brenot, Corentin Caudron, Clare Donaldson, Raphaël De
 Plaen, Robert Green, Damiam Kula, Thomas Lecocq, Aurélien Mordret, Lukas E.
 Preiswerk, Carmelo Sammarco, Arnaud Watlet, Alec Yates, Julien Govoorts,
 Hong-Mao Huang.
-- ``LayeredParams`` class renamed to ``MSNoiseParams``
-- ``msnoise -c/--custom`` (custom plot scripts in the project folder) is
-  removed: read the results with ``MSNoiseResult`` and plot them yourself

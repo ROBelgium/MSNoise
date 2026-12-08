@@ -7,7 +7,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Highlights &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+  <title>MSNoise 2.0 &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -31,7 +31,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="MSNoise 1.6.1" href="msnoise-1.6.1.html" />
-    <link rel="prev" title="Release Notes" href="../releasenotes.html" /> 
+    <link rel="prev" title="Release notes" href="../releasenotes.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -58,10 +58,9 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
 <ul>
@@ -70,27 +69,34 @@
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Using MSNoise</span></p>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration Parameter Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with Plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul class="current">
@@ -98,21 +104,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="../releasenotes.html">Release Notes</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Highlights</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#upgrading-from-1-x">Upgrading from 1.x</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#preprocessing">Preprocessing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#cross-correlation">Cross-correlation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#stacking-and-reference">Stacking and reference</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#dv-v-methods-common-changes">dv/v methods: common changes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#mwcs">MWCS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#stretching">Stretching</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#wavelet-coherence-wct">Wavelet coherence (WCT)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#dv-v-aggregation">dv/v aggregation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#workflow-cli-and-web-interface">Workflow, CLI and web interface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#documentation">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#removed-renamed">Removed / renamed</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#contributors">Contributors</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../releasenotes.html">Release notes</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">MSNoise 2.0</a></li>
 <li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.1.html">MSNoise 1.6.1</a></li>
 <li class="toctree-l2"><a class="reference internal" href="msnoise-1.6.html">MSNoise 1.6</a></li>
 <li class="toctree-l2"><a class="reference internal" href="msnoise-1.5.html">MSNoise 1.5</a></li>
@@ -144,8 +137,8 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="../releasenotes.html">Release Notes</a></li>
-      <li class="breadcrumb-item active">Highlights</li>
+          <li class="breadcrumb-item"><a href="../releasenotes.html">Release notes</a></li>
+      <li class="breadcrumb-item active">MSNoise 2.0</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/releasenotes/msnoise-2.0.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -155,7 +148,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <p>MSNoise 2.0</p>
+  <section id="msnoise-2-0">
+<h1>MSNoise 2.0<a class="headerlink" href="#msnoise-2-0" title="Link to this heading"></a></h1>
 <p>Release type: <strong>major</strong></p>
 <p>MSNoise 2.0 is a rewrite of the processing model. The pipeline is a
 <strong>workflow graph</strong> of config sets, steps and lineages; it replaces the 1.x
@@ -166,7 +160,7 @@ single branch of flat files.</p>
 earlier 2.0 development versions. Numbers quoted below come from synthetics
 with a known dv/v, or from real data (5 stations, 2019, California); see
 <a class="reference internal" href="../benchmarks.html"><span class="doc">Benchmarks: what each step does</span></a>.</p>
-<nav class="contents local" id="contents" role="doc-toc">
+<nav class="contents local" id="contents">
 <ul class="simple">
 <li><p><a class="reference internal" href="#highlights" id="id1">Highlights</a></p></li>
 <li><p><a class="reference internal" href="#upgrading-from-1-x" id="id2">Upgrading from 1.x</a></p></li>
@@ -185,7 +179,7 @@ with a known dv/v, or from real data (5 stations, 2019, California); see
 </ul>
 </nav>
 <section id="highlights">
-<h1><a class="toc-backref" href="#id1" role="doc-backlink">Highlights</a><a class="headerlink" href="#highlights" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Highlights</a><a class="headerlink" href="#highlights" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><strong>Config sets and a workflow graph.</strong> Several bands, moving stacks,
 references and dv/v methods live in one project. Each path through the
@@ -208,7 +202,7 @@ the results that depend on them (cron).</p></li>
 the workflow tree, checks them while you type and previews their effect.
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">explain</span></code> do the same from
 the command line. Every parameter is documented in one place
-(<a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration Parameter Reference</span></a>).</p></li>
+(<a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration parameter reference</span></a>).</p></li>
 <li><p><strong>dv/v methods revised and tested on known dv/v</strong> (IMPACT). MWCS is no
 longer biased at low SNR. WCT works in octaves with a fit on the phase
 circle. Errors of all methods are calibrated standard deviations.</p></li>
@@ -218,9 +212,9 @@ bundles.</p></li>
 </ul>
 </section>
 <section id="upgrading-from-1-x">
-<h1><a class="toc-backref" href="#id2" role="doc-backlink">Upgrading from 1.x</a><a class="headerlink" href="#upgrading-from-1-x" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Upgrading from 1.x</a><a class="headerlink" href="#upgrading-from-1-x" title="Link to this heading"></a></h2>
 <section id="database">
-<h2>Database<a class="headerlink" href="#database" title="Link to this heading"></a></h2>
+<h3>Database<a class="headerlink" href="#database" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>A 1.x database cannot be upgraded. Create a <strong>new project in a new
 folder</strong>, set your parameters again and import the stations again. Keep
@@ -232,7 +226,7 @@ PostgreSQL run by the user).</p></li>
 </ul>
 </section>
 <section id="config-names">
-<h2>Config names<a class="headerlink" href="#config-names" title="Link to this heading"></a></h2>
+<h3>Config names<a class="headerlink" href="#config-names" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>One config table and a <code class="docutils literal notranslate"><span class="pre">filters</span></code> table become numbered <strong>config sets</strong>
 per step: <code class="docutils literal notranslate"><span class="pre">cc_1</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_1</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_2</span></code>, <code class="docutils literal notranslate"><span class="pre">stack_1</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_1</span></code>…
@@ -248,7 +242,7 @@ fixed REF over the last 100 days). For a fixed REF, use dates.</p></li>
 </ul>
 </section>
 <section id="outputs">
-<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<h3>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Results are NetCDF files under <code class="docutils literal notranslate"><span class="pre">OUTPUT/&lt;lineage&gt;/_output/</span></code>. Read them
 with <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>, not by path (see
@@ -278,7 +272,7 @@ and <code class="docutils literal notranslate"><span class="pre">msnoise</span> 
 <li><p><strong>Parameters documented in one place</strong> (the config CSVs): description,
 unit, level and when each parameter is used; parameters without effect
 for the current values are greyed out in the web forms and flagged by
-the CLI (see <a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration Parameter Reference</span></a>).</p></li>
+the CLI (see <a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration parameter reference</span></a>).</p></li>
 <li><p><strong>Stations from the command line</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span> <span class="pre">list|add|set|remove</span></code>
 (scan only a few stations of a large archive) and filters for
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">import-stationxml</span></code>.</p></li>
@@ -462,7 +456,7 @@ later than 1.x ones. See <a class="reference internal" href="../workflow_concept
 </ul>
 </section>
 <section id="workflow">
-<h2>Workflow<a class="headerlink" href="#workflow" title="Link to this heading"></a></h2>
+<h3>Workflow<a class="headerlink" href="#workflow" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Preprocessing is its own step (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>), before the
 cross-correlation.</p></li>
@@ -476,7 +470,7 @@ CC jobs recreated from the preprocessing: <code class="docutils literal notransl
 </ul>
 </section>
 <section id="cli">
-<h2>CLI<a class="headerlink" href="#cli" title="Link to this heading"></a></h2>
+<h3>CLI<a class="headerlink" href="#cli" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Commands are grouped by step: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute_cc</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span>
 <span class="pre">dtt</span> <span class="pre">compute_mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">mwcs_dvv</span></code>… The full map is
@@ -486,7 +480,7 @@ prints its 2.x equivalent and exits with code 2.</p></li>
 </ul>
 </section>
 <section id="results-that-differ-from-1-x">
-<h2>Results that differ from 1.x<a class="headerlink" href="#results-that-differ-from-1-x" title="Link to this heading"></a></h2>
+<h3>Results that differ from 1.x<a class="headerlink" href="#results-that-differ-from-1-x" title="Link to this heading"></a></h3>
 <p>The main changes in computed values (details in the sections below):</p>
 <ul class="simple">
 <li><p>time labels, one day later (above);</p></li>
@@ -501,7 +495,7 @@ prints its 2.x equivalent and exits with code 2.</p></li>
 </ul>
 </section>
 <section id="coming-from-an-earlier-2-0-development-version">
-<h2>Coming from an earlier 2.0 development version<a class="headerlink" href="#coming-from-an-earlier-2-0-development-version" title="Link to this heading"></a></h2>
+<h3>Coming from an earlier 2.0 development version<a class="headerlink" href="#coming-from-an-earlier-2-0-development-version" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>New defaults apply to new projects and new config sets. Existing
 projects keep their stored values (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">explain</span> <span class="pre">NAME</span></code> shows
@@ -513,7 +507,7 @@ prints their old values.</p></li>
 </section>
 </section>
 <section id="preprocessing">
-<h1><a class="toc-backref" href="#id3" role="doc-backlink">Preprocessing</a><a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Preprocessing</a><a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h2>
 <p>Step: <a class="reference internal" href="../workflow_ccf/004b_preprocess.html#module-msnoise.s02_preprocessing" title="msnoise.s02_preprocessing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s02_preprocessing</span></code></a>.</p>
 <ul class="simple">
 <li><p>Preprocessing is a separate step, cached per day.</p></li>
@@ -530,7 +524,7 @@ and aliases when going from 50 to 20 Hz).</p></li>
 </ul>
 </section>
 <section id="cross-correlation">
-<h1><a class="toc-backref" href="#id4" role="doc-backlink">Cross-correlation</a><a class="headerlink" href="#cross-correlation" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Cross-correlation</a><a class="headerlink" href="#cross-correlation" title="Link to this heading"></a></h2>
 <p>Steps: <a class="reference internal" href="../workflow_ccf/005_compute_cc.html#module-msnoise.s03_compute_no_rotation" title="msnoise.s03_compute_no_rotation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s03_compute_no_rotation</span></code></a>, <a class="reference internal" href="../workflow_ccf/006d_rotate.html#module-msnoise.s04_rotate" title="msnoise.s04_rotate"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_rotate</span></code></a>.</p>
 <ul class="simple">
 <li><p>Sub-daily CCFs (<code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> windows, all kept with
@@ -562,7 +556,7 @@ the relative amplitudes of Z, E and N, and refuses otherwise.</p></li>
 </ul>
 </section>
 <section id="stacking-and-reference">
-<h1><a class="toc-backref" href="#id5" role="doc-backlink">Stacking and reference</a><a class="headerlink" href="#stacking-and-reference" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Stacking and reference</a><a class="headerlink" href="#stacking-and-reference" title="Link to this heading"></a></h2>
 <p>Steps: <a class="reference internal" href="../workflow_ccf/006_stack.html#module-msnoise.s04_stack_mov" title="msnoise.s04_stack_mov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_stack_mov</span></code></a>, <a class="reference internal" href="../workflow_ccf/006c_stack_refstack.html#module-msnoise.s04_stack_refstack" title="msnoise.s04_stack_refstack"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_stack_refstack</span></code></a>.</p>
 <ul class="simple">
 <li><p>Moving stacks are <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code> pairs, e.g. <code class="docutils literal notranslate"><span class="pre">('5D','1D')</span></code> or
@@ -590,7 +584,7 @@ spans in the rotated tensor.</p></li>
 </ul>
 </section>
 <section id="dv-v-methods-common-changes">
-<h1><a class="toc-backref" href="#id6" role="doc-backlink">dv/v methods: common changes</a><a class="headerlink" href="#dv-v-methods-common-changes" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">dv/v methods: common changes</a><a class="headerlink" href="#dv-v-methods-common-changes" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><strong>IMPACT on errors</strong> — dv/v errors are standard deviations for every
 method, checked by Monte Carlo and on real stacks (reported / actual
@@ -605,7 +599,7 @@ autocorrelation are the same samples, so the errors were √2 too small.</p></li
 </ul>
 </section>
 <section id="mwcs">
-<h1><a class="toc-backref" href="#id7" role="doc-backlink">MWCS</a><a class="headerlink" href="#mwcs" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">MWCS</a><a class="headerlink" href="#mwcs" title="Link to this heading"></a></h2>
 <p>Steps: <a class="reference internal" href="../workflow_dvv/007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s05_compute_mwcs</span></code></a>, <a class="reference internal" href="../workflow_dvv/008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s06_compute_mwcs_dtt</span></code></a>.</p>
 <ul>
 <li><p><strong>IMPACT — low SNR.</strong> dv/v was underestimated on noisy stacks (about 2/3
@@ -653,7 +647,7 @@ a faster median (1.2–2.4×, same results).</p></li>
 </ul>
 </section>
 <section id="stretching">
-<h1><a class="toc-backref" href="#id8" role="doc-backlink">Stretching</a><a class="headerlink" href="#stretching" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Stretching</a><a class="headerlink" href="#stretching" title="Link to this heading"></a></h2>
 <p>Step: <a class="reference internal" href="../workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s10_stretching</span></code></a>.</p>
 <ul class="simple">
 <li><p>New stretching step, with its own dv/v aggregation
@@ -670,7 +664,7 @@ coarser than a tenth of it).</p></li>
 </ul>
 </section>
 <section id="wavelet-coherence-wct">
-<h1><a class="toc-backref" href="#id9" role="doc-backlink">Wavelet coherence (WCT)</a><a class="headerlink" href="#wavelet-coherence-wct" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Wavelet coherence (WCT)</a><a class="headerlink" href="#wavelet-coherence-wct" title="Link to this heading"></a></h2>
 <p>Steps: <a class="reference internal" href="../workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s08_compute_wct</span></code></a>, <a class="reference internal" href="../workflow_dvv/010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>.</p>
 <ul class="simple">
 <li><p><strong>Fused mode</strong> (<a class="reference internal" href="../config_reference.html#confval-wavelet.wct_compute_dtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_compute_dtt</span></code></a>, default <code class="docutils literal notranslate"><span class="pre">Y</span></code>): dt/t
@@ -733,7 +727,7 @@ phase wraps (for <code class="docutils literal notranslate"><span class="pre">wc
 </ul>
 </section>
 <section id="dv-v-aggregation">
-<h1><a class="toc-backref" href="#id10" role="doc-backlink">dv/v aggregation</a><a class="headerlink" href="#dv-v-aggregation" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">dv/v aggregation</a><a class="headerlink" href="#dv-v-aggregation" title="Link to this heading"></a></h2>
 <p>Steps: <a class="reference internal" href="../workflow_dvv/009_compute_dvv.html#module-msnoise.s07_compute_dvv" title="msnoise.s07_compute_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s07_compute_dvv</span></code></a>; rolling references:
 <a class="reference internal" href="../workflow_dvv/012_rolling_reference.html#module-msnoise.core.dvv_reconstruct" title="msnoise.core.dvv_reconstruct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.dvv_reconstruct</span></code></a>.</p>
 <ul class="simple">
@@ -768,9 +762,9 @@ noisy days.</p></li>
 </ul>
 </section>
 <section id="workflow-cli-and-web-interface">
-<h1><a class="toc-backref" href="#id11" role="doc-backlink">Workflow, CLI and web interface</a><a class="headerlink" href="#workflow-cli-and-web-interface" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">Workflow, CLI and web interface</a><a class="headerlink" href="#workflow-cli-and-web-interface" title="Link to this heading"></a></h2>
 <section id="config-sets-and-lineages">
-<h2>Config sets and lineages<a class="headerlink" href="#config-sets-and-lineages" title="Link to this heading"></a></h2>
+<h3>Config sets and lineages<a class="headerlink" href="#config-sets-and-lineages" title="Link to this heading"></a></h3>
 <p>Every step category (<code class="docutils literal notranslate"><span class="pre">cc</span></code>, <code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">stack</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>…) can have
 several numbered config sets. Each path through the graph is a <em>lineage</em>,
 written as <code class="docutils literal notranslate"><span class="pre">/</span></code>-separated step names, and is also the output folder:
@@ -790,7 +784,7 @@ builds it (<a class="reference internal" href="../workflow_000/005_configsets.ht
 </ul>
 </section>
 <section id="checks-and-parameter-documentation">
-<h2>Checks and parameter documentation<a class="headerlink" href="#checks-and-parameter-documentation" title="Link to this heading"></a></h2>
+<h3>Checks and parameter documentation<a class="headerlink" href="#checks-and-parameter-documentation" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> runs before <code class="docutils literal notranslate"><span class="pre">run_workflow</span></code> and from the
 command line; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">explain</span> <span class="pre">NAME</span></code> documents one parameter.</p></li>
@@ -805,13 +799,13 @@ parameters were skipped silently).</p></li>
 </ul>
 </section>
 <section id="web-interface">
-<h2>Web interface<a class="headerlink" href="#web-interface" title="Link to this heading"></a></h2>
+<h3>Web interface<a class="headerlink" href="#web-interface" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code> (<a class="reference internal" href="../web_interface.html#web-interface"><span class="std std-ref">The web interface</span></a>) shows the parameters as the
 workflow tree, checks them while you type and previews their effect with
 interactive plots. It also shows the workflow, jobs and results.</p>
 </section>
 <section id="running">
-<h2>Running<a class="headerlink" href="#running" title="Link to this heading"></a></h2>
+<h3>Running<a class="headerlink" href="#running" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code> (<a class="reference internal" href="../how_tos.html#run-workflow"><span class="std std-ref">Run the whole workflow</span></a>): <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>,
 <code class="docutils literal notranslate"><span class="pre">--from</span></code> / <code class="docutils literal notranslate"><span class="pre">--until</span></code>, HPC mode, export as a shell script. Failed
@@ -822,7 +816,7 @@ jobs are reported and the run carries on with the other pairs; it exits
 </ul>
 </section>
 <section id="new-cli-commands">
-<h2>New CLI commands<a class="headerlink" href="#new-cli-commands" title="Link to this heading"></a></h2>
+<h3>New CLI commands<a class="headerlink" href="#new-cli-commands" title="Link to this heading"></a></h3>
 <p>Config management:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>list-sets
 msnoise<span class="w"> </span>config<span class="w"> </span>create-set<span class="w"> </span>stack
@@ -856,7 +850,7 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>create_psd_jobs<span
 </div>
 </section>
 <section id="psd-quality-control">
-<h2>PSD quality control<a class="headerlink" href="#psd-quality-control" title="Link to this heading"></a></h2>
+<h3>PSD quality control<a class="headerlink" href="#psd-quality-control" title="Link to this heading"></a></h3>
 <p>A PSD pipeline, independent of the CC pipeline:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../workflow_psd/009_compute_psd.html#module-msnoise.s20_psd_compute" title="msnoise.s20_psd_compute"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s20_psd_compute</span></code></a>: per-day PSD with ObsPy PPSD;</p></li>
@@ -864,8 +858,8 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>create_psd_jobs<span
 </ul>
 </section>
 <section id="plugins">
-<h2>Plugins<a class="headerlink" href="#plugins" title="Link to this heading"></a></h2>
-<p>The plugin system follows the workflow graph (<a class="reference internal" href="../plugins.html"><span class="doc">Extending MSNoise with Plugins</span></a>). Plugins
+<h3>Plugins<a class="headerlink" href="#plugins" title="Link to this heading"></a></h3>
+<p>The plugin system follows the workflow graph (<a class="reference internal" href="../plugins.html"><span class="doc">Extending MSNoise with plugins</span></a>). Plugins
 can:</p>
 <ul class="simple">
 <li><p>register new workflow categories with the <code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_chains</span></code>
@@ -877,11 +871,11 @@ with <code class="docutils literal notranslate"><span class="pre">msnoise</span>
 </section>
 </section>
 <section id="documentation">
-<h1><a class="toc-backref" href="#id12" role="doc-backlink">Documentation</a><a class="headerlink" href="#documentation" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">Documentation</a><a class="headerlink" href="#documentation" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow concepts</span></a>: config sets, lineages, jobs, time labels.</p></li>
 <li><p><a class="reference internal" href="../migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a>: command map and pitfalls for 1.x users.</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration Parameter Reference</span></a>: every parameter, generated from the config
+<li><p><a class="reference internal" href="../config_reference.html#config-reference"><span class="std std-ref">Configuration parameter reference</span></a>: every parameter, generated from the config
 CSVs.</p></li>
 <li><p><a class="reference internal" href="../benchmarks.html"><span class="doc">Benchmarks: what each step does</span></a>: one notebook per step, with synthetics of known
 dv/v.</p></li>
@@ -890,7 +884,7 @@ dv/v.</p></li>
 </ul>
 </section>
 <section id="removed-renamed">
-<h1><a class="toc-backref" href="#id13" role="doc-backlink">Removed / renamed</a><a class="headerlink" href="#removed-renamed" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id13" role="doc-backlink">Removed / renamed</a><a class="headerlink" href="#removed-renamed" title="Link to this heading"></a></h2>
 <p>Parameters (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> removes the old ones from a 2.x project
 and prints their values):</p>
 <ul class="simple">
@@ -917,26 +911,24 @@ only, <a class="reference internal" href="../config_reference.html#confval-wavel
 <p>Commands: the 1.x names print the 2.x command to use (see
 <a class="reference internal" href="../migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a>). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">name=value</span></code> (1.x form) is
 removed: use <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">NAME</span> <span class="pre">VALUE</span></code>, where NAME is <code class="docutils literal notranslate"><span class="pre">name</span></code>,
-<code class="docutils literal notranslate"><span class="pre">category.name</span></code> or <code class="docutils literal notranslate"><span class="pre">category.N.name</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">category.name</span></code> or <code class="docutils literal notranslate"><span class="pre">category.N.name</span></code>.
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-c/--custom</span></code> (custom plot scripts in the project folder) is
+removed: read the results with <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> and plot them yourself.</p>
 </section>
 <section id="contributors">
-<h1><a class="toc-backref" href="#id14" role="doc-backlink">Contributors</a><a class="headerlink" href="#contributors" title="Link to this heading"></a></h1>
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">Contributors</a><a class="headerlink" href="#contributors" title="Link to this heading"></a></h2>
 <p>Xavier Béguin, Laure Brenot, Corentin Caudron, Clare Donaldson, Raphaël De
 Plaen, Robert Green, Damiam Kula, Thomas Lecocq, Aurélien Mordret, Lukas E.
 Preiswerk, Carmelo Sammarco, Arnaud Watlet, Alec Yates, Julien Govoorts,
-Hong-Mao Huang.
-- <code class="docutils literal notranslate"><span class="pre">LayeredParams</span></code> class renamed to <code class="docutils literal notranslate"><span class="pre">MSNoiseParams</span></code>
-- <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-c/--custom</span></code> (custom plot scripts in the project folder) is</p>
-<blockquote>
-<div><p>removed: read the results with <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> and plot them yourself</p>
-</div></blockquote>
+Hong-Mao Huang.</p>
+</section>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../releasenotes.html" class="btn btn-neutral float-left" title="Release Notes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../releasenotes.html" class="btn btn-neutral float-left" title="Release notes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="msnoise-1.6.1.html" class="btn btn-neutral float-right" title="MSNoise 1.6.1" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -944,7 +936,7 @@ Hong-Mao Huang.
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 00:57.
+      <span class="lastupdated">Last updated on 2026-12-08 01:31.
       </span></p>
   </div>
 
