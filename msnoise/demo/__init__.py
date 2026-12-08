@@ -348,8 +348,8 @@ Unit 99: the whole workflow
    Top: fixed reference. Bottom: rolling reference (``-10``, ``-6``).
    Left: 1-day stacks. Right: 5-day stacks.
 
-With the fixed reference and 5-day stacks the slopes are 0.895 (MWCS), 0.966
-(stretching) and 1.048 (WCT), with correlations of 0.986 or more. With the
+With the fixed reference and 5-day stacks the slopes are 0.871 (MWCS), 0.985
+(stretching) and 1.048 (WCT), with correlations of 0.984 or more. With the
 rolling reference the first 6 days have no measurement, and the first
 reconstructed values are the least constrained.
 :doc:`notebooks/nb_unit_99_end_to_end`
