@@ -82,14 +82,17 @@
 <p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="nb_cc_vs_pcc.html">CC vs PCC — Side-by-side Comparison</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_clustering_ridgecrest.html">Clustering correlation functions: Ridgecrest 2019</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_methods_statistics.html">Measurement methods: fits, errors and tests</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_stack_methods.html">Stack Method Comparison — linear / pws / tf-PWS Reference Stacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_cc_pcc.html">Tutorial 3: classical correlation (CC) against phase correlation (PCC)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_preprocessing.html">Tutorial 1: from noise records to a correlation function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_stacking.html">Tutorial 2: stacking, and why more windows give a better CCF</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_01_preprocessing.html">Unit 01: preprocessing, alignment, gaps and resampling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_02_cross_correlation.html">Unit 02: cross-correlation of known records</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_03_stacking.html">Unit 03: stacking, linear and phase-weighted</a></li>
@@ -388,12 +391,12 @@ codacycles 10, nt 5.00: slope 1.11   RMS 0.182 %
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo  8, ns 0.25 octave:  28 frequencies,   461 ms/trace, slope 1.18, RMS 0.188 %
-vpo  8, ns 0.60 octave:  28 frequencies,   460 ms/trace, slope 1.19, RMS 0.180 %
-vpo 12, ns 0.25 octave:  41 frequencies,   673 ms/trace, slope 1.19, RMS 0.186 %
-vpo 12, ns 0.60 octave:  41 frequencies,   686 ms/trace, slope 1.19, RMS 0.179 %
-vpo 24, ns 0.25 octave:  81 frequencies,  1388 ms/trace, slope 1.18, RMS 0.186 %
-vpo 24, ns 0.60 octave:  81 frequencies,  1494 ms/trace, slope 1.19, RMS 0.177 %
+vpo  8, ns 0.25 octave:  28 frequencies,   807 ms/trace, slope 1.18, RMS 0.188 %
+vpo  8, ns 0.60 octave:  28 frequencies,   809 ms/trace, slope 1.19, RMS 0.180 %
+vpo 12, ns 0.25 octave:  41 frequencies,  1193 ms/trace, slope 1.19, RMS 0.186 %
+vpo 12, ns 0.60 octave:  41 frequencies,  1207 ms/trace, slope 1.19, RMS 0.179 %
+vpo 24, ns 0.25 octave:  81 frequencies,  2411 ms/trace, slope 1.18, RMS 0.186 %
+vpo 24, ns 0.60 octave:  81 frequencies,  2517 ms/trace, slope 1.19, RMS 0.177 %
 </pre></div></div>
 </div>
 <p>Slope and RMS do not change with <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> (beyond the noise): the band holds about <span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.46\)</span> independent frequencies whatever the grid, and more points per octave only cost time and storage. A wider scale smoothing gives a smoother dv/v(f) with fewer independent frequencies. Earlier versions used a 100-point linear grid: as accurate, 4–7× slower, and its band average weighted the high frequencies (more points per octave there), which lowered the scatter at high SNR; on
@@ -485,7 +488,7 @@ decorrelate. Below, dv/v = 3 % over a 40-period window (<code class="docutils li
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 15:23.
+      <span class="lastupdated">Last updated on 2026-12-08 16:47.
       </span></p>
   </div>
 

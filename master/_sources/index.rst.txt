@@ -49,6 +49,7 @@ Start here
 - **Want to understand a step?**
 
   :doc:`physics` explains what the processing assumes;
+  :doc:`methods` how dv/v, its error and its significance are computed;
   :doc:`workflow_concepts` explains config sets, lineages and jobs;
   :doc:`benchmarks` shows what each step does to a known input;
   :doc:`comparison` compares 2.0 with 1.x on real data.
@@ -120,6 +121,7 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :caption: Methods and benchmarks
 
     physics
+    methods
     benchmarks
     comparison
     notebooks/index
