@@ -659,7 +659,7 @@ def _make_project_db(tmp_path):
     """Helper: initialise a minimal SQLite MSNoise project, return (db, tmp)."""
     import os
     from ..core.db import create_database_inifile, connect
-    from ..msnoise_table_def import declare_tables, DataSource, Station
+    from ..msnoise_table_def import declare_tables
     os.chdir(tmp_path)
     create_database_inifile(tech=1, hostname="proj.sqlite",
                             database="", username="", password="", prefix="")
@@ -884,7 +884,7 @@ mwcs_dtt_1:
         """
         import yaml
         db_a, _, created_a, _ = self._import(tmp_path)
-        from ..core.config import export_project_to_yaml, get_config_set_details
+        from ..core.config import export_project_to_yaml
 
         exported = str(tmp_path / "exported.yaml")
         export_project_to_yaml(db_a, exported, only_non_defaults=True)

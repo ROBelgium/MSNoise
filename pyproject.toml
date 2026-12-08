@@ -89,3 +89,27 @@ include = ["msnoise", "msnoise.*"]
 [tool.setuptools_scm]
 fallback_version = "0.0.0"
 write_to = "msnoise/_version.py"
+# Lint rules (CI job "lint", warnings only): no blind or silent except, no
+# commented-out code, no prints in library code, short docstrings, complexity
+# caps. Docstring length: tools/check_doc_length.py.
+[tool.ruff.lint]
+select = ["F", "BLE001", "S110", "S112", "SIM105", "ERA001", "T201", "PIE790",
+          "RET504", "RET505", "C901", "PLR0915", "D200", "D205", "D212", "D415"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-statements = 80
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+"msnoise/s[0-9][0-9]_*.py" = ["D"]       # step docs are user docs
+"msnoise/guide/*" = ["D", "T201"]
+"msnoise/scripts/*" = ["T201"]
+"msnoise/test/*" = ["BLE001", "S110", "T201", "D"]
+"tests/*" = ["D", "T201"]
+"**/__init__.py" = ["F401"]
+"msnoise/api.py" = ["F401"]

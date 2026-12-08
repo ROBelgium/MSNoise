@@ -5,8 +5,6 @@ Covers functions that require no network, no ObsPy client, and no DB:
   - is_remote_source
   - get_auth
 """
-import os
-import pytest
 
 from ..core.fdsn import get_auth, is_remote_source, parse_datasource_scheme
 

@@ -1,0 +1,25 @@
+name: lint
+
+# Warnings only (annotations on the PR), never fails: ruff rules in
+# pyproject.toml and docstring length (tools/check_doc_length.py).
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install ruff
+      - name: ruff
+        run: ruff check msnoise --exit-zero --output-format=github
+      - name: docstring length
+        run: python tools/check_doc_length.py
