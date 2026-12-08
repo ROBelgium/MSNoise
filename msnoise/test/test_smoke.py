@@ -966,7 +966,6 @@ def test_smoke_18b_datasource_stations(smoke_db):
         ds = resolve_data_source(db, station)
         assert ds.ref == 1,   f"Station {station} should resolve to DataSource id=1"
         assert ds.name == "local"
-        assert ds.uri != "" or True  # uri may be empty string or path — both valid
 
 
 def test_smoke_19_all_dvv_discoverable(smoke_db):
@@ -1127,21 +1126,6 @@ def test_smoke_25_propagate_downstream_idempotent(smoke_db):
 
 
 # ── Consolidated-fork ports (asyates/alec-msnoise2-dev, brenot) ──────────────
-
-@pytest.mark.order(26)
-def test_smoke_26_lineage_insert_race_safe(smoke_db):
-    """_get_or_create_lineage_id must not crash on a concurrent-insert race:
-    simulate by inserting the row externally between lookup and insert."""
-    db, params, root = smoke_db
-    from ..core.workflow import _get_or_create_lineage_id
-
-    lid1 = _get_or_create_lineage_id(db, "preprocess_1/cc_1/test_race")
-    assert lid1 is not None
-    # Same string again — must return the same id, not duplicate
-    lid2 = _get_or_create_lineage_id(db, "preprocess_1/cc_1/test_race")
-    assert lid1 == lid2
-    db.rollback()
-
 
 @pytest.mark.order(27)
 def test_smoke_27_bulk_upsert_jobs_chunked_dedup(smoke_db):

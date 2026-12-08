@@ -178,7 +178,8 @@ def test_legacy_command_hints(proj):
 
 def test_core_setters_and_workflow_validation(proj):
     from msnoise.core.db import connect
-    from msnoise.core.config import set_config_values, delete_config_set
+    from msnoise.core.config import (set_config_values, delete_config_set,
+                                     get_config_set_details)
     from msnoise.core.workflow import (validate_workflow_step, validate_workflow_link,
                                        create_workflow_step, create_workflow_link,
                                        set_job_flags)
@@ -186,7 +187,8 @@ def test_core_setters_and_workflow_validation(proj):
     db = connect()
     with pytest.raises(ValueError):
         set_config_values(db, "cc", 1, {"maxlag": "x", "nope": "1"})
-    assert set_config_values(db, "cc", 1, {"maxlag": "30"}) == {"maxlag": "30"} or True
+    set_config_values(db, "cc", 1, {"maxlag": "30"})
+    assert get_config_set_details(db, "cc", 1, format="AttribDict").maxlag == 30
     with pytest.raises(ValueError):
         delete_config_set(db, "global", 1)
     with pytest.raises(ValueError):
