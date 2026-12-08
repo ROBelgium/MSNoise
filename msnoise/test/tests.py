@@ -506,8 +506,7 @@ def test_015b_check_keep_all_cc_files():
     output_folder = get_config(db, 'output_folder') or 'OUTPUT'
     cc_params = get_config_set_details(db, 'cc', 1, format='AttribDict')
     keep_all = cc_params.keep_all
-    if str(keep_all).upper() != 'Y':
-        pytest.skip("keep_all is not enabled — skipping keep_all file check")
+    assert keep_all is True, "keep_all is on by default"
     components_to_compute = cc_params.components_to_compute.split(',')
     filter_steps = [s for s in get_workflow_steps(db) if s.category == "filter"]
     found_any = False
@@ -552,8 +551,7 @@ def test_015c_check_cc_float32_encoding():
             ds.close()
             checked += 1
     db.close()
-    if checked == 0:
-        pytest.skip("No CC NetCDF files found to verify encoding")
+    assert checked, "No CC NetCDF files found to verify encoding"
 
 
 
@@ -910,19 +908,6 @@ def test_033b_compute_second_day():
         f"Expected >= 2 time steps in MWCS output after 2 days of data, got {n_times}"
     db.close()
 
-@pytest.mark.order(47)
-def test_034_instrument_response(setup_environment):
-    # TODO THIS TEST DOESN'T WORK
-    # TODO IT'S NOT RECOMPUTING THE PREPROCESSING STEP :-)
-    db = connect()
-    response_path = setup_environment['response_path']
-    update_config(db, 'response_path', response_path)
-    update_config(db, 'remove_response', "Y")
-    reset_jobs(db, 'cc_1', alljobs=True)
-    db.close()
-    test_013_s03compute_cc()
-
-
 @pytest.mark.order(48)
 def test_035_wct_param_update():
     """Test updating and retrieving wavelet configset parameters."""
@@ -1121,7 +1106,7 @@ def test_103_plot_dvv():
     try:
         dvv_main(components="ZZ", show=False, outfile="?.png", dvvid=1)
     except (FileNotFoundError, ValueError):
-        pytest.skip("No mwcs_dtt_dvv aggregate data available — run compute first")
+        pytest.fail("No mwcs_dtt_dvv aggregate data available — run compute first")
     fn = glob.glob("dvv_mwcs__*ZZ*.png")
     assert len(fn) >= 1, "Expected at least one dvv_mwcs plot PNG file"
 
@@ -1132,7 +1117,7 @@ def test_103b_plot_stretching_dvv():
     try:
         stretching_dvv_main(components="ZZ", show=False, outfile="?.png", dvvid=1)
     except (FileNotFoundError, ValueError):
-        pytest.skip("No stretching_dvv aggregate data available")
+        pytest.fail("No stretching_dvv aggregate data available")
     fn = glob.glob("dvv_stretching__*ZZ*.png")
     assert len(fn) >= 1, "Expected at least one dvv_stretching plot PNG"
 
@@ -1143,7 +1128,7 @@ def test_103c_plot_wavelet_dtt_dvv():
         wavelet_dtt_dvv_main(filterid=1, wctid=1, dttid=1, components="ZZ",
                              show=False, outfile="?.png", dvvid=1)
     except (FileNotFoundError, ValueError):
-        pytest.skip("No wavelet_dtt_dvv aggregate data available")
+        pytest.fail("No wavelet_dtt_dvv aggregate data available")
     fn = glob.glob("dvv_wavelet__*ZZ*.png")
     assert len(fn) >= 1, "Expected at least one dvv_wavelet plot PNG"
 
@@ -1188,8 +1173,7 @@ def test_106_plot_dvv_comparison():
         if results:
             found[cat] = results[0]
 
-    if not found:
-        pytest.skip("No DVV results available — pipeline not fully run")
+    assert found, "No DVV results available — pipeline not fully run"
 
     # dvv_split_pair_type=Y (default) saves dvv_CC_ZZ.nc;
     # dvv_split_pair_type=N saves dvv_ALL_ZZ.nc. Try both.
@@ -1579,8 +1563,7 @@ def test_110002_lineage_str_to_steps_valid():
     # Build a lineage string from real steps
     steps = get_workflow_steps(db)
     preprocess = next((s for s in steps if s.category == 'preprocess'), None)
-    if preprocess is None:
-        pytest.skip("No preprocess step configured")
+    assert preprocess is not None, "No preprocess step configured"
     lineage_str = preprocess.step_name
     resolved = lineage_str_to_steps(db, lineage_str, strict=True)
     assert len(resolved) >= 1
@@ -1600,13 +1583,11 @@ def test_110010_get_merged_params_overrides():
     steps = get_workflow_steps(db)
     # Find a filter step
     filter_step = next((s for s in steps if s.category == 'filter'), None)
-    if filter_step is None:
-        pytest.skip("No filter step configured")
+    assert filter_step is not None, "No filter step configured"
     lineage_str = "/".join([s.step_name for s in steps
                              if s.category in ('preprocess', 'cc', 'filter')][:3])
     lineage_steps = lineage_str_to_steps(db, lineage_str, strict=False)
-    if not lineage_steps:
-        pytest.skip("Could not resolve lineage steps")
+    assert lineage_steps, "Could not resolve lineage steps"
     _, names, params = get_merged_params_for_lineage(db, orig_params, {}, lineage_steps)
     assert isinstance(names, list)
     assert len(names) >= 1
@@ -1624,12 +1605,10 @@ def test_110011_get_merged_params_components_split():
     orig_params = get_params(db)
     steps = get_workflow_steps(db)
     cc_steps = [s for s in steps if s.category == 'cc']
-    if not cc_steps:
-        pytest.skip("No CC step configured")
+    assert cc_steps, "No CC step configured"
     lineage_str = cc_steps[0].step_name
     lineage_steps = lineage_str_to_steps(db, lineage_str, strict=False)
-    if not lineage_steps:
-        pytest.skip("Could not resolve CC lineage")
+    assert lineage_steps, "Could not resolve CC lineage"
     _, _, params = get_merged_params_for_lineage(db, orig_params, {}, lineage_steps)
     if hasattr(params, 'components_to_compute'):
         assert isinstance(params.cc.components_to_compute, list), \
@@ -1667,13 +1646,6 @@ def test_110021_get_done_lineages_deduplicates():
 # ============================================================
 # Unit tests — MSNoiseResult  (Patch 11 / Patch 9)
 # ============================================================
-
-@pytest.mark.order(120000)
-def test_120000_msnoise_result_import():
-    """MSNoiseResult can be imported from msnoise.results."""
-    from ..results import MSNoiseResult
-    assert MSNoiseResult is not None
-
 
 @pytest.mark.order(120001)
 def test_120001_msnoise_result_from_ids():
@@ -1789,8 +1761,7 @@ def test_120010_msnoise_result_get_ccf():
     from ..results import MSNoiseResult
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1, stack=1)
     pairs = get_station_pairs(db)
-    if not pairs:
-        pytest.skip("No station pairs configured")
+    assert pairs, "No station pairs configured"
     sta1, sta2 = next(pairs)
     loc1 = sta1.locs()[0] if sta1.locs() else "00"
     loc2 = sta2.locs()[0] if sta2.locs() else "00"
@@ -1840,8 +1811,7 @@ def test_120020_msnoise_result_get_ccf_xarray():
     import xarray as xr
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1, stack=1)
     all_ccfs = r.get_ccf()
-    if not all_ccfs:
-        pytest.skip("No CCF data available")
+    assert all_ccfs, "No CCF data available"
     pair_k, comp_k, ms_k = next(iter(all_ccfs))
     da = r.get_ccf(pair_k, comp_k, ms_k)
     assert isinstance(da, xr.DataArray)
@@ -1941,8 +1911,7 @@ def test_120021_msnoise_result_get_ref_dataframe():
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,
                                 stack=1, refstack=1)
     all_refs = r.get_ref()
-    if not all_refs:
-        pytest.skip("No REF data available")
+    assert all_refs, "No REF data available"
     pair_k, comp_k = next(iter(all_refs))
     ds = r.get_ref(pair_k, comp_k)
     assert isinstance(ds, xr.DataArray)
@@ -1962,8 +1931,7 @@ def test_120022_msnoise_result_get_mwcs_both_formats():
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,
                                 stack=1, refstack=1, mwcs=1)
     all_mwcs = r.get_mwcs()
-    if not all_mwcs:
-        pytest.skip("No MWCS data available")
+    assert all_mwcs, "No MWCS data available"
     pair_k, comp_k, ms_k = next(iter(all_mwcs))
     ds = r.get_mwcs(pair_k, comp_k, ms_k)
     assert isinstance(ds, xr.Dataset)
@@ -1982,8 +1950,7 @@ def test_120023_msnoise_result_get_mwcs_dtt_both_formats():
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,
                                 stack=1, refstack=1, mwcs=1, mwcs_dtt=1)
     all_dtt = r.get_mwcs_dtt()
-    if not all_dtt:
-        pytest.skip("No MWCS-DTT data available")
+    assert all_dtt, "No MWCS-DTT data available"
     pair_k, comp_k, ms_k = next(iter(all_dtt))
     ds = r.get_mwcs_dtt(pair_k, comp_k, ms_k)
     assert isinstance(ds, xr.Dataset)
@@ -2028,12 +1995,10 @@ def test_120026_msnoise_result_get_psd_formats():
     import pandas as pd
     import xarray as xr
     results = MSNoiseResult.list(db, 'psd')
-    if not results:
-        pytest.skip("No PSD results available")
+    assert results, "No PSD results available"
     r = results[0]
     all_psd = r.get_psd()
-    if not all_psd:
-        pytest.skip("No PSD data files available")
+    assert all_psd, "No PSD data files available"
     (sid_k, day_k) = next(iter(all_psd))
     ds = r.get_psd(sid_k, day_k)
     assert isinstance(ds, xr.Dataset)
@@ -2090,8 +2055,7 @@ def test_120029_msnoise_result_get_dvv_mwcs():
     assert r.category == "mwcs_dtt_dvv"
     # Discovery: all available (pair_type, comp, mov_stack) combos
     all_dvv = r.get_dvv()
-    if not all_dvv:
-        pytest.skip("No mwcs_dtt_dvv aggregate data — run compute first")
+    assert all_dvv, "No mwcs_dtt_dvv aggregate data — run compute first"
     # Every value should be an xarray Dataset with a times dimension
     for key, ds in all_dvv.items():
         assert isinstance(ds, xr.Dataset), \
@@ -2117,8 +2081,7 @@ def test_120030_msnoise_result_get_dvv_dataframe():
                                 stack=1, refstack=1, mwcs=1,
                                 mwcs_dtt=1, mwcs_dtt_dvv=1)
     all_dvv = r.get_dvv()
-    if not all_dvv:
-        pytest.skip("No mwcs_dtt_dvv aggregate data — run compute first")
+    assert all_dvv, "No mwcs_dtt_dvv aggregate data — run compute first"
     pt, comp, ms = next(iter(all_dvv))
     df = MSNoiseResult.to_dataframe(
         r.get_dvv(pair_type=pt, components=comp, mov_stack=ms))
@@ -2195,8 +2158,7 @@ def test_120034_msnoise_result_export_dvv():
     from ..results import MSNoiseResult
 
     results = MSNoiseResult.list(db, "mwcs_dtt_dvv")
-    if not results:
-        pytest.skip("No mwcs_dtt_dvv results — run full pipeline first")
+    assert results, "No mwcs_dtt_dvv results — run full pipeline first"
 
     r = results[0]
 
@@ -2278,11 +2240,9 @@ def test_120036_msnoise_result_get_stretching():
     from ..results import MSNoiseResult
     import xarray as xr
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,
-                                stack=1, refstack=1, mwcs=1, mwcs_dtt=1,
-                                stretching=1)
+                                stack=1, refstack=1, stretching=1)
     all_s = r.get_stretching()
-    if not all_s:
-        pytest.skip("No stretching data available")
+    assert all_s, "No stretching data available"
     pair_k, comp_k, ms_k = next(iter(all_s))
     ds = r.get_stretching(pair_k, comp_k, ms_k)
     assert isinstance(ds, xr.Dataset), "get_stretching single-key must return Dataset"
@@ -2298,11 +2258,12 @@ def test_120037_msnoise_result_get_wct():
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,
                                 stack=1, refstack=1, wavelet=1)
     all_w = r.get_wct()
-    if not all_w:
-        pytest.skip("No WCT data available")
-    pair_k, comp_k, ms_k = next(iter(all_w))
-    ds = r.get_wct(pair_k, comp_k, ms_k)
-    assert isinstance(ds, xr.Dataset), "get_wct single-key must return Dataset"
+    if r.params.wavelet.wct_compute_dtt:
+        assert not all_w, "fused mode keeps no WCT arrays"
+    else:
+        pair_k, comp_k, ms_k = next(iter(all_w))
+        ds = r.get_wct(pair_k, comp_k, ms_k)
+        assert isinstance(ds, xr.Dataset), "get_wct single-key must return Dataset"
     db.close()
 
 
@@ -2315,8 +2276,7 @@ def test_120038_msnoise_result_get_wct_dtt():
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,
                                 stack=1, refstack=1, wavelet=1, wavelet_dtt=1)
     all_w = r.get_wct_dtt()
-    if not all_w:
-        pytest.skip("No WCT-DTT data available")
+    assert all_w, "No WCT-DTT data available"
     pair_k, comp_k, ms_k = next(iter(all_w))
     ds = r.get_wct_dtt(pair_k, comp_k, ms_k)
     assert isinstance(ds, xr.Dataset), "get_wct_dtt single-key must return Dataset"
@@ -2330,8 +2290,7 @@ def test_120039_msnoise_result_get_ccf_raw():
     from ..results import MSNoiseResult
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)
     raw = r.get_ccf_raw()
-    if not raw:
-        pytest.skip("No CCF-raw data available")
+    assert raw, "No CCF-raw data available"
     assert isinstance(raw, dict), "get_ccf_raw() with no args must return dict"
     # Each value should be a DataArray or Dataset
     import xarray as xr
@@ -2349,12 +2308,10 @@ def test_120040_msnoise_result_get_dvv_pairs():
     from ..results import MSNoiseResult
     import xarray as xr
     results = MSNoiseResult.list(db, "mwcs_dtt_dvv")
-    if not results:
-        pytest.skip("No mwcs_dtt_dvv results available")
+    assert results, "No mwcs_dtt_dvv results available"
     r = results[0]
     pairs_data = r.get_dvv_pairs()
-    if not pairs_data:
-        pytest.skip("get_dvv_pairs returned no data")
+    assert pairs_data, "get_dvv_pairs returned no data"
     assert isinstance(pairs_data, (dict, xr.Dataset)), \
         "get_dvv_pairs must return dict or Dataset"
     db.close()
@@ -2367,8 +2324,7 @@ def test_120041_msnoise_result_get_psd_rms():
     from ..results import MSNoiseResult
     r = MSNoiseResult.from_ids(db, psd=1, psd_rms=1)
     all_rms = r.get_psd_rms()
-    if not all_rms:
-        pytest.skip("No PSD-RMS data available")
+    assert all_rms, "No PSD-RMS data available"
     assert isinstance(all_rms, dict), "get_psd_rms() must return dict"
     import xarray as xr
     for v in all_rms.values():
@@ -2386,8 +2342,7 @@ def test_120042_msnoise_result_export_bundle_and_verify():
     from ..results import MSNoiseResult
 
     results = MSNoiseResult.list(db, "stack")
-    if not results:
-        pytest.skip("No stack results to bundle")
+    assert results, "No stack results to bundle"
     r = results[0]
 
     with tempfile.TemporaryDirectory() as tmpdir:
