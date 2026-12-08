@@ -334,21 +334,21 @@ within 0.01 % for the <code class="docutils literal notranslate"><span class="pr
 fits. Truth: dv/v = +0.2 %, clock error 0.05 s.</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>The fit with an intercept gives m = −0.00175 ± 0.00024 (dv/v = +0.18 %) and
-a = 0.045 ± 0.006 s. The line through the origin cannot hold the clock
-error: m0 = −0.00229 ± 0.00097.</p>
+<p>The fit with an intercept gives m = −0.00178 ± 0.00024 (dv/v = +0.18 %) and
+a = 0.052 ± 0.006 s. The line through the origin cannot hold the clock
+error: m0 = −0.00277 ± 0.00097.</p>
 <figure class="align-default" id="id6">
-<a class="reference internal image-reference" href="_images/unit_05_low_snr.png"><img alt="Recovered over true dv/v against SNR for four cases; three stay near 1, the MSNoise 1.x settings with an 80-second lag window fall to 0.46 at SNR 0.7." src="_images/unit_05_low_snr.png" style="width: 75%;" />
+<a class="reference internal image-reference" href="_images/unit_05_low_snr.png"><img alt="Recovered over true dv/v against SNR for four cases; three stay near 1, the MSNoise 1.x settings with an 80-second lag window fall to 0.58 at SNR 0.7." src="_images/unit_05_low_snr.png" style="width: 75%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Recovered over true dv/v against the SNR in the lag window, 40
 realisations per SNR, with a 30-s and an 80-s lag window.</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>With the defaults the ratio stays between 0.91 and 1.03 down to SNR 0.7.
+<p>With the defaults the ratio stays between 0.89 and 1.03 down to SNR 0.7.
 With the settings of MSNoise 1.x (<code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">=</span> <span class="pre">0</span></code>,
 <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">=</span> <span class="pre">unwrap</span></code>, <code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">=</span> <span class="pre">ls</span></code>) and the 80-s window it falls to
-0.80 at SNR 1 and 0.46 at SNR 0.7: windows of pure noise pass the coherence
+0.85 at SNR 1 and 0.58 at SNR 0.7: windows of pure noise pass the coherence
 threshold and pull the fit towards zero. <a class="reference internal" href="notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05: MWCS and dt/t on a known delay</span></a></p>
 </section>
 <section id="unit-06-stretching">
@@ -357,15 +357,15 @@ threshold and pull the fit towards zero. <a class="reference internal" href="not
 <a class="reference internal image-reference" href="_images/unit_06_stretching.png"><img alt="Left: reference and current CCF, zero outside the coda window. Right: correlation against trial dv/v, a broad peak near 0.2 %." src="_images/unit_06_stretching.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Left: reference and current CCF after the coda mask (15 to 45 s, both
+<p><span class="caption-text">Left: reference and current CCF after the coda mask (10 to 40 s, both
 sides). Right: correlation with the stretched references against the
 trial dv/v; the orange band is ± <code class="docutils literal notranslate"><span class="pre">Error</span></code>.</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>Truth +0.2 %; measured +0.182 ± 0.026 %, <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> 0.973. The peak is about
+<p>Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> 0.972. The peak is about
 1 % wide: that is the resolution of the grid search, not the uncertainty.
-With noise the slope stays between 0.93 and 1.11 down to SNR 0.7, and the
-median <code class="docutils literal notranslate"><span class="pre">Error</span></code> is 1.2 to 1.7 times the actual scatter.
+With noise the slope stays between 0.94 and 1.03 down to SNR 0.7, and the
+median <code class="docutils literal notranslate"><span class="pre">Error</span></code> is 1.2 to 1.9 times the actual scatter.
 <a class="reference internal" href="notebooks/nb_unit_06_stretching.html"><span class="doc">Unit 06: stretching on a known dilation</span></a></p>
 </section>
 <section id="unit-07-wavelet-coherence">
@@ -382,8 +382,8 @@ distance / <a class="reference internal" href="config_reference.html#confval-wav
 (dashed).</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>Truth +0.2 % at every frequency; the band mean is +0.140 % and the median
-+0.172 %. With noise the slope drops to 0.85 at SNR 2 and 0.77 at SNR 1.</p>
+<p>Truth +0.2 % at every frequency; the band mean is +0.175 % and the median
++0.190 %. With noise the slope drops to 0.85 at SNR 2 and 0.79 at SNR 1.</p>
 <figure class="align-default" id="id9">
 <a class="reference internal image-reference" href="_images/unit_07_dvv_per_frequency.png"><img alt="dv/v against frequency: points at 0.1 % below 0.4 Hz and 0.4 % above, with a smooth transition around the step of the truth." src="_images/unit_07_dvv_per_frequency.png" style="width: 75%;" />
 </a>
@@ -478,8 +478,8 @@ Top: fixed reference. Bottom: rolling reference (<code class="docutils literal n
 Left: 1-day stacks. Right: 5-day stacks.</span><a class="headerlink" href="#id15" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>With the fixed reference and 5-day stacks the slopes are 0.895 (MWCS), 0.966
-(stretching) and 1.048 (WCT), with correlations of 0.986 or more. With the
+<p>With the fixed reference and 5-day stacks the slopes are 0.871 (MWCS), 0.985
+(stretching) and 1.048 (WCT), with correlations of 0.984 or more. With the
 rolling reference the first 6 days have no measurement, and the first
 reconstructed values are the least constrained.
 <a class="reference internal" href="notebooks/nb_unit_99_end_to_end.html"><span class="doc">Unit 99: a known dv/v through the whole workflow</span></a></p>
@@ -490,7 +490,7 @@ reconstructed values are the least constrained.
 <ul class="simple">
 <li><p>dv/v signs and units agree across the three methods (Units 05 to 08).</p></li>
 <li><p>At low SNR, stretching keeps its amplitude. WCT is pulled towards zero
-(slope 0.77 at SNR 1, Unit 07). MWCS stays near 1 down to SNR 2; below,
+(slope 0.79 at SNR 1, Unit 07). MWCS stays near 1 down to SNR 2; below,
 it depends on the waveform: 0.96 at SNR 1 on the synthetic coda of Unit
 05, 1.18 with a large scatter on the real reference of Unit 08. Stack
 long enough.</p></li>
@@ -555,7 +555,7 @@ compare methods on the same input.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 12:52.
+      <span class="lastupdated">Last updated on 2026-12-08 13:43.
       </span></p>
   </div>
 
