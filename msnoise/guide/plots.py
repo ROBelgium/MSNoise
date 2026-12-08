@@ -9,7 +9,9 @@ MSNoise has one plot command per kind of output, from the data availability
 to the dv/v curves. Each command reads the results of one lineage, draws them
 with Matplotlib and shows the figure or saves it. This page lists the
 commands and the options they share. The page of each plot, linked in the
-table, shows an example and all its options.
+table, shows an example and all its options. The examples come from one
+project: Ridgecrest 2019 (5 CI stations, 0.5–2 Hz, June to October 2019,
+1-day and 5-day stacks, reference in October).
 
 The plot commands
 -----------------
