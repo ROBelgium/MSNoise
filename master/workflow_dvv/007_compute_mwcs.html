@@ -13,7 +13,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.png"/>
@@ -171,17 +171,73 @@ the <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span>
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code></a> — Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band. (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, Hz)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmax</span></code></a> — High end of the MWCS band (Hz). Inside the filter band. (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, Hz)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_wlen</span></code></a> — Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz). (default <code class="docutils literal notranslate"><span class="pre">12.0</span></code>, s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_step"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_step</span></code></a> — Step between MWCS windows (s). Smaller than <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> for overlapping windows. (default <code class="docutils literal notranslate"><span class="pre">2.0</span></code>, s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_whiten</span></code></a> — Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the MWCS band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see <a class="reference internal" href="../workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>). (default <code class="docutils literal notranslate"><span class="pre">N</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_whiten_smooth</span></code></a> — Width of the spectral smoothing and of the band edges, as a fraction of the MWCS band. (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, fraction)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten_mute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_whiten_mute</span></code></a> — Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>. (default <code class="docutils literal notranslate"><span class="pre">5.0</span></code>, s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_coh_smoothing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_coh_smoothing</span></code></a> — Half-width of the coherence smoothing, in independent frequencies (<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">mwcs_wlen</span></code> Hz each). With 7, pure noise gives a coherence of 0.4 on average (95 % below 0.63), so <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> = 0.65 keeps the windows above the noise. 0: the 5-bin smoothing of the phase (MSNoise &lt; 2.0: pure noise has a coherence of about 0.8, its windows pass and dv/v is underestimated at low SNR). (default <code class="docutils literal notranslate"><span class="pre">7.0</span></code>, × 1/wlen)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_delay"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span></code></a> — How the delay of a window is measured: coherent (the delay that best aligns the phases over the band, no unwrapping; unbiased down to a low SNR) or unwrap (least squares on the unwrapped phase, MSNoise &lt; 2.0). (default <code class="docutils literal notranslate"><span class="pre">coherent</span></code>)</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">freqmin</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code> Hz</p></td>
+<td><p>Low end of the band (Hz) in which MWCS fits the cross-spectrum phase. Inside the filter band.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">freqmax</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code> Hz</p></td>
+<td><p>High end of the MWCS band (Hz). Inside the filter band.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_wlen</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">12.0</span></code> s</p></td>
+<td><p>Length of the sliding windows in which the delay is measured (s). Longer: more stable, fewer points. Hold at least one period of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> (12 s for the default 0.1 Hz).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_step"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_step</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2.0</span></code> s</p></td>
+<td><p>Step between MWCS windows (s). Smaller than <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> for overlapping windows.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id5">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id5" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_whiten</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
+<td><p>Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the MWCS band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see <a class="reference internal" href="../workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_whiten_smooth</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code> fraction</p></td>
+<td><p>Width of the spectral smoothing and of the band edges, as a fraction of the MWCS band.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_whiten_mute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_whiten_mute</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5.0</span></code> s</p></td>
+<td><p>Autocorrelations and single-station pairs: lags shorter than this are muted before whitening (zero-lag peak). Keep it ≤ <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_coh_smoothing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">7.0</span></code> × 1/wlen</p></td>
+<td><p>Half-width of the coherence smoothing, in independent frequencies (<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">mwcs_wlen</span></code> Hz each). With 7, pure noise gives a coherence of 0.4 on average (95 % below 0.63), so <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> = 0.65 keeps the windows above the noise. 0: the 5-bin smoothing of the phase (MSNoise &lt; 2.0: pure noise has a coherence of about 0.8, its windows pass and dv/v is underestimated at low SNR).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_delay"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_delay</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">coherent</span></code></p></td>
+<td><p>How the delay of a window is measured: coherent (the delay that best aligns the phases over the band, no unwrapping; unbiased down to a low SNR) or unwrap (least squares on the unwrapped phase, MSNoise &lt; 2.0).</p></td>
+</tr>
+</tbody>
+</table>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a>,
 <a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.maxlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.maxlag</span></code></a>,
 <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
@@ -233,7 +289,7 @@ time). The delays should grow linearly with lag where the coherence is
 high (<a class="reference internal" href="007b_plot_mwcs.html#module-msnoise.plots.mwcs" title="msnoise.plots.mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.mwcs</span></code></a>).</p></li>
 <li><p>Benchmark on a known delay: <a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05: MWCS and dt/t on a known delay</span></a>.</p></li>
 </ul>
-<figure class="align-default" id="id5">
+<figure class="align-default" id="id6">
 <a class="reference internal image-reference" href="../_images/unit_05_mwcs_delays.png"><img alt="Top: MWCS delays against window centre, on a straight line in the green lag windows and scattered outside. Bottom: coherence per window, high in the lag windows, with the dtt_mincoh threshold." src="../_images/unit_05_mwcs_delays.png" style="width: 100%;" />
 </a>
 <figcaption>
@@ -241,18 +297,18 @@ high (<a class="reference internal" href="007b_plot_mwcs.html#module-msnoise.plo
 of each window for a known dv/v of +0.2 % and a clock error of 0.05 s. The
 delays follow the truth where the coda has energy; where it has decayed,
 the coherence drops and the delays scatter. The dt/t step keeps the
-coherent windows inside the lag window (green).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+coherent windows inside the lag window (green).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id6">
+<figure class="align-center" id="id7">
 <div class="graphviz"><object data="../_images/graphviz-b6e40f3d766bd6020b90be1bef58daba122be54a.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the stacks of the batch's days; rolling reference?; Reference of each stack: mean of earlier stacks; stacks without one are dropped; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH and the coherencies; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>Both functions (stack <span class="math notranslate nohighlight">\(c\)</span>, reference <span class="math notranslate nohighlight">\(r\)</span>) are cut into windows of
@@ -366,7 +422,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 13:43.
+      <span class="lastupdated">Last updated on 2026-12-08 15:23.
       </span></p>
   </div>
 

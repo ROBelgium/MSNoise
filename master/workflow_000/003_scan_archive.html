@@ -13,7 +13,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.png"/>
@@ -163,11 +163,49 @@ of the archives (<code class="docutils literal notranslate"><span class="pre">-r
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-global.startdate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.startdate</span></code></a> — Start Date to process: [1970-01-01]=’since beginning of the archive’ (default <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-global.enddate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.enddate</span></code></a> — Last day to process (YYYY-MM-DD). 2100-01-01 = no end. (default <code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-global.crondays"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.crondays</span></code></a> — Number of days to monitor with scan_archive, typically used in cron (should be a float representing a number of days, or a string designating weeks, days, and/or hours using the format ‘Xw Xd Xh’) (default <code class="docutils literal notranslate"><span class="pre">1</span></code>, days)</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-global.startdate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">startdate</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code></p></td>
+<td><p>Start Date to process: [1970-01-01]=’since beginning of the archive’</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-global.enddate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">enddate</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code></p></td>
+<td><p>Last day to process (YYYY-MM-DD). 2100-01-01 = no end.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id1">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-global.crondays"><code class="xref std std-confval docutils literal notranslate"><span class="pre">crondays</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> days</p></td>
+<td><p>Number of days to monitor with scan_archive, typically used in cron (should be a float representing a number of days, or a string designating weeks, days, and/or hours using the format ‘Xw Xd Xh’)</p></td>
+</tr>
+</tbody>
+</table>
 <p>The archive of each data source: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span></code> (path, structure such
 as SDS, format).</p>
 </section>
@@ -185,18 +223,18 @@ as SDS, format).</p>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id1">
+<figure class="align-center" id="id2">
 <div class="graphviz"><object data="../_images/graphviz-6a628838063572b4e2f87c4b7993c514614f1111.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s01_scan_archive.main: --init?; Scan every file; Only files modified in the last crondays; archives of the data sources (no --path)?; List the station folders of each local data source (archive structure SDS, BUD…; years of startdate…enddate); each data source; Read the files, update the data availability (scan_data_files); Scan the files under --path (and subfolders with -r); Read the files, update the data availability (scan_data_files)</p></object></div>
 <figcaption>
-<p><span class="caption-text">The scan, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-text">The scan, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<figure class="align-center" id="id2">
+<figure class="align-center" id="id3">
 <div class="graphviz"><object data="../_images/graphviz-33dd0e26aaf893aa60933da6ac1208ca157b8d0c.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s01_scan_archive.scan_data_files: each file (in parallel processes with -t); Read the headers only; each trace id; location not used by the station?; Insert or update its data availability row (start, end, sampling rate, gaps); flag N(ew) or M(odified)</p></object></div>
 <figcaption>
-<p><span class="caption-text">What is done with each file.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+<p><span class="caption-text">What is done with each file.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>Only the headers are read (<code class="docutils literal notranslate"><span class="pre">headonly</span></code>), so a scan is fast. Files are
@@ -228,7 +266,7 @@ channel codes. Then add the stations from the data availability
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 13:43.
+      <span class="lastupdated">Last updated on 2026-12-08 15:23.
       </span></p>
   </div>
 

@@ -13,7 +13,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.png"/>
@@ -168,31 +168,133 @@ msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </s
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
 <p>The three categories have the same parameters; the wavelet one adds the
 frequency band.</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_split_pair_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_split_pair_type</span></code></a> — Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation. (default <code class="docutils literal notranslate"><span class="pre">Y</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_split_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_split_components</span></code></a> — Split dv/v by component pair (ZZ/RR/TT/etc) separately. (default <code class="docutils literal notranslate"><span class="pre">Y</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_quality_min"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_quality_min</span></code></a> — Minimum mean coherence (mcoh) to include a pair at a given time step. Set to 0 to disable. (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, 0–1)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_weighted_mean</span></code></a> — Compute 1/error^2 weighted mean across pairs. (default <code class="docutils literal notranslate"><span class="pre">Y</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_trimmed_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_trimmed_mean</span></code></a> — Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean. (default <code class="docutils literal notranslate"><span class="pre">Y</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_output_percent"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_output_percent</span></code></a> — Output dv/v in percent (multiply slope by 100). If N output as fraction. (default <code class="docutils literal notranslate"><span class="pre">Y</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct</span></code></a> — With a rolling reference (refstack.ref_begin &lt; 0): Y = invert the measurements (each made against the mean of previous windows) into a dv/v series, as a fixed reference would give; deconvolve = also remove the moving-stack smoothing (ill-posed, relies on dvv_reconstruct_smooth); N = keep the relative measurements. No effect with a fixed reference. (default <code class="docutils literal notranslate"><span class="pre">Y</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_cc_value"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_cc_value</span></code></a> — dv/v column to use for CC (inter-station) pairs. m=free-intercept slope; m0=forced-through-zero slope. (default <code class="docutils literal notranslate"><span class="pre">m</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_cc_error"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_cc_error</span></code></a> — Error column for CC pairs. Must match dvv_cc_value: em for m; em0 for m0. (default <code class="docutils literal notranslate"><span class="pre">em</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_sc_value"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_sc_value</span></code></a> — dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected. (default <code class="docutils literal notranslate"><span class="pre">m0</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_sc_error"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_sc_error</span></code></a> — Error column for SC (cross-component, same station) pairs: em for m, em0 for m0. (default <code class="docutils literal notranslate"><span class="pre">em0</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_ac_value"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_ac_value</span></code></a> — dv/v column for AC (autocorrelation) pairs. m0 recommended: no clock error expected. (default <code class="docutils literal notranslate"><span class="pre">m0</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_ac_error"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_ac_error</span></code></a> — Error column for AC (autocorrelation) pairs: em for m, em0 for m0. (default <code class="docutils literal notranslate"><span class="pre">em0</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_trim_limit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_trim_limit</span></code></a> — Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean. (default <code class="docutils literal notranslate"><span class="pre">3.0</span></code>, σ)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_percentiles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_percentiles</span></code></a> — Comma-separated list of percentiles to save (e.g. 5,25,75,95). (default <code class="docutils literal notranslate"><span class="pre">5,25,75,95</span></code>, %)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_smooth</span></code></a> — Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical. (default <code class="docutils literal notranslate"><span class="pre">0.01</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_anchor"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_reconstruct_anchor</span></code></a> — Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair’s whole series = 0. Use the same period for all pairs to compare them.</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_split_pair_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_split_pair_type</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_split_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_split_components</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>Split dv/v by component pair (ZZ/RR/TT/etc) separately.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_quality_min"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_quality_min</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> 0–1</p></td>
+<td><p>Minimum mean coherence (mcoh) to include a pair at a given time step. Set to 0 to disable.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_weighted_mean</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>Compute 1/error^2 weighted mean across pairs.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_trimmed_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_trimmed_mean</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>Compute a sigma-clipped mean: reject pairs whose dv/v deviates from the median by more than dvv_trim_limit robust sigmas (1.4826 x median absolute deviation, small-sample corrected). Needs at least 5 pairs per time step; with fewer pairs it equals the mean.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_output_percent"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_output_percent</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>Output dv/v in percent (multiply slope by 100). If N output as fraction.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_reconstruct</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>With a rolling reference (refstack.ref_begin &lt; 0): Y = invert the measurements (each made against the mean of previous windows) into a dv/v series, as a fixed reference would give; deconvolve = also remove the moving-stack smoothing (ill-posed, relies on dvv_reconstruct_smooth); N = keep the relative measurements. No effect with a fixed reference.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id4">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_cc_value"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_cc_value</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">m</span></code></p></td>
+<td><p>dv/v column to use for CC (inter-station) pairs. m=free-intercept slope; m0=forced-through-zero slope.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_cc_error"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_cc_error</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">em</span></code></p></td>
+<td><p>Error column for CC pairs. Must match dvv_cc_value: em for m; em0 for m0.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_sc_value"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_sc_value</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">m0</span></code></p></td>
+<td><p>dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_sc_error"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_sc_error</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">em0</span></code></p></td>
+<td><p>Error column for SC (cross-component, same station) pairs: em for m, em0 for m0.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_ac_value"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_ac_value</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">m0</span></code></p></td>
+<td><p>dv/v column for AC (autocorrelation) pairs. m0 recommended: no clock error expected.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_ac_error"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_ac_error</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">em0</span></code></p></td>
+<td><p>Error column for AC (autocorrelation) pairs: em for m, em0 for m0.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_trim_limit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_trim_limit</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">3.0</span></code> σ</p></td>
+<td><p>Cutoff, in robust sigmas (1.4826 x MAD), for the sigma-clipped (trimmed) mean.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_percentiles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_percentiles</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5,25,75,95</span></code> %</p></td>
+<td><p>Comma-separated list of percentiles to save (e.g. 5,25,75,95).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_reconstruct_smooth</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.01</span></code></p></td>
+<td><p>Regularisation of the reconstruction: weight of the second-difference (smoothness) penalty, relative to the median data weight. Larger = smoother, less noise; 0.001-0.1 typical.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_anchor"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_reconstruct_anchor</span></code></a></p></td>
+<td></td>
+<td><p>Period whose mean dv/v is set to zero, YYYY-MM-DD,YYYY-MM-DD (a rolling reference cannot see a constant). Empty: mean of each pair’s whole series = 0. Use the same period for all pairs to compare them.</p></td>
+</tr>
+</tbody>
+</table>
 <p>Wavelet only:</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></code></a> — Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run. (Hz)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmax</span></code></a> — Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step. (Hz)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code></a> — How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): the median is less sensitive to them. (default <code class="docutils literal notranslate"><span class="pre">median</span></code>)</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_freqmin</span></code></a></p></td>
+<td><p>Hz</p></td>
+<td><p>Lower frequency bound (Hz) for dv/v extraction from the WCT-DTT output. Empty (default): wct_dtt_freqmin. Can be a subset of the parent wct_dtt computation band — enables multi-band analysis from one broadband WCT run.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_freqmax</span></code></a></p></td>
+<td><p>Hz</p></td>
+<td><p>Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_freq_agg</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">median</span></code></p></td>
+<td><p>How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): the median is less sensitive to them.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
@@ -225,7 +327,7 @@ next to it (<a class="reference internal" href="../results.html#msnoise.results.
 <li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_08_dvv_methods.html"><span class="doc">Unit 08: three dv/v methods on the same input</span></a> (three methods on one
 synthetic change), <a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Unit 09: rolling references, what they measure</span></a>.</p></li>
 </ul>
-<figure class="align-default" id="id4">
+<figure class="align-default" id="id5">
 <a class="reference internal image-reference" href="../_images/unit_99_end_to_end.png"><img alt="Four panels of network dv/v from MWCS, stretching and WCT against the expected curve: fixed (top) and rolling (bottom) reference, 1-day (left) and 5-day (right) stacks." src="../_images/unit_99_end_to_end.png" style="width: 100%;" />
 </a>
 <figcaption>
@@ -234,18 +336,18 @@ synthetic archive (3 stations, 20 days, a drop of 0.3 % recovering over 4
 days), with a fixed (top) and a rolling <code class="docutils literal notranslate"><span class="pre">-10</span></code>, <code class="docutils literal notranslate"><span class="pre">-6</span></code> reference (bottom),
 for 1-day and 5-day stacks. With the fixed reference and 5-day stacks the
 slopes are 0.871 (MWCS), 0.985 (stretching) and 1.048 (WCT). With the
-rolling reference the first 6 days have no measurement.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+rolling reference the first 6 days have no measurement.</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id5">
+<figure class="align-center" id="id6">
 <div class="graphviz"><object data="../_images/graphviz-a79da1af7d030522c0a349f94d04102eaea99bac.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done (Failed if a file could not be written)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><strong>Per-pair values.</strong> MWCS: <code class="docutils literal notranslate"><span class="pre">-m</span></code> or <code class="docutils literal notranslate"><span class="pre">-m0</span></code> per pair type
@@ -342,7 +444,7 @@ data there is anchored on its own series (warning). See
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 13:43.
+      <span class="lastupdated">Last updated on 2026-12-08 15:23.
       </span></p>
   </div>
 

@@ -13,7 +13,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.png"/>
@@ -162,10 +162,29 @@ non-linear stacking) unless <code class="docutils literal notranslate"><span cla
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_components</span></code></a> — Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_azimuth_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_azimuth_single_station</span></code></a> — Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, °)</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_components</span></code></a></p></td>
+<td></td>
+<td><p>Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_azimuth_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_azimuth_single_station</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> °</p></td>
+<td><p>Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
@@ -250,7 +269,7 @@ noise field.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 13:43.
+      <span class="lastupdated">Last updated on 2026-12-08 15:23.
       </span></p>
   </div>
 

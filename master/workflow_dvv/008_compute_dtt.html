@@ -13,7 +13,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.png"/>
@@ -166,19 +166,81 @@ ambient noise by Brenguier <em>et al.</em><a class="footnote-reference brackets"
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_minlag</span></code></a> — Start of the lag window (s) for station pairs: with <code class="docutils literal notranslate"><span class="pre">dtt_lag</span></code> = dynamic (default), the margin after the direct wave (window starts at distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + this); with static, the start itself. Single-station pairs use <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>. (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_ac_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_ac_minlag</span></code></a> — Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak. (default <code class="docutils literal notranslate"><span class="pre">5.0</span></code>, s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_width</span></code></a> — Length of the lag window (s), from its start. (default <code class="docutils literal notranslate"><span class="pre">30.0</span></code>, s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_lag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_lag</span></code></a> — dynamic (default): window starts at interstation distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>. Single-station pairs start at <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code> in both modes. (default <code class="docutils literal notranslate"><span class="pre">dynamic</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_v"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_v</span></code></a> — Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer. (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, km/s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_sides"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_sides</span></code></a> — Lags used for the fit: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples). (default <code class="docutils literal notranslate"><span class="pre">both</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> — MWCS windows with a lower coherence are left out of the dt/t fit (0–1). (default <code class="docutils literal notranslate"><span class="pre">0.65</span></code>, 0–1)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr_cycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxerr_cycles</span></code></a> — MWCS windows whose delay error <code class="docutils literal notranslate"><span class="pre">EM</span></code> exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit. (default <code class="docutils literal notranslate"><span class="pre">0.2</span></code>, cycles)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a> — MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range). (default <code class="docutils literal notranslate"><span class="pre">0.02</span></code>, fraction)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a> — Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise &lt; 2.0). (default <code class="docutils literal notranslate"><span class="pre">huber</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_pmax</span></code></a> — Phase test: a time step whose MWCS phases (all windows of the lag window, all frequencies) agree with one dt/t within dtt_maxdtt no better than those of a current trace independent of the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test. (default <code class="docutils literal notranslate"><span class="pre">0.05</span></code>, 0–1)</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_minlag</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> s</p></td>
+<td><p>Start of the lag window (s) for station pairs: with <code class="docutils literal notranslate"><span class="pre">dtt_lag</span></code> = dynamic (default), the margin after the direct wave (window starts at distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + this); with static, the start itself. Single-station pairs use <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_ac_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5.0</span></code> s</p></td>
+<td><p>Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_width</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">30.0</span></code> s</p></td>
+<td><p>Length of the lag window (s), from its start.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_lag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_lag</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dynamic</span></code></p></td>
+<td><p>dynamic (default): window starts at interstation distance / <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> + <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>; static: at <code class="docutils literal notranslate"><span class="pre">dtt_minlag</span></code>. Single-station pairs start at <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code> in both modes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_v"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_v</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code> km/s</p></td>
+<td><p>Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_sides"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_sides</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">both</span></code></p></td>
+<td><p>Lags used for the fit: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_mincoh</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.65</span></code> 0–1</p></td>
+<td><p>MWCS windows with a lower coherence are left out of the dt/t fit (0–1).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxerr_cycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_maxerr_cycles</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.2</span></code> cycles</p></td>
+<td><p>MWCS windows whose delay error <code class="docutils literal notranslate"><span class="pre">EM</span></code> exceeds this fraction of a period at the centre of the MWCS band, (freqmin + freqmax) / 2, are left out of the dt/t fit: a phase error, so the same value works in any band (0.2 cycles = 72°; 0.36 s at 0.55 Hz). 0: no limit.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_maxdtt</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.02</span></code> fraction</p></td>
+<td><p>MWCS windows with abs(dt/t) above this are left out of the fit (fraction; 0.02 = 2 %, the default stretching range).</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id9">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id9" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_fit</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">huber</span></code></p></td>
+<td><p>Fit of the delays against lag: huber (robust weighted fit: windows far from the line, e.g. late windows near the noise level, lose weight) or ls (weighted least squares, MSNoise &lt; 2.0).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dtt_pmax</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.05</span></code> 0–1</p></td>
+<td><p>Phase test: a time step whose MWCS phases (all windows of the lag window, all frequencies) agree with one dt/t within dtt_maxdtt no better than those of a current trace independent of the reference would, at this p-value, gives NaN (decorrelated days, e.g. after a large earthquake). 0: no test.</p></td>
+</tr>
+</tbody>
+</table>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>.</p>
 </section>
 <section id="outputs">
@@ -206,35 +268,35 @@ line for one day; <code class="docutils literal notranslate"><span class="pre">m
 dt/t against time (<a class="reference internal" href="008b_plot_mwcs_dtt_timing.html#module-msnoise.plots.timing" title="msnoise.plots.timing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.timing</span></code></a>).</p></li>
 <li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05: MWCS and dt/t on a known delay</span></a>.</p></li>
 </ul>
-<figure class="align-default" id="id9">
+<figure class="align-default" id="id10">
 <a class="reference internal image-reference" href="../_images/unit_05_dtt_fit.png"><img alt="Delay against lag: blue points used in the fit, grey points rejected, a red line with an intercept and an orange dashed line through the origin." src="../_images/unit_05_dtt_fit.png" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">What the benchmark shows (Unit 05): the windows used (blue) and
 rejected (grey), and the two fits. Truth: dv/v = +0.2 %, clock error
 0.05 s. With an intercept: m = −0.00178 ± 0.00024 (dv/v = +0.18 %), a =
-0.052 ± 0.006 s. Through the origin: m0 = −0.00277 ± 0.00097.</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
+0.052 ± 0.006 s. Through the origin: m0 = −0.00277 ± 0.00097.</span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<figure class="align-default" id="id10">
+<figure class="align-default" id="id11">
 <a class="reference internal image-reference" href="../_images/unit_05_low_snr.png"><img alt="Recovered over true dv/v against SNR for four cases; three stay near 1, the MSNoise 1.x settings with an 80-second lag window fall to 0.58 at SNR 0.7." src="../_images/unit_05_low_snr.png" style="width: 75%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Recovered over true dv/v against the SNR in the lag window (Unit 05).
 The defaults stay between 0.89 and 1.03 down to SNR 0.7. The MSNoise 1.x
 settings with an 80-s lag window fall to 0.58: windows of pure noise pass
-the coherence threshold and pull the fit towards zero.</span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
+the coherence threshold and pull the fit towards zero.</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id11">
+<figure class="align-center" id="id12">
 <div class="graphviz"><object data="../_images/graphviz-86af472d8f01c4d3f415b4782c796fd83dc5aabb.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width; Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit); Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>For a homogeneous velocity change the delay grows linearly with lag
@@ -470,7 +532,7 @@ make a valid day fail.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 13:43.
+      <span class="lastupdated">Last updated on 2026-12-08 15:23.
       </span></p>
   </div>
 

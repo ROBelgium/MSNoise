@@ -13,7 +13,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.png"/>
@@ -157,15 +157,65 @@ those of Peterson<a class="footnote-reference brackets" href="#footcite-peterson
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd.psd_components</span></code></a> — Components to process for PSD, defaults to [E,N,Z], but can be any comma separated list (e.g. ‘Z,E,N’) (default <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_length"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd.psd_ppsd_length</span></code></a> — Length of data segments passed to psd in seconds. In the paper by McNamara et al (2004) a value of 3600 (1 hour) was chosen. Longer segments increase the upper limit of analyzed periods but decrease the number of analyzed segments. (default <code class="docutils literal notranslate"><span class="pre">3600.0</span></code>, s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_period_limits"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd.psd_ppsd_period_limits</span></code></a> — Set custom lower and upper end of period range (e.g. <code class="docutils literal notranslate"><span class="pre">(0.01,</span> <span class="pre">100)</span></code> seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. The upper end is limited to (2^(w/2) − 2^(−w/2)) × T_seg, with w the smoothing width (octaves) and T_seg ≈ psd_ppsd_length/4 to /8 (ObsPy’s FFT segments): beyond, no FFT bin falls in the smoothing interval (~70 s for the defaults at 20 Hz). The PSD step uses the smaller of the two. (default <code class="docutils literal notranslate"><span class="pre">(0.01,100)</span></code>, s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_overlap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd.psd_ppsd_overlap</span></code></a> — Overlap of segments passed to psd. Overlap may take values between 0 and 1 and is given as fraction of the length of one segment, e.g. <cite>psd_ppsd_length=3600</cite> and <cite>psd_ppsd_overlap=0.5</cite> result in an overlap of 1800s of the segments. (default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, fraction)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_period_smoothing_width_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd.psd_ppsd_period_smoothing_width_octaves</span></code></a> — Width of the smoothing around each central period, in octaves (1 = one full octave). Finer than ObsPy’s default (1) on purpose. (default <code class="docutils literal notranslate"><span class="pre">0.125</span></code>, octaves)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_period_step_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd.psd_ppsd_period_step_octaves</span></code></a> — Step between central periods, in octaves (0.125 = one value every 1/8 octave). Finer than ObsPy’s default (0.125) on purpose. (default <code class="docutils literal notranslate"><span class="pre">0.0125</span></code>, octaves)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_db_bins"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd.psd_ppsd_db_bins</span></code></a> — Specify the lower and upper boundary and the width of the db bins. The bin width might get adjusted to fit a number of equally spaced bins in between the given boundaries. (default <code class="docutils literal notranslate"><span class="pre">(-200,</span> <span class="pre">-50,</span> <span class="pre">1.)</span></code>, dB)</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd_components</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code></p></td>
+<td><p>Components to process for PSD, defaults to [E,N,Z], but can be any comma separated list (e.g. ‘Z,E,N’)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_length"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd_ppsd_length</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">3600.0</span></code> s</p></td>
+<td><p>Length of data segments passed to psd in seconds. In the paper by McNamara et al (2004) a value of 3600 (1 hour) was chosen. Longer segments increase the upper limit of analyzed periods but decrease the number of analyzed segments.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_period_limits"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd_ppsd_period_limits</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(0.01,100)</span></code> s</p></td>
+<td><p>Set custom lower and upper end of period range (e.g. <code class="docutils literal notranslate"><span class="pre">(0.01,</span> <span class="pre">100)</span></code> seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. The upper end is limited to (2^(w/2) − 2^(−w/2)) × T_seg, with w the smoothing width (octaves) and T_seg ≈ psd_ppsd_length/4 to /8 (ObsPy’s FFT segments): beyond, no FFT bin falls in the smoothing interval (~70 s for the defaults at 20 Hz). The PSD step uses the smaller of the two.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id7">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id7" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_overlap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd_ppsd_overlap</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> fraction</p></td>
+<td><p>Overlap of segments passed to psd. Overlap may take values between 0 and 1 and is given as fraction of the length of one segment, e.g. <cite>psd_ppsd_length=3600</cite> and <cite>psd_ppsd_overlap=0.5</cite> result in an overlap of 1800s of the segments.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_period_smoothing_width_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd_ppsd_period_smoothing_width_octaves</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.125</span></code> octaves</p></td>
+<td><p>Width of the smoothing around each central period, in octaves (1 = one full octave). Finer than ObsPy’s default (1) on purpose.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_period_step_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd_ppsd_period_step_octaves</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0125</span></code> octaves</p></td>
+<td><p>Step between central periods, in octaves (0.125 = one value every 1/8 octave). Finer than ObsPy’s default (0.125) on purpose.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_db_bins"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd_ppsd_db_bins</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(-200,</span> <span class="pre">-50,</span> <span class="pre">1.)</span></code> dB</p></td>
+<td><p>Specify the lower and upper boundary and the width of the db bins. The bin width might get adjusted to fit a number of equally spaced bins in between the given boundaries.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
@@ -187,25 +237,25 @@ and <code class="docutils literal notranslate"><span class="pre">periods</span><
 and the spectrogram (<a class="reference internal" href="010_plot_psd.html#module-msnoise.plots.ppsd" title="msnoise.plots.ppsd"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.ppsd</span></code></a>).</p></li>
 <li><p>Benchmark on a known spectrum: <a class="reference internal" href="../notebooks/nb_unit_10_psd.html"><span class="doc">Unit 10: PSD and RMS of a known signal</span></a>.</p></li>
 </ul>
-<figure class="align-default" id="id7">
+<figure class="align-default" id="id8">
 <a class="reference internal image-reference" href="../_images/unit_10_psd.png"><img alt="Acceleration PSD in dB against frequency: the PPSD lies on the theoretical white-noise line, with a small bump at 2 Hz." src="../_images/unit_10_psd.png" style="width: 85%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">What the benchmark shows (Unit 10): mean PPSD of a day of white noise
 and a 2-Hz sine, against the theory for the noise. The noise level is
 within 0.3 dB of the theory. The sine is flattened by the 1/8-octave
-smoothing: see <a class="reference internal" href="010_compute_psd_rms.html#step-psd-rms"><span class="std std-ref">PSD RMS: noise level in frequency bands</span></a> for what that does to a band RMS.</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+smoothing: see <a class="reference internal" href="010_compute_psd_rms.html#step-psd-rms"><span class="std std-ref">PSD RMS: noise level in frequency bands</span></a> for what that does to a band RMS.</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id8">
+<figure class="align-center" id="id9">
 <div class="graphviz"><object data="../_images/graphviz-c08beb8afca8e53eb37c2afd3f1231f6856ef6e0.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s20_psd_compute.main: next batch To do (one station, some days); Claim the batch, mark it In progress; each day; remote source (FDSN / EIDA)?; Fetch the day (plus margins); Read the day (plus margins) from the archive; each component in psd_components; Clip psd_ppsd_period_limits to the longest usable period; PPSD of every psd_ppsd_length window (ObsPy); Write the PSDs of the day (times × periods); Mark days Done (Failed if no PSD), create the psd_rms jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><strong>PSD of one window</strong> (Welch’s method, as ObsPy’s PPSD,
@@ -264,7 +314,7 @@ octave) <span class="math notranslate nohighlight">\(P_{max}\)</span> is about 7
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 13:43.
+      <span class="lastupdated">Last updated on 2026-12-08 15:23.
       </span></p>
   </div>
 

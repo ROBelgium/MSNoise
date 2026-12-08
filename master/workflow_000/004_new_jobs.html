@@ -13,7 +13,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.png"/>
@@ -167,11 +167,49 @@ msnoise<span class="w"> </span>new_jobs<span class="w"> </span>--after<span clas
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-global.startdate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.startdate</span></code></a> — Start Date to process: [1970-01-01]=’since beginning of the archive’ (default <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-global.enddate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.enddate</span></code></a> — Last day to process (YYYY-MM-DD). 2100-01-01 = no end. (default <code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-global.hpc"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.hpc</span></code></a> — Y: workers do not create the jobs of the next step; run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> between steps (<code class="docutils literal notranslate"><span class="pre">run_workflow</span> <span class="pre">--hpc</span></code> does it). For schedulers that run each step as a separate job. (default <code class="docutils literal notranslate"><span class="pre">N</span></code>)</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-global.startdate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">startdate</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code></p></td>
+<td><p>Start Date to process: [1970-01-01]=’since beginning of the archive’</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-global.enddate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">enddate</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code></p></td>
+<td><p>Last day to process (YYYY-MM-DD). 2100-01-01 = no end.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id1">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-global.hpc"><code class="xref std std-confval docutils literal notranslate"><span class="pre">hpc</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
+<td><p>Y: workers do not create the jobs of the next step; run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> between steps (<code class="docutils literal notranslate"><span class="pre">run_workflow</span> <span class="pre">--hpc</span></code> does it). For schedulers that run each step as a separate job.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
@@ -186,11 +224,11 @@ set back to <code class="docutils literal notranslate"><span class="pre">T</span
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id1">
+<figure class="align-center" id="id2">
 <div class="graphviz"><object data="../_images/graphviz-8cd93372f4e4393e23047b68104f6604befd5df4.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s02_new_jobs.main: --after <category> (hpc mode)?; Create the next step's jobs from the Done jobs of that category, then stop; Find the preprocess and psd steps; each file flagged N(ew) or M(odified) in the data availability; One job per station and day it covers (inside startdate…enddate), for each preprocess and psd step; Insert the jobs (bulk with --init), or set existing ones back to To do; Flag the files A(rchived); hpc and not --nocc?; Create the cc jobs from the Done preprocess jobs</p></object></div>
 <figcaption>
-<p><span class="caption-text">Drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-text">Drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -208,7 +246,7 @@ set back to <code class="docutils literal notranslate"><span class="pre">T</span
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 13:43.
+      <span class="lastupdated">Last updated on 2026-12-08 15:23.
       </span></p>
   </div>
 

@@ -13,7 +13,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.png"/>
@@ -171,18 +171,77 @@ the dt/t of every downstream <code class="docutils literal notranslate"><span cl
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_freqmin</span></code></a> — Low end of the wavelet band (Hz). Inside the filter band. (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, Hz)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_freqmax</span></code></a> — High end of the wavelet band (Hz). Inside the filter band. (default <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, Hz)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_ns_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_ns_octaves</span></code></a> — Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f). (default <code class="docutils literal notranslate"><span class="pre">0.6</span></code>, octaves)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code></a> — Smoothing of the coherence along time: Gaussian of standard deviation √(2·nt) × scale (0.25 as MATLAB wcoherence). Larger is smoother but mixes neighbouring lags: nt = 5 underestimated dv/v by ~20 % on synthetic tests. (default <code class="docutils literal notranslate"><span class="pre">0.25</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_compute_dtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_compute_dtt</span></code></a> — Y: compute dt/t during the wavelet step and write only dt/t, error and coherence (about 175 kB instead of 2.5 GB per pair, component and year). N: also write the WCT arrays, to inspect them or to rerun wavelet_dtt with other parameters. (default <code class="docutils literal notranslate"><span class="pre">Y</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_vpo"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_vpo</span></code></a> — Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo (fewer with the scale smoothing); 8 is enough, more costs time and storage. (default <code class="docutils literal notranslate"><span class="pre">8</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_norm"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_norm</span></code></a> — If the REF and CCF are normalized before computing wavelet (default <code class="docutils literal notranslate"><span class="pre">Y</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wavelet_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wavelet_type</span></code></a> — Mother wavelet and its parameter, e.g. (‘Morlet’, 6.) (6 = non-dimensional central angular frequency ω0; Torrence &amp; Compo tabulate their constants for 6). (default <code class="docutils literal notranslate"><span class="pre">('Morlet',6.)</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_whiten</span></code></a> — Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the wavelet band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see <a class="reference internal" href="../workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>). (default <code class="docutils literal notranslate"><span class="pre">N</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_whiten_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_whiten_smooth</span></code></a> — Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band. (default <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, fraction)</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_freqmin</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code> Hz</p></td>
+<td><p>Low end of the wavelet band (Hz). Inside the filter band.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_freqmax</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code> Hz</p></td>
+<td><p>High end of the wavelet band (Hz). Inside the filter band.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_ns_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.6</span></code> octaves</p></td>
+<td><p>Smoothing of the coherence across frequency: width of the moving average, in octaves (the same at every frequency; 0.6 is the decorrelation length of the Morlet wavelet in scale, Torrence &amp; Webster 1999; MATLAB wcoherence uses 0.25). Wider: fewer independent frequencies, smoother dv/v(f).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_nt</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.25</span></code></p></td>
+<td><p>Smoothing of the coherence along time: Gaussian of standard deviation √(2·nt) × scale (0.25 as MATLAB wcoherence). Larger is smoother but mixes neighbouring lags: nt = 5 underestimated dv/v by ~20 % on synthetic tests.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_compute_dtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_compute_dtt</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>Y: compute dt/t during the wavelet step and write only dt/t, error and coherence (about 175 kB instead of 2.5 GB per pair, component and year). N: also write the WCT arrays, to inspect them or to rerun wavelet_dtt with other parameters.</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id10">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id10" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_vpo"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_vpo</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">8</span></code></p></td>
+<td><p>Frequencies per octave of the (log) WCT grid. The grid only samples the transform: a band holds about ln(fmax/fmin)/0.46 independent frequencies whatever vpo (fewer with the scale smoothing); 8 is enough, more costs time and storage.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_norm"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_norm</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>If the REF and CCF are normalized before computing wavelet</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wavelet_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_type</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">('Morlet',6.)</span></code></p></td>
+<td><p>Mother wavelet and its parameter, e.g. (‘Morlet’, 6.) (6 = non-dimensional central angular frequency ω0; Torrence &amp; Compo tabulate their constants for 6).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_whiten</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
+<td><p>Divide each correlation function (the REF and every stack) by its own smoothed amplitude spectrum in the wavelet band before measuring: zero phase, so delays are kept; removes the bias of a peaked spectrum (dt underestimated) and the spurious dv/v of a change of the noise spectrum (see <a class="reference internal" href="../workflow_concepts.html#whitening-dvv"><span class="std std-ref">Whitening before dv/v</span></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet.wct_whiten_smooth"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wct_whiten_smooth</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code> fraction</p></td>
+<td><p>Width of the spectral smoothing and of the band edges, as a fraction of the wavelet band.</p></td>
+</tr>
+</tbody>
+</table>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a>,
 <a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code></a>, and in
 fused mode the <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> parameters.</p>
@@ -217,7 +276,7 @@ for the dt/t errors), <code class="docutils literal notranslate"><span class="pr
 (<a class="reference internal" href="010c_plot_wct.html#module-msnoise.plots.wavelet_dtt_dvv" title="msnoise.plots.wavelet_dtt_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.wavelet_dtt_dvv</span></code></a>).</p></li>
 <li><p>Benchmark on a known dv/v: <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Unit 07: wavelet coherence (WCT), dv/v per frequency</span></a>.</p></li>
 </ul>
-<figure class="align-default" id="id10">
+<figure class="align-default" id="id11">
 <a class="reference internal image-reference" href="../_images/unit_07_coherence_delays.png"><img alt="Two lag-frequency maps: coherence (left) and delay (right, red at negative lags, blue at positive lags). White curves mark the lag window at each frequency." src="../_images/unit_07_coherence_delays.png" style="width: 100%;" />
 </a>
 <figcaption>
@@ -225,18 +284,18 @@ for the dt/t errors), <code class="docutils literal notranslate"><span class="pr
 where the coherence is above 0.6) for a dv/v of +0.2 % at every frequency.
 The delays grow with lag, with opposite signs on the two sides. White
 lines: the lag window of each frequency, later and longer at low
-frequency.</span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
+frequency.</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id11">
+<figure class="align-center" id="id12">
 <div class="graphviz"><object data="../_images/graphviz-24d33c39f4a3cf7ab1ad81083014b2f73321fc48.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s08_compute_wct.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets; each component; fixed reference?; Read the REF (whitened if wct_whiten), precompute its wavelet transform; each moving stack; Read the stacks of the batch's days (whitened if wct_whiten); rolling reference: mean of earlier stacks; each stack; Wavelet coherence with the reference: amplitude, coherence, delay per frequency and lag (apply_wct); fused mode?; dt/t per frequency for each wavelet_dtt set (compute_wct_dtt); Keep the WCT arrays; fused mode?; Write DTT, ERR, COH of each wavelet_dtt set; Write WXamp, Wcoh, WXdt; Mark Done, create the next jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><strong>Wavelet transform.</strong> Each trace <span class="math notranslate nohighlight">\(x(t)\)</span> (reference <span class="math notranslate nohighlight">\(r\)</span>,
@@ -377,7 +436,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../work
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 13:43.
+      <span class="lastupdated">Last updated on 2026-12-08 15:23.
       </span></p>
   </div>
 

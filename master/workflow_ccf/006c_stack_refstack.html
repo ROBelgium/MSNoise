@@ -13,7 +13,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
-      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=0c45febd" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
 
   
     <link rel="shortcut icon" href="../_static/favicon.png"/>
@@ -170,18 +170,77 @@ reconstructs dv/v (<a class="reference internal" href="../workflow_dvv/012_rolli
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a> — Start of REF period. Absolute date (YYYY-MM-DD) OR, for a rolling reference, a negative integer (windows: -5 = 5 moving-stack windows before the current one) or a negative time span (-5D, -12h: from 5 days / 12 hours before the current window; independent of the moving-stack step and of data gaps). (default <code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_end</span></code></a> — End of REF period. Absolute date (YYYY-MM-DD) OR, rolling, same kind as ref_begin, inclusive: -1 = previous window (0 is treated as -1), or a time span (-1D, 0D; the current window is always left out). With moving stacks longer than their step, use ref_end &lt;= -(window/step) (or -window, e.g. -5D) to keep the current days out of the reference. Must be &gt;= ref_begin. (default <code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.stack_method</span></code></a> — Stack method for REF computation (Mode A only) (default <code class="docutils literal notranslate"><span class="pre">linear</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.pws_timegate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.pws_timegate</span></code></a> — If stack_method=pws: smoothing width in seconds (Mode A only) (default <code class="docutils literal notranslate"><span class="pre">10.0</span></code>, s)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.pws_power"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.pws_power</span></code></a> — If stack_method=pws: power of the weighting (Mode A only) (default <code class="docutils literal notranslate"><span class="pre">2.0</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.wienerfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.wienerfilt</span></code></a> — Apply Wiener filter to daily CCFs before REF stacking (Mode A only). Y/N (default <code class="docutils literal notranslate"><span class="pre">N</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.wiener_mlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.wiener_mlen</span></code></a> — Wiener smoothing along date axis (time delta, e.g. 24h) (default <code class="docutils literal notranslate"><span class="pre">24h</span></code>, timedelta)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.wiener_nlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.wiener_nlen</span></code></a> — Wiener smoothing along lag-time axis (time delta, e.g. 0.5s) (default <code class="docutils literal notranslate"><span class="pre">0.5s</span></code>, timedelta)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.tfpws_nscales"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.tfpws_nscales</span></code></a> — Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = tfpws only) (default <code class="docutils literal notranslate"><span class="pre">20</span></code>)</p></li>
-<li><p><a class="reference internal" href="../config_reference.html#confval-refstack.wiener_mode"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.wiener_mode</span></code></a> — Wiener filter implementation: adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) or scipy (MSNoise 1.x: an even box shifts the output by half a cell, +0.025 s and 15 min with the defaults; zero-padded edges) (default <code class="docutils literal notranslate"><span class="pre">adaptive</span></code>)</p></li>
-</ul>
+<table class="msnoise-params docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">ref_begin</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1970-01-01</span></code></p></td>
+<td><p>Start of REF period. Absolute date (YYYY-MM-DD) OR, for a rolling reference, a negative integer (windows: -5 = 5 moving-stack windows before the current one) or a negative time span (-5D, -12h: from 5 days / 12 hours before the current window; independent of the moving-stack step and of data gaps).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.ref_end"><code class="xref std std-confval docutils literal notranslate"><span class="pre">ref_end</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2100-01-01</span></code></p></td>
+<td><p>End of REF period. Absolute date (YYYY-MM-DD) OR, rolling, same kind as ref_begin, inclusive: -1 = previous window (0 is treated as -1), or a time span (-1D, 0D; the current window is always left out). With moving stacks longer than their step, use ref_end &lt;= -(window/step) (or -window, e.g. -5D) to keep the current days out of the reference. Must be &gt;= ref_begin.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack_method</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
+<td><p>Stack method for REF computation (Mode A only)</p></td>
+</tr>
+</tbody>
+</table>
+<table class="msnoise-params docutils align-default" id="id1">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 58.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.pws_timegate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">pws_timegate</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">10.0</span></code> s</p></td>
+<td><p>If stack_method=pws: smoothing width in seconds (Mode A only)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.pws_power"><code class="xref std std-confval docutils literal notranslate"><span class="pre">pws_power</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2.0</span></code></p></td>
+<td><p>If stack_method=pws: power of the weighting (Mode A only)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.wienerfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wienerfilt</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
+<td><p>Apply Wiener filter to daily CCFs before REF stacking (Mode A only). Y/N</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.wiener_mlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wiener_mlen</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">24h</span></code> timedelta</p></td>
+<td><p>Wiener smoothing along date axis (time delta, e.g. 24h)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.wiener_nlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wiener_nlen</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.5s</span></code> timedelta</p></td>
+<td><p>Wiener smoothing along lag-time axis (time delta, e.g. 0.5s)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.tfpws_nscales"><code class="xref std std-confval docutils literal notranslate"><span class="pre">tfpws_nscales</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
+<td><p>Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = tfpws only)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-refstack.wiener_mode"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wiener_mode</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">adaptive</span></code></p></td>
+<td><p>Wiener filter implementation: adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) or scipy (MSNoise 1.x: an even box shifts the output by half a cell, +0.025 s and 15 min with the defaults; zero-padded edges)</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
@@ -202,16 +261,16 @@ distance; the direct waves should line up (<a class="reference internal" href="0
 <li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_03_stacking.html"><span class="doc">Unit 03: stacking, linear and phase-weighted</span></a>,
 <a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Unit 09: rolling references, what they measure</span></a>.</p></li>
 </ul>
-<figure class="align-default" id="id1">
+<figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../_images/reference_fixed_rolling.svg"><img alt="Moving stacks as a row of boxes. Fixed reference: the mean of the stacks between two dates, compared with every stack. Rolling reference -10, -6: the reference of row i is the mean of rows i-10 to i-6." src="../_images/reference_fixed_rolling.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Fixed and rolling reference. A fixed reference gives dv/v(t) up to a
 constant. A rolling reference gives the change against the recent past;
-the <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> steps reconstruct dv/v(t) from it (<a class="reference internal" href="../workflow_dvv/012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a>).</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+the <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> steps reconstruct dv/v(t) from it (<a class="reference internal" href="../workflow_dvv/012_rolling_reference.html#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a>).</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<figure class="align-default" id="id2">
+<figure class="align-default" id="id3">
 <a class="reference internal image-reference" href="../_images/unit_03_stack_snr.png"><img alt="Left: SNR of the stack against the number of traces N for linear, pws and tfpws, log-log. Right: correlation of the stack with the true waveform against N; linear ends highest." src="../_images/unit_03_stack_snr.png" style="width: 100%;" />
 </a>
 <figcaption>
@@ -219,18 +278,18 @@ the <code class="docutils literal notranslate"><span class="pre">*_dvv</span></c
 correlation of its coda with the true waveform (right) against the number
 of traces N. For N = 200: linear SNR 5.8, correlation 0.991; pws SNR 270,
 correlation 0.903. Phase-weighted stacks remove more noise but change the
-waveform that dv/v is measured on.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+waveform that dv/v is measured on.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id3">
+<figure class="align-center" id="id4">
 <div class="graphviz"><object data="../_images/graphviz-a24ffd35f8a3aa4a80212458c30e0d5cc62c11b4.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_refstack.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; rolling reference?; Nothing to write: mark Done, create the dv/v jobs; no new day inside ref_begin…ref_end (REF already written)?; Mark Done (REF unchanged); each component; Linear stack: running sum of the CCFs, 30 days at a time; Read the daily (or per-window) CCFs between ref_begin and ref_end; wienerfilt?; Wiener filter on the CCFs (lag × day); Stack them (stack_method: linear, pws, tfpws); Write the REF; no valid data for any component?; Mark the batch Failed; Mark Done, create the dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><strong>Fixed reference.</strong> The daily CCFs <span class="math notranslate nohighlight">\(d_j\)</span> with
@@ -321,7 +380,7 @@ aggregate step reconstructs dv/v.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 13:43.
+      <span class="lastupdated">Last updated on 2026-12-08 15:23.
       </span></p>
   </div>
 
