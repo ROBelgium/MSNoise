@@ -293,6 +293,7 @@ from deeper changes, which is the point of the wavelet method
 .. footbibliography::
 """
 
+from .core import log as _log
 import time
 
 import numpy as np
@@ -318,7 +319,7 @@ def main(loglevel="INFO"):
         <output_folder>/<full_lineage>/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
     """
     logger = get_logger('msnoise.wavelet_dtt', loglevel, with_pid=True)
-    logger.info('*** Starting: Compute WCT DTT ***')
+    _log.start(logger, 'wavelet_dtt')
 
     # Pre-compute interstation distances once (needed for dynamic lag)
     db = connect()
@@ -359,7 +360,7 @@ def main(loglevel="INFO"):
         step = batch["step"]
         root = params.global_.output_folder
 
-        logger.info(
+        logger.debug(
             f"New WCT DTT Job: pair={pair} n_days={len(days)} lineage={lineage_str}"
         )
 
@@ -405,7 +406,7 @@ def main(loglevel="INFO"):
                 except FileNotFoundError:
                     # normal when wct_compute_dtt=Y: the wavelet step
                     # already wrote the dt/t
-                    logger.info(
+                    logger.debug(
                         f"No WCT file for {pair}/{component}/{mov_stack} "
                         f"(dt/t computed by the wavelet step, or no data)"
                     )
@@ -525,4 +526,4 @@ def main(loglevel="INFO"):
             propagate_downstream(db, batch)
 
     db.close()
-    logger.info('*** Finished: Compute WCT DTT ***')
+    _log.end(logger, 'wavelet_dtt')

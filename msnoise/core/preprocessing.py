@@ -56,7 +56,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     from obspy import Stream as _Stream
     
     if logger is None:
-        logger = get_logger("msnoise.preprocessing", "INFO")
+        logger = get_logger("msnoise.preprocessing")
 
     if not stream:
         return _Stream()
@@ -278,9 +278,7 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
     :rtype: :class:`obspy.core.stream.Stream`
     :return: A Stream object containing all traces.
     """
-    logger = get_logger(logger, loglevel or "INFO",
-                        with_pid=True)
-    logger.debug('*** Starting: preprocessing ***')
+    logger = get_logger(logger)
     datafiles = {}
     output = Stream()
     MULTIPLEX_files = {}
@@ -407,5 +405,5 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
             del files
 
     del MULTIPLEX_files
-    logger.info("Finished preprocessing")
+    logger.debug("Finished preprocessing")
     return output

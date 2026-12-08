@@ -94,6 +94,7 @@ octave) :math:`P_{max}` is about 70 s at 20 Hz and 57 s at 100 Hz
 .. footbibliography::
 """
 
+from .core import log as _log
 import os
 import time
 import traceback
@@ -126,7 +127,7 @@ def main(loglevel="INFO", chunk_size=0):
     marked Failed and the worker continues.
     """
     logger = get_logger(f"msnoise.{CATEGORY}", loglevel, with_pid=True)
-    logger.info("*** Starting: Compute PSD ***")
+    _log.start(logger, 'psd')
 
     db = connect()
     responses = preload_instrument_responses(db, return_format="inventory")
@@ -324,8 +325,8 @@ def main(loglevel="INFO", chunk_size=0):
             logger.debug(f"Marked {len(done_jobs)} PSD job(s) Done")
         if failed_jobs:
             massive_update_job(db, failed_jobs, "F")
-            logger.warning(f"Marked {len(failed_jobs)} PSD job(s) Failed")
+            logger.debug(f"Marked {len(failed_jobs)} PSD job(s) Failed")
         if done_jobs and not params.global_.hpc:
             propagate_downstream(db, batch)
 
-    logger.info("*** Finished: Compute PSD ***")
+    _log.end(logger, 'psd')

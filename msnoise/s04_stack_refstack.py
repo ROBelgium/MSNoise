@@ -148,6 +148,7 @@ dv/v(t): see :ref:`rolling_reference` for what that implies and how the
 aggregate step reconstructs dv/v.
 """
 
+from .core import log as _log
 import glob
 import os
 import time
@@ -169,12 +170,12 @@ def main(loglevel="INFO"):
     """Compute REF stacks for all pending ``refstack`` jobs."""
 
     logger = get_logger("msnoise.refstack", loglevel, with_pid=True)
-    logger.info("*** Starting: Compute REF Stack (refstack) ***")
+    _log.start(logger, 'refstack')
 
     db = connect()
     # flow: ? next batch To do (one pair, a set of days)
     while is_next_job_for_step(db, step_category="refstack"):
-        logger.info("Getting the next refstack job")
+        logger.debug("Getting the next refstack job")
 
         # flow: Claim the batch, mark it In progress
         batch = get_next_lineage_batch(
@@ -200,7 +201,7 @@ def main(loglevel="INFO"):
         step          = batch["step"]
         lineage_str   = batch["lineage_str"]
 
-        logger.info(f"New REFSTACK Job: pair={pair} lineage={lineage_str}")
+        logger.debug(f"New REFSTACK Job: pair={pair} lineage={lineage_str}")
 
         # ── Mode B: rolling — no file to write, just validate data exists ──
         # flow: ? rolling reference?
@@ -281,8 +282,8 @@ def main(loglevel="INFO"):
         _common_cache = {}
         # flow: ? each component
         for components in components_to_compute:
-            logger.info(
-                f"Processing {pair}-{components} REF stack (Mode A, "
+            logger.debug(
+                f"Processing {pair} {components} REF stack (Mode A, "
                 f"ref_begin={params.refstack.ref_begin}, ref_end={params.refstack.ref_end})"
             )
 
@@ -337,7 +338,7 @@ def main(loglevel="INFO"):
                         sta1, sta2, components, taxis, ref_stack.to_dataset(),
                     )
                     logger.info(f"REF stack written (linear, {nrow} windows): "
-                                f"{sta1}:{sta2}-{components}")
+                                f"{sta1}:{sta2} {components}")
                     continue
                 # no per-window file at all: read the daily stacks below
 
@@ -437,6 +438,8 @@ def main(loglevel="INFO"):
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
-        logger.info(
+        logger.debug(
             f"Marked {len(jobs)} refstack job(s) as Done for pair={pair}"
         )
+
+    _log.end(logger, 'refstack')

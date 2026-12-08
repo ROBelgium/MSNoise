@@ -684,6 +684,15 @@ Running
   (the next ``|ref_begin|`` windows, or days for a time span, +1 day).
   Before, only that day was recomputed and the later rows kept the old
   reference until a manual ``msnoise reset``.
+- Logging: one format for every command and worker,
+  ``2026-12-08 21:36:29 INFO    [cc 13716] job cc_1: 2019-06-20, 3 jobs``.
+  The tag is ``main`` for the command and ``<step> <pid>`` for a worker.
+  Every step logs ``start <step>``, one ``job`` line per batch and
+  ``end <step>: N jobs in T s, K failed``. ``-q`` and ``-v`` now apply to
+  every message (``-q`` printed info lines from the job helpers). The job
+  bookkeeping is at DEBUG, per-window lines at TRACE (below DEBUG). Standard
+  ``logging`` replaces logbook (10–17 times cheaper per filtered call); the
+  messages of the core modules are no longer dropped.
 
 New CLI commands
 ~~~~~~~~~~~~~~~~

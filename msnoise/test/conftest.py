@@ -16,23 +16,21 @@ def _fail_on_msnoise_error_logs(request):
         yield
         return
 
-    import logbook
+    import logging
 
     errors = []
 
-    class _Collector(logbook.Handler):
+    class _Collector(logging.Handler):
         def emit(self, record):
-            if record.level >= logbook.ERROR:
-                errors.append(record)
+            errors.append(record)
 
-    handler = _Collector(level=logbook.ERROR)
-    # Note: never popped — get_logger() pushes StreamHandlers on the same
-    # application stack without popping, so pop_application() would assert.
-    # The handler dies with the test process; harmless.
-    handler.push_application()
+    # on the "msnoise" logger: msnoise.core.log.setup() only replaces its
+    # own stream handler, so this one stays for the whole session
+    handler = _Collector(level=logging.ERROR)
+    logging.getLogger("msnoise").addHandler(handler)
     yield
     if errors:
-        msgs = "\n".join(f"[{r.level_name}] {r.message}" for r in errors[:20])
+        msgs = "\n".join(f"[{r.levelname}] {r.getMessage()}" for r in errors[:20])
         pytest.fail(
             f"{len(errors)} ERROR-level msnoise log record(s) during smoke "
             f"tests:\n{msgs}"

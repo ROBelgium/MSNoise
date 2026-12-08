@@ -203,6 +203,7 @@ divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 .. footbibliography::
 """
 
+from .core import log as _log
 import time
 
 import numpy as np
@@ -224,7 +225,7 @@ def main(loglevel="INFO"):
     marked Failed and the worker continues.
     """
     logger = get_logger('msnoise.mwcs', loglevel, with_pid=True)
-    logger.info('*** Starting: Compute MWCS ***')
+    _log.start(logger, 'mwcs')
 
     db = connect()
     logger.debug('Ready to compute')
@@ -254,13 +255,13 @@ def main(loglevel="INFO"):
 
         taxis = get_t_axis(params)
 
-        logger.info(f"New MWCS Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
+        logger.debug(f"New MWCS Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
 
         mov_stacks = params.stack.mov_stack
 
         goal_sampling_rate = params.cc.cc_sampling_rate
 
-        logger.info(
+        logger.debug(
             "There are MWCS jobs for some days to recompute for %s" % pair)
 
         # mwcsid = int(params.ref)
@@ -417,4 +418,4 @@ def main(loglevel="INFO"):
             propagate_downstream(db, batch)
         #     for job in jobs:
         #         update_job(db, job.day, job.pair, 'DTT', 'T')
-    logger.info('*** Finished: Compute MWCS ***')
+    _log.end(logger, 'mwcs')

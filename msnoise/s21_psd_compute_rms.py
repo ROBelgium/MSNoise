@@ -79,6 +79,7 @@ log say so.
 .. footbibliography::
 """
 
+from .core import log as _log
 import time
 import traceback
 
@@ -104,7 +105,7 @@ def main(loglevel="INFO"):
     """
     logger = get_logger(f"msnoise.{CATEGORY}", loglevel, with_pid=True)
     _band_notes = set()   # bands already reported as cut at Nyquist
-    logger.info("*** Starting: Compute PSD RMS ***")
+    _log.start(logger, 'psd_rms')
 
     db = connect()
 
@@ -234,4 +235,4 @@ def main(loglevel="INFO"):
         massive_update_job(db, jobs, "F" if failed else "D")
         logger.debug("Batch done")
 
-    logger.info("*** Finished: Compute PSD RMS ***")
+    _log.end(logger, 'psd_rms')

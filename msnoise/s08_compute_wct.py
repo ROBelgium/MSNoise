@@ -203,6 +203,7 @@ by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 .. footbibliography::
 """
 
+from .core import log as _log
 import ast
 import time
 import numpy as np
@@ -226,7 +227,7 @@ def main(loglevel="INFO"):
     """
     global logger
     logger = get_logger('msnoise.wavelet', loglevel, with_pid=True)
-    logger.info('*** Starting: Compute WCT ***')
+    _log.start(logger, 'wavelet')
 
     db = connect()
 
@@ -253,7 +254,7 @@ def main(loglevel="INFO"):
         failed = False   # an unexpected error in the batch: mark it Failed
         root = params.global_.output_folder
 
-        logger.info(f"New WCT Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
+        logger.debug(f"New WCT Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
 
         taxis = get_t_axis(params)
 
@@ -290,7 +291,7 @@ def main(loglevel="INFO"):
             logger.warning(f"Could not parse wavelet_type {_wt_raw!r}, using Morlet(6)")
             wavelet_type = ("Morlet", 6.)
 
-        logger.info(f"WCT params: freqmin={freqmin} freqmax={freqmax} "
+        logger.debug(f"WCT params: freqmin={freqmin} freqmax={freqmax} "
                     f"ns={ns} octave nt={nt} vpo={vpo}")
 
         # ── Fused mode: resolve all downstream wavelet_dtt configs ───────────
@@ -311,7 +312,7 @@ def main(loglevel="INFO"):
                         "will fall back to storing WCT files."
                     )
             if dtt_configs:
-                logger.info(
+                logger.debug(
                     f"Fused mode: computing DTT inline for "
                     f"{[d[0].step_name for d in dtt_configs]}"
                 )
@@ -652,4 +653,4 @@ def main(loglevel="INFO"):
             propagate_downstream(db, batch)
 
     db.close()
-    logger.info('*** Finished: Compute WCT ***')
+    _log.end(logger, 'wavelet')
