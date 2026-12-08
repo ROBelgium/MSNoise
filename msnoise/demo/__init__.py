@@ -189,23 +189,23 @@ Unit 05: MWCS and dt/t
    Delays per MWCS window (blue: used, grey: rejected) and the two dt/t
    fits. Truth: dv/v = +0.2 %, clock error 0.05 s.
 
-The fit with an intercept gives m = −0.00175 ± 0.00024 (dv/v = +0.18 %) and
-a = 0.045 ± 0.006 s. The line through the origin cannot hold the clock
-error: m0 = −0.00229 ± 0.00097.
+The fit with an intercept gives m = −0.00178 ± 0.00024 (dv/v = +0.18 %) and
+a = 0.052 ± 0.006 s. The line through the origin cannot hold the clock
+error: m0 = −0.00277 ± 0.00097.
 
 .. figure:: /.static/benchmarks/unit_05_low_snr.png
    :width: 75%
    :alt: Recovered over true dv/v against SNR for four cases; three stay
          near 1, the MSNoise 1.x settings with an 80-second lag window fall
-         to 0.46 at SNR 0.7.
+         to 0.58 at SNR 0.7.
 
    Recovered over true dv/v against the SNR in the lag window, 40
    realisations per SNR, with a 30-s and an 80-s lag window.
 
-With the defaults the ratio stays between 0.91 and 1.03 down to SNR 0.7.
+With the defaults the ratio stays between 0.89 and 1.03 down to SNR 0.7.
 With the settings of MSNoise 1.x (``mwcs_coh_smoothing = 0``,
 ``mwcs_delay = unwrap``, ``dtt_fit = ls``) and the 80-s window it falls to
-0.80 at SNR 1 and 0.46 at SNR 0.7: windows of pure noise pass the coherence
+0.85 at SNR 1 and 0.58 at SNR 0.7: windows of pure noise pass the coherence
 threshold and pull the fit towards zero. :doc:`notebooks/nb_unit_05_mwcs`
 
 Unit 06: stretching
@@ -216,14 +216,14 @@ Unit 06: stretching
    :alt: Left: reference and current CCF, zero outside the coda window.
          Right: correlation against trial dv/v, a broad peak near 0.2 %.
 
-   Left: reference and current CCF after the coda mask (15 to 45 s, both
+   Left: reference and current CCF after the coda mask (10 to 40 s, both
    sides). Right: correlation with the stretched references against the
    trial dv/v; the orange band is ± ``Error``.
 
-Truth +0.2 %; measured +0.182 ± 0.026 %, ``Coeff`` 0.973. The peak is about
+Truth +0.2 %; measured +0.190 ± 0.030 %, ``Coeff`` 0.972. The peak is about
 1 % wide: that is the resolution of the grid search, not the uncertainty.
-With noise the slope stays between 0.93 and 1.11 down to SNR 0.7, and the
-median ``Error`` is 1.2 to 1.7 times the actual scatter.
+With noise the slope stays between 0.94 and 1.03 down to SNR 0.7, and the
+median ``Error`` is 1.2 to 1.9 times the actual scatter.
 :doc:`notebooks/nb_unit_06_stretching`
 
 Unit 07: wavelet coherence
@@ -242,8 +242,8 @@ Unit 07: wavelet coherence
    (solid) and lasts :confval:`wavelet_dtt.wct_codacycles` periods
    (dashed).
 
-Truth +0.2 % at every frequency; the band mean is +0.140 % and the median
-+0.172 %. With noise the slope drops to 0.85 at SNR 2 and 0.77 at SNR 1.
+Truth +0.2 % at every frequency; the band mean is +0.175 % and the median
++0.190 %. With noise the slope drops to 0.85 at SNR 2 and 0.79 at SNR 1.
 
 .. figure:: /.static/benchmarks/unit_07_dvv_per_frequency.png
    :width: 75%
@@ -348,8 +348,8 @@ Unit 99: the whole workflow
    Top: fixed reference. Bottom: rolling reference (``-10``, ``-6``).
    Left: 1-day stacks. Right: 5-day stacks.
 
-With the fixed reference and 5-day stacks the slopes are 0.895 (MWCS), 0.966
-(stretching) and 1.048 (WCT), with correlations of 0.986 or more. With the
+With the fixed reference and 5-day stacks the slopes are 0.871 (MWCS), 0.985
+(stretching) and 1.048 (WCT), with correlations of 0.984 or more. With the
 rolling reference the first 6 days have no measurement, and the first
 reconstructed values are the least constrained.
 :doc:`notebooks/nb_unit_99_end_to_end`
@@ -359,7 +359,7 @@ What we learnt from them
 
 - dv/v signs and units agree across the three methods (Units 05 to 08).
 - At low SNR, stretching keeps its amplitude. WCT is pulled towards zero
-  (slope 0.77 at SNR 1, Unit 07). MWCS stays near 1 down to SNR 2; below,
+  (slope 0.79 at SNR 1, Unit 07). MWCS stays near 1 down to SNR 2; below,
   it depends on the waveform: 0.96 at SNR 1 on the synthetic coda of Unit
   05, 1.18 with a large scatter on the real reference of Unit 08. Stack
   long enough.
