@@ -307,3 +307,32 @@ def test_stretch_mat_coda_only_identical():
         part, d2 = stretch_mat_creation(x, 0.02, 201, keep=keep)
         np.testing.assert_array_equal(full, part)
         np.testing.assert_array_equal(d1, d2)
+
+
+@pytest.mark.parametrize("band,wlen,decay", [((0.5, 2.0), 12.0, 5.0),
+                                             ((0.1, 1.0), 12.0, 5.0)])
+def test_mwcs_effective_lags_remove_window_centre_bias(band, wlen, decay):
+    """In a coda decaying fast, the energy of a window sits before its
+    centre: dt/t fitted at the window centres underestimates dv/v (here
+    0.95), at the effective lags it does not (noise free)."""
+    from msnoise.core.compute import mwcs_windows
+    from msnoise.demo import synth
+    fs, start, width, dvv = 20.0, 10.0 if band[0] > 0.2 else 20.0, 30.0, 0.05
+    tax = synth.lag_axis(maxlag=start + width + 2 * wlen, fs=fs)
+    rec = {False: [], True: []}
+    for s in range(4):
+        g = synth.greens_function(tax, band=band, distance=10.0, velocity=2.0,
+                                  decay=decay, seed=s)
+        cur = synth.stretch(g, tax, dvv)
+        for eff in (False, True):
+            t, M, E, C = mwcs_windows(cur, g, band[0], band[1], fs, tax[0], wlen,
+                                      2.0, effective_time=eff)
+            # same windows for both (selected on the centres)
+            tc = tax[0] + (np.arange(t.size) * 40 + (wlen * fs - 1) / 2) / fs
+            sel = ((np.abs(tc) >= start + wlen / 2)
+                   & (np.abs(tc) <= start + width - wlen / 2) & np.isfinite(M[0]))
+            w2 = 1 / E[0][sel] ** 2
+            m = np.sum(w2 * t[sel] * M[0][sel]) / np.sum(w2 * t[sel] ** 2)
+            rec[eff].append(-m * 100 / dvv)
+    assert np.mean(rec[False]) < 0.97
+    assert np.mean(rec[True]) == pytest.approx(1.0, abs=0.005)

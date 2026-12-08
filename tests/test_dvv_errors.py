@@ -258,3 +258,53 @@ def test_mwcs_dtt_intercept_errors_match_scatter(stacks):
     for k in ("m", "m0"):
         ratio = np.nanmean(f["e" + k] ** 2) / np.nanvar(f[k])
         assert 0.7 < ratio < 1.4, (k, ratio)        # m 1.02, m0 1.00
+
+
+@pytest.fixture(scope="module")
+def stacks_lf():
+    """0.1-1 Hz, 12-s windows (defaults), SNR 1 and 2, 150 realisations."""
+    band, fs, start, width = (0.1, 1.0), 20.0, 10.0, 30.0
+    tax = synth.lag_axis(maxlag=start + width + 12.0, fs=fs)
+    g = synth.greens_function(tax, band=band, distance=10.0, velocity=2.0,
+                              decay=20.0, seed=0)
+    out = {}
+    for snr in (1.0, 2.0):
+        out[snr] = np.array([synth.add_noise(g, tax, snr, band=band,
+                                             window=(start, start + width),
+                                             seed=int(1000 * snr) + k)
+                             for k in range(150)])
+    return g, tax, out
+
+
+def test_mwcs_window_errors_rms_snr2(stacks_lf):
+    """Window errors (EM) against the scatter of the delays (std, not a
+    robust spread), coherent windows, 0.1-1 Hz, SNR 2: about 1."""
+    from msnoise.core.compute import mwcs_windows
+    g, tax, curs = stacks_lf
+    t, M, E, C = mwcs_windows(curs[2.0], g, 0.1, 1.0, 20.0, tax[0], 12.0, 2.0,
+                              effective_time=False)
+    sel = np.flatnonzero((np.abs(t) >= 16) & (np.abs(t) <= 34))
+    M, E = M[:, sel], E[:, sel]
+    keep = C[:, sel] >= 0.65
+    M, E = np.where(keep, M, np.nan), np.where(keep, E, np.nan)
+    r = np.sqrt(np.nanmean(E ** 2, 0) / np.nanvar(M, 0))
+    assert 0.85 < np.median(r) < 1.25
+
+
+@pytest.mark.parametrize("snr", [1.0, 2.0])
+def test_mwcs_dtt_errors_rms_low_frequency(stacks_lf, snr):
+    """dt/t errors with and without intercept, step defaults (Huber,
+    mincoh 0.65, error limit 0.2 cycle, phase test), 0.1-1 Hz: rms of the
+    errors / std of the estimates 0.9-1.2 at SNR 1 and 2 (the median error
+    is lower at SNR 1: skewed errors)."""
+    from msnoise.core.compute import mwcs_dtt_fit, mwcs_windows
+    g, tax, curs = stacks_lf
+    t, M, E, C, gd = mwcs_windows(curs[snr], g, 0.1, 1.0, 20.0, tax[0], 12.0, 2.0,
+                                  return_gamma=True)
+    f = mwcs_dtt_fit(M, E, C, t, 10.0, 30.0, 12.0, mincoh=0.65,
+                     maxerr=0.2 / 0.55, maxdtt=0.02, gamma=gd)
+    for k in ("m0", "m"):
+        ok = np.isfinite(f[k])
+        assert ok.mean() > 0.9
+        ratio = np.sqrt(np.mean(f["e" + k][ok] ** 2)) / np.std(f[k][ok])
+        assert 0.8 < ratio < 1.4, (k, ratio)
