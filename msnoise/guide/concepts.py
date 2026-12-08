@@ -339,8 +339,9 @@ its PSD window.
 ``*_sides``; autocorrelations use the positive lags only, their two sides
 being the same samples). ``start`` is ``*_minlag`` (``*_lag = static``) or, by
 default, ``*_minlag`` after the direct wave: interstation distance /
-``*_v`` + ``*_minlag`` (``dynamic``; autocorrelations start at
-``*_minlag``). MWCS uses the windows lying entirely in that range; WCT
+``*_v`` + ``*_minlag`` (``dynamic``; ``*_minlag`` is 0 by default).
+Single-station pairs (autocorrelations and cross-components of one station)
+start at ``*_ac_minlag`` (5 s by default) in both modes. MWCS uses the windows lying entirely in that range; WCT
 starts each frequency one period later, so that its wavelet lies in the
 coda.
 

@@ -9,6 +9,10 @@ default parameters unless given, to compare methods on the same input
 - :func:`wct` — ``wavelet`` + ``wavelet_dtt``, averaged over the band (as the
   aggregation step with ``dvv_freq_agg=mean``).
 
+``distance`` (km) places the lag window as in the steps: distance /
+``*_v`` + ``*_minlag`` for a station pair; ``distance = 0`` is a
+single-station pair (window from ``*_ac_minlag``).
+
 ``whiten=True`` whitens both traces first, as ``*_whiten=Y`` does in the
 steps (:func:`msnoise.core.signal.whiten_ccf`, band = method band).
 """
@@ -45,7 +49,8 @@ def mwcs(ref, cur, taxis, distance=0.0, whiten=False, mwcs_params=None,
     o = _mwcs(cur, ref, pm.freqmin, pm.freqmax, fs, taxis[0], pm.mwcs_wlen,
               pm.mwcs_step, coh_smoothing=pm.mwcs_coh_smoothing,
               delay=pm.mwcs_delay)
-    start = coda_lag_start(pd_.dtt_lag, pd_.dtt_minlag, pd_.dtt_v, distance)
+    start = coda_lag_start(pd_.dtt_lag, pd_.dtt_minlag, pd_.dtt_v, distance,
+                           single=not distance, ac_minlag=pd_.dtt_ac_minlag)
     f = mwcs_dtt_fit(o[None, :, 1], o[None, :, 2], o[None, :, 3], o[:, 0],
                      start=start, width=pd_.dtt_width, wlen=pm.mwcs_wlen,
                      sides=pd_.dtt_sides, mincoh=pd_.dtt_mincoh,
@@ -71,7 +76,8 @@ def stretching(ref, cur, taxis, distance=0.0, whiten=False, params=None,
         ref = _whiten(ref, taxis, band, p.stretching_whiten_smooth)
         cur = _whiten(cur, taxis, band, p.stretching_whiten_smooth)
     start = coda_lag_start(p.stretching_lag, p.stretching_minlag, p.stretching_v,
-                           distance)
+                           distance, single=not distance,
+                           ac_minlag=p.stretching_ac_minlag)
     stop = start + p.stretching_width
     ref = np.asarray(ref, float)
     key = (ref.tobytes(), p.stretching_max, p.stretching_nsteps, start, stop,
@@ -111,5 +117,6 @@ def wct(ref, cur, taxis, distance=0.0, whiten=False, params=None,
         ref, cur, fs, float(pw.wct_ns_octaves), float(pw.wct_nt), int(pw.wct_vpo),
         pw.wct_freqmin, pw.wct_freqmax, ("Morlet", 6.0), return_kappa=True)
     dtt, _, _, _ = compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, pdt,
-                                         dist=distance, kappa=kappa)
+                                         dist=distance, kappa=kappa,
+                                         single_station=not distance)
     return -np.nanmean(dtt) * 100
