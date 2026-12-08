@@ -213,6 +213,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
             continue
 
         jobs        = batch["jobs"]
+        failed      = False   # a dv/v file could not be written: mark Failed
         params      = batch["params"]
         step        = batch["step"]
         lineage_str = batch["lineage_str"]
@@ -327,8 +328,12 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                             f"Failed saving dvv_{pt}_{comp} "
                             f"mov_stack={mov_stack}: {e}"
                         )
+                        failed = True
 
-        # flow: Mark Done
+        # flow: Mark Done (Failed if a file could not be written)
+        if failed:
+            massive_update_job(db, jobs, "F")
+            continue
         massive_update_job(db, jobs, "D")
 
     logger.info(f"*** Finished: {step_category} ***")
