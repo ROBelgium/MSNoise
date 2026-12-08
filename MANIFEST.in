@@ -10,3 +10,6 @@ recursive-include msnoise/config *.csv
 include msnoise/_version.py
 recursive-include msnoise/demo *.nc
 
+
+global-exclude *.py[cod]
+prune **/__pycache__
