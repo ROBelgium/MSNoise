@@ -165,6 +165,28 @@ R^2 = \frac{|W_{RC}|^2}{\langle |W_R|^2\rangle\,\langle |W_C|^2\rangle},
 <p><span class="math notranslate nohighlight">\(\delta t\)</span> is known modulo one period <span class="math notranslate nohighlight">\(1/f\)</span>: it wraps at
 <span class="math notranslate nohighlight">\(\pm 1/(2f)\)</span>.</p>
 </section>
+<section id="phase-to-delay-the-frequency-of-the-signal">
+<h2>Phase to delay: the frequency of the signal<a class="headerlink" href="#phase-to-delay-the-frequency-of-the-signal" title="Link to this heading"></a></h2>
+<p><span class="math notranslate nohighlight">\(\arg W_{RC} / 2\pi f\)</span> uses the nominal frequency of the scale. The
+signal under the wavelet is not at that frequency: near the band edges its
+spectrum is tilted, and the time smoothing weights the lags by the power,
+which decays along the coda. The reference is therefore measured against
+itself stretched by <span class="math notranslate nohighlight">\(10^{-4}\)</span>; the ratio of the true to the measured
+delay, <span class="math notranslate nohighlight">\(\kappa(f, t)\)</span> (<code class="docutils literal notranslate"><span class="pre">KAPPA</span></code> in the WCT files), gives the
+effective lag <span class="math notranslate nohighlight">\(t/\kappa\)</span> that the fit uses (<a class="reference internal" href="workflow_dvv/010_compute_wct.html#step-wct"><span class="std std-ref">Wavelet coherence: delays per frequency</span></a>).
+Noise-free synthetics, dv/v 0.05 and 0.3 % (exact band-limited stretch,
+4 references):</p>
+<ul class="simple">
+<li><p>nominal frequency: 0.91–0.93 of the true dv/v at the top of the 0.1–1,
+0.5–2 and 2–8 Hz bands; at the bottom 1.02–1.08 (0.5–2, 2–8 Hz) or
+0.90–0.96 (0.1–1 Hz, where the decay of the coda weighs more);</p></li>
+<li><p>with <span class="math notranslate nohighlight">\(\kappa\)</span>: 0.98–1.03 at every frequency of these bands and of
+0.2–6 Hz, except 0.96–0.98 at 0.10–0.13 Hz (a 50-s window holds 5
+periods).</p></li>
+</ul>
+<p>The calibration is per reference: it follows the spectrum of the reference,
+not that of each current trace.</p>
+</section>
 <section id="why-a-straight-line-fails">
 <h2>Why a straight line fails<a class="headerlink" href="#why-a-straight-line-fails" title="Link to this heading"></a></h2>
 <p>A dv/v delays the lag <span class="math notranslate nohighlight">\(t\)</span> by <span class="math notranslate nohighlight">\(-\frac{dv}{v}\,t\)</span>. Once
@@ -221,7 +243,11 @@ Morlet wavelet (<span class="math notranslate nohighlight">\(\omega_0 = 6\)</spa
 <div class="math notranslate nohighlight">
 \[N_f = \frac{\ln(f_{max}/f_{min})}{\sqrt{0.46^2 + (n_s \ln 2)^2}}\]</div>
 <p>independent frequencies, which sets the error of the band average
-(<a class="reference internal" href="methods_errors.html#methods-errors"><span class="std std-ref">Error bars</span></a>). A dv/v that varies with frequency (depth) is
+(<a class="reference internal" href="methods_errors.html#methods-errors"><span class="std std-ref">Error bars</span></a>). It depends on the band and the smoothing, not on
+the grid (<a class="reference internal" href="config_reference.html#confval-wavelet.wct_vpo"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_vpo</span></code></a>). Monte Carlo, 0.1–1 Hz, SNR 3: rms
+band error / scatter of the band mean 1.00, 0.96, 0.97, 1.00 and 1.12 for
+<span class="math notranslate nohighlight">\(n_s\)</span> = 0, 0.3, 0.6, 1 and 1.5 octaves, the same at 8 and 12 voices
+per octave. Without the <span class="math notranslate nohighlight">\(n_s\)</span> term it would be 0.75 at 1 octave. A dv/v that varies with frequency (depth) is
 resolved over about one independent frequency (0.66 octave at the
 defaults).</p>
 <div class="docutils container" id="id5">
@@ -256,7 +282,7 @@ defaults).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:47.
+      <span class="lastupdated">Last updated on 2026-12-08 22:41.
       </span></p>
   </div>
 

@@ -49,6 +49,8 @@ from msnoise.demo import project
 warnings.simplefilter("ignore")
 work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_clustering"))
 START, END = "2019-06-20", "2019-07-20"
+from msnoise.demo.data import RIDGECREST, fetch_ridgecrest
+
 STATIONS = RIDGECREST
 EVENTS = {"M6.4": "2019-07-04 17:33", "M7.1": "2019-07-06 03:19"}
 
@@ -59,7 +61,6 @@ r"""
 
 # %%
 from obspy import UTCDateTime
-from msnoise.demo.data import RIDGECREST, fetch_ridgecrest
 
 sds = fetch_ridgecrest(START, END)   # SCEDC, cached after the first run
 print("archive:", sds)

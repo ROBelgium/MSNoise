@@ -146,277 +146,104 @@
              
   <section id="Reproducible-paper:-Lecocq-et-al.-(2014),-UnderVolc">
 <h1>Reproducible paper: Lecocq et al. (2014), UnderVolc<a class="headerlink" href="#Reproducible-paper:-Lecocq-et-al.-(2014),-UnderVolc" title="Link to this heading"></a></h1>
-<p>This notebook reproduces figures from:</p>
-<blockquote>
-<div><p>Lecocq, T., Caudron, C., &amp; Brenguier, F. (2014). MSNoise, a Python Package for Monitoring Seismic Velocity Changes Using Ambient Seismic Noise. <em>Seismological Research Letters</em>, 85(3), 715–726. <a class="reference external" href="https://doi.org/10.1785/0220130073">https://doi.org/10.1785/0220130073</a></p>
-</div></blockquote>
-<p>It uses the MSNoise Reproducible Papers (MRP) registry to download pre-computed results at the <code class="docutils literal notranslate"><span class="pre">stack</span></code> and <code class="docutils literal notranslate"><span class="pre">dvv</span></code> levels, so no data download or pipeline run is needed. The stack level is about 7.8 GB: this notebook is not run when the documentation is built (figures from a local run).</p>
-<p><strong>Sections</strong></p>
-<ol class="arabic simple">
-<li><p>Load the paper via MRP</p></li>
-<li><p>Reference stack: distance plot</p></li>
-<li><p>Moving stack: interferogram (one pair)</p></li>
-<li><p>DVV: all mov_stack results from <code class="docutils literal notranslate"><span class="pre">mwcs_dtt_dvv</span></code></p></li>
-</ol>
-<section id="0.-Imports">
-<h2>0. Imports<a class="headerlink" href="#0.-Imports" title="Link to this heading"></a></h2>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+<p>Lecocq, T., Caudron, C. and Brenguier, F. (2014). MSNoise, a Python package for monitoring seismic velocity changes using ambient seismic noise. <em>Seismological Research Letters</em>, 85(3), 715–726, <a class="reference external" href="https://doi.org/10.1785/0220130073">doi:10.1785/0220130073</a>.</p>
+<p>The dv/v of the UnderVolc network (Piton de la Fournaise, YA, ZZ pairs) was recomputed with MSNoise 2.0 and published in the MSNoise Reproducible Papers registry (MRP). This notebook downloads its <code class="docutils literal notranslate"><span class="pre">dvv</span></code> level (4 MB, cached) and plots the network dv/v for every moving stack. The stacks behind it (7.8 GB) are the <code class="docutils literal notranslate"><span class="pre">stack</span></code> level; reading a stack level is shown on a smaller paper in <a class="reference internal" href="nb_mrp_analysis.html"><span class="doc">Reading results</span></a>.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
 </div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
-import yaml
-from pathlib import Path
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
-from msnoise.papers import MRP
-from msnoise.core.stations import distance_from_coords
-</pre></div>
-</div>
-</div>
-</section>
-<section id="1.-Load-paper-from-MRP-registry">
-<h2>1. Load paper from MRP registry<a class="headerlink" href="#1.-Load-paper-from-MRP-registry" title="Link to this heading"></a></h2>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>mrp = MRP()
-p = mrp.get_paper("2014_Lecocq_MSNoiseUndervolc")
-p.info()
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.dates</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mdates</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
+
+<span class="n">local</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_PROJECT"</span><span class="p">)</span>     <span class="c1"># a project folder, to test offline</span>
+<span class="k">if</span> <span class="n">local</span><span class="p">:</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">from_project_dir</span><span class="p">(</span><span class="n">local</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.papers</span><span class="w"> </span><span class="kn">import</span> <span class="n">MRP</span>
+    <span class="n">paper</span> <span class="o">=</span> <span class="n">MRP</span><span class="p">()</span><span class="o">.</span><span class="n">get_paper</span><span class="p">(</span><span class="s2">"2014_Lecocq_MSNoiseUndervolc"</span><span class="p">)</span>
+    <span class="n">paper</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">paper</span><span class="o">.</span><span class="n">get_project</span><span class="p">(</span><span class="s2">"dvv"</span><span class="p">)</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"mwcs_dtt_dvv"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">dvv</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">get_dvv</span><span class="p">(</span><span class="n">pair_type</span><span class="o">=</span><span class="s2">"CC"</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="s2">"ZZ"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"/"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">lineage_names</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"moving stacks:"</span><span class="p">,</span> <span class="p">[</span><span class="n">k</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">dvv</span><span class="p">)])</span>
 </pre></div>
 </div>
 </div>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Paper:   2014_Lecocq_MSNoiseUndervolc
+  journal_abbrev: SRL
+  region: Piton de la Fournaise, La Réunion
+  network: YA
+  short_description: Foundation of MSNoise, CC-ZZ only
+  msnoise_version_min: 2.0.0
+  levels_available: [&#39;stack&#39;, &#39;dvv&#39;]
+  data_open: True
+  uses_msnoise: True
+  validated: True
+  bundle_levels_available: [&#39;stack&#39;, &#39;dvv&#39;]
+Downloading level=&#39;dvv&#39;: ftp://ftp-as.oma.be/dist/astro/Lecocq.T/MRP/2014_Lecocq_MSNoiseUndervolc/level_dvv.tar.zst …
+    0%  0.0 / 3.6 MB
+   10%  0.4 / 3.6 MB
+   20%  0.7 / 3.6 MB
+   30%  1.1 / 3.6 MB
+   40%  1.4 / 3.6 MB
+   50%  1.8 / 3.6 MB
+   60%  2.1 / 3.6 MB
+   70%  2.5 / 3.6 MB
+   80%  2.8 / 3.6 MB
+   90%  3.2 / 3.6 MB
+  100%  3.6 / 3.6 MB
+preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1/mwcs_dtt_dvv_1
+moving stacks: [(&#39;10D&#39;, &#39;1D&#39;), (&#39;1D&#39;, &#39;1D&#39;), (&#39;2D&#39;, &#39;1D&#39;), (&#39;30D&#39;, &#39;1D&#39;), (&#39;5D&#39;, &#39;1D&#39;)]
+</pre></div></div>
+</div>
+<section id="Network-dv/v">
+<h2>Network dv/v<a class="headerlink" href="#Network-dv/v" title="Link to this heading"></a></h2>
+<p>Median over the station pairs, for each moving stack, with the 5–95 % range of the pairs for the longest one. The paper’s result: an increase of dv/v from late 2009 to mid 2010, a decrease in the weeks before the October 2010 eruption, then a recovery (about 0.3 % peak to peak).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
 </pre></div>
 </div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># Download stack level (refstack + stack CCFs, ~7.8 GB cached after first run)
-stack = p.get_project("stack")
-
-# List available results
-ref_results = stack.list("refstack")
-stack_results = stack.list("stack")
-print("refstack results:", ref_results)
-print("stack results   :", stack_results)
-</pre></div>
-</div>
-</div>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>s_ref   = ref_results[0]
-s_stack = stack_results[0]
-</pre></div>
-</div>
-</div>
-</section>
-<section id="2.-Reference-stack:-distance-plot">
-<h2>2. Reference stack: distance plot<a class="headerlink" href="#2.-Reference-stack:-distance-plot" title="Link to this heading"></a></h2>
-<p>All ZZ inter-station reference CCFs sorted by interstation distance.</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># Helper: load station coordinates from project.yaml
-def _station_coords(result):
-    """Walk up from output_folder until project.yaml is found."""
-    search = Path(result.output_folder)
-    for candidate in [search, *search.parents]:
-        p = candidate / "project.yaml"
-        if p.exists():
-            with open(p) as fh:
-                doc = yaml.safe_load(fh)
-            return {f"{s['net']}.{s['sta']}": s for s in doc.get("stations", [])}
-    raise FileNotFoundError("project.yaml not found")
-
-
-def pair_dist(pair, coords):
-    a, b = pair.split(":")
-    ka = ".".join(a.split(".")[:2])
-    kb = ".".join(b.split(".")[:2])
-    sa, sb = coords[ka], coords[kb]
-    return distance_from_coords(
-        sa["X"], sa["Y"], sb["X"], sb["Y"], sa.get("coordinates", "DEG")
-    )
-
-
-def plot_distance(result, r, comp="ZZ", scale=0.8, maxlag=30,
-                  color_pos="steelblue", color_neg="tomato", ax=None):
-    """Wiggle distance plot from get_ref() or get_ccf() output dict."""
-    coords = _station_coords(result)
-    taxis  = list(r.values())[0].coords["taxis"].values
-    mask   = np.abs(taxis) &lt;= maxlag
-    t      = taxis[mask]
-
-    rows = []
-    for (pair, c), da in r.items():
-        if c != comp:
-            continue
-        try:
-            d = pair_dist(pair, coords)
-        except KeyError:
-            continue
-        rows.append((d, pair, da.values[mask]))
-    rows.sort()
-
-    if not rows:
-        raise ValueError(f"No pairs found for comp={comp!r}")
-
-    dists = [d for d, _, _ in rows]
-    dy    = (max(dists) - min(dists)) / max(len(rows) - 1, 1)
-
-    if ax is None:
-        fig, ax = plt.subplots(figsize=(9, 7))
-    else:
-        fig = ax.figure
-
-    for dist, pair, tr in rows:
-        norm = np.nanmax(np.abs(tr)) or 1.0
-        w    = tr / norm * dy * scale
-        ax.plot(t, w + dist, "k", lw=0.5, alpha=0.8)
-        ax.fill_between(t, dist, w + dist, where=w &gt; 0,
-                        color=color_pos, alpha=0.6, interpolate=True)
-        ax.fill_between(t, dist, w + dist, where=w &lt; 0,
-                        color=color_neg, alpha=0.4, interpolate=True)
-
-    ax.axvline(0, color="k", lw=0.8, ls="--", alpha=0.3)
-    ax.set_xlabel("Lag (s)")
-    ax.set_ylabel("Distance (km)")
-    ax.set_xlim(t[0], t[-1])
-    plt.tight_layout()
-    return fig, ax
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">dvv</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">k</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]))</span>
+<span class="n">colors</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">viridis</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.85</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)))</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridspec_kw</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">height_ratios</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">colors</span><span class="p">):</span>
+    <span class="n">ds</span> <span class="o">=</span> <span class="n">dvv</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dvv_unit"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"percent"</span> <span class="k">else</span> <span class="mf">100.0</span>
+    <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"median"</span><span class="p">]</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">c</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"n_pairs"</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">c</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">ds</span> <span class="o">=</span> <span class="n">dvv</span><span class="p">[</span><span class="n">keys</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+<span class="n">k</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dvv_unit"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"percent"</span> <span class="k">else</span> <span class="mf">100.0</span>
+<span class="k">if</span> <span class="s2">"q05"</span> <span class="ow">in</span> <span class="n">ds</span> <span class="ow">and</span> <span class="s2">"q95"</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
+    <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"q05"</span><span class="p">]</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"q95"</span><span class="p">]</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"dv/v (%)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"UnderVolc, network dv/v (MWCS), MSNoise 2.0"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"moving stack"</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">),</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"pairs"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">DateFormatter</span><span class="p">(</span><span class="s2">"%Y-%m"</span><span class="p">))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
 </div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>r_ref = s_ref.get_ref()
-fig, ax = plot_distance(s_ref, r_ref, comp="ZZ", maxlag=30, scale=0.8)
-ax.set_title("Reference stacks: ZZ (2014 Lecocq / UnderVolc)")
-plt.show()
-</pre></div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_mrp_2014_lecocq_3_0.png" src="../_images/notebooks_nb_mrp_2014_lecocq_3_0.png" />
 </div>
 </div>
-</section>
-<section id="3.-Moving-stack:-interferogram">
-<h2>3. Moving stack: interferogram<a class="headerlink" href="#3.-Moving-stack:-interferogram" title="Link to this heading"></a></h2>
-<p>Daily 30-day rolling CCF for one pair, plotted as an image (time × lag).</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># Pick the pair with the best SNR (longest baseline visible in distance plot)
-PAIR     = "YA.UV05.00:YA.UV10.00"
-COMP     = "ZZ"
-MOV      = ("30D", "1D")
-MAXLAG   = 15.0
-
-r_ccf = s_stack.get_ccf(PAIR, COMP, MOV)
-
-taxis = r_ccf.coords["taxis"].values
-times = r_ccf.coords["times"].values
-mask  = np.abs(taxis) &lt;= MAXLAG
-t     = taxis[mask]
-
-mat = r_ccf.values[:, mask]          # (n_days, n_lag)
-# Normalise each row for display
-norms = np.nanmax(np.abs(mat), axis=1, keepdims=True)
-norms[norms == 0] = 1.0
-mat_n = mat / norms
-
-fig, ax = plt.subplots(figsize=(12, 6))
-im = ax.imshow(
-    mat_n.T,
-    aspect="auto",
-    origin="lower",
-    extent=[mdates.date2num(times[0].astype("M8[ms]").astype(object)),
-            mdates.date2num(times[-1].astype("M8[ms]").astype(object)),
-            t[0], t[-1]],
-    cmap="seismic",
-    vmin=-1, vmax=1,
-    interpolation="nearest",
-)
-ax.xaxis_date()
-ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
-fig.autofmt_xdate()
-ax.set_ylabel("Lag (s)")
-ax.set_title(f"Moving stack {MOV}: {PAIR} {COMP}")
-plt.colorbar(im, ax=ax, label="Norm. amplitude")
-plt.tight_layout()
-plt.show()
-</pre></div>
-</div>
-</div>
-</section>
-<section id="4.-DVV:-all-mwcs_dtt_dvv-mov_stack-results">
-<h2>4. DVV: all <code class="docutils literal notranslate"><span class="pre">mwcs_dtt_dvv</span></code> mov_stack results<a class="headerlink" href="#4.-DVV:-all-mwcs_dtt_dvv-mov_stack-results" title="Link to this heading"></a></h2>
-<p>Download the <code class="docutils literal notranslate"><span class="pre">dvv</span></code> level (small, ~300 MB) and plot aggregate dv/v for every available moving stack on the same axes.</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>dvv_proj = p.get_project("dvv")
-dvv_results = dvv_proj.list("mwcs_dtt_dvv")
-print("mwcs_dtt_dvv results:", dvv_results)
-</pre></div>
-</div>
-</div>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>d = dvv_results[0]
-dvv_all = d.get_dvv(pair_type="CC", components="ZZ")   # {(pair_type, mov_stack): Dataset}
-print("Available keys:", list(dvv_all.keys()))
-</pre></div>
-</div>
-</div>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>fig, axes = plt.subplots(2, 1, figsize=(13, 8), sharex=True)
-ax_dvv, ax_coh = axes
-
-CMAP = plt.cm.viridis
-keys = sorted(dvv_all.keys(), key=lambda k: k[-1][0])   # last element is mov_stack tuple
-colors = CMAP(np.linspace(0.15, 0.85, len(keys)))
-
-for key, ds, color in zip(keys, [dvv_all[k] for k in keys], colors):
-    ms = key[-1]   # mov_stack tuple is always the last element
-    label = f"{ms[0]}/{ms[1]}"
-    times = ds["times"].values.astype("M8[ms]").astype(object)
-
-    to_pct = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
-    dvv  = ds["mean"].values * to_pct
-    err  = ds["std"].values * to_pct
-
-    ax_dvv.plot(times, dvv, color=color, lw=1.2, label=label)
-    ax_dvv.fill_between(times, dvv - err, dvv + err,
-                        color=color, alpha=0.15)
-
-    if "n_pairs" in ds:
-        ax_coh.plot(times, ds["n_pairs"].values, color=color, lw=1.0)
-
-ax_dvv.axhline(0, color="k", lw=0.6, ls="--", alpha=0.4)
-ax_dvv.set_ylabel("dv/v (%)")
-ax_dvv.legend(title="mov_stack", ncol=3, fontsize=8)
-ax_dvv.set_title("dv/v: mwcs_dtt_dvv ZZ ALL pairs (2014 Lecocq / UnderVolc)")
-
-ax_coh.set_ylabel("N pairs")
-ax_coh.set_xlabel("Date")
-ax_coh.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
-fig.autofmt_xdate()
-plt.tight_layout()
-plt.show()
-</pre></div>
-</div>
-</div>
+<p>The same data run with MSNoise 1.6.5 and 2.0 give the same curve (stretching: correlation 0.96–1.00 between versions; MWCS 0.95–0.97 for 5- and 10-day stacks); see <a class="reference internal" href="../comparison.html"><span class="doc">the comparison page</span></a>.</p>
 </section>
 </section>
 
@@ -432,7 +259,7 @@ plt.show()
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:47.
+      <span class="lastupdated">Last updated on 2026-12-08 22:41.
       </span></p>
   </div>
 

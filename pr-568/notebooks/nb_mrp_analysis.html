@@ -146,272 +146,190 @@
              
   <section id="Reading-results:-a-project,-an-archive-or-a-published-paper">
 <h1>Reading results: a project, an archive or a published paper<a class="headerlink" href="#Reading-results:-a-project,-an-archive-or-a-published-paper" title="Link to this heading"></a></h1>
-<p>This notebook demonstrates the three entry paths into <code class="docutils literal notranslate"><span class="pre">MSNoiseProject</span></code> and then shows canonical analyses that work identically regardless of how the project was loaded:</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Section</p></th>
-<th class="head"><p>What it does</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><strong>0: load</strong></p></td>
-<td><p>Path A (live), B (local archive), C (MRP registry)</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>1: CCF matrix</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">project.list(&quot;stack&quot;)</span></code> → waveform overview per pair</p></td>
-</tr>
-<tr class="row-even"><td><p><strong>2: REF stacks</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">result.branches()</span></code> → refstack waveform comparison</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>3: dv/v time series</strong></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">project.list(&quot;mwcs_dtt_dvv&quot;)</span></code> → network-level velocity changes</p></td>
-</tr>
-</tbody>
-</table>
-<section id="Prerequisites">
-<h2>Prerequisites<a class="headerlink" href="#Prerequisites" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MSNoiseProject</span></code> opens the results of an MSNoise project in three ways:</p>
 <ul class="simple">
-<li><p>MSNoise ≥ 2.0 installed (including <code class="docutils literal notranslate"><span class="pre">pooch</span></code>, <code class="docutils literal notranslate"><span class="pre">zstandard</span></code>, <code class="docutils literal notranslate"><span class="pre">platformdirs</span></code>).</p></li>
-<li><p>For <strong>Path A</strong>: a live project directory with <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>.</p></li>
-<li><p>For <strong>Path B</strong>: a <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> project archive (produced by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">project</span> <span class="pre">export</span></code>).</p></li>
-<li><p>For <strong>Path C</strong>: network access to the MRP registry; the paper must have a <code class="docutils literal notranslate"><span class="pre">bundle_pointer.yaml</span></code> with the requested level.</p></li>
+<li><p>a project folder on your disk (<code class="docutils literal notranslate"><span class="pre">MSNoiseProject.from_project_dir(path)</span></code> or <code class="docutils literal notranslate"><span class="pre">from_current()</span></code> in the folder that holds <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>);</p></li>
+<li><p>a project archive (<code class="docutils literal notranslate"><span class="pre">MSNoiseProject.from_archive(&quot;level_stack.tar.zst&quot;)</span></code>, made by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">project</span> <span class="pre">export</span></code>);</p></li>
+<li><p>a published paper of the MSNoise Reproducible Papers registry (MRP), whose results are downloaded once and cached.</p></li>
 </ul>
+<p>The rest is the same whatever the source. Here: De Plaen et al. (2016), Piton de la Fournaise, single-station cross-components and autocorrelations in 4 bands, at the <code class="docutils literal notranslate"><span class="pre">stack</span></code> (0.24 GB) and <code class="docutils literal notranslate"><span class="pre">dvv</span></code> (1 MB) levels.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
+
+<span class="n">local</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_PROJECT"</span><span class="p">)</span>     <span class="c1"># a project folder, to test offline</span>
+<span class="k">if</span> <span class="n">local</span><span class="p">:</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">from_project_dir</span><span class="p">(</span><span class="n">local</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.papers</span><span class="w"> </span><span class="kn">import</span> <span class="n">MRP</span>
+    <span class="n">paper</span> <span class="o">=</span> <span class="n">MRP</span><span class="p">()</span><span class="o">.</span><span class="n">get_paper</span><span class="p">(</span><span class="s2">"2016_DePlaen_PitonDeLaFournaise"</span><span class="p">)</span>
+    <span class="n">paper</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">paper</span><span class="o">.</span><span class="n">get_project</span><span class="p">([</span><span class="s2">"stack"</span><span class="p">,</span> <span class="s2">"dvv"</span><span class="p">])</span>   <span class="c1"># downloaded once, then cached</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">project_dir</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Paper:   2016_DePlaen_PitonDeLaFournaise
+  journal_abbrev: GRL
+  region: Piton de la Fournaise, La Réunion
+  network: PF
+  short_description: Single-station SC + AC, 4 frequency bands
+  msnoise_version_min: 2.0.0
+  levels_available: [&#39;preprocess&#39;, &#39;cc&#39;, &#39;stack&#39;, &#39;mwcs&#39;, &#39;dvv&#39;]
+  data_open: True
+  uses_msnoise: True
+  validated: False
+  bundle_levels_available: [&#39;preprocess&#39;, &#39;cc&#39;, &#39;stack&#39;, &#39;mwcs&#39;, &#39;dvv&#39;]
+Downloading level=&#39;stack&#39;: ftp://ftp-as.oma.be/dist/astro/Lecocq.T/MRP/2016_DePlaen_PitonDeLaFournaise/level_stack.tar.zst …
+    0%  0.0 / 236.0 MB
+   10%  23.6 / 236.0 MB
+   20%  47.2 / 236.0 MB
+   30%  70.8 / 236.0 MB
+   40%  94.4 / 236.0 MB
+   50%  118.0 / 236.0 MB
+   60%  141.6 / 236.0 MB
+   70%  165.2 / 236.0 MB
+   80%  188.8 / 236.0 MB
+   90%  212.4 / 236.0 MB
+  100%  236.0 / 236.0 MB
+Downloading level=&#39;dvv&#39;: ftp://ftp-as.oma.be/dist/astro/Lecocq.T/MRP/2016_DePlaen_PitonDeLaFournaise/level_dvv.tar.zst …
+/home/runner/.cache/msnoise-mrp/2016_DePlaen_PitonDeLaFournaise/default/level_dvv+stack
+</pre></div></div>
+</div>
+<section id="1-·-What-the-project-holds">
+<h2>1 · What the project holds<a class="headerlink" href="#1-·-What-the-project-holds" title="Link to this heading"></a></h2>
+<p>Each result is one lineage of steps (e.g. <code class="docutils literal notranslate"><span class="pre">preprocess_1/cc_1/filter_1/stack_1</span></code>); a project with two filters has two of each.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">category</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"stack"</span><span class="p">,</span> <span class="s2">"refstack"</span><span class="p">,</span> <span class="s2">"mwcs_dtt_dvv"</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">category</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">category</span><span class="si">:</span><span class="s2">14s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'/'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">lineage_names</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+stack          preprocess_1/cc_1/filter_1/stack_1
+stack          preprocess_1/cc_1/filter_2/stack_2
+stack          preprocess_1/cc_1/filter_3/stack_3
+stack          preprocess_1/cc_1/filter_4/stack_4
+refstack       preprocess_1/cc_1/filter_1/refstack_1
+refstack       preprocess_1/cc_1/filter_2/refstack_2
+refstack       preprocess_1/cc_1/filter_3/refstack_3
+refstack       preprocess_1/cc_1/filter_4/refstack_4
+mwcs_dtt_dvv   preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1/mwcs_dtt_dvv_1
+mwcs_dtt_dvv   preprocess_1/cc_1/filter_2/stack_2/refstack_2/mwcs_2/mwcs_dtt_1/mwcs_dtt_dvv_1
+mwcs_dtt_dvv   preprocess_1/cc_1/filter_3/stack_3/refstack_3/mwcs_3/mwcs_dtt_1/mwcs_dtt_dvv_1
+mwcs_dtt_dvv   preprocess_1/cc_1/filter_4/stack_4/refstack_4/mwcs_4/mwcs_dtt_1/mwcs_dtt_dvv_1
+</pre></div></div>
+</div>
 </section>
-<section id="0-·-Load-the-project">
-<h2>0 · Load the project<a class="headerlink" href="#0-·-Load-the-project" title="Link to this heading"></a></h2>
-<p>Run exactly <strong>one</strong> of the three cells below, then continue from Section 1.</p>
-<section id="Path-A:-live-project-(cwd-has-db.ini)">
-<h3>Path A: live project (cwd has <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>)<a class="headerlink" href="#Path-A:-live-project-(cwd-has-db.ini)" title="Link to this heading"></a></h3>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+<section id="2-·-Reference-CCFs">
+<h2>2 · Reference CCFs<a class="headerlink" href="#2-·-Reference-CCFs" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_ref()</span></code> returns one reference per (pair, component); here all of them for the first filter, each normalised to its maximum.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
 </pre></div>
 </div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># from msnoise.project import MSNoiseProject
-# project = MSNoiseProject.from_current(".")   # or pass an explicit path
-# print(project.project_dir)
-</pre></div>
-</div>
-</div>
-</section>
-<section id="Path-B:-local-project-archive">
-<h3>Path B: local project archive<a class="headerlink" href="#Path-B:-local-project-archive" title="Link to this heading"></a></h3>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># from msnoise.project import MSNoiseProject
-# project = MSNoiseProject.from_archive("level_stack.tar.zst")
-# print(project.project_dir)
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ref_result</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"refstack"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">refs</span> <span class="o">=</span> <span class="n">ref_result</span><span class="o">.</span><span class="n">get_ref</span><span class="p">()</span>
+<span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">refs</span><span class="p">)[:</span><span class="mi">40</span><span class="p">]</span>                     <span class="c1"># at most 40 traces</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.35</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">))))</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">keys</span><span class="p">):</span>
+    <span class="n">da</span> <span class="o">=</span> <span class="n">refs</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">da</span><span class="o">.</span><span class="n">taxis</span><span class="p">,</span> <span class="n">da</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">da</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.2"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)),</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">k</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">],</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"lag (s)"</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"/"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ref_result</span><span class="o">.</span><span class="n">lineage_names</span><span class="p">))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
-</section>
-<section id="Path-C:-MSNoise-Reproducible-Papers-registry-(default-for-this-notebook)">
-<h3>Path C: MSNoise Reproducible Papers registry <em>(default for this notebook)</em><a class="headerlink" href="#Path-C:-MSNoise-Reproducible-Papers-registry-(default-for-this-notebook)" title="Link to this heading"></a></h3>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
 </div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>from msnoise.papers import MRP
-
-mrp = MRP()
-mrp.list_papers()
-</pre></div>
-</div>
-</div>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># +
-PAPER_ID = "2016_DePlaen_PitonDeLaFournaise"   # ← change as needed
-LEVEL    = "stack"                               # "stack" | "dvv" | …
-
-paper = mrp.get_paper(PAPER_ID)
-paper.info()
-# -
-</pre></div>
-</div>
-</div>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span>project = paper.get_project(LEVEL)
-print("Project dir:", project.project_dir)
-</pre></div>
-</div>
-</div>
-</section>
-</section>
-<section id="1-·-CCF-matrix-overview">
-<h2>1 · CCF matrix overview<a class="headerlink" href="#1-·-CCF-matrix-overview" title="Link to this heading"></a></h2>
-<p>Load all stacked CCF results for the requested filter / mov_stack combination and plot an overview matrix: one row per pair, lag time on the x-axis.</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
-</pre></div>
-</div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># +
-import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.ticker as mticker
-
-# Parameters: adjust to match the paper's filter / mov_stack settings
-COMPONENT = "ZZ"
-MOV_STACK = ("1D", "1D")    # (duration, step) as stored in the NetCDF
-
-results = project.list("stack")
-print(f"Found {len(results)} stack lineage(s).")
-
-fig, axes = plt.subplots(
-    len(results), 1,
-    figsize=(12, 2.5 * max(len(results), 1)),
-    squeeze=False,
-)
-
-for ax, result in zip(axes[:, 0], results):
-    try:
-        ds = result.get_ccf(component=COMPONENT, mov_stack=MOV_STACK)
-    except Exception as exc:
-        ax.set_visible(False)
-        print(f"  Skipped {result.lineage_names[-1]}: {exc}")
-        continue
-
-    pairs = ds.coords["pair"].values if "pair" in ds.coords else ds.coords.get("pairs", [None]).values
-    times = ds.coords.get("times", None)
-    taxis = ds.coords.get("taxis", None)
-
-    if taxis is None or times is None:
-        ax.set_visible(False)
-        continue
-
-    data = ds["ccf"].values if "ccf" in ds else ds[list(ds.data_vars)[0]].values
-    # data shape: (times, pairs, taxis) or (pairs, taxis) for REF
-    if data.ndim == 3:
-        data = data.mean(axis=0)   # collapse times → (pairs, taxis)
-
-    t = taxis.values
-    for i, (row, pair) in enumerate(zip(data, pairs)):
-        norm = np.abs(row).max() or 1.0
-        ax.plot(t, row / norm + i, lw=0.8, color="steelblue")
-        ax.text(t[-1] + 0.1, i, str(pair), fontsize=6, va="center")
-
-    ax.set_title(f"{result.lineage_names[-1]}  ({COMPONENT}, {MOV_STACK})", fontsize=9)
-    ax.set_xlabel("Lag (s)")
-    ax.set_ylabel("Pair index")
-    ax.xaxis.set_minor_locator(mticker.AutoMinorLocator())
-
-    if hasattr(ds, "close"):
-        ds.close()
-
-fig.tight_layout()
-plt.show()
-# -
-</pre></div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_mrp_analysis_5_0.png" src="../_images/notebooks_nb_mrp_analysis_5_0.png" />
 </div>
 </div>
 </section>
-<section id="2-·-REF-stack-comparison">
-<h2>2 · REF stack comparison<a class="headerlink" href="#2-·-REF-stack-comparison" title="Link to this heading"></a></h2>
-<p>For each stack lineage, traverse to the sibling refstack(s) and overlay their reference waveforms for a selected pair.</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+<section id="3-·-Moving-stacks-of-one-pair">
+<h2>3 · Moving stacks of one pair<a class="headerlink" href="#3-·-Moving-stacks-of-one-pair" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_ccf()</span></code> returns a dictionary {(pair, component, moving stack): CCFs}, each an array (time × lag).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
 </div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># +
-PAIR = None    # set to e.g. "BE.UCC..HHZ:BE.MEM..HHZ" or leave None for first pair
-
-fig2, ax2 = plt.subplots(figsize=(12, 4))
-
-for result in results:
-    try:
-        branches = result.branches()
-    except Exception:
-        branches = []
-
-    for branch in branches:
-        if branch.category != "refstack":
-            continue
-        try:
-            ds_ref = branch.get_ref(component=COMPONENT)
-        except Exception:
-            continue
-
-        pairs_in = ds_ref.coords.get("pair", ds_ref.coords.get("pairs", None))
-        if pairs_in is None:
-            continue
-
-        target_pair = PAIR or str(pairs_in.values[0])
-        taxis_ref = ds_ref.coords.get("taxis", None)
-        if taxis_ref is None:
-            continue
-
-        idx = list(pairs_in.values).index(target_pair) if target_pair in pairs_in.values else 0
-        waveform = ds_ref["ref"].values[idx] if "ref" in ds_ref else ds_ref[list(ds_ref.data_vars)[0]].values[idx]
-        norm = np.abs(waveform).max() or 1.0
-        ax2.plot(taxis_ref.values, waveform / norm,
-                 label=f"{branch.lineage_names[-1]}", alpha=0.8, lw=1.2)
-
-        if hasattr(ds_ref, "close"):
-            ds_ref.close()
-
-ax2.set_title(f"REF stack comparison: pair: {PAIR or '(first available)'}: {COMPONENT}", fontsize=10)
-ax2.set_xlabel("Lag (s)")
-ax2.set_ylabel("Normalised amplitude")
-ax2.legend(fontsize=8, loc="upper right")
-ax2.xaxis.set_minor_locator(mticker.AutoMinorLocator())
-fig2.tight_layout()
-plt.show()
-# -
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">stack_result</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"stack"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">ccfs</span> <span class="o">=</span> <span class="n">stack_result</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">()</span>
+<span class="n">key</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">ccfs</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">da</span> <span class="o">=</span> <span class="n">ccfs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">da</span><span class="o">.</span><span class="n">values</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">da</span><span class="o">.</span><span class="n">values</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">da</span><span class="o">.</span><span class="n">taxis</span><span class="p">,</span> <span class="n">da</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdBu_r"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">shading</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">"lag (s)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">, moving stack </span><span class="si">{</span><span class="n">key</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_mrp_analysis_7_0.png" src="../_images/notebooks_nb_mrp_analysis_7_0.png" />
 </div>
 </div>
 </section>
-<section id="3-·-dv/v-timeseries">
-<h2>3 · dv/v timeseries<a class="headerlink" href="#3-·-dv/v-timeseries" title="Link to this heading"></a></h2>
-<p>Load the final DVV aggregates (requires a project loaded at level <code class="docutils literal notranslate"><span class="pre">&quot;dvv&quot;</span></code>). If the current project was loaded at the <code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code> level the cell below gracefully skips with a message.</p>
-<div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+<section id="4-·-dv/v">
+<h2>4 · dv/v<a class="headerlink" href="#4-·-dv/v" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_dvv()</span></code> returns the network dv/v, {(pair type, component, moving stack): Dataset} with the mean, median, weighted mean, their errors and the number of pairs per day.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
 </div>
-<div class="input_area highlight-none notranslate"><div class="highlight"><pre><span></span># +
-dvv_results = project.list("mwcs_dtt_dvv")
-
-if not dvv_results:
-    print(
-        "No mwcs_dtt_dvv outputs found in this project.\n"
-        "Load at level='dvv' to access the final dv/v aggregates:\n"
-        "    project = paper.get_project('dvv')"
-    )
-else:
-    fig3, ax3 = plt.subplots(figsize=(12, 4))
-
-    for dvv_result in dvv_results:
-        try:
-            ds_dvv = dvv_result.get_dvv(pair_type="CC", components=COMPONENT,
-                                        mov_stack=MOV_STACK)
-        except Exception as exc:
-            print(f"  Skipped {dvv_result.lineage_names[-1]}: {exc}")
-            continue
-
-        t = ds_dvv.coords["times"].values
-        k = 1.0 if ds_dvv.attrs.get("dvv_unit") == "percent" else 100.0
-        m, sd = ds_dvv["mean"] * k, ds_dvv["std"] * k
-        ax3.plot(t, m, label=dvv_result.lineage_names[-1], lw=1.2)
-        ax3.fill_between(t, m - sd, m + sd, alpha=0.2)
-        ds_dvv.close()
-
-    ax3.axhline(0, color="k", lw=0.6, ls="--")
-    ax3.set_title(f"dv/v: {COMPONENT}  {MOV_STACK}", fontsize=10)
-    ax3.set_xlabel("Date")
-    ax3.set_ylabel("dv/v (%)")
-    ax3.legend(fontsize=8)
-    fig3.tight_layout()
-    plt.show()
-# -
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">dvv_results</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"mwcs_dtt_dvv"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dvv_results</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">2.6</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">dvv_results</span><span class="p">)),</span>
+                         <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">squeeze</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">res</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">dvv_results</span><span class="p">):</span>
+    <span class="n">dvv</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">get_dvv</span><span class="p">()</span>
+    <span class="n">first_ms</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">k</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">dvv</span><span class="p">})[</span><span class="mi">0</span><span class="p">]</span>          <span class="c1"># one moving stack per panel</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">ptype</span><span class="p">,</span> <span class="n">comp</span><span class="p">,</span> <span class="n">ms</span><span class="p">),</span> <span class="n">ds</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">dvv</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+        <span class="k">if</span> <span class="n">ms</span> <span class="o">!=</span> <span class="n">first_ms</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dvv_unit"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"percent"</span> <span class="k">else</span> <span class="mf">100.0</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"median"</span><span class="p">]</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ptype</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">comp</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"dv/v (%)"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">lineage_names</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">, moving stack </span><span class="si">{</span><span class="n">first_ms</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_mrp_analysis_9_0.png" src="../_images/notebooks_nb_mrp_analysis_9_0.png" />
+</div>
+</div>
+<p>More: the reproducible paper of Lecocq et al. (2014) (<a class="reference internal" href="nb_mrp_2014_lecocq.html"><span class="doc">this notebook</span></a>); the <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> methods (<code class="docutils literal notranslate"><span class="pre">get_ccf_raw</span></code>, <code class="docutils literal notranslate"><span class="pre">get_dvv_pairs</span></code>, <code class="docutils literal notranslate"><span class="pre">get_mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">export_dvv</span></code>) in <a class="reference internal" href="../results.html"><span class="doc">the results page</span></a>.</p>
 </section>
 </section>
 
@@ -427,7 +345,7 @@ else:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:47.
+      <span class="lastupdated">Last updated on 2026-12-08 22:41.
       </span></p>
   </div>
 

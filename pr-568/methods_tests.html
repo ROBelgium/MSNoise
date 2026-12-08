@@ -213,6 +213,17 @@ have <span class="math notranslate nohighlight">\(p\)</span> = 1). <code class="
 ones keep fewer noise days than their value.</p></li>
 <li><p>The WCT test keeps 0.7, 2.7 and 14.7 % of 150 noise traces at
 <code class="docutils literal notranslate"><span class="pre">wct_pmax</span></code> = 0.01, 0.05 and 0.2: on the conservative side.</p></li>
+<li><p>Synthetics, <span class="math notranslate nohighlight">\(P(p \le \alpha)\)</span> at α = 0.01, 0.05, 0.1, 0.2, 0.5
+(200 traces each, defaults, 4 references). Band-passed white noise:
+0.1–1 Hz 0.1, 5.9, 9.9, 21, 47 % (800 traces); 0.5–2 Hz 1.5, 5.0, 7.5,
+16, 48 %; 2–8 Hz 0, 1.5, 5.5, 12.5, 30 %. A coda independent of the
+reference but with the same envelope (no shared direct wave): 0.1–1 Hz
+1.9, 8.6, 15, 26, 49 % (800 traces); 0.5–2 Hz 0.5, 5.0, 11, 20, 48 %;
+2–8 Hz 0.5, 3.5, 7.5, 14, 37 %. The test is close to exact from 0.5 Hz,
+conservative at 2–8 Hz, and keeps up to 1.7 times α of decorrelated days
+at 0.1–1 Hz (the decaying envelope concentrates the power on fewer lags
+than the white-noise model assumes). Two codas that share their direct
+wave are not a null: the shared pulse is a common signal.</p></li>
 <li><p>Synthetics: pure noise keeps 3.5–7 % of the WCT time steps over a wide
 range of settings (0.1–8 Hz, <span class="math notranslate nohighlight">\(n_s\)</span> 0.3–1, <span class="math notranslate nohighlight">\(n_t\)</span> 0.1–1, 10–60 s
 windows); SNR ≥ 0.5 keeps 100 %.</p></li>
@@ -246,7 +257,7 @@ no longer match the reference (then use a reference closer in time,
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:47.
+      <span class="lastupdated">Last updated on 2026-12-08 22:41.
       </span></p>
   </div>
 

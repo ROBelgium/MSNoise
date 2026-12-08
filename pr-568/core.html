@@ -2457,8 +2457,9 @@ are NaN at every frequency. Coherence alone does not separate the two
 cases (smoothed noise has a coherence of ~0.45). The null distribution
 is derived from the wavelet and the smoothing (<code class="xref py py-func docutils literal notranslate"><span class="pre">_wct_null_rho()</span></code>),
 with no fitted constant. Pure noise kept 3.5–7.0 % at <em>pmax</em> 0.05
-(0.1–8 Hz, ns 0.3–1, nt 0.1–1, vpo 4–12, 10–60 s windows); SNR ≥ 0.5
-kept 100 %. Ridgecrest 2019, 1-day stacks: 94.6 % of the pre-event days
+(0.1–8 Hz, ns 0.3–1, nt 0.1–1, vpo 4–12, 10–60 s windows); a coda
+independent of the reference with the same envelope, 3.5–5 % above
+0.5 Hz and 8.6 % at 0.1–1 Hz; SNR ≥ 0.5 kept 100 %. Ridgecrest 2019, 1-day stacks: 94.6 % of the pre-event days
 kept (all those where stretching gives a value), 95 % of the
 decorrelated post-event days NaN (5-day: 99 %, 91 %).</p>
 <p><strong>Phasor fit.</strong> The WCT delay is a phase, <span class="math notranslate nohighlight">\(\delta t = \phi / 2\pi f\)</span>,
@@ -2497,8 +2498,9 @@ The residuals are taken against <em>lagmap</em> (<code class="xref py py-func do
 the same for every trace, is not scatter. It made the errors up to 1.5×
 too large at 2–8 Hz for a dv/v of 0.1 % (2–5× at 1 %, high SNR).
 Monte Carlo (0.1–1, 0.5–2, 2–8 Hz; SNR 1–10; dv/v 0.01–0.1 %; 30-s
-window; phasor and Huber): reported / actual scatter 0.95–1.1, per
-frequency and for the band median and mean
+window; phasor and Huber): rms of the errors / actual scatter
+1.0–1.2 per frequency (1.8 at 0.1 Hz, SNR 1), 0.95–1.16 for the band
+mean, 1.0–1.35 for the band median
 (<a class="reference internal" href="#msnoise.core.signal.wct_independent_frequencies" title="msnoise.core.signal.wct_independent_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">wct_independent_frequencies()</span></code></a>). 2–8 Hz with a dv/v of 1 %
 (delays above one period): 1.4 for the band median, the frequencies
 decorrelate.</p>
@@ -5505,7 +5507,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:47.
+      <span class="lastupdated">Last updated on 2026-12-08 22:41.
       </span></p>
   </div>
 

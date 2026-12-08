@@ -263,14 +263,14 @@ Options:
                                   (clockplot, dailyplot)
   -a, --annotate TEXT             Event annotations as DATE=LABEL,DATE=LABEL
   -R, --resample-freq TEXT        Pandas offset string for time-bin resampling
-                                  (e.g. "15min", "1h", "2h").  Default: 30min
-                                  [default: 30min]
+                                  (e.g. "1h", "2h"); auto = the PSD segment
+                                  step, never finer  [default: auto]
   -A, --agg-func TEXT             Aggregation method for each resampled bin:
                                   mean, median, max, min, std, sum, or any
                                   pandas agg string.  Default: mean  [default:
                                   mean]
-  -o, --outfile TEXT              Base filename for saved figure(s). Type
-                                  suffix is appended.
+  -o, --outfile TEXT              File name of the figure; with -t all, the
+                                  plot type is appended to each.
   --no-show                       Do not call plt.show() (useful in non-
                                   interactive environments)
   --help                          Show this message and exit.
@@ -291,7 +291,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:47.
+      <span class="lastupdated">Last updated on 2026-12-08 22:41.
       </span></p>
   </div>
 
