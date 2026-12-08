@@ -427,10 +427,9 @@ Every `Station` has an optional `data_source_id` FK. NULL → use `DataSource.re
 - `get_waveform_path(db, da)` — joins `DataSource.uri + da.path + da.file` (never use `os.path.join(da.path, da.file)` directly — it ignores the DataSource root)
 - `read_waveforms_from_availability(db, da_records, t_start, t_end, logger)` → `Stream`. The canonical "DA records → waveforms" helper. Uses `get_waveform_path` internally.
 
-**Station-to-source assignment**:
-- `set_station_source(db, net, sta, data_source_id)` — per-station override
-- `set_network_source(db, net, data_source_id)` — all stations in a network
-- `set_all_stations_source(db, data_source_id)` — project-wide
+**Station-to-source assignment**: `Station.data_source_id` (NULL = default
+source 1); set with `msnoise station add … --source NAME`, the web UI, or
+`import-stationxml --data-source-id`.
 
 **PSD DataSource pattern** (mirrors preprocess step):
 ```python

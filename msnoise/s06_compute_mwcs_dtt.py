@@ -278,7 +278,7 @@ import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
-from .core.workflow import (resilient_worker, extend_days, labels_for_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, labels_for_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
 from .core.io import xr_get_mwcs, xr_save_dtt, mwcs_phase_from_dataset
 from .core.compute import coda_lag_start, mwcs_dtt_fit, lag_sides
 from .core.rotation import components_with_rotated, is_rotated_only

@@ -25,7 +25,6 @@ in place.
 
 __all__ = [
     "aggregate_dvv_pairs",
-    "psd_ppsd_to_dataframe",
     "psd_ppsd_to_dataset",
     "save_daily_ccf",
     "xr_get_ccf",
@@ -91,24 +90,6 @@ def _f32_encoding(ds):
     return enc
 
 
-def _trim(data, dttname, limits=0.1):
-    """
-    Trimmed mean and standard deviation calculation.
-
-    :param data: DataFrame containing the data.
-    :param dttname: Name of the column used for grouping.
-    :param limits: Trimming limits (default is 0.1).
-    :return: Tuple containing the trimmed mean and trimmed standard deviation.
-    """
-    from scipy.stats.mstats import trimmed_mean, trimmed_std
-    grouped = data[dttname].groupby(level=0)
-    if limits == 0:
-        g = grouped.mean()
-        h = grouped.std()
-    else:
-        g = grouped.apply(trimmed_mean, limits=limits)
-        h = grouped.apply(trimmed_std, limits=limits)
-    return g, h
 
 # ============================================================
 # ── Core helpers ───────────────────────────────────────────
@@ -620,79 +601,6 @@ def ccf_common_times(root, lineage_names, station1, station2, components_list, d
     return common if common is not None else np.array([], dtype="datetime64[ns]")
 
 
-def xr_open_ccf_mfdataset(root, lineage_names, station1, station2, components, dates,
-                           chunk_size: int = 240):
-    """Open per-day CCF files as a **lazy, dask-backed** Dataset.
-
-    Unlike :func:`xr_load_ccf_for_stack`, no data is loaded into RAM until an
-    operation explicitly requests it.  Peak memory is proportional to the
-    rolling-window size rather than the full time series length.
-
-    Only the ``keep_all`` (per-window) path is supported.  Returns ``None``
-    when dask is not installed or no ``keep_all`` files exist — the caller
-    should fall back to :func:`xr_load_ccf_for_stack`.
-
-    :param root:          Output folder (``params.global_.output_folder``).
-    :param lineage_names: Full lineage including the filter step.
-    :param station1:      First station SEED id.
-    :param station2:      Second station SEED id.
-    :param components:    Component pair string e.g. ``"ZZ"``.
-    :param dates:         Iterable of dates or ISO strings.
-    :param chunk_size:    Dask chunk size along the ``times`` dimension.
-                          Larger chunks mean fewer dask tasks and lower
-                          scheduler overhead.  Default 240 ≈ 10 days of
-                          hourly windows; reduce if RAM is very tight.
-    :returns:             Lazy :class:`xarray.Dataset` with ``CCF`` variable
-                          and dims ``(times, taxis)``, or ``None`` if lazy
-                          loading is unavailable.
-    """
-    try:
-        import dask  # noqa: F401
-    except ImportError:
-        return None
-
-    cc_idx = next(
-        (i for i, n in enumerate(lineage_names) if n.startswith("cc_")), None
-    )
-    if cc_idx is None or cc_idx + 1 >= len(lineage_names):
-        return None
-    cc_lineage = lineage_names[:cc_idx + 1]
-    filter_step = lineage_names[cc_idx + 1]
-
-    paths = []
-    for date in dates:
-        date_str = date if isinstance(date, str) else date.strftime('%Y-%m-%d')
-        fn = os.path.join(root, *cc_lineage, filter_step, "_output",
-                          "all", components,
-                          f"{station1}_{station2}", f"{date_str}.nc")
-        if os.path.isfile(fn):
-            paths.append(fn)
-
-    if not paths:
-        return None
-
-    try:
-        ds = xr.open_mfdataset(
-            paths,
-            concat_dim="times",
-            combine="nested",
-            data_vars="minimal",   # read non-concat variables from first file only
-            coords="minimal",      # trust first file's coords; skip cross-file checks
-            compat="override",     # skip per-file compatibility validation
-            chunks={"times": chunk_size},
-            engine="netcdf4",
-        )
-        # open_mfdataset chunks at file boundaries regardless of chunk_size;
-        # rechunk explicitly to consolidate N files into larger dask tasks.
-        ds = ds.chunk({"times": chunk_size})
-        if "CCF" not in ds and len(ds.data_vars) == 1:
-            ds = ds.rename({next(iter(ds.data_vars)): "CCF"})
-        return ds
-    except Exception as exc:
-        logging.getLogger("msnoise.io").debug(
-            f"open_mfdataset failed for {station1}/{station2} {components}: {exc}"
-        )
-        return None
 
 
 # ── MWCS ────────────────────────────────────────────────────
@@ -1613,22 +1521,12 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
 # ============================================================
 
 
-def psd_ppsd_to_dataframe(ppsd):
-    """ObsPy PPSD → :class:`pandas.DataFrame` (rows: times, columns: period
-    bin centres, values: dB). See :func:`psd_ppsd_to_dataset` for xarray.
-    """
-    from obspy import UTCDateTime
-    ind_times = np.array(
-        [UTCDateTime(t).datetime for t in ppsd.current_times_used])
-    data = np.asarray(ppsd._binned_psds)
-    return pd.DataFrame(data, index=ind_times, columns=ppsd.period_bin_centers)
-
 
 
 def psd_ppsd_to_dataset(ppsd):
     """Convert an ObsPy PPSD object to an :class:`xarray.Dataset`.
 
-    Builds the same data as :func:`psd_ppsd_to_dataframe` but returns an
+    Returns an
     ``xr.Dataset`` with a ``PSD`` variable of dims ``(times, periods)`` —
     ready to pass directly to :func:`xr_save_psd` without a DataFrame
     round-trip.

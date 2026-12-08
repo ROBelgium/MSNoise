@@ -271,7 +271,7 @@ import pandas as pd
 import xarray as xr
 from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
-from .core.signal import validate_stack_data, rolling_mean_nan, rolling_stack, resample_stack
+from .core.signal import validate_stack_data, rolling_stack, resample_stack
 from .core.io import ccf_common_times, xr_load_ccf_for_stack, xr_save_ccf
 from .core.rotation import rotation_base_comps
 from .core.signal import wiener_filt
@@ -442,7 +442,7 @@ def main(stype, loglevel="INFO"):
             if params.cc.keep_all:
                 # Always use the eager loader (P14 path): opens each file once,
                 # reads float32 data directly, single numpy concat.
-                # The lazy/dask path (xr_open_ccf_mfdataset) opens every file
+                # A lazy/dask path (open_mfdataset) opens every file
                 # twice on GPFS (once for timestamp metadata, once for data) and
                 # gains no I/O parallelism due to HDF5's global thread lock —
                 # slower in practice despite lower peak RAM.

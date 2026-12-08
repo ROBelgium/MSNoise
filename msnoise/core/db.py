@@ -21,7 +21,6 @@ __all__ = [
 import collections
 import os
 import pickle
-import sys
 
 import logging
 

@@ -889,10 +889,9 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
         from ..core.db import connect
         from ..core.config import create_project_from_yaml, get_config
         from ..core.fdsn import is_remote_source
-        from ..msnoise_table_def import DataSource, Station
-        from ..core.stations import resolve_data_source, get_stations
+        from ..msnoise_table_def import DataSource
+        from ..core.stations import get_stations
         from ..core.workflow import get_workflow_steps
-        from ..s02_new_jobs import update_job
         db = connect()
         try:
             created, warnings = create_project_from_yaml(db, from_yaml)
@@ -1967,7 +1966,6 @@ def create_set(ctx, set_name, wire):
     """
     from ..core.config import create_config_set
     from ..core.db import connect
-    from ..core.workflow import wire_new_config_sets
 
     if set_name == "global":
         raise click.ClickException("a project has one global set (global_1).")

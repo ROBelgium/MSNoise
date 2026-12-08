@@ -210,7 +210,7 @@ import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
 from .core.rotation import components_with_rotated, is_rotated_only
-from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch,
+from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, labels_for_days, get_next_lineage_batch,
                              get_step_successors, get_t_axis, is_next_job_for_step,
                              massive_update_job, propagate_downstream,
                              refstack_is_rolling, resolve_lineage_params)

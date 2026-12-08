@@ -2615,8 +2615,6 @@ def _walk_upstream_from_filter(session, filterid):
     ordered list of step-name strings from root → filter (global nodes
     excluded).  Returns ``(None, {}, [], [])`` if the filter step is not found.
 
-    This is the shared kernel for :func:`_get_filter_lineage` and
-    :func:`_get_stack_lineage_for_filter`.
     """
     steps = get_workflow_steps(session)
     links = get_workflow_links(session)
@@ -2646,16 +2644,6 @@ def _walk_upstream_from_filter(session, filterid):
     return filter_step, step_map, links, path
 
 
-def _get_filter_lineage(session, filterid):
-    """Walk upstream from filter_{filterid} to root; return path including filter.
-
-    Unlike :func:`_get_stack_lineage_for_filter`, this does NOT append a
-    downstream step — it stops at the filter node.  Used by
-    :func:`get_refstack_lineage_for_filter` now that refstack hangs directly
-    off filter rather than off stack.
-    """
-    _, _, _, path = _walk_upstream_from_filter(session, filterid)
-    return path
 
 # ============================================================
 
@@ -3106,34 +3094,3 @@ def filter_within_daterange(date, start_date, end_date):
 # ── CCF ─────────────────────────────────────────────────────
 
 
-def _get_stack_lineage_for_filter(session, filterid):
-    """Get the full lineage path through a specific filter step to its downstream stack.
-
-    Traverses the workflow graph upstream from ``filter_{filterid}`` to the root
-    preprocess step, then appends the stack step that is immediately downstream of
-    the filter.  Returns a list of step names suitable for use as the *lineage*
-    argument to :func:`xr_get_ref`, :func:`xr_get_ccf`, etc.
-
-    Example for the default single-pipeline::
-
-        get_stack_lineage_for_filter(db, 1)
-        # → ['preprocess_1', 'cc_1', 'filter_1', 'stack_1']
-
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :type filterid: int
-    :param filterid: The filter set_number (e.g. 1 for filter_1).
-    :rtype: list of str
-    """
-    filter_step, step_map, links, path = _walk_upstream_from_filter(session, filterid)
-    if filter_step is None:
-        return []
-
-    # Append the stack step immediately downstream of this filter (if any)
-    for link in links:
-        if link.from_step_id == filter_step.step_id:
-            child = step_map.get(link.to_step_id)
-            if child and child.category == 'stack':
-                path.append(child.step_name)
-                break
-
-    return path

@@ -704,6 +704,12 @@ Running
 - PSD: stations with an empty location code were all marked Failed ("No
   files in DataAvailability"): the worker looked for location ``""`` where
   the archive scan stores ``--``.
+- Removed unused functions: ``set_station_source``, ``set_network_source``,
+  ``set_all_stations_source`` (use ``msnoise station add --source`` or the
+  web UI), ``xr_open_ccf_mfdataset``, ``psd_ppsd_to_dataframe``, the
+  ``Config``/``WorkflowStep`` helper methods and the module-level
+  ``get_config``/``set_config`` of ``msnoise_table_def`` (use
+  :mod:`msnoise.core.config`).
 - Table prefix (several projects in one database): ``msnoise db init
   --prefix NAME``; every command now uses the prefixed tables (before, only
   ``db init`` created them and the rest of MSNoise used the plain names).
