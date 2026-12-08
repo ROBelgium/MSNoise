@@ -213,7 +213,12 @@ def check_and_phase_shift(trace, pad_seconds=10.0):
         trace.stats.starttime += dt
         return trace
     k = np.arange(npts, dtype=float)
-    slope, offset = np.polyfit(k, x, 1)
+    # least-squares line in closed form (np.polyfit builds a Vandermonde
+    # matrix and an SVD: 0.25 s for a day at 40 Hz, most of the shift)
+    km = (npts - 1) / 2.0
+    xm = x.mean()
+    slope = np.dot(k - km, x - xm) / (npts * (npts ** 2 - 1) / 12.0)
+    offset = xm - slope * km
     resid = x - (slope * k + offset)
     pad = int(min(npts - 1, max(1, round(pad_seconds * trace.stats.sampling_rate))))
     # odd extension: value and slope continuous at both ends (an even
