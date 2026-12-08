@@ -375,3 +375,8 @@ aside.footnote-list, aside.footnote-list p, .rst-content .citation { color: #4d4
 /* footer */
 footer, footer p, footer .lastupdated { color: #555; }
 footer a { text-decoration: underline; }
+/* parameter tables: rows separated by a thin line, no stripes (descriptions
+   wrap over several lines; stripes then add noise, not guidance) */
+.rst-content table.docutils.msnoise-params:not(.field-list) tbody tr td { background: none; }
+.rst-content table.docutils.msnoise-params:not(.field-list) tbody tr:hover td { background: var(--blue-ghost); }
+.rst-content table.docutils.msnoise-params tbody td { border-top: 1px solid #e6eaee; }
