@@ -176,7 +176,9 @@ After the M7.1: when dv/v cannot be measured
   (:mod:`~msnoise.s04_stack_refstack`). Tried with the 10 to 5 and the 3 to 1 days before each
   day: consecutive post-event days do not correlate in this band either.
 - **Conclusion:** at these stations and at 0.5–2 Hz, the coseismic change is
-  not measurable from 1-day stacks.
+  not measurable from 1-day stacks against the pre-event reference. A
+  reference taken after the event, or a second one months later, makes the
+  recovery measurable: see :ref:`recipe_large_earthquake`.
 
 .. figure:: /.static/comparison/rc_network_1D.png
    :width: 100%
