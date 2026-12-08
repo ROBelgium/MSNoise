@@ -51,6 +51,16 @@ Check
 - Benchmark: :doc:`/notebooks/nb_unit_04_moving_stacks` (moving windows and
   labels), :doc:`/notebooks/nb_unit_03_stacking` (stacking methods).
 
+.. figure:: /.static/benchmarks/unit_04_labels.png
+   :width: 100%
+   :alt: A step-shaped black line of daily dv/v, with markers for the 1-day,
+         2-day and 12-hour moving stacks placed at the end of their windows.
+
+   What the benchmark shows (Unit 04): dv/v of each moving stack, placed at
+   its label, against the daily dv/v the records were built with (black). The
+   label is the end of the window: the 1-day stack labelled 2024-01-03 holds
+   2024-01-02. Measured and expected values agree within 0.01 %.
+
 How it works
 ------------
 

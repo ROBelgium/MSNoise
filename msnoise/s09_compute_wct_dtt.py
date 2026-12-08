@@ -54,6 +54,15 @@ Check
   (:mod:`msnoise.plots.wavelet_dtt_dvv`).
 - Benchmark: :doc:`/notebooks/nb_unit_07_wct`.
 
+.. figure:: /.static/benchmarks/unit_07_dvv_per_frequency.png
+   :width: 75%
+   :alt: dv/v against frequency: points at 0.1 % below 0.4 Hz and 0.4 % above,
+         with a smooth transition around the step of the truth.
+
+   What the benchmark shows (Unit 07): a dv/v of 0.1 % below 0.4 Hz and
+   0.4 % above. The WCT separates them, smeared over about one independent
+   frequency (0.66 octave).
+
 How it works
 ------------
 

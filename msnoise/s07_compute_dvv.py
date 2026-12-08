@@ -64,6 +64,19 @@ Check
 - Benchmark: :doc:`/notebooks/nb_unit_08_dvv_methods` (three methods on one
   synthetic change), :doc:`/notebooks/nb_unit_09_rolling_reference`.
 
+.. figure:: /.static/benchmarks/unit_99_end_to_end.png
+   :width: 100%
+   :alt: Four panels of network dv/v from MWCS, stretching and WCT against the
+         expected curve: fixed (top) and rolling (bottom) reference, 1-day
+         (left) and 5-day (right) stacks.
+
+   What the benchmark shows (Unit 99): network dv/v computed from a raw
+   synthetic archive (3 stations, 20 days, a drop of 0.3 % recovering over 4
+   days), with a fixed (top) and a rolling ``-10``, ``-6`` reference (bottom),
+   for 1-day and 5-day stacks. With the fixed reference and 5-day stacks the
+   slopes are 0.895 (MWCS), 0.966 (stretching) and 1.048 (WCT). With the
+   rolling reference the first 6 days have no measurement.
+
 How it works
 ------------
 

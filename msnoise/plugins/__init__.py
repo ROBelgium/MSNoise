@@ -1,6 +1,6 @@
 r'''.. _plugins:
 
-Extending MSNoise with Plugins
+Extending MSNoise with plugins
 ==============================
 
 .. versionadded:: 1.4

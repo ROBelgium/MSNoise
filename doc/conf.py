@@ -97,8 +97,8 @@ def _ref_table(headers, rows):
 
 _ref_lines = [
     ".. _config_reference:", "",
-    "Configuration Parameter Reference",
-    "==================================", "",
+    "Configuration parameter reference",
+    "=================================", "",
     "All MSNoise configuration parameters, auto-generated from",
     "``msnoise/config/config_*.csv`` at documentation build time.",
     "Grouped by workflow category in pipeline order.", "",
