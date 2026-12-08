@@ -400,7 +400,8 @@ lower; with ``clip_after_whiten = Y`` it was as good as with one-bit after
 a band-pass. RAMN lost 1.1–1.2 times, clipping at 3σ (the default) nothing.
 For RAMN, ``ramn_window`` then follows the band (:ref:`recipe_band`).
 ``msnoise config check`` flags the broadband case
-(``cc.normalisation_band``).
+(``cc.normalisation_band``). The effect, in time and frequency, on
+synthetics and on Ridgecrest records: :doc:`notebooks/nb_tutorial_preprocessing`.
 
 .. _recipe_band:
 
