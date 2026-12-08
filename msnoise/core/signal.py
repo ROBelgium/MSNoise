@@ -1289,8 +1289,9 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     cases (smoothed noise has a coherence of ~0.45). The null distribution
     is derived from the wavelet and the smoothing (:func:`_wct_null_rho`),
     with no fitted constant. Pure noise kept 3.5–7.0 % at *pmax* 0.05
-    (0.1–8 Hz, ns 0.3–1, nt 0.1–1, vpo 4–12, 10–60 s windows); SNR ≥ 0.5
-    kept 100 %. Ridgecrest 2019, 1-day stacks: 94.6 % of the pre-event days
+    (0.1–8 Hz, ns 0.3–1, nt 0.1–1, vpo 4–12, 10–60 s windows); a coda
+    independent of the reference with the same envelope, 3.5–5 % above
+    0.5 Hz and 8.6 % at 0.1–1 Hz; SNR ≥ 0.5 kept 100 %. Ridgecrest 2019, 1-day stacks: 94.6 % of the pre-event days
     kept (all those where stretching gives a value), 95 % of the
     decorrelated post-event days NaN (5-day: 99 %, 91 %).
 
@@ -1332,8 +1333,9 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     the same for every trace, is not scatter. It made the errors up to 1.5×
     too large at 2–8 Hz for a dv/v of 0.1 % (2–5× at 1 %, high SNR).
     Monte Carlo (0.1–1, 0.5–2, 2–8 Hz; SNR 1–10; dv/v 0.01–0.1 %; 30-s
-    window; phasor and Huber): reported / actual scatter 0.95–1.1, per
-    frequency and for the band median and mean
+    window; phasor and Huber): rms of the errors / actual scatter
+    1.0–1.2 per frequency (1.8 at 0.1 Hz, SNR 1), 0.95–1.16 for the band
+    mean, 1.0–1.35 for the band median
     (:func:`wct_independent_frequencies`). 2–8 Hz with a dv/v of 1 %
     (delays above one period): 1.4 for the band median, the frequencies
     decorrelate.
