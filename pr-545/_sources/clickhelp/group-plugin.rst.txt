@@ -1,0 +1,11 @@
+.. _cli_plugin:
+
+msnoise plugin
+==============
+
+Commands added by the plugins listed in global.plugins.
+
+.. contents:: Commands
+   :local:
+   :depth: 1
+
