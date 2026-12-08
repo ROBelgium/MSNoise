@@ -751,6 +751,14 @@ def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win,
     sum). A linearised sandwich error built from the reference spectrum,
     the kernels and the actual weights has no constant and follows
     ``coh_smoothing`` (actual / reported variance 0.8–1.1, 1.37 at *p* = 10).
+
+    Low SNR: the error is a linearisation around the measured delay. Below
+    SNR 2 (in the lag window) the delays of a window have heavy tails (other
+    lobes of the coherent sum), which the residuals do not see: rms error /
+    std of the delays 0.4–0.85 for the windows above ``dtt_mincoh`` at SNR
+    0.5–1 (0.1–1 and 0.5–2 Hz, 6–12 s; 0.9–1.1 at SNR 2–5). Not corrected:
+    the dt/t errors take the scatter of the window delays (sandwich) and
+    stay calibrated (0.9–1.3 at SNR 0.5–5).
     """
     h = float(smoothing_half_win or 0)
     h = h if h > 1 else 0.0
@@ -994,7 +1002,11 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     The delay of a window is that of the lags where its energy is, not of
     its centre: in a coda, the energy within a window is uneven (on
     synthetics the delay of a dv/v was 0.95–1.08 of that at the centre,
-    0.99 on average). *t* is therefore the lag at which the delay of a
+    0.99 on average). Fitted at the window centres, dt/t gave 0.94–0.99 of
+    the dv/v (noise free, 12-s windows, coda decay 5–40 s, lag windows
+    starting at 10–20 s; the shorter the decay, the lower), with the energy
+    centroid of the tapered reference window 0.99, with the effective lags
+    1.00. *t* is therefore the lag at which the delay of a
     dv/v is measured: the delay of the reference stretched by 0.01 %,
     divided by 0.01 % (the mean of the references for a rolling reference).
     A constant delay (clock error) is measured the same either way.

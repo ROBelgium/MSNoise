@@ -51,6 +51,20 @@ mean of the squared errors (Monte Carlo, synthetic coda, SNR 2, windows
 (median; 0.55–1.28). The window errors then weight the dt/t fit, whose
 sandwich error accounts for the overlap of the windows.
 
+At low SNR the window errors are too small. The error comes from the
+residuals around the measured delay; when the noise is strong, some windows
+lock on another lobe of the coherent sum and their delay is far off, which
+those residuals do not show. For windows above :confval:`mwcs_dtt.dtt_mincoh`
+(0.1–1 Hz and 0.5–2 Hz, 6–12 s windows, 200 realisations), rms window error /
+std of the delays is 0.9–1.1 at SNR 2–5 but 0.4–0.85 at SNR 0.5–1. The dt/t
+errors do not inherit this: the robust fit downweights the far windows and
+its error uses the scatter of the window delays. Checked over 300
+realisations at the step defaults, rms dt/t error / std of dt/t is 0.9–1.3
+at SNR 0.5–5, with and without intercept. At SNR 0.5 the single errors are
+less reliable (11–17 % of the values beyond 1.96 errors instead of 5 %) and
+only 20–55 % of the days give a value with 12-s windows (coherence, error
+and phase-test gates).
+
 The band of one window holds :math:`K = (f_{max}-f_{min})\,T`
 independent frequencies (:math:`T` = :confval:`mwcs.mwcs_wlen`). Below
 :math:`K` = 2.5 the window delays skip cycles: dv/v falls to 0.15–0.8 of the

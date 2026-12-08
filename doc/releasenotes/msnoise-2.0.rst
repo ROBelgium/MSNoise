@@ -471,8 +471,10 @@ Steps: :mod:`msnoise.s05_compute_mwcs`, :mod:`msnoise.s06_compute_mwcs_dtt`.
   longer turns the whole dt/t row into NaN. New check ``mwcs.bandwidth``:
   (freqmax − freqmin) × :confval:`mwcs.mwcs_wlen` < 3.
 - **IMPACT — calibrated delays.** Window lags are effective lags (see
-  `dv/v methods: common changes`_). Noise-free synthetics: 0.98–0.99 →
-  0.99–1.00 of the dv/v. Effective lags stay increasing: a window whose
+  `dv/v methods: common changes`_). Noise-free synthetics: 0.94–0.99 →
+  0.99–1.00 of the dv/v (the window centres are furthest off for long
+  windows in a coda that decays fast: 0.94–0.95 with 12-s windows and a 5-s
+  decay). Effective lags stay increasing: a window whose
   effective lag would cross a neighbour's keeps its centre.
 - **IMPACT — defaults.** dt/t limits back to their 1.6 values
   (:confval:`mwcs_dtt.dtt_mincoh` 0.65, :confval:`mwcs_dtt.dtt_maxdtt`
