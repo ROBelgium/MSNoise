@@ -152,7 +152,7 @@ Re-queue gates compare it with the upstream jobs (2026-12):
 | cc | its day was preprocessed in this batch (inline), or a station's preprocess is newer (`--after preprocess`, HPC) |
 | stack | a CC of its day — or of an earlier day inside its longest `mov_stack` window — is newer |
 | refstack (fixed) | a CC **inside `[ref_begin, ref_end]`** is newer; rolling: never |
-| mwcs / stretching / wavelet | its stack day or its REF is newer |
+| mwcs / stretching / wavelet | its stack day or its REF is newer; rolling REF: also a stack of an earlier day its reference uses (`_rolling_ref_reach`: next `\|ref_begin\|` rows of stack days, or days for time spans, +1 day) |
 | *_dtt, psd_rms | their parent job is newer |
 | *_dvv (DVV sentinel) | any parent Done (aggregates are cheap) |
 

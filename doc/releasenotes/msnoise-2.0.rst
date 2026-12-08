@@ -414,6 +414,14 @@ Steps: :mod:`msnoise.s04_stack_mov`, :mod:`msnoise.s04_stack_refstack`.
 - **IMPACT** — :confval:`stack.wiener_mode` default ``adaptive``. The 1.x
   ``scipy`` mode shifts the output by half a cell (+0.025 s and 15 min
   with the defaults).
+- **IMPACT with** :confval:`stack.wienerfilt` / :confval:`refstack.wienerfilt`
+  — the Wiener filter no longer mixes CCFs across a gap. Each contiguous
+  block of windows (or days) is filtered on its own; one missing row
+  splits. Before, a gap shorter than :confval:`stack.wiener_mlen` (24 h)
+  was bridged: on a synthetic +1 step across a 10-h gap, the last row
+  before it read 0.22 and the first after it 0.77 (now 0.00 and 1.00). A
+  row with some NaN values is left unfiltered (one NaN turned the whole
+  block NaN). Missing rows stay missing.
 - Rolling PWS / tf-PWS are computed at the output labels only (48× faster
   with 30-min windows and a daily step).
 - The linear REF of per-window CCFs is a running sum, 30 days at a time
@@ -666,6 +674,11 @@ Running
   1 at the end.
 - New or modified data re-queue exactly the results that depend on them
   (cron).
+- With a rolling reference, a stack day added or recomputed later
+  (backfill) also re-queues the dv/v rows after it whose reference uses it
+  (the next ``|ref_begin|`` windows, or days for a time span, +1 day).
+  Before, only that day was recomputed and the later rows kept the old
+  reference until a manual ``msnoise reset``.
 
 New CLI commands
 ~~~~~~~~~~~~~~~~
