@@ -4,6 +4,7 @@ channels:
 dependencies:
   - numpy
   - scipy
+  - rich
   - obspy>=1.4.1
   - sqlalchemy
   - flask

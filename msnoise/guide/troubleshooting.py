@@ -17,8 +17,12 @@ Every issue ``config check`` can report, with its fix: :ref:`project_checks`.
 A step reports Failed jobs
 --------------------------
 
-``run_workflow`` prints ``⚠ … N job(s) Failed``. The worker log above that
-line says why. Fix the cause, then put the jobs back to Todo and run again:
+``run_workflow`` prints ``⚠ … N job(s) Failed``. The worker log says why:
+in a terminal the steps draw progress bars, the warnings and errors are printed
+above them and every line is in ``logs/<step>_<time>.log`` (path printed at
+the end). ``--no-progress`` (``msnoise --no-progress utils run_workflow``),
+``-v`` or ``MSNOISE_PROGRESS=0`` print the lines on screen instead, as does
+any output to a file or a pipe. Fix the cause, then put the jobs back to Todo and run again:
 
 .. code-block:: sh
 
@@ -35,6 +39,14 @@ A worker was killed (Ctrl-C, out of memory, end of an HPC allocation) while it
 held jobs. ``run_workflow`` says ``N job(s) left In progress``. When no worker
 is running, ``msnoise reset <step>`` puts them back to Todo. The web Jobs page
 does the same with *Retry failed/stuck*.
+
+Following a run from another terminal
+-------------------------------------
+
+``msnoise utils watch`` draws the bars of a project from the jobs table: for
+workers started by hand, on several machines or by a scheduler. It stops when
+no job is left Todo or In progress. The ``utils watch --step cc`` option
+limits it to some steps.
 
 "No REF for …" / refstack jobs Failed
 -------------------------------------

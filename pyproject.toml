@@ -37,6 +37,7 @@ dependencies = [
     "setuptools",
     "numpy>=1.20",        # practical minimum for array operations used
     "scipy",
+    "rich",               # progress bars (msnoise.core.progress)
     "pandas>=2.0",        # pandas 2.x required; patch4 removed the deprecated .append()
     "matplotlib",
     "sqlalchemy",

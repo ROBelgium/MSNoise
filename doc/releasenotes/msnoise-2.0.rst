@@ -693,6 +693,14 @@ Running
   bookkeeping is at DEBUG, per-window lines at TRACE (below DEBUG). Standard
   ``logging`` replaces logbook (10–17 times cheaper per filtered call); the
   messages of the core modules are no longer dropped.
+- Progress bars: in a terminal, ``msnoise utils run_workflow`` and every step
+  command (``msnoise cc compute_cc``…) draw one bar per step (jobs done,
+  rate, ETA, failed) from the job counts of the database. The log lines go
+  to ``logs/<step>_<time>.log``, the warnings (5 per step) and errors are
+  printed above the bars. ``msnoise utils watch`` shows the same bars from
+  another terminal, for any workers. ``--no-progress``, ``-v``,
+  ``MSNOISE_PROGRESS=0`` or an output to a file keep the plain log lines.
+  New dependency: ``rich``.
 
 New CLI commands
 ~~~~~~~~~~~~~~~~
