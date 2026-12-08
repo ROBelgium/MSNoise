@@ -74,6 +74,8 @@ channel codes. Then add the stations from the data availability
 (:ref:`"populate from DataAvailability" <populate-expert>`).
 """
 
+from .core import log as _log
+import logging as _logging
 import datetime
 import glob
 import multiprocessing
@@ -312,8 +314,8 @@ def scan_folders(folders, mintime, startdate, enddate, goal_sampling_rate,
     """
     global logger
     # Reconfigure logger to show the pid number in log records
-    logger = api.get_logger('msnoise.scan_archive', logger.level or "INFO",
-                            with_pid=True)
+    logger = api.get_logger('msnoise.scan_archive', loglevel or _logging.getLevelName(
+        _logging.getLogger("msnoise").getEffectiveLevel()), with_pid=True)
     db = api.connect()
     # Fetch stations once per worker — avoids a DB round-trip per folder.
     stations = api.get_stations(db)
@@ -490,7 +492,8 @@ def scan_archive(folder_globs, nproc, mintime, startdate, enddate,
                      archive_format)
     else:
         scan_func = scan_folders
-        scan_args = (mintime, startdate, enddate, goal_sampling_rate, archive_format, logger.level)
+        scan_args = (mintime, startdate, enddate, goal_sampling_rate, archive_format,
+                     _logging.getLevelName(_logging.getLogger("msnoise").getEffectiveLevel()))
         # Shuffle directories and put them in a queue
         random.shuffle(dir_list)
         queue = multiprocessing.Queue()
@@ -552,7 +555,7 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
         of forced_path.
     """
     scanning_starttime = time.time()
-    logger.info('*** Starting: Scan Archive ***')
+    _log.start(logger, 'scan_archive')
     db = api.connect()
 
     # if api.read_db_inifile().tech == 1 and threads != 1:
@@ -711,5 +714,5 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
             logger.critical('Scan aborted: %s' % e)
             traceback.print_exc()
 
-    logger.info('*** Finished: Scan Archive ***')
+    _log.end(logger, 'scan_archive')
     logger.info('It took %.2f seconds' % (time.time() - scanning_starttime))

@@ -327,6 +327,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.
 .. footbibliography::
 """
 
+from .core import log as _log
 import itertools
 import logging
 import os
@@ -365,7 +366,7 @@ def main(loglevel="INFO", chunk_size=0):
     """
     global logger
     logger = get_logger('msnoise.cc', loglevel, with_pid=True)
-    logger.info('*** Starting: Compute CC ***')
+    _log.start(logger, 'cc')
 
     # Connection to the DB
     db = connect()
@@ -430,7 +431,7 @@ def main(loglevel="INFO", chunk_size=0):
             ))
             for fn, fcfg in filters
         }
-        logger.info("New CC Job: %s (%i pairs with %i stations)" %
+        logger.debug("New CC Job: %s (%i pairs with %i stations)" %
                      (goal_day, len(pairs), len(stations)))
         jt = time.time()
 
@@ -470,8 +471,8 @@ def main(loglevel="INFO", chunk_size=0):
         # flow: ? each corr_duration window (overlap), on a grid from 00:00
         for tmp in day_windows(stream, goal_day, params.cc.corr_duration,
                                params.cc.overlap, dt):
-            logger.debug("Processing %s - %s" % (tmp[0].stats.starttime,
-                                                 tmp[0].stats.endtime))
+            logger.log(_log.TRACE, "Processing %s - %s", tmp[0].stats.starttime,
+                                                 tmp[0].stats.endtime)
             tmp = tmp.copy().sort()
 
             channels_to_remove = []
@@ -750,7 +751,7 @@ def main(loglevel="INFO", chunk_size=0):
 
                     for key in corr:
                         ccfid = key.replace("_","+") + "+" + filter_name + "+" + thisdate
-                        logger.debug("CCF ID: %s" % ccfid)
+                        logger.log(_log.TRACE, "CCF ID: %s", ccfid)
                         if ccfid not in allcorr:
                             allcorr[ccfid] = {}
                         allcorr[ccfid][thistime] = corr[key]
@@ -864,7 +865,7 @@ def main(loglevel="INFO", chunk_size=0):
                                        normalized=params.cc.cc_normalisation)
                         for key in corr:
                             ccfid = key.replace("_","+") + "+" + filter_name + "+" + thisdate
-                            logger.debug("CCF ID - SC: %s" % ccfid)
+                            logger.log(_log.TRACE, "CCF ID - SC: %s", ccfid)
                             if ccfid not in allcorr:
                                 allcorr[ccfid] = {}
                             allcorr[ccfid][thistime] = corr[key]
@@ -888,7 +889,7 @@ def main(loglevel="INFO", chunk_size=0):
                                          normalized=params.cc.cc_normalisation)
                         for key in corr:
                             ccfid = key.replace("_","+") + "+" + filter_name + "+" + thisdate
-                            logger.debug("CCF ID - SC PCC: %s" % ccfid)
+                            logger.log(_log.TRACE, "CCF ID - SC PCC: %s", ccfid)
                             if ccfid not in allcorr:
                                 allcorr[ccfid] = {}
                             allcorr[ccfid][thistime] = corr[key]
@@ -961,9 +962,9 @@ def main(loglevel="INFO", chunk_size=0):
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
 
-        logger.info("Job Finished. It took %.2f seconds (preprocess: %.2f s & "
+        logger.debug("Job Finished. It took %.2f seconds (preprocess: %.2f s & "
                      "process %.2f s)" % ((time.time() - jt),
                                           start_processing - jt,
                                           time.time() - start_processing))
         del stream, allcorr
-    logger.info('*** Finished: Compute CC ***')
+    _log.end(logger, 'cc')

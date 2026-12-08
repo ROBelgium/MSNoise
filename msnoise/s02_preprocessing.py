@@ -119,6 +119,7 @@ traces of the day.
 .. footbibliography::
 """
 
+from .core import log as _log
 import time
 import traceback
 import numpy as np
@@ -142,7 +143,7 @@ def main(loglevel="INFO"):
     per-station output files.
     """
     logger = get_logger(f"msnoise.{CATEGORY}", loglevel, with_pid=True)
-    logger.info('*** Starting: Preprocessing Step ***')
+    _log.start(logger, 'preprocess')
 
     db = connect()
 
@@ -168,7 +169,7 @@ def main(loglevel="INFO"):
         step_name  = step.step_name
         output_dir = params.global_.output_folder
 
-        logger.info(f"Processing {len(jobs)} jobs for step '{step_name}' on {goal_day}")
+        logger.debug(f"Processing {len(jobs)} jobs for step '{step_name}' on {goal_day}")
 
         # Mark all in-progress atomically before processing
         massive_update_job(db, jobs, "I")
@@ -256,7 +257,7 @@ def main(loglevel="INFO"):
             if stream:
                 saved_files = save_preprocessed_streams(
                     stream, output_dir, step_name, goal_day)
-                logger.info(f"Saved {len(saved_files)} preprocessed file(s)")
+                logger.debug(f"Saved {len(saved_files)} preprocessed file(s)")
 
             # flow: Mark jobs Done (Failed: station missing), create the cc jobs
             if done_jobs:
@@ -277,7 +278,7 @@ def main(loglevel="INFO"):
             logger.error(traceback.format_exc())
             massive_update_job(db, jobs, "F")
 
-    logger.info('*** Finished: Preprocessing Step ***')
+    _log.end(logger, 'preprocess')
 
 
 if __name__ == "__main__":

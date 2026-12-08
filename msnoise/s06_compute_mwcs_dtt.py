@@ -271,6 +271,7 @@ Kernel: :func:`msnoise.core.compute.mwcs_dtt_fit`.
 .. footbibliography::
 """
 
+from .core import log as _log
 import time
 
 import numpy as np
@@ -292,7 +293,7 @@ def main(loglevel="INFO"):
     marked Failed and the worker continues.
     """
     logger = get_logger('msnoise.mwcs_dtt', loglevel, with_pid=True)
-    logger.info('*** Starting: Compute DT/T ***')
+    _log.start(logger, 'mwcs_dtt')
     db = connect()
 
     # start, end, datelist = build_movstack_datelist(db)
@@ -325,7 +326,7 @@ def main(loglevel="INFO"):
         lineage_str = batch["lineage_str"]
         step = batch["step"]
 
-        logger.info(f"New MWCS-DTT Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
+        logger.debug(f"New MWCS-DTT Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
 
         mov_stacks = params.stack.mov_stack
 
@@ -347,7 +348,7 @@ def main(loglevel="INFO"):
         # todo, include location code for computing distances?
         dpair = "%s_%s_%s_%s" % (n1, s1, n2, s2)
         dist = interstations[dpair] if dpair in interstations else 0.0
-        logger.info(
+        logger.debug(
             "There are DTT jobs for some days to recompute for %s" % pair)
         # flow: ? each component
         for components in components_to_compute:
@@ -465,4 +466,4 @@ def main(loglevel="INFO"):
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
 
-    logger.info('*** Finished: Compute DTT ***')
+    _log.end(logger, 'mwcs_dtt')

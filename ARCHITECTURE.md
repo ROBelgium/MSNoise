@@ -57,6 +57,7 @@ msnoise/
   core/
     __init__.py          # Re-exports the submodules via * (respects each module's __all__)
     db.py                # connect, get_engine, read_db_inifile, get_logger
+    log.py               # logging setup (one handler per process), start/end/job lines
     config.py            # get_config, update_config, create_config_set, get_params,
                          # get_merged_params_for_lineage, build_plot_outfile, lineage_to_plot_tag
     param_docs.py        # parameter metadata (unit, level, depends) from the config CSVs
@@ -231,6 +232,11 @@ while is_next_job_for_step(db, step_category="cc"):
 **`group_by` parameter**:
 - `"day_lineage"` — batch all pairs for a given day+lineage (preprocess, cc, psd)
 - `"pair_lineage"` — batch all days for a given pair+lineage (stack, refstack, mwcs, stretching, wct)
+
+**Logging** (`core/log.py`, stdlib `logging` under the `msnoise` logger):
+- the worker's entry calls `get_logger(f"msnoise.{CATEGORY}", loglevel, with_pid=True)` (sets the level and the tag `<step> <pid>`), then `_log.start(logger, CATEGORY)` … `_log.end(logger, CATEGORY)`;
+- `get_next_lineage_batch` logs the one INFO `job …` line per batch and counts jobs; `massive_update_job(..., "F")` counts failures;
+- helpers call `get_logger(name)` without a level; job bookkeeping at DEBUG, per-window lines at `_log.TRACE`.
 
 ---
 
@@ -735,7 +741,6 @@ repository variable); weekly link check.
 | Item | Reason |
 |------|--------|
 | `pandas` in `s02_new_jobs`, `s04_stack_mov`, `s04_stack_refstack` | `pd.to_timedelta` / `pd.date_range` handle the full ISO 8601 / pandas offset string space. Stdlib replacement would be fragile for edge-case duration strings. |
-| `logbook` as logging backend in `core/db.py` | Full migration to stdlib `logging` would touch every worker script. Worth doing in a dedicated logging overhaul, not piecemeal. |
 | `s02_preprocessing.py` at top level | Contains the full preprocessing worker loop (~100 lines). Moving to `core/` would rename the CLI entrypoint. Fine as-is. |
 
 ---

@@ -261,6 +261,7 @@ Comparison
 
 .. footbibliography::
 """
+from .core import log as _log
 import datetime
 import math
 import time
@@ -308,7 +309,7 @@ def main(stype, loglevel="INFO"):
 
     """
     logger = get_logger('msnoise.stack', loglevel, with_pid=True)
-    logger.debug('Starting the %s stack' % stype)
+    _log.start(logger, 'stack')
     db = connect()
 
 
@@ -329,7 +330,7 @@ def main(stype, loglevel="INFO"):
         lineage_str = batch["lineage_str"]
         step = batch["step"]
 
-        logger.info(f"New STACK Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
+        logger.debug(f"New STACK Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
 
         taxis = get_t_axis(params)
 
@@ -348,7 +349,7 @@ def main(stype, loglevel="INFO"):
         if wienerfilt:
             logger.info('Wiener filter enabled, will apply to CCFs before stacking')
 
-        logger.info(
+        logger.debug(
             "There are STACKS jobs for some days to recompute for %s" % pair)
 
         sta1, sta2 = pair.split(':')
@@ -360,7 +361,7 @@ def main(stype, loglevel="INFO"):
         _common_cache = {}
         # flow: ? each component
         for components in components_to_compute:
-            logger.info('Processing %s-%s MOV stack' % (pair, components))
+            logger.debug(f'Processing {pair} {components} moving stacks')
 
             # Calculate the maximum mov_rolling value (in days)
             max_mov_rolling = max(pd.to_timedelta(mov_stack[0]).total_seconds() for mov_stack in mov_stacks)
@@ -591,3 +592,5 @@ def main(stype, loglevel="INFO"):
 
         # legacy hpc comment (pre-P48):
         # if stype != "step" and not params.global_.hpc: update MWCS/WCT/STR
+
+    _log.end(logger, 'stack')

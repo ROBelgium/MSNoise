@@ -354,10 +354,9 @@ def cli(ctx, threads, delay, verbose, quiet):
     elif verbose:
         ctx.obj['MSNOISE_verbosity'] = "DEBUG"
     global logger
-    if threads > 1:
-        logger = get_logger('msnoise', ctx.obj['MSNOISE_verbosity'], with_pid=True)
-    else:
-        logger = get_logger('msnoise', ctx.obj['MSNOISE_verbosity'])
+    # the command owns the level of its process (tag "main"); workers
+    # started with -t N set their own tag
+    logger = get_logger('msnoise', ctx.obj['MSNOISE_verbosity'], with_pid=True)
 
 
 

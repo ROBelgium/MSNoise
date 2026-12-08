@@ -106,6 +106,7 @@ noise field.
 .. footbibliography::
 """
 
+from .core import log as _log
 import os
 
 import numpy as np
@@ -146,6 +147,7 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
     break amplitudes (whitening, winsorizing) unless *force*.
     """
     logger = get_logger("msnoise.cc_rotate", loglevel, with_pid=True)
+    _log.start(logger, 'cc rotate')
     db = connect()
     result = MSNoiseResult.from_ids(db, preprocess=preprocess, cc=cc,
                                     filter=filter, stack=stack)
@@ -257,4 +259,4 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
                                     taxis, arr.rename("REF").to_dataset(),
                                     overwrite=True)
                     logger.info(f"{pair} {ref_step}: wrote rotated REF CCFs {sorted(rotated_ref)}")
-    logger.info("*** Finished: cc rotate ***")
+    _log.end(logger, 'cc rotate')

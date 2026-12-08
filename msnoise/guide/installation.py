@@ -45,7 +45,6 @@ MSNoise tests on GitHub:
       - flask-babel
       - markdown
       - wtforms<3.2
-      - logbook
       - pytables
       - click
       - click-plugins

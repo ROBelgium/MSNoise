@@ -1765,6 +1765,9 @@ def massive_update_job(session, jobs, flag="D"):
     from sqlalchemy.exc import OperationalError, InvalidRequestError
 
     updated = False
+    if flag == "F":
+        from . import log as _log
+        _log.count_failed(len(jobs))
     _now = datetime.datetime.now(datetime.timezone.utc)
     mappings = [{'ref': job.ref, 'flag': flag, 'lastmod': _now} for job in jobs]
     if flag != "I":
@@ -2520,7 +2523,17 @@ def get_next_lineage_batch(
         _strip_stack_from_lineage(lineage_names_upstream) if _has_refstack else None
     )
 
-    logger.info(f"New {step_category.upper()} batch: pair={pair} n={len(jobs)} group_by={group_by} lineage={lineage_str}")
+    from . import log as _log
+    _log.count_jobs(len(jobs))
+    n = len(jobs)
+    if group_by == "day_lineage":
+        what = f"{days[0]}, {n} job{'s' if n != 1 else ''}"
+    elif pair == "ALL":
+        what = "all pairs"
+    else:
+        what = f"{pair}, {n} day{'s' if n != 1 else ''}"
+    logger.info(f"job {step.step_name}: {what}")
+    logger.debug(f"lineage {lineage_str} ({group_by})")
 
     return {
         "jobs": jobs,

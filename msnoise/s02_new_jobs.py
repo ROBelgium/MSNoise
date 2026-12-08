@@ -50,6 +50,7 @@ How it works
 """
 from .msnoise_table_def import Lineage
 
+from .core import log as _log
 import datetime
 
 import pandas as pd
@@ -150,7 +151,7 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
     cc_steps   = query_active_steps(session, {"cc", "crosscorrelation", "cross-correlation"})
     stack_steps = query_active_steps(session, {"stack", "stacking"})
 
-    logger.info(f"[--after cc] active cc_steps={len(cc_steps)} active stack_steps={len(stack_steps)}")
+    logger.debug(f"[--after cc] active cc_steps={len(cc_steps)} active stack_steps={len(stack_steps)}")
 
     if not cc_steps:
         logger.warning("[--after cc] No active CC steps found. Check WorkflowStep.category values.")
@@ -229,7 +230,7 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
         if _day_filter is not None:
             _q = _q.filter(Job.day.in_(_day_filter))
         done_cc_rows = _q.all()
-        logger.info(f"[--after cc] cc_step={cc_step.step_name} done_cc_jobs={len(done_cc_rows)}")
+        logger.debug(f"[--after cc] cc_step={cc_step.step_name} done_cc_jobs={len(done_cc_rows)}")
         if not done_cc_rows:
             continue
 
@@ -262,7 +263,7 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
                 if _t and (key not in cc_time or _t > cc_time[key]):
                     cc_time[key] = _t
 
-    logger.info(f"[--after cc] desired STACK jobs: {len(desired)}")
+    logger.debug(f"[--after cc] desired STACK jobs: {len(desired)}")
     if not desired:
         session.commit()
         return 0
@@ -327,11 +328,11 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
             elif flag == "D" and t_stack and cc_time.get(key) and cc_time[key] > t_stack:
                 to_bump_refs.append(ref)
 
-    logger.info(f"[--after cc] to_insert={len(to_insert)}, to_bump={len(to_bump_refs)}")
+    logger.debug(f"[--after cc] to_insert={len(to_insert)}, to_bump={len(to_bump_refs)}")
 
     created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
     session.commit()
-    logger.info(f"[--after cc] MOV STACK jobs: created={created}, bumped_to_T={bumped}")
+    logger.debug(f"[--after cc] MOV STACK jobs: created={created}, bumped_to_T={bumped}")
     return created + bumped
 
 
@@ -506,7 +507,7 @@ def propagate_refstack_jobs_from_cc_done(session, days=None):
 
     if not done_cc_rows:
         session.commit()
-        logger.info("[--after cc] REFSTACK jobs: created=0, bumped_to_T=0")
+        logger.debug("[--after cc] REFSTACK jobs: created=0, bumped_to_T=0")
         return 0
 
     lid_to_str = resolve_lineage_ids(session, {r.lineage_id for r in done_cc_rows})
@@ -564,10 +565,10 @@ def propagate_refstack_jobs_from_cc_done(session, days=None):
                 # from the same cc lineage to this refstack step, each is a
                 # separate lineage and needs its own REF job
 
-    logger.info(f"[--after cc] desired REFSTACK REF jobs: {len(desired)}")
+    logger.debug(f"[--after cc] desired REFSTACK REF jobs: {len(desired)}")
     if not desired:
         session.commit()
-        logger.info("[--after cc] REFSTACK jobs: created=0, bumped_to_T=0")
+        logger.debug("[--after cc] REFSTACK jobs: created=0, bumped_to_T=0")
         return 0
 
     # Bulk fetch existing refstack REF jobs
@@ -610,7 +611,7 @@ def propagate_refstack_jobs_from_cc_done(session, days=None):
 
     created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
     session.commit()
-    logger.info(f"[--after cc] REFSTACK jobs: created={created}, bumped_to_T={bumped}")
+    logger.debug(f"[--after cc] REFSTACK jobs: created={created}, bumped_to_T={bumped}")
     return created + bumped
 
 
@@ -806,7 +807,7 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
 
     if not done_ref_by_step:
         session.commit()
-        logger.info("[--after refstack] No Done REF jobs found.")
+        logger.debug("[--after refstack] No Done REF jobs found.")
         return 0
 
     ref_lid_to_str = resolve_lineage_ids(session, ref_lineage_ids_all)
@@ -907,7 +908,7 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
                                 if k2 not in up_time or _t > up_time[k2]:
                                     up_time[k2] = _t
 
-    logger.info(f"[--after refstack] desired MWCS/stretching/wavelet jobs: {len(desired)}")
+    logger.debug(f"[--after refstack] desired MWCS/stretching/wavelet jobs: {len(desired)}")
     if not desired:
         session.commit()
         return 0
@@ -935,7 +936,7 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
 
     created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
     session.commit()
-    logger.info(f"[--after refstack] MWCS/stretching/wavelet jobs created: {created}, "
+    logger.debug(f"[--after refstack] MWCS/stretching/wavelet jobs created: {created}, "
                 f"queued again (newer stack/REF): {bumped}")
     return created + bumped
 
@@ -1018,7 +1019,7 @@ def propagate_dvv_jobs_from_dtt_done(session, source_category: str, lineages=Non
 
     if not desired:
         session.commit()
-        logger.info(f"[--after {source_category}] DVV aggregate jobs created: 0")
+        logger.debug(f"[--after {source_category}] DVV aggregate jobs created: 0")
         return 0
 
     # One bulk SELECT for all existing DVV sentinel jobs
@@ -1056,7 +1057,7 @@ def propagate_dvv_jobs_from_dtt_done(session, source_category: str, lineages=Non
 
     created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
     session.commit()
-    logger.info(
+    logger.debug(
         f"[--after {source_category}] DVV aggregate jobs created: {created}, bumped: {bumped}"
     )
     return created + bumped
@@ -1215,7 +1216,7 @@ def propagate_psd_rms_jobs_from_psd_done(session, days=None):
 
     if not desired:
         session.commit()
-        logger.info("[--after psd] PSD_RMS jobs created: 0")
+        logger.debug("[--after psd] PSD_RMS jobs created: 0")
         return 0
 
     # Only load existing rows for the days we intend to insert — O(desired)
@@ -1243,7 +1244,7 @@ def propagate_psd_rms_jobs_from_psd_done(session, days=None):
 
     created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
     session.commit()
-    logger.info(f"[--after psd] PSD_RMS jobs created: {created}, queued again: {bumped}")
+    logger.debug(f"[--after psd] PSD_RMS jobs created: {created}, queued again: {bumped}")
     return created + bumped
 def propagate_first_runnable_from_category(session, source_category, skip_categories=None):
     """
@@ -1301,7 +1302,7 @@ def create_cc_jobs_from_preprocess(session, days=None):
     Job = _Job
     WorkflowStep = _WorkflowStep
 
-    logger.info('Creating CC jobs from completed preprocess jobs')
+    logger.debug('Creating CC jobs from completed preprocess jobs')
 
     # Get all preprocess steps
     preprocess_steps = session.query(WorkflowStep) \
@@ -1445,7 +1446,7 @@ def main(init=False, nocc=False, after=False):
     their days; ``init`` treats every file as new. Downstream jobs are
     created later, when upstream jobs finish (see :mod:`msnoise.core.workflow`).
     """
-    logger.info('*** Starting: New Jobs (Workflow-aware) ***')
+    _log.start(logger, 'new_jobs')
 
     db = connect()
     # params = get_params(db)
@@ -1716,7 +1717,7 @@ def main(init=False, nocc=False, after=False):
     db.commit()
     logger.info("%i preprocess/PSD job(s) created or queued again for new or "
                 "modified data" % count)
-    logger.info('*** Finished: New Jobs (Workflow-aware) ***')
+    _log.end(logger, 'new_jobs')
 
     # In hpc=True mode: propagate preprocess→cc explicitly.
     # In hpc=False mode: preprocess workers call propagate_downstream() inline.
@@ -1724,7 +1725,7 @@ def main(init=False, nocc=False, after=False):
     if not nocc:
         _params = get_params(db)
         if _params.global_.hpc:
-            logger.info('Creating CC jobs from completed preprocess jobs')
+            logger.debug('Creating CC jobs from completed preprocess jobs')
             # flow: Create the cc jobs from the Done preprocess jobs
             cc_jobs, cc_count = create_cc_jobs_from_preprocess(db)
             if cc_jobs:

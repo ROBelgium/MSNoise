@@ -143,6 +143,7 @@ divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 .. footbibliography::
 """
 
+from .core import log as _log
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
 from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
@@ -455,7 +456,7 @@ def main(loglevel="INFO"):
     marked Failed and the worker continues.
     """
     logger = get_logger('msnoise.stretching', loglevel, with_pid=True)
-    logger.info('*** Starting: Compute Stretching ***')
+    _log.start(logger, 'stretching')
 
     db = connect()
     time.sleep(np.random.random() * 5)
@@ -482,7 +483,7 @@ def main(loglevel="INFO"):
 
         taxis = get_t_axis(params)
 
-        logger.info(f"New Stretching Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
+        logger.debug(f"New Stretching Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
 
         root = params.global_.output_folder
         mov_stacks = params.stack.mov_stack
@@ -707,4 +708,4 @@ def main(loglevel="INFO"):
             propagate_downstream(db, batch)
    #        for job in jobs:
      #           update_job(db, job.day, job.pair, 'DTT', 'T')
-    logger.info('*** Finished: Compute Stretching ***')
+    _log.end(logger, 'stretching')

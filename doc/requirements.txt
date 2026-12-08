@@ -19,7 +19,6 @@ scipy
 sqlalchemy
 xarray
 pandas
-logbook
 markdown
 sphinxcontrib-jquery
 sphinxcontrib-bibtex

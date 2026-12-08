@@ -162,6 +162,7 @@ data there is anchored on its own series (warning). See
 
 .. footbibliography::
 """
+from .core import log as _log
 import warnings
 import time
 import numpy as np
@@ -196,7 +197,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
     parent_category = PARENT_CATEGORY[step_category]
 
     logger = get_logger(f"msnoise.{step_category}", loglevel, with_pid=True)
-    logger.info(f"*** Starting: {step_category} ***")
+    _log.start(logger, step_category)
 
     db = connect()
 
@@ -234,7 +235,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
         # Parent lineage for reading DTT files = dvv_lineage (same path)
         parent_lineage = dvv_lineage
 
-        logger.info(f"New DVV Job: lineage={lineage_str}")
+        logger.debug(f"New DVV Job: lineage={lineage_str}")
 
         # Build (sta1, sta2) pairs as NET.STA.LOC strings,
         # enumerating all configured location code combinations.
@@ -318,10 +319,11 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                             root, dvv_lineage, dvv_step_name,
                             mov_stack, pt, comp, ds_pairs,
                         )
+                        npair = ds_pairs.sizes['pair']
                         logger.info(
-                            f"Saved dvv_{pt}_{comp} mov_stack={mov_stack} "
-                            f"({ds_out.sizes['times']} time steps, "
-                            f"{ds_pairs.sizes['pair']} pairs)"
+                            f"dv/v written: {pt} {comp} {mov_stack[0]}/{mov_stack[1]}, "
+                            f"{ds_out.sizes['times']} times, {npair} "
+                            f"pair{'s' if npair != 1 else ''}"
                         )
                     except Exception as e:
                         logger.error(
@@ -336,7 +338,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
             continue
         massive_update_job(db, jobs, "D")
 
-    logger.info(f"*** Finished: {step_category} ***")
+    _log.end(logger, step_category)
 
 
 if __name__ == "__main__":

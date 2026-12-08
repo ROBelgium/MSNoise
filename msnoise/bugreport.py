@@ -58,7 +58,6 @@ def main(system=False, modules=False, env=False, all=False, show=True):
         output += "\n" + ispresent('jinja2')
         output += "\n" + ispresent('tables') + " (pytables)"
         output += "\n" + ispresent('xarray')
-        output += "\n" + ispresent('logbook')
         # pycwt vendored into core.signal — no longer a runtime dependency
 
         output += "\n"

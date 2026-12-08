@@ -56,7 +56,6 @@ dependencies = [
     "wtforms",
     "jinja2",
     # "scandir",            # Python 2 backport; os.scandir is stdlib since Python 3.5
-    "logbook",
     "xarray",
     "pooch",
     "tables",             # PyTables: backend for pd.read_hdf/to_hdf in get_results_all and export_allcorr
