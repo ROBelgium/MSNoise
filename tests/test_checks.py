@@ -38,6 +38,11 @@ def test_lag_window_beyond_maxlag(project):
     assert "mwcs_dtt.lag" in _codes(project, "error")
 
 
+def test_single_station_lag_window_cut(project):
+    _set(project, "stretching.stretching_ac_minlag", "110")   # + 30 s > maxlag 120
+    assert "stretching.lag" in _codes(project, "warning")
+
+
 def test_dynamic_lag_far_pairs(project):
     _set(project, "cc.maxlag", "20")
     _set(project, "mwcs_dtt.dtt_lag", "dynamic")

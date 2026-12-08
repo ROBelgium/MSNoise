@@ -51,8 +51,8 @@ from msnoise.demo.data import reference_ccf
 ref, taxis = reference_ccf("CC")
 fs = 1 / (taxis[1] - taxis[0])
 methods = {"MWCS": dvv.mwcs, "Stretching": dvv.stretching, "WCT": dvv.wct}
-# lag window 5–35 s for all three (distance 0, MSNoise default minlag 5 s
-# and width 30 s)
+# lag window 5–35 s for all three (an autocorrelation: MSNoise default
+# *_ac_minlag 5 s and width 30 s)
 
 f = np.fft.rfftfreq(taxis.size, 1 / fs)
 fig, ax = plt.subplots(1, 2, figsize=(11, 3))

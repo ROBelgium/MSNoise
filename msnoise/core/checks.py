@@ -342,6 +342,14 @@ def _lag_window_rule(p, names, ctx, cat, prefix, label):
                              f"is cut at maxlag {maxlag:g} s.",
                              f"Use {prefix}_width ≤ {maxlag - minlag:g} s.",
                              st, (f"{cat}.{prefix}_width", "cc.maxlag")))
+    ac = _f(lay, f"{prefix}_ac_minlag")
+    if ac is not None and ac + width > maxlag:
+        out.append(Issue("warning", f"{cat}.lag",
+                         f"{label}: single-station lag window {ac:g}–{ac + width:g} s "
+                         f"is cut at maxlag {maxlag:g} s.",
+                         f"Use {prefix}_ac_minlag + {prefix}_width ≤ {maxlag:g} s.",
+                         st, (f"{cat}.{prefix}_ac_minlag", f"{cat}.{prefix}_width",
+                              "cc.maxlag")))
     if mode == "dynamic" and v and ctx.get("distances") and minlag < maxlag:
         dmax = max(ctx["distances"])
         n_out = sum(1 for d in ctx["distances"] if d / v + minlag >= maxlag)
