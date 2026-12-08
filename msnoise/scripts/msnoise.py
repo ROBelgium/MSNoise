@@ -3343,15 +3343,15 @@ def qc_compute_rms(ctx):
               help='ISO date (YYYY-MM-DD) for before/after split (clockplot, dailyplot)')
 @click.option('--annotate', '-a', default=None,
               help='Event annotations as DATE=LABEL,DATE=LABEL')
-@click.option('--resample-freq', '-R', default='30min', show_default=True,
+@click.option('--resample-freq', '-R', default='auto', show_default=True,
               help='Pandas offset string for time-bin resampling '
-                   '(e.g. "15min", "1h", "2h").  Default: 30min')
+                   '(e.g. "1h", "2h"); auto = the PSD segment step, never finer')
 @click.option('--agg-func', '-A', default='mean', show_default=True,
               help='Aggregation method for each resampled bin: '
                    'mean, median, max, min, std, sum, or any pandas agg string.  '
                    'Default: mean')
 @click.option('--outfile', '-o', default=None,
-              help='Base filename for saved figure(s). Type suffix is appended.')
+              help='File name of the figure; with -t all, the plot type is appended to each.')
 @click.option('--no-show', is_flag=True, default=False,
               help='Do not call plt.show() (useful in non-interactive environments)')
 @click.pass_context
