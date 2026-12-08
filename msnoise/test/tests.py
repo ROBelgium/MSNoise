@@ -1363,7 +1363,7 @@ def test_400_run_manually(setup_environment):
 
     # ── MOV stack ────────────────────────────────────────────────────────────
     run("reset stack_1 --all")
-    run("cc stack -m")
+    run("cc stack")
 
     # ── Refstack ─────────────────────────────────────────────────────────────
     run("new_jobs --after stack")

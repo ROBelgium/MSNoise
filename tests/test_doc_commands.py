@@ -24,7 +24,8 @@ def _files():
         if not any(d in p.parts for d in _SKIP_DIRS) and p.name not in _SKIP_FILES:
             yield p
     for p in sorted((ROOT / "msnoise").rglob("*.py")):
-        if not any(d in p.parts for d in _SKIP_DIRS) and "test" not in p.parts:
+        if (not any(d in p.parts for d in _SKIP_DIRS) and "test" not in p.parts
+                and p.name not in _SKIP_FILES):
             yield p
 
 

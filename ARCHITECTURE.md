@@ -555,7 +555,7 @@ msnoise cc compute_cc                    # cross-correlation
 msnoise cc compute_cc --chunk-size 50   # claim 50 pairs/day (large networks, ≥50 stations)
 msnoise -t 8 cc compute_cc --chunk-size 50  # 8 parallel workers × 50 pairs each
 msnoise qc compute_psd --chunk-size 20  # claim 20 stations/day for PSD
-msnoise cc stack -m                      # moving stack
+msnoise cc stack                         # moving stack
 msnoise cc stack_refstack                # reference stack
 msnoise cc dtt compute_mwcs             # MWCS
 msnoise cc dtt compute_mwcs_dtt         # MWCS DTT
@@ -679,7 +679,7 @@ repository variable); weekly link check.
 
 10. **DataAvailability paths**: never do `os.path.join(da.path, da.file)` directly — this ignores the DataSource root. Always use `get_waveform_path(db, da)` or `read_waveforms_from_availability(db, da_records, ...)`.
 
-11. **`make_same_length` is public API**: it has a deprecation warning in its docstring but is kept in `core/signal.py` because external plugins depend on it. Do not remove it.
+11. **No 1.x scaffolding**: 1.x commands and helpers are not kept as stubs or shims; `msnoise/guide/migration_1x.py` maps old to new.
 
 12. **WCT-DTT variable names are uppercase**: `DTT`, `ERR`, `COH` (not `dtt`, `err`, `coh`). Test stubs must use uppercase or `xr_get_wct_dtt` will fail silently.
 

@@ -707,6 +707,10 @@ Running
 - Dependencies: ``tables`` (PyTables), ``click-plugins`` and ``markdown``
   are no longer required (nothing used them). ``msnoise utils bugreport``
   lists MSNoise's actual requirements and extras.
+- The hidden 1.x command stubs (``msnoise compute_cc``, ``plot dvv``,
+  ``config gui``, ``cc compute_cc_rot``…) and ``cc stack -m/-r/-s`` are
+  removed (``cc stack`` computes the moving stacks), as is the deprecated
+  ``make_same_length``. :doc:`../migration_1x` maps 1.x to 2.x.
 - Removed unused functions: ``set_station_source``, ``set_network_source``,
   ``set_all_stations_source`` (use ``msnoise station add --source`` or the
   web UI), ``xr_open_ccf_mfdataset``, ``psd_ppsd_to_dataframe``, the

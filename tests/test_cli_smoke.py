@@ -54,13 +54,6 @@ def test_db_init_missing_yaml_creates_nothing(tmp_path, monkeypatch):
     assert not (tmp_path / "db.ini").exists()
 
 
-def test_legacy_plot_and_config_hints():
-    for args in (["plot", "dvv"], ["config", "gui"], ["test"]):
-        res = CliRunner().invoke(cli, args, obj={})
-        assert res.exit_code == 2, args
-        assert "1.x command" in res.output, args
-
-
 def test_mov_stack_validation():
     from msnoise.core.config import _check_mov_stack
     _check_mov_stack("(('5D','1D'),)")

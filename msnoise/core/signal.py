@@ -4,7 +4,7 @@
   ``tfpws``), :func:`rolling_stack` (moving stacks), :func:`wiener_filt`
   (2-D Wiener denoising of the CCF image)
 - preprocessing helpers: :func:`winsorizing`, :func:`getGaps`,
-  :func:`check_and_phase_shift`, :func:`make_same_length`,
+  :func:`check_and_phase_shift`,
   :func:`preload_instrument_responses`
 - wavelet coherence (WCT): :func:`xwt`, :func:`apply_wct`,
   :func:`compute_wct_dtt`, :func:`get_wct_avgcoh`
@@ -27,7 +27,6 @@ __all__ = [
     "get_wavelet_type",
     "get_wct_avgcoh",
     "get_window",
-    "make_same_length",
     "nextpow2",
     "odd_window",
     "preload_instrument_responses",
@@ -54,7 +53,6 @@ import glob
 import logging
 import math
 import os
-import warnings
 
 import numpy as np
 import pandas as pd
@@ -1792,51 +1790,6 @@ def psd_df_rms(d, freqs, output="VEL"):
     )
     return da_rms.to_dataset()
 
-def make_same_length(st):
-    """
-    This function takes a stream of equal sampling rate and makes sure that all
-    channels have the same length and the same gaps.
-    """
-    warnings.warn("make_same_length() is deprecated and will be removed in a future MSNoise release.", DeprecationWarning, stacklevel=2)
-    from obspy import Stream
-    # Merge traces
-    st.merge()
-
-    # Initialize arrays to be filled with start+endtimes of all traces
-    starttimes = []
-    endtimes = []
-
-    # Loop over all traces of the stream
-    for tr in st:
-        # Force conversion to masked arrays
-        if not np.ma.count_masked(tr.data):
-            tr.data = np.ma.array(tr.data, mask=False)
-        # Read out start+endtimes of traces to trim
-        starttimes.append(tr.stats.starttime)
-        endtimes.append(tr.stats.endtime)
-
-    # trim stream to common starttimes
-    if max(starttimes) >= min(endtimes):
-        return Stream()
-    st.trim(max(starttimes), min(endtimes))
-
-    # get the mask of all traces, i.e. the parts where at least one trace has
-    # a gap
-
-    if len(st) < 2:
-        return st
-
-    masks=[]
-    for tr in st:
-        masks.append(tr.data.mask)
-    mask =  np.any(masks,axis=0)
-
-    # apply the mask to all traces
-    for tr in st:
-        tr.data.mask = mask
-
-    st = st.split()
-    return st
 
 # ============================================================
 
