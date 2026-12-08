@@ -365,6 +365,7 @@ The table gives the numbers for this pair and band; the general points:
   weight; it does not remove them.
 
 More: the convergence of the CCFs with the number of windows
-([Tutorial 2](nb_tutorial_stacking.ipynb)) and CC against PCC
-([Tutorial 3](nb_tutorial_cc_pcc.ipynb)).
+([Tutorial 2](nb_tutorial_stacking.ipynb)), CC against PCC
+([Tutorial 3](nb_tutorial_cc_pcc.ipynb)), and why one-bit on a broadband
+record "rings" ([Tutorial 4](nb_tutorial_onebit.ipynb)).
 """

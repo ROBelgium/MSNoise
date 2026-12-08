@@ -130,7 +130,27 @@ default) lost nothing, and one-bit with :confval:`cc.clip_after_whiten` did
 as well as one-bit after the band-pass. For bands far
 above the microseism, use one of these, or raise
 :confval:`preprocess.preprocess_highpass` (``msnoise config check`` flags
-the case). Then the window is tapered
+the case).
+
+Strong normalisations also *ring*. For Gaussian noise, the correlation of
+two one-bit records is :math:`\frac{2}{\pi}\arcsin\rho(\tau)`, with
+:math:`\rho` the correlation of the records that were normalised
+(:footcite:t:`VanVleckMiddleton1966`; :footcite:t:`HanasogeBranicki2013`).
+Where :math:`|\rho|` is small (most station pairs) this is
+:math:`\frac{2}{\pi}\rho`: one-bit changes nothing but the cost in data.
+Where :math:`|\rho|` is large, the odd powers of the series
+(:math:`\rho^3/6`, …) copy the strongest band :math:`f_0` to
+:math:`3f_0, 5f_0, \dots` *with its lags*: a coherent microseism (same
+station, close stations) puts its own arrivals into a band above it. The
+whitening, the filters and the stacks that follow are linear and cannot
+remove them. On Ridgecrest records (CI.JRC2, 0.5–2 Hz), the one-bit
+autocorrelation of the broadband trace was, at lags 5–10 s, mostly the
+harmonics of the microseism (4–5 times the true autocorrelation); with the
+normalisation after the band-pass, nothing. Clipping at 3σ creates no
+measurable harmonics (:math:`10^{-4}` of the power; 3 % at
+:math:`1\sigma`). Rule: frequency-local operations (whitening, band-pass)
+first, amplitude operations (one-bit, RAMN, clipping, PCC) after, never on
+a record that one band dominates. Then the window is tapered
 (cosine, :confval:`cc.cc_taper_fraction` of its length at each end) and
 band-passed once per filter (Butterworth, order 4). With
 :confval:`cc.clip_after_whiten`, the normalisation acts on the whitened

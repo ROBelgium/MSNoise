@@ -304,10 +304,53 @@ def test_mwcs_delay_beyond_half_period():
     assert np.nanmedian(M[0, sel]) == pytest.approx(0.3, abs=0.02)
 
 
-def test_onebit_broadband_info(project):
+def test_onebit_broadband(project):
     _set(project, "filter.freqmin", "1")
     _set(project, "filter.freqmax", "5")
     _set(project, "cc.winsorizing", "-1")
-    assert "cc.normalisation_band" in _codes(project, "info")
+    # microseism (0.1-0.3 Hz) in the pre-processed band, below the filter band
+    assert "cc.normalisation_band" in _codes(project, "warning")
     _set(project, "cc.clip_after_whiten", "Y")
     assert "cc.normalisation_band" not in _codes(project)
+
+
+def test_onebit_broadband_band_with_microseism_is_info(project):
+    _set(project, "filter.freqmin", "0.1")
+    _set(project, "filter.freqmax", "1")
+    _set(project, "preprocess.preprocess_highpass", "0.01")
+    _set(project, "cc.winsorizing", "-1")
+    assert "cc.normalisation_band" in _codes(project, "info")
+    assert "cc.normalisation_band" not in _codes(project, "warning")
+
+
+def test_onebit_single_station(project):
+    _set(project, "filter.freqmin", "0.5")
+    _set(project, "filter.freqmax", "2")
+    _set(project, "filter.AC", "Y")
+    _set(project, "cc.components_to_compute_single_station", "ZZ")
+    _set(project, "cc.winsorizing", "-2")
+    assert "cc.normalisation_single" in _codes(project, "warning")
+    _set(project, "cc.ramn_eqfilt", "0.5,2")      # RAMN weights from the band
+    assert "cc.normalisation_single" not in _codes(project)
+    _set(project, "cc.ramn_eqfilt", "")
+    _set(project, "cc.clip_after_whiten", "Y")
+    assert "cc.normalisation_single" not in _codes(project)
+
+
+def test_low_clip(project):
+    _set(project, "filter.freqmin", "0.5")
+    _set(project, "filter.freqmax", "2")
+    _set(project, "cc.winsorizing", "1")
+    assert "cc.winsorizing_low" in _codes(project, "info")
+    _set(project, "cc.winsorizing", "3")
+    assert "cc.winsorizing_low" not in _codes(project)
+
+
+def test_pcc_wide_band(project):
+    _set(project, "filter.freqmin", "0.1")
+    _set(project, "filter.freqmax", "2")
+    _set(project, "filter.AC", "Y")
+    _set(project, "cc.components_to_compute_single_station", "ZZ")
+    assert "cc.pcc_band" in _codes(project, "info")      # AC default: PCC, never whitened
+    _set(project, "filter.freqmax", "1")
+    assert "cc.pcc_band" not in _codes(project)

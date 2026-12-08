@@ -383,7 +383,10 @@ Steps: :mod:`msnoise.s03_compute_no_rotation`, :mod:`msnoise.s04_rotate`.
   spectrum over ±10 % of the band (it was not smoothed).
 - One-bit and RAMN normalisation are applied before the band-pass, as in
   Bensen et al. (2007), NoisePy and MSNoise 1.x. One normalisation serves
-  all filters. New check ``cc.normalisation_band``.
+  all filters. New checks ``cc.normalisation_band`` and
+  ``cc.normalisation_single`` (one-bit or RAMN on the broadband trace: SNR
+  loss, and harmonics of the microseism at its lags, worst for
+  autocorrelations), ``cc.winsorizing_low`` and ``cc.pcc_band``.
 - **IMPACT** — :confval:`cc.ramn_window` default 2.5 s (was 10 s).
 - **IMPACT** — :confval:`cc.clip_after_whiten` band-limits the clipped
   spectrum again (one-bit clipping left a quarter of the power out of the
