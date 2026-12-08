@@ -95,7 +95,7 @@
 <!-- n13 -->
 <g id="node15" class="node">
 <title>n13</title>
-<g id="a_node15"><a xlink:title="(None, &#39;s05_compute_mwcs.py:396&#39;)">
+<g id="a_node15"><a xlink:title="(None, &#39;s05_compute_mwcs.py:397&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="355.84,-643.03 266.16,-625.03 355.84,-607.03 445.52,-625.03 355.84,-643.03"/>
 <text xml:space="preserve" text-anchor="middle" x="355.84" y="-621.9" font-family="Helvetica,sans-Serif" font-size="10.00">fixed REF missing?</text>
 </a>
@@ -111,7 +111,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s05_compute_mwcs.py:307&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s05_compute_mwcs.py:308&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="267.57,-555.78 230.71,-573.78 156.98,-573.78 120.11,-555.78 156.98,-537.78 230.71,-537.78 267.57,-555.78"/>
 <text xml:space="preserve" text-anchor="middle" x="193.84" y="-552.65" font-family="Helvetica,sans-Serif" font-size="10.00">each moving stack</text>
 </a>
@@ -133,7 +133,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s05_compute_mwcs.py:309&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s05_compute_mwcs.py:310&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M249.23,-504.53C249.23,-504.53 146.45,-504.53 146.45,-504.53 140.45,-504.53 134.45,-498.53 134.45,-492.53 134.45,-492.53 134.45,-480.53 134.45,-480.53 134.45,-474.53 140.45,-468.53 146.45,-468.53 146.45,-468.53 249.23,-468.53 249.23,-468.53 255.23,-468.53 261.23,-474.53 261.23,-480.53 261.23,-480.53 261.23,-492.53 261.23,-492.53 261.23,-498.53 255.23,-504.53 249.23,-504.53"/>
 <text xml:space="preserve" text-anchor="middle" x="197.84" y="-489.78" font-family="Helvetica,sans-Serif" font-size="10.00">Read the stacks of the</text>
 <text xml:space="preserve" text-anchor="middle" x="197.84" y="-477.03" font-family="Helvetica,sans-Serif" font-size="10.00">batch&#39;s days</text>
@@ -150,7 +150,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s05_compute_mwcs.py:329&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s05_compute_mwcs.py:330&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="199.84,-435.28 115.11,-417.28 199.84,-399.28 284.58,-417.28 199.84,-435.28"/>
 <text xml:space="preserve" text-anchor="middle" x="199.84" y="-414.15" font-family="Helvetica,sans-Serif" font-size="10.00">rolling reference?</text>
 </a>
@@ -165,7 +165,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s05_compute_mwcs.py:331&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s05_compute_mwcs.py:332&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M248.86,-366.03C248.86,-366.03 134.83,-366.03 134.83,-366.03 128.83,-366.03 122.83,-360.03 122.83,-354.03 122.83,-354.03 122.83,-321.27 122.83,-321.27 122.83,-315.27 128.83,-309.27 134.83,-309.27 134.83,-309.27 248.86,-309.27 248.86,-309.27 254.86,-309.27 260.86,-315.27 260.86,-321.27 260.86,-321.27 260.86,-354.03 260.86,-354.03 260.86,-360.03 254.86,-366.03 248.86,-366.03"/>
 <text xml:space="preserve" text-anchor="middle" x="191.84" y="-353.65" font-family="Helvetica,sans-Serif" font-size="10.00">Reference of each stack:</text>
 <text xml:space="preserve" text-anchor="middle" x="191.84" y="-340.9" font-family="Helvetica,sans-Serif" font-size="10.00">mean of earlier stacks;</text>
@@ -184,7 +184,7 @@
 <!-- n9 -->
 <g id="node11" class="node">
 <title>n9</title>
-<g id="a_node11"><a xlink:title="(None, &#39;s05_compute_mwcs.py:346&#39;)">
+<g id="a_node11"><a xlink:title="(None, &#39;s05_compute_mwcs.py:347&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="261.84,-286.27 188.24,-268.27 261.84,-250.27 335.45,-268.27 261.84,-286.27"/>
 <text xml:space="preserve" text-anchor="middle" x="261.84" y="-265.14" font-family="Helvetica,sans-Serif" font-size="10.00">mwcs_whiten?</text>
 </a>
@@ -206,7 +206,7 @@
 <!-- n10 -->
 <g id="node12" class="node">
 <title>n10</title>
-<g id="a_node12"><a xlink:title="(None, &#39;s05_compute_mwcs.py:348&#39;)">
+<g id="a_node12"><a xlink:title="(None, &#39;s05_compute_mwcs.py:349&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M237.36,-217.02C237.36,-217.02 132.33,-217.02 132.33,-217.02 126.33,-217.02 120.33,-211.02 120.33,-205.02 120.33,-205.02 120.33,-185.01 120.33,-185.01 120.33,-179.01 126.33,-173.01 132.33,-173.01 132.33,-173.01 237.36,-173.01 237.36,-173.01 243.36,-173.01 249.36,-179.01 249.36,-185.01 249.36,-185.01 249.36,-205.02 249.36,-205.02 249.36,-211.02 243.36,-217.02 237.36,-217.02"/>
 <text xml:space="preserve" text-anchor="middle" x="184.84" y="-204.64" font-family="Helvetica,sans-Serif" font-size="10.00">Whiten stacks and</text>
 <text xml:space="preserve" text-anchor="middle" x="184.84" y="-191.89" font-family="Helvetica,sans-Serif" font-size="10.00">reference in the MWCS</text>
@@ -224,7 +224,7 @@
 <!-- n11 -->
 <g id="node13" class="node">
 <title>n11</title>
-<g id="a_node13"><a xlink:title="(None, &#39;s05_compute_mwcs.py:366&#39;)">
+<g id="a_node13"><a xlink:title="(None, &#39;s05_compute_mwcs.py:367&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M250.73,-150.01C250.73,-150.01 132.95,-150.01 132.95,-150.01 126.95,-150.01 120.95,-144.01 120.95,-138.01 120.95,-138.01 120.95,-118 120.95,-118 120.95,-112 126.95,-106 132.95,-106 132.95,-106 250.73,-106 250.73,-106 256.73,-106 262.73,-112 262.73,-118 262.73,-118 262.73,-138.01 262.73,-138.01 262.73,-144.01 256.73,-150.01 250.73,-150.01"/>
 <text xml:space="preserve" text-anchor="middle" x="191.84" y="-137.63" font-family="Helvetica,sans-Serif" font-size="10.00">Delay, error and</text>
 <text xml:space="preserve" text-anchor="middle" x="191.84" y="-124.88" font-family="Helvetica,sans-Serif" font-size="10.00">coherence in each lag</text>
@@ -248,7 +248,7 @@
 <!-- n12 -->
 <g id="node14" class="node">
 <title>n12</title>
-<g id="a_node14"><a xlink:title="(None, &#39;s05_compute_mwcs.py:391&#39;)">
+<g id="a_node14"><a xlink:title="(None, &#39;s05_compute_mwcs.py:392&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M246.98,-83C246.98,-83 136.7,-83 136.7,-83 130.7,-83 124.7,-77 124.7,-71 124.7,-71 124.7,-59 124.7,-59 124.7,-53 130.7,-47 136.7,-47 136.7,-47 246.98,-47 246.98,-47 252.98,-47 258.98,-53 258.98,-59 258.98,-59 258.98,-71 258.98,-71 258.98,-77 252.98,-83 246.98,-83"/>
 <text xml:space="preserve" text-anchor="middle" x="191.84" y="-68.25" font-family="Helvetica,sans-Serif" font-size="10.00">Write M, EM, MCOH and</text>
 <text xml:space="preserve" text-anchor="middle" x="191.84" y="-55.5" font-family="Helvetica,sans-Serif" font-size="10.00">the coherencies</text>
@@ -270,7 +270,7 @@
 <!-- n14 -->
 <g id="node16" class="node">
 <title>n14</title>
-<g id="a_node16"><a xlink:title="(None, &#39;s05_compute_mwcs.py:398&#39;)">
+<g id="a_node16"><a xlink:title="(None, &#39;s05_compute_mwcs.py:399&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M402.98,-573.78C402.98,-573.78 304.7,-573.78 304.7,-573.78 298.7,-573.78 292.7,-567.78 292.7,-561.78 292.7,-561.78 292.7,-549.78 292.7,-549.78 292.7,-543.78 298.7,-537.78 304.7,-537.78 304.7,-537.78 402.98,-537.78 402.98,-537.78 408.98,-537.78 414.98,-543.78 414.98,-549.78 414.98,-549.78 414.98,-561.78 414.98,-561.78 414.98,-567.78 408.98,-573.78 402.98,-573.78"/>
 <text xml:space="preserve" text-anchor="middle" x="353.84" y="-552.65" font-family="Helvetica,sans-Serif" font-size="10.00">Mark the batch Failed</text>
 </a>
@@ -286,7 +286,7 @@
 <!-- n15 -->
 <g id="node17" class="node">
 <title>n15</title>
-<g id="a_node17"><a xlink:title="(None, &#39;s05_compute_mwcs.py:401&#39;)">
+<g id="a_node17"><a xlink:title="(None, &#39;s05_compute_mwcs.py:402&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M550.86,-573.78C550.86,-573.78 448.83,-573.78 448.83,-573.78 442.83,-573.78 436.83,-567.78 436.83,-561.78 436.83,-561.78 436.83,-549.78 436.83,-549.78 436.83,-543.78 442.83,-537.78 448.83,-537.78 448.83,-537.78 550.86,-537.78 550.86,-537.78 556.86,-537.78 562.86,-543.78 562.86,-549.78 562.86,-549.78 562.86,-561.78 562.86,-561.78 562.86,-567.78 556.86,-573.78 550.86,-573.78"/>
 <text xml:space="preserve" text-anchor="middle" x="499.84" y="-559.03" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done, create the</text>
 <text xml:space="preserve" text-anchor="middle" x="499.84" y="-546.28" font-family="Helvetica,sans-Serif" font-size="10.00">mwcs_dtt jobs</text>

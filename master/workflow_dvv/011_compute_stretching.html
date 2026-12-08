@@ -203,7 +203,7 @@ reference the first stacks (no reference yet) are not written.</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id8">
-<div class="graphviz"><object data="../_images/graphviz-ae480916b9e27762b8074cb091fc07a935516f9b.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-84b89ef6d49e120afb9b745005bc8e6a42cb7433.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width; fixed reference?; Read the REF; Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window; each moving stack; Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure); Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -290,7 +290,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 </section>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.s10_stretching.stretch_mat_creation">
-<span class="sig-prename descclassname"><span class="pre">msnoise.s10_stretching.</span></span><span class="sig-name descname"><span class="pre">stretch_mat_creation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">refcc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1001</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.s10_stretching.stretch_mat_creation" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.s10_stretching.</span></span><span class="sig-name descname"><span class="pre">stretch_mat_creation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">refcc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.s10_stretching.stretch_mat_creation" title="Link to this definition"></a></dt>
 <dd><p>Matrix of stretched instances of a reference trace.</p>
 <p>Implements the core of the stretching method (Sens-Schönfelder and Wegler<a class="footnote-reference brackets" href="#footcite-sensschoenfelder2006" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>).</p>
 <p>For each stretch factor <span class="math notranslate nohighlight">\(\varepsilon_k\)</span> sampled in
@@ -307,6 +307,9 @@ spline, <code class="docutils literal notranslate"><span class="pre">order=3</sp
 <li><p><strong>refcc</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a>) – 1-D ndarray — the reference trace to stretch.</p></li>
 <li><p><strong>str_range</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – Maximum stretch amount (one side).</p></li>
 <li><p><strong>nstr</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – Number of stretching steps (total).</p></li>
+<li><p><strong>keep</strong> – Boolean mask of the samples to compute (the coda window,
+<code class="xref py py-func docutils literal notranslate"><span class="pre">coda_keep()</span></code>); the others are 0, as <code class="xref py py-func docutils literal notranslate"><span class="pre">apply_coda_mask()</span></code>
+would leave them. <code class="docutils literal notranslate"><span class="pre">None</span></code>: all samples.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -375,7 +378,7 @@ NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-07 23:06.
+      <span class="lastupdated">Last updated on 2026-12-08 00:07.
       </span></p>
   </div>
 
