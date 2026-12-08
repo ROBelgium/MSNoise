@@ -847,26 +847,6 @@ def _rule_band_scale(p, names, ctx):
                              f"Use ramn_window ≈ {0.25 / fmin:g}–{0.5 / fmin:g} s "
                              f"(Bensen et al. 2007: window ≈ half the longest period).",
                              (cst, fst), ("cc.ramn_window", "filter.freqmin")))
-        # one-bit / RAMN act on the pre-processed (broadband) trace, before
-        # the band-pass: a record dominated by lower frequencies (microseism)
-        # then loses SNR in this band
-        pp = _layer(p, "preprocess")
-        hp = _f(pp, "preprocess_highpass") if pp is not None else None
-        caw = str(_s(cc, "clip_after_whiten", "N")).upper() in ("Y", "TRUE", "1")
-        if win in (-1, -2) and not caw and hp is not None and hp < 0.5 * fmin:
-            out.append(Issue("info", "cc.normalisation_band",
-                             f"{'One-bit' if win == -1 else 'RAMN'} normalises the "
-                             f"pre-processed trace ({hp:g} Hz and up) before the "
-                             f"{fmin:g}–{fmax:g} Hz band-pass: where the record is "
-                             f"dominated by lower frequencies (microseism), this band "
-                             f"loses signal-to-noise ratio (synthetics: one-bit 2× "
-                             f"lower SNR with a microseism 3× stronger than the "
-                             f"signal, 7× lower at 10×).",
-                             "Set cc.clip_after_whiten = Y (normalise the whitened "
-                             "trace), clip at 3σ (winsorizing 3), or raise "
-                             "preprocess_highpass for this lineage.",
-                             (cst, fst), ("cc.winsorizing", "cc.clip_after_whiten",
-                                          "preprocess.preprocess_highpass")))
     for cat in ("cc", "stack", "refstack"):
         lay = _layer(p, cat)
         if lay is None:
@@ -909,6 +889,121 @@ def _rule_band_scale(p, names, ctx):
                              (_step_of(names, "preprocess"), fst),
                              ("preprocess.response_prefilt", "filter.freqmin",
                               "filter.freqmax")))
+    return out
+
+
+def _rule_normalisation(p, names, ctx):
+    """Amplitude normalisation in time (one-bit, RAMN, low clip, PCC) on a
+    band wider than the filter band.
+
+    One-bit, RAMN and clipping act on the time series: the strongest band of
+    the record (usually the microseism) sets them. Applied to the
+    pre-processed trace (``clip_after_whiten = N``), they lose the signal of
+    a filter band above it, and copy it into that band as harmonics (3f₀,
+    5f₀, …) that keep its lags (arcsine law, Van Vleck & Middleton 1966).
+    Whitening, filtering and stacking afterwards are linear and cannot
+    remove them. Same-station pairs (AC, SC) are the worst case: the
+    microseism correlation is close to 1 at short lags.
+    """
+    flt, cc, pp = _layer(p, "filter"), _layer(p, "cc"), _layer(p, "preprocess")
+    if flt is None or cc is None:
+        return []
+    fmin, fmax = _f(flt, "freqmin"), _f(flt, "freqmax")
+    if not fmin or not fmax or fmin >= fmax:
+        return []
+    out = []
+    fst, cst = _step_of(names, "filter"), _step_of(names, "cc")
+    win = _f(cc, "winsorizing")
+    caw = _yes(_s(cc, "clip_after_whiten", "N"))
+    hp = _f(pp, "preprocess_highpass") if pp is not None else None
+    single = _comps(_s(cc, "components_to_compute_single_station"))
+    do_cc = _yes(_s(flt, "CC", "Y")) and bool(_comps(_s(cc, "components_to_compute")))
+    do_ac = _yes(_s(flt, "AC", "N")) and any(c[0] == c[-1] for c in single)
+    do_sc = _yes(_s(flt, "SC", "N")) and any(c[0] != c[-1] for c in single)
+    whitened = str(_s(cc, "whitening", "A")).upper() in ("A", "C")
+    # the pre-processed trace holds frequencies well below the filter band
+    wide = hp is not None and hp < 0.5 * fmin
+    # … and the secondary microseism (0.1–0.3 Hz) lies below the filter band
+    micro_below = hp is not None and hp < 0.2 and fmin >= 0.4
+    prm = ("cc.winsorizing", "cc.clip_after_whiten", "preprocess.preprocess_highpass",
+           "filter.freqmin")
+    name = {-1: "One-bit", -2: "RAMN"}.get(win)
+    eqfilt_ok = False
+    if win == -2:
+        try:
+            e = [float(x) for x in str(_s(cc, "ramn_eqfilt", "")).split(",")]
+            eqfilt_ok = len(e) == 2 and e[0] < fmax and e[1] > fmin
+        except ValueError:
+            pass
+    if name and not caw and wide and not eqfilt_ok:
+        lvl = "warning" if micro_below else "info"
+        if do_cc:
+            close = sum(1 for d in ctx.get("distances", []) if d < 10)
+            extra = (f" {close} station pair(s) are closer than 10 km: the "
+                     f"microseism is coherent there and rings into the band."
+                     if micro_below and close else "")
+            out.append(Issue(lvl, "cc.normalisation_band",
+                             f"{name} normalises the pre-processed trace ({hp:g} Hz "
+                             f"and up) before the {fmin:g}–{fmax:g} Hz band-pass: the "
+                             f"strongest band of the record (usually the microseism) "
+                             f"sets it, and this band loses signal-to-noise ratio "
+                             f"(Ridgecrest, 0.5–2 Hz: the daily CCFs correlate 0.5 "
+                             f"with the classical ones, 0.92 with one-bit after the "
+                             f"band-pass). A coherent strong source also leaves "
+                             f"harmonics in the band, at its own lags.{extra}",
+                             "Set cc.clip_after_whiten = Y (normalise per filter, "
+                             "after the whitening), or clip at 3 × RMS "
+                             "(winsorizing 3).",
+                             (cst, fst), prm))
+        if do_ac or do_sc:
+            kinds = " and ".join(k for k, on in (("autocorrelations", do_ac),
+                                                 ("same-station cross-components", do_sc))
+                                 if on)
+            out.append(Issue(lvl, "cc.normalisation_single",
+                             f"{name} on the pre-processed trace, for {kinds}: at a "
+                             f"single station the microseism correlation is close to 1 "
+                             f"at short lags, and {name.lower()} copies it into the "
+                             f"{fmin:g}–{fmax:g} Hz band as harmonics (3f₀, 5f₀) that "
+                             f"dominate the first seconds of the CCF (Ridgecrest JRC2, "
+                             f"0.5–2 Hz, lags 5–10 s: 4–5 times the true "
+                             f"autocorrelation). Autocorrelations are never whitened: "
+                             f"nothing removes them.",
+                             "Set cc.clip_after_whiten = Y (the autocorrelations are "
+                             "then normalised after the band-pass), or clip at 3 × RMS "
+                             "(winsorizing 3).",
+                             (cst, fst), prm + ("cc.components_to_compute_single_station",)))
+    if win is not None and 0 < win < 2 and not caw and wide:
+        out.append(Issue("info", "cc.winsorizing_low",
+                         f"Clipping at {win:g} × RMS on the pre-processed trace: "
+                         f"a hard clip creates harmonics of the strongest band "
+                         f"(3 % of the power at 1 × RMS, 8 % at 0.5 ×, nothing "
+                         f"measurable at 3 ×; Van Vleck & Middleton 1966), some of "
+                         f"them in the {fmin:g}–{fmax:g} Hz band.",
+                         "Clip at 3 × RMS, or set cc.clip_after_whiten = Y.",
+                         (cst, fst), prm))
+    # PCC keeps the phase of the band-passed trace only; without whitening, in
+    # a band holding the microseism and frequencies well above it, the
+    # microseism sets the phase almost everywhere
+    pcc_unwhitened = [k for k, on in (
+        ("inter-station pairs", do_cc and str(_s(cc, "cc_type", "CC")).upper() == "PCC"
+         and not whitened),
+        ("autocorrelations", do_ac
+         and str(_s(cc, "cc_type_single_station_AC", "PCC")).upper() == "PCC"),
+        ("same-station cross-components", do_sc
+         and str(_s(cc, "cc_type_single_station_SC", "CC")).upper() == "PCC"
+         and not whitened)) if on]
+    if pcc_unwhitened and fmin < 0.3 and fmax > 1.0:
+        out.append(Issue("info", "cc.pcc_band",
+                         f"PCC without whitening ({', '.join(pcc_unwhitened)}) on "
+                         f"{fmin:g}–{fmax:g} Hz: the band holds the microseism and "
+                         f"frequencies well above it; the phase of the band-passed "
+                         f"trace then follows the microseism almost everywhere, and "
+                         f"the upper part of the band loses signal-to-noise ratio "
+                         f"(the effect of one-bit, with weaker harmonics).",
+                         "Use two filters, one around the microseism and one above "
+                         "it (or whitening for inter-station PCC).",
+                         (cst, fst), ("cc.cc_type", "cc.cc_type_single_station_AC",
+                                      "cc.whitening", "filter.freqmin", "filter.freqmax")))
     return out
 
 
@@ -1003,6 +1098,7 @@ LINEAGE_RULES = [
     ("cc", _rule_components),
     ("filter", _rule_filter),
     ("filter", _rule_band_scale), ("stack", _rule_band_scale), ("refstack", _rule_band_scale),
+    ("filter", _rule_normalisation),
     ("mwcs", _rule_mwcs),
     ("mwcs_dtt", _rule_mwcs_dtt),
     ("stretching", _rule_stretching),

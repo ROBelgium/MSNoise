@@ -399,9 +399,21 @@ stacked SNR with one-bit on the broadband trace was 2, 7 and 24 times
 lower; with ``clip_after_whiten = Y`` it was as good as with one-bit after
 a band-pass. RAMN lost 1.1–1.2 times, clipping at 3σ (the default) nothing.
 For RAMN, ``ramn_window`` then follows the band (:ref:`recipe_band`).
-``msnoise config check`` flags the broadband case
-(``cc.normalisation_band``). The effect, in time and frequency, on
-synthetics and on Ridgecrest records: :doc:`notebooks/nb_tutorial_preprocessing`.
+One-bit on the broadband trace also *rings*: it copies the microseism
+into the band above it as harmonics (3f₀, 5f₀, …), at the microseism's
+lags. For station pairs far apart this is small; for autocorrelations,
+same-station cross-components and close stations it dominates the first
+seconds of the CCF, and these CCFs look *more* stable from day to day
+while their dv/v is that of the microseism. ``clip_after_whiten = Y``
+removes it (autocorrelations are then normalised after the band-pass).
+The same holds for one-bit after a band-pass that still holds the
+microseism (e.g. 0.1–2 Hz) when the filter is above it.
+
+``msnoise config check`` flags these cases (``cc.normalisation_band``,
+``cc.normalisation_single``, ``cc.winsorizing_low``, ``cc.pcc_band``). The
+effect, in time and frequency, on synthetics and on Ridgecrest records:
+:doc:`notebooks/nb_tutorial_preprocessing`; the ringing, its theory and its
+effect on dv/v: :doc:`notebooks/nb_tutorial_onebit`.
 
 .. _recipe_band:
 
