@@ -133,10 +133,23 @@ class TestResolveWctLagMin:
         # minlag is the margin after the direct wave: 100/2 + 5
         assert resolve_wct_lag_min(p, dist=100.0) == pytest.approx(55.0)
 
-    def test_dynamic_autocorrelation_starts_at_minlag(self):
+    def test_single_station_starts_at_ac_minlag(self):
         from ..core.compute import resolve_wct_lag_min
-        p = self._make_params(lag_type="dynamic", v=2.0, minlag=5.0)
-        assert resolve_wct_lag_min(p, dist=0.0) == pytest.approx(5.0)
+        for mode in ("dynamic", "static"):
+            p = self._make_params(lag_type=mode, v=2.0, minlag=0.0)
+            p.wavelet_dtt.wct_ac_minlag = 4.0
+            assert resolve_wct_lag_min(p, dist=0.0, single=True) == pytest.approx(4.0)
+            # station pairs ignore it
+            assert resolve_wct_lag_min(p, dist=10.0) == pytest.approx(
+                5.0 if mode == "dynamic" else 0.0)
+
+    def test_coda_lag_start_single(self):
+        from ..core.compute import coda_lag_start
+        assert coda_lag_start("dynamic", 0.0, 1.0, 20.0) == pytest.approx(20.0)
+        assert coda_lag_start("dynamic", 0.0, 1.0, 0.0, single=True,
+                              ac_minlag=5.0) == pytest.approx(5.0)
+        # no ac_minlag given: unchanged behaviour
+        assert coda_lag_start("dynamic", 3.0, 1.0, 0.0, single=True) == pytest.approx(3.0)
 
     def test_dynamic_none_v_falls_back_to_static(self):
         from ..core.compute import resolve_wct_lag_min

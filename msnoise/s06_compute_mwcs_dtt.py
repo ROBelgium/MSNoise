@@ -217,7 +217,8 @@ Windows used:
   reaching back across zero lag mixes delays of opposite sign and the direct
   wave); ``start`` is :confval:`mwcs_dtt.dtt_minlag` (``dtt_lag = static``)
   or, by default, distance / :confval:`mwcs_dtt.dtt_v` + ``dtt_minlag``
-  (``dynamic``; autocorrelations start at ``dtt_minlag``);
+  (``dynamic``); single-station pairs start at
+  :confval:`mwcs_dtt.dtt_ac_minlag`;
 - coherence ≥ :confval:`mwcs_dtt.dtt_mincoh`, error ``EM`` ≤
   :confval:`mwcs_dtt.dtt_maxerr_cycles` / :math:`f_c` (a phase error in
   cycles at the band centre :math:`f_c = (f_{min} + f_{max})/2`: the same
@@ -394,7 +395,9 @@ def main(loglevel="INFO"):
                 # flow: Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width
                 start = coda_lag_start(params.mwcs_dtt.dtt_lag,
                                        params.mwcs_dtt.dtt_minlag,
-                                       params.mwcs_dtt.dtt_v, dist)
+                                       params.mwcs_dtt.dtt_v, dist,
+                                       single=station1 == station2,
+                                       ac_minlag=params.mwcs_dtt.dtt_ac_minlag)
                 # flow: Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit)
                 # dtt_maxerr_cycles: delay error limit as a fraction of a
                 # period at the centre of the MWCS band (a phase error)

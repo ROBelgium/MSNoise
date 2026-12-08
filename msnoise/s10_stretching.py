@@ -83,7 +83,8 @@ for :confval:`stretching.stretching_nsteps` values of :math:`\varepsilon` in
 :math:`\pm` :confval:`stretching.stretching_max`
 (:func:`~msnoise.s10_stretching.stretch_mat_creation`). In the lag window (start
 :confval:`stretching.stretching_minlag`, after the direct wave when
-:confval:`stretching.stretching_lag` is ``dynamic``; width
+:confval:`stretching.stretching_lag` is ``dynamic``; single-station pairs
+start at :confval:`stretching.stretching_ac_minlag`; width
 :confval:`stretching.stretching_width`; sides
 :confval:`stretching.stretching_sides`), each stretched reference is
 correlated with the stack:
@@ -524,7 +525,9 @@ def main(loglevel="INFO"):
             # dynamic: stretching_minlag after the direct wave
             minlag = coda_lag_start(params.stretching.stretching_lag,
                                     params.stretching.stretching_minlag,
-                                    params.stretching.stretching_v, dist)
+                                    params.stretching.stretching_v, dist,
+                                    single=station1 == station2,
+                                    ac_minlag=params.stretching.stretching_ac_minlag)
             maxlag2 = minlag + params.stretching.stretching_width
             mid = int(round(params.cc.cc_sampling_rate * params.cc.maxlag))
             str_range = params.stretching.stretching_max

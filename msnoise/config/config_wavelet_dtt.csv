@@ -1,8 +1,9 @@
 name,default,definition,type,possible_values,unit,level,depends
 wct_dtt_freqmin,0.1,The lower frequency bound to compute the dv/v from the WCT,float,,Hz,essential,
 wct_dtt_freqmax,1.0,The upper frequency bound to compute the dv/v from the WCT,float,,Hz,essential,
-wct_minlag,5.0,"Start of the lag window (s): with ``wct_lag`` = dynamic (default), the margin after the direct wave (distance / ``wct_v`` + this; autocorrelations start here); with static, the start itself.",float,,s,essential,
-wct_lag,dynamic,"dynamic (default): window starts ``wct_minlag`` after the direct wave, at interstation distance / ``wct_v`` + ``wct_minlag``; static: at ``wct_minlag`` for every pair.",str,static/dynamic,,essential,
+wct_minlag,0.0,"Start of the lag window (s) for station pairs: with ``wct_lag`` = dynamic (default), the margin after the direct wave (window starts at distance / ``wct_v`` + this); with static, the start itself. Single-station pairs use ``wct_ac_minlag``.",float,,s,essential,
+wct_ac_minlag,5.0,"Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.",float,,s,essential,
+wct_lag,dynamic,"dynamic (default): window starts at interstation distance / ``wct_v`` + ``wct_minlag``; static: at ``wct_minlag``. Single-station pairs start at ``wct_ac_minlag`` in both modes.",str,static/dynamic,,essential,
 wct_v,1.0,Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.,float,,km/s,essential,wct_lag=dynamic
 wct_sides,both,"Which lags to use: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).",str,both/left/right,,essential,
 wct_mincoh,0.0,Points with a lower wavelet coherence are left out of the dt/t fit (0–1).,float,,0–1,essential,

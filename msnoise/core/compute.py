@@ -1485,37 +1485,46 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
     return {"m": m, "em": em, "a": a, "ea": ea, "m0": m0, "em0": em0,
             "mcoh": mcoh, "good": good, "tindex": tindex, "valid": valid, "p": p}
 
-def coda_lag_start(mode, minlag, v=None, dist=0.0) -> float:
+def coda_lag_start(mode, minlag, v=None, dist=0.0, single=False,
+                   ac_minlag=None) -> float:
     """Start of the coda (lag) window, in s, shared by MWCS, stretching
     and WCT.
 
+    * single-station pairs (*single*, autocorrelations and cross-components
+      of one station) with *ac_minlag* given: *ac_minlag*, in both modes
+      (skips the zero-lag peak).
     * ``static``: *minlag*.
     * ``dynamic``: *minlag* after the direct wave, ``dist / v + minlag``
-      (*minlag* is then a margin; autocorrelations, distance 0, start at
-      *minlag*).
+      (*minlag* is then a margin).
 
     :param mode: ``"static"`` or ``"dynamic"`` (``*_lag``).
     :param minlag: ``*_minlag`` (s).
     :param v: ``*_v`` (km/s); without it, dynamic falls back to static.
     :param dist: Interstation distance (km).
+    :param single: Single-station pair.
+    :param ac_minlag: ``*_ac_minlag`` (s), start for single-station pairs.
     """
+    if single and ac_minlag is not None:
+        return float(ac_minlag)
     minlag = float(minlag)
     if str(mode or "static").lower() == "dynamic" and v and float(v) > 0:
         return float(dist or 0.0) / float(v) + minlag
     return minlag
 
 
-def resolve_wct_lag_min(dtt_params, dist: float) -> float:
+def resolve_wct_lag_min(dtt_params, dist: float, single: bool = False) -> float:
     """Resolve the coda lag minimum for WCT dt/t computation.
 
     :param dtt_params: Params object with ``wavelet_dtt`` attributes.
     :param dist: Interstation distance in km (used for dynamic lag).
+    :param single: Single-station pair (starts at ``wct_ac_minlag``).
     :returns: Lag minimum in seconds.
     """
     fp = dtt_params.wavelet_dtt
     return coda_lag_start(getattr(fp, "wct_lag", None),
-                          getattr(fp, "wct_minlag", 5.0),
-                          getattr(fp, "wct_v", 1.0), dist)
+                          getattr(fp, "wct_minlag", 0.0),
+                          getattr(fp, "wct_v", 1.0), dist, single=single,
+                          ac_minlag=getattr(fp, "wct_ac_minlag", 5.0))
 
 
 def _wct_nt(params, default=0.25):
@@ -1530,7 +1539,7 @@ def _wct_nt(params, default=0.25):
 
 def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: float = 0.0,
                           autocorrelation: bool = False,
-                          kappa=None, lagmap=None):
+                          kappa=None, lagmap=None, single_station=None):
     """Compute WCT dt/t and average coherence for one time-step.
 
     Shared implementation used by both the fused path in s08 (where WXamp/Wcoh/WXdt
@@ -1546,6 +1555,8 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
     :param dist: Interstation distance in km (for dynamic lag). Default 0.
     :param autocorrelation: ``wct_sides = both`` then uses the positive lags
         only (:func:`lag_sides`).
+    :param single_station: Single-station pair (lag window starts at
+        ``wct_ac_minlag``); defaults to *autocorrelation*.
     :param kappa: Calibration of the reference (``KAPPA`` of the WCT file,
         :func:`~msnoise.core.signal.wct_kappa`).
     :param lagmap: Effective lag of each sample of the reference (``TEFF`` of
@@ -1558,7 +1569,9 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
     from .io import _wct_ns
 
     fp = dtt_params.wavelet_dtt
-    lag_min = resolve_wct_lag_min(dtt_params, dist)
+    if single_station is None:
+        single_station = autocorrelation
+    lag_min = resolve_wct_lag_min(dtt_params, dist, single=single_station)
     freqmin = fp.wct_dtt_freqmin
     freqmax = fp.wct_dtt_freqmax
     coda_cycles = int(fp.wct_codacycles)
