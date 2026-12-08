@@ -649,8 +649,8 @@ texinfo_documents = [
 
 
 # ── `.. msnoise-params:: <category> [<category> …]` ──────────────────────────
-# Lists the parameters of config categories as links to their definitions
-# (essential first). Used by the step docstrings so the parameter lists stay
+# Tables of the parameters of config categories (essential, then advanced),
+# names linked to their definitions. Used by the step docstrings so the parameter lists stay
 # complete and in sync with the config CSVs.
 from docutils.parsers.rst import Directive as _Directive
 from docutils.statemachine import StringList as _StringList
@@ -670,20 +670,39 @@ class _ParamsDirective(_Directive):
 
     def run(self):
         only = self.options.get("only")
-        lines = []
+        rows = []
         for cat in self.arguments:
-            rows = _param_rows(cat)
-            if only:
-                rows = [r for r in rows if f"{cat}.{r['name'].strip()}" in only
-                        or r["name"].strip() in only]
-            rows.sort(key=lambda r: (r.get("level") or "") != "essential")
-            for r in rows:
+            for r in _param_rows(cat):
                 name = r["name"].strip()
-                dflt = (r.get("default") or "").strip()
-                unit = (r.get("unit") or "").strip()
-                defn = (r.get("definition") or "").strip().replace("<br>", " ")
-                tail = ", ".join(x for x in (f"default ``{dflt}``" if dflt else "", unit) if x)
-                lines.append(f"* :confval:`{cat}.{name}` — {defn}" + (f" ({tail})" if tail else ""))
+                if only and f"{cat}.{name}" not in only and name not in only:
+                    continue
+                rows.append((cat, r))
+        names = [r["name"].strip() for _, r in rows]
+
+        def row(cat, r):
+            name = r["name"].strip()
+            # short name, full name where two categories share it
+            title = name if names.count(name) == 1 else f"{cat}.{name}"
+            dflt = (r.get("default") or "").strip()
+            unit = (r.get("unit") or "").strip()
+            defn = (r.get("definition") or "").strip().replace("<br>", " ")
+            value = " ".join(x for x in (f"``{dflt}``" if dflt else "", unit) if x)
+            return [f"   * - :confval:`{title} <{cat}.{name}>`",
+                    f"     - {value}",
+                    f"     - {defn}"]
+
+        groups = [("", [x for x in rows if (x[1].get("level") or "") == "essential"]),
+                  ("Advanced", [x for x in rows if (x[1].get("level") or "") != "essential"])]
+        groups = [(t, g) for t, g in groups if g]
+        lines = []
+        for i, (title, grp) in enumerate(groups):
+            caption = title if (title and len(groups) > 1) else ""
+            lines += [f".. list-table:: {caption}".rstrip(), "   :header-rows: 1",
+                      "   :widths: 24 18 58", "   :class: msnoise-params", "",
+                      "   * - Parameter", "     - Default", "     - What it does"]
+            for cat, r in grp:
+                lines += row(cat, r)
+            lines.append("")
         node = _nodes.container()
         self.state.nested_parse(_StringList(lines, source="msnoise-params"),
                                 self.content_offset, node)

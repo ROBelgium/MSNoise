@@ -117,19 +117,61 @@ a, .rst-content a { color: var(--blue); }
 a:hover, .rst-content a:hover { color: var(--teal); text-decoration: underline; }
 
 /* ── Inline code ────────────────────────────────────────────────────────────── */
+/* Inline code: quiet. Light grey, no border, normal weight, body-text
+   colour, so the prose between the names stays the main thing to read. */
 .rst-content code, .rst-content tt, code {
     font-family: var(--mono);
-    font-size: 0.95em;
-    background: var(--blue-ghost);
-    color: #1a3a5c;
-    border: 1px solid var(--blue-pale);
+    font-size: 0.9em;
+    background: #f3f5f7;
+    color: #2b3a4a;
+    border: none;
     border-radius: 3px;
-    padding: 1px 5px;
+    padding: 0 3px;
+    font-weight: 400;
 }
 
 /* the theme colours literals red (#e74c3c: 3.8:1 on white, below WCAG AA) */
 .rst-content code.literal, .rst-content tt.literal {
-    color: #1a3a5c;
+    color: #2b3a4a;
+}
+
+/* Code inside a link (parameters, functions): a link, not a badge. The
+   theme makes it bold; here it is regular weight in the link colour
+   (#2c6aa0: 5.6:1 on white), no box, with a thin dotted underline
+   (colour alone is not enough), solid on hover. */
+.rst-content a.reference code.xref, .rst-content a.reference code.literal,
+.rst-content a code.xref, .rst-content code.xref {
+    background: none; border: none; padding: 0;
+    font-weight: 400; color: #2c6aa0;
+}
+.rst-content p a.reference:has(> code), .rst-content li a.reference:has(> code),
+.rst-content dd a.reference:has(> code), .rst-content td a.reference:has(> code) {
+    text-decoration: underline dotted 1px;
+    text-decoration-color: #8fb0cf;
+    text-underline-offset: 3px;
+}
+.rst-content p a.reference:has(> code):hover, .rst-content li a.reference:has(> code):hover,
+.rst-content dd a.reference:has(> code):hover, .rst-content td a.reference:has(> code):hover {
+    text-decoration: underline solid 1px;
+}
+
+/* Parameter tables of the step pages (msnoise-params directive): plain
+   header, fixed columns so the main and advanced tables line up. */
+.rst-content table.docutils.msnoise-params { width: 100%; table-layout: fixed; font-size: 0.92em; margin-bottom: 1.2em; }
+.rst-content table.docutils.msnoise-params thead th {
+    text-transform: none; letter-spacing: 0; font-size: 0.95em;
+    background: none; color: #4a5866; font-weight: 600;
+    border-bottom: 2px solid #d8dee4; padding: 6px 10px;
+}
+.rst-content table.docutils.msnoise-params td {
+    white-space: normal; vertical-align: top; line-height: 1.45; padding: 6px 10px;
+}
+.rst-content table.docutils.msnoise-params td:first-child,
+.rst-content table.docutils.msnoise-params td:nth-child(2) { overflow-wrap: anywhere; }
+.rst-content table.docutils.msnoise-params td p { margin: 0; line-height: 1.45; }
+.rst-content table.docutils.msnoise-params caption {
+    text-align: left; font-style: normal; font-weight: 600; font-size: 1em;
+    color: #4a5866; padding: 14px 0 4px;
 }
 
 /* ── Code blocks — light, not dark ─────────────────────────────────────────── */
