@@ -13,14 +13,14 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 02: cross-correlation of known records
+r"""
+# Benchmark 02: cross-correlation of known records
 
 **Steps:** `preprocess` → `cc` → `stack`, run by MSNoise itself on a
 synthetic archive (`msnoise utils run_workflow`). Four `cc` config sets
 are compared in **one** project (one lineage each).
 
-## What the unit does
+## What the step does
 
 For every window of `corr_duration` seconds and every station pair:
 temporal normalisation (`winsorizing`: clip at N × RMS, −1 = one-bit,
@@ -71,12 +71,12 @@ ax.set_title("one day of synthetic records: noise + 4 transients", loc="left")
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 ## A project with four CC set-ups
 
 | set | whitening | winsorizing | cc_type |
 |---|---|---|---|
-| cc_1 | A (all pairs) | 3 (clip at 3 × RMS) — defaults | CC |
+| cc_1 | A (all pairs) | 3 (clip at 3 × RMS), defaults | CC |
 | cc_2 | N | 0 (none) | CC |
 | cc_3 | A | −1 (one-bit) | CC |
 | cc_4 | A | 3 | PCC |
@@ -99,7 +99,7 @@ log = project.msnoise(p, "utils", "run_workflow", "--until", "stack")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %% [markdown]
-"""
+r"""
 ## Daily CCFs against the truth
 """
 
@@ -139,7 +139,7 @@ ax[-1].set_xlabel("lag (s)   (S1:S2, 20 km apart, 2 km/s: direct waves at ±10 s
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 - Without temporal normalisation (cc_2), the transients dominate the
   windows they fall in and the 2-day CCF is far from the truth.
 - Clipping (defaults) and one-bit both remove most of them; one-bit does
@@ -161,6 +161,6 @@ two days.
 - `clip_after_whiten="Y"` with one-bit: the normalisation per filter, after
   the band-pass. It matters when a stronger microseism lies below the band
   (see the recipe "One-bit or RAMN normalisation").
-- `clock={"S2": 0.1}`: the CCFs shift by 0.1 s — what MWCS's intercept
-  measures (Unit 05).
+- `clock={"S2": 0.1}`: the CCFs shift by 0.1 s, what MWCS's intercept
+  measures (Benchmark 05).
 """

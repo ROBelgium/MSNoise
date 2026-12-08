@@ -58,7 +58,7 @@ Check
          a red line with an intercept and an orange dashed line through the
          origin.
 
-   What the benchmark shows (Unit 05): the windows used (blue) and
+   What the benchmark shows (Benchmark 05): the windows used (blue) and
    rejected (grey), and the two fits. Truth: dv/v = +0.2 %, clock error
    0.05 s. With an intercept: m = −0.00178 ± 0.00024 (dv/v = +0.18 %), a =
    0.052 ± 0.006 s. Through the origin: m0 = −0.00277 ± 0.00097.
@@ -69,7 +69,7 @@ Check
          1, the MSNoise 1.x settings with an 80-second lag window fall to 0.58
          at SNR 0.7.
 
-   Recovered over true dv/v against the SNR in the lag window (Unit 05).
+   Recovered over true dv/v against the SNR in the lag window (Benchmark 05).
    The defaults stay between 0.89 and 1.03 down to SNR 0.7. The MSNoise 1.x
    settings with an 80-s lag window fall to 0.58: windows of pure noise pass
    the coherence threshold and pull the fit towards zero.

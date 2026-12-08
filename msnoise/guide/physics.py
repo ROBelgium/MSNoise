@@ -78,7 +78,7 @@ They agree when the assumptions hold and differ in noise and bias
          truth curve with a drop of 0.3 % and a recovery.
 
    The three methods on the same noisy daily CCFs (SNR 3, real reference
-   CCF), with a known drop of 0.3 % (Unit 08). Slope and RMS against the
+   CCF), with a known drop of 0.3 % (Benchmark 08). Slope and RMS against the
    truth: MWCS 0.963 and 0.066 %, stretching 1.031 and 0.047 %, WCT 0.823 and
    0.094 %.
 

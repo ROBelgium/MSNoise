@@ -13,7 +13,7 @@
 # ---
 
 # %% [markdown]
-"""
+r"""
 # Tutorial 3: classical correlation (CC) against phase correlation (PCC)
 
 MSNoise computes two kinds of correlation (`cc.cc_type`):
@@ -73,7 +73,7 @@ def pcc(a, b, maxlag):
     return pcc_xcorr(np.vstack([a, b]), maxlag, None, [("ab", 0, 1)])["ab"]
 
 # %% [markdown]
-"""
+r"""
 ## 1 · What PCC does to a record
 
 PCC uses the analytic signal $x_a(t) = x(t) + i\,\mathcal{H}[x](t)$
@@ -114,7 +114,7 @@ ax[-1, 1].set_xlabel("frequency (Hz)")
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 The earthquake, 30 times larger than the noise, is gone from both the
 one-bit and the phase records. Both leak energy out of the band, the phase
 record five to ten times less than one-bit. One side effect: the Hilbert
@@ -163,7 +163,7 @@ ax[-1].set_xlabel("lag (s); blue: the noise (+7 s), red: the earthquake (−3 s)
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 Without normalisation, the CC is the correlation of the earthquake: one
 peak at −3 s, nothing at +7 s. Clipping at 3 × RMS keeps a part of it (the
 clipped earthquake still lasts a minute at three times the noise). One-bit
@@ -194,7 +194,7 @@ ax.set(yticks=[], xlabel="lag (s)", title="stack of 48 windows, 5 with an earthq
 ax.legend(fontsize=8, loc="upper left"); fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 ## 4 · Real records: Ridgecrest 2019
 
 The pair and days of [Tutorial 1](nb_tutorial_preprocessing.ipynb) (CI.JRC2
@@ -202,29 +202,19 @@ and CI.TOW2, 2019-06-27 to 07-09, 0.5–2 Hz). Three `cc` sets:
 
 | set | cc_type | winsorizing | whitening |
 |---|---|---|---|
-| cc_1 | CC | 3 (clip at 3 × RMS) | A — **defaults** |
+| cc_1 | CC | 3 (clip at 3 × RMS) | A (**defaults**) |
 | cc_2 | PCC | 3 | A |
-| cc_3 | PCC | 0 (none) | N — PCC alone |
+| cc_3 | PCC | 0 (none) | N (PCC alone) |
 """
 
 # %%
 from obspy import UTCDateTime
-from obspy.clients.fdsn import Client
+from msnoise.demo.data import RIDGECREST, fetch_ridgecrest
 
 work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_ridgecrest"))
-sds = os.environ.get("MSNOISE_RC_SDS", os.path.join(work, "SDS"))
-STATIONS = {"CI.JRC2": (-117.80885, 35.98249), "CI.TOW2": (-117.76488, 35.80856)}
+STATIONS = RIDGECREST
 DAYS = list(pd.date_range("2019-06-27", "2019-07-09"))
-client = Client("SCEDC", timeout=120)
-for code in STATIONS:
-    net, sta = code.split(".")
-    for day in DAYS:
-        u = UTCDateTime(day.strftime("%Y-%m-%d"))
-        path = f"{sds}/{u.year}/{net}/{sta}/BHZ.D/{net}.{sta}..BHZ.D.{u.year}.{u.julday:03d}"
-        if not os.path.exists(path):
-            st = client.get_waveforms(net, sta, "*", "BHZ", u, u + 86400)
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            st.write(path, format="MSEED")
+sds = fetch_ridgecrest(DAYS[0], DAYS[-1])   # SCEDC, cached after the first run
 
 from msnoise.demo import project
 
@@ -270,7 +260,7 @@ for a_, (n_, name) in zip(ax, labels.items()):
 fig.tight_layout(); plt.show()
 
 # %% [markdown]
-"""
+r"""
 Grey: before the M6.4; orange: July 4–6; red: aftershocks, from July 7.
 The same measures as in Tutorial 1: **match** (correlation with the mean of
 the other pre-event days, ±60 s) and **SNR** (direct-wave window over long
@@ -302,7 +292,7 @@ for n_, name in labels.items():
 pd.DataFrame(tab).T.round(2)
 
 # %% [markdown]
-"""
+r"""
 ## Reading the result
 
 - **PCC needs no normalisation in time.** It is amplitude-free by

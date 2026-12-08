@@ -13,8 +13,8 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 09: rolling references, what they measure
+r"""
+# Benchmark 09: rolling references, what they measure
 
 With a **fixed** reference (``refstack.ref_begin``/``ref_end`` are dates), each
 moving stack is compared with the same waveform: the result is dv/v(t), up to a
@@ -68,7 +68,7 @@ def demean(x, ref=None):
 
 
 # %% [markdown]
-"""
+r"""
 ## 1 · The forward model
 
 Moving stack ``('5D', '1D')`` (label = end of the 5-day window): the stack
@@ -101,7 +101,7 @@ axes[0].legend(ncol=2, fontsize=8)
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 - **Trend** → a constant (the slope times the delay between the current stack
   and the centre of the reference).
 - **Drop** → a pulse lasting as long as the reference window, then zero: the
@@ -139,7 +139,7 @@ axes[0].legend(fontsize=8)
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 ## 3 · Noise, missing values, smoothing
 
 The recursion integrates every measurement error (a random walk) and stops at
@@ -184,7 +184,7 @@ ax.legend(fontsize=8, ncol=2)
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 The error band grows away from the anchor: the slow part of the series is
 only constrained through differences, so its error grows like a random walk.
 A reference further back in time (``-10..-6`` rather than ``-5..-1``) compares
@@ -208,7 +208,7 @@ ax.legend(fontsize=8)
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 ## 4 · Removing the moving stack (``deconvolve``)
 
 The reconstruction gives what a fixed reference would give: the dv/v of the
@@ -235,7 +235,7 @@ ax.legend(fontsize=8)
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 ## 5 · Waveform level
 
 The linear model assumes that the stretch of a mean waveform is the mean of
@@ -281,7 +281,7 @@ print("RMS (reconstructed - fixed reference): %.4f %%"
       % np.sqrt(np.mean((demean(rec) - demean((K_R @ eps)[lead:])) ** 2)))
 
 # %% [markdown]
-"""
+r"""
 ## In a project
 
 ```sh

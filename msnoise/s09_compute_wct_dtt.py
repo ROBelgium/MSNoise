@@ -59,7 +59,7 @@ Check
    :alt: dv/v against frequency: points at 0.1 % below 0.4 Hz and 0.4 % above,
          with a smooth transition around the step of the truth.
 
-   What the benchmark shows (Unit 07): a dv/v of 0.1 % below 0.4 Hz and
+   What the benchmark shows (Benchmark 07): a dv/v of 0.1 % below 0.4 Hz and
    0.4 % above. The WCT separates them, smeared over about one independent
    frequency (0.66 octave).
 

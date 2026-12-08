@@ -5,9 +5,9 @@ r""".. _benchmarks:
 Benchmarks: what each step does
 ===============================
 
-MSNoise turns raw records into dv/v through a chain of processing units.
-Each unit is a piece of mathematics with parameters. A benchmark notebook
-feeds one unit an input whose answer is known, runs the functions the
+MSNoise turns raw records into dv/v through a chain of processing steps.
+Each step is a piece of mathematics with parameters. A benchmark notebook
+feeds one step an input whose answer is known, runs the functions the
 workflow step runs, and compares the output with the answer, in a figure
 and in numbers.
 
@@ -16,7 +16,7 @@ project: change a value and see what happens to a known signal.
 
 Every notebook has the same plan:
 
-1. What the unit does: the equations and the parameters involved.
+1. What the step does: the equations and the parameters involved.
 2. The known answer: the input, and the output it must give.
 3. Run: the MSNoise functions (or the MSNoise workflow itself), with the
    default parameters (:func:`msnoise.demo.defaults`).
@@ -36,7 +36,7 @@ The notebooks
    :header-rows: 1
    :widths: 6 22 38 34
 
-   * - Unit
+   * - Benchmark
      - Steps
      - Known input
      - What is checked
@@ -91,7 +91,8 @@ The notebooks
      - Raw archive with a drop and recovery of dv/v
      - Network dv/v of the 3 methods, fixed and rolling references
 
-The notebooks are in :doc:`notebooks/index` (files ``nb_unit_*``) and in
+The notebooks are in :doc:`notebooks/index` (section Benchmarks, files
+``nb_unit_*``) and in
 the source tree under ``doc/notebooks``. Each runs in a few minutes at most,
 with no data to download. The figures below come from the notebooks as
 published with this documentation.
@@ -102,8 +103,8 @@ Benchmarks at a glance
 One figure per notebook, with the numbers it reports. The step pages show
 the same figures under "Check".
 
-Unit 01: preprocessing
-~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 01: preprocessing
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_01_gap_spectrum.png
    :width: 100%
@@ -122,8 +123,8 @@ Station B starts 13 ms after A. After preprocessing both are on the same
 2 Hz (truth 0). Without the sub-sample phase shift it would be about 13 ms,
 a clock error in every CCF. :doc:`notebooks/nb_unit_01_preprocessing`
 
-Unit 02: cross-correlation
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 02: cross-correlation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_02_ccf_vs_truth.png
    :width: 100%
@@ -141,8 +142,8 @@ one-bit normalisation and 0.832 with PCC. The records carry transients 50
 times the noise: without normalisation they dominate the CCF.
 :doc:`notebooks/nb_unit_02_cross_correlation`
 
-Unit 03: stacking methods
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 03: stacking methods
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_03_stack_snr.png
    :width: 100%
@@ -160,8 +161,8 @@ noise but weight the waveform by its coherence, and dv/v is measured on the
 waveform. A single transient left in one of 20 traces spoils every stack.
 :doc:`notebooks/nb_unit_03_stacking`
 
-Unit 04: moving stacks and their labels
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 04: moving stacks and their labels
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_04_labels.png
    :width: 100%
@@ -177,8 +178,8 @@ labelled 2024-01-03 holds 2024-01-02. Measured and expected values agree
 within 0.01 % for the ``('1D','1D')``, ``('2D','1D')`` and
 ``('12h','6h')`` stacks. :doc:`notebooks/nb_unit_04_moving_stacks`
 
-Unit 05: MWCS and dt/t
-~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 05: MWCS and dt/t
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_05_dtt_fit.png
    :width: 100%
@@ -208,8 +209,8 @@ With the settings of MSNoise 1.x (``mwcs_coh_smoothing = 0``,
 0.85 at SNR 1 and 0.58 at SNR 0.7: windows of pure noise pass the coherence
 threshold and pull the fit towards zero. :doc:`notebooks/nb_unit_05_mwcs`
 
-Unit 06: stretching
-~~~~~~~~~~~~~~~~~~~
+Benchmark 06: stretching
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_06_stretching.png
    :width: 100%
@@ -226,8 +227,8 @@ With noise the slope stays between 0.94 and 1.03 down to SNR 0.7, and the
 median ``Error`` is 1.2 to 1.9 times the actual scatter.
 :doc:`notebooks/nb_unit_06_stretching`
 
-Unit 07: wavelet coherence
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 07: wavelet coherence
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_07_coherence_delays.png
    :width: 100%
@@ -255,8 +256,8 @@ Truth +0.2 % at every frequency; the band mean is +0.175 % and the median
 
 :doc:`notebooks/nb_unit_07_wct`
 
-Unit 08: the three methods side by side
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 08: the three methods side by side
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_08_methods.png
    :width: 100%
@@ -280,8 +281,8 @@ and 0.047 %, WCT 0.823 and 0.094 %.
 Largest spurious dv/v: stretching 0.579 %, WCT 0.211 %, MWCS 0.013 %. After
 whitening: 0.002 %, 0.045 % and 0.000 %. :doc:`notebooks/nb_unit_08_dvv_methods`
 
-Unit 09: rolling references
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 09: rolling references
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_09_waveform.png
    :width: 100%
@@ -299,8 +300,8 @@ shows as a pulse and is then forgotten. The reconstruction recovers the
 fixed-reference curve; the RMS difference is 0.0063 %.
 :doc:`notebooks/nb_unit_09_rolling_reference`
 
-Unit 10: PSD and RMS
-~~~~~~~~~~~~~~~~~~~~
+Benchmark 10: PSD and RMS
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_10_psd.png
    :width: 85%
@@ -316,8 +317,8 @@ against 2.00e-7 m/s). The band with the sine gets 3.44e-7 m/s instead of
 1.46e-6 m/s: the PPSD smooths over 1/8 octave in dB and flattens a narrow
 spectral line. :doc:`notebooks/nb_unit_10_psd`
 
-Unit 11: autocorrelations
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 11: autocorrelations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_11_ac_ringing.png
    :width: 100%
@@ -334,8 +335,8 @@ X is 0.06 (CC) and −0.01 (PCC). A peaked source spectrum gives a stable
 coda (X = 0.99) that does not come from the medium.
 :doc:`notebooks/nb_unit_11_autocorrelation`
 
-Unit 99: the whole workflow
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Benchmark 99: the whole workflow
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. figure:: /.static/benchmarks/unit_99_end_to_end.png
    :width: 100%
@@ -357,24 +358,24 @@ reconstructed values are the least constrained.
 What we learnt from them
 ------------------------
 
-- dv/v signs and units agree across the three methods (Units 05 to 08).
+- dv/v signs and units agree across the three methods (Benchmarks 05 to 08).
 - At low SNR, stretching keeps its amplitude. WCT is pulled towards zero
-  (slope 0.79 at SNR 1, Unit 07). MWCS stays near 1 down to SNR 2; below,
+  (slope 0.79 at SNR 1, Benchmark 07). MWCS stays near 1 down to SNR 2; below,
   it depends on the waveform: 0.96 at SNR 1 on the synthetic coda of Unit
-  05, 1.18 with a large scatter on the real reference of Unit 08. Stack
+  05, 1.18 with a large scatter on the real reference of Benchmark 08. Stack
   long enough.
 - A change of the noise spectrum gives a spurious dv/v, largest for
   stretching on a peaked spectrum. Whitening before measuring removes it
-  (Unit 08).
-- The time label of a moving stack is the end of its window (Unit 04).
+  (Benchmark 08).
+- The time label of a moving stack is the end of its window (Benchmark 04).
 - A rolling reference measures changes relative to the recent past; the
-  aggregation steps reconstruct dv/v (Unit 09).
+  aggregation steps reconstruct dv/v (Benchmark 09).
 - The ``Error`` of stretching is the standard error caused by noise. The
-  width of the correlation peak is a resolution, not an error (Unit 06).
+  width of the correlation peak is a resolution, not an error (Benchmark 06).
 - PSD-RMS recovers broadband noise levels, not the power of a narrow
-  spectral line (Unit 10).
+  spectral line (Benchmark 10).
 - An autocorrelation coda can come from the processing (filter ringing) or
-  from the source spectrum: check the noise floor (Unit 11).
+  from the source spectrum: check the noise floor (Benchmark 11).
 
 The building blocks
 -------------------

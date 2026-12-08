@@ -13,15 +13,15 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 10: PSD and RMS of a known signal
+r"""
+# Benchmark 10: PSD and RMS of a known signal
 
 **Steps:** `psd` (ObsPy PPSD, McNamara & Buland 2004) → `psd_rms` (RMS in
 frequency bands). **Functions used:** `obspy.signal.PPSD` with the
 parameters of the `psd` step, `msnoise.core.io.psd_ppsd_to_dataset` and
 `msnoise.core.signal.psd_df_rms`, as in the steps.
 
-## What the unit does
+## What the step does
 
 - The PPSD cuts the day in windows of `psd_ppsd_length` seconds, removes the
   instrument response and returns the **acceleration** power spectral
@@ -79,7 +79,7 @@ ds = psd_ppsd_to_dataset(ppsd)
 print(ds)
 
 # %% [markdown]
-"""
+r"""
 ## The PSD level
 """
 
@@ -102,7 +102,7 @@ print(f"noise level, 0.5–{off:.1f} Hz: PPSD − theory = "
       f"{np.mean(psd_db[sel] - theory[sel]):+.2f} dB")
 
 # %% [markdown]
-"""
+r"""
 The noise level matches the theory (within a fraction of a dB).
 
 ## The band RMS
@@ -117,10 +117,10 @@ for (lo, hi), b in zip(bands, rms.bands.values):
           f"theory {th:.3e} m/s")
 
 # %% [markdown]
-"""
+r"""
 The noise-only bands match the theory. The band with the sine does
 **not**: the PPSD smooths over 1/8 octave by averaging in dB (a geometric
-mean), which flattens a narrow spectral line — its power is largely lost.
+mean), which flattens a narrow spectral line: its power is largely lost.
 PSD-RMS measures broadband noise levels well (the use it is meant for:
 seismic noise, cultural noise, Lecocq et al. 2020); for monochromatic
 signals (machines, a 50-Hz line), integrate a raw spectrum instead

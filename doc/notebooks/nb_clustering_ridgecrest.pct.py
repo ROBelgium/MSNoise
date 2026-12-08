@@ -13,8 +13,8 @@
 # ---
 
 # %% [markdown]
-"""
-# Clustering correlation functions: Ridgecrest 2019
+r"""
+# Case study: clustering correlation functions, Ridgecrest 2019
 
 Hierarchical clustering groups correlation functions (CCFs) by shape,
 without a reference period (Yates et al., 2023,
@@ -48,35 +48,24 @@ from msnoise.demo import project
 
 warnings.simplefilter("ignore")
 work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_clustering"))
-sds = os.environ.get("MSNOISE_RC_SDS", os.path.join(work, "SDS"))
 START, END = "2019-06-20", "2019-07-20"
-STATIONS = {"CI.JRC2": (-117.80885, 35.98249), "CI.TOW2": (-117.76488, 35.80856)}
+STATIONS = RIDGECREST
 EVENTS = {"M6.4": "2019-07-04 17:33", "M7.1": "2019-07-06 03:19"}
 
 # %% [markdown]
-"""
+r"""
 ## 1 · Download the data (cached)
 """
 
 # %%
 from obspy import UTCDateTime
-from obspy.clients.fdsn import Client
+from msnoise.demo.data import RIDGECREST, fetch_ridgecrest
 
-client = Client("SCEDC", timeout=120)
-for code in STATIONS:
-    net, sta = code.split(".")
-    for day in pd.date_range(START, END):
-        t = UTCDateTime(day.strftime("%Y-%m-%d"))
-        path = f"{sds}/{t.year}/{net}/{sta}/BHZ.D/{net}.{sta}..BHZ.D.{t.year}.{t.julday:03d}"
-        if os.path.exists(path):
-            continue
-        st = client.get_waveforms(net, sta, "*", "BHZ", t, t + 86400)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        st.write(path, format="MSEED")
+sds = fetch_ridgecrest(START, END)   # SCEDC, cached after the first run
 print("archive:", sds)
 
 # %% [markdown]
-"""
+r"""
 ## 2 · Preprocessing and cross-correlation
 """
 
@@ -108,7 +97,7 @@ X = np.vstack([d.values for d in das]).astype(float)
 print(pair, X.shape, "windows × lags")
 
 # %% [markdown]
-"""
+r"""
 ## 3 · Hierarchical clustering
 """
 
@@ -141,7 +130,7 @@ ax.set_title(f"{pair}: {len(Y)} window CCFs, cut at {K} clusters")
 plt.show()
 
 # %% [markdown]
-"""
+r"""
 ## 4 · When does each cluster occur?
 """
 
@@ -173,7 +162,7 @@ ax.set_title("Mean CCF of each cluster")
 plt.show()
 
 # %% [markdown]
-"""
+r"""
 ## 5 · Stacking one cluster only
 
 The reference is the mean of the pre-event cluster before the M6.4 (so the
@@ -203,7 +192,7 @@ ax.legend()
 plt.show()
 
 # %% [markdown]
-"""
+r"""
 ## Reading the result
 
 - Cluster 1 holds about two thirds of the windows before the M6.4: the

@@ -13,14 +13,14 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 06: stretching on a known dilation
+r"""
+# Benchmark 06: stretching on a known dilation
 
 **Step:** `stretching`. **Functions used** (the ones the step runs):
 `stretch_mat_creation`, `apply_coda_mask` and `stretching_measure` from
 `msnoise.s10_stretching`.
 
-## What the unit does
+## What the step does
 
 1. The reference is resampled on dilated time axes,
    $s_k(t) = s_{ref}(t/(1+\varepsilon_k))$, for `stretching_nsteps` values of
@@ -86,7 +86,7 @@ def measure(cur, ref, smax=ps.stretching_max, nsteps=ps.stretching_nsteps,
 
 
 # %% [markdown]
-"""
+r"""
 ## Run
 """
 
@@ -111,14 +111,14 @@ ax[1].legend(fontsize=8)
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 `Error` is the standard error of dv/v caused by the noise (Weaver et al.
 2011): it grows as `Coeff` drops. The width of the correlation peak (about
 1 % here) is a resolution of the grid search, not an uncertainty: it was the
 `Error` before MSNoise 2.0. The sweep below checks `Error` against the
 actual scatter.
 
-## Parameter sweep 1 — noise: no attenuation
+## Parameter sweep 1: noise: no attenuation
 """
 
 # %%
@@ -134,13 +134,13 @@ for snr in (np.inf, 4, 2, 1, 0.7):
           f"median Error {np.median([o[2] for o in out]):.3f} %")
 
 # %% [markdown]
-"""
+r"""
 The scatter grows as the SNR drops, but the slope only fluctuates around 1:
 stretching correlates whole waveforms, and noise does not pull the estimate
-towards zero (compare MWCS, Unit 05). The median `Error` follows the RMS
+towards zero (compare MWCS, Benchmark 05). The median `Error` follows the RMS
 (it is larger, 1.2–1.7× on synthetic coda: conservative).
 
-## Parameter sweep 2 — range and number of steps
+## Parameter sweep 2: range and number of steps
 
 The trial values are spaced by $2\,$`stretching_max`$/($`nsteps`$-1)$: the
 quantisation error is up to half that. A change larger than
@@ -155,7 +155,7 @@ for smax, nsteps in [(0.02, 1000), (0.02, 100), (0.005, 1000), (0.001, 1000)]:
           f"measured {np.round(est, 3)}  (truth {truth[:4]})")
 
 # %% [markdown]
-"""
+r"""
 ## Things stretching cannot tell apart
 
 **A clock error.** A shift $\tau$ moves both sides the same way: one side
@@ -165,7 +165,7 @@ order; on one side (`stretching_sides`) it biases dv/v by $\tau/\bar t$.
 **A change of the noise spectrum** (no velocity change) changes the
 waveform and can look like a dilation (Zhan et al., 2013): little on a flat
 spectrum, a lot on a peaked (real) one. Whitening the CCFs before measuring
-(`stretching_whiten`, Unit 08) removes it.
+(`stretching_whiten`, Benchmark 08) removes it.
 """
 
 # %%
@@ -183,7 +183,7 @@ for tilt in (-1.0, 1.0):
               f"{measure(c, r, start=5.0, stop=35.0)[0]:+.4f} %  (truth 0)")
 
 # %% [markdown]
-"""
+r"""
 ## Real waveform
 
 The 3C test data reference (PF.FJS–PF.FOR, ZZ) stretched by the same
@@ -199,7 +199,7 @@ for s0 in (5.0, 15.0):
     print(f"window {s0:.0f}–{s0 + 20:.0f} s: slope {r['slope']:.2f}  RMS {r['rms']:.3f} %")
 
 # %% [markdown]
-"""
+r"""
 ## Try it
 
 - Narrow the band of the reference (`synth.greens_function(..., band=...)`)

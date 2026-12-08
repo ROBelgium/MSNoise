@@ -61,8 +61,20 @@ jobs:
           pip install -e .
           pip install -r doc/requirements.txt
 
+      # Ridgecrest records of the tutorials and case studies (SCEDC):
+      # one archive for all notebooks (msnoise.demo.data.fetch_ridgecrest),
+      # kept between builds; new days are added to it
+      - name: Cache Ridgecrest records
+        uses: actions/cache@v4
+        with:
+          path: ~/msnoise_rc_sds
+          key: ridgecrest-sds-${{ hashFiles('doc/notebooks/nb_*.pct.py') }}
+          restore-keys: ridgecrest-sds-
+
       - name: Build HTML docs
         working-directory: doc
+        env:
+          MSNOISE_RC_SDS: ${{ github.workspace }}/../msnoise_rc_sds
         run: |
           # pipefail: a crashed build must fail the job (with "| tee" alone the
           # exit code of tee was used and a failed build was published empty)

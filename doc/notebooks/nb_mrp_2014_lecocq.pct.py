@@ -5,7 +5,7 @@
 # ---
 
 # %% [markdown]
-# # MRP — 2014 Lecocq *et al.* (MSNoise/UnderVolc)
+# # Reproducible paper: Lecocq et al. (2014), UnderVolc
 #
 # This notebook reproduces figures from:
 #
@@ -14,15 +14,16 @@
 # > *Seismological Research Letters*, 85(3), 715–726.
 # > https://doi.org/10.1785/0220130073
 #
-# It uses the **MSNoise Reproducible Papers** (MRP) registry to download
+# It uses the MSNoise Reproducible Papers (MRP) registry to download
 # pre-computed results at the `stack` and `dvv` levels, so no data download
-# or pipeline run is needed.
+# or pipeline run is needed. The stack level is about 7.8 GB: this notebook
+# is not run when the documentation is built (figures from a local run).
 #
 # **Sections**
 # 1. Load the paper via MRP
-# 2. Reference stack — distance plot
-# 3. Moving stack — interferogram (one pair)
-# 4. DVV — all mov_stack results from `mwcs_dtt_dvv`
+# 2. Reference stack: distance plot
+# 3. Moving stack: interferogram (one pair)
+# 4. DVV: all mov_stack results from `mwcs_dtt_dvv`
 
 # %% [markdown]
 # ## 0. Imports
@@ -60,7 +61,7 @@ s_ref   = ref_results[0]
 s_stack = stack_results[0]
 
 # %% [markdown]
-# ## 2. Reference stack — distance plot
+# ## 2. Reference stack: distance plot
 #
 # All ZZ inter-station reference CCFs sorted by interstation distance.
 
@@ -137,11 +138,11 @@ def plot_distance(result, r, comp="ZZ", scale=0.8, maxlag=30,
 # %%
 r_ref = s_ref.get_ref()
 fig, ax = plot_distance(s_ref, r_ref, comp="ZZ", maxlag=30, scale=0.8)
-ax.set_title("Reference stacks — ZZ (2014 Lecocq / UnderVolc)")
+ax.set_title("Reference stacks: ZZ (2014 Lecocq / UnderVolc)")
 plt.show()
 
 # %% [markdown]
-# ## 3. Moving stack — interferogram
+# ## 3. Moving stack: interferogram
 #
 # Daily 30-day rolling CCF for one pair, plotted as an image (time × lag).
 
@@ -181,13 +182,13 @@ ax.xaxis_date()
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
 fig.autofmt_xdate()
 ax.set_ylabel("Lag (s)")
-ax.set_title(f"Moving stack {MOV} — {PAIR} {COMP}")
+ax.set_title(f"Moving stack {MOV}: {PAIR} {COMP}")
 plt.colorbar(im, ax=ax, label="Norm. amplitude")
 plt.tight_layout()
 plt.show()
 
 # %% [markdown]
-# ## 4. DVV — all `mwcs_dtt_dvv` mov_stack results
+# ## 4. DVV: all `mwcs_dtt_dvv` mov_stack results
 #
 # Download the `dvv` level (small, ~300 MB) and plot aggregate dv/v for
 # every available moving stack on the same axes.
@@ -229,7 +230,7 @@ for key, ds, color in zip(keys, [dvv_all[k] for k in keys], colors):
 ax_dvv.axhline(0, color="k", lw=0.6, ls="--", alpha=0.4)
 ax_dvv.set_ylabel("dv/v (%)")
 ax_dvv.legend(title="mov_stack", ncol=3, fontsize=8)
-ax_dvv.set_title("dv/v — mwcs_dtt_dvv ZZ ALL pairs (2014 Lecocq / UnderVolc)")
+ax_dvv.set_title("dv/v: mwcs_dtt_dvv ZZ ALL pairs (2014 Lecocq / UnderVolc)")
 
 ax_coh.set_ylabel("N pairs")
 ax_coh.set_xlabel("Date")

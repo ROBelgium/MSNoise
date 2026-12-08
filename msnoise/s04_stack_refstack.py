@@ -69,7 +69,7 @@ Check
          pws and tfpws, log-log. Right: correlation of the stack with the true
          waveform against N; linear ends highest.
 
-   What the benchmark shows (Unit 03): SNR of the stack (left) and
+   What the benchmark shows (Benchmark 03): SNR of the stack (left) and
    correlation of its coda with the true waveform (right) against the number
    of traces N. For N = 200: linear SNR 5.8, correlation 0.991; pws SNR 270,
    correlation 0.903. Phase-weighted stacks remove more noise but change the

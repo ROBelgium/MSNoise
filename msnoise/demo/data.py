@@ -12,12 +12,15 @@
 - :func:`reference_ccf` loads real reference cross-correlations computed by
   MSNoise from the 3C data (see :func:`build_reference_ccf`, which rebuilds
   them): real waveforms and spectra to test the dv/v units on.
+- :func:`fetch_ridgecrest` downloads (once) days of the Ridgecrest 2019
+  records used by the tutorials and case studies (SCEDC), into one SDS
+  archive shared by all the notebooks.
 """
 import os
 
 
 __all__ = ["REGISTRY", "fetch_testdata", "reference_ccf", "build_reference_ccf",
-           "REFERENCE_FILE"]
+           "REFERENCE_FILE", "RIDGECREST", "fetch_ridgecrest"]
 
 VERSION = "1.1"
 BASE_URL = "https://github.com/ROBelgium/msnoise-testdata/raw/{version}/"
@@ -196,3 +199,60 @@ def reference_ccf(kind="CC"):
     ds = xr.load_dataset(REFERENCE_FILE)
     da = ds[kind]
     return da.values.astype(float), da["taxis"].values.astype(float)
+
+
+#: Ridgecrest stations of the tutorials: code → (longitude, latitude)
+RIDGECREST = {"CI.JRC2": (-117.80885, 35.98249), "CI.TOW2": (-117.76488, 35.80856)}
+
+
+def fetch_ridgecrest(start, end, stations=None, channel="BHZ", sds=None,
+                     client="SCEDC"):
+    """Download (once) day files of Ridgecrest records into an SDS archive.
+
+    The archive is shared by all the notebooks: ``MSNOISE_RC_SDS`` if set,
+    else ``<MSNOISE_NB_WORK or the temporary folder>/msnoise_nb_ridgecrest/SDS``.
+    Days already on disk are not downloaded again.
+
+    :param start: first day (``"2019-06-20"``, a date or a timestamp).
+    :param end: last day, included.
+    :param stations: ``NET.STA`` codes (default: :data:`RIDGECREST`).
+    :param channel: channel code, e.g. ``"BHZ"`` (``"BH?"`` for 3 components).
+    :param sds: archive folder (default above).
+    :returns: the SDS folder.
+    """
+    import tempfile
+    import pandas as pd
+    from obspy import UTCDateTime
+    if sds is None:
+        sds = os.environ.get("MSNOISE_RC_SDS") or os.path.join(
+            os.environ.get("MSNOISE_NB_WORK", tempfile.gettempdir()),
+            "msnoise_nb_ridgecrest", "SDS")
+    cl = None
+    for code in (stations or RIDGECREST):
+        net, sta = code.split(".")
+        for day in pd.date_range(pd.Timestamp(start).normalize(),
+                                 pd.Timestamp(end).normalize()):
+            u = UTCDateTime(day.strftime("%Y-%m-%d"))
+            folder = f"{sds}/{u.year}/{net}/{sta}"
+            if "?" not in channel and "*" not in channel:
+                done = (f"{folder}/{channel}.D/{net}.{sta}..{channel}.D."
+                        f"{u.year}.{u.julday:03d}")
+            else:
+                done = os.path.join(folder, f".{channel.replace('?', '_')}"
+                                            f".{u.year}.{u.julday:03d}")
+            if os.path.exists(done):
+                continue
+            if cl is None:
+                from obspy.clients.fdsn import Client
+                cl = Client(client, timeout=120)
+            st = cl.get_waveforms(net, sta, "*", channel, u, u + 86400)
+            for c in sorted({tr.stats.channel for tr in st}):
+                sub = st.select(channel=c)
+                loc = sub[0].stats.location
+                path = (f"{folder}/{c}.D/{net}.{sta}.{loc}.{c}.D."
+                        f"{u.year}.{u.julday:03d}")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                sub.write(path, format="MSEED")
+            if ("?" in channel or "*" in channel) and not os.path.exists(done):
+                open(done, "w").close()   # marker: this day was fetched
+    return sds

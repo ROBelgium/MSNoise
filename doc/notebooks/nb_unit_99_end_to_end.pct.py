@@ -13,8 +13,8 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 99: a known dv/v through the whole workflow
+r"""
+# Benchmark 99: a known dv/v through the whole workflow
 
 The whole workflow, run by MSNoise (`msnoise utils run_workflow`) on a
 synthetic archive whose answer is known: preprocessing, cross-correlation,
@@ -61,12 +61,12 @@ ax.set_ylabel("true dv/v (%)")
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 ## The project
 
 Defaults everywhere, except: ZZ only, moving stacks of 1 and 5 days, and a
 second reference set `refstack_2`, rolling (`ref_begin=-10`, `ref_end=-6`),
-whose dv/v is reconstructed by the aggregation steps (Unit 09).
+whose dv/v is reconstructed by the aggregation steps (Benchmark 09).
 """
 
 # %%
@@ -86,7 +86,7 @@ jobs = project.msnoise(p, "info", "-j")
 assert "Failed: 0" in jobs, jobs
 
 # %% [markdown]
-"""
+r"""
 ## dv/v of the network against the truth
 """
 
@@ -152,23 +152,23 @@ fig.autofmt_xdate()
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 Everything above was computed by the MSNoise steps from raw records; the
 only inputs were the archive and the parameters.
 
 - With a fixed reference the three methods follow the truth closely; 5-day
   stacks smooth the drop and are labelled at the end of their window. MWCS
-  reads a little low (slope below 1), as in Units 05 and 08.
+  reads a little low (slope below 1), as in Benchmarks 05 and 08.
 - With the rolling reference, the first |`ref_end`| = 6 days get no
   measurement, and the first reconstructed values are the least
   constrained (here the drop comes right after them): the level before the
-  drop is only known through the few rows that saw it (Unit 09). Afterwards
+  drop is only known through the few rows that saw it (Benchmark 09). Afterwards
   the reconstructed series follows the truth.
 
 ## Try it
 
-- `local_snr=0.5` and compare the methods (Unit 08).
-- `clock={"S2": 0.2}` from day 10 (create two archives) — a clock jump: MWCS
+- `local_snr=0.5` and compare the methods (Benchmark 08).
+- `clock={"S2": 0.2}` from day 10 (create two archives), a clock jump: MWCS
   absorbs it in the intercept, stretching does not.
 - `source_tilt=` a seasonal series and no dv/v: spurious dv/v, then set
   `stretching.stretching_whiten Y` and rerun (`msnoise reset stretching -a -d

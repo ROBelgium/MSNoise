@@ -15,8 +15,8 @@
 # ---
 
 # %% [markdown]
-"""
-# MSNoise Reproducible Papers — Analysis Notebook
+r"""
+# Reading results: a project, an archive or a published paper
 
 This notebook demonstrates the three entry paths into `MSNoiseProject` and
 then shows canonical analyses that work identically regardless of how the
@@ -24,10 +24,10 @@ project was loaded:
 
 | Section | What it does |
 |---------|-------------|
-| **0 — Load** | Path A (live), B (local archive), C (MRP registry) |
-| **1 — CCF matrix** | `project.list("stack")` → waveform overview per pair |
-| **2 — REF stacks** | `result.branches()` → refstack waveform comparison |
-| **3 — dv/v timeseries** | `project.list("mwcs_dtt_dvv")` → network-level velocity changes |
+| **0: load** | Path A (live), B (local archive), C (MRP registry) |
+| **1: CCF matrix** | `project.list("stack")` → waveform overview per pair |
+| **2: REF stacks** | `result.branches()` → refstack waveform comparison |
+| **3: dv/v time series** | `project.list("mwcs_dtt_dvv")` → network-level velocity changes |
 
 ## Prerequisites
 
@@ -45,7 +45,7 @@ project was loaded:
 # Run exactly **one** of the three cells below, then continue from Section 1.
 
 # %% [markdown]
-# ### Path A — live project (cwd has `db.ini`)
+# ### Path A: live project (cwd has `db.ini`)
 
 # %%
 # from msnoise.project import MSNoiseProject
@@ -53,7 +53,7 @@ project was loaded:
 # print(project.project_dir)
 
 # %% [markdown]
-# ### Path B — local project archive
+# ### Path B: local project archive
 
 # %%
 # from msnoise.project import MSNoiseProject
@@ -61,7 +61,7 @@ project was loaded:
 # print(project.project_dir)
 
 # %% [markdown]
-# ### Path C — MSNoise Reproducible Papers registry  *(default for this notebook)*
+# ### Path C: MSNoise Reproducible Papers registry  *(default for this notebook)*
 
 # %%
 from msnoise.papers import MRP
@@ -94,7 +94,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 
-# Parameters — adjust to match the paper's filter / mov_stack settings
+# Parameters: adjust to match the paper's filter / mov_stack settings
 COMPONENT = "ZZ"
 MOV_STACK = ("1D", "1D")    # (duration, step) as stored in the NetCDF
 
@@ -190,7 +190,7 @@ for result in results:
         if hasattr(ds_ref, "close"):
             ds_ref.close()
 
-ax2.set_title(f"REF stack comparison — pair: {PAIR or '(first available)'} — {COMPONENT}", fontsize=10)
+ax2.set_title(f"REF stack comparison: pair: {PAIR or '(first available)'}: {COMPONENT}", fontsize=10)
 ax2.set_xlabel("Lag (s)")
 ax2.set_ylabel("Normalised amplitude")
 ax2.legend(fontsize=8, loc="upper right")
@@ -235,7 +235,7 @@ else:
         ds_dvv.close()
 
     ax3.axhline(0, color="k", lw=0.6, ls="--")
-    ax3.set_title(f"dv/v — {COMPONENT}  {MOV_STACK}", fontsize=10)
+    ax3.set_title(f"dv/v: {COMPONENT}  {MOV_STACK}", fontsize=10)
     ax3.set_xlabel("Date")
     ax3.set_ylabel("dv/v (%)")
     ax3.legend(fontsize=8)
