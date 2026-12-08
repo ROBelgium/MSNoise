@@ -109,6 +109,20 @@ def run_threaded(main_func, ctx, *args, **kwargs):
                            err=True)
         except Exception:
             pass
+    from ..core import progress as _progress
+    _cat = _progress.MODULE_CATEGORY.get(main_func.__module__.rsplit(".", 1)[-1])
+    if main_func.__module__.endswith("s07_compute_dvv") and args:
+        _cat = args[0]                         # mwcs_dtt_dvv, stretching_dvv…
+    if _cat and _progress.wanted(ctx.obj):
+        # a bar on screen, the log lines in logs/<step>_<time>.log
+        codes = _progress.run_step(main_func, _cat, threads, delay, args,
+                                   {"loglevel": loglevel, **kwargs})
+        if any(codes):
+            click.echo(f"✗ {sum(1 for c in codes if c)} of {threads} worker(s) "
+                       f"failed; jobs they held may be left In progress: "
+                       f"'msnoise reset {_cat}'.", err=True)
+            sys.exit(1)
+        return
     if threads == 1:
         main_func(*args, loglevel=loglevel, **kwargs)
     else:
@@ -329,13 +343,16 @@ def info_plugins(db):
 @click.option('-d', '--delay', default=1,  help='In the case of multi-threading'
                     ', defines the number of seconds to wait before launching '
                     'the next thread. Defaults to [1] second ')
+@click.option('--no-progress', 'no_progress', is_flag=True, default=False,
+              help='Print the log lines instead of progress bars (bars are '
+                   'shown only on a terminal; MSNOISE_PROGRESS=0 does the same).')
 @click.option('-v', '--verbose', is_flag=True, callback=validate_verbosity,
               help='Log DEBUG messages.')
 @click.option('-q', '--quiet', is_flag=True, default=False,
               callback=validate_verbosity, help='Log warnings and errors only.')
 @click.version_option(__version__)
 @click.pass_context
-def cli(ctx, threads, delay, verbose, quiet):
+def cli(ctx, threads, delay, no_progress, verbose, quiet):
     """MSNoise: ambient seismic noise monitoring (dv/v) and PSD analysis.
 
     Run commands from the project folder (where db.ini is).
@@ -347,6 +364,7 @@ def cli(ctx, threads, delay, verbose, quiet):
       msnoise admin                web interface
     """
     ctx.obj['MSNOISE_threads'] = threads
+    ctx.obj['MSNOISE_progress'] = not no_progress
     ctx.obj['MSNOISE_threadsdelay'] = delay
     ctx.obj['MSNOISE_verbosity'] = "INFO"
     if quiet:
@@ -4262,56 +4280,105 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     t_total_start = time.time()
     failed_cats = []
 
+    from ..core import progress as _progress
+    _bars = _progress.wanted(ctx.obj)
+    if _bars:
+        # bars on screen; the lines of every step go to logs/run_workflow_*.log
+        _logfile = _progress.log_path("run_workflow")
+        _logfh = open(_logfile, "a", buffering=1, encoding="utf-8")
+        _tail = _progress.LogTail(_logfile)
+        _db = connect()
+        try:
+            _base = _progress.snapshot(_db)
+        finally:
+            _db.close()
+        _view = _progress.ProgressView(
+            list(dict.fromkeys(s_.category for s_ in plan)), baseline=_base)
+        _view.__enter__()
+
+        def _say(msg, err=False):
+            _logfh.write(msg + "\n")
+            if err:
+                _view.console.print(msg.strip(), style="red", markup=False,
+                                    highlight=False)
+
+        def _run(argv_, category=None):
+            env = dict(os.environ, MSNOISE_PROGRESS="0")
+            if category:
+                _view.begin(category)
+            p_ = subprocess.Popen(argv_, cwd=os.getcwd(), stdout=_logfh,
+                                  stderr=subprocess.STDOUT, env=env)
+            while p_.poll() is None:
+                _progress._refresh(_view, _tail)
+                time.sleep(1.0)
+            return p_
+    else:
+        def _say(msg, err=False):
+            click.echo(msg, err=err)
+
+        def _run(argv_, category=None):
+            return subprocess.run(argv_, cwd=os.getcwd())
+
     for i, step in enumerate(plan, 1):
         n = len(plan)
         jobs_hint = (f" ({step.job_count} jobs to do)" if step.job_count
                      else " (nothing to do)" if i == 1 or step.category in _entry
                      else " (jobs come from the previous steps)")
-        click.echo(f"\n[{i:02d}/{n:02d}] {step.category}{jobs_hint}")
+        _say(f"\n[{i:02d}/{n:02d}] {step.category}{jobs_hint}")
 
         argv = _step_argv(step)
-        click.echo(f"      → {_fmt_cmd(argv)}")
+        _say(f"      → {_fmt_cmd(argv)}")
 
         failed_before = _failed_jobs(step.category)
         t0 = time.time()
-        result = subprocess.run(argv, cwd=os.getcwd())
+        result = _run(argv, step.category)
         elapsed = time.time() - t0
+        if _bars:
+            _view.finish(step.category, ok=result.returncode == 0)
+            _progress._refresh(_view, _tail)
+            _progress._flush_hidden(_view, _tail)
         new_failed = _failed_jobs(step.category) - failed_before
 
         if result.returncode == 0 and new_failed > 0:
             # some jobs failed (e.g. a pair without REF), the step itself
             # ran: keep going for the other pairs, report at the end
             detail = f"{new_failed} job(s) Failed"
-            click.echo(f"      ⚠ done in {elapsed:.1f}s — {detail} "
+            _say(f"      ⚠ done in {elapsed:.1f}s — {detail} "
                        f"(inspect with 'msnoise info -j', retry with "
                        f"'msnoise reset {step.category}')", err=True)
             results.append((step.category, "fail", elapsed, detail))
             failed_cats.append(step.category)
         elif result.returncode == 0:
-            click.echo(f"      ✓ done in {elapsed:.1f}s")
+            _say(f"      ✓ done in {elapsed:.1f}s")
             results.append((step.category, "ok", elapsed, None))
         else:
             detail = f"exit {result.returncode}"
-            click.echo(f"      ✗ FAILED ({detail}) in {elapsed:.1f}s", err=True)
+            _say(f"      ✗ FAILED ({detail}) in {elapsed:.1f}s", err=True)
             _stuck = _flag_count(step.category, "I")
             if _stuck:
-                click.echo(f"      {_stuck} job(s) left In progress: after fixing the "
+                _say(f"      {_stuck} job(s) left In progress: after fixing the "
                            f"cause, 'msnoise reset {step.category}' puts them (and "
                            f"the Failed ones) back to To do.", err=True)
             results.append((step.category, "fail", elapsed, detail))
             failed_cats.append(step.category)
             if on_failure == "stop":
-                click.echo("      Stopping (--on-failure=stop).", err=True)
+                _say("      Stopping (--on-failure=stop).", err=True)
                 break
 
         # HPC propagation step
         if step.hpc_after and (result.returncode == 0 or on_failure == "continue"):
             hpc_argv = _hpc_argv(step.category)
-            click.echo(f"      → {_fmt_cmd(hpc_argv)}  [HPC propagation]")
-            hpc_result = subprocess.run(hpc_argv, cwd=os.getcwd())
+            _say(f"      → {_fmt_cmd(hpc_argv)}  [HPC propagation]")
+            hpc_result = _run(hpc_argv)
             if hpc_result.returncode != 0:
-                click.echo(f"      ✗ new_jobs --after {step.category} failed", err=True)
+                _say(f"      ✗ new_jobs --after {step.category} failed", err=True)
                 failed_cats.append(f"new_jobs --after {step.category}")
+
+    if _bars:
+        _progress._refresh(_view, _tail)
+        _view.__exit__(None, None, None)
+        _logfh.close()
+        click.echo(f"log: {_logfile}")
 
     # ── Summary ──────────────────────────────────────────────────────────
     total_elapsed = time.time() - t_total_start
@@ -4325,6 +4392,27 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     if failed_cats:
         click.echo(f" Failed: {', '.join(failed_cats)}", err=True)
         ctx.exit(1)
+
+
+@utils.command(name="watch")
+@click.option("--interval", default=2.0, show_default=True,
+              help="Seconds between two counts of the jobs.")
+@click.option("--step", "steps", multiple=True, metavar="CATEGORY",
+              help="Show only these steps (repeat the option); default: all "
+                   "steps that have jobs.")
+def utils_watch(interval, steps):
+    """Show the progress of the running steps until no job is left to do.
+
+    Reads the job table: works for any workers, started by run_workflow,
+    by hand, or on other machines sharing the database. Ctrl-C to stop
+    watching (the workers go on).
+    """
+    from ..core.db import connect
+    from ..core.progress import follow
+    try:
+        follow(connect, categories=list(steps) or None, interval=interval)
+    except KeyboardInterrupt:
+        pass
 
 
 @utils.command(name="download")

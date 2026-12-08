@@ -16,6 +16,7 @@ jupytext           # notebooks are py:percent files (*.pct.py)
 ipykernel          # nbsphinx executes the notebooks
 numpy
 scipy
+rich
 sqlalchemy
 xarray
 pandas

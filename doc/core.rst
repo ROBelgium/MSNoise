@@ -28,6 +28,15 @@ Workflow and jobs
 .. automodule:: msnoise.core.workflow
    :members:
 
+Logging and progress
+--------------------
+
+.. automodule:: msnoise.core.log
+   :members:
+
+.. automodule:: msnoise.core.progress
+   :members: snapshot, ProgressView, follow, run_step, wanted, LogTail
+
 I/O
 ---
 
