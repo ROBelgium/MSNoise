@@ -1402,9 +1402,6 @@ def _load_layer(session, step):
         return None
 
 
-def issues_for_step(issues, step_name):
-    """Issues that involve *step_name* (for per-step pages)."""
-    return [i for i in issues if step_name in i.steps]
 
 
 def catalog():

@@ -349,7 +349,6 @@ from .core.compute import pcc_xcorr
 import scipy.signal
 import scipy.fft as sf
 from scipy.fft import next_fast_len
-from obspy.signal.filter import bandpass
 from .core.signal import day_windows
 from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfilt as _sosfilt
 

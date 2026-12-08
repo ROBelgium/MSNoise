@@ -146,7 +146,7 @@ divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 from .core import log as _log
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
-from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, extend_days, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
+from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
 from .core.compute import coda_lag_start, lag_sides
 from .core.signal import whiten_ccf

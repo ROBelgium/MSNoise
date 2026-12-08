@@ -4,7 +4,6 @@ Every action here calls the same core function as the CLI
 (``core.config.set_config_values``, ``core.checks.check_project``,
 ``core.actions.add_frequency_band``, ``core.workflow.reset_jobs`` …).
 """
-import datetime
 import glob
 import json
 import os

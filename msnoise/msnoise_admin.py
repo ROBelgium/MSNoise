@@ -12,7 +12,6 @@ Key Features:
 - Generic Workflow Handling driven by Database Schema
 """
 
-import datetime
 import os
 
 from flask import Flask, request, redirect, url_for, flash, jsonify, render_template_string
@@ -20,15 +19,14 @@ from flask_admin import Admin, BaseView, expose, AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.actions import action
 from flask_babel import Babel, gettext, ngettext
-from markupsafe import Markup, escape
+from markupsafe import Markup
 from flask_wtf import FlaskForm
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import func
-from wtforms import Form, StringField, TextAreaField, SelectField, BooleanField, IntegerField, FloatField
+from wtforms import StringField, TextAreaField, SelectField, BooleanField, IntegerField, FloatField
 from wtforms.validators import Optional
 
 from .core.db import connect, get_logger
-from .core.config import get_config_categories_definition
 from .msnoise_table_def import declare_tables
 from .core.workflow import get_workflow_chains as _get_workflow_chains
 
@@ -390,7 +388,6 @@ class JobView(BaseModelView):
 
     def get_count_query(self):
         from .msnoise_table_def import WorkflowStep
-        from sqlalchemy import func
         return self.session.query(func.count('*')).select_from(self.model).outerjoin(WorkflowStep)
 
     def _set_flags(self, ids, flag, label):
@@ -593,7 +590,6 @@ class ConfigSetView(BaseView):
     def create_set(self, category):
         """Create a new configuration set (and its workflow step)."""
         from .core.config import create_config_set
-        from .core.workflow import wire_new_config_sets
         set_number = create_config_set(self.session, category)
         if set_number is None:
             flash(f'Unknown configuration category "{category}"', 'error')

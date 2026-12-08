@@ -7,7 +7,7 @@
 - data sources: where the waveforms of a station come from: a local
   archive (SDS or another structure) or an FDSN/EIDA service.
   :func:`add_data_source`, :func:`update_data_source`,
-  :func:`set_station_source`, :func:`resolve_data_source`
+  :func:`resolve_data_source`
 - availability: one row per waveform file found by ``scan_archive``, flagged
   ``N`` new, ``M`` modified or ``A`` archived (already used).
   ``new_jobs`` turns ``N``/``M`` rows into jobs. :func:`update_data_availability`,
@@ -34,9 +34,6 @@ __all__ = [
     "mark_data_availability",
     "read_waveforms_from_availability",
     "resolve_data_source",
-    "set_all_stations_source",
-    "set_network_source",
-    "set_station_source",
     "to_sds",
     "update_data_availability",
     "update_data_source",
@@ -629,58 +626,6 @@ def resolve_data_source(session, station):
 # Station ↔ DataSource assignment
 # ============================================================
 
-def set_station_source(session, net, sta, data_source_id):
-    """Assign a specific :class:`~msnoise.msnoise_table_def.DataSource` to a station.
-
-    :param session: SQLAlchemy session.
-    :param net: Network code.
-    :param sta: Station code.
-    :param data_source_id: Primary key of the DataSource to assign.
-        Pass ``None`` to revert to the project default.
-    :raises ValueError: If the station or DataSource does not exist.
-    """
-    from ..msnoise_table_def import DataSource
-    station = get_station(session, net, sta)
-    if station is None:
-        raise ValueError(f"Station {net}.{sta} not found")
-    if data_source_id is not None:
-        ds = session.query(DataSource).filter(
-            DataSource.ref == data_source_id).first()
-        if ds is None:
-            raise ValueError(f"DataSource with id={data_source_id} not found")
-    station.data_source_id = data_source_id
-    session.commit()
-    logger.info(f"Set {net}.{sta} → DataSource id={data_source_id}")
-
-
-def set_network_source(session, net, data_source_id):
-    """Assign a DataSource to all stations of a network.
-
-    :param session: SQLAlchemy session.
-    :param net: Network code.
-    :param data_source_id: Primary key of the DataSource. ``None`` reverts to default.
-    """
-    stations = session.query(Station).filter(Station.net == net).all()
-    if not stations:
-        raise ValueError(f"No stations found for network {net!r}")
-    for sta in stations:
-        sta.data_source_id = data_source_id
-    session.commit()
-    logger.info(
-        f"Set all {len(stations)} stations of network {net!r} "
-        f"→ DataSource id={data_source_id}"
-    )
-
-
-def set_all_stations_source(session, data_source_id):
-    """Assign a DataSource to every station in the database.
-
-    :param session: SQLAlchemy session.
-    :param data_source_id: Primary key of the DataSource. ``None`` reverts all to default.
-    """
-    n = session.query(Station).update({"data_source_id": data_source_id})
-    session.commit()
-    logger.info(f"Set all {n} stations → DataSource id={data_source_id}")
 
 
 # ============================================================

@@ -124,63 +124,8 @@ def _build_tables(prefix=None):
             for key, val in kwargs.items():
                 setattr(self, key, val)
         
-        def get_typed_value(self):
-            """Convert string value to the appropriate type"""
-            if self.param_type == 'int':
-                return int(self.value)
-            elif self.param_type == 'float':
-                return float(self.value)
-            elif self.param_type == 'bool':
-                return self.value.lower() in ('true', 'yes', 'y', '1')
-            else:
-                return self.value
-        
-        def is_global_config(self):
-            """Check if this is a global configuration parameter"""
-            return self.category == 'global'
-        
-        def is_workflow_config(self):
-            """Check if this is a workflow-specific configuration parameter"""
-            return self.category != 'global'
-        
-        def validate_value(self):
-            """Validate the value against possible_values if defined"""
-            if self.possible_values:
-                valid_values = [v.strip() for v in self.possible_values.split('/')]
-                if self.value not in valid_values:
-                    raise ValueError(f"Invalid value '{self.value}' for parameter '{self.name}'. "
-                                   f"Valid values are: {valid_values}")
-        
-        @classmethod
-        def get_global_config(cls, session, name):
-            """Get a global configuration parameter"""
-            return session.query(cls).filter(
-                cls.name == name,
-                cls.category == 'global'
-            ).first()
-        
-        @classmethod
-        def get_workflow_config(cls, session, category, set_number):
-            """Get all parameters for a workflow configuration set"""
-            return session.query(cls).filter(
-                cls.category == category,
-                cls.set_number == set_number,
-            ).all()
-        
-        @classmethod
-        def get_config_dict(cls, session, category, set_number=None):
-            """Get configuration as a dictionary"""
-            if set_number is None:
-                # Global config
-                params = session.query(cls).filter(
-                    cls.category == 'global',
-                ).all()
-            else:
-                # Workflow config
-                params = cls.get_workflow_config(session, category, set_number)
-            
-            return {param.name: param.get_typed_value() for param in params}
-        
+
+
         def __str__(self):
             return f"Config({self.name}={self.value}, category={self.category}, set={self.set_number})"
         
@@ -604,12 +549,6 @@ def _build_tables(prefix=None):
         def __repr__(self):
             return f"<WorkflowStep('{self.step_name}', {self.category}:{self.set_number})>"
 
-        def get_config_params(self, session):
-            """Get configuration parameters for this step"""
-            return session.query(Config).filter(
-                Config.category == self.category,
-                Config.set_number == self.set_number
-            ).all()
 
     class WorkflowLink(Base):
         """
@@ -752,40 +691,5 @@ def set_table_prefix(prefix):
 
 
 # Helper functions for configuration management
-def get_config(session, name, category='global', set_number=None):
-    """Get a configuration parameter value"""
-    # This function needs to be updated to work with the declare_tables pattern
-    schema = declare_tables()
-    config_dict = schema.Config.get_config_dict(session, category, set_number)
-    return config_dict.get(name)
 
-
-def set_config(session, name, value, category='global', set_number=None, 
-               param_type='str', description=None):
-    """Set a configuration parameter"""
-    # This function needs to be updated to work with the declare_tables pattern
-    schema = declare_tables()
-    Config = schema.Config
-    
-    param = session.query(Config).filter(
-        Config.name == name,
-        Config.category == category,
-        Config.set_number == set_number
-    ).first()
-    
-    if not param:
-        param = Config(
-            name=name,
-            category=category,
-            set_number=set_number,
-            param_type=param_type,
-            description=description
-        )
-        session.add(param)
-    
-    param.value = str(value)
-    param.updated_at = datetime.datetime.now(datetime.timezone.utc)
-    param.validate_value()
-    session.commit()
-    return param
 
