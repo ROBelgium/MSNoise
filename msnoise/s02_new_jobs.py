@@ -1384,7 +1384,7 @@ def create_cc_jobs_from_preprocess(session, days=None):
                             "lastmod": now,
                             "category": cc_step.category,
                             "set_number": cc_step.set_number,
-                            "lineage": lineage,  # <-- NEW
+                            "lineage": lineage,
                         }
 
                         jobtxt = ''.join(str(x) for x in job_data.values())
@@ -1396,7 +1396,7 @@ def create_cc_jobs_from_preprocess(session, days=None):
                 if has_single_station:
                     # Create single-station CC jobs
                     for job in day_jobs:
-                        lineage = f"{preprocess_step.step_name}/{cc_step.step_name}"  # <-- NEW
+                        lineage = f"{preprocess_step.step_name}/{cc_step.step_name}"
                         job_data = {
                             "day": day,
                             "pair": f"{job.pair}:{job.pair}",  # Single station
@@ -1407,7 +1407,7 @@ def create_cc_jobs_from_preprocess(session, days=None):
                             "lastmod": now,
                             "category": cc_step.category,
                             "set_number": cc_step.set_number,
-                            "lineage": lineage,  # <-- NEW
+                            "lineage": lineage,
                         }
 
                         jobtxt = ''.join(str(x) for x in job_data.values())
@@ -1449,7 +1449,6 @@ def main(init=False, nocc=False, after=False):
     _log.start(logger, 'new_jobs')
 
     db = connect()
-    # params = get_params(db)
 
     # flow: ? --after <category> (hpc mode)?
     if after:
@@ -1671,7 +1670,7 @@ def main(init=False, nocc=False, after=False):
                 for step in preprocess_steps:
                     #todo add filter on component if nf.chan[-1] in step.
                     if 1:
-                        lineage = step.step_name  # <-- NEW: preprocess/qc jobs start lineage at themselves
+                        lineage = step.step_name  # preprocess/qc jobs start their lineage
                         job = {
                             "day": date.date().strftime("%Y-%m-%d"),
                             "pair": "%s.%s.%s" % (nf.net, nf.sta, nf.loc),
@@ -1680,7 +1679,7 @@ def main(init=False, nocc=False, after=False):
                             "priority": 0,
                             "flag": "T",
                             "lastmod": now,
-                            "lineage": lineage,        # <-- NEW
+                            "lineage": lineage,
                         }
                         jobtxt = ''.join(str(x) for x in job.values())
                         if jobtxt not in crap_all_jobs_text:
@@ -1706,7 +1705,7 @@ def main(init=False, nocc=False, after=False):
                                     job['jobtype'], job['flag'],
                                     step_id=job.get('step_id'),
                                     priority=job.get('priority', 0),
-                                    lineage=job.get('lineage'),  # <-- NEW
+                                    lineage=job.get('lineage'),
                                     commit=False, force=True)
     db.commit()
 

@@ -9,7 +9,6 @@ from sqlalchemy import Column, Integer, String, Float, Boolean, \
     DateTime, Text, ForeignKey, UniqueConstraint, Index, Enum, REAL, TIMESTAMP, CheckConstraint
 from sqlalchemy.orm import declarative_base, declared_attr, relationship, backref  # noqa: F401
 from sqlalchemy.sql import text
-# from .api import read_prefix
 
 # Workflow topology lives in core/workflow.py.
 # Use get_workflow_chains() / get_workflow_order() / get_step_abbrevs() /

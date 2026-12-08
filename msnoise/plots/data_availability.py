@@ -65,7 +65,6 @@ def main(chan, show=False, outfile=None, loglevel="INFO"):
         data = get_data_availability(db, starttime=daystart, endtime=dayend)
         for di in data:
             if chan.count('.') and matcher.search(di.chan):
-                #print("%s matches %s" % (di.chan, chan))
                 pass
             elif di.chan != chan:
                 continue

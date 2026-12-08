@@ -2082,12 +2082,10 @@ def stack(data, stack_method="linear", pws_timegate=10.0, pws_power=2,
     if len(data) == 0:
         return []
     if stack_method == "linear":
-        # logger.debug("Doing a linear stack")
         corr = data.mean(axis=0)
 
     elif stack_method == "pws":
         import scipy.signal as ss
-        # logger.debug("Doing a PWS stack")
         corr = np.zeros(data.shape[1], dtype='f8')
         phasestack = np.zeros(data.shape[1], dtype='c8')
         for i in range(data.shape[0]):

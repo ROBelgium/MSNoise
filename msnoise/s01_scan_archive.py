@@ -206,7 +206,6 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
     # flow: ? each file (in parallel processes with -t)
     for basename in files:
         pathname = os.path.join(folder, basename)
-        # logger.debug('reading file %s' % pathname)
         try:
             # Note: if format is None or unknown, obspy will use auto-detection.
             # flow: Read the headers only
@@ -252,9 +251,6 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
             # This should catch errors about file accesses
             logger.error("Error while processing file '%s': %s" %
                          (pathname, str(e)))
-            # db.close()
-            # Re-raise the exception to end the scan
-            # raise
         except Exception as e:
             traceback.print_exc()
             logger.error("Error while processing file '%s': %s" %
@@ -558,11 +554,6 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
     _log.start(logger, 'scan_archive')
     db = api.connect()
 
-    # if api.read_db_inifile().tech == 1 and threads != 1:
-    #     logger.warning('You can not work on %i threads because SQLite only'
-    #                    ' supports 1 connection at a time. Continuing with '
-    #                    ' 1 process only.' % threads)
-    #     threads = 1
     logger.info('Will work on %i thread(s)' % threads)
 
     # flow: ? --init?

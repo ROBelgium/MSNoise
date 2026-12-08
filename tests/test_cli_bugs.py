@@ -38,3 +38,12 @@ def test_utils_test_exit_code(monkeypatch):
     monkeypatch.setattr(pytest, "main", lambda args: 1)
     res = CliRunner().invoke(cli, ["utils", "test", "--fast"], obj={})
     assert res.exit_code == 1 and "Tests failed." in res.output
+
+
+def test_bugreport_lists_requirements_and_hides_secrets(monkeypatch):
+    from msnoise.bugreport import main
+    monkeypatch.setenv("MY_TOKEN", "abc123")
+    out = main(all=True, show=False)
+    assert any(line.startswith("[X] numpy") for line in out)
+    i = out.index("MY_TOKEN")
+    assert out[i + 1] == "  (hidden)" and "abc123" not in "\n".join(out)

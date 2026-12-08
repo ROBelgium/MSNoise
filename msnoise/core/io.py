@@ -432,7 +432,6 @@ def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_netw
 
         fullpath = os.path.join(path, fn)
         if not os.path.isfile(fullpath):
-            # logging.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
             raise FileNotFoundError(fullpath)
     ds = _xr_create_or_open(fullpath, taxis, name="REF", lazy=True)
     # xr_save_ref (writer: s04_stack_refstack) and xr_get_ref (readers: s05/s08/s10)

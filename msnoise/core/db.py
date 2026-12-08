@@ -156,7 +156,6 @@ def read_db_inifile(inifile=None):
 
     try:
         f = open(inifile, 'rb')
-    #except FileNotFoundError:  # This is better but only for python3
     except IOError:
         raise DBConfigNotFoundError(
                 "No db.ini file in this directory, please run "

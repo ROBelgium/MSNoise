@@ -264,7 +264,6 @@ def main(loglevel="INFO"):
         logger.debug(
             "There are MWCS jobs for some days to recompute for %s" % pair)
 
-        # mwcsid = int(params.ref)
         freqmin = params.mwcs.freqmin
         freqmax = params.mwcs.freqmax
 
@@ -331,8 +330,6 @@ def main(loglevel="INFO"):
                         logger.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
                     continue
                 logger.debug("Processing %s:%s m%s %s" % (station1, station2, mov_stack, components))
-                # todo = data.index.intersection()
-                # data = data.loc[todo]
 
                 # Drop all-NaN time steps, then keep the labels using data of
                 # this batch's days (labels_for_days).
@@ -416,6 +413,4 @@ def main(loglevel="INFO"):
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
-        #     for job in jobs:
-        #         update_job(db, job.day, job.pair, 'DTT', 'T')
     _log.end(logger, 'mwcs')

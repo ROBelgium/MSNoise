@@ -706,6 +706,4 @@ def main(loglevel="INFO"):
         massive_update_job(db, jobs, "D")
         if not batch["params"].global_.hpc:
             propagate_downstream(db, batch)
-   #        for job in jobs:
-     #           update_job(db, job.day, job.pair, 'DTT', 'T')
     _log.end(logger, 'stretching')

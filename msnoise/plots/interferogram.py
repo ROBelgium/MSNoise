@@ -80,7 +80,6 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     _times = data.coords["times"].values.astype("datetime64[ms]").astype(object)
     xextent = (date2num(_times[0]), date2num(_times[-1]), -params.cc.maxlag, params.cc.maxlag)
     ax = plt.subplot(111)
-    # data = stack_total
     if refilter:
         _arr = data.values.copy()
         for i in range(_arr.shape[0]):

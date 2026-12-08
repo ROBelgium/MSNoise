@@ -306,7 +306,6 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                         if fn in MULTIPLEX_files:
                             _ = MULTIPLEX_files[fn]
                         else:
-                            # print("Reading %s" % fn)
                             _ = read(fn, format=getattr(params.global_, 'archive_format', None) or None)
                             traces = []
                             for tr in _:
@@ -334,14 +333,11 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                         st = file.select(network=net, station=sta, component=comp).copy()
                     else:
                         try:
-                            # print("Reading %s" % file)
-                            # t=  time.time()
                             st = read(file,
                                       starttime=UTCDateTime(gd),
                                       endtime=UTCDateTime(gd)+86400,
                                       station=sta,
                                       format=getattr(params.global_, 'archive_format', None) or None)
-                            # print("done in", time.time()-t)
                         except Exception:
                             logger.debug("ERROR reading file %s" % file)
                             traceback.print_exc()

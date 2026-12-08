@@ -44,22 +44,17 @@ dependencies = [
     "sqlalchemy-utils",
     "obspy",
     "click",
-    "click-plugins",
-    # "click-command-tree",  # CLI code using it is commented out
     "pymysql",
     "flask",
     "flask-admin",        # 1.x and 2.x both supported (theme chosen at runtime)
     "flask-sqlalchemy",   # flask-admin 2.x contrib.sqla imports T_SESSION from flask_sqlalchemy
     "flask_babel",
     "flask-wtf",
-    "markdown",
     "folium",
     "wtforms",
     "jinja2",
-    # "scandir",            # Python 2 backport; os.scandir is stdlib since Python 3.5
     "xarray",
     "pooch",
-    "tables",             # PyTables: backend for pd.read_hdf/to_hdf in get_results_all and export_allcorr
     "netcdf4",
     "pyyaml",
     "zstandard",
