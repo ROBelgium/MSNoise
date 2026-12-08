@@ -1,7 +1,8 @@
 name,default,definition,type,possible_values,unit,level,depends
-dtt_minlag,5.0,"Start of the lag window (s): with ``dtt_lag`` = dynamic (default), the margin after the direct wave (distance / ``dtt_v`` + this; autocorrelations start here); with static, the start itself.",float,,s,essential,
+dtt_minlag,0.0,"Start of the lag window (s) for station pairs: with ``dtt_lag`` = dynamic (default), the margin after the direct wave (window starts at distance / ``dtt_v`` + this); with static, the start itself. Single-station pairs use ``dtt_ac_minlag``.",float,,s,essential,
+dtt_ac_minlag,5.0,"Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.",float,,s,essential,
 dtt_width,30.0,"Length of the lag window (s), from its start.",float,,s,essential,
-dtt_lag,dynamic,"dynamic (default): window starts ``dtt_minlag`` after the direct wave, at interstation distance / ``dtt_v`` + ``dtt_minlag``; static: at ``dtt_minlag`` for every pair.",str,static/dynamic,,essential,
+dtt_lag,dynamic,"dynamic (default): window starts at interstation distance / ``dtt_v`` + ``dtt_minlag``; static: at ``dtt_minlag``. Single-station pairs start at ``dtt_ac_minlag`` in both modes.",str,static/dynamic,,essential,
 dtt_v,1.0,Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.,float,,km/s,essential,dtt_lag=dynamic
 dtt_sides,both,"Lags used for the fit: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).",str,both/left/right,,essential,
 dtt_mincoh,0.65,MWCS windows with a lower coherence are left out of the dt/t fit (0–1).,float,,0–1,essential,

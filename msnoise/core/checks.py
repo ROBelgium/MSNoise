@@ -773,7 +773,9 @@ def _rule_positive(p, names, ctx):
                              f"Set {cat}.{name} to a positive value.",
                              (_step_of(names, cat),), (f"{cat}.{name}",)))
     for cat, name in (("mwcs_dtt", "dtt_minlag"), ("stretching", "stretching_minlag"),
-                      ("wavelet_dtt", "wct_minlag")):
+                      ("wavelet_dtt", "wct_minlag"), ("mwcs_dtt", "dtt_ac_minlag"),
+                      ("stretching", "stretching_ac_minlag"),
+                      ("wavelet_dtt", "wct_ac_minlag")):
         lay = _layer(p, cat)
         v = _f(lay, name) if lay is not None else None
         if v is not None and v < 0:

@@ -74,7 +74,8 @@ How it works
 :math:`t_0 + T \le |t| \le t_0 + T + \max(W, N T)`, with :math:`t_0` =
 :confval:`wavelet_dtt.wct_minlag` (after the direct wave,
 distance / :confval:`wavelet_dtt.wct_v` + ``wct_minlag``, if
-:confval:`wavelet_dtt.wct_lag` is ``dynamic``), :math:`W` =
+:confval:`wavelet_dtt.wct_lag` is ``dynamic``; single-station pairs:
+:confval:`wavelet_dtt.wct_ac_minlag`), :math:`W` =
 :confval:`wavelet_dtt.wct_width` (s) and :math:`N` =
 :confval:`wavelet_dtt.wct_codacycles`. The extra period keeps the wavelet
 (about one period long) in the coda. The window is the same length as the
@@ -467,6 +468,7 @@ def main(loglevel="INFO"):
                             params, dist=dist, kappa=kappa_i, lagmap=teff_i,
                             autocorrelation=(station1 == station2
                                              and component[0] == component[-1]),
+                            single_station=(station1 == station2),
                         )
                     except Exception as e:
                         logger.error(

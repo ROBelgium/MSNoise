@@ -87,7 +87,8 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
         st2 = get_station(db, *sta2.split(".")[:2])
         dist = get_interstation_distance(st1, st2, st1.coordinates)
     from ..core.compute import coda_lag_start
-    minlag = coda_lag_start(dtt_lag, dtt_minlag, dtt_v, dist)
+    minlag = coda_lag_start(dtt_lag, dtt_minlag, dtt_v, dist, single=sta1 == sta2,
+                            ac_minlag=params.mwcs_dtt.dtt_ac_minlag)
     maxlag2 = minlag + dtt_width
 
     # --- Load MWCS for the requested day ---

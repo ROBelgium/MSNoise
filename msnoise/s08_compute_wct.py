@@ -350,7 +350,7 @@ def main(loglevel="INFO"):
         if params.wavelet.wct_whiten:
             _mute = None
             if station1 == station2:
-                _starts = [float(d[1].wavelet_dtt.wct_minlag) for d in
+                _starts = [float(getattr(d[1].wavelet_dtt, "wct_ac_minlag", 5.0)) for d in
                            (dtt_configs or []) if hasattr(d[1], "wavelet_dtt")]
                 _mute = min(_starts) if _starts else 5.0
             _whiten = dict(taxis=taxis, fs=goal_sampling_rate,
@@ -520,6 +520,7 @@ def main(loglevel="INFO"):
                                         dtt_params, dist=_dist, kappa=kappa, lagmap=teff,
                                         autocorrelation=(station1 == station2
                                                          and component[0] == component[-1]),
+                                        single_station=(station1 == station2),
                                     )
                                     acc["dtt"].append(dtt_row)
                                     acc["err"].append(err_row)

@@ -457,8 +457,10 @@ Rules behind the table:
   ``freqmax`` and the Nyquist frequency;
 - ``mwcs_wlen`` ≥ 1 period of ``mwcs.freqmin`` (3 is safer), ``mwcs_step``
   ≈ ``mwcs_wlen`` / 6;
-- lag window: from about 2 periods after the direct wave (``dtt_minlag``
-  with ``dtt_lag = dynamic``), as long as the coda is above the noise
+- lag window: after the direct wave (``dtt_lag = dynamic`` starts at
+  distance / ``dtt_v``; at the default 1 km/s that is already after the
+  surface waves, so ``dtt_minlag`` = 0; autocorrelations start at
+  ``dtt_ac_minlag``), as long as the coda is above the noise
   (``msnoise cc plot interferogram``), at least 3 periods of ``freqmin`` and
   3 MWCS windows;
 - ``ramn_window`` ≈ a quarter to half of the longest period

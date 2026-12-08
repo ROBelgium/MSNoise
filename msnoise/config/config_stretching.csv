@@ -1,7 +1,8 @@
 name,default,definition,type,possible_values,unit,level,depends
-stretching_minlag,5.0,"Start of the lag window (s): with ``stretching_lag`` = dynamic (default), the margin after the direct wave (distance / ``stretching_v`` + this; autocorrelations start here); with static, the start itself.",float,,s,essential,
+stretching_minlag,0.0,"Start of the lag window (s) for station pairs: with ``stretching_lag`` = dynamic (default), the margin after the direct wave (window starts at distance / ``stretching_v`` + this); with static, the start itself. Single-station pairs use ``stretching_ac_minlag``.",float,,s,essential,
+stretching_ac_minlag,5.0,"Start of the lag window (s) for single-station pairs (autocorrelations and cross-components of one station), in both lag modes: skips the zero-lag peak.",float,,s,essential,
 stretching_width,30.0,"Length of the lag window (s), from its start.",float,,s,essential,
-stretching_lag,dynamic,"dynamic (default): window starts ``stretching_minlag`` after the direct wave, at interstation distance / ``stretching_v`` + ``stretching_minlag``; static: at ``stretching_minlag`` for every pair.",str,static/dynamic,,essential,
+stretching_lag,dynamic,"dynamic (default): window starts at interstation distance / ``stretching_v`` + ``stretching_minlag``; static: at ``stretching_minlag``. Single-station pairs start at ``stretching_ac_minlag`` in both modes.",str,static/dynamic,,essential,
 stretching_v,1.0,Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.,float,,km/s,essential,stretching_lag=dynamic
 stretching_sides,both,"Lags compared: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).",str,both/left/right,,essential,
 stretching_max,0.02,"Largest stretching tested, ± fraction (0.01 = ±1 %). A dv/v beyond it is not found.",float,,fraction,essential,
