@@ -437,8 +437,9 @@ its PSD window.</p>
 <code class="docutils literal notranslate"><span class="pre">*_sides</span></code>; autocorrelations use the positive lags only, their two sides
 being the same samples). <code class="docutils literal notranslate"><span class="pre">start</span></code> is <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> (<code class="docutils literal notranslate"><span class="pre">*_lag</span> <span class="pre">=</span> <span class="pre">static</span></code>) or, by
 default, <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> after the direct wave: interstation distance /
-<code class="docutils literal notranslate"><span class="pre">*_v</span></code> + <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> (<code class="docutils literal notranslate"><span class="pre">dynamic</span></code>; autocorrelations start at
-<code class="docutils literal notranslate"><span class="pre">*_minlag</span></code>). MWCS uses the windows lying entirely in that range; WCT
+<code class="docutils literal notranslate"><span class="pre">*_v</span></code> + <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> (<code class="docutils literal notranslate"><span class="pre">dynamic</span></code>; <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> is 0 by default).
+Single-station pairs (autocorrelations and cross-components of one station)
+start at <code class="docutils literal notranslate"><span class="pre">*_ac_minlag</span></code> (5 s by default) in both modes. MWCS uses the windows lying entirely in that range; WCT
 starts each frequency one period later, so that its wavelet lies in the
 coda.</p>
 <p><strong>Sample grid.</strong> Preprocessed traces have their samples on whole multiples
@@ -556,7 +557,7 @@ other values. The synthetic tests are in the notebooks of the documentation.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 12:15.
+      <span class="lastupdated">Last updated on 2026-12-08 12:52.
       </span></p>
   </div>
 

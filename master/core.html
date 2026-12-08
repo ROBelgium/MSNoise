@@ -5309,6 +5309,9 @@ default parameters unless given, to compare methods on the same input
 <li><p><a class="reference internal" href="#msnoise.demo.dvv.wct" title="msnoise.demo.dvv.wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">wct()</span></code></a> — <code class="docutils literal notranslate"><span class="pre">wavelet</span></code> + <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code>, averaged over the band (as the
 aggregation step with <code class="docutils literal notranslate"><span class="pre">dvv_freq_agg=mean</span></code>).</p></li>
 </ul>
+<p><code class="docutils literal notranslate"><span class="pre">distance</span></code> (km) places the lag window as in the steps: distance /
+<code class="docutils literal notranslate"><span class="pre">*_v</span></code> + <code class="docutils literal notranslate"><span class="pre">*_minlag</span></code> for a station pair; <code class="docutils literal notranslate"><span class="pre">distance</span> <span class="pre">=</span> <span class="pre">0</span></code> is a
+single-station pair (window from <code class="docutils literal notranslate"><span class="pre">*_ac_minlag</span></code>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">whiten=True</span></code> whitens both traces first, as <code class="docutils literal notranslate"><span class="pre">*_whiten=Y</span></code> does in the
 steps (<a class="reference internal" href="#msnoise.core.signal.whiten_ccf" title="msnoise.core.signal.whiten_ccf"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.whiten_ccf()</span></code></a>, band = method band).</p>
 <dl class="py function">
@@ -5491,7 +5494,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 12:15.
+      <span class="lastupdated">Last updated on 2026-12-08 12:52.
       </span></p>
   </div>
 
