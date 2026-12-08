@@ -542,7 +542,10 @@ the filter band (was sampling_rate/200 Hz). PSD whitening now smooths the
 spectrum over ±10 % of the band (it was not smoothed).</p></li>
 <li><p>One-bit and RAMN normalisation are applied before the band-pass, as in
 Bensen et al. (2007), NoisePy and MSNoise 1.x. One normalisation serves
-all filters. New check <code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code>.</p></li>
+all filters. New checks <code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cc.normalisation_single</span></code> (one-bit or RAMN on the broadband trace: SNR
+loss, and harmonics of the microseism at its lags, worst for
+autocorrelations), <code class="docutils literal notranslate"><span class="pre">cc.winsorizing_low</span></code> and <code class="docutils literal notranslate"><span class="pre">cc.pcc_band</span></code>.</p></li>
 <li><p><strong>IMPACT</strong> — <a class="reference internal" href="../config_reference.html#confval-cc.ramn_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.ramn_window</span></code></a> default 2.5 s (was 10 s).</p></li>
 <li><p><strong>IMPACT</strong> — <a class="reference internal" href="../config_reference.html#confval-cc.clip_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.clip_after_whiten</span></code></a> band-limits the clipped
 spectrum again (one-bit clipping left a quarter of the power out of the
@@ -572,6 +575,14 @@ the relative amplitudes of Z, E and N, and refuses otherwise.</p></li>
 <li><p><strong>IMPACT</strong> — <a class="reference internal" href="../config_reference.html#confval-stack.wiener_mode"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wiener_mode</span></code></a> default <code class="docutils literal notranslate"><span class="pre">adaptive</span></code>. The 1.x
 <code class="docutils literal notranslate"><span class="pre">scipy</span></code> mode shifts the output by half a cell (+0.025 s and 15 min
 with the defaults).</p></li>
+<li><p><strong>IMPACT with</strong> <a class="reference internal" href="../config_reference.html#confval-stack.wienerfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wienerfilt</span></code></a> / <a class="reference internal" href="../config_reference.html#confval-refstack.wienerfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.wienerfilt</span></code></a>
+— the Wiener filter no longer mixes CCFs across a gap. Each contiguous
+block of windows (or days) is filtered on its own; one missing row
+splits. Before, a gap shorter than <a class="reference internal" href="../config_reference.html#confval-stack.wiener_mlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wiener_mlen</span></code></a> (24 h)
+was bridged: on a synthetic +1 step across a 10-h gap, the last row
+before it read 0.22 and the first after it 0.77 (now 0.00 and 1.00). A
+row with some NaN values is left unfiltered (one NaN turned the whole
+block NaN). Missing rows stay missing.</p></li>
 <li><p>Rolling PWS / tf-PWS are computed at the output labels only (48× faster
 with 30-min windows and a daily step).</p></li>
 <li><p>The linear REF of per-window CCFs is a running sum, 30 days at a time
@@ -629,8 +640,10 @@ a flag). A maximum on the edge of the search gives NaN. A NaN window no
 longer turns the whole dt/t row into NaN. New check <code class="docutils literal notranslate"><span class="pre">mwcs.bandwidth</span></code>:
 (freqmax − freqmin) × <a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_wlen</span></code></a> &lt; 3.</p></li>
 <li><p><strong>IMPACT — calibrated delays.</strong> Window lags are effective lags (see
-<a class="reference internal" href="#dv-v-methods-common-changes">dv/v methods: common changes</a>). Noise-free synthetics: 0.98–0.99 →
-0.99–1.00 of the dv/v. Effective lags stay increasing: a window whose
+<a class="reference internal" href="#dv-v-methods-common-changes">dv/v methods: common changes</a>). Noise-free synthetics: 0.94–0.99 →
+0.99–1.00 of the dv/v (the window centres are furthest off for long
+windows in a coda that decays fast: 0.94–0.95 with 12-s windows and a 5-s
+decay). Effective lags stay increasing: a window whose
 effective lag would cross a neighbour’s keeps its centre.</p></li>
 <li><p><strong>IMPACT — defaults.</strong> dt/t limits back to their 1.6 values
 (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> 0.65, <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a>
@@ -820,6 +833,11 @@ jobs are reported and the run carries on with the other pairs; it exits
 1 at the end.</p></li>
 <li><p>New or modified data re-queue exactly the results that depend on them
 (cron).</p></li>
+<li><p>With a rolling reference, a stack day added or recomputed later
+(backfill) also re-queues the dv/v rows after it whose reference uses it
+(the next <code class="docutils literal notranslate"><span class="pre">|ref_begin|</span></code> windows, or days for a time span, +1 day).
+Before, only that day was recomputed and the later rows kept the old
+reference until a manual <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span></code>.</p></li>
 </ul>
 </section>
 <section id="new-cli-commands">
@@ -944,7 +962,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 16:47.
+      <span class="lastupdated">Last updated on 2026-12-08 21:28.
       </span></p>
   </div>
 

@@ -34,7 +34,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Tutorial 2: stacking, and why more windows give a better CCF" href="nb_tutorial_stacking.html" />
-    <link rel="prev" title="Tutorial 3: classical correlation (CC) against phase correlation (PCC)" href="nb_tutorial_cc_pcc.html" /> 
+    <link rel="prev" title="Tutorial 4: one-bit normalisation and its ringing" href="nb_tutorial_onebit.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -91,6 +91,7 @@
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_tutorial_cc_pcc.html">Tutorial 3: classical correlation (CC) against phase correlation (PCC)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_onebit.html">Tutorial 4: one-bit normalisation and its ringing</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Tutorial 1: from noise records to a correlation function</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_tutorial_stacking.html">Tutorial 2: stacking, and why more windows give a better CCF</a></li>
 <li class="toctree-l2"><a class="reference internal" href="nb_unit_01_preprocessing.html">Unit 01: preprocessing, alignment, gaps and resampling</a></li>
@@ -447,7 +448,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 38.2s: 3 ✓  0 ✗  0 skipped
+ Run complete in 44.4s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 <div class="nbinput nblast docutils container">
@@ -622,7 +623,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <li><p><strong>Where one-bit is applied matters.</strong> On the broadband trace it is controlled by the microseism (section 2): it rings into the band and loses the 0.5–2 Hz noise. Applied in the band (<code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code>) it behaves like the others.</p></li>
 <li><p><strong>During the aftershocks no choice restores the pre-event CCF</strong>: the aftershocks are the dominant, localised source, not the noise (see <a class="reference internal" href="../how_tos.html#dv-v-across-a-large-earthquake"><span class="std std-ref">the large-earthquake recipe</span></a>). Normalisation reduces their weight; it does not remove them.</p></li>
 </ul>
-<p>More: the convergence of the CCFs with the number of windows (<a class="reference internal" href="nb_tutorial_stacking.html"><span class="doc">Tutorial 2</span></a>) and CC against PCC (<a class="reference internal" href="nb_tutorial_cc_pcc.html"><span class="doc">Tutorial 3</span></a>).</p>
+<p>More: the convergence of the CCFs with the number of windows (<a class="reference internal" href="nb_tutorial_stacking.html"><span class="doc">Tutorial 2</span></a>), CC against PCC (<a class="reference internal" href="nb_tutorial_cc_pcc.html"><span class="doc">Tutorial 3</span></a>), and why one-bit on a broadband record “rings” (<a class="reference internal" href="nb_tutorial_onebit.html"><span class="doc">Tutorial 4</span></a>).</p>
 </section>
 </section>
 
@@ -630,7 +631,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="nb_tutorial_cc_pcc.html" class="btn btn-neutral float-left" title="Tutorial 3: classical correlation (CC) against phase correlation (PCC)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_tutorial_onebit.html" class="btn btn-neutral float-left" title="Tutorial 4: one-bit normalisation and its ringing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="nb_tutorial_stacking.html" class="btn btn-neutral float-right" title="Tutorial 2: stacking, and why more windows give a better CCF" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -638,7 +639,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 16:47.
+      <span class="lastupdated">Last updated on 2026-12-08 21:28.
       </span></p>
   </div>
 

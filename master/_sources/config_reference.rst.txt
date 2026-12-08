@@ -281,7 +281,7 @@ Configuration set category: ``cc``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Apply winsorizing (clip, one-bit, RAMN) per filter, after the whitening in that band, instead of once on the broadband trace before it. Use Y with one-bit or RAMN when the band is far above a dominant microseism (one-bit on the broadband trace then loses most of the signal-to-noise ratio).
+   Apply winsorizing (clip, one-bit, RAMN) per filter, after the whitening in that band, instead of once on the broadband trace before it. Use Y with one-bit or RAMN when the band is above a dominant microseism: on the broadband trace they lose most of the signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).
 
    *Used when winsorizing ≠ 0.*
 

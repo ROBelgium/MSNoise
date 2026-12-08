@@ -271,7 +271,7 @@ label is the end of the window: the 1-day stack labelled 2024-01-03 holds
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id11">
-<div class="graphviz"><object data="../_images/graphviz-6a5038ca4aadb3b5a94430185af952f1469a36b4.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-d03349b6ee4b287d8be6cbe96c1c29f0d48d1dd9.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_mov.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Add the earlier days the longest window needs (and margins for the Wiener filter); Read the daily (or per-window, keep_all) CCFs; wienerfilt?; Wiener filter on the CCFs (lag × day); each moving stack (window, step); window = step?; Mean over consecutive windows; Rolling stack over the window (stack_method), sampled every step; Drop the labels of the added days; Write the stacks; Mark Done, create the reference and dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -299,8 +299,10 @@ filter over a box of <span class="math notranslate nohighlight">\(M \times N\)</
 <p>with <span class="math notranslate nohighlight">\(\mu\)</span> and <span class="math notranslate nohighlight">\(\sigma^2\)</span> the local mean and variance in the box
 and <span class="math notranslate nohighlight">\(\nu^2\)</span> the noise variance (the mean of the local variances). Where
 the local variance is close to the noise, the CCF is replaced by its local
-mean; where a coherent arrival stands out, it is kept. Continuous segments
-are filtered separately (no smoothing across data gaps).
+mean; where a coherent arrival stands out, it is kept. Each contiguous
+block of CCFs is filtered on its own: one missing window (or day) splits
+the image, so CCFs on both sides of a gap are never mixed. Missing rows stay
+missing; a row with some NaN values is left unfiltered.
 <a class="reference internal" href="../config_reference.html#confval-stack.wiener_mode"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wiener_mode</span></code></a> <code class="docutils literal notranslate"><span class="pre">adaptive</span></code> (default) uses a centred odd box
 with reflected edges (<a class="reference internal" href="../core.html#msnoise.core.signal.wiener2d" title="msnoise.core.signal.wiener2d"><code class="xref py py-func docutils literal notranslate"><span class="pre">wiener2d()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">scipy</span></code>
 (MSNoise 1.x) uses <code class="docutils literal notranslate"><span class="pre">scipy.signal.wiener</span></code>, whose even boxes (the default
@@ -478,7 +480,7 @@ sampling, with memory and computing time in proportion. The memory is
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 16:47.
+      <span class="lastupdated">Last updated on 2026-12-08 21:28.
       </span></p>
   </div>
 

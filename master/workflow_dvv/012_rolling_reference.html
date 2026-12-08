@@ -294,11 +294,14 @@ first <code class="docutils literal notranslate"><span class="pre">|ref_end|</sp
 the old fixed-reference values of those rows stay in the files and are
 taken as measurements.</p></li>
 <li><p>Data added or recomputed later (a late station day, a re-run of the
-preprocessing) change the reference of the rows after it, up to
-<code class="docutils literal notranslate"><span class="pre">|ref_begin|</span></code> windows later. Only the rows of the new days are
-recomputed: reset the dv/v step from that day on, e.g. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span>
-<span class="pre">mwcs_1</span> <span class="pre">-a</span> <span class="pre">-d</span> <span class="pre">-r</span> <span class="pre">&quot;day&gt;='2024-03-01'&quot;</span></code> (or the stretching/WCT step), so
-that the later rows are measured against the new reference.</p></li>
+preprocessing) change the reference of the rows after it. When the stack
+of that day is done, the dv/v rows that use it in their reference are
+queued again (<code class="docutils literal notranslate"><span class="pre">new_jobs</span></code>, or inline with <code class="docutils literal notranslate"><span class="pre">hpc=N</span></code>): the next
+<code class="docutils literal notranslate"><span class="pre">|ref_begin|</span></code> windows of stacks (window offsets count rows, so across
+gaps), or the next <code class="docutils literal notranslate"><span class="pre">|ref_begin|</span></code> days (time spans), with one day of
+margin. Their dt/t and dv/v follow. To redo a longer range by hand:
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">mwcs_1</span> <span class="pre">-a</span> <span class="pre">-d</span> <span class="pre">-r</span> <span class="pre">&quot;day&gt;='2024-03-01'&quot;</span></code> (or the
+stretching/WCT step).</p></li>
 <li><p>Every row of the stack must be in the dt/t files, NaN when nothing was
 measured: the reconstruction counts rows. The dv/v steps write them all.</p></li>
 <li><p>Long series: anchor on a quiet period, and compare pairs with the same
@@ -461,7 +464,7 @@ end day included in full.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 16:47.
+      <span class="lastupdated">Last updated on 2026-12-08 21:28.
       </span></p>
   </div>
 
