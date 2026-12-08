@@ -65,8 +65,8 @@ Results and reproducible papers
 -------------------------------
 
 Reading the results of a project, an archive or a published paper
-(:doc:`../project`, :doc:`../papers`). These two download large result
-archives: they are not run when the documentation is built.
+(:doc:`../project`, :doc:`../papers`). They download small result
+archives from the MSNoise Reproducible Papers registry (cached).
 
 .. nbgallery::
 

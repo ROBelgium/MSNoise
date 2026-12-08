@@ -71,6 +71,14 @@ jobs:
           key: ridgecrest-sds-${{ hashFiles('doc/notebooks/nb_*.pct.py') }}
           restore-keys: ridgecrest-sds-
 
+      # MSNoise Reproducible Papers archives (dvv and small stack levels)
+      - name: Cache MRP downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/msnoise-mrp
+          key: mrp-${{ hashFiles('doc/notebooks/nb_mrp_*.pct.py') }}
+          restore-keys: mrp-
+
       - name: Build HTML docs
         working-directory: doc
         env:
