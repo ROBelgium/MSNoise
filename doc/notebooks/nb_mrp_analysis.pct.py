@@ -26,7 +26,8 @@ r"""
   results are downloaded once and cached.
 
 The rest is the same whatever the source. Here: De Plaen et al. (2016),
-Piton de la Fournaise, at the `stack` (0.24 GB) and `dvv` (1 MB) levels.
+Piton de la Fournaise, single-station cross-components and autocorrelations
+in 4 bands, at the `stack` (0.24 GB) and `dvv` (1 MB) levels.
 """
 
 # %%
@@ -64,14 +65,14 @@ for category in ("stack", "refstack", "mwcs_dtt_dvv"):
 r"""
 ## 2 · Reference CCFs
 
-`get_ref()` returns one reference per (pair, component); here all
-station pairs of the first filter, each normalised to its maximum.
+`get_ref()` returns one reference per (pair, component); here all of
+them for the first filter, each normalised to its maximum.
 """
 
 # %%
 ref_result = project.list("refstack")[0]
 refs = ref_result.get_ref()
-keys = sorted(k for k in refs if k[0].split(":")[0] != k[0].split(":")[1])   # no autocorrelations
+keys = sorted(refs)[:40]                     # at most 40 traces
 fig, ax = plt.subplots(figsize=(10, max(3, 0.35 * len(keys))))
 for i, k in enumerate(keys):
     da = refs[k]
@@ -91,7 +92,7 @@ an array (time × lag).
 # %%
 stack_result = project.list("stack")[0]
 ccfs = stack_result.get_ccf()
-key = next(k for k in sorted(ccfs) if k[0].split(":")[0] != k[0].split(":")[1])
+key = sorted(ccfs)[0]
 da = ccfs[key]
 X = da.values / np.nanmax(np.abs(da.values), axis=1, keepdims=True)
 fig, ax = plt.subplots(figsize=(10, 4))
@@ -110,15 +111,21 @@ of pairs per day.
 
 # %%
 dvv_results = project.list("mwcs_dtt_dvv")
-fig, ax = plt.subplots(figsize=(11, 4))
-for res in dvv_results:
-    for (ptype, comp, ms), ds in sorted(res.get_dvv(pair_type="CC").items()):
+fig, axes = plt.subplots(len(dvv_results), 1, figsize=(11, 2.6 * len(dvv_results)),
+                         sharex=True, squeeze=False)
+for ax, res in zip(axes[:, 0], dvv_results):
+    dvv = res.get_dvv()
+    first_ms = sorted({k[2] for k in dvv})[0]          # one moving stack per panel
+    for (ptype, comp, ms), ds in sorted(dvv.items()):
+        if ms != first_ms:
+            continue
         k = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
-        lab = f"{res.lineage_names[2]} {comp} {ms[0]}"
-        ax.plot(ds.times, ds["median"] * k, lw=0.8, label=lab)
-ax.axhline(0, color="k", lw=0.5)
-ax.set(ylabel="dv/v (%)", title="network dv/v (median over pairs), MWCS")
-ax.legend(fontsize=7, ncol=2); fig.tight_layout(); plt.show()
+        ax.plot(ds.times, ds["median"] * k, lw=0.8, label=f"{ptype} {comp}")
+    ax.axhline(0, color="k", lw=0.5)
+    ax.set_ylabel("dv/v (%)")
+    ax.set_title(f"{res.lineage_names[2]}, moving stack {first_ms[0]}", loc="left", fontsize=9)
+    ax.legend(fontsize=7, ncol=6)
+fig.tight_layout(); plt.show()
 
 # %% [markdown]
 r"""
