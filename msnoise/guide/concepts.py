@@ -93,14 +93,45 @@ into the processing graph.
 
 The default graph is:
 
-.. code-block:: text
+.. graphviz::
+   :align: center
+   :alt: The default workflow graph. global_1 leads to preprocess_1, cc_1 and
+         filter_1, and to psd_1 then psd_rms_1. filter_1 leads to stack_1 and
+         refstack_1; stack_1 is paired with refstack_1. refstack_1 leads to
+         mwcs_1, stretching_1 and wavelet_1, each followed by its dt/t and
+         dv/v steps. The lineage of mwcs_dtt_dvv_1 is drawn thicker.
+   :caption: The default workflow. Dashed boxes are pass-through steps
+             (parameters only, no jobs); the dashed arrow pairs the moving
+             stacks with a reference. The thick path is one lineage: its
+             MWCS results are in
+             OUTPUT/preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/.
 
-    global_1
-    ├── preprocess_1 → cc_1 → filter_1 ─┬─ stack_1 ┄┄ paired with ┄┄┐
-    │                                   └─ refstack_1 ──────────────┴─→ mwcs_1       → mwcs_dtt_1    → mwcs_dtt_dvv_1
-    │                                                                   stretching_1 → stretching_dvv_1
-    │                                                                   wavelet_1    → wavelet_dtt_1 → wavelet_dtt_dvv_1
-    └── psd_1 → psd_rms_1
+   digraph workflow {
+     rankdir=LR; bgcolor="transparent"; nodesep=0.18; ranksep=0.32;
+     node [shape=box, style="rounded,filled", fillcolor="#e8f0fa", color="#4a7ab5",
+           fontname="Helvetica", fontsize=10, height=0.3, margin="0.08,0.04"];
+     edge [color="#4a7ab5", arrowsize=0.55];
+     global_1 [style="rounded,dashed", fillcolor="#ffffff"];
+     filter_1 [style="rounded,dashed", fillcolor="#ffffff"];
+     node [fillcolor="#e8f0fa"];
+     preprocess_1 [color="#24467f", penwidth=2];
+     cc_1 [color="#24467f", penwidth=2];
+     stack_1 [color="#24467f", penwidth=2];
+     refstack_1 [color="#24467f", penwidth=2];
+     mwcs_1 [color="#24467f", penwidth=2];
+     mwcs_dtt_1 [color="#24467f", penwidth=2];
+     mwcs_dtt_dvv_1 [fillcolor="#24467f", fontcolor="white", color="#24467f"];
+     global_1 -> preprocess_1;
+     preprocess_1 -> cc_1 -> filter_1 [color="#24467f", penwidth=2];
+     filter_1 -> stack_1 [color="#24467f", penwidth=2];
+     filter_1 -> refstack_1;
+     stack_1 -> refstack_1 [style=dashed, color="#24467f", penwidth=2, label=" paired", fontsize=9, fontname="Helvetica", fontcolor="#555e6d"];
+     refstack_1 -> mwcs_1 [color="#24467f", penwidth=2];
+     mwcs_1 -> mwcs_dtt_1 -> mwcs_dtt_dvv_1 [color="#24467f", penwidth=2];
+     refstack_1 -> stretching_1 -> stretching_dvv_1;
+     refstack_1 -> wavelet_1 -> wavelet_dtt_1 -> wavelet_dtt_dvv_1;
+     global_1 -> psd_1 -> psd_rms_1;
+   }
 
 ``stack_N`` and ``refstack_M`` are both computed from the daily CCFs of the
 filter: the reference is built once per filter and shared. The link from
@@ -348,6 +379,16 @@ exactly; only the spectral shape is removed.
   change gave ±1 % of spurious dv/v; ±0.01 % once whitened. On real
   correlations with a known dv/v added (:ref:`test data <test_data>`), the
   day-to-day error of stretching fell from 0.17 % to 0.01 %.
+
+.. figure:: /.static/benchmarks/unit_08_spectral_change.png
+   :width: 100%
+   :alt: Spurious dv/v over 60 days without whitening (left), up to 0.58 % for
+         stretching, and with whitening (right), near zero.
+
+   No dv/v, but the noise spectrum tilts with a seasonal cycle over 60 days
+   (Unit 08). Left: spurious dv/v without whitening, up to 0.579 % for
+   stretching. Right: with ``*_whiten = Y``, 0.002 % for stretching, 0.045 % for
+   WCT.
 
 *Single-station pairs* (autocorrelations, cross-components): their
 zero-lag peak is the source and instrument spectrum, not coda. It is muted

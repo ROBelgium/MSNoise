@@ -56,6 +56,16 @@ Check
   :ref:`aggregate step <step_dvv>` (:mod:`msnoise.plots.stretching_dvv`).
 - Benchmark on a known dv/v: :doc:`/notebooks/nb_unit_06_stretching`.
 
+.. figure:: /.static/benchmarks/unit_06_stretching.png
+   :width: 100%
+   :alt: Left: reference and current CCF, zero outside the coda window.
+         Right: correlation against trial dv/v, a broad peak near 0.2 %.
+
+   What the benchmark shows (Unit 06): reference and current CCF after the
+   coda mask (left), and their correlation against the trial dv/v (right).
+   Truth +0.2 %; measured +0.182 ± 0.026 %, ``Coeff`` 0.973. The peak is about
+   1 % wide: a resolution of the grid search, not the uncertainty.
+
 How it works
 ------------
 

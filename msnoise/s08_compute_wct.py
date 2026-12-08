@@ -63,6 +63,18 @@ Check
   (:mod:`msnoise.plots.wavelet_dtt_dvv`).
 - Benchmark on a known dv/v: :doc:`/notebooks/nb_unit_07_wct`.
 
+.. figure:: /.static/benchmarks/unit_07_coherence_delays.png
+   :width: 100%
+   :alt: Two lag-frequency maps: coherence (left) and delay (right, red at
+         negative lags, blue at positive lags). White curves mark the lag window
+         at each frequency.
+
+   What the benchmark shows (Unit 07): coherence (left) and delay (right,
+   where the coherence is above 0.6) for a dv/v of +0.2 % at every frequency.
+   The delays grow with lag, with opposite signs on the two sides. White
+   lines: the lag window of each frequency, later and longer at low
+   frequency.
+
 How it works
 ------------
 

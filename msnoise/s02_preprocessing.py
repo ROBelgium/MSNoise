@@ -39,6 +39,18 @@ Check
 - Benchmark: :doc:`/notebooks/nb_unit_01_preprocessing` (gaps, resampling
   and response on a known signal).
 
+.. figure:: /.static/benchmarks/unit_01_gap_spectrum.png
+   :width: 100%
+   :alt: Top: a trace with a 4-second gap filled by a straight line. Bottom:
+         amplitude spectra of two stations with the input sines at their true
+         amplitude and no energy above 8 Hz.
+
+   What the benchmark shows (Unit 01): a 4-s gap, shorter than
+   :confval:`preprocess.preprocess_max_gap`, is interpolated (top). The three
+   sines keep their amplitude (crosses) and nothing is left above
+   :confval:`preprocess.preprocess_lowpass` (bottom). Station B, 13 ms late in
+   the raw data, is aligned with A to 0.15 ms or better.
+
 How it works
 ------------
 

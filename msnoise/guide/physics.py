@@ -59,8 +59,28 @@ this relative delay:
 - **wavelet coherence** (:ref:`step_wct`): delays per frequency and lag, then
   a line per frequency.
 
+.. figure:: /.static/diagrams/dvv_methods.svg
+   :width: 100%
+   :alt: Three panels. MWCS: delays in moving windows, then a line whose slope
+         is minus dv/v. Stretching: the trial stretch of the reference that
+         correlates best with the current CCF. Wavelet coherence: delays per
+         frequency and lag, then a line per frequency.
+
+   How the three methods measure the relative delay. The current CCF
+   (teal) is the reference (navy) after a velocity drop, exaggerated here.
+
 They agree when the assumptions hold and differ in noise and bias
 (:footcite:t:`Yuan2021`, :doc:`/notebooks/nb_unit_08_dvv_methods`).
+
+.. figure:: /.static/benchmarks/unit_08_methods.png
+   :width: 100%
+   :alt: 60 days of dv/v measured by MWCS, stretching and WCT around a black
+         truth curve with a drop of 0.3 % and a recovery.
+
+   The three methods on the same noisy daily CCFs (SNR 3, real reference
+   CCF), with a known drop of 0.3 % (Unit 08). Slope and RMS against the
+   truth: MWCS 0.963 and 0.066 %, stretching 1.031 and 0.047 %, WCT 0.823 and
+   0.094 %.
 
 A local change gives a delay that is not proportional to lag: it grows
 with the time the waves spend in the changed zone. The measured dv/v is then

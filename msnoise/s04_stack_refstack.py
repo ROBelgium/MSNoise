@@ -53,6 +53,28 @@ Check
 - Benchmark: :doc:`/notebooks/nb_unit_03_stacking`,
   :doc:`/notebooks/nb_unit_09_rolling_reference`.
 
+.. figure:: /.static/diagrams/reference_fixed_rolling.svg
+   :width: 100%
+   :alt: Moving stacks as a row of boxes. Fixed reference: the mean of the
+         stacks between two dates, compared with every stack. Rolling reference
+         -10, -6: the reference of row i is the mean of rows i-10 to i-6.
+
+   Fixed and rolling reference. A fixed reference gives dv/v(t) up to a
+   constant. A rolling reference gives the change against the recent past;
+   the ``*_dvv`` steps reconstruct dv/v(t) from it (:ref:`rolling_reference`).
+
+.. figure:: /.static/benchmarks/unit_03_stack_snr.png
+   :width: 100%
+   :alt: Left: SNR of the stack against the number of traces N for linear,
+         pws and tfpws, log-log. Right: correlation of the stack with the true
+         waveform against N; linear ends highest.
+
+   What the benchmark shows (Unit 03): SNR of the stack (left) and
+   correlation of its coda with the true waveform (right) against the number
+   of traces N. For N = 200: linear SNR 5.8, correlation 0.991; pws SNR 270,
+   correlation 0.903. Phase-weighted stacks remove more noise but change the
+   waveform that dv/v is measured on.
+
 How it works
 ------------
 

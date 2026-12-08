@@ -8,6 +8,16 @@ dates) or rolling (negative integers, e.g. ``-10``/``-6`` windows, or
 negative time spans, e.g. ``-10D``/``-6D``; then the operator below averages
 the rows present in each time window, gaps included). The two do not measure the same thing.
 
+.. figure:: /.static/diagrams/reference_fixed_rolling.svg
+   :width: 100%
+   :alt: Moving stacks as a row of boxes. Fixed reference: the mean of the
+         stacks between two dates, compared with every stack. Rolling reference
+         -10, -6: the reference of row i is the mean of rows i-10 to i-6.
+
+   Fixed reference: every stack against the same REF. Rolling reference
+   (``ref_begin = -10``, ``ref_end = -6``): row :math:`i` against the mean of rows
+   :math:`i-10` to :math:`i-6`, a window that moves with the row.
+
 Notation
 ~~~~~~~~
 
@@ -50,6 +60,17 @@ the centre of its reference):
 The measurement is a *change relative to the recent past*, not dv/v(t).
 Plotting it, or averaging it over pairs, as dv/v is a common
 misinterpretation.
+
+.. figure:: /.static/benchmarks/unit_09_rolling_measures.png
+   :width: 100%
+   :alt: Three panels (trend, drop, step and recovery): true daily dv/v,
+         fixed-reference dv/v, the rolling-reference measurement and its
+         cumulative sum.
+
+   What a rolling reference (``-10``, ``-6``) measures for a trend, a drop
+   and a step with recovery (orange), against a fixed reference (blue) with
+   ``('5D','1D')`` stacks. The cumulative sum of the measurements (red dashes)
+   is wrong here; it is right only for ``-1``, ``-1`` (Unit 09).
 
 Inversion
 ~~~~~~~~~
@@ -106,6 +127,16 @@ like a random walk: the slow part of the series is only constrained through
 differences. A reference further back (``-10``/``-6`` rather than
 ``-5``/``-1``) compares stacks further apart and drifts less; the previous
 window (``-1``/``-1``) drifts most.
+
+.. figure:: /.static/benchmarks/unit_09_reconstruction.png
+   :width: 100%
+   :alt: Measurements against a rolling reference with noise and a gap, and
+         their reconstructions for three values of lambda, against the
+         fixed-reference curve, with an error band.
+
+   Reconstruction of noisy measurements (σ = 0.02 %, 4 rejected rows) with
+   :math:`\lambda` = 0.01, 3 and 100, against the fixed-reference curve (blue).
+   Grey: ±1 error for :math:`\lambda` = 0.01 (Unit 09).
 
 Removing the moving stack
 ~~~~~~~~~~~~~~~~~~~~~~~~~
