@@ -701,6 +701,9 @@ Running
   another terminal, for any workers. ``--no-progress``, ``-v``,
   ``MSNOISE_PROGRESS=0`` or an output to a file keep the plain log lines.
   New dependency: ``rich``.
+- PSD: stations with an empty location code were all marked Failed ("No
+  files in DataAvailability"): the worker looked for location ``""`` where
+  the archive scan stores ``--``.
 
 New CLI commands
 ~~~~~~~~~~~~~~~~

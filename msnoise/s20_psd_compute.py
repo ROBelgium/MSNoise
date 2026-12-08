@@ -176,8 +176,8 @@ def main(loglevel="INFO", chunk_size=0):
 
         # flow: ? each day
         for job in jobs:
+            # DataAvailability stores an empty location as "--", as in the pair
             net, sta, loc = job.pair.split(".")
-            loc_clean = "" if loc == "--" else loc
             logger.debug(f"Processing {job.pair} {job.day}")
 
             t_start = UTCDateTime(job.day) - 1.5 * ppsd_length
@@ -206,7 +206,7 @@ def main(loglevel="INFO", chunk_size=0):
                 # flow: Read the day (plus margins) from the archive
                 da_records = get_data_availability(
                     db,
-                    net=net, sta=sta, loc=loc_clean,
+                    net=net, sta=sta, loc=loc,
                     starttime=t_start.datetime,
                     endtime=gd,
                 )
