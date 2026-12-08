@@ -448,17 +448,18 @@ def _lag_preview(p, ctx, cat, prefix, title, extra=None):
     t, y, lbl = _ccf(ctx, p)
     maxlag = _f(cc, "maxlag", float(np.max(t)))
     mode = str(_s(lay, f"{prefix}_lag", "static")).lower()
-    minlag, width = _f(lay, f"{prefix}_minlag", 5.0), _f(lay, f"{prefix}_width", 30.0)
+    minlag, width = _f(lay, f"{prefix}_minlag", 0.0), _f(lay, f"{prefix}_width", 30.0)
+    ac = _f(lay, f"{prefix}_ac_minlag", 5.0)
     v = _f(lay, f"{prefix}_v", 1.0)
     note = ""
     if mode == "dynamic":
         d = ctx.get("distances") or []
         dist = float(np.median(d)) if d else 0.0
-        start = dist / v + minlag if v else minlag
+        start = (dist / v + minlag if v else minlag) if d else ac
         note = (f"Dynamic lag: the window starts {minlag:g} s after the direct "
                 f"wave, {dist:.1f} km / {v:g} km/s + {minlag:g} s = {start:.1f} s "
-                f"for the median pair ({len(d)} pairs; autocorrelations: "
-                f"{minlag:g} s). ")
+                f"for the median pair ({len(d)} pairs; single-station pairs: "
+                f"{ac:g} s). ")
         minlag = start
     shapes, ann = [], []
     for x0, x1 in _windows(minlag, width, _s(lay, f"{prefix}_sides", "both")):
@@ -563,7 +564,7 @@ def preview_wavelet_dtt(p, ctx):
     """Wavelet dt/t lag window: ``wct_width`` s, at least ``wct_codacycles`` periods per frequency."""
     wd, cc = _layer(p, "wavelet_dtt"), _layer(p, "cc")
     a, b = _f(wd, "wct_dtt_freqmin", 0.1), _f(wd, "wct_dtt_freqmax", 1.0)
-    cyc, minlag = _f(wd, "wct_codacycles", 5), _f(wd, "wct_minlag", 5.0)
+    cyc, minlag = _f(wd, "wct_codacycles", 5), _f(wd, "wct_minlag", 0.0)
     wwid = _f(wd, "wct_width", 30.0) or 0.0
     maxlag = _f(cc, "maxlag", 120.0)
     mode = str(_s(wd, "wct_lag", "static")).lower()
@@ -572,7 +573,7 @@ def preview_wavelet_dtt(p, ctx):
         d = ctx.get("distances") or []
         v = _f(wd, "wct_v", 1.0)
         dist = float(np.median(d)) if d else 0.0
-        start = dist / v + minlag if v else minlag
+        start = (dist / v + minlag if v else minlag) if d else _f(wd, "wct_ac_minlag", 5.0)
         note = (f"Dynamic lag: {dist:.1f} km / {v:g} km/s + {minlag:g} s = "
                 f"{start:.1f} s for the median pair. ")
         minlag = start
