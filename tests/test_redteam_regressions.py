@@ -57,13 +57,13 @@ def test_wiring_does_not_restore_removed_links(project):
                                           to_step_id=ids["mwcs_dtt_1"]).delete()
     project.commit()
     create_config_set(project, "filter")
-    n_steps, n_links, err = wire_new_config_sets(project)
-    assert err is None and n_steps == 1 and n_links > 0
+    n_steps, n_links = wire_new_config_sets(project)
+    assert n_steps == 1 and n_links > 0
     links = _links(project)
     assert ("mwcs_1", "mwcs_dtt_1") not in links
     assert ("cc_1", "filter_2") in links and ("filter_2", "stack_1") in links
     # nothing new: no-op
-    assert wire_new_config_sets(project) == (0, 0, None)
+    assert wire_new_config_sets(project) == (0, 0)
 
 
 def test_cascade_delete_removes_downstream_jobs(project):
@@ -146,3 +146,24 @@ def test_resilient_worker_reraises_outside_batch():
     with pytest.raises(RuntimeError):
         setup_error()
 
+
+
+def test_bad_stored_value_raises(project):
+    import pytest
+    from msnoise.core.config import get_config_set_details
+    from msnoise.msnoise_table_def import Config
+    row = project.query(Config).filter_by(category="cc", name="maxlag").first()
+    row.value = "abc"                       # edited in the database
+    project.commit()
+    with pytest.raises(ValueError, match="cc_1.maxlag"):
+        get_config_set_details(project, "cc", 1, format="AttribDict")
+
+
+def test_single_pair_mov_stack_span(project):
+    from msnoise.msnoise_table_def import Config, WorkflowStep
+    from msnoise.s02_new_jobs import _mov_stack_days
+    row = project.query(Config).filter_by(category="stack", name="mov_stack").first()
+    row.value = "('10D','1D')"              # a single pair (accepted by config set)
+    project.commit()
+    step = project.query(WorkflowStep).filter_by(step_name="stack_1").one()
+    assert _mov_stack_days(project, step) == 10   # was 1

@@ -336,33 +336,44 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
     return created + bumped
 
 
+def _mov_stacks(session, stack_step):
+    """(window, step) Timedeltas of a stack step's ``mov_stack``. An
+    unreadable value raises: falling back to one day silently created too
+    few jobs."""
+    import pandas as pd
+    from .core.config import cast_config_value
+    cfg = get_config_set_details(session, "stack", stack_step.set_number,
+                                 format="AttribDict")
+    ms = cfg.get("mov_stack")
+    try:
+        if isinstance(ms, str):
+            ms = cast_config_value(ms, "tuple")
+        if ms and not isinstance(ms[0], (list, tuple)):
+            ms = [ms]  # a single (window, step) pair, as in params.py
+        out = [(pd.to_timedelta(w[0]), pd.to_timedelta(w[1])) for w in ms]
+    except (ValueError, TypeError, IndexError, SyntaxError) as e:
+        raise ValueError(f"{stack_step.step_name}.mov_stack = {ms!r} is not a list "
+                         f"of (window, step) durations: {e}") from e
+    if not out:
+        raise ValueError(f"{stack_step.step_name}.mov_stack is empty")
+    return out
+
+
 def _mov_stack_days(session, stack_step):
     """Longest moving-stack window of a stack step, in whole days (>= 1)."""
     import math
     import pandas as pd
-    try:
-        cfg = get_config_set_details(session, "stack", stack_step.set_number,
-                                     format="AttribDict")
-        ms = cfg.mov_stack
-        if isinstance(ms, str):
-            from .core.config import cast_config_value
-            ms = cast_config_value(ms, "tuple")
-        windows = [pd.to_timedelta(w[0]) for w in ms]
-        return max(1, max(math.ceil(w / pd.Timedelta("1D")) for w in windows))
-    except Exception:
-        return 1
+    return max(1, max(math.ceil(w / pd.Timedelta("1D"))
+                      for w, _ in _mov_stacks(session, stack_step)))
 
 
 def _ref_window(session, ref_step):
     """(start, end, rolling) of a refstack step; start/end are ISO date
     strings or None (open)."""
-    try:
-        b = str(get_config(session, "ref_begin", category="refstack",
-                           set_number=ref_step.set_number))
-        e = str(get_config(session, "ref_end", category="refstack",
-                           set_number=ref_step.set_number))
-    except Exception:
-        return None, None, False
+    b = str(get_config(session, "ref_begin", category="refstack",
+                       set_number=ref_step.set_number))
+    e = str(get_config(session, "ref_end", category="refstack",
+                       set_number=ref_step.set_number))
     if b.strip().startswith("-"):
         return None, None, True
     return (None if b.startswith("1970-01-01") else b[:10]), e[:10], False
@@ -402,13 +413,10 @@ def _rolling_ref_reach(session, ref_step, stack_step):
     import math
     import pandas as pd
     from .core.workflow import parse_rolling_ref
-    try:
-        b = str(get_config(session, "ref_begin", category="refstack",
-                           set_number=ref_step.set_number)).strip()
-        e = str(get_config(session, "ref_end", category="refstack",
-                           set_number=ref_step.set_number)).strip()
-    except Exception:
-        return None
+    b = str(get_config(session, "ref_begin", category="refstack",
+                       set_number=ref_step.set_number)).strip()
+    e = str(get_config(session, "ref_end", category="refstack",
+                       set_number=ref_step.set_number)).strip()
     if not b.startswith("-"):
         return None
     if not b.lstrip("-").isdigit() and e == "0":
@@ -419,16 +427,7 @@ def _rolling_ref_reach(session, ref_step, stack_step):
         return None
     if kind == "span":
         return "days", math.ceil(-rb / pd.Timedelta("1D")) + 1
-    try:
-        cfg = get_config_set_details(session, "stack", stack_step.set_number,
-                                     format="AttribDict")
-        ms = cfg.mov_stack
-        if isinstance(ms, str):
-            from .core.config import cast_config_value
-            ms = cast_config_value(ms, "tuple")
-        step = max(pd.to_timedelta(w[1]) for w in ms)
-    except Exception:
-        step = pd.Timedelta("1D")
+    step = max(s for _, s in _mov_stacks(session, stack_step))
     return "rows", math.ceil(-rb * step / pd.Timedelta("1D")) + 1
 
 
