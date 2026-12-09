@@ -76,7 +76,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 import pickle
 
-from .msnoise_table_def import declare_tables
 
 
 if sys.version_info[0] >= 3:

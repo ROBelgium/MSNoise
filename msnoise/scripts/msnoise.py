@@ -860,9 +860,9 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
 
                 if choice == "1":
                     click.echo("\n  Next steps:")
-                    click.echo(f"    msnoise utils download          # fetch raw waveforms into SDS")
-                    click.echo(f"    msnoise scan-archive            # populate data availability")
-                    click.echo(f"    msnoise utils run-workflow      # run full pipeline")
+                    click.echo("    msnoise utils download          # fetch raw waveforms into SDS")
+                    click.echo("    msnoise scan-archive            # populate data availability")
+                    click.echo("    msnoise utils run-workflow      # run full pipeline")
 
                 elif choice == "2":
                     pre_steps = [s for s in get_workflow_steps(db)
@@ -891,8 +891,8 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
                         massive_insert_job(db, jobs)
                         n = len(jobs)
                         click.echo(f"  Created {n} preprocess job(s) over {len(dates)} day(s).")
-                        click.echo(f"\n  Next step:")
-                        click.echo(f"    msnoise utils run-workflow")
+                        click.echo("\n  Next step:")
+                        click.echo("    msnoise utils run-workflow")
 
         db.close()
         return

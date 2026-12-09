@@ -168,7 +168,7 @@ def _rule_sampling(p, names, ctx):
                              f"cc.cc_sampling_rate ({sr_cc:g} Hz) differs from "
                              f"preprocess.cc_sampling_rate ({sr_pp:g} Hz): the "
                              f"lag axis would be wrong.",
-                             f"Set both to the same value.",
+                             "Set both to the same value.",
                              (_step_of(names, "preprocess"), _step_of(names, "cc")),
                              ("preprocess.cc_sampling_rate", "cc.cc_sampling_rate")))
     return out
@@ -546,8 +546,8 @@ def _rule_wavelet(p, names, ctx):
                              f"{minlag + 2 / fmin + max(cyc / fmin, wwid):g} s) exceeds maxlag "
                              f"{maxlag:g} s: low frequencies get few samples, "
                              f"or samples distorted by the edge of the trace.",
-                             f"Raise wct_dtt_freqmin, raise maxlag, or lower "
-                             f"wct_codacycles / wct_width.",
+                             "Raise wct_dtt_freqmin, raise maxlag, or lower "
+                             "wct_codacycles / wct_width.",
                              (_step_of(names, "wavelet_dtt"),),
                              ("wavelet_dtt.wct_dtt_freqmin", "wavelet_dtt.wct_codacycles",
                               "wavelet_dtt.wct_width")))
@@ -1231,7 +1231,7 @@ def _project_rules(session, gparams, ctx):
         if cat in chains and cat != "global":
             out.append(Issue("info", "workflow.unused_set",
                              f"Config set {cat}_{n} has no workflow step: it is not used.",
-                             f"msnoise db upgrade (wires it) or delete the set.",
+                             "msnoise db upgrade (wires it) or delete the set.",
                              (f"{cat}_{n}",), ()))
     return out
 
