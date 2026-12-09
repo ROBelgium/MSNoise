@@ -22,13 +22,20 @@ __all__ = [
 import logging
 
 import numpy as np
-import scipy
+import scipy            # submodules (scipy.signal, ...) load on first use
 import scipy.fft as sf
 
-import scipy.optimize
-import scipy.signal
-from scipy.stats import scoreatpercentile
-from obspy.signal.invsim import cosine_taper
+
+# imported on first call: scipy.stats and obspy.signal cost ~0.7 s at start-up
+# for every step importing this module, most of which never call them
+def scoreatpercentile(*args, **kwargs):
+    from scipy.stats import scoreatpercentile as f
+    return f(*args, **kwargs)
+
+
+def cosine_taper(*args, **kwargs):
+    from obspy.signal.invsim import cosine_taper as f
+    return f(*args, **kwargs)
 
 
 logger = logging.getLogger(__name__)
