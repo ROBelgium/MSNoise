@@ -69,6 +69,37 @@ def dvv_timeseries(result, mov_stacks, components, pair_type, title, logger,
     return fig
 
 
+def load_pair_ccf(db, logger, sta1, sta2, components, stackid_item, refilter,
+                  **ids):
+    """Moving-stack CCFs of one pair for the pair-CCF plots.
+
+    :param stackid_item: ``mov_stack`` entry, 1-based (``None``: the first).
+    :param refilter: ``"fmin:fmax"`` or ``None``.
+    :param ids: set numbers for :meth:`MSNoiseResult.from_ids`.
+    :returns: ``(result, mov_stack, sta1, sta2, data, band)`` (stations
+        resolved, *band* ``(fmin, fmax)`` or ``None``), or ``None`` after
+        logging the error (stations not sorted, no file).
+    """
+    from ..core.stations import check_stations_uniqueness
+    from ..results import MSNoiseResult
+    if sta2 < sta1:
+        logger.error("Stations STA1 STA2 should be sorted alphabetically")
+        return None
+    result = MSNoiseResult.from_ids(db, **ids)
+    mov_stack = result.params.stack.mov_stack[(stackid_item or 1) - 1]
+    band = tuple(float(f) for f in refilter.split(":")) if refilter else None
+    sta1 = check_stations_uniqueness(db, sta1)
+    sta2 = check_stations_uniqueness(db, sta2)
+    logger.info("Fetching CCF data for %s:%s-%s-%s" % (sta1, sta2, components,
+                                                      mov_stack))
+    try:
+        data = result.get_ccf(f"{sta1}:{sta2}", components, mov_stack)
+    except FileNotFoundError as fullpath:
+        logger.error("FILE DOES NOT EXIST: %s, exiting" % fullpath)
+        return None
+    return result, mov_stack, sta1, sta2, data, band
+
+
 def mov_stacks_of(params, index):
     """The moving stacks to plot: the *index*-th (1-based) or all (0/None)."""
     return [params.stack.mov_stack[index - 1]] if index else params.stack.mov_stack
