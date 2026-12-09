@@ -75,7 +75,7 @@ On-demand download (stream)
     # 1. Initialise the project
     msnoise db init --from-yaml project.yaml
 
-    # 2. Create preprocess jobs directly (no scan_archive needed)
+    # 2. Create preprocess jobs directly (no scan-archive needed)
     msnoise utils create-jobs preprocess --date-range 2013-04-01 2014-10-31
 
     # 3. Run the workflow: preprocess fetches the data from FDSN on demand

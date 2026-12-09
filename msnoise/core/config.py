@@ -398,7 +398,7 @@ def create_project_from_yaml(session, yaml_path):
             if parent_key not in step_by_yaml_key:
                 w = (f"Link {parent_key!r} → {yaml_key!r}: "
                      f"{parent_key!r} not found in this YAML — "
-                     f"add the link manually via the admin UI.")
+                     f"add it with 'msnoise config link'.")
                 warnings.append(w)
                 logger.warning(w)
                 continue

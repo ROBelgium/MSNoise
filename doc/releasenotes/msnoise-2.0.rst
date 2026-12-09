@@ -767,6 +767,8 @@ Running
 - ``config check``: warns when the MWCS dt/t lag window holds fewer than 10
   MWCS windows (``dtt_width``, ``mwcs_wlen``, ``mwcs_step``, sides): the fit
   needs 5 that pass the coherence cut, so many days are NaN.
+- ``--help``: the example commands of a command were reflowed into one
+  paragraph; they are now shown line by line.
 - WCT dt/t (``wavelet_dtt``) skipped the rotated components (RR, TT…)
   that the WCT step writes; it now processes them like the other steps.
 - ``dvv_cc_error``, ``dvv_sc_error``, ``dvv_ac_error``: removed. The error

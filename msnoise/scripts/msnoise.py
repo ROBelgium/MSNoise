@@ -1,5 +1,6 @@
 import traceback
 import logging
+import inspect
 import os
 import sys
 
@@ -25,7 +26,23 @@ from ..msnoise_table_def import DataAvailability
 from ..msnoise_table_def import Config
 
 
+class HelpCommand(click.Command):
+    """``--help`` keeps the indented blocks of the docstring (the commands
+    under ``Example::``) as written; Click reflows them otherwise."""
+    def format_help_text(self, ctx, formatter):
+        if not self.help:
+            return
+        text = inspect.cleandoc(self.help).partition("\f")[0]
+        text = "\n\n".join("\b\n" + p if p[:1] in " \t" else p
+                           for p in text.split("\n\n"))
+        formatter.write_paragraph()
+        with formatter.indentation():
+            formatter.write_text(text.replace("::\n\n", ":\n\n"))
+
+
 class SuggestGroup(click.Group):
+    command_class = HelpCommand
+
     """Unknown command: suggest the closest ones (``scan_archive`` →
     ``scan-archive``) and a few shortcuts at the top level."""
     def resolve_command(self, ctx, args):
@@ -831,7 +848,7 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
         for w in warnings:
             click.echo(f'Warning: {w}', err=True)
         click.echo('Setup complete!' if not warnings
-                   else 'Setup complete (with warnings — check links in admin UI).')
+                   else "Setup complete (with warnings: check the links with 'msnoise config links').")
 
         _DEFAULT_START, _DEFAULT_END = "1970-01-01", "2100-01-01"
         startdate = get_config(db, "startdate")

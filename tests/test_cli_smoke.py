@@ -60,3 +60,8 @@ def test_mov_stack_validation():
     for bad in ("5", "1,2", "(('x','1D'),)", "('1D',)"):
         with pytest.raises(ValueError):
             _check_mov_stack(bad)
+
+
+def test_help_keeps_example_lines():
+    out = CliRunner().invoke(cli, ["utils", "download", "--help"], obj={}).output
+    assert "\n      msnoise utils download --sds-path /data/SDS\n" in out
