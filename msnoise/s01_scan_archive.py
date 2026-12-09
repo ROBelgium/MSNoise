@@ -83,7 +83,6 @@ import os
 import random
 import re
 import sys
-import time
 import traceback
 
 # Use the built-in version of scandir/walk if possible,
@@ -550,7 +549,6 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
     :para forced_path_recursive: whether to also scan files from subdirectories
         of forced_path.
     """
-    scanning_starttime = time.time()
     _log.start(logger, 'scan_archive')
     db = api.connect()
 
@@ -706,4 +704,3 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
             traceback.print_exc()
 
     _log.end(logger, 'scan_archive')
-    logger.info('It took %.2f seconds' % (time.time() - scanning_starttime))
