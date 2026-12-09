@@ -26,10 +26,10 @@ Options
 import matplotlib.pyplot as plt
 from obspy import Trace
 from ..core.db import connect, get_logger
-from ..core.config import build_plot_outfile
 from ..core.stations import get_interstation_distance, get_station_pairs
 from ..core.workflow import get_refstack_lineage_for_filter
 from ..results import MSNoiseResult
+from . import finish
 
 import numpy as np
 
@@ -120,14 +120,5 @@ def main(filterid, components, ampli=1, show=True, outfile=None,
     plt.xlabel("Time Lag (s)")
     plt.grid(True)
     plt.legend(loc=4)
-    if outfile:
-        outfile = build_plot_outfile(
-            outfile, "distance", result.lineage_names,
-            components=components)
-        if outfile:
-            logger.info(f"Saving to: {outfile}")
-            plt.savefig(outfile)
-    if show:
-        plt.show()
-    else:
-        plt.close()
+    finish(plt.gcf(), outfile, "distance", result, show, logger,
+           components=components)

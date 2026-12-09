@@ -29,9 +29,9 @@ from matplotlib.dates import date2num, AutoDateFormatter, AutoDateLocator
 import numpy as np
 
 from ..core.db import connect, get_logger
-from ..core.config import build_plot_outfile
 from ..core.stations import check_stations_uniqueness, get_interstation_distance, get_station
 from ..results import MSNoiseResult
+from . import finish
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
          stackid_item=1, refstackid=1, mwcsid=1, mwcsdttid=1,
@@ -178,17 +178,8 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
 
     plt.tight_layout()
 
-    if outfile:
-        outfile = build_plot_outfile(
-            outfile, "mwcs", result.lineage_names,
-            pair=f"{sta1}:{sta2}", components=components, mov_stack=mov_stack)
-        if outfile:
-            logger.info(f"Saving to: {outfile}")
-            plt.savefig(outfile)
-    if show:
-        plt.show()
-    else:
-        plt.close()
+    finish(plt.gcf(), outfile, "mwcs", result, show, logger,
+           pair=f"{sta1}:{sta2}", components=components, mov_stack=mov_stack)
 
 if __name__ == "__main__":
     main("", "")
