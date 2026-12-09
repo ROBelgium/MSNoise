@@ -175,6 +175,30 @@ def _rule_cc_windows(p, names, ctx):
     return out
 
 
+def _rule_single_station(p, names, ctx):
+    """Single-station components listed but not enabled on the filter: the
+    CC step skips them, while the stack/reference steps still look for them
+    ("No data found")."""
+    cc, flt = _layer(p, "cc"), _layer(p, "filter")
+    if cc is None or flt is None:
+        return []
+    out = []
+    single = _comps(_s(cc, "components_to_compute_single_station"))
+    for kind, sel, flag in (("autocorrelations", [c for c in single if c[0] == c[-1]], "AC"),
+                            ("cross-components", [c for c in single if c[0] != c[-1]], "SC")):
+        if sel and not _yes(_s(flt, flag, "N")):
+            out.append(Issue("warning", f"filter.{flag}_off",
+                             f"Single-station {kind} {', '.join(sel)} are in "
+                             f"components_to_compute_single_station but filter.{flag} "
+                             f"= N: they are not computed, and the stack and "
+                             f"reference steps report them missing.",
+                             f"Set filter.{flag} = Y, or remove {', '.join(sel)} "
+                             f"from components_to_compute_single_station.",
+                             (_step_of(names, "filter"), _step_of(names, "cc")),
+                             (f"filter.{flag}", "cc.components_to_compute_single_station")))
+    return out
+
+
 def _rule_filter(p, names, ctx):
     flt, pp = _layer(p, "filter"), _layer(p, "preprocess")
     if flt is None:
@@ -1082,7 +1106,7 @@ LINEAGE_RULES = [
     ("cc", _rule_sampling),
     ("cc", _rule_cc_windows),
     ("cc", _rule_components),
-    ("filter", _rule_filter),
+    ("filter", _rule_filter), ("filter", _rule_single_station),
     ("filter", _rule_band_scale), ("stack", _rule_band_scale), ("refstack", _rule_band_scale),
     ("filter", _rule_normalisation),
     ("mwcs", _rule_mwcs),

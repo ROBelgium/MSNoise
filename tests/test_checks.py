@@ -348,3 +348,14 @@ def test_check_flags_unresolved_long_periods():
     assert "psd.periods_long" in codes
     p._layers["psd"].psd_ppsd_period_limits = "(0.01,50)"
     assert "psd.periods_long" not in [i.code for i in _rule_psd(p, ["psd_1"], {"raw_sr": 20.0})]
+
+
+def test_single_station_filter_off(project):
+    _set(project, "cc.components_to_compute_single_station", "ZZ,ZE")
+    _set(project, "filter.AC", "N")
+    _set(project, "filter.SC", "N")
+    w = _codes(project, "warning")
+    assert {"filter.AC_off", "filter.SC_off"} <= w
+    _set(project, "filter.AC", "Y")
+    _set(project, "filter.SC", "Y")
+    assert not {"filter.AC_off", "filter.SC_off"} & _codes(project)

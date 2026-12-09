@@ -788,6 +788,12 @@ Running
   ``±stretching_max`` on more than 10 % of the days now logs a warning (the
   values are NaN; a dv/v beyond the range was silent). Axial Seamount,
   2015 eruption: +4 to +8 % at 1–2 Hz, all NaN with the default 2 %.
+- ``config check``: warns when single-station autocorrelations or
+  cross-components are listed in
+  :confval:`cc.components_to_compute_single_station` but
+  :confval:`filter.AC` / :confval:`filter.SC` is N (``filter.AC_off``,
+  ``filter.SC_off``): the CC step skipped them and the reference step only
+  logged "No data found".
 - ``config check``: warns when the MWCS dt/t lag window holds fewer than 6
   MWCS windows (``dtt_width``, ``mwcs_wlen``, ``mwcs_step``, sides).
 - MWCS dt/t: ``m0`` needs 2 valid windows, ``m`` and ``a`` 3 (were 4 and 5);
