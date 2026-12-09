@@ -1125,6 +1125,31 @@ def test_smoke_25_propagate_downstream_idempotent(smoke_db):
     assert len(dupes) == 0, f"Lineage duplicates after idempotency test: {dupes}"
 
 
+def test_smoke_26_golden_job_table(smoke_db):
+    """The whole job table after the hpc=False chain (two days, then a third)
+    matches the stored one: any change to job creation or propagation shows
+    here. After an intended change: MSNOISE_UPDATE_GOLDEN=1 rewrites it."""
+    import json
+    db, _, _ = smoke_db
+    from ..msnoise_table_def import declare_tables as _dt26
+    s = _dt26()
+    rows = sorted([j, d, p, lin or "", f] for j, d, p, lin, f in
+                  db.query(s.Job.jobtype, s.Job.day, s.Job.pair,
+                           s.Lineage.lineage_str, s.Job.flag)
+                  .outerjoin(s.Lineage, s.Job.lineage_id == s.Lineage.lineage_id))
+    if not any(r[0] == "stack_1" and r[1] == DAY3 for r in rows):
+        pytest.skip("Requires the chain (tests 01-25) first")
+    path = os.path.join(os.path.dirname(__file__), "fixtures",
+                        "smoke_jobs_golden.json")
+    if os.environ.get("MSNOISE_UPDATE_GOLDEN"):
+        with open(path, "w") as fh:
+            json.dump(rows, fh, indent=0)
+    with open(path) as fh:
+        golden = json.load(fh)
+    assert rows == golden, (f"{len(rows)} jobs vs {len(golden)} stored; first "
+                            f"difference: {next((a, b) for a, b in zip(rows, golden) if a != b) if len(rows) == len(golden) else 'counts'}")
+
+
 # ── Consolidated-fork ports (asyates/alec-msnoise2-dev, brenot) ──────────────
 
 @pytest.mark.order(27)
