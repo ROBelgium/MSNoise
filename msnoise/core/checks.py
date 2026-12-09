@@ -103,6 +103,14 @@ def _date(v):
         return None
 
 
+def _skipped(what, exc, steps=()):
+    """A check that could not run is reported, not hidden."""
+    return Issue("warning", "check.skipped",
+                 f"{what} not checked ({type(exc).__name__}: {exc}).",
+                 "This is a bug: please report it (msnoise utils bugreport).",
+                 tuple(steps), ())
+
+
 def _step_of(names, cat):
     for n in names:
         if n.rsplit("_", 1)[0] == cat:
@@ -302,7 +310,7 @@ def _rule_components(p, names, ctx):
                                  "Rotated components are only valid when Z/E/N "
                                  "amplitudes are preserved.",
                                  (_step_of(names, "cc"),), ("cc.rotation_components",)))
-        except Exception:  # pragma: no cover - partial params
+        except (AttributeError, KeyError):  # partial params (live check)
             pass
         out.append(Issue("info", "cc.rotation_run",
                          f"Rotated components ({', '.join(rot)}) are made by "
@@ -640,8 +648,8 @@ def _rule_reference(p, names, ctx):
                     k = W / S
                     n_win = ((ed - sd).days + 1) * pd.Timedelta("1D") / S \
                         if sd and ed else None
-                except Exception:
-                    continue
+                except (ValueError, TypeError, IndexError):
+                    continue  # unreadable mov_stack: stack.mov_stack reports it
                 # in windows of this moving stack
                 if kind == "rows":
                     e_w, b_w, e_txt = e, b, f"{e}"
@@ -739,7 +747,7 @@ def _rule_dvv_reconstruct(p, names, ctx):
                 from .dvv_reconstruct import parse_anchor
                 a = parse_anchor(anc)
                 bad = a is not None and a[0] > a[1]
-            except Exception:
+            except (ValueError, TypeError):
                 bad = True
             if bad:
                 out.append(Issue("error", f"{cat}.reconstruct_anchor",
@@ -798,7 +806,11 @@ def _rule_stack(p, names, ctx):
     for ms in (_s(stk, "mov_stack", []) or []):
         try:
             W, S = pd.to_timedelta(ms[0]), pd.to_timedelta(ms[1])
-        except Exception:
+        except (ValueError, TypeError, IndexError):
+            out.append(Issue("error", "stack.mov_stack",
+                             f"mov_stack entry {ms!r} is not a (window, step) pair "
+                             f"of durations.", "Use e.g. (('1D','1D'),('10D','1D')).",
+                             (_step_of(names, "stack"),), ("stack.mov_stack",)))
             continue
         if W < S:
             out.append(Issue("warning", "stack.mov_stack",
@@ -858,7 +870,7 @@ def _rule_band_scale(p, names, ctx):
         if cat != "cc" and _yes(_s(lay, "wienerfilt", "N")):
             try:
                 nlen = pd.to_timedelta(_s(lay, "wiener_nlen", "")).total_seconds()
-            except Exception:
+            except (ValueError, TypeError):
                 nlen = None
             if nlen and nlen > 1 / fmax:
                 out.append(Issue("warning", f"{cat}.wiener_nlen",
@@ -872,7 +884,7 @@ def _rule_band_scale(p, names, ctx):
         try:
             pf = _s(pp, "response_prefilt", "")
             pf = [float(x) for x in (ast.literal_eval(pf) if isinstance(pf, str) else pf)]
-        except Exception:
+        except (ValueError, TypeError, SyntaxError):
             pf = None
         if pf and len(pf) == 4 and (pf[1] > fmin or pf[2] < fmax):
             out.append(Issue("warning", "preprocess.response_prefilt",
@@ -1187,10 +1199,11 @@ def _project_rules(session, gparams, ctx):
                              f"Step {s.step_name} has no downstream link: its "
                              f"results are not used further.", "", (s.step_name,), ()))
     # link scopes
+    from .workflow import get_link_scopes, get_lineages_to_step_id, lineage_allowed
     try:
-        from .workflow import get_link_scopes, get_lineages_to_step_id, lineage_allowed
         scopes = get_link_scopes(session)
-    except Exception:
+    except Exception as e:  # noqa: BLE001 - reported
+        out.append(_skipped("Link scopes", e))
         scopes = {}
     if scopes:
         byname = {s.step_name: s for s in steps}
@@ -1218,8 +1231,8 @@ def _project_rules(session, gparams, ctx):
                                      f"link scopes exclude every path to it.",
                                      "Check the 'only after' links on the Workflow page "
                                      "(msnoise config links).", (s.step_name,), ()))
-            except Exception:
-                pass
+            except Exception as e:  # noqa: BLE001 - reported
+                out.append(_skipped(f"Lineages of {s.step_name}", e, (s.step_name,)))
         try:
             from ..msnoise_table_def import declare_tables
             sch = declare_tables()
@@ -1231,8 +1244,8 @@ def _project_rules(session, gparams, ctx):
                                  f"{n} job(s) exist on lineages that the link scopes now "
                                  f"exclude; they are ignored.",
                                  "msnoise config link --prune deletes them.", (), ()))
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001 - reported
+            out.append(_skipped("Jobs on excluded lineages", e))
 
     stepset = {(s.category, s.set_number) for s in steps}
     sets = {(c.category, c.set_number) for c in
@@ -1247,21 +1260,18 @@ def _project_rules(session, gparams, ctx):
 
 
 def _distances(session):
-    try:
-        from ..msnoise_table_def import Station
-        from .stations import get_interstation_distance
-        sts = [s for s in session.query(Station).filter(Station.used == True).all()  # noqa: E712
-               if s.X is not None and s.Y is not None]
-        out = []
-        for i, a in enumerate(sts):
-            for b in sts[i + 1:]:
-                try:
-                    out.append(float(get_interstation_distance(a, b, a.coordinates)))
-                except Exception:
-                    pass
-        return out
-    except Exception:
-        return []
+    from ..msnoise_table_def import Station
+    from .stations import get_interstation_distance
+    sts = [s for s in session.query(Station).filter(Station.used == True).all()  # noqa: E712
+           if s.X is not None and s.Y is not None]
+    out = []
+    for i, a in enumerate(sts):
+        for b in sts[i + 1:]:
+            try:
+                out.append(float(get_interstation_distance(a, b, a.coordinates)))
+            except (TypeError, ValueError):
+                pass  # unusable coordinates
+    return out
 
 
 def check_project(session, max_paths=200, overrides=None, only_steps=None):
@@ -1283,17 +1293,14 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
             gparams.global_[name] = cast_config_value(raw, ptype)
         except (ValueError, SyntaxError, TypeError):
             pass
+    from sqlalchemy import func
+    from ..msnoise_table_def import DataAvailability
     ctx = {"distances": _distances(session)}
-    try:
-        from sqlalchemy import func
-        from ..msnoise_table_def import DataAvailability
-        ctx["raw_sr"] = session.query(func.max(DataAvailability.samplerate)).scalar()
-        lo, hi = session.query(func.min(DataAvailability.starttime),
-                               func.max(DataAvailability.endtime)).first()
-        if lo and hi:
-            ctx["data_range"] = (lo.date(), hi.date())
-    except Exception:
-        ctx["raw_sr"] = None
+    ctx["raw_sr"] = session.query(func.max(DataAvailability.samplerate)).scalar()
+    lo, hi = session.query(func.min(DataAvailability.starttime),
+                           func.max(DataAvailability.endtime)).first()
+    if lo and hi:
+        ctx["data_range"] = (lo.date(), hi.date())
     issues = []
     seen = set()
     by_cat = {}
@@ -1315,7 +1322,8 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
         try:
             paths = get_lineages_to_step_id(session, s.step_id, include_self=True,
                                             max_paths=max_paths)
-        except Exception:
+        except Exception as e:  # noqa: BLE001 - reported
+            issues.append(_skipped(f"Lineages of {s.step_name}", e, (s.step_name,)))
             continue
         if not paths and not only_steps:
             k = ("workflow.no_lineage", s.step_name)
@@ -1325,7 +1333,7 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
                     "warning", "workflow.no_lineage",
                     f"{s.step_name}: no valid lineage reaches this step, its "
                     f"parameters are not checked (missing link, e.g. stack → refstack?).",
-                    "Link the steps as msnoise db init does (msnoise admin, Workflow).",
+                    "Link the steps as msnoise db init does (msnoise config link).",
                     (s.step_name,), ()))
             continue
         # prefer lineages through a stack step (refstack has two parents)
@@ -1336,7 +1344,9 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
             try:
                 _, names, p = get_merged_params_for_lineage(session, gparams, None, path,
                                                             overrides=overrides)
-            except Exception:
+            except Exception as e:  # noqa: BLE001 - reported
+                issues.append(_skipped("/".join(x.step_name for x in path), e,
+                                       (s.step_name,)))
                 continue
             for rule in rules:
                 key = (rule.__name__, tuple(names))
@@ -1389,10 +1399,7 @@ def _unused_value_issues(session, steps, overrides=None):
 
 def _load_layer(session, step):
     from .config import _load_step_config
-    try:
-        return _load_step_config(session, step)
-    except Exception:
-        return None
+    return _load_step_config(session, step)
 
 
 
