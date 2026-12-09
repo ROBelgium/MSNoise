@@ -788,6 +788,11 @@ Running
   ``±stretching_max`` on more than 10 % of the days now logs a warning (the
   values are NaN; a dv/v beyond the range was silent). Axial Seamount,
   2015 eruption: +4 to +8 % at 1–2 Hz, all NaN with the default 2 %.
+- New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
+  days are not written; the CC step preprocesses each day in memory (local
+  archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
+  Ridgecrest). Saves ~7 MB per station-day at 20 Hz, and the write/read
+  (Ridgecrest, 7 days: 321 → 87 MB, preprocess + CC 40 → 36 s).
 - ``config check``: warns when single-station autocorrelations or
   cross-components are listed in
   :confval:`cc.components_to_compute_single_station` but

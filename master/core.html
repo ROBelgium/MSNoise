@@ -3383,14 +3383,18 @@ preprocessed traces for all successfully fetched stations.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.fdsn.fetch_raw_waveforms">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">fetch_raw_waveforms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal_day</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.fetch_raw_waveforms" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">fetch_raw_waveforms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal_day</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.fetch_raw_waveforms" title="Link to this definition"></a></dt>
 <dd><p>Raw waveforms of the stations of <em>jobs</em> (one DataSource) for
 <em>goal_day</em>, in one <code class="docutils literal notranslate"><span class="pre">get_waveforms_bulk</span></code> request; cached on disk with
 <code class="docutils literal notranslate"><span class="pre">fdsn_keep_raw</span></code>. No preprocessing (PSD needs raw data;
 <a class="reference internal" href="#msnoise.core.fdsn.fetch_and_preprocess" title="msnoise.core.fdsn.fetch_and_preprocess"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_and_preprocess()</span></code></a> otherwise).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>t_end</strong> (<em>t_start</em><em>,</em>) – window (default: the day).</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t_end</strong> (<em>t_start</em><em>,</em>) – window (default: the day).</p></li>
+<li><p><strong>components</strong> – component letters to fetch (<code class="docutils literal notranslate"><span class="pre">&quot;Z&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">[&quot;E&quot;,</span> <span class="pre">&quot;N&quot;,</span> <span class="pre">&quot;Z&quot;]</span></code>);
+<code class="docutils literal notranslate"><span class="pre">None</span></code>: every channel of the station.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Stream, empty on failure.</p>
@@ -4323,7 +4327,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 21:07.
+      <span class="lastupdated">Last updated on 2026-12-09 23:03.
       </span></p>
   </div>
 

@@ -227,6 +227,10 @@ by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <
 <td><p><code class="docutils literal notranslate"><span class="pre">(0.005,</span> <span class="pre">0.006,</span> <span class="pre">30.0,</span> <span class="pre">35.0)</span></code> Hz</p></td>
 <td><p>Remove instrument correction pre-filter (in Hz, see &lt;a href=’<a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html">https://docs.obspy.org/packages/autogen/obspy.core.trace.Trace.remove_response.html</a>’ target=”_blank”&gt;ObsPy Doc&lt;/a&gt; for what it means.) The default suits broadband sensors; for short-period sensors and geophones (e.g. 4.5 Hz), deconvolving down to 0.005 Hz amplifies noise: raise the first two corners.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess_store</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
+<td><p>Y: write the preprocessed days (one MiniSEED per station and day, float32, ~7 MB per station-day at 20 Hz), read by the CC and other steps. N: write nothing; the CC step preprocesses each day in memory (local archive or FDSN, as this step would). N saves the disk space and the write/read; the preprocessing is redone by each CC step reading this preprocess set.</p></td>
+</tr>
 </tbody>
 </table>
 <p>Also used: <a class="reference internal" href="../config_reference.html#confval-global.response_path"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.response_path</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-global.fdsn_keep_raw"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.fdsn_keep_raw</span></code></a>.</p>
@@ -297,10 +301,16 @@ frequency domain, <span class="math notranslate nohighlight">\(X(f)/I(f)\)</span
 <a class="reference internal" href="../config_reference.html#confval-preprocess.response_prefilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.response_prefilt</span></code></a> (four corner frequencies) that keeps
 the division away from the frequencies where <span class="math notranslate nohighlight">\(I(f)\)</span> is small. The
 output is ground velocity (m/s, ObsPy’s default), whatever the sensor.</p>
-<p>The days are written as <code class="docutils literal notranslate"><span class="pre">float32</span></code> MiniSEED.</p>
+<p>The days are written as <code class="docutils literal notranslate"><span class="pre">float32</span></code> MiniSEED (about 7 MB per station-day at
+20 Hz). With <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_store</span></code></a> = N nothing is written:
+this step only marks its jobs Done and the CC step preprocesses each day in
+memory, with the same code (<code class="xref py py-func docutils literal notranslate"><span class="pre">preprocess_day()</span></code>),
+from the local archive or the FDSN/EIDA DataSource. Use it for long or large
+projects (or FDSN, day by day, with no local copy); the preprocessing is
+redone by each CC step that reads this preprocess set.</p>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-badd27111651ab246fcbed917067b93789c30e5c.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s02_preprocessing.main: next day with jobs To do; Claim the day's jobs (one per station), mark them In progress; Load the instrument responses (remove_response); each data source; remote source (FDSN / EIDA)?; Fetch and preprocess with get_waveforms_bulk (one retry on connection loss); msnoise.core.preprocessing.preprocess; Write one MiniSEED per station; Mark jobs Done (Failed: station missing), create the cc jobs</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-feb6a6b05461719c2a7c384d509a590589466c66.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s02_preprocessing.main: next day with jobs To do; Claim the day's jobs (one per station), mark them In progress; preprocess_store = N?; Nothing to do here: the CC step preprocesses the day in memory; Load the instrument responses (remove_response); msnoise.core.preprocessing.preprocess_day; Write one MiniSEED per station; Mark jobs Done (Failed: station missing), create the cc jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
@@ -339,7 +349,7 @@ traces of the day.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 21:07.
+      <span class="lastupdated">Last updated on 2026-12-09 23:03.
       </span></p>
   </div>
 

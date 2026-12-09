@@ -181,6 +181,14 @@ Configuration set category: ``preprocess``
 
    Components to preprocess: ``Z`` only is enough for ZZ Cross-Correlation (CC) jobs, while ``E,N,Z`` is needed if e.g. SC jobs are desired.
 
+.. _param-preprocess-preprocess_store:
+
+.. confval:: preprocess.preprocess_store
+
+   bool · default ``Y`` · one of ``Y/N``
+
+   Y: write the preprocessed days (one MiniSEED per station and day, float32, ~7 MB per station-day at 20 Hz), read by the CC and other steps. N: write nothing; the CC step preprocesses each day in memory (local archive or FDSN, as this step would). N saves the disk space and the write/read; the preprocessing is redone by each CC step reading this preprocess set.
+
 
 .. _cc_params:
 
