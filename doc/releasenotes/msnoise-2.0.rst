@@ -752,6 +752,9 @@ Running
   and ``create_psd_jobs``. Removed: ``config show-set`` (use ``config list
   mwcs.1``), ``config sync`` and ``config create-workflow-step(s)``
   (``config create-set`` wires new steps).
+- MWCS, MWCS dt/t, WCT, WCT dt/t and stretching: jobs of a pair type
+  switched off in the filter (``CC``/``SC``/``AC`` = N) stayed In progress;
+  they are now marked Done.
 
 New CLI commands
 ~~~~~~~~~~~~~~~~

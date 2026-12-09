@@ -335,10 +335,12 @@ def main(loglevel="INFO"):
         # Respect filter CC/SC/AC flags — skip pair types never computed
         if station1 == station2:
             if not (params.filter.SC or params.filter.AC):
+                massive_update_job(db, jobs, "D")  # pair type off: nothing to do
                 continue
             components_to_compute = components_with_rotated(params, params.cc.components_to_compute_single_station)
         else:
             if not params.filter.CC:
+                massive_update_job(db, jobs, "D")  # pair type off: nothing to do
                 continue
             components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
             
