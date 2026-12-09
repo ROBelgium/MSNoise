@@ -72,21 +72,13 @@ def _f32_encoding(ds):
 
 
 def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
-    """Open an existing NetCDF file or create an empty template Dataset.
+    """Open a NetCDF file, or an empty template Dataset (zero time steps,
+    coordinates of *name*) if it does not exist.
 
-    For **write** paths (``lazy=False``): loads the full file into memory and
-    explicitly closes the file handle so xarray's ``CachingFileManager`` LRU
-    cache does not retain an open read descriptor.  On GPFS an open read
-    handle blocks the subsequent ``_xr_save_and_close`` write token, causing
-    a spurious ``PermissionError`` even on files owned by the same process.
-
-    For **read** paths (``lazy=True``): returns a lazily memory-mapped
-    Dataset; an unreadable file raises (only the write path deletes it).
-
-    When the file does not yet exist, returns a zero-filled empty template with
-    the correct coordinates and dimensions for *name*.  The template always has
-    zero time steps — ``_xr_insert_or_update`` merges real data in immediately
-    after, so the zeros are never persisted.
+    ``lazy=False`` (write path): loads the file and closes the handle; on GPFS
+    an open read handle (xarray's file cache) blocks the later write with a
+    spurious ``PermissionError``. ``lazy=True`` (read path): lazily
+    memory-mapped; an unreadable file raises (only the write path deletes it).
     """
     if os.path.isfile(fn):
         try:

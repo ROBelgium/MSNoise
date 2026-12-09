@@ -123,25 +123,15 @@ def _filter_allows_pair(session, cache, lineage_step_names, is_auto):
 
 
 def propagate_stack_jobs_from_cc_done(session, days=None):
-    """
-    From DONE CC jobs, create/update TODO MOV STACK jobs only:
-      - day=<cc job day>  (normal per-day MOV stack recompute)
+    """Create or bump TODO stack jobs (one per pair and day) from Done CC jobs.
 
-    REF jobs are now handled by ``refstack`` steps, triggered separately via
-    :func:`propagate_refstack_jobs_from_stack_done` (``--after stack``).
+    Lineage ends at the stack step (``preprocess_1/cc_1/filter_1/stack_1``).
+    Batched: no per-job DB round-trips. REF jobs:
+    :func:`propagate_refstack_jobs_from_cc_done`.
 
-    Jobs created are STACK jobs (jobtype = stack_step.step_name,
-    step_id = stack_step.step_id) with lineage ending at that stack step
-    (e.g. ``preprocess_1/cc_1/filter_1/stack_1``).
-
-    Performance: fully batched — one SELECT to load all DONE CC jobs, one
-    bulk SELECT to find existing STACK jobs, then bulk_insert_mappings +
-    a single UPDATE … WHERE ref IN (…) for bumps.  No per-job DB round-trips.
-
-    :param days: limit to the CC jobs of these days (and of the following
-        days covered by the longest moving stack). Workers pass the days of
-        the batch they just finished, so each batch costs O(batch) instead of
-        O(project); ``None`` (``new-jobs --after cc``) scans everything.
+    :param days: only the CC jobs of these days (and of the following days
+        covered by the longest moving stack): the batch a worker just finished.
+        ``None`` (``new-jobs --after cc``) scans everything.
     """
     Job = _Job
     WorkflowStep = _WorkflowStep
@@ -452,21 +442,13 @@ def _rolling_ref_later_days(sorted_days, reach):
 
 
 def propagate_refstack_jobs_from_cc_done(session, days=None):
-    """
-    From DONE CC jobs, create TODO refstack jobs with day="REF".
+    """Create one TODO ``day="REF"`` job per pair and active refstack step from
+    Done CC jobs (lineage ``cc_lineage/filter_N/refstack_M``; refstack is a
+    sibling of stack).
 
-    Refstack is now a sibling of stack (both children of filter/cc).
-    For each distinct (pair, cc_lineage) among Done CC jobs, find all
-    active refstack_M steps reachable from the filter pass-through and
-    create one day="REF" sentinel per (pair, refstack_M) if one does not
-    already exist.
+    Called by ``msnoise new-jobs --after cc`` and propagate_downstream.
 
-    Lineage for refstack jobs: ``cc_lineage/filter_N/refstack_M``
-    (same cc-prefix as stack jobs, diverging at the filter level).
-
-    Called via msnoise new-jobs --after cc (and propagate_downstream on cc).
-
-    :param days: limit to the CC jobs of these days (the batch a worker just
+    :param days: only the CC jobs of these days (the batch a worker just
         finished); ``None`` scans every Done CC job.
     """
     Job = _Job
@@ -748,29 +730,17 @@ def propagate_mwcs_jobs_from_stack_done(session, pairs=None):
 
 
 def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
-    """
-    Create TODO mwcs/stretching/wavelet jobs when both sides of the join are Done.
+    """Create TODO mwcs/stretching/wavelet jobs when both parents are Done: the
+    ``refstack_M`` REF job and the ``stack_N`` day jobs of the pair (same
+    cc/filter lineage, linked to the same dv/v step).
 
-    Stack and refstack are now siblings.  A dv/v job (mwcs/stretching/wavelet)
-    requires BOTH:
-      - a Done refstack_M REF sentinel for the pair
-      - Done stack_N day jobs for the pair
+    Lineage: ``…/filter_1/stack_N/refstack_M/mwcs_1``. Without
+    ``refstack_*`` it gives the stack folder (CCF reads); in full, the
+    refstack folder (REF reads).
 
-    All (stack_N × refstack_M) combos that share a common cc/filter lineage
-    prefix and are both linked to the same mwcs/stretching/wavelet step via
-    WorkflowLinks are considered.
-
-    Lineage convention (option A1):
-        …/cc_1/filter_1/stack_N/refstack_M/mwcs_1
-
-    ``lineage_names_mov`` (strips refstack_*) resolves to the stack folder for
-    CCF reads; the full lineage resolves to the refstack folder for REF reads.
-
-    Called by propagate_downstream for both stack and refstack completion, and
-    via msnoise new-jobs --after refstack (or --after stack).
-
-    Performance: fully batched — no per-job DB round-trips. *pairs* limits
-    the work to the station pairs of the batch a worker just finished.
+    Called by propagate_downstream (stack and refstack) and ``new-jobs
+    --after refstack|stack``. Batched; *pairs* limits it to the pairs of the
+    batch a worker just finished.
     """
     Job = _Job
     WorkflowStep = _WorkflowStep
@@ -941,20 +911,13 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
 
 
 def propagate_dvv_jobs_from_dtt_done(session, source_category: str, lineages=None) -> int:
-    """Insert one ``day="DVV"`` job per unique lineage into each downstream
-    DVV step when the parent DTT step has at least one DONE job.
+    """Insert one ``day="DVV"`` job per lineage into each downstream DVV step of
+    a DTT step with Done jobs (DVV aggregates the full series of all pairs).
 
-    Unlike the per-day passthrough used for MWCS/stretching/WCT jobs,
-    DVV aggregation operates over the **full time series** of all pairs at
-    once, so a single sentinel job per lineage is sufficient.
-
-    :param source_category: ``"mwcs_dtt"``, ``"stretching"``, or
-        ``"wct_dtt"`` — the parent DTT step category.
-    :param lineages: only these parent lineage strings (the batch a worker
-        just finished); ``None`` scans every Done parent job.
-    :returns: Number of new DVV jobs created or reset to ``"T"``.
-
-    Performance: fully batched — no per-job DB round-trips.
+    :param source_category: ``"mwcs_dtt"``, ``"stretching"`` or ``"wct_dtt"``.
+    :param lineages: only these parent lineages (the batch a worker just
+        finished); ``None`` scans every Done parent job.
+    :returns: number of DVV jobs created or reset to ``"T"``.
     """
     # Derive the DVV target from the workflow topology (plugin-aware)
     _chains = get_workflow_chains()
@@ -1142,22 +1105,14 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
 
 
 def propagate_psd_rms_jobs_from_psd_done(session, days=None):
-    """Create TODO psd_rms jobs from DONE psd jobs.
+    """Create TODO ``psd_rms_M`` jobs (same station and day) from Done
+    ``psd_N`` jobs, for each active psd_rms step linked to the psd step.
 
-    For each DONE ``psd_N`` job (station, day), find all active ``psd_rms``
-    successor steps linked to that psd step and create a matching
-    ``psd_rms_M`` job for the same (station, day) if one does not already
-    exist.
+    The job lineage is the psd step name (``"psd_1"``): where
+    :func:`~msnoise.s21_psd_compute_rms.main` reads the NC files. Called by
+    ``msnoise new-jobs --after psd``; batched.
 
-    The job ``lineage`` field is set to the upstream psd step name
-    (e.g. ``"psd_1"``), so that :func:`~msnoise.s21_psd_compute_rms.main`
-    knows where to look for NC files.
-
-    Called via ``msnoise new-jobs --after psd``.
-
-    Performance: fully batched — no per-job DB round-trips.
-
-    :returns: Number of jobs created.
+    :returns: number of jobs created.
     """
     Job = _Job
     WorkflowStep = _WorkflowStep

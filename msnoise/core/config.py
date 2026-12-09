@@ -1119,23 +1119,13 @@ def get_params(session):
 
 
 def lineage_to_plot_tag(lineage_names):
-    """Convert a list of step names to a compact plot filename tag.
+    """Compact plot filename tag of a lineage: each step abbreviated
+    (:data:`_STEP_ABBREVS`) with its set number, joined with ``-``::
 
-    Each step is abbreviated using :data:`_STEP_ABBREVS` and the set number is
-    appended.  Steps are joined with ``-``.
-
-    Examples::
-
-        lineage_to_plot_tag(["preprocess_1","cc_1","filter_1","stack_1"])
+        lineage_to_plot_tag(["preprocess_1", "cc_1", "filter_1", "stack_1"])
         # → "pre1-cc1-f1-stk1"
 
-        lineage_to_plot_tag(["preprocess_1","cc_1","filter_1","stack_1",
-                              "refstack_1","mwcs_1","mwcs_dtt_1","mwcs_dtt_dvv_1"])
-        # → "pre1-cc1-f1-stk1-ref1-mwcs1-dtt1-dvv1"
-
-    :param lineage_names: List of step name strings from
-        :attr:`MSNoiseResult.lineage_names`.
-    :returns: Hyphen-joined abbreviated tag string.
+    :param lineage_names: step names (:attr:`MSNoiseResult.lineage_names`).
     """
     parts = []
     for step in lineage_names:
