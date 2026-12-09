@@ -152,7 +152,7 @@
            <div itemprop="articleBody">
              
   <section id="rolling-references-from-relative-measurements-to-dv-v">
-<span id="rolling-reference"></span><span id="module-msnoise.core.dvv_reconstruct"></span><h1>Rolling references: from relative measurements to dv/v<a class="headerlink" href="#rolling-references-from-relative-measurements-to-dv-v" title="Link to this heading"></a></h1>
+<span id="rolling-reference"></span><span id="module-msnoise.guide.dvv_reconstruct"></span><h1>Rolling references: from relative measurements to dv/v<a class="headerlink" href="#rolling-references-from-relative-measurements-to-dv-v" title="Link to this heading"></a></h1>
 <p>The reference stack can be fixed (<code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code> are
 dates) or rolling (negative integers, e.g. <code class="docutils literal notranslate"><span class="pre">-10</span></code>/<code class="docutils literal notranslate"><span class="pre">-6</span></code> windows, or
 negative time spans, e.g. <code class="docutils literal notranslate"><span class="pre">-10D</span></code>/<code class="docutils literal notranslate"><span class="pre">-6D</span></code>; then the operator below averages
@@ -339,6 +339,7 @@ noise and smoothing, deconvolution, and the waveform-level check.</p>
 <li><p><a class="reference internal" href="#msnoise.core.dvv_reconstruct.rolling_ref_operator" title="msnoise.core.dvv_reconstruct.rolling_ref_operator"><code class="xref py py-func docutils literal notranslate"><span class="pre">rolling_ref_operator()</span></code></a>, <a class="reference internal" href="#msnoise.core.dvv_reconstruct.moving_stack_operator" title="msnoise.core.dvv_reconstruct.moving_stack_operator"><code class="xref py py-func docutils literal notranslate"><span class="pre">moving_stack_operator()</span></code></a> — the operators.</p></li>
 </ul>
 </section>
+<p id="module-msnoise.core.dvv_reconstruct">Reconstruct dv/v series from rolling-reference measurements (guide: <a class="reference internal" href="#rolling-reference"><span class="std std-ref">Rolling references: from relative measurements to dv/v</span></a>).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.rolling_ref_operator">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">rolling_ref_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_begin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.rolling_ref_operator" title="Link to this definition"></a></dt>
@@ -464,7 +465,7 @@ end day included in full.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 10:13.
+      <span class="lastupdated">Last updated on 2026-12-09 11:06.
       </span></p>
   </div>
 

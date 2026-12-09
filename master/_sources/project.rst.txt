@@ -4,6 +4,8 @@
 Unified project access (MSNoiseProject)
 ***************************************
 
+.. automodule:: msnoise.guide.project
+
 .. automodule:: msnoise.project
    :members:
 

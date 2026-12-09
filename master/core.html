@@ -99,18 +99,18 @@
 <li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Core modules</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.db">Database and connection</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.config">Configuration and parameters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.workflow">Workflow and jobs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.log">Logging and progress</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.io">I/O</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.signal">Signal processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_config">Configuration and parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_workflow">Workflow and jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_log">Logging and progress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_io">I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_signal">Signal processing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.compute">Computation (CC / MWCS / WCT)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#preprocessing">Preprocessing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.stations">Stations and data sources</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.fdsn">FDSN and EIDA data access</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.rotation">Rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.flowchart">Flow charts</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.core.project_io">Project archive I/O</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_stations">Stations and data sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_fdsn">FDSN and EIDA data access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_rotation">Rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_flowchart">Flow charts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.project_io">Project archive I/O</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#benchmarks-and-synthetics-msnoise-demo">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
 </ul>
 </li>
@@ -246,8 +246,8 @@ db.ini</p>
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.config">
-<span id="configuration-and-parameters"></span><h2>Configuration and parameters<a class="headerlink" href="#module-msnoise.core.config" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.api_config">
+<span id="configuration-and-parameters"></span><h2>Configuration and parameters<a class="headerlink" href="#module-msnoise.guide.api_config" title="Link to this heading"></a></h2>
 <p>Configuration: parameter sets, typed values, project YAML.</p>
 <p>Parameters live in the <code class="docutils literal notranslate"><span class="pre">config</span></code> table, one row per (category, set_number,
 name). Defaults, types, choices and help come from
@@ -268,6 +268,7 @@ scopes and jobs; result files stay).</p></li>
 defaults, the workflow <code class="docutils literal notranslate"><span class="pre">after:</span></code>/<code class="docutils literal notranslate"><span class="pre">via:</span></code> links, stations, data sources).</p></li>
 <li><p>plot names: <a class="reference internal" href="#msnoise.core.config.lineage_to_plot_tag" title="msnoise.core.config.lineage_to_plot_tag"><code class="xref py py-func docutils literal notranslate"><span class="pre">lineage_to_plot_tag()</span></code></a>, <a class="reference internal" href="#msnoise.core.config.build_plot_outfile" title="msnoise.core.config.build_plot_outfile"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_plot_outfile()</span></code></a>.</p></li>
 </ul>
+<p id="module-msnoise.core.config">Configuration: parameter sets, typed values, project YAML.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.config.build_plot_outfile">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">build_plot_outfile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">outfile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage_names</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.build_plot_outfile" title="Link to this definition"></a></dt>
@@ -517,7 +518,7 @@ number, or bare name that is not a global parameter).</p>
 (entry point <code class="docutils literal notranslate"><span class="pre">&lt;plugin&gt;Config</span></code>, <a class="reference internal" href="plugins.html"><span class="doc">Extending MSNoise with plugins</span></a>).</p>
 </dd></dl>
 
-<p id="module-msnoise.params">Parameters of a lineage: <code class="docutils literal notranslate"><span class="pre">params.&lt;category&gt;.&lt;name&gt;</span></code>.</p>
+<p id="module-msnoise.guide.api_params">Parameters of a lineage: <code class="docutils literal notranslate"><span class="pre">params.&lt;category&gt;.&lt;name&gt;</span></code>.</p>
 <p><a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a> holds the parameters of every step of a
 <a class="reference internal" href="glossary.html#term-lineage"><span class="xref std std-term">lineage</span></a>, one namespace per category, so names shared by categories
 (<code class="docutils literal notranslate"><span class="pre">freqmin</span></code> in <code class="docutils literal notranslate"><span class="pre">filter</span></code> and in <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>) never collide. Workers receive one
@@ -538,6 +539,7 @@ per batch (<code class="docutils literal notranslate"><span class="pre">batch[&q
 </div>
 <p>Every name is a parameter of <a class="reference internal" href="config_reference.html#config-reference"><span class="std std-ref">Configuration parameter reference</span></a>
 (<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_minlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_minlag</span></code></a> …).</p>
+<p id="module-msnoise.params">Layered parameters of a lineage (MSNoiseParams).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.params.MSNoiseParams">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.params.</span></span><span class="sig-name descname"><span class="pre">MSNoiseParams</span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams" title="Link to this definition"></a></dt>
@@ -642,8 +644,8 @@ the <code class="docutils literal notranslate"><span class="pre">msnoise_params<
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.workflow">
-<span id="workflow-and-jobs"></span><h2>Workflow and jobs<a class="headerlink" href="#module-msnoise.core.workflow" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.api_workflow">
+<span id="workflow-and-jobs"></span><h2>Workflow and jobs<a class="headerlink" href="#module-msnoise.guide.api_workflow" title="Link to this heading"></a></h2>
 <p>Workflow graph, jobs and lineages: how MSNoise decides what to compute.</p>
 <section id="concepts">
 <h3>Concepts<a class="headerlink" href="#concepts" title="Link to this heading"></a></h3>
@@ -687,6 +689,7 @@ ARCHITECTURE.md). <a class="reference internal" href="#msnoise.core.workflow.res
 <a class="reference internal" href="#msnoise.core.workflow.build_movstack_datelist" title="msnoise.core.workflow.build_movstack_datelist"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_movstack_datelist()</span></code></a></p></li>
 </ul>
 </section>
+<p id="module-msnoise.core.workflow">Workflow graph, jobs and lineages.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.resilient_worker">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">resilient_worker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.resilient_worker" title="Link to this definition"></a></dt>
@@ -1395,8 +1398,8 @@ steps without a command are left out. Nothing is run here
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.log">
-<span id="logging-and-progress"></span><h2>Logging and progress<a class="headerlink" href="#module-msnoise.core.log" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.api_log">
+<span id="logging-and-progress"></span><h2>Logging and progress<a class="headerlink" href="#module-msnoise.guide.api_log" title="Link to this heading"></a></h2>
 <p>Logging of the MSNoise commands and workers.</p>
 <p>One handler per process, on the <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> logger (standard
 <a class="reference external" href="https://docs.python.org/2.7/library/logging.html#module-logging" title="(in Python v2.7)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">logging</span></code></a>): every <code class="docutils literal notranslate"><span class="pre">msnoise.*</span></code> logger, including those of the core
@@ -1413,6 +1416,7 @@ only returns a logger.</p>
 worker. Levels: INFO for the start and end of a step, one line per batch of
 jobs and the results written; DEBUG for the job bookkeeping and details;
 TRACE (5, below DEBUG) for per-window lines.</p>
+<p id="module-msnoise.core.log">Logging of the commands and workers.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.log.setup">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.log.</span></span><span class="sig-name descname"><span class="pre">setup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'INFO'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.log.setup" title="Link to this definition"></a></dt>
@@ -1466,7 +1470,7 @@ was counted, e.g. scan-archive).</p>
 <dd><p>Count <em>n</em> jobs marked Failed by this process.</p>
 </dd></dl>
 
-<p id="module-msnoise.core.progress">Progress of a run, read from the job table.</p>
+<p id="module-msnoise.guide.api_progress">Progress of a run, read from the job table.</p>
 <p>The workers never draw anything: every job is a row of the <code class="docutils literal notranslate"><span class="pre">jobs</span></code> table
 with a flag (<code class="docutils literal notranslate"><span class="pre">T</span></code> to do, <code class="docutils literal notranslate"><span class="pre">I</span></code> in progress, <code class="docutils literal notranslate"><span class="pre">D</span></code> done, <code class="docutils literal notranslate"><span class="pre">F</span></code> failed), so
 the progress of any step, of any number of workers on any number of
@@ -1483,6 +1487,7 @@ by every step command (<code class="docutils literal notranslate"><span class="p
 are printed above the bars. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">watch</span></code> follows the workers of a
 project from another terminal. <code class="docutils literal notranslate"><span class="pre">--no-progress</span></code>, <code class="docutils literal notranslate"><span class="pre">-v</span></code> or
 <code class="docutils literal notranslate"><span class="pre">MSNOISE_PROGRESS=0</span></code> print the log lines as before.</p>
+<p id="module-msnoise.core.progress">Progress bars of a run, read from the job table.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.progress.snapshot">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.progress.</span></span><span class="sig-name descname"><span class="pre">snapshot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.snapshot" title="Link to this definition"></a></dt>
@@ -1586,8 +1591,8 @@ bars, everything stays in the file.</p>
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.io">
-<span id="i-o"></span><h2>I/O<a class="headerlink" href="#module-msnoise.core.io" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.api_io">
+<span id="i-o"></span><h2>I/O<a class="headerlink" href="#module-msnoise.guide.api_io" title="Link to this heading"></a></h2>
 <p>Reading and writing results (NetCDF via xarray).</p>
 <p>Every result is a NetCDF file under <code class="docutils literal notranslate"><span class="pre">OUTPUT/&lt;lineage&gt;/_output/</span></code>, named
 by moving stack, component and pair:</p>
@@ -1611,6 +1616,7 @@ stretching (<a class="reference internal" href="#msnoise.core.io.xr_save_stretch
 by the <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> steps), <a class="reference internal" href="#msnoise.core.io.xr_save_dvv_agg" title="msnoise.core.io.xr_save_dvv_agg"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_dvv_agg()</span></code></a>, <a class="reference internal" href="#msnoise.core.io.xr_get_dvv_agg" title="msnoise.core.io.xr_get_dvv_agg"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_get_dvv_agg()</span></code></a></p></li>
 <li><p>PSD: <a class="reference internal" href="#msnoise.core.io.xr_save_psd" title="msnoise.core.io.xr_save_psd"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_psd()</span></code></a>, <a class="reference internal" href="#msnoise.core.io.xr_load_psd" title="msnoise.core.io.xr_load_psd"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_load_psd()</span></code></a>, <a class="reference internal" href="#msnoise.core.io.xr_save_rms" title="msnoise.core.io.xr_save_rms"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_rms()</span></code></a></p></li>
 </ul>
+<p id="module-msnoise.core.io">Reading and writing results (NetCDF via xarray).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.aggregate_dvv_pairs">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">aggregate_dvv_pairs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent_lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent_step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent_category</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pairs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dataset</span></span></span><a class="headerlink" href="#msnoise.core.io.aggregate_dvv_pairs" title="Link to this definition"></a></dt>
@@ -1680,22 +1686,14 @@ pipeline.  Output lives at:</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_get_ccf">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_get_ccf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_get_ccf" title="Link to this definition"></a></dt>
-<dd><p>Load CCF results from a NetCDF file.</p>
+<dd><p>Moving-stack CCFs of one pair: <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code>
+<code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis)</span></code>, lazily memory-mapped (the writer, s04, is another
+step, so the lazy handle is safe).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code> with dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis)</span></code>, lazily
-memory-mapped.  Call <code class="docutils literal notranslate"><span class="pre">.load()</span></code> or <code class="docutils literal notranslate"><span class="pre">.values</span></code> when you need numpy.</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>FileNotFoundError</strong> – if the NetCDF file does not exist.</p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>FileNotFoundError</strong> – if the NetCDF file does not exist.</p>
 </dd>
 </dl>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p><code class="docutils literal notranslate"><span class="pre">xr_get_ccf</span></code> (readers: s05/s08/s10) and <code class="docutils literal notranslate"><span class="pre">xr_save_ccf</span></code> (writer: s04)
-operate on strictly disjoint workflow steps — the file is never read and
-written concurrently, so keeping the handle lazy is safe.</p>
-</div>
 </dd></dl>
 
 <dl class="py function">
@@ -1729,14 +1727,10 @@ written concurrently, so keeping the handle lazy is safe.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_get_dtt">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_get_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_get_dtt" title="Link to this definition"></a></dt>
-<dd><p>Load DTT results from a NetCDF file.</p>
+<dd><p>MWCS dt/t results of one pair (<code class="docutils literal notranslate"><span class="pre">DTT</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">keys)</span></code>).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">DTT</span></code> variable and
-dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">keys)</span></code>.</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>FileNotFoundError</strong> – if the NetCDF file does not exist.</p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>FileNotFoundError</strong> – if the NetCDF file does not exist.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1773,14 +1767,10 @@ variables <code class="docutils literal notranslate"><span class="pre">dvv</span
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_get_mwcs">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_get_mwcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_get_mwcs" title="Link to this definition"></a></dt>
-<dd><p>Load MWCS results from a NetCDF file.</p>
+<dd><p>MWCS results of one pair (<code class="docutils literal notranslate"><span class="pre">MWCS</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis,</span> <span class="pre">keys)</span></code>).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">MWCS</span></code> variable and
-dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis,</span> <span class="pre">keys)</span></code>.</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>FileNotFoundError</strong> – if the NetCDF file does not exist.</p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>FileNotFoundError</strong> – if the NetCDF file does not exist.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1808,10 +1798,7 @@ code).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_get_wct_dtt">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_get_wct_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_get_wct_dtt" title="Link to this definition"></a></dt>
-<dd><p>Load per-pair WCT dt/t results from a NetCDF file.</p>
-<p>Returns an <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with variables <code class="docutils literal notranslate"><span class="pre">DTT</span></code>, <code class="docutils literal notranslate"><span class="pre">ERR</span></code>,
-<code class="docutils literal notranslate"><span class="pre">COH</span></code> each of shape <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">frequency)</span></code>, as written by
-<a class="reference internal" href="#msnoise.core.io.xr_save_wct_dtt" title="msnoise.core.io.xr_save_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_wct_dtt()</span></code></a>.</p>
+<dd><p>WCT dt/t results of one pair (<code class="docutils literal notranslate"><span class="pre">DTT</span></code>, <code class="docutils literal notranslate"><span class="pre">ERR</span></code>, <code class="docutils literal notranslate"><span class="pre">COH</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>FileNotFoundError</strong> – if the NetCDF file does not exist.</p>
@@ -1871,18 +1858,12 @@ stacks (<code class="docutils literal notranslate"><span class="pre">_output/dai
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_load_wct">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_load_wct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_load_wct" title="Link to this definition"></a></dt>
-<dd><p>Load WCT results from a NetCDF file.</p>
+<dd><p>WCT results of one pair (<code class="docutils literal notranslate"><span class="pre">WXamp</span></code>, <code class="docutils literal notranslate"><span class="pre">Wcoh</span></code>, <code class="docutils literal notranslate"><span class="pre">WXdt</span></code>).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with variables <code class="docutils literal notranslate"><span class="pre">WXamp</span></code>, <code class="docutils literal notranslate"><span class="pre">Wcoh</span></code>,
-<code class="docutils literal notranslate"><span class="pre">WXdt</span></code> and dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">freqs,</span> <span class="pre">taxis)</span></code>.</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>FileNotFoundError</strong> – if the NetCDF file does not exist.</p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>FileNotFoundError</strong> – if the NetCDF file does not exist.</p>
 </dd>
 </dl>
-<p>Pure read — <a class="reference internal" href="#msnoise.core.io.xr_save_wct_dtt" title="msnoise.core.io.xr_save_wct_dtt"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_wct_dtt()</span></code></a> writes to a different path, so
-keeping this handle lazy is safe.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1897,7 +1878,7 @@ replaced).</p>
 <dd class="field-odd"><p><strong>new</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis)</span></code> named <code class="docutils literal notranslate"><span class="pre">CCF</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>the merged DataArray (<code class="docutils literal notranslate"><span class="pre">None</span></code> with <code class="docutils literal notranslate"><span class="pre">overwrite</span></code>).</p>
+<dd class="field-even"><p>the merged data (<code class="docutils literal notranslate"><span class="pre">None</span></code> with <code class="docutils literal notranslate"><span class="pre">overwrite</span></code>).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1948,13 +1929,8 @@ owns exactly one day.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_save_dtt">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_save_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_save_dtt" title="Link to this definition"></a></dt>
-<dd><p>Save DTT results to a NetCDF file.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>dataset</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">DTT</span></code> variable and
-dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">keys)</span></code>, as built by <a class="reference internal" href="workflow_dvv/008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s06_compute_mwcs_dtt</span></code></a>.</p>
-</dd>
-</dl>
+<dd><p>Merge MWCS dt/t results (<code class="docutils literal notranslate"><span class="pre">DTT</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">keys)</span></code>, from
+<a class="reference internal" href="workflow_dvv/008_compute_dtt.html#module-msnoise.s06_compute_mwcs_dtt" title="msnoise.s06_compute_mwcs_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s06_compute_mwcs_dtt</span></code></a>) into the pair’s file.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1992,14 +1968,8 @@ variables <code class="docutils literal notranslate"><span class="pre">dvv</span
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_save_mwcs">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_save_mwcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_save_mwcs" title="Link to this definition"></a></dt>
-<dd><p>Save MWCS results to a NetCDF file.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>dataset</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">MWCS</span></code> variable and
-dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis,</span> <span class="pre">keys)</span></code>, as built by
-<a class="reference internal" href="workflow_dvv/007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s05_compute_mwcs</span></code></a>.</p>
-</dd>
-</dl>
+<dd><p>Merge MWCS results (<code class="docutils literal notranslate"><span class="pre">MWCS</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis,</span> <span class="pre">keys)</span></code>, from
+<a class="reference internal" href="workflow_dvv/007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s05_compute_mwcs</span></code></a>) into the pair’s file.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -2041,49 +2011,30 @@ times already in the file are replaced, new ones added.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_save_stretching">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_save_stretching</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_save_stretching" title="Link to this definition"></a></dt>
-<dd><p>Save per-pair stretching results to a NetCDF file.</p>
-<p>Path layout:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">root</span><span class="o">&gt;/&lt;</span><span class="n">lineage</span><span class="o">&gt;/&lt;</span><span class="n">step_name</span><span class="o">&gt;/</span><span class="n">_output</span><span class="o">/&lt;</span><span class="n">mov_stack</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">mov_stack</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">&gt;/&lt;</span><span class="n">components</span><span class="o">&gt;/&lt;</span><span class="n">sta1</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">sta2</span><span class="o">&gt;.</span><span class="n">nc</span>
-</pre></div>
-</div>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>dataset</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">STR</span></code> variable and
-dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">keys)</span></code> where keys = <code class="docutils literal notranslate"><span class="pre">['Delta',</span> <span class="pre">'Coeff',</span> <span class="pre">'Error']</span></code>,
-as built by <a class="reference internal" href="workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s10_stretching</span></code></a>.</p>
-</dd>
-</dl>
+<dd><p>Merge stretching results (<code class="docutils literal notranslate"><span class="pre">STR</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">keys)</span></code>, keys <code class="docutils literal notranslate"><span class="pre">Delta</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Coeff</span></code>, <code class="docutils literal notranslate"><span class="pre">Error</span></code>, from <a class="reference internal" href="workflow_dvv/011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s10_stretching</span></code></a>) into the
+pair’s file.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_save_wct">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_save_wct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_save_wct" title="Link to this definition"></a></dt>
-<dd><p>Save WCT results to a NetCDF file.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>dataset</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with variables <code class="docutils literal notranslate"><span class="pre">WXamp</span></code>,
-<code class="docutils literal notranslate"><span class="pre">Wcoh</span></code>, <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> and dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">freqs,</span> <span class="pre">taxis)</span></code>, as built by
-<a class="reference internal" href="workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s08_compute_wct</span></code></a>.</p>
-</dd>
-</dl>
+<dd><p>Merge WCT results (<code class="docutils literal notranslate"><span class="pre">WXamp</span></code>, <code class="docutils literal notranslate"><span class="pre">Wcoh</span></code>, <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">freqs,</span>
+<span class="pre">taxis)</span></code>, from <a class="reference internal" href="workflow_dvv/010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s08_compute_wct</span></code></a>) into the pair’s file.
+(It was overwritten: a batch of new days dropped the earlier ones.)</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_save_wct_dtt">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_save_wct_dtt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_save_wct_dtt" title="Link to this definition"></a></dt>
-<dd><p>Save WCT-DTT results to a NetCDF file.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>dataset</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with variables <code class="docutils literal notranslate"><span class="pre">DTT</span></code>, <code class="docutils literal notranslate"><span class="pre">ERR</span></code>,
-<code class="docutils literal notranslate"><span class="pre">COH</span></code> and dims <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">frequency)</span></code>, as built by
-<a class="reference internal" href="workflow_dvv/010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s09_compute_wct_dtt</span></code></a>.</p>
-</dd>
-</dl>
+<dd><p>Merge WCT dt/t results (<code class="docutils literal notranslate"><span class="pre">DTT</span></code>, <code class="docutils literal notranslate"><span class="pre">ERR</span></code>, <code class="docutils literal notranslate"><span class="pre">COH</span></code> <code class="docutils literal notranslate"><span class="pre">(times,</span>
+<span class="pre">frequency)</span></code>, from <a class="reference internal" href="workflow_dvv/010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">s09_compute_wct_dtt</span></code></a>) into the pair’s
+file.</p>
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.signal">
-<span id="signal-processing"></span><h2>Signal processing<a class="headerlink" href="#module-msnoise.core.signal" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.api_signal">
+<span id="signal-processing"></span><h2>Signal processing<a class="headerlink" href="#module-msnoise.guide.api_signal" title="Link to this heading"></a></h2>
 <p>Signal processing used by the workers: stacking, gaps, wavelets, PSD.</p>
 <ul class="simple">
 <li><p>stacking: <a class="reference internal" href="#msnoise.core.signal.stack" title="msnoise.core.signal.stack"><code class="xref py py-func docutils literal notranslate"><span class="pre">stack()</span></code></a> (linear, phase-weighted <code class="docutils literal notranslate"><span class="pre">pws</span></code>, time-frequency
@@ -2099,6 +2050,7 @@ as built by <a class="reference internal" href="workflow_dvv/011_compute_stretch
 <li><p>PSD RMS: <a class="reference internal" href="#msnoise.core.signal.psd_rms" title="msnoise.core.signal.psd_rms"><code class="xref py py-func docutils literal notranslate"><span class="pre">psd_rms()</span></code></a>, <a class="reference internal" href="#msnoise.core.signal.psd_df_rms" title="msnoise.core.signal.psd_df_rms"><code class="xref py py-func docutils literal notranslate"><span class="pre">psd_df_rms()</span></code></a></p></li>
 </ul>
 <p>The cross-correlation itself and MWCS are in <a class="reference internal" href="#module-msnoise.core.compute" title="msnoise.core.compute"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.compute</span></code></a>.</p>
+<p id="module-msnoise.core.signal">Signal processing: stacking, whitening, WCT, PSD RMS.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.check_and_phase_shift">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">check_and_phase_shift</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trace</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pad_seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.check_and_phase_shift" title="Link to this definition"></a></dt>
@@ -2917,8 +2869,8 @@ components <em>comps</em> (<code class="docutils literal notranslate"><span clas
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.stations">
-<span id="stations-and-data-sources"></span><h2>Stations and data sources<a class="headerlink" href="#module-msnoise.core.stations" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.api_stations">
+<span id="stations-and-data-sources"></span><h2>Stations and data sources<a class="headerlink" href="#module-msnoise.guide.api_stations" title="Link to this heading"></a></h2>
 <p>Stations, data sources and the data-availability table.</p>
 <ul class="simple">
 <li><p>stations: <a class="reference internal" href="#msnoise.core.stations.get_stations" title="msnoise.core.stations.get_stations"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_stations()</span></code></a>, <a class="reference internal" href="#msnoise.core.stations.update_station" title="msnoise.core.stations.update_station"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_station()</span></code></a>,
@@ -2935,6 +2887,7 @@ archive (SDS or another structure) or an FDSN/EIDA service.
 <a class="reference internal" href="#msnoise.core.stations.get_new_files" title="msnoise.core.stations.get_new_files"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_new_files()</span></code></a>, <a class="reference internal" href="#msnoise.core.stations.mark_data_availability" title="msnoise.core.stations.mark_data_availability"><code class="xref py py-func docutils literal notranslate"><span class="pre">mark_data_availability()</span></code></a></p></li>
 <li><p>reading: <a class="reference internal" href="#msnoise.core.stations.read_waveforms_from_availability" title="msnoise.core.stations.read_waveforms_from_availability"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_waveforms_from_availability()</span></code></a>, <a class="reference internal" href="#msnoise.core.stations.get_waveform_path" title="msnoise.core.stations.get_waveform_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_waveform_path()</span></code></a></p></li>
 </ul>
+<p id="module-msnoise.core.stations">Stations, data sources and data availability.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="msnoise.core.stations.ARCHIVE_STRUCTURES">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">ARCHIVE_STRUCTURES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'BUD':</span> <span class="pre">'NET/STA/STA.NET.LOC.CHAN.YEAR.DAY',</span> <span class="pre">'IDDS':</span> <span class="pre">'YEAR/NET/STA/CHAN.TYPE/DAY/NET.STA.LOC.CHAN.TYPE.YEAR.DAY.HOUR',</span> <span class="pre">'PDF':</span> <span class="pre">'YEAR/STA/CHAN.TYPE/NET.STA.LOC.CHAN.TYPE.YEAR.DAY',</span> <span class="pre">'SDS':</span> <span class="pre">'YEAR/NET/STA/CHAN.TYPE/NET.STA.LOC.CHAN.TYPE.YEAR.DAY'}</span></span><a class="headerlink" href="#msnoise.core.stations.ARCHIVE_STRUCTURES" title="Link to this definition"></a></dt>
@@ -3377,8 +3330,8 @@ directory must export a <code class="docutils literal notranslate"><span class="
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.fdsn">
-<span id="fdsn-and-eida-data-access"></span><h2>FDSN and EIDA data access<a class="headerlink" href="#module-msnoise.core.fdsn" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.api_fdsn">
+<span id="fdsn-and-eida-data-access"></span><h2>FDSN and EIDA data access<a class="headerlink" href="#module-msnoise.guide.api_fdsn" title="Link to this heading"></a></h2>
 <p>FDSN/EIDA waveform fetching and bulk SDS download for MSNoise.</p>
 <p>This module is the <strong>only</strong> place in MSNoise that makes network calls to
 external data services.  It provides two distinct modes of data access:</p>
@@ -3393,16 +3346,16 @@ to fetch all waveforms for the full project date range in one call,
 routing them into a day-aligned local SDS archive.  Station gating is
 done server-side via an ObsPy
 <code class="xref py py-class docutils literal notranslate"><span class="pre">Inventory</span></code> built from the MSNoise station
-table — avoiding any NSLC cartesian blowup.  After bulk download,
-run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan-archive</span></code> to populate data availability before
-starting the pipeline.</p>
+table — avoiding any NSLC cartesian blowup. The stations left on a remote
+source are then pointed to the archive (a local data source is added if
+none has that path).</p>
 </dd>
 </dl>
 <p>Typical bulk-download sequence:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">msnoise</span> <span class="n">db</span> <span class="n">init</span> <span class="o">--</span><span class="n">from</span><span class="o">-</span><span class="n">yaml</span> <span class="n">project</span><span class="o">.</span><span class="n">yaml</span>
 <span class="n">msnoise</span> <span class="n">utils</span> <span class="n">import</span><span class="o">-</span><span class="n">stationxml</span> <span class="n">https</span><span class="p">:</span><span class="o">//...</span>   <span class="c1"># populates locs/chans</span>
 <span class="n">msnoise</span> <span class="n">utils</span> <span class="n">download</span>                        <span class="c1"># calls mass_download()</span>
-<span class="n">msnoise</span> <span class="n">scan</span><span class="o">-</span><span class="n">archive</span> <span class="o">--</span><span class="n">init</span>
+<span class="n">msnoise</span> <span class="n">scan</span><span class="o">-</span><span class="n">archive</span> <span class="o">--</span><span class="n">init</span> <span class="o">&amp;&amp;</span> <span class="n">msnoise</span> <span class="n">new</span><span class="o">-</span><span class="n">jobs</span> <span class="o">--</span><span class="n">init</span>
 <span class="n">msnoise</span> <span class="n">utils</span> <span class="n">run</span><span class="o">-</span><span class="n">workflow</span>
 </pre></div>
 </div>
@@ -3413,6 +3366,7 @@ starting the pipeline.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">./SDS</span></code> (with a warning).</p></li>
 </ol>
 <p>StationXML files are written to <code class="docutils literal notranslate"><span class="pre">&lt;sds_root&gt;/../stationxml/</span></code> and never</p>
+<p id="module-msnoise.core.fdsn">FDSN/EIDA fetching and bulk SDS download.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.fdsn.build_client">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">build_client</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.build_client" title="Link to this definition"></a></dt>
@@ -3570,8 +3524,8 @@ the client, and retry.</p>
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.rotation">
-<span id="rotation"></span><h2>Rotation<a class="headerlink" href="#module-msnoise.core.rotation" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.api_rotation">
+<span id="rotation"></span><h2>Rotation<a class="headerlink" href="#module-msnoise.guide.api_rotation" title="Link to this heading"></a></h2>
 <p>Rotation of the 3x3 cross-correlation tensor into R/T coordinates.</p>
 <p>Cross-correlation is bilinear in the two traces and stacking is linear, so
 rotating the <em>stacked</em> CCF tensor is equivalent to rotating the traces
@@ -3594,6 +3548,7 @@ Lin <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lin200
 </aside>
 </aside>
 </div>
+<p id="module-msnoise.core.rotation">Rotation of the cross-correlation tensor into R/T.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.rotation.rotation_matrix">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.rotation.</span></span><span class="sig-name descname"><span class="pre">rotation_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">azimuth_deg</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.rotation.rotation_matrix" title="Link to this definition"></a></dt>
@@ -3659,8 +3614,8 @@ all nine, so the rotated tensor combines the same time spans.</p>
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.flowchart">
-<span id="flow-charts"></span><h2>Flow charts<a class="headerlink" href="#module-msnoise.core.flowchart" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.api_flowchart">
+<span id="flow-charts"></span><h2>Flow charts<a class="headerlink" href="#module-msnoise.guide.api_flowchart" title="Link to this heading"></a></h2>
 <p>Flow charts of the workflow steps, drawn from <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code.</p>
 <p>The documentation of each step shows how its worker runs. The chart is not
 drawn by hand: short comments in the code mark the boxes, and the Python
@@ -3686,6 +3641,7 @@ deeper functions in a chart of their own).</p>
 sequence. <code class="docutils literal notranslate"><span class="pre">continue</span></code>, <code class="docutils literal notranslate"><span class="pre">break</span></code> and <code class="docutils literal notranslate"><span class="pre">return</span></code> are followed only in the
 branches of a marked decision or loop.</p>
 <p>In the documentation: <code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">msnoise-flow::</span> <span class="pre">msnoise.s02_preprocessing.main</span></code>.</p>
+<p id="module-msnoise.core.flowchart">Flow charts of the steps, drawn from <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.flowchart.flow_dot">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.flowchart.</span></span><span class="sig-name descname"><span class="pre">flow_dot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qualname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.flowchart.flow_dot" title="Link to this definition"></a></dt>
@@ -3693,8 +3649,8 @@ branches of a marked decision or loop.</p>
 </dd></dl>
 
 </section>
-<section id="module-msnoise.core.project_io">
-<span id="project-archive-i-o"></span><h2>Project archive I/O<a class="headerlink" href="#module-msnoise.core.project_io" title="Link to this heading"></a></h2>
+<section id="module-msnoise.guide.project_io">
+<span id="project-archive-i-o"></span><h2>Project archive I/O<a class="headerlink" href="#module-msnoise.guide.project_io" title="Link to this heading"></a></h2>
 <p>Low-level I/O helpers for MSNoise project archives.</p>
 <p>A <em>project archive</em> is a <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> file containing a full MSNoise project
 at a given pipeline level (preprocess / cc / stack / dvv …).  It is distinct
@@ -3754,6 +3710,7 @@ OUTPUT/&lt;lineage&gt;/_output/...   ← outputs of the level's steps
 </pre></div>
 </div>
 </section>
+<p id="module-msnoise.core.project_io">Export and import a project’s configuration and results.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.project_io.extract_archive">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.project_io.</span></span><span class="sig-name descname"><span class="pre">extract_archive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dest</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="headerlink" href="#msnoise.core.project_io.extract_archive" title="Link to this definition"></a></dt>
@@ -3990,7 +3947,7 @@ their <code class="docutils literal notranslate"><span class="pre">_output/</spa
 </div>
 </dd></dl>
 
-<p id="module-msnoise.demo.synth">Synthetics with ground truth.</p>
+<p id="module-msnoise.guide.api_demo_synth">Synthetics with ground truth.</p>
 <p>Everything is seeded (<code class="docutils literal notranslate"><span class="pre">seed</span></code> or <code class="docutils literal notranslate"><span class="pre">rng</span></code> arguments) so that a notebook, a
 test or a user gets the same numbers. dv/v values are in <strong>percent</strong>.</p>
 <section id="building-blocks">
@@ -4024,6 +3981,7 @@ spectrum changes: the whole workflow can be checked against the truth.</p></li>
 <li><p><a class="reference internal" href="#msnoise.demo.synth.write_sds" title="msnoise.demo.synth.write_sds"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_sds()</span></code></a> — write records as an SDS archive.</p></li>
 </ul>
 </section>
+<p id="module-msnoise.demo.synth">Synthetic CCFs, scenarios and records.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.demo.synth.lag_axis">
 <span class="sig-prename descclassname"><span class="pre">msnoise.demo.synth.</span></span><span class="sig-name descname"><span class="pre">lag_axis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">maxlag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">120.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.demo.synth.lag_axis" title="Link to this definition"></a></dt>
@@ -4191,7 +4149,7 @@ reverse), <code class="docutils literal notranslate"><span class="pre">dvv</span
 channel and day: <code class="docutils literal notranslate"><span class="pre">YEAR/NET/STA/CHAN.D/NET.STA.LOC.CHAN.D.YEAR.JDAY</span></code>).</p>
 </dd></dl>
 
-<p id="module-msnoise.demo.dvv">dv/v of one current trace against a reference, with each MSNoise method.</p>
+<p id="module-msnoise.guide.api_demo_dvv">dv/v of one current trace against a reference, with each MSNoise method.</p>
 <p>Thin wrappers around the kernels of the workflow steps, with the MSNoise
 default parameters unless given, to compare methods on the same input
 (benchmark notebooks). Each returns dv/v in <strong>percent</strong>.</p>
@@ -4206,6 +4164,7 @@ aggregation step with <code class="docutils literal notranslate"><span class="pr
 single-station pair (window from <code class="docutils literal notranslate"><span class="pre">*_ac_minlag</span></code>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">whiten=True</span></code> whitens both traces first, as <code class="docutils literal notranslate"><span class="pre">*_whiten=Y</span></code> does in the
 steps (<a class="reference internal" href="#msnoise.core.signal.whiten_ccf" title="msnoise.core.signal.whiten_ccf"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.whiten_ccf()</span></code></a>, band = method band).</p>
+<p id="module-msnoise.demo.dvv">dv/v kernels of the benchmarks.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.demo.dvv.mwcs">
 <span class="sig-prename descclassname"><span class="pre">msnoise.demo.dvv.</span></span><span class="sig-name descname"><span class="pre">mwcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cur</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">whiten</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mwcs_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtt_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'m'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.demo.dvv.mwcs" title="Link to this definition"></a></dt>
@@ -4257,7 +4216,7 @@ dv/v measured against an unchanged reference).</p>
 </div>
 </dd></dl>
 
-<p id="module-msnoise.demo.data">MSNoise test datasets and a real cross-correlation shipped with MSNoise.</p>
+<p id="module-msnoise.guide.api_demo_data">MSNoise test datasets and a real cross-correlation shipped with MSNoise.</p>
 <ul>
 <li><p><a class="reference internal" href="#msnoise.demo.data.fetch_testdata" title="msnoise.demo.data.fetch_testdata"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_testdata()</span></code></a> downloads (once, with <code class="docutils literal notranslate"><span class="pre">pooch</span></code>) and returns the
 folder of one of the datasets the test suite uses:</p>
@@ -4276,6 +4235,7 @@ them): real waveforms and spectra to test the dv/v units on.</p></li>
 records used by the tutorials and case studies (SCEDC), into one SDS
 archive shared by all the notebooks.</p></li>
 </ul>
+<p id="module-msnoise.demo.data">Test data and reference CCFs of the benchmarks.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.demo.data.fetch_testdata">
 <span class="sig-prename descclassname"><span class="pre">msnoise.demo.data.</span></span><span class="sig-name descname"><span class="pre">fetch_testdata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'3C'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.demo.data.fetch_testdata" title="Link to this definition"></a></dt>
@@ -4389,7 +4349,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 10:13.
+      <span class="lastupdated">Last updated on 2026-12-09 11:06.
       </span></p>
   </div>
 

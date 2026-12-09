@@ -756,6 +756,12 @@ Running
 - MWCS, MWCS dt/t, WCT, WCT dt/t and stretching: jobs of a pair type
   switched off in the filter (``CC``/``SC``/``AC`` = N) stayed In progress;
   they are now marked Done.
+- WCT (``wct_compute_dtt = N``): each batch overwrote the pair's WCT file,
+  so new days dropped the earlier ones; results are now merged like the
+  other steps.
+- dv/v aggregation: a dt/t file that cannot be read (other than missing)
+  fails the dv/v job instead of leaving the pair out of the average
+  silently.
 - New jobs after a moving stack: a single-pair ``mov_stack`` such as
   ``('10D','1D')`` was read as one day, so too few stack jobs were created
   after new CC results; an unreadable value now raises instead.

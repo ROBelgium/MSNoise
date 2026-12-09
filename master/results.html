@@ -143,8 +143,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="module-msnoise.results">
-<span id="reading-outputs-with-msnoiseresult"></span><span id="msnoise-result"></span><h1>Reading outputs with MSNoiseResult<a class="headerlink" href="#module-msnoise.results" title="Link to this heading"></a></h1>
+  <section id="module-msnoise.guide.results">
+<span id="reading-outputs-with-msnoiseresult"></span><span id="msnoise-result"></span><h1>Reading outputs with MSNoiseResult<a class="headerlink" href="#module-msnoise.guide.results" title="Link to this heading"></a></h1>
 <p>MSNoiseResult — user-facing class for loading computed results.</p>
 <p><code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> is the <strong>recommended entry point</strong> for reading any output
 produced by the MSNoise pipeline from a notebook or script.  You do not need
@@ -293,7 +293,7 @@ filter-level result without needing <code class="docutils literal notranslate"><
 <section id="navigating-branches">
 <h2>Navigating branches<a class="headerlink" href="#navigating-branches" title="Link to this heading"></a></h2>
 <p>When a lineage has more than one downstream branch (e.g. <code class="docutils literal notranslate"><span class="pre">mwcs_1</span></code> <em>and</em>
-<code class="docutils literal notranslate"><span class="pre">stretching_1</span></code> both follow <code class="docutils literal notranslate"><span class="pre">refstack_1</span></code>), use <code class="xref py py-meth docutils literal notranslate"><span class="pre">branches()</span></code> to
+<code class="docutils literal notranslate"><span class="pre">stretching_1</span></code> both follow <code class="docutils literal notranslate"><span class="pre">refstack_1</span></code>), use <a class="reference internal" href="#msnoise.results.MSNoiseResult.branches" title="msnoise.results.MSNoiseResult.branches"><code class="xref py py-meth docutils literal notranslate"><span class="pre">branches()</span></code></a> to
 enumerate them:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
                            <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">refstack</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -307,7 +307,7 @@ each branch by checking for an <code class="docutils literal notranslate"><span 
 </section>
 <section id="iterating-over-all-completed-results">
 <h2>Iterating over all completed results<a class="headerlink" href="#iterating-over-all-completed-results" title="Link to this heading"></a></h2>
-<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">list()</span></code> returns every <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> for which at least one Done job
+<p><a class="reference internal" href="#msnoise.results.MSNoiseResult.list" title="msnoise.results.MSNoiseResult.list"><code class="xref py py-meth docutils literal notranslate"><span class="pre">list()</span></code></a> returns every <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> for which at least one Done job
 exists in the given category:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">"mwcs_dtt"</span><span class="p">):</span>
     <span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_mwcs_dtt</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ:BE.MEM..HHZ"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
@@ -316,7 +316,7 @@ exists in the given category:</p>
 </section>
 <section id="exporting-dv-v-with-provenance">
 <h2>Exporting dv/v with provenance<a class="headerlink" href="#exporting-dv-v-with-provenance" title="Link to this heading"></a></h2>
-<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_dvv()</span></code> writes dv/v NetCDF files that embed full provenance
+<p><a class="reference internal" href="#msnoise.results.MSNoiseResult.export_dvv" title="msnoise.results.MSNoiseResult.export_dvv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_dvv()</span></code></a> writes dv/v NetCDF files that embed full provenance
 (lineage string, all config parameters, station metadata):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">"mwcs_dtt_dvv"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">written</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">export_dvv</span><span class="p">(</span><span class="s2">"exports/"</span><span class="p">)</span>
@@ -334,7 +334,7 @@ exists in the given category:</p>
 </section>
 <section id="portable-bundles-hpc-to-laptop-or-journal-supplementary-data">
 <h2>Portable bundles — HPC to laptop, or journal supplementary data<a class="headerlink" href="#portable-bundles-hpc-to-laptop-or-journal-supplementary-data" title="Link to this heading"></a></h2>
-<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_bundle()</span></code> packages a selectable slice of the computed <code class="docutils literal notranslate"><span class="pre">_output/</span></code>
+<p><a class="reference internal" href="#msnoise.results.MSNoiseResult.export_bundle" title="msnoise.results.MSNoiseResult.export_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_bundle()</span></code></a> packages a selectable slice of the computed <code class="docutils literal notranslate"><span class="pre">_output/</span></code>
 tree into a self-describing directory (or <code class="docutils literal notranslate"><span class="pre">.zip</span></code>), together with
 <code class="docutils literal notranslate"><span class="pre">params.yaml</span></code> (full lineage config) and <code class="docutils literal notranslate"><span class="pre">MANIFEST.json</span></code> (sha256 per file,
 station list, original output path).  The bundle can be read on any machine
@@ -372,8 +372,8 @@ with MSNoise installed — <strong>no database required</strong>.</p>
 </tbody>
 </table>
 <p>The full lineage directory nesting is preserved verbatim inside the bundle
-root, so <code class="xref py py-meth docutils literal notranslate"><span class="pre">from_bundle()</span></code> can set <code class="docutils literal notranslate"><span class="pre">output_folder</span> <span class="pre">=</span> <span class="pre">bundle_root</span></code> and all
-<code class="xref py py-func docutils literal notranslate"><span class="pre">xr_get_*()</span></code> calls resolve paths identically — nothing
+root, so <a class="reference internal" href="#msnoise.results.MSNoiseResult.from_bundle" title="msnoise.results.MSNoiseResult.from_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_bundle()</span></code></a> can set <code class="docutils literal notranslate"><span class="pre">output_folder</span> <span class="pre">=</span> <span class="pre">bundle_root</span></code> and all
+<code class="docutils literal notranslate"><span class="pre">msnoise.core.io.xr_get_*</span></code> calls resolve paths identically — nothing
 in <code class="docutils literal notranslate"><span class="pre">core/io.py</span></code> needed to change.</p>
 <p><strong>Typical HPC → laptop workflow</strong>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># ── On the HPC (has DB) ───────────────────────────────────────────────</span>
@@ -426,6 +426,7 @@ in <code class="docutils literal notranslate"><span class="pre">core/io.py</span
 </pre></div>
 </div>
 </section>
+<p id="module-msnoise.results">Read computed results: <a class="reference internal" href="#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a> (guide: <a class="reference internal" href="#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.results.</span></span><span class="sig-name descname"><span class="pre">MSNoiseResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult" title="Link to this definition"></a></dt>
@@ -785,7 +786,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 10:13.
+      <span class="lastupdated">Last updated on 2026-12-09 11:06.
       </span></p>
   </div>
 

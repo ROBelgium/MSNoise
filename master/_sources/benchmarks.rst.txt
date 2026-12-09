@@ -1,2 +1,1 @@
-.. automodule:: msnoise.demo
-   :no-index:
+.. automodule:: msnoise.guide.demo

@@ -216,8 +216,8 @@ comparison of the three methods in Yuan <em>et al.</em><a class="footnote-refere
 </tr>
 </tbody>
 </table>
-<table class="msnoise-params docutils align-default" id="id8">
-<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id8" title="Link to this table"></a></caption>
+<table class="msnoise-params docutils align-default" id="id7">
+<caption><span class="caption-text">Advanced</span><a class="headerlink" href="#id7" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 24.0%" />
 <col style="width: 18.0%" />
@@ -267,25 +267,25 @@ reference the first stacks (no reference yet) are not written.</p>
 <a class="reference internal" href="009_compute_dvv.html#step-dvv"><span class="std std-ref">aggregate step</span></a> (<a class="reference internal" href="011b_plot_stretching.html#module-msnoise.plots.stretching_dvv" title="msnoise.plots.stretching_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.stretching_dvv</span></code></a>).</p></li>
 <li><p>Benchmark on a known dv/v: <a class="reference internal" href="../notebooks/nb_unit_06_stretching.html"><span class="doc">Benchmark 06: stretching on a known dilation</span></a>.</p></li>
 </ul>
-<figure class="align-default" id="id9">
+<figure class="align-default" id="id8">
 <a class="reference internal image-reference" href="../_images/unit_06_stretching.png"><img alt="Left: reference and current CCF, zero outside the coda window. Right: correlation against trial dv/v, a broad peak near 0.2 %." src="../_images/unit_06_stretching.png" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">What the benchmark shows (Benchmark 06): reference and current CCF after the
 coda mask (left), and their correlation against the trial dv/v (right).
 Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> 0.972. The peak is about
-1 % wide: a resolution of the grid search, not the uncertainty.</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
+1 % wide: a resolution of the grid search, not the uncertainty.</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id10">
-<div class="graphviz"><object data="../_images/graphviz-a3484ca9389ab84249b292f4958b4f43eb32b3de.svg" type="image/svg+xml" class="graphviz">
+<figure class="align-center" id="id9">
+<div class="graphviz"><object data="../_images/graphviz-1a7d93881b67438ab6600d94487218ae5d8b53d1.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width; fixed reference?; Read the REF; Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window; each moving stack; Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure); Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
+(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>The reference is resampled on dilated time axes,</p>
@@ -353,8 +353,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 <p>Oleg I. Lobkis and Richard L. Weaver. Coda-wave interferometry in finite solids: recovery of P-to-S conversion rates in an elastodynamic billiard. <em>Physical Review Letters</em>, 90(25):254302, 2003. <a class="reference external" href="https://doi.org/10.1103/PhysRevLett.90.254302">doi:10.1103/PhysRevLett.90.254302</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-sensschoenfelder2006" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id7">2</a>)</span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
 <p>C. Sens-Schönfelder and U. Wegler. Passive image interferometry and seasonal variations of seismic velocities at Merapi volcano, Indonesia. <em>Geophysical Research Letters</em>, 33(21):L21302, 2006. <a class="reference external" href="https://doi.org/10.1029/2006GL027797">doi:10.1029/2006GL027797</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-hadziioannou2009" role="doc-footnote">
@@ -376,76 +375,45 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.s10_stretching.stretch_mat_creation">
 <span class="sig-prename descclassname"><span class="pre">msnoise.s10_stretching.</span></span><span class="sig-name descname"><span class="pre">stretch_mat_creation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">refcc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.s10_stretching.stretch_mat_creation" title="Link to this definition"></a></dt>
-<dd><p>Matrix of stretched instances of a reference trace.</p>
-<p>Implements the core of the stretching method (Sens-Schönfelder and Wegler<a class="footnote-reference brackets" href="#footcite-sensschoenfelder2006" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>).</p>
-<p>For each stretch factor <span class="math notranslate nohighlight">\(\varepsilon_k\)</span> sampled in
-<span class="math notranslate nohighlight">\([-\varepsilon_\text{max}, \varepsilon_\text{max}]\)</span>, the dilated
-trace is computed via cubic spline resampling on the compressed/expanded
-time grid:</p>
-<div class="math notranslate nohighlight">
-\[s_k[n] = s_\text{ref}\!\left(\frac{n}{1+\varepsilon_k}\right)\]</div>
-<p>Interpolation is performed with <code class="docutils literal notranslate"><span class="pre">scipy.ndimage.map_coordinates</span></code> (cubic
-spline, <code class="docutils literal notranslate"><span class="pre">order=3</span></code>) in a single vectorised batch over all <code class="docutils literal notranslate"><span class="pre">nstr</span></code> rows.</p>
+<dd><p>Matrix of the reference stretched by each factor in
+<span class="math notranslate nohighlight">\(1 \pm \varepsilon_\text{max}\)</span> (cubic spline; formula on the
+<a class="reference internal" href="#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">stretching</span></code></a> page).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>refcc</strong> – 1-D ndarray — the reference trace to stretch.</p></li>
-<li><p><strong>str_range</strong> – Maximum stretch amount (one side).</p></li>
-<li><p><strong>nstr</strong> – Number of stretching steps (total).</p></li>
-<li><p><strong>keep</strong> – Boolean mask of the samples to compute (the coda window,
-<code class="xref py py-func docutils literal notranslate"><span class="pre">coda_keep()</span></code>); the others are 0, as <code class="xref py py-func docutils literal notranslate"><span class="pre">apply_coda_mask()</span></code>
-would leave them. <code class="docutils literal notranslate"><span class="pre">None</span></code>: all samples.</p></li>
+<li><p><strong>refcc</strong> – the reference trace.</p></li>
+<li><p><strong>str_range</strong> – <span class="math notranslate nohighlight">\(\varepsilon_\text{max}\)</span> (one side).</p></li>
+<li><p><strong>nstr</strong> – number of stretch factors.</p></li>
+<li><p><strong>keep</strong> – mask of the samples to compute (<code class="xref py py-func docutils literal notranslate"><span class="pre">coda_keep()</span></code>), the others
+are 0; <code class="docutils literal notranslate"><span class="pre">None</span></code>: all.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(strrefmat,</span> <span class="pre">strvec)</span></code> where <code class="docutils literal notranslate"><span class="pre">strrefmat</span></code> is <code class="docutils literal notranslate"><span class="pre">(nstr,</span> <span class="pre">len(refcc))</span></code>
-and <code class="docutils literal notranslate"><span class="pre">strvec</span></code> holds the stretch factors.</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(strrefmat,</span> <span class="pre">strvec)</span></code>: <code class="docutils literal notranslate"><span class="pre">(nstr,</span> <span class="pre">len(refcc))</span></code> and the factors;
+<code class="docutils literal notranslate"><span class="pre">strvec[k]</span> <span class="pre">-</span> <span class="pre">1</span></code> is the signed dv/v of row <em>k</em>.</p>
 </dd>
 </dl>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p><code class="docutils literal notranslate"><span class="pre">strvec</span></code> is deliberately <strong>reversed</strong> relative to the time grid used
-to build the rows: row <em>k</em> resamples on <code class="docutils literal notranslate"><span class="pre">samples_idx</span> <span class="pre">/</span> <span class="pre">strvec[-1-k]</span></code>
-while the caller reports <code class="docutils literal notranslate"><span class="pre">strvec[k]</span></code>.  Since <code class="docutils literal notranslate"><span class="pre">strvec</span></code> is symmetric
-about 1, that is equivalent to reporting <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">-</span> <span class="pre">eps_k</span></code>, which turns
-the best-matching dilation <code class="docutils literal notranslate"><span class="pre">eps</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">-</span> <span class="pre">dv/v</span></code> into a reported value of
-<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">+</span> <span class="pre">dv/v</span></code>.  This is what makes <code class="docutils literal notranslate"><span class="pre">Delta</span> <span class="pre">-</span> <span class="pre">1</span></code> a correctly signed
-dv/v downstream: verified numerically to give exactly -0.010, -0.003,
-0.000, +0.003 and +0.010 for those true dv/v values.  Do not “tidy”
-the reversal away without also flipping the sign in
-<a class="reference internal" href="../core.html#msnoise.core.io.aggregate_dvv_pairs" title="msnoise.core.io.aggregate_dvv_pairs"><code class="xref py py-func docutils literal notranslate"><span class="pre">aggregate_dvv_pairs()</span></code></a>.</p>
-</div>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.s10_stretching.stretching_measure">
 <span class="sig-prename descclassname"><span class="pre">msnoise.s10_stretching.</span></span><span class="sig-name descname"><span class="pre">stretching_measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref_stretched</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deltas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str_range</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nstr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.s10_stretching.stretching_measure" title="Link to this definition"></a></dt>
-<dd><p>dv/v of each current trace against a matrix of stretched references.</p>
-<p>The kernel of the stretching step: normalise each stretched reference and
-each current trace (zero mean, unit variance), correlate them, keep the
-best stretch per trace, and estimate the error: with <em>band</em> and
-<em>sampling_rate</em>, the standard error of <code class="xref py py-func docutils literal notranslate"><span class="pre">weaver_error()</span></code> (the step
-does this); without, the half width of the correlation peak
-(<code class="docutils literal notranslate"><span class="pre">_hwhm_errors</span></code>, converted by <code class="docutils literal notranslate"><span class="pre">hwhm_to_dvv</span></code>: a resolution, 10–300×
-the actual scatter). Both inputs must already be masked to the coda
-window (<code class="docutils literal notranslate"><span class="pre">apply_coda_mask</span></code>).</p>
+<dd><p>dv/v of each current trace against the stretched references: normalise,
+correlate, keep the best stretch, and its error (<code class="xref py py-func docutils literal notranslate"><span class="pre">weaver_error()</span></code> with
+<em>band</em> and <em>sampling_rate</em>, else the half width of the peak). Inputs masked
+to the coda window (<code class="xref py py-func docutils literal notranslate"><span class="pre">apply_coda_mask()</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ref_stretched</strong> – <code class="docutils literal notranslate"><span class="pre">(nstr,</span> <span class="pre">n)</span></code> from <a class="reference internal" href="#msnoise.s10_stretching.stretch_mat_creation" title="msnoise.s10_stretching.stretch_mat_creation"><code class="xref py py-func docutils literal notranslate"><span class="pre">stretch_mat_creation()</span></code></a>.</p></li>
-<li><p><strong>deltas</strong> – <code class="docutils literal notranslate"><span class="pre">(nstr,)</span></code> stretch factors from the same call.</p></li>
+<li><p><strong>ref_stretched</strong> – <code class="docutils literal notranslate"><span class="pre">(nstr,</span> <span class="pre">n)</span></code> and <em>deltas</em> <code class="docutils literal notranslate"><span class="pre">(nstr,)</span></code>, from
+<a class="reference internal" href="#msnoise.s10_stretching.stretch_mat_creation" title="msnoise.s10_stretching.stretch_mat_creation"><code class="xref py py-func docutils literal notranslate"><span class="pre">stretch_mat_creation()</span></code></a>.</p></li>
 <li><p><strong>current</strong> – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(n_traces,</span> <span class="pre">n)</span></code>.</p></li>
-<li><p><strong>band</strong> – <code class="docutils literal notranslate"><span class="pre">(f1,</span> <span class="pre">f2)</span></code> Hz, band of the CCFs, for the error.</p></li>
-<li><p><strong>sampling_rate</strong> – Hz, for the error.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(delta,</span> <span class="pre">coeff,</span> <span class="pre">error,</span> <span class="pre">corr)</span></code>: best stretch factor
-(<code class="docutils literal notranslate"><span class="pre">delta</span> <span class="pre">-</span> <span class="pre">1</span></code> = dv/v, fraction), its correlation coefficient, the
-error (dv/v units), per trace; and the <code class="docutils literal notranslate"><span class="pre">(nstr,</span> <span class="pre">n_traces)</span></code>
-correlation matrix. A maximum on the first or last stretch (edge of
-the search: dv/v beyond <code class="docutils literal notranslate"><span class="pre">str_range</span></code>, or a peak wider than it) gives
-NaN delta and error.</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(delta,</span> <span class="pre">coeff,</span> <span class="pre">error,</span> <span class="pre">corr)</span></code> per trace (<code class="docutils literal notranslate"><span class="pre">delta</span> <span class="pre">-</span> <span class="pre">1</span></code> = dv/v)
+and the <code class="docutils literal notranslate"><span class="pre">(nstr,</span> <span class="pre">n_traces)</span></code> correlations. A best stretch on the edge of
+the search gives NaN delta and error.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -463,7 +431,7 @@ NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 10:13.
+      <span class="lastupdated">Last updated on 2026-12-09 11:06.
       </span></p>
   </div>
 

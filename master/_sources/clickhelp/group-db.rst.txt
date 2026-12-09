@@ -94,8 +94,7 @@ msnoise db init
                         steps and links without prompting.
       --from-yaml PATH  Seed config sets and links from a project YAML (category_N
                         + after keys).
-      -y, --yes         Skip interactive prompts, accepting all defaults (e.g.
-                        auto-create jobs).
+      -y, --yes         Skip interactive prompts, accepting all defaults.
       --prefix TEXT     Table prefix, to share one database between projects
                         (asked interactively when --tech is not given).
       --help            Show this message and exit.

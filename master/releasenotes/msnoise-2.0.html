@@ -910,6 +910,12 @@ and <code class="docutils literal notranslate"><span class="pre">create_psd_jobs
 <li><p>MWCS, MWCS dt/t, WCT, WCT dt/t and stretching: jobs of a pair type
 switched off in the filter (<code class="docutils literal notranslate"><span class="pre">CC</span></code>/<code class="docutils literal notranslate"><span class="pre">SC</span></code>/<code class="docutils literal notranslate"><span class="pre">AC</span></code> = N) stayed In progress;
 they are now marked Done.</p></li>
+<li><p>WCT (<code class="docutils literal notranslate"><span class="pre">wct_compute_dtt</span> <span class="pre">=</span> <span class="pre">N</span></code>): each batch overwrote the pair’s WCT file,
+so new days dropped the earlier ones; results are now merged like the
+other steps.</p></li>
+<li><p>dv/v aggregation: a dt/t file that cannot be read (other than missing)
+fails the dv/v job instead of leaving the pair out of the average
+silently.</p></li>
 <li><p>New jobs after a moving stack: a single-pair <code class="docutils literal notranslate"><span class="pre">mov_stack</span></code> such as
 <code class="docutils literal notranslate"><span class="pre">('10D','1D')</span></code> was read as one day, so too few stack jobs were created
 after new CC results; an unreadable value now raises instead.</p></li>
@@ -1074,7 +1080,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 10:13.
+      <span class="lastupdated">Last updated on 2026-12-09 11:06.
       </span></p>
   </div>
 

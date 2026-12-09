@@ -152,22 +152,11 @@ describes its columns.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.msnoise_table_def.Job">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">Job</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">day</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jobtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lastmod</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Job" title="Link to this definition"></a></dt>
-<dd><p>Enhanced Job Object with workflow support</p>
-<p>Workflow-aware job record linking a station-pair day to a WorkflowStep.
-Jobs are now linked to specific workflow steps and their associated config sets.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ref</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – The Job ID in the database</p></li>
-<li><p><strong>day</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The day in YYYY-MM-DD format</p></li>
-<li><p><strong>pair</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – the name of the pair (STATION1:STATION2)</p></li>
-<li><p><strong>flag</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – Status of the Job: “T”odo, “I”n Progress, “D”one.</p></li>
-<li><p><strong>step_id</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – Foreign key to WorkflowStep table</p></li>
-<li><p><strong>jobtype</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – Job type string (= step_name, used as join key to WorkflowStep)</p></li>
-<li><p><strong>priority</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – Job priority (higher number = higher priority)</p></li>
-</ul>
-</dd>
-</dl>
+<dd><p>One unit of work: a step (<code class="docutils literal notranslate"><span class="pre">step_id</span></code>; <code class="docutils literal notranslate"><span class="pre">jobtype</span></code> = its step name) for a
+<code class="docutils literal notranslate"><span class="pre">day</span></code> (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>), a <code class="docutils literal notranslate"><span class="pre">pair</span></code> (<code class="docutils literal notranslate"><span class="pre">NET.STA.LOC:NET.STA.LOC</span></code>, or a
+station) and a lineage (<code class="docutils literal notranslate"><span class="pre">lineage_id</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">flag</span></code>: <code class="docutils literal notranslate"><span class="pre">T</span></code> (to do), <code class="docutils literal notranslate"><span class="pre">I</span></code> (in progress), <code class="docutils literal notranslate"><span class="pre">D</span></code> (done), <code class="docutils literal notranslate"><span class="pre">F</span></code> (failed);
+<code class="docutils literal notranslate"><span class="pre">priority</span></code>: higher first; <code class="docutils literal notranslate"><span class="pre">lastmod</span></code>: last change.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="msnoise.msnoise_table_def.Job.config_category">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">config_category</span></span><a class="headerlink" href="#msnoise.msnoise_table_def.Job.config_category" title="Link to this definition"></a></dt>
@@ -200,22 +189,9 @@ Jobs are now linked to specific workflow steps and their associated config sets.
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.msnoise_table_def.Station">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">Station</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">net</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">X</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">altitude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">used</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_source_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Station" title="Link to this definition"></a></dt>
-<dd><p>Station Object</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ref</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – The Station ID in the database</p></li>
-<li><p><strong>net</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The network code of the Station</p></li>
-<li><p><strong>sta</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The station code</p></li>
-<li><p><strong>X</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – The X coordinate of the station</p></li>
-<li><p><strong>Y</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – The Y coordinate of the station</p></li>
-<li><p><strong>altitude</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – The altitude of the station</p></li>
-<li><p><strong>coordinates</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The coordinates system. “DEG” is WGS84 latitude/
-longitude in degrees. “UTM” is expressed in meters.</p></li>
-<li><p><strong>used</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#bool" title="(in Python v2.7)"><em>bool</em></a>) – Whether this station must be used in the computations.</p></li>
-</ul>
-</dd>
-</dl>
+<dd><p>A station: <code class="docutils literal notranslate"><span class="pre">net</span></code>, <code class="docutils literal notranslate"><span class="pre">sta</span></code>, coordinates <code class="docutils literal notranslate"><span class="pre">X</span></code>, <code class="docutils literal notranslate"><span class="pre">Y</span></code>, <code class="docutils literal notranslate"><span class="pre">altitude</span></code> in the
+system <code class="docutils literal notranslate"><span class="pre">coordinates</span></code> (<code class="docutils literal notranslate"><span class="pre">DEG</span></code>: WGS84 degrees; <code class="docutils literal notranslate"><span class="pre">UTM</span></code>: metres), <code class="docutils literal notranslate"><span class="pre">used</span></code>
+in the computations, and its data source (<code class="docutils literal notranslate"><span class="pre">data_source_id</span></code>).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.msnoise_table_def.Station.chans">
 <span class="sig-name descname"><span class="pre">chans</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Station.chans" title="Link to this definition"></a></dt>
@@ -236,25 +212,11 @@ longitude in degrees. “UTM” is expressed in meters.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.msnoise_table_def.Config">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">Config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'global'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_number</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'str'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Config" title="Link to this definition"></a></dt>
-<dd><p>Unified configuration parameter storage for both global and workflow-specific settings.</p>
-<p>This class replaces the old separate Config and ConfigSets tables, providing
-a unified approach to configuration management.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ref</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – The configuration parameter ID in the database</p></li>
-<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The parameter name (e.g., ‘maxlag’, ‘dtt_minlag’)</p></li>
-<li><p><strong>category</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The parameter category (‘global’, ‘mwcs’, ‘mwcs_dtt’, ‘stretching’, etc.)</p></li>
-<li><p><strong>set_number</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – Configuration set number (NULL for global, number for workflow sets)</p></li>
-<li><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The parameter value as string</p></li>
-<li><p><strong>param_type</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The parameter type (‘str’, ‘int’, ‘float’, ‘bool’)</p></li>
-<li><p><strong>default_value</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The default value for this parameter</p></li>
-<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – Description of the parameter</p></li>
-<li><p><strong>units</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – Units of measurement for the parameter</p></li>
-<li><p><strong>possible_values</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – slash-separated list of possible values</p></li>
-</ul>
-</dd>
-</dl>
+<dd><p>One configuration parameter of a set (<code class="docutils literal notranslate"><span class="pre">category</span></code>, <code class="docutils literal notranslate"><span class="pre">set_number</span></code>;
+global: set 1).</p>
+<p>Columns: <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">value</span></code> and <code class="docutils literal notranslate"><span class="pre">default_value</span></code> (strings), <code class="docutils literal notranslate"><span class="pre">param_type</span></code>
+(<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">eval</span></code>…), <code class="docutils literal notranslate"><span class="pre">description</span></code>,
+<code class="docutils literal notranslate"><span class="pre">units</span></code>, <code class="docutils literal notranslate"><span class="pre">possible_values</span></code> (slash-separated).</p>
 </dd></dl>
 
 </section>
@@ -263,25 +225,10 @@ a unified approach to configuration management.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.msnoise_table_def.DataAvailability">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">DataAvailability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">net</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chan</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starttime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">endtime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gaps_duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">samplerate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_source_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.DataAvailability" title="Link to this definition"></a></dt>
-<dd><p>DataAvailability Object</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ref</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – The Station ID in the database</p></li>
-<li><p><strong>net</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The network code of the Station</p></li>
-<li><p><strong>sta</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The station code</p></li>
-<li><p><strong>chan</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The component (channel)</p></li>
-<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The full path to the folder containing the file</p></li>
-<li><p><strong>file</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The name of the file</p></li>
-<li><p><strong>starttime</strong> (<em>datetime</em>) – Start time of the file</p></li>
-<li><p><strong>endtime</strong> (<em>datetime</em>) – End time of the file</p></li>
-<li><p><strong>data_duation</strong> – Cumulative duration of available data in the file</p></li>
-<li><p><strong>gaps_duration</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – Cumulative duration of gaps in the file</p></li>
-<li><p><strong>samplerate</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – Sample rate of the data in the file (in Hz)</p></li>
-<li><p><strong>flag</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – The status of the entry: “N”ew, “M”odified or “A”rchive</p></li>
-</ul>
-</dd>
-</dl>
+<dd><p>One waveform file found by <code class="docutils literal notranslate"><span class="pre">scan-archive</span></code>: <code class="docutils literal notranslate"><span class="pre">net</span></code>, <code class="docutils literal notranslate"><span class="pre">sta</span></code>, <code class="docutils literal notranslate"><span class="pre">loc</span></code>,
+<code class="docutils literal notranslate"><span class="pre">chan</span></code>, <code class="docutils literal notranslate"><span class="pre">path</span></code> and <code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">starttime</span></code>, <code class="docutils literal notranslate"><span class="pre">endtime</span></code>,
+<code class="docutils literal notranslate"><span class="pre">data_duration</span></code> and <code class="docutils literal notranslate"><span class="pre">gaps_duration</span></code> (s), <code class="docutils literal notranslate"><span class="pre">samplerate</span></code> (Hz).</p>
+<p><code class="docutils literal notranslate"><span class="pre">flag</span></code>: <code class="docutils literal notranslate"><span class="pre">N</span></code> (new), <code class="docutils literal notranslate"><span class="pre">M</span></code> (modified) or <code class="docutils literal notranslate"><span class="pre">A</span></code> (archived: jobs made).</p>
 </dd></dl>
 
 </section>
@@ -290,25 +237,11 @@ a unified approach to configuration management.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.msnoise_table_def.DataSource">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">DataSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uri</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_structure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SDS'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auth_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'MSNOISE'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">archive_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">network_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'*'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'*'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.DataSource" title="Link to this definition"></a></dt>
-<dd><p>DataSource Object — defines where raw waveform data comes from.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ref</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – Primary key</p></li>
-<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – Human label e.g. “local”, “IRIS”, “GEOFON”, “EIDA”</p></li>
-<li><p><strong>uri</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – Data location. Schemes:
-- bare path or <code class="docutils literal notranslate"><span class="pre">sds:///path</span></code> → local SDS archive
-- <code class="docutils literal notranslate"><span class="pre">fdsn://http://...</span></code>         → FDSN web service
-- <code class="docutils literal notranslate"><span class="pre">eida://http://...</span></code>         → EIDA routing client</p></li>
-<li><p><strong>data_structure</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – SDS sub-path format for local/SDS sources
-(e.g. “SDS”, “BUD”). Ignored for FDSN/EIDA.</p></li>
-<li><p><strong>auth_env</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><em>str</em></a>) – Environment variable prefix for credentials.
-Worker looks up <code class="docutils literal notranslate"><span class="pre">{auth_env}_FDSN_USER</span></code>,
-<code class="docutils literal notranslate"><span class="pre">{auth_env}_FDSN_PASSWORD</span></code>, <code class="docutils literal notranslate"><span class="pre">{auth_env}_FDSN_TOKEN</span></code>.
-Default “MSNOISE”.</p></li>
-</ul>
-</dd>
-</dl>
+<dd><p>Where raw waveforms come from: <code class="docutils literal notranslate"><span class="pre">uri</span></code> is a local path (or
+<code class="docutils literal notranslate"><span class="pre">sds:///path</span></code>), <code class="docutils literal notranslate"><span class="pre">fdsn://http://...</span></code> or <code class="docutils literal notranslate"><span class="pre">eida://http://...</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">data_structure</span></code>: SDS sub-path format of a local source (ignored for
+FDSN/EIDA); <code class="docutils literal notranslate"><span class="pre">auth_env</span></code>: prefix of the credential variables
+(<code class="docutils literal notranslate"><span class="pre">{auth_env}_FDSN_USER</span></code>, <code class="docutils literal notranslate"><span class="pre">_PASSWORD</span></code>, <code class="docutils literal notranslate"><span class="pre">_TOKEN</span></code>; default <code class="docutils literal notranslate"><span class="pre">MSNOISE</span></code>).</p>
 </dd></dl>
 
 </section>
@@ -366,7 +299,7 @@ potentially millions of rows (~20× storage saving for the column).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 10:13.
+      <span class="lastupdated">Last updated on 2026-12-09 11:06.
       </span></p>
   </div>
 
