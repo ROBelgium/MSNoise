@@ -152,11 +152,11 @@ divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 from .core import log as _log
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
-from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, labels_for_days, get_t_axis, massive_update_job, refstack_is_rolling, claimed_batches, finish_batch)
-from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
+from .core.workflow import (resilient_worker, read_fixed_ref, read_batch_stacks, MissingReference, get_t_axis, massive_update_job, refstack_is_rolling, claimed_batches, finish_batch)
+from .core.io import xr_save_stretching
 from .core.compute import coda_lag_start, lag_sides
 from .core.signal import whiten_ccf
-from .core.rotation import pair_components, is_rotated_only
+from .core.rotation import pair_components
 
 import sys
 import time
@@ -470,22 +470,15 @@ def main(loglevel="INFO"):
                     ref = None
                 else:
                     try:
-                        ref = xr_get_ref(root, lineage_names_ref,
-                                         station1, station2, components, taxis)
-                        ref = ref.values.copy()
-                    except FileNotFoundError as fullpath:
-                        if is_rotated_only(params, components):
-                            logger.warning("%s:%s %s: no rotated reference (run "
-                                           "'msnoise cc rotate'; it needs the full "
-                                           "Z/E/N tensor of the pair); skipped."
-                                           % (station1, station2, components))
-                            continue
-                        logger.error("No reference stack %s: run 'msnoise cc "
-                                     "stack_refstack' (after 'msnoise cc stack') "
-                                     "before stretching; these jobs are marked "
-                                     "Failed." % fullpath)
+                        ref = read_fixed_ref(root, lineage_names_ref, station1,
+                                             station2, components, taxis, params,
+                                             "stretching", logger)
+                    except MissingReference:
                         missing_ref = True
                         continue
+                    if ref is None:
+                        continue
+                    ref = ref.copy()
 
                 # Stretch the FULL reference, then keep the lag window on
                 # every stretched row (as on the current CCFs).  Masking
@@ -500,32 +493,13 @@ def main(loglevel="INFO"):
 
             # flow: ? each moving stack
             for mov_stack in mov_stacks:
-                # flow: Read the stacks of the batch's days; keep the lag window (stretching_whiten)
-                try:
-                    data = xr_get_ccf(root, lineage_names_mov,
-                                      station1, station2, components, mov_stack, taxis)
-                except FileNotFoundError as fullpath:
-                    if is_rotated_only(params, components):
-                        logger.warning("%s:%s %s %s: no rotated stack (run 'msnoise cc rotate' for this moving stack); skipped." % (station1, station2, components, mov_stack))
-                    else:
-                        logger.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
+                # flow: Read the batch's stacks; keep the lag window (stretching_whiten)
+                got = read_batch_stacks(root, lineage_names_mov, station1,
+                                        station2, components, mov_stack, taxis,
+                                        days, params, rolling_mode, logger)
+                if got is None:
                     continue
-                logger.debug("Processing %s:%s m%s %s" % (station1, station2, mov_stack, components))
-
-                # Drop all-NaN time steps; the rolling reference (Mode B) is
-                # computed on the FULL series before keeping this batch's days
-                data = data.dropna('times', how='all')
-                _keep = labels_for_days(data.times.values, days, mov_stack)
-                ref_rolling_full = (compute_rolling_ref(
-                    data, params.refstack.ref_begin, params.refstack.ref_end)[_keep]
-                    if rolling_mode else None)
-                data = data.isel(times=_keep)
-                if rolling_mode:
-                    data, ref_rolling_full = drop_rows_without_ref(
-                        data, ref_rolling_full, f"{station1}:{station2} {components}")
-
-                if not data.sizes['times']:
-                    continue
+                data, ref_rolling_full = got
 
                 # Materialise to numpy (whitened if stretching_whiten), then
                 # apply zero-lag windowing in-place

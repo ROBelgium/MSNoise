@@ -208,16 +208,16 @@ import ast
 import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
-from .core.rotation import pair_components, is_rotated_only
-from .core.workflow import (resilient_worker, claimed_batches, compute_rolling_ref,
-                             drop_rows_without_ref, labels_for_days,
+from .core.rotation import pair_components
+from .core.workflow import (resilient_worker, claimed_batches, MissingReference,
+                             read_batch_stacks, read_fixed_ref,
                              get_step_successors, get_t_axis,
                              massive_update_job, propagate_downstream,
                              refstack_is_rolling, resolve_lineage_params)
 from .core.signal import (xwt, prepare_ref_wct, apply_wct, wct_kappa, wct_lagmap,
                           get_wavelet_type, whiten_ccf)
 from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
-from .core.io import xr_get_ccf, xr_get_ref, xr_save_wct, xr_save_wct_dtt
+from .core.io import xr_save_wct, xr_save_wct_dtt
 
 @resilient_worker
 def main(loglevel="INFO"):
@@ -359,31 +359,22 @@ def main(loglevel="INFO"):
                     ori_waveform = None
                 else:
                     try:
-                        ref_da = xr_get_ref(root, lineage_names_ref, station1, station2,
-                                            component, taxis, ignore_network=True)
-                        ref = ref_da.values
-                        if _whiten is not None:
+                        ref = read_fixed_ref(root, lineage_names_ref, station1,
+                                             station2, component, taxis, params,
+                                             "the wavelet step", logger,
+                                             ignore_network=True)
+                        if ref is not None and _whiten is not None:
                             ref = whiten_ccf(ref, **_whiten)
-                        if wct_norm:
-                            ori_waveform = ref / ref.max()
-                        else:
-                            ori_waveform = ref
-                    except FileNotFoundError as fp:
-                        if is_rotated_only(params, component):
-                            logger.warning(f"{station1}:{station2} {component}: no "
-                                           f"rotated reference (run 'msnoise cc "
-                                           f"rotate'; it needs the full Z/E/N tensor "
-                                           f"of the pair); skipped.")
-                            continue
-                        logger.error(f"No reference stack {fp}: run 'msnoise cc "
-                                     f"stack_refstack' (after 'msnoise cc stack') "
-                                     f"before the wavelet step; these jobs are "
-                                     f"marked Failed.")
+                        if ref is not None:
+                            ori_waveform = ref / ref.max() if wct_norm else ref
+                    except MissingReference:
                         missing_ref = True
                         continue
                     except Exception as e:
                         logger.error(f"Error getting reference waveform: {str(e)}")
                         failed = True
+                        continue
+                    if ref is None:
                         continue
 
                 if not len(ref):
@@ -420,32 +411,13 @@ def main(loglevel="INFO"):
                     for d in dtt_configs
                 } if compute_dtt_inline else {}
 
-                # flow: Read the stacks of the batch's days (wct_whiten); rolling ref: earlier stacks
-                try:
-                    data = xr_get_ccf(root, lineage_names_mov, station1, station2,
-                                      component, mov_stack, taxis)
-                except FileNotFoundError as fp:
-                    if is_rotated_only(params, component):
-                        logger.warning("%s:%s %s %s: no rotated stack (run 'msnoise cc rotate' for this moving stack); skipped." % (station1, station2, component, mov_stack))
-                    else:
-                        logger.error(f"FILE DOES NOT EXIST: {fp}, skipping")
+                # flow: Read the batch's stacks; rolling ref: mean of earlier stacks
+                got = read_batch_stacks(root, lineage_names_mov, station1,
+                                        station2, component, mov_stack, taxis,
+                                        days, params, rolling_mode, logger)
+                if got is None:
                     continue
-
-                # Time filtering
-                # rolling reference from the FULL series (independent of the
-                # job batching), then keep the days of this batch
-                data = data.dropna("times", how="all")
-                mask = labels_for_days(data.coords["times"].values, days, mov_stack)
-                if rolling_mode:
-                    ref_rolling = compute_rolling_ref(
-                        data, params.refstack.ref_begin, params.refstack.ref_end
-                    )[mask]
-                data = data.isel(times=mask)
-                if rolling_mode:
-                    data, ref_rolling = drop_rows_without_ref(
-                        data, ref_rolling, f"{station1}:{station2} {component}")
-                if not data.sizes["times"]:
-                    continue
+                data, ref_rolling = got
 
                 # Materialise the full CCF array once before the time loop —
                 # avoids a disk read per iteration now that data is lazy.

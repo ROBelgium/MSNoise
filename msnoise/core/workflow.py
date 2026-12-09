@@ -2556,6 +2556,77 @@ def drop_rows_without_ref(data, ref_rolling, label=""):
     return data, ref_rolling
 
 
+class MissingReference(Exception):
+    """No reference stack on disk for a pair (jobs to be marked Failed)."""
+
+
+def read_fixed_ref(root, lineage, station1, station2, comp, taxis, params,
+                   step_label, log=None, ignore_network=False):
+    """Fixed reference of a pair as a numpy array.
+
+    :returns: the array, or ``None`` for a missing rotated-only reference
+        (warned, skipped).
+    :raises MissingReference: missing reference otherwise (error logged).
+    """
+    from .io import xr_get_ref
+    from .rotation import is_rotated_only
+    log = log or logger
+    try:
+        return xr_get_ref(root, lineage, station1, station2, comp, taxis,
+                          ignore_network=ignore_network).values
+    except FileNotFoundError as fp:
+        if is_rotated_only(params, comp):
+            log.warning("%s:%s %s: no rotated reference (run 'msnoise cc "
+                        "rotate'; it needs the full Z/E/N tensor of the "
+                        "pair); skipped." % (station1, station2, comp))
+            return None
+        log.error("No reference stack %s: run 'msnoise cc stack-refstack' "
+                  "(after 'msnoise cc stack') before %s; these jobs are "
+                  "marked Failed." % (fp, step_label))
+        raise MissingReference(str(fp))
+
+
+def read_batch_stacks(root, lineage, station1, station2, comp, mov_stack,
+                      taxis, days, params, rolling, log=None):
+    """Moving stacks of a pair for the batch's *days*.
+
+    All-NaN rows are dropped. With a rolling reference it is computed on the
+    full series first (independent of the job batching), then rows without
+    one are dropped.
+
+    :returns: ``(data, ref_rolling)`` (``ref_rolling`` is ``None`` for a
+        fixed reference), or ``None`` when there is nothing to process.
+    """
+    from .io import xr_get_ccf
+    from .rotation import is_rotated_only
+    log = log or logger
+    try:
+        data = xr_get_ccf(root, lineage, station1, station2, comp,
+                          mov_stack, taxis)
+    except FileNotFoundError as fp:
+        if is_rotated_only(params, comp):
+            log.warning("%s:%s %s %s: no rotated stack (run 'msnoise cc "
+                        "rotate' for this moving stack); skipped."
+                        % (station1, station2, comp, mov_stack))
+        else:
+            log.error("FILE DOES NOT EXIST: %s, skipping" % fp)
+        return None
+    log.debug("Processing %s:%s m%s %s" % (station1, station2, mov_stack, comp))
+    data = data.dropna("times", how="all")
+    keep = labels_for_days(data.times.values, days, mov_stack)
+    ref_rolling = None
+    if rolling:
+        ref_rolling = compute_rolling_ref(
+            data, params.refstack.ref_begin, params.refstack.ref_end)[keep]
+    data = data.isel(times=keep)
+    if rolling:
+        data, ref_rolling = drop_rows_without_ref(
+            data, ref_rolling, f"{station1}:{station2} {comp}")
+    if not data.sizes["times"]:
+        return None
+    return data, ref_rolling
+
+
 def parse_rolling_ref(ref_begin, ref_end):
     """Offsets of a rolling reference: ``("rows", b, e)`` for negative
     integers (moving-stack windows) or ``("span", b, e)`` for negative time
