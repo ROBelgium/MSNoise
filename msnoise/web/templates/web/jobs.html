@@ -26,7 +26,7 @@
         <form method="post" action="{{ url_for('web.jobs_reset', step_name=st.step_name) }}" class="del-pop panel text-start">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="downstream" value="1">
-          <p class="small mb-2">Set the {{ c.get('D') + c.get('F', 0) + c.get('I', 0) }} jobs of <b class="mono">{{ st.step_name }}</b>{% if dn[0] %} and the {{ dn[1] }} jobs of the {{ dn[0] }} step{{ 's' if dn[0] > 1 }} after it{% endif %} back to To do. They run again with the next <code>run_workflow</code>; files are overwritten.</p>
+          <p class="small mb-2">Set the {{ c.get('D') + c.get('F', 0) + c.get('I', 0) }} jobs of <b class="mono">{{ st.step_name }}</b>{% if dn[0] %} and the {{ dn[1] }} jobs of the {{ dn[0] }} step{{ 's' if dn[0] > 1 }} after it{% endif %} back to To do. They run again with the next <code>msnoise utils run-workflow</code>; files are overwritten.</p>
           <button class="btn btn-sm btn-primary" name="which" value="all">Recompute</button>
         </form>
       </details>{% endif %}

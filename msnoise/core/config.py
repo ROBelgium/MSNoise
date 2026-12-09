@@ -384,10 +384,9 @@ def create_project_from_yaml(session, yaml_path):
                   if c == "stack" and set(a) & set(filters)]
         if stacks:
             after_list.extend(stacks)
-            w = (f"{yaml_key!r}: linked after {', '.join(stacks)} too "
-                 f"(a reference is computed for the moving stacks of its filter).")
-            warnings.append(w)
-            logger.info(w)
+            logger.info(f"{yaml_key!r}: linked after {', '.join(stacks)} too "
+                        f"(a reference is computed for the moving stacks of "
+                        f"its filter).")
 
     # Pass 2: create links from after declarations.
     for yaml_key, _cat, _sn, after_list, _overrides in entries:
@@ -398,7 +397,7 @@ def create_project_from_yaml(session, yaml_path):
             if parent_key not in step_by_yaml_key:
                 w = (f"Link {parent_key!r} → {yaml_key!r}: "
                      f"{parent_key!r} not found in this YAML — "
-                     f"add the link manually via the admin UI.")
+                     f"add it with 'msnoise config link'.")
                 warnings.append(w)
                 logger.warning(w)
                 continue

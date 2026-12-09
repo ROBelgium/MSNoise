@@ -1,5 +1,17 @@
 """Shared fixtures."""
+import os
+
 import pytest
+
+
+def pytest_collection_modifyitems(config, items):
+    """``slow`` tests (Monte Carlo calibration) run on CI or with ``-m slow``."""
+    if os.environ.get("CI") or config.getoption("markexpr"):
+        return
+    skip = pytest.mark.skip(reason="slow: set CI=1 or use -m slow")
+    for item in items:
+        if "slow" in item.keywords:
+            item.add_marker(skip)
 
 
 @pytest.fixture

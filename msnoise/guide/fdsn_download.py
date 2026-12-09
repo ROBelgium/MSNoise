@@ -43,10 +43,15 @@ Bulk download
     # 3. Download all raw waveforms into the local SDS archive
     msnoise utils download
 
-    # 4. Scan the archive to populate data availability
-    msnoise scan-archive --init
+    # 4. Read the stations from that archive (download prints these lines)
+    msnoise datasource add local --uri /path/to/SDS
+    msnoise station set "BE.UCC,BE.MEM" source=local
 
-    # 5. Run the whole workflow
+    # 5. Scan the archive to populate data availability, create the jobs
+    msnoise scan-archive --init
+    msnoise new-jobs --init
+
+    # 6. Run the whole workflow
     msnoise utils run-workflow
 
 The SDS folder to write to is chosen in this order:
@@ -75,7 +80,7 @@ On-demand download (stream)
     # 1. Initialise the project
     msnoise db init --from-yaml project.yaml
 
-    # 2. Create preprocess jobs directly (no scan_archive needed)
+    # 2. Create preprocess jobs directly (no scan-archive needed)
     msnoise utils create-jobs preprocess --date-range 2013-04-01 2014-10-31
 
     # 3. Run the workflow: preprocess fetches the data from FDSN on demand

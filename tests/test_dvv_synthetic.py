@@ -157,6 +157,7 @@ def test_whiten_nan_rows_untouched(coda):
     assert np.isnan(out[1]).all() and np.isfinite(out[0]).all()
 
 
+@pytest.mark.slow
 def test_whiten_removes_spurious_stretching_from_spectral_change(coda):
     """No velocity change, only a tilt of the spectrum (Zhan et al. 2013)."""
     from msnoise.core.signal import whiten_ccf

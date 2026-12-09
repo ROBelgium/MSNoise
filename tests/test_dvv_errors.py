@@ -54,6 +54,7 @@ def test_weaver_error_formula():
     assert np.isnan(weaver_error(-0.1, ref, FS, BAND))
 
 
+@pytest.mark.slow
 def test_wct_errors_match_scatter(stacks):
     from msnoise.core.signal import compute_wct_dtt, xwt
     g, curs = stacks
@@ -71,6 +72,7 @@ def test_wct_errors_match_scatter(stacks):
     assert 0.6 < ratio < 1.6
 
 
+@pytest.mark.slow
 def test_wct_decorrelated_is_nan(stacks):
     """A current trace independent of the reference (pure noise) gives NaN
     (phase-consistency test); SNR 1 is kept, as without the test."""
@@ -122,6 +124,7 @@ def test_wct_lagmap_leaves_out_stretch_misfit():
     assert np.nanmedian(E1 / E0) < 0.15          # 0.08
 
 
+@pytest.mark.slow
 def test_wct_errors_match_scatter_high_frequency():
     """2-8 Hz, SNR 10, dv/v 0.1 %, 30-s window (60-240 periods): errors were
     ~1.5x the scatter before the lag map and tau = 2.7 periods."""
@@ -380,6 +383,7 @@ def test_wct_band_error_follows_scale_smoothing():
         np.log(10) / np.hypot(0.46, np.log(2)))
 
 
+@pytest.mark.slow
 def test_wct_phase_test_calibration_independent_coda():
     """p-values of the phase-consistency test on a current coda independent
     of the reference (same envelope, no shared pulse), 0.5-2 Hz: P(p <= a)

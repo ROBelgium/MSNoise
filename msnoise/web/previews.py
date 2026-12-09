@@ -409,7 +409,7 @@ def preview_refstack_like_global(p, ctx):
                                                        "type": "date"},
                  {"title": {"text": "Stations"}},
                  "Blue: startdate–enddate. Grey: stations with data per day "
-                 "(from scan_archive).", shapes, height=260)]
+                 "(from msnoise scan-archive).", shapes, height=260)]
 
 
 # lag windows on a correlation

@@ -469,15 +469,16 @@ def _sds_mseed_storage(sds_root: Path):
 
 
 def _stationxml_storage(xml_root: Path):
-    """``stationxml_storage`` callable: persist StationXML, never overwrite.
-
-    :param xml_root: Directory for StationXML files.
-    """
+    """``stationxml_storage`` callable of the MassDownloader: one
+    ``NET.STA.xml`` per station in *xml_root*, an existing file is kept."""
     xml_root.mkdir(parents=True, exist_ok=True)
 
-    def fn(network, station):
+    def fn(network, station, channels, starttime, endtime):
         dest = xml_root / f"{network}.{station}.xml"
-        return True if dest.exists() else str(dest)
+        if dest.exists():  # nothing missing: ObsPy downloads nothing
+            return {"available_channels": channels, "missing_channels": [],
+                    "filename": str(dest)}
+        return str(dest)
     return fn
 
 
@@ -499,6 +500,7 @@ def mass_download(session, schema, sds_root=None,
         to auto-resolve (see :func:`_resolve_sds_root`).
     :param startdate_override: Override project startdate (``YYYY-MM-DD``).
     :param enddate_override: Override project enddate (``YYYY-MM-DD``).
+    :returns: the SDS root written to.
     :raises ValueError: If no remote DataSource or no valid stations found.
     """
     from collections import defaultdict
@@ -592,3 +594,4 @@ def mass_download(session, schema, sds_root=None,
         stationxml_storage=_stationxml_storage(xml_root),
     )
     logger.info("MassDownload complete.")
+    return sds_root
