@@ -16,8 +16,12 @@ Database and connection
 Configuration and parameters
 ----------------------------
 
+.. automodule:: msnoise.guide.api_config
+
 .. automodule:: msnoise.core.config
    :members:
+
+.. automodule:: msnoise.guide.api_params
 
 .. automodule:: msnoise.params
    :members: MSNoiseParams
@@ -25,14 +29,20 @@ Configuration and parameters
 Workflow and jobs
 -----------------
 
+.. automodule:: msnoise.guide.api_workflow
+
 .. automodule:: msnoise.core.workflow
    :members:
 
 Logging and progress
 --------------------
 
+.. automodule:: msnoise.guide.api_log
+
 .. automodule:: msnoise.core.log
    :members:
+
+.. automodule:: msnoise.guide.api_progress
 
 .. automodule:: msnoise.core.progress
    :members: snapshot, ProgressView, follow, run_step, wanted, LogTail
@@ -40,11 +50,15 @@ Logging and progress
 I/O
 ---
 
+.. automodule:: msnoise.guide.api_io
+
 .. automodule:: msnoise.core.io
    :members:
 
 Signal processing
 -----------------
+
+.. automodule:: msnoise.guide.api_signal
 
 .. automodule:: msnoise.core.signal
    :members:
@@ -66,11 +80,15 @@ Preprocessing
 Stations and data sources
 -------------------------
 
+.. automodule:: msnoise.guide.api_stations
+
 .. automodule:: msnoise.core.stations
    :members:
 
 FDSN and EIDA data access
 -------------------------
+
+.. automodule:: msnoise.guide.api_fdsn
 
 .. automodule:: msnoise.core.fdsn
    :members:
@@ -78,11 +96,15 @@ FDSN and EIDA data access
 Rotation
 --------
 
+.. automodule:: msnoise.guide.api_rotation
+
 .. automodule:: msnoise.core.rotation
    :members:
 
 Flow charts
 -----------
+
+.. automodule:: msnoise.guide.api_flowchart
 
 .. automodule:: msnoise.core.flowchart
    :members: flow_dot
@@ -102,14 +124,20 @@ See :ref:`benchmarks`.
 
 .. autofunction:: msnoise.demo.defaults
 
+.. automodule:: msnoise.guide.api_demo_synth
+
 .. automodule:: msnoise.demo.synth
    :members:
+
+.. automodule:: msnoise.guide.api_demo_dvv
 
 .. automodule:: msnoise.demo.dvv
    :members:
 
 .. automodule:: msnoise.demo.metrics
    :members:
+
+.. automodule:: msnoise.guide.api_demo_data
 
 .. automodule:: msnoise.demo.data
    :members: fetch_testdata, reference_ccf, build_reference_ccf
