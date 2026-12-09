@@ -214,6 +214,7 @@ def test_band_scale_checks(project):
 def test_band_scale_info(project):
     _set(project, "filter.freqmin", "0.01")
     _set(project, "cc.time_norm_after_whiten", "-2")
+    _set(project, "cc.ramn_window", "2.5")       # fixed, short for 0.01 Hz
     _set(project, "stack.stack_method", "pws")
     codes = _codes(project, "info")
     assert "cc.ramn_window" in codes

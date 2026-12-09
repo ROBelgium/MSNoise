@@ -31,6 +31,7 @@ __all__ = [
     "ppsd_max_period",
     "prepare_ref_wct",
     "whiten_ccf",
+    "ramn_seconds",
 ]
 
 import copy
@@ -252,9 +253,22 @@ def getGaps(stream, min_gap=None, max_gap=None):
 
 
 
-def _ramn(trace, params, eqfilt=True):
+def ramn_seconds(params, fmin):
+    """Half-length (s) of the RAMN window: ``cc.ramn_window``, or with 0
+    (auto) a quarter of the longest period of the band, ``1 / (4 fmin)``
+    (a full window of half that period, :footcite:t:`Bensen2007`)."""
+    w = float(params.cc.ramn_window or 0)
+    if w > 0:
+        return w
+    if not fmin or float(fmin) <= 0:
+        raise ValueError("ramn_window = 0 (auto) needs a band with freqmin > 0")
+    return 0.25 / float(fmin)
+
+
+def _ramn(trace, params, eqfilt=True, half_s=None):
     """Running absolute mean normalisation (:footcite:t:`Bensen2007`):
-    divide by the running mean of ``|trace|`` over ``cc.ramn_window`` s.
+    divide by the running mean of ``|trace|`` over *half_s* s on each side
+    (default ``cc.ramn_window``; see :func:`ramn_seconds`).
     With ``cc.ramn_eqfilt = "fmin,fmax"`` (and *eqfilt*: the broadband
     stage) the mean is taken on a zero-phase band-passed copy (earthquake
     band) and applied to the raw trace.
@@ -262,7 +276,8 @@ def _ramn(trace, params, eqfilt=True):
     """
     import scipy.signal
     fs = float(params.cc.cc_sampling_rate)
-    half_win = int(round(float(params.cc.ramn_window) * fs))
+    half_win = int(round(float(half_s if half_s is not None
+                               else params.cc.ramn_window) * fs))
     src = trace
     eqfilt = str(getattr(params.cc, "ramn_eqfilt", "") or "") if eqfilt else ""
     if eqfilt.count(",") == 1:
@@ -312,11 +327,12 @@ def day_windows(stream, day, corr_duration, overlap, dt):
 
 
 def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
-                eqfilt=True):
+                eqfilt=True, ramn_s=None):
     """Clip or normalise each row in time (``cc.time_norm_before_whiten``,
     ``cc.time_norm_after_whiten``): *mode* > 0 clip at *mode* × RMS, -1
     one-bit, -2 RAMN (:func:`_ramn`, needs *params*; ``cc.ramn_eqfilt`` with
-    *eqfilt*, the broadband stage), 0 none.
+    *eqfilt*, the broadband stage; *ramn_s*: half-window in s, see
+    :func:`ramn_seconds`), 0 none.
     ``input="fft"``: *data* are FFTs (``nfft``), processed in the time domain
     and transformed back.
     """
@@ -343,7 +359,7 @@ def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
         if mode == -1:
             np.sign(data[i], data[i])  # inplace
         elif mode == -2:
-            data[i] = _ramn(data[i], params, eqfilt=eqfilt)
+            data[i] = _ramn(data[i], params, eqfilt=eqfilt, half_s=ramn_s)
         else:
             rms = data[i].std() * mode
             np.clip(data[i], -rms, rms, data[i])  # inplace

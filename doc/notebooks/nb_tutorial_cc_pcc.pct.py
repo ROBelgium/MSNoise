@@ -198,11 +198,11 @@ r"""
 The pair and days of [Tutorial 1](nb_tutorial_preprocessing.ipynb) (CI.JRC2
 and CI.TOW2, 2019-06-27 to 07-09, 0.5–2 Hz). Three `cc` sets:
 
-| set | cc_type | time_norm_before_whiten | whitening |
+| set | cc_type | time_norm_before / after_whiten | whitening |
 |---|---|---|---|
-| cc_1 | CC | 3 (clip at 3 × RMS) | A (**defaults**) |
-| cc_2 | PCC | 3 | A |
-| cc_3 | PCC | 0 (none) | N (PCC alone) |
+| cc_1 | CC | 3 (clip at 3 × RMS) / −2 (RAMN) | A (**defaults**) |
+| cc_2 | PCC | 3 / −2 (no effect on PCC: phase only) | A |
+| cc_3 | PCC | 0 / 0 (none) | N (PCC alone) |
 """
 
 # %%
@@ -226,7 +226,8 @@ p = project.create(os.path.join(work, "tutorial3"), sds, stations=STATIONS,
                            "filter.freqmin": BAND[0], "filter.freqmax": BAND[1],
                            "filter.AC": "N"})
 setups = {2: {"cc_type": "PCC"},
-          3: {"cc_type": "PCC", "time_norm_before_whiten": 0, "whitening": "N"}}
+          3: {"cc_type": "PCC", "time_norm_before_whiten": 0,
+              "time_norm_after_whiten": 0, "whitening": "N"}}
 for n_, values in setups.items():
     project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n_)
     for k_, v in values.items():

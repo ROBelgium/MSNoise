@@ -104,7 +104,7 @@ x = micro + high + quake
 
 schemes = {
     "raw": lambda d: d,
-    "clip 3 × RMS (default)": lambda d: winsorizing(d.copy(), 3.0),
+    "clip 3 × RMS (default, before the whitening)": lambda d: winsorizing(d.copy(), 3.0),
     "one-bit, broadband": lambda d: np.sign(d),
     "one-bit, after band-pass": lambda d: np.sign(bp(d, BAND)),
     "RAMN 2.5 s (Bensen 2007)": lambda d: _ramn(d.copy(), params()),
@@ -223,11 +223,11 @@ the same preprocessing, filter (0.5–2 Hz) and daily stacks:
 
 | set | time_norm_before_whiten | time_norm_after_whiten | whitening |
 |---|---|---|---|
-| cc_1 | 3 (clip at 3 × RMS) | 0 | A (**defaults**) |
+| cc_1 | 3 (clip at 3 × RMS) | −2 (RAMN, in the band) | A (**defaults**) |
 | cc_2 | 0 (none) | 0 | N (raw) |
 | cc_3 | −1 (one-bit, broadband) | 0 | A |
 | cc_4 | 0 | −1 (one-bit, in the band) | A |
-| cc_5 | −2 (RAMN, 2.5 s) | 0 | A |
+| cc_5 | −2 (RAMN, broadband, 2.5 s) | 0 | A |
 """
 
 # %%
@@ -242,10 +242,12 @@ p = project.create(os.path.join(work, "tutorial1"), sds, stations=STATIONS,
                            "cc.keep_all": "N",
                            "filter.freqmin": BAND[0], "filter.freqmax": BAND[1],
                            "filter.AC": "N"})
-setups = {2: {"time_norm_before_whiten": 0, "whitening": "N"},
-          3: {"time_norm_before_whiten": -1},
+setups = {2: {"time_norm_before_whiten": 0, "time_norm_after_whiten": 0,
+              "whitening": "N"},
+          3: {"time_norm_before_whiten": -1, "time_norm_after_whiten": 0},
           4: {"time_norm_before_whiten": 0, "time_norm_after_whiten": -1},
-          5: {"time_norm_before_whiten": -2}}
+          5: {"time_norm_before_whiten": -2, "time_norm_after_whiten": 0,
+              "ramn_window": 2.5}}
 for n_, values in setups.items():
     project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n_)
     for k_, v in values.items():
@@ -259,8 +261,8 @@ from msnoise.results import MSNoiseResult
 
 os.chdir(p)
 db = connect()
-labels = {1: "defaults (clip 3×RMS)", 2: "raw", 3: "one-bit broadband",
-          4: "one-bit in the band", 5: "RAMN"}
+labels = {1: "defaults (clip, RAMN in the band)", 2: "raw", 3: "one-bit broadband",
+          4: "one-bit in the band", 5: "RAMN broadband"}
 ccf = {}
 for n_ in labels:
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=n_, filter=1, stack=1)

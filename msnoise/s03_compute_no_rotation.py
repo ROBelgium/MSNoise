@@ -100,7 +100,7 @@ dominating (:footcite:t:`Bensen2007`), at two stages, each optional:
 the whitening and the band-pass (default: clip at 3σ), and
 :confval:`cc.time_norm_after_whiten` per filter, on the trace whitened in
 that band, or band-passed when there is no whitening (autocorrelations,
-``whitening = N``), then limited to the band again (default: none). Both
+``whitening = N``), then limited to the band again (default: RAMN). Both
 take the same values:
 
 :math:`k > 0`
@@ -116,7 +116,10 @@ take the same values:
         \tilde{x}_n = \frac{x_n}{w_n}, \qquad
         w_n = \frac{1}{2N+1} \sum_{j=n-N}^{n+N} |d_j|,
 
-    with :math:`N` samples in :confval:`cc.ramn_window` and :math:`d` the
+    with :math:`N` samples in :confval:`cc.ramn_window` (0, the default:
+    :math:`1/(4 f_{min})`, a full window of half the longest period, with
+    :math:`f_{min}` the filter's ``freqmin`` after the whitening and
+    :confval:`preprocess.preprocess_highpass` before it) and :math:`d` the
     trace, or its copy band-passed in the earthquake band
     :confval:`cc.ramn_eqfilt` (Bensen et al. 2007, eq. 2);
 0
@@ -162,10 +165,17 @@ band-passed once per filter (Butterworth, order 4). After the whitening,
 the result is limited to the band again (one-bit spreads about a quarter of
 the power into odd harmonics outside the band).
 
-Doing both is the usual robust choice: a light clip before (3σ) keeps a
-transient from setting the whitening of its window (the whitening is a long
-filter in time: it spreads a spike over the window, where no later clip can
-find it), and one-bit or RAMN after equalises the amplitudes in the band.
+Doing both is the default: a light clip before (3σ) keeps a transient from
+setting the whitening of its window (the whitening is a long filter in
+time: it spreads a spike over the window, where no later clip can find it),
+and RAMN after equalises the amplitudes in the band. On Ridgecrest (0.5–2 Hz,
+before and after the M7.1), Axial Seamount (1–2 Hz, 2015 eruption) and
+Ridgecrest records with injected spikes and bursts, this pair gave the
+daily CCFs closest to the reference, the most MWCS measurements, and lost
+the least to the glitches; one-bit on the broadband trace was the worst
+(CCF similarity halved). The RAMN window (0.5–5 s at 0.5–2 Hz) changed
+little; ``ramn_window = 0`` takes a quarter of the longest period of each
+band.
 One-bit or RAMN at both stages is redundant (``msnoise config check`` warns).
 
 Order of the steps, per filter, for each kind of pair:
@@ -343,7 +353,7 @@ import numpy as np
 from .core.db import connect, get_logger
 from .core.config import get_config_set_details
 from .core.workflow import (resilient_worker, get_filter_steps_for_cc_step, get_t_axis, massive_update_job, claimed_batches, finish_batch)
-from .core.signal import stack, winsorizing, get_preprocessed_stream
+from .core.signal import stack, winsorizing, ramn_seconds, get_preprocessed_stream
 from .core.io import save_daily_ccf, xr_save_ccf_all
 from .core.compute import myCorr2
 from .core.compute import whiten2, band_window
@@ -360,7 +370,7 @@ from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfilt a
 
 @resilient_worker
 def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
-               nfft, band):
+               nfft, band, ramn_s=None):
     """Correlate the pairs of *index* in one window and filter band.
 
     ``CC``: FFT of the raw data (whitened) or of the band-passed copy, then,
@@ -369,6 +379,7 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
     band-passed copy, whitened if asked, clipped, :func:`pcc_xcorr`.
 
     :param band: ``(low, high, p1, p2, psds)`` of :func:`whiten2`.
+    :param ramn_s: RAMN half-window (s) for this band (:func:`ramn_seconds`).
     """
     low, high, p1, p2, psds = band
     after = params.cc.time_norm_after_whiten
@@ -380,7 +391,7 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
             whiten2(ffts, nfft, low, high, p1, p2, psds, params.cc.whitening_type)
         if after:
             ffts = winsorizing(ffts, after, params, input="fft", nfft=nfft,
-                               eqfilt=False)
+                               eqfilt=False, ramn_s=ramn_s)
             ffts *= band_window(nfft, low, high, p1, p2)[None, :]
         energy = np.real(np.sqrt(np.mean(sf.ifft(ffts, n=nfft, axis=1) ** 2, axis=1)))
         return myCorr2(ffts, maxlag, energy, index, nfft=nfft, normalized=norm)
@@ -391,7 +402,7 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
             whiten2(f, nfft, low, high, p1, p2, psds, params.cc.whitening_type)
             d = np.real(sf.ifft(f, n=nfft, axis=1)[:, :d.shape[1]])
         if after:
-            d = winsorizing(d, after, params, eqfilt=False)
+            d = winsorizing(d, after, params, eqfilt=False, ramn_s=ramn_s)
         return pcc_xcorr(d, maxlag, None, index, normalized=norm)
     raise ValueError(f"cc_type {cc_type!r} is not implemented (CC or PCC)")
 
@@ -563,7 +574,10 @@ def main(loglevel="INFO", chunk_size=0):
             names = [tr.id.split(".") for tr in tmp]
 
             # flow: Normalise in time (time_norm_before_whiten), taper, FFT
-            data = winsorizing(data, params.cc.time_norm_before_whiten, params)
+            _before = params.cc.time_norm_before_whiten
+            data = winsorizing(data, _before, params, ramn_s=ramn_seconds(
+                params, params.preprocess.preprocess_highpass)
+                if _before == -2 else None)
 
             # Time-domain cosine taper fraction (config: cc_taper_fraction, default 4%).
             # Applied symmetrically to both ends of each trace before CC.
@@ -751,7 +765,10 @@ def main(loglevel="INFO", chunk_size=0):
                         continue
                     # flow: Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr)
                     corr = _correlate(_data_raw, _data_bp, index, cc_type,
-                                      do_whiten, params, dt, nfft, band)
+                                      do_whiten, params, dt, nfft, band,
+                                      ramn_s=ramn_seconds(params, filterlow)
+                                      if params.cc.time_norm_after_whiten == -2
+                                      else None)
                     for key, ccf in corr.items():
                         ccfid = key.replace("_", "+") + "+" + filter_name + "+" + thisdate
                         allcorr.setdefault(ccfid, {})[thistime] = ccf

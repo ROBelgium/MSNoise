@@ -386,11 +386,12 @@ One-bit or RAMN normalisation
 MSNoise normalises in time at two stages: ``cc.time_norm_before_whiten``
 on the pre-processed broadband trace, once for all the filters (default:
 clip at 3σ), and ``cc.time_norm_after_whiten`` per filter, after the
-whitening or the band-pass (default: none). Both take ``-1`` (one-bit),
-``-2`` (RAMN), ``k > 0`` (clip at k σ) or 0. If the microseism dominates the
-record and the filter is above it (e.g. 1–5 Hz), one-bit on the broadband
-trace keeps the sign of the microseism, not of the signal of the band.
-Clip before and use one-bit after:
+whitening or the band-pass (default: RAMN, ``-2``). Both take ``-1``
+(one-bit), ``-2`` (RAMN), ``k > 0`` (clip at k σ) or 0. If the microseism
+dominates the record and the filter is above it (e.g. 1–5 Hz), one-bit on
+the broadband trace keeps the sign of the microseism, not of the signal of
+the band. Keep the clip before and put one-bit after, if one-bit is
+wanted:
 
 .. code-block:: sh
 
@@ -487,8 +488,8 @@ Rules behind the table:
   ``dtt_ac_minlag``), as long as the coda is above the noise
   (``msnoise cc plot interferogram``), at least 3 periods of ``freqmin`` and
   3 MWCS windows;
-- ``ramn_window`` ≈ a quarter to half of the longest period
-  (Bensen et al., 2007);
+- ``ramn_window`` ≈ a quarter of the longest period (Bensen et al., 2007),
+  which ``ramn_window = 0`` (auto) uses for each filter band;
 - ``maxlag`` ≥ the end of the lag window, ``corr_duration`` ≥ 2 ×
   ``maxlag``.
 

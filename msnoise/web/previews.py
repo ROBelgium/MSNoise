@@ -220,9 +220,11 @@ def preview_cc(p, ctx):
     elif w == -1:
         y, lbl = np.sign(x), "1-bit"
     elif w == -2:
-        half = max(1, int(_f(cc, "ramn_window", 10.0) * fs))
+        hs = _f(cc, "ramn_window", 0.0) or 0.25 / (_f(_layer(p, "preprocess"),
+                                                     "preprocess_highpass", 0.01) or 0.01)
+        half = max(1, int(hs * fs))
         r = np.convolve(np.abs(x), np.ones(2 * half + 1) / (2 * half + 1), mode="same")
-        y, lbl = x / np.where(r > 0, r, 1), f"RAMN ({_f(cc, 'ramn_window', 10):g} s)"
+        y, lbl = x / np.where(r > 0, r, 1), f"RAMN ({hs:g} s)"
     else:
         rms = np.sqrt(np.mean(x ** 2))
         y, lbl = np.clip(x, -w * rms, w * rms), f"clipped at {w:g}×RMS"
