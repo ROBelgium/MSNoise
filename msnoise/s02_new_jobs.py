@@ -94,6 +94,29 @@ def _newer_upstream(existing_rows, up_time, existing_keys):
     return refs
 
 
+def _upsert_newer(session, desired, up_time, now):
+    """Insert the *desired* jobs that do not exist (``{(step_id, day, pair,
+    lineage_id): (jobtype, priority)}``) and queue again the Done ones whose
+    upstream is newer (:func:`_newer_upstream`). :returns: (created, bumped)."""
+    existing_keys: set = set()
+    existing_rows = (
+        session.query(_Job.ref, _Job.step_id, _Job.day, _Job.pair, _Job.lineage_id,
+                      _Job.flag, _Job.lastmod)
+        .filter(_Job.step_id.in_(list({k[0] for k in desired})))
+        .filter(_Job.day.in_(list({k[1] for k in desired})))
+        .all()
+    )
+    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
+    to_insert = [
+        {"day": day, "pair": pair, "jobtype": jobtype,
+         "step_id": step_id, "priority": priority,
+         "flag": "T", "lastmod": now, "lineage_id": lid}
+        for (step_id, day, pair, lid), (jobtype, priority) in desired.items()
+        if (step_id, day, pair, lid) not in existing_keys
+    ]
+    return bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
+
+
 def _filter_allows_pair(session, cache, lineage_step_names, is_auto):
     """Filter applicability (``filter.CC``, ``AC``, ``SC``) of a pair type for
     a lineage: True if the last ``filter_N`` of *lineage_step_names* computes
@@ -701,28 +724,7 @@ def propagate_mwcs_jobs_from_stack_done(session, pairs=None):
         session.commit()
         return 0
 
-    dvv_step_ids = list({k[0] for k in desired})
-    desired_days = list({k[1] for k in desired})
-    existing_keys: set = set()
-    existing_rows = (
-        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
-                      Job.flag, Job.lastmod)
-        .filter(Job.step_id.in_(dvv_step_ids))
-        .filter(Job.day.in_(desired_days))
-        .all()
-    )
-    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
-
-    to_insert = [
-        {"day": day, "pair": pair, "jobtype": jobtype,
-         "step_id": step_id, "priority": priority,
-         "flag": "T", "lastmod": now, "lineage_id": lid}
-        for key, (jobtype, priority) in desired.items()
-        if key not in existing_keys
-        for step_id, day, pair, lid in [key]
-    ]
-
-    created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
+    created, bumped = _upsert_newer(session, desired, up_time, now)
     session.commit()
     logger.info(f"[stack->mwcs direct] MWCS/stretching/wavelet jobs created: {created}, "
                 f"queued again (newer stack): {bumped}")
@@ -882,28 +884,7 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
         session.commit()
         return 0
 
-    dvv_step_ids = list({k[0] for k in desired})
-    desired_days = list({k[1] for k in desired})
-    existing_keys: set = set()
-    existing_rows = (
-        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
-                      Job.flag, Job.lastmod)
-        .filter(Job.step_id.in_(dvv_step_ids))
-        .filter(Job.day.in_(desired_days))
-        .all()
-    )
-    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
-
-    to_insert = [
-        {"day": day, "pair": pair, "jobtype": jobtype,
-         "step_id": step_id, "priority": priority,
-         "flag": "T", "lastmod": now, "lineage_id": lid}
-        for key, (jobtype, priority) in desired.items()
-        if key not in existing_keys
-        for step_id, day, pair, lid in [key]
-    ]
-
-    created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
+    created, bumped = _upsert_newer(session, desired, up_time, now)
     session.commit()
     logger.debug(f"[--after refstack] MWCS/stretching/wavelet jobs created: {created}, "
                 f"queued again (newer stack/REF): {bumped}")
@@ -1060,7 +1041,7 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
     # parent and child.  The old graph-walk approach via get_lineages_to_step_id
     # broke when mwcs job lineages contain stack_N/refstack_M prefixes that
     # don't exist as WorkflowLink paths (convention A1 diverges from graph).
-    desired: dict = {}  # (step_id, day, pair, lineage_id) -> child_lid
+    desired: dict = {}  # (step_id, day, pair, lineage_id) -> (jobtype, priority)
     up_time: dict = {}
 
     for row in done_parent_rows:
@@ -1072,35 +1053,14 @@ def create_passthrough_jobs_from_done_parent(session, parent_step, child_step):
         child_lid = _get_or_create_lineage_id(session, child_lin)
         key = (child_step.step_id, row.day, row.pair, child_lid)
         if key not in desired:
-            desired[key] = child_lid
+            desired[key] = (child_step.step_name, child_priority)
         if _naive(row.lastmod):
             up_time[key] = _naive(row.lastmod)
 
     if not desired:
         return 0
 
-    # Only load existing rows for the days we intend to insert — O(desired)
-    desired_days = list({k[1] for k in desired})
-    existing_keys: set = set()
-    existing_rows = (
-        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
-                      Job.flag, Job.lastmod)
-        .filter(Job.step_id == child_step.step_id)
-        .filter(Job.day.in_(desired_days))
-        .all()
-    )
-    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
-
-    to_insert = [
-        {"day": day, "pair": pair, "jobtype": child_step.step_name,
-         "step_id": step_id, "priority": child_priority,
-         "flag": "T", "lastmod": now, "lineage_id": lid}
-        for key, child_lid in desired.items()
-        if key not in existing_keys
-        for step_id, day, pair, lid in [key]
-    ]
-
-    created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
+    created, bumped = _upsert_newer(session, desired, up_time, now)
     return created + bumped
 
 
@@ -1172,30 +1132,8 @@ def propagate_psd_rms_jobs_from_psd_done(session, days=None):
         logger.debug("[--after psd] PSD_RMS jobs created: 0")
         return 0
 
-    # Only load existing rows for the days we intend to insert — O(desired)
-    psd_rms_step_ids = list({k[0] for k in desired})
-    desired_days = list({k[1] for k in desired})
-    existing_keys: set = set()
-    existing_rows = (
-        session.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
-                      Job.flag, Job.lastmod)
-        .filter(Job.step_id.in_(psd_rms_step_ids))
-        .filter(Job.day.in_(desired_days))
-        .all()
-    )
     # Done psd_rms jobs whose PSD was recomputed after them are queued again
-    to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
-
-    to_insert = [
-        {"day": day, "pair": pair, "jobtype": jobtype,
-         "step_id": step_id, "priority": priority,
-         "flag": "T", "lastmod": now, "lineage_id": lid}
-        for key, (jobtype, priority) in desired.items()
-        if key not in existing_keys
-        for step_id, day, pair, lid in [key]
-    ]
-
-    created, bumped = bulk_upsert_jobs(session, to_insert, to_bump_refs, now)
+    created, bumped = _upsert_newer(session, desired, up_time, now)
     session.commit()
     logger.debug(f"[--after psd] PSD_RMS jobs created: {created}, queued again: {bumped}")
     return created + bumped
