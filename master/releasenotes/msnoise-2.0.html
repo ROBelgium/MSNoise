@@ -942,6 +942,12 @@ output: stacks, MWCS, dt/t, stretching, WCT).</p></li>
 <code class="docutils literal notranslate"><span class="pre">±stretching_max</span></code> on more than 10 % of the days now logs a warning (the
 values are NaN; a dv/v beyond the range was silent). Axial Seamount,
 2015 eruption: +4 to +8 % at 1–2 Hz, all NaN with the default 2 %.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">check</span></code>: warns when single-station autocorrelations or
+cross-components are listed in
+<a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.components_to_compute_single_station</span></code></a> but
+<a class="reference internal" href="../config_reference.html#confval-filter.AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.AC</span></code></a> / <a class="reference internal" href="../config_reference.html#confval-filter.SC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.SC</span></code></a> is N (<code class="docutils literal notranslate"><span class="pre">filter.AC_off</span></code>,
+<code class="docutils literal notranslate"><span class="pre">filter.SC_off</span></code>): the CC step skipped them and the reference step only
+logged “No data found”.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">check</span></code>: warns when the MWCS dt/t lag window holds fewer than 6
 MWCS windows (<code class="docutils literal notranslate"><span class="pre">dtt_width</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code>, sides).</p></li>
 <li><p>MWCS dt/t: <code class="docutils literal notranslate"><span class="pre">m0</span></code> needs 2 valid windows, <code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">a</span></code> 3 (were 4 and 5);
@@ -1091,7 +1097,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 19:26.
+      <span class="lastupdated">Last updated on 2026-12-09 21:07.
       </span></p>
   </div>
 
