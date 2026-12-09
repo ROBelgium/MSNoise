@@ -768,9 +768,21 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     rbin = np.arange(index_range[0] - _hh, index_range[-1] + _hh + 1)
     count = 0
     start = 0
+    # linear detrend in closed form (scipy's detrend solves a least-squares
+    # problem per call): x - mean - slope * (k - centre)
+    _tc = np.arange(wl) - (wl - 1) / 2.0
+    _tc2 = np.dot(_tc, _tc)
+
+    def _detrend_taper(x):
+        x = np.asarray(x, dtype=float)
+        y = x - x.mean(axis=-1, keepdims=True)
+        y -= ((x @ _tc) / _tc2)[..., None] * _tc
+        y *= tp
+        return y
+
     while start + wl <= cur.shape[1]:
-        cci = scipy.signal.detrend(cur[:, start:start + wl], type="linear", axis=-1) * tp
-        cri = scipy.signal.detrend(ref[..., start:start + wl], type="linear", axis=-1) * tp
+        cci = _detrend_taper(cur[:, start:start + wl])
+        cri = _detrend_taper(ref[..., start:start + wl])
         fcur = sf.fft(cci, n=padd, axis=-1)
         fref = sf.fft(cri, n=padd, axis=-1)
         X0 = fref * fcur.conj()
