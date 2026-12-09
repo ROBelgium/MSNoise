@@ -199,7 +199,7 @@ def main(loglevel="INFO"):
                                 f"Nyquist frequency of the raw data)")
 
             try:
-                # flow: RMS in each band of psd_rms_frequency_ranges (psd_rms_type: displacement, velocity, acceleration)
+                # flow: RMS in each band of psd_rms_frequency_ranges (psd_rms_type)
                 rms = psd_df_rms(data, freqs=rms_freq_ranges, output=rms_type)
             except Exception:
                 logger.error(f"psd_df_rms failed for {seed_id}")

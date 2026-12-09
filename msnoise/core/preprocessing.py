@@ -56,7 +56,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     do_response    = pp.remove_response
 
     # 1. Phase-shift alignment
-    # flow: Shift each trace onto the sample grid (fraction of a sample, in the frequency domain)
+    # flow: Shift each trace onto the sample grid (sub-sample, frequency domain)
     for i, trace in enumerate(stream):
         stream[i] = check_and_phase_shift(trace)
 
@@ -88,7 +88,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     stream = stream.split()
 
     # 3. Sampling-rate check
-    # flow: Drop traces below cc_sampling_rate or shorter than 4 tapers; detrend and taper the others
+    # flow: Drop traces below cc_sampling_rate or too short; detrend and taper the others
     for tr in list(stream):
         if tr.stats.sampling_rate < (cc_sr - 1):
             logger.warning(
@@ -135,7 +135,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
         trace.data = _sosfiltfilt(_sos_hp, trace.data)
         # flow: ? sampling rate != cc_sampling_rate?
         if trace.stats.sampling_rate != cc_sr:
-            # flow: Low-pass (preprocess_lowpass), then Resample, Decimate or Lanczos (resampling_method)
+            # flow: Low-pass (preprocess_lowpass), then resample (resampling_method)
             trace.data = _sosfiltfilt(_sos_lp, trace.data)
             if resamp_method == "Resample":
                 if resample is None:

@@ -1652,7 +1652,7 @@ def main(init=False, nocc=False, after=False):
                 and (_end.hour, _end.minute, _end.second, _end.microsecond) == (0, 0, 0, 0)):
             _end = _end - datetime.timedelta(microseconds=1)
         start, end = nf.starttime.date(), _end.date()
-        # flow: One job per station and day it covers (inside startdate…enddate), for each preprocess and psd step
+        # flow: One job per station and day it covers, for each preprocess and psd step
         for date in pd.date_range(start, end, freq="D"):
             if filter_within_daterange(date.date(), start_date, end_date):
                 updated_days.append(date.date())
