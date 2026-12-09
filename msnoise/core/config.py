@@ -213,6 +213,32 @@ def update_config(session, name, value, plugin=None, category='global', set_numb
 
 
 
+def csv_parameters(category):
+    """Parameter rows (dicts with name, default, definition, type,
+    possible_values…) of ``config/config_<category>.csv``; ``None`` when the
+    category has no CSV."""
+    import csv
+    import os
+    fn = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'config',
+                      f'config_{category}.csv')
+    if not os.path.exists(fn):
+        return None
+    with open(fn, newline='', encoding='utf-8') as fh:
+        return list(csv.DictReader(fh))
+
+
+def config_row(category, set_number, row):
+    """New :class:`~msnoise.msnoise_table_def.Config` at its default, from a
+    :func:`csv_parameters` row."""
+    default = row.get('default', '')
+    return Config(name=row['name'], category=category, set_number=set_number,
+                  value=default, default_value=default,
+                  param_type=row.get('type', 'str'),
+                  description=row.get('definition', ''),
+                  possible_values=row.get('possible_values', ''),
+                  used_in=f"[{category}]", used=True)
+
+
 def create_config_set(session, set_name, set_number_hint=None):
     """
     Create a configuration set for a workflow step.
@@ -221,13 +247,10 @@ def create_config_set(session, set_name, set_number_hint=None):
 
     :returns: The set_number if set was created successfully, None otherwise
     """
-    import os
-    import csv
     from sqlalchemy import func
 
-    # Define the config file path
-    config_file = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'config', f'config_{set_name}.csv')
-    if not os.path.exists(config_file):
+    rows = csv_parameters(set_name)
+    if rows is None:
         return None
 
     # If caller hints a set_number and rows already exist for it, reuse — don't duplicate.
@@ -249,30 +272,8 @@ def create_config_set(session, set_name, set_number_hint=None):
         return max_set_number
     next_set_number = (max_set_number + 1) if max_set_number is not None else 1
 
-    # Read the CSV file and add config entries
-    with open(config_file, 'r', newline='', encoding='utf-8') as csvfile:
-        reader = csv.DictReader(csvfile)
-        for row in reader:
-            name = row['name']
-            default_value = row['default']
-            definition = row.get('definition', '')
-            param_type = row.get('type', 'str')
-            possible_values = row.get('possible_values', '')
-
-            # Create new config entry with set_number
-            config = Config(
-                name=name,
-                category=set_name,
-                set_number=next_set_number,
-                value=default_value,
-                param_type=param_type,
-                default_value=default_value,
-                description=definition,
-                possible_values=possible_values,
-                used_in=f"[{set_name}]",
-                used=True
-            )
-            session.add(config)
+    for row in rows:
+        session.add(config_row(set_name, next_set_number, row))
 
     session.commit()
     return next_set_number
