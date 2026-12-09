@@ -1086,7 +1086,7 @@ def _reconstruct_mode(params):
         return None, "fixed"
     if not rb.startswith("-"):
         return None, f"fixed ({rb} to {re_})"
-    v = str(getattr(params.category_layer, "dvv_reconstruct", "Y")).strip()
+    v = str(params.category_layer.dvv_reconstruct).strip()
     rolling = f"rolling (rows {rb} to {re_})"
     if v.lower() == "deconvolve":
         return "deconvolve", rolling + ", reconstructed and moving stack deconvolved"

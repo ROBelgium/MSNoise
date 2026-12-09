@@ -248,7 +248,7 @@ def main(loglevel="INFO"):
         # Wiener params now live on the refstack configset (params.refstack.*),
         # since refstack is no longer a child of stack and has no stack layer.
         wienerfilt  = params.refstack.wienerfilt
-        wiener_mode = getattr(params.refstack, "wiener_mode", "adaptive")
+        wiener_mode = params.refstack.wiener_mode
         wiener_N    = None
         if wienerfilt:
             wiener_N = int(
@@ -365,7 +365,7 @@ def main(loglevel="INFO"):
                 # (rows are one CC step apart: corr_duration * (1 - overlap));
                 # one missing row splits the blocks, filtered on their own
                 _row_s = (params.cc.corr_duration
-                          * (1.0 - float(getattr(params.cc, "overlap", 0.0) or 0.0))
+                          * (1.0 - params.cc.overlap)
                           if params.cc.keep_all else 86400.0)
                 _M = max(1, int(round(pd.to_timedelta(
                     params.refstack.wiener_mlen).total_seconds() / _row_s)))
