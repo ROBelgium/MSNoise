@@ -86,3 +86,31 @@ def test_filter_allows_pair_types(project):
     assert not _filter_allows_pair(project, {}, names, is_auto=False)
     assert _filter_allows_pair(project, {}, names, is_auto=True)
     assert _filter_allows_pair(project, {}, ["preprocess_1", "cc_1"], is_auto=False)
+
+
+def test_preprocess_propagation_survives_concurrent_insert(project, monkeypatch):
+    """Another worker inserting the same CC job between our check and commit
+    (unique key) must not fail the batch: the upserts are redone."""
+    from sqlalchemy.exc import IntegrityError
+    from msnoise.core import workflow as wf
+    calls = {"n": 0}
+    real_commit = project.commit
+
+    def flaky_commit():
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise IntegrityError("INSERT", {}, Exception("UNIQUE constraint failed"))
+        return real_commit()
+    monkeypatch.setattr(project, "commit", flaky_commit)
+    monkeypatch.setattr(wf.time, "sleep", lambda s: None)
+    import msnoise.s02_new_jobs as nj
+    from msnoise.msnoise_table_def import WorkflowStep
+    cc_id = project.query(WorkflowStep).filter_by(step_name="cc_1").first().step_id
+    monkeypatch.setattr(nj, "create_cc_jobs_from_preprocess",
+                        lambda session, days=None: (
+                            [dict(day="2020-01-01", pair="AA.S1.--:AA.S2.--",
+                                  jobtype="cc_1", flag="T", step_id=cc_id,
+                                  lineage="preprocess_1/cc_1")], 1))
+    wf.propagate_downstream(project, {"step": type("S", (), {"category": "preprocess"})(),
+                                      "days": ["2020-01-01"]})
+    assert calls["n"] >= 2
