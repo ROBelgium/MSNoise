@@ -40,7 +40,8 @@ def myCorr2(data, maxlag, energy, index, plot=False, nfft=None,
             normalized=False):
     """Cross-correlate the FFTs *data* for every pair of *index* (chunked over pairs).
 
-    :param data: ``(n_stations, nfft)`` FFTs.
+    :param data: ``(n_stations, nfft)`` FFTs, or their non-negative half
+        ``(n_stations, nfft // 2 + 1)`` (``rfft``).
     :param maxlag: half-length of the output (samples).
     :param energy: ``(n_stations,)`` RMS, for ``normalized="POW"``.
     :param index: ``[(ccf_id, i, j), ...]``.
@@ -55,29 +56,28 @@ def myCorr2(data, maxlag, energy, index, plot=False, nfft=None,
         return {}
 
     maxlag  = int(np.round(maxlag))
-    Nt      = data.shape[1]
+    # half spectra (rfft) of length nfft // 2 + 1, or full FFTs
+    half_in = nfft is not None and data.shape[1] == nfft // 2 + 1 and nfft > data.shape[1]
+    Nt      = nfft if half_in else data.shape[1]
     ids     = [item[0] for item in index]
     sta1s   = np.array([item[1] for item in index], dtype=int)
     sta2s   = np.array([item[2] for item in index], dtype=int)
     n_pairs = len(ids)
 
-    # Lag-window index (same for all pairs).  ``folded`` below is
-    # ``[raw[1:Nt], raw[0:Nt]]`` → 2*Nt - 1 samples spanning lags
-    # -(Nt-1) … +(Nt-1), so maxlag cannot exceed Nt-1.  The old code had a
-    # separate ``maxlag == Nt`` branch that sized the output buffer at 2*Nt
-    # and therefore raised a broadcast error; clamping instead keeps a single
-    # code path and always returns a usable CCF.
+    # The circular correlation spans lags -(Nt-1) … +(Nt-1): maxlag cannot
+    # exceed Nt-1 (clamped, one code path).
     if maxlag > Nt - 1:
         logger.warning(
             "myCorr2: maxlag=%i exceeds the %i available lags for nfft=%i; "
             "clamping to %i", maxlag, Nt - 1, Nt, Nt - 1)
         maxlag = Nt - 1
-    tcorr   = np.arange(-(Nt - 1), Nt)
-    dN      = np.where(np.abs(tcorr) <= maxlag)[0]
-    out_len = len(dN)
-    min_len = 2 * maxlag + 1
-
-    folded_all = np.empty((n_pairs, out_len), dtype=np.float64)
+    # lags -maxlag … +maxlag read from the circular correlation (lag l at
+    # index l mod Nt): no folded copy of the full 2·Nt correlation
+    lag_idx = np.r_[Nt - maxlag:Nt, 0:maxlag + 1]
+    folded_all = np.empty((n_pairs, lag_idx.size), dtype=np.float64)
+    # real inputs give Hermitian spectra: the cross-spectrum's first half
+    # and an inverse real FFT give the same correlation at half the cost
+    half = Nt // 2 + 1 if (half_in or nfft in (None, Nt)) else None
 
     # Tiled batch: chunk pairs to stay cache-friendly
     for start in range(0, n_pairs, _MYCORR2_CHUNK):
@@ -85,36 +85,33 @@ def myCorr2(data, maxlag, energy, index, plot=False, nfft=None,
         s1  = sta1s[start:end]
         s2  = sta2s[start:end]
 
-        # Cross-spectrum for this chunk
-        cross  = np.conj(data[s1]) * data[s2]                # (chunk, nfft)
-        raw    = np.real(sf.ifft(cross, n=nfft, axis=1)) / Nt
-        folded = np.concatenate(
-            [raw[:, -(Nt - 1):], raw[:, :Nt + 1]], axis=1
-        )                                                     # (chunk, 2*Nt)
+        if half is not None:
+            cross = np.conj(data[s1, :half]) * data[s2, :half]
+            raw = sf.irfft(cross, n=Nt, axis=1)
+        else:
+            cross = np.conj(data[s1]) * data[s2]
+            raw = np.real(sf.ifft(cross, n=nfft, axis=1))
+        del cross
+        raw /= Nt
 
-        # Normalisation applied before lag trim (preserves legacy behaviour:
-        # the max is computed over the full folded CCF, not just the lag window)
+        # normalisation on the whole correlation (as before: the max over
+        # all lags, not only the lag window)
         if normalized == "POW":
             norms = energy[s1] * energy[s2]
             norms = np.where(norms != 0, norms, 1.0)
-            folded /= norms[:, None]
+            raw /= norms[:, None]
         elif normalized == "MAX":
-            mx = folded.max(axis=1, keepdims=True)
+            mx = raw.max(axis=1, keepdims=True)
             mx[mx == 0] = 1.0
-            folded /= mx
+            raw /= mx
         elif normalized == "ABSMAX":
-            mx = np.abs(folded).max(axis=1, keepdims=True)
+            mx = np.abs(raw).max(axis=1, keepdims=True)
             mx[mx == 0] = 1.0
-            folded /= mx
+            raw /= mx
 
-        # Lag trim
-        folded_all[start:end] = folded[:, dN]
+        folded_all[start:end] = raw[:, lag_idx]
 
-    return {
-        ids[k]: folded_all[k]
-        for k in range(n_pairs)
-        if folded_all.shape[1] >= min_len
-    }
+    return {ids[k]: folded_all[k] for k in range(n_pairs)}
 
 def _analytic_phase(x: np.ndarray, eps_rel: float = 1e-6) -> np.ndarray:
     """Amplitude-normalised analytic signal of *x* (FastPCC ``AnalyticSignal``
@@ -132,7 +129,20 @@ def _analytic_phase_batch(X: np.ndarray, eps_rel: float = 1e-6) -> np.ndarray:
     :param X: 2-D real array ``(n_traces, N)``.
     :returns: Complex array ``(n_traces, N)`` of phase signals.
     """
-    Xa = scipy.signal.hilbert(X, axis=1)
+    # analytic signal as scipy.signal.hilbert, from the half spectrum of the
+    # real rows (rfft instead of a complex FFT)
+    N = X.shape[1]
+    H = sf.rfft(X, axis=1)
+    full = np.zeros((X.shape[0], N), dtype=H.dtype)
+    full[:, 0] = H[:, 0]
+    if N % 2 == 0:
+        full[:, 1:N // 2] = 2 * H[:, 1:N // 2]
+        full[:, N // 2] = H[:, N // 2]
+    else:
+        full[:, 1:(N + 1) // 2] = 2 * H[:, 1:(N + 1) // 2]
+    del H
+    Xa = sf.ifft(full, axis=1)
+    del full
     amp = np.abs(Xa)
     row_max = amp.max(axis=1, keepdims=True)
     eps = eps_rel * np.where(row_max > 0, row_max, 1e-30)
@@ -170,10 +180,15 @@ def pcc_xcorr(data, maxlag, energy, index, plot=False, nfft=None,
     # Pre-FFT all phase signals into the padded length ───────────────────
     PHASE = sf.fft(phase, n=Nz, axis=1)     # (n_stations, Nz), complex
 
+    # real part of ifft(S) = irfft of the Hermitian part of S: half the work
+    hN = Nz // 2 + 1
+    rev = (-np.arange(hN)) % Nz
     corr = {}
     for ccf_id, sta1, sta2 in index:
-        # Cross-spectrum → IFFT → real part
-        xcorr_full = np.real(sf.ifft(np.conj(PHASE[sta1]) * PHASE[sta2]))
+        S = np.conj(PHASE[sta1]) * PHASE[sta2]
+        Hs = S[:hN] + np.conj(S[rev])
+        Hs *= 0.5
+        xcorr_full = sf.irfft(Hs, n=Nz)
         xcorr_full /= norm_factor
 
         # Unwrap lags: [0 .. N-1] is positive lags, [Nz-ml .. Nz-1] is negative
@@ -321,15 +336,30 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
     amplitude spectrum *psds*, bins beyond the 5–95 % range clipped
     (:footcite:t:`Bensen2007`). Hermitian symmetry is restored afterwards.
 
-    :param fft: ``(n_traces, Nfft)`` complex, modified in place.
+    :param fft: ``(n_traces, Nfft)`` complex, or the non-negative half
+        ``(n_traces, Nfft // 2 + 1)`` (``rfft``; no mirror), modified in place.
     :param low, high: first and last bin of the tapers.
     :param porte1, porte2: first and last bin of the flat band.
     :param psds: ``(n_traces, Nfft//2+1)`` smoothed amplitude spectra (``PSD`` only).
     """
     taper = _whiten_taper(Nfft, low, high, porte1, porte2)
+    full = fft.shape[1] == Nfft and Nfft > Nfft // 2 + 1
 
     hann = scipy.signal.windows.hann(porte2 - porte1 + 1)  # / float(porte2-porte1)
     nneg = (Nfft - 1) // 2   # number of negative-frequency bins
+
+    if whiten_type not in ("PSD", "HANN"):
+        # brutal, all rows at once: unit amplitude (z/|z|; a bin with no
+        # energy has no phase and stays 0) times the cos² tapers
+        seg = fft[:, low:high]
+        mag = np.abs(seg)
+        np.divide(seg, mag, out=seg, where=mag > 0)
+        seg *= taper[low:high]
+        fft[:, :low] = 0
+        fft[:, high:] = 0
+        if full and nneg:
+            fft[:, Nfft - nneg:] = np.conjugate(fft[:, 1:nneg + 1])[:, ::-1]
+        return
 
     for i in range(fft.shape[0]):
         if whiten_type == "PSD":
@@ -381,7 +411,8 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
 
         # Hermitian symmetry (because the input is real): X[Nfft-k] =
         # conj(X[k]) for k = 1 … (Nfft-1)//2 — correct for odd Nfft too.
-        fft[i, Nfft - nneg:] = np.conjugate(fft[i, 1:nneg + 1])[::-1]
+        if full:
+            fft[i, Nfft - nneg:] = np.conjugate(fft[i, 1:nneg + 1])[::-1]
 
 def smooth(x, window='boxcar', half_win=3):
     """Smooth *x* with a normalised ``boxcar`` or ``hanning`` window of

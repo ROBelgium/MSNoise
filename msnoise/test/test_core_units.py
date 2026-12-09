@@ -2003,3 +2003,64 @@ class TestDetrendLinear:
         s, o, k = linear_trend(x)
         assert s == pytest.approx(0.003, rel=1e-3) and k[0] == -50000.0
         assert detrend_linear(np.array([3.0]))[0] == 0.0
+class TestCorrFastPaths:
+    """The half-spectrum / lag-index myCorr2 and the 2-D RAMN equal the
+    straightforward computations."""
+
+    def test_mycorr2_matches_full_ifft(self):
+        import scipy.fft as sf
+        from ..core.compute import myCorr2
+        rng = np.random.default_rng(0)
+        x = rng.standard_normal((3, 1000))
+        X = sf.fft(x, axis=1)
+        index = [("a", 0, 1), ("b", 1, 2), ("c", 2, 2)]
+        for norm in (False, "MAX", "ABSMAX", "POW"):
+            out = myCorr2(X, 50, np.array([1.0, 2.0, 3.0]), index, nfft=1000,
+                          normalized=norm)
+            for cid, i, j in index:
+                raw = np.real(sf.ifft(np.conj(X[i]) * X[j])) / 1000
+                if norm == "POW":
+                    raw = raw / ([1.0, 2.0, 3.0][i] * [1.0, 2.0, 3.0][j])
+                elif norm == "MAX":
+                    raw = raw / raw.max()
+                elif norm == "ABSMAX":
+                    raw = raw / np.abs(raw).max()
+                ref = np.r_[raw[-50:], raw[:51]]
+                assert np.allclose(out[cid], ref, atol=1e-12), (norm, cid)
+
+    def test_ramn_rows_match_single_traces(self):
+        from obspy.core.util.attribdict import AttribDict
+        from ..core.signal import _ramn
+        p = AttribDict({"cc": AttribDict({"cc_sampling_rate": 20.0,
+                                          "ramn_window": 1.0, "ramn_eqfilt": ""})})
+        rng = np.random.default_rng(1)
+        d = rng.standard_normal((4, 3000)) * np.array([[1], [10], [0.1], [5]])
+        d[2, :500] = 0.0
+        both = _ramn(d.copy(), p)
+        for k in range(4):
+            assert np.allclose(both[k], _ramn(d[k].copy(), p), atol=1e-12)
+
+    def test_half_spectrum_whitening_and_corr(self):
+        import scipy.fft as sf
+        from ..core.compute import myCorr2, whiten2
+        rng = np.random.default_rng(2)
+        x = rng.standard_normal((3, 2000))
+        full = sf.fft(x, axis=1)
+        half = sf.rfft(x, axis=1)
+        whiten2(full, 2000, 90, 410, 100, 400, np.zeros(1), "B")
+        whiten2(half, 2000, 90, 410, 100, 400, np.zeros(1), "B")
+        assert np.allclose(full[:, :1001], half, atol=1e-12)
+        idx = [("a", 0, 1), ("b", 2, 2)]
+        a = myCorr2(full, 100, None, idx, nfft=2000)
+        b = myCorr2(half, 100, None, idx, nfft=2000)
+        for k in a:
+            assert np.allclose(a[k], b[k], atol=1e-12)
+
+    def test_rms_from_rfft(self):
+        import scipy.fft as sf
+        from ..s03_compute_no_rotation import _rms_from_rfft
+        rng = np.random.default_rng(3)
+        for n in (1000, 1001):
+            x = rng.standard_normal((2, n))
+            assert np.allclose(_rms_from_rfft(sf.rfft(x, axis=1), n),
+                               np.sqrt((x ** 2).mean(axis=1)))
