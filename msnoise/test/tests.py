@@ -1331,13 +1331,8 @@ def test_302_compute_rms():
 
 @pytest.mark.order(400)
 def test_400_run_manually(setup_environment):
-    """End-to-end CLI test: re-run full pipeline using Click CliRunner.
-
-    Unlike tests 1–120031 which call Python main() functions directly,
-    this test exercises the CLI command dispatch layer — argument parsing,
-    group routing, context passing — using Click's CliRunner so the test
-    database is shared (no external subprocess spawning).
-    """
+    """CLI dispatch of the workers (CliRunner, shared test database): one
+    real recompute (MWCS chain), the other workers with nothing to do."""
     runner = setup_environment['runner']
 
     def run(args, label=None):
@@ -1348,20 +1343,7 @@ def test_400_run_manually(setup_environment):
         )
         return result
 
-    # ── MOV stack ────────────────────────────────────────────────────────────
-    run("reset stack_1 --all")
-    run("cc stack")
-
-    # ── Refstack ─────────────────────────────────────────────────────────────
-    run("new-jobs --after stack")
-    run("reset refstack_1 --all")
-    run("new-jobs --after stack")
-    run("cc stack-refstack")
-
-    # ── Propagate refstack → downstream ──────────────────────────────────────
-    run("new-jobs --after refstack")
-
-    # ── MWCS ─────────────────────────────────────────────────────────────────
+    # One real recompute through the CLI: MWCS → dt/t → dv/v
     run("reset mwcs_1 --all")
     run("cc dtt compute-mwcs")
     run("reset mwcs_dtt_1 --all")
@@ -1371,29 +1353,12 @@ def test_400_run_manually(setup_environment):
     run("reset mwcs_dtt_dvv_1 --all")
     run("cc dtt dvv compute-mwcs-dtt-dvv")
 
-    # ── Stretching ───────────────────────────────────────────────────────────
-    run("reset stretching_1 --all")
-    run("cc dtt compute-stretching")
-    run("new-jobs --after stretching")
-    run("reset stretching_dvv_1 --all")
-    run("cc dtt dvv compute-stretching-dvv")
-
-    # ── Wavelet (WCT) ────────────────────────────────────────────────────────
-    run("reset wavelet_1 --all")
-    run("cc dtt compute-wct")
-    run("new-jobs --after wavelet")
-    run("reset wavelet_dtt_1 --all")
-    run("cc dtt compute-wct-dtt")
-    run("new-jobs --after wavelet_dtt")
-    run("reset wavelet_dtt_dvv_1 --all")
-    run("cc dtt dvv compute-wavelet-dtt-dvv")
-
-    # ── PSDs ─────────────────────────────────────────────────────────────────
-    run("reset psd_1 --all")
-    run("qc compute-psd")
-    run("new-jobs --after psd")
-    run("reset psd_rms_1 --all")
-    run("qc compute-psd-rms")
+    # The other workers: dispatch only (their jobs stay Done)
+    for args in ("cc stack", "cc stack-refstack", "cc dtt compute-stretching",
+                 "cc dtt dvv compute-stretching-dvv", "cc dtt compute-wct",
+                 "cc dtt compute-wct-dtt", "cc dtt dvv compute-wavelet-dtt-dvv",
+                 "qc compute-psd", "qc compute-psd-rms"):
+        run(args)
 
 
 @pytest.mark.order(100000)
