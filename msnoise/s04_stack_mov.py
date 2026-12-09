@@ -516,7 +516,6 @@ def main(stype, loglevel="INFO"):
                 logger.warning(f"{sta1}:{sta2}-{components}: {message}")
 
             excess_dates = pd.to_datetime(excess_days).values
-            del excess_days  # numpy excess_dates is all we need from here
             min_cov = params.stack.mov_min_coverage
             # flow: ? each moving stack (window, step)
             for mov_stack in mov_stacks:
@@ -586,7 +585,7 @@ def main(stype, loglevel="INFO"):
                 del xx, xx_cleaned
 
             del dr          # free resampled CCF dataset before next component
-            del excess_dates, all_days
+            del excess_dates
 
         # flow: Mark Done, create the reference and dv/v jobs
         finish_batch(db, batch)
