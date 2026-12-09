@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s01_scan_archive.py:206&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s01_scan_archive.py:205&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="186.21,-399.3 139.66,-424.83 46.55,-424.83 0,-399.3 46.55,-373.78 139.66,-373.78 186.21,-399.3"/>
 <text xml:space="preserve" text-anchor="middle" x="93.11" y="-402.55" font-family="Helvetica,sans-Serif" font-size="10.00">each file (in parallel</text>
 <text xml:space="preserve" text-anchor="middle" x="93.11" y="-389.8" font-family="Helvetica,sans-Serif" font-size="10.00">processes with &#45;t)</text>
@@ -46,7 +46,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s01_scan_archive.py:211&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s01_scan_archive.py:210&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M243.5,-340.53C243.5,-340.53 140.72,-340.53 140.72,-340.53 134.72,-340.53 128.72,-334.53 128.72,-328.53 128.72,-328.53 128.72,-316.53 128.72,-316.53 128.72,-310.53 134.72,-304.53 140.72,-304.53 140.72,-304.53 243.5,-304.53 243.5,-304.53 249.5,-304.53 255.5,-310.53 255.5,-316.53 255.5,-316.53 255.5,-328.53 255.5,-328.53 255.5,-334.53 249.5,-340.53 243.5,-340.53"/>
 <text xml:space="preserve" text-anchor="middle" x="192.11" y="-319.4" font-family="Helvetica,sans-Serif" font-size="10.00">Read the headers only</text>
 </a>
@@ -62,7 +62,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s01_scan_archive.py:214&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s01_scan_archive.py:213&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="272.15,-263.53 245.13,-281.53 191.09,-281.53 164.06,-263.53 191.09,-245.53 245.13,-245.53 272.15,-263.53"/>
 <text xml:space="preserve" text-anchor="middle" x="218.11" y="-260.4" font-family="Helvetica,sans-Serif" font-size="10.00">each trace id</text>
 </a>
@@ -84,7 +84,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s01_scan_archive.py:230&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s01_scan_archive.py:229&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="243.11,-212.28 108.08,-181.02 243.11,-149.76 378.14,-181.02 243.11,-212.28"/>
 <text xml:space="preserve" text-anchor="middle" x="243.11" y="-184.27" font-family="Helvetica,sans-Serif" font-size="10.00">location not used by the</text>
 <text xml:space="preserve" text-anchor="middle" x="243.11" y="-171.52" font-family="Helvetica,sans-Serif" font-size="10.00">station?</text>
@@ -108,7 +108,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s01_scan_archive.py:236&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s01_scan_archive.py:235&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M294.12,-116.51C294.12,-116.51 192.09,-116.51 192.09,-116.51 186.09,-116.51 180.09,-110.51 180.09,-104.51 180.09,-104.51 180.09,-59 180.09,-59 180.09,-53 186.09,-47 192.09,-47 192.09,-47 294.12,-47 294.12,-47 300.12,-47 306.12,-53 306.12,-59 306.12,-59 306.12,-104.51 306.12,-104.51 306.12,-110.51 300.12,-116.51 294.12,-116.51"/>
 <text xml:space="preserve" text-anchor="middle" x="243.11" y="-104.13" font-family="Helvetica,sans-Serif" font-size="10.00">Insert or update its</text>
 <text xml:space="preserve" text-anchor="middle" x="243.11" y="-91.38" font-family="Helvetica,sans-Serif" font-size="10.00">data availability row</text>

@@ -98,7 +98,7 @@
 <!-- n15 -->
 <g id="node17" class="node">
 <title>n15</title>
-<g id="a_node17"><a xlink:title="(None, &#39;s10_stretching.py:679&#39;)">
+<g id="a_node17"><a xlink:title="(None, &#39;s10_stretching.py:689&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="366.84,-846.3 277.16,-828.3 366.84,-810.3 456.52,-828.3 366.84,-846.3"/>
 <text xml:space="preserve" text-anchor="middle" x="366.84" y="-825.18" font-family="Helvetica,sans-Serif" font-size="10.00">fixed REF missing?</text>
 </a>
@@ -284,7 +284,7 @@
 <!-- n14 -->
 <g id="node16" class="node">
 <title>n14</title>
-<g id="a_node16"><a xlink:title="(None, &#39;s10_stretching.py:672&#39;)">
+<g id="a_node16"><a xlink:title="(None, &#39;s10_stretching.py:682&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M304.48,-83C304.48,-83 221.2,-83 221.2,-83 215.2,-83 209.2,-77 209.2,-71 209.2,-71 209.2,-59 209.2,-59 209.2,-53 215.2,-47 221.2,-47 221.2,-47 304.48,-47 304.48,-47 310.48,-47 316.48,-53 316.48,-59 316.48,-59 316.48,-71 316.48,-71 316.48,-77 310.48,-83 304.48,-83"/>
 <text xml:space="preserve" text-anchor="middle" x="262.84" y="-68.25" font-family="Helvetica,sans-Serif" font-size="10.00">Write Delta, Coeff,</text>
 <text xml:space="preserve" text-anchor="middle" x="262.84" y="-55.5" font-family="Helvetica,sans-Serif" font-size="10.00">Error</text>
@@ -312,7 +312,7 @@
 <!-- n16 -->
 <g id="node18" class="node">
 <title>n16</title>
-<g id="a_node18"><a xlink:title="(None, &#39;s10_stretching.py:681&#39;)">
+<g id="a_node18"><a xlink:title="(None, &#39;s10_stretching.py:691&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M410.98,-760.3C410.98,-760.3 312.7,-760.3 312.7,-760.3 306.7,-760.3 300.7,-754.3 300.7,-748.3 300.7,-748.3 300.7,-736.3 300.7,-736.3 300.7,-730.3 306.7,-724.3 312.7,-724.3 312.7,-724.3 410.98,-724.3 410.98,-724.3 416.98,-724.3 422.98,-730.3 422.98,-736.3 422.98,-736.3 422.98,-748.3 422.98,-748.3 422.98,-754.3 416.98,-760.3 410.98,-760.3"/>
 <text xml:space="preserve" text-anchor="middle" x="361.84" y="-739.17" font-family="Helvetica,sans-Serif" font-size="10.00">Mark the batch Failed</text>
 </a>
@@ -328,7 +328,7 @@
 <!-- n17 -->
 <g id="node19" class="node">
 <title>n17</title>
-<g id="a_node19"><a xlink:title="(None, &#39;s10_stretching.py:684&#39;)">
+<g id="a_node19"><a xlink:title="(None, &#39;s10_stretching.py:694&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M558.86,-760.3C558.86,-760.3 456.83,-760.3 456.83,-760.3 450.83,-760.3 444.83,-754.3 444.83,-748.3 444.83,-748.3 444.83,-736.3 444.83,-736.3 444.83,-730.3 450.83,-724.3 456.83,-724.3 456.83,-724.3 558.86,-724.3 558.86,-724.3 564.86,-724.3 570.86,-730.3 570.86,-736.3 570.86,-736.3 570.86,-748.3 570.86,-748.3 570.86,-754.3 564.86,-760.3 558.86,-760.3"/>
 <text xml:space="preserve" text-anchor="middle" x="507.84" y="-745.55" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done, create the</text>
 <text xml:space="preserve" text-anchor="middle" x="507.84" y="-732.8" font-family="Helvetica,sans-Serif" font-size="10.00">dv/v aggregate jobs</text>

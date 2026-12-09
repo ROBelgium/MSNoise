@@ -166,19 +166,19 @@ Usage: msnoise project export [OPTIONS]
 
   Export project archive(s) at one or more entry levels.
 
-  Single level — writes one .tar.zst and prints its SHA-256::
+  Single level — writes one .tar.zst and prints its SHA-256:
 
       msnoise project export --level stack -o /data/level_stack.tar.zst
 
-  Multiple levels — writes one archive per level plus bundle_pointer.yaml::
+  Multiple levels — writes one archive per level plus bundle_pointer.yaml:
 
-      msnoise project export --level stack --level dvv \         --output-dir
-      /data/bundles/
+      msnoise project export --level stack --level dvv \
+          --output-dir /data/bundles/
 
-  All levels with content on disk::
+  All levels with content on disk:
 
       msnoise project export --level all --output-dir /data/bundles/ \
-      --url-base https://ftp.seismology.be/msnoise/study
+          --url-base https://ftp.seismology.be/msnoise/study
 
 Options:
   --level LEVEL      Level(s) to export.  Repeat for multiple (e.g. --level
@@ -209,18 +209,18 @@ Usage: msnoise project import [OPTIONS]
   extracts all into the same project directory, initialises the database, and
   optionally reconstructs flag=D jobs.
 
-  Examples::
+  Examples:
 
-      # single level     msnoise project import --from bundle_pointer.yaml
-      --level stack
+      # single level
+      msnoise project import --from bundle_pointer.yaml --level stack
 
-      # multiple levels — all extracted into the same project dir     msnoise
-      project import --from bundle_pointer.yaml \         --level stack
-      --level dvv --project-dir ./my_project --with-jobs
+      # multiple levels — all extracted into the same project dir
+      msnoise project import --from bundle_pointer.yaml \
+          --level stack --level dvv --project-dir ./my_project --with-jobs
 
-      # everything in bundle_pointer.yaml     msnoise project import --from
-      bundle_pointer.yaml \         --level all --project-dir ./my_project
-      --with-jobs
+      # everything in bundle_pointer.yaml
+      msnoise project import --from bundle_pointer.yaml \
+          --level all --project-dir ./my_project --with-jobs
 
 Options:
   --from PATH        Path to bundle_pointer.yaml.  [required]
@@ -249,7 +249,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 02:26.
+      <span class="lastupdated">Last updated on 2026-12-09 03:19.
       </span></p>
   </div>
 

@@ -910,6 +910,24 @@ and <code class="docutils literal notranslate"><span class="pre">create_psd_jobs
 <li><p>MWCS, MWCS dt/t, WCT, WCT dt/t and stretching: jobs of a pair type
 switched off in the filter (<code class="docutils literal notranslate"><span class="pre">CC</span></code>/<code class="docutils literal notranslate"><span class="pre">SC</span></code>/<code class="docutils literal notranslate"><span class="pre">AC</span></code> = N) stayed In progress;
 they are now marked Done.</p></li>
+<li><p>Recomputing a day that now gives NaN (stricter cut, decorrelated stack)
+kept the old stored value: the update refilled NaN from the file. The
+recomputed values now replace the stored ones, NaN included (every
+output: stacks, MWCS, dt/t, stretching, WCT).</p></li>
+<li><p>Stretching: a pair whose best stretch hits the edge of
+<code class="docutils literal notranslate"><span class="pre">±stretching_max</span></code> on more than 10 % of the days now logs a warning (the
+values are NaN; a dv/v beyond the range was silent). Axial Seamount,
+2015 eruption: +4 to +8 % at 1–2 Hz, all NaN with the default 2 %.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">check</span></code>: warns when the MWCS dt/t lag window holds fewer than 10
+MWCS windows (<code class="docutils literal notranslate"><span class="pre">dtt_width</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code>, sides): the fit
+needs 5 that pass the coherence cut, so many days are NaN.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code> stopped with a TypeError after the waveforms,
+when fetching the StationXML (callback signature of ObsPy’s
+MassDownloader).
+It now prints the commands that point the stations to the downloaded
+archive (the guide missed that step: <code class="docutils literal notranslate"><span class="pre">scan-archive</span></code> found nothing).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--help</span></code>: the example commands of a command were reflowed into one
+paragraph; they are now shown line by line.</p></li>
 <li><p>WCT dt/t (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code>) skipped the rotated components (RR, TT…)
 that the WCT step writes; it now processes them like the other steps.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dvv_cc_error</span></code>, <code class="docutils literal notranslate"><span class="pre">dvv_sc_error</span></code>, <code class="docutils literal notranslate"><span class="pre">dvv_ac_error</span></code>: removed. The error
@@ -1046,7 +1064,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 02:26.
+      <span class="lastupdated">Last updated on 2026-12-09 03:19.
       </span></p>
   </div>
 

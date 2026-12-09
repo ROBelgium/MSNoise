@@ -1449,7 +1449,8 @@ one, <code class="docutils literal notranslate"><span class="pre">main</span></c
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.log.end">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.log.</span></span><span class="sig-name descname"><span class="pre">end</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logger</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.log.end" title="Link to this definition"></a></dt>
-<dd><p>Log <code class="docutils literal notranslate"><span class="pre">end</span> <span class="pre">&lt;step&gt;:</span> <span class="pre">N</span> <span class="pre">jobs</span> <span class="pre">in</span> <span class="pre">T</span> <span class="pre">s</span></code>.</p>
+<dd><p>Log <code class="docutils literal notranslate"><span class="pre">end</span> <span class="pre">&lt;step&gt;:</span> <span class="pre">N</span> <span class="pre">jobs</span> <span class="pre">in</span> <span class="pre">T</span> <span class="pre">s</span></code> (<code class="docutils literal notranslate"><span class="pre">end</span> <span class="pre">&lt;step&gt;</span> <span class="pre">in</span> <span class="pre">T</span> <span class="pre">s</span></code> when no job
+was counted, e.g. scan-archive).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -3548,8 +3549,11 @@ to auto-resolve (see <code class="xref py py-func docutils literal notranslate">
 <li><p><strong>enddate_override</strong> – Override project enddate (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>).</p></li>
 </ul>
 </dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> – If no remote DataSource or no valid stations found.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the SDS root written to.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If no remote DataSource or no valid stations found.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -4384,7 +4388,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 02:26.
+      <span class="lastupdated">Last updated on 2026-12-09 03:19.
       </span></p>
   </div>
 

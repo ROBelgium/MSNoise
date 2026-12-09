@@ -40,10 +40,10 @@ msnoise utils create-jobs
       FDSN/EIDA stations get a job for every date (the worker downloads); local
       archives only where the availability table has files.
     
-      Examples::
+      Examples:
     
-          msnoise utils create-jobs preprocess --date 2026-03-28     msnoise utils
-          create-jobs psd --date-range 2026-01-01 2026-03-28
+          msnoise utils create-jobs preprocess --date 2026-03-28
+          msnoise utils create-jobs psd --date-range 2026-01-01 2026-03-28
     
     Options:
       --date TEXT             Single date to create jobs for (YYYY-MM-DD).
@@ -73,9 +73,10 @@ msnoise utils download
       StationXML is stored alongside and never overwritten.  Traces are never
       discarded for missing instrument response.
     
-      Example::
+      Example:
     
-          msnoise utils download     msnoise utils download --sds-path /data/SDS
+          msnoise utils download
+          msnoise utils download --sds-path /data/SDS
           msnoise utils download --startdate 2013-06-01 --enddate 2013-06-30
     
     Options:
@@ -101,14 +102,14 @@ msnoise utils export-dvv
       weighted/trimmed variants) on a ``times`` dimension, with the parameter
       chain as a global YAML attribute (``msnoise_params``).
     
-      Examples::
+      Examples:
     
-          msnoise utils export-dvv \         -l preprocess_1/cc_1/filter_1/stack_1
-          /refstack_1/mwcs_1/mwcs_dtt_1/mwcs_dtt_dvv_1
+          msnoise utils export-dvv \
+              -l preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1/mwcs_dtt_dvv_1
     
-          msnoise utils export-dvv \         -l preprocess_1/cc_1/filter_1/stack_1
-          /refstack_1/stretching_1/stretching_dvv_1 \         --components ZZ
-          --output /data/release/
+          msnoise utils export-dvv \
+              -l preprocess_1/cc_1/filter_1/stack_1/refstack_1/stretching_1/stretching_dvv_1 \
+              --components ZZ --output /data/release/
     
     Options:
       -l, --lineage TEXT  Lineage ending at a dv/v step  [required]
@@ -132,7 +133,7 @@ msnoise utils export-params
     
       One block per config category in lineage order.
     
-      Example::
+      Example:
     
           msnoise utils export-params -l preprocess_1/cc_1/filter_1/stack_1
     

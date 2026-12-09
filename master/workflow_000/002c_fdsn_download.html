@@ -189,10 +189,15 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>import-stationxml<sp
 <span class="c1"># 3. Download all raw waveforms into the local SDS archive</span>
 msnoise<span class="w"> </span>utils<span class="w"> </span>download
 
-<span class="c1"># 4. Scan the archive to populate data availability</span>
-msnoise<span class="w"> </span>scan-archive<span class="w"> </span>--init
+<span class="c1"># 4. Read the stations from that archive (download prints these lines)</span>
+msnoise<span class="w"> </span>datasource<span class="w"> </span>add<span class="w"> </span><span class="nb">local</span><span class="w"> </span>--uri<span class="w"> </span>/path/to/SDS
+msnoise<span class="w"> </span>station<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="s2">"BE.UCC,BE.MEM"</span><span class="w"> </span><span class="nv">source</span><span class="o">=</span><span class="nb">local</span>
 
-<span class="c1"># 5. Run the whole workflow</span>
+<span class="c1"># 5. Scan the archive to populate data availability, create the jobs</span>
+msnoise<span class="w"> </span>scan-archive<span class="w"> </span>--init
+msnoise<span class="w"> </span>new-jobs<span class="w"> </span>--init
+
+<span class="c1"># 6. Run the whole workflow</span>
 msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow
 </pre></div>
 </div>
@@ -217,7 +222,7 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>download<span class=
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. Initialise the project</span>
 msnoise<span class="w"> </span>db<span class="w"> </span>init<span class="w"> </span>--from-yaml<span class="w"> </span>project.yaml
 
-<span class="c1"># 2. Create preprocess jobs directly (no scan_archive needed)</span>
+<span class="c1"># 2. Create preprocess jobs directly (no scan-archive needed)</span>
 msnoise<span class="w"> </span>utils<span class="w"> </span>create-jobs<span class="w"> </span>preprocess<span class="w"> </span>--date-range<span class="w"> </span><span class="m">2013</span>-04-01<span class="w"> </span><span class="m">2014</span>-10-31
 
 <span class="c1"># 3. Run the workflow: preprocess fetches the data from FDSN on demand</span>
@@ -251,7 +256,7 @@ project sets <code class="docutils literal notranslate"><span class="pre">startd
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 02:26.
+      <span class="lastupdated">Last updated on 2026-12-09 03:19.
       </span></p>
   </div>
 
