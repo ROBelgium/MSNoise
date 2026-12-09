@@ -215,6 +215,7 @@ def main(loglevel="INFO", chunk_size=0):
                 st = fetch_raw_waveforms(
                     db, [job], job.day, params,
                     t_start=t_start, t_end=t_end,
+                    components=params.psd.psd_components,
                 )
                 if not st:
                     logger.warning(
