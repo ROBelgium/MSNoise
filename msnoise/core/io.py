@@ -1082,7 +1082,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             continue
         # dv/v and error columns depend on the actual pair type (AC/SC
         # default to the origin-forced m0 column, CC to m)
-        # flow: Read its dv/v and error (MWCS: -m or -m0; stretching: Delta - 1; wavelet: mean or median over dvv_freqmin…dvv_freqmax); drop values below dvv_quality_min
+        # flow: Read its dv/v and error; drop values below dvv_quality_min
         dv_col, err_col, quality_col = _dvv_column_spec(
             parent_category, pt, params)
 

@@ -375,13 +375,13 @@ def main(loglevel="INFO"):
                 ds.close()  # release lazy file handle — all needed data is now in numpy
 
                 # Lag window + weighted regressions (core kernel)
-                # flow: Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width
+                # flow: Lag window: dtt_minlag (or after the direct wave if dynamic), dtt_width
                 start = coda_lag_start(params.mwcs_dtt.dtt_lag,
                                        params.mwcs_dtt.dtt_minlag,
                                        params.mwcs_dtt.dtt_v, dist,
                                        single=station1 == station2,
                                        ac_minlag=params.mwcs_dtt.dtt_ac_minlag)
-                # flow: Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit)
+                # flow: Keep coherent windows within limits; robust fits with and without intercept
                 # dtt_maxerr_cycles: delay error limit as a fraction of a
                 # period at the centre of the MWCS band (a phase error)
                 _fc = 0.5 * (float(params.mwcs.freqmin) + float(params.mwcs.freqmax))

@@ -420,7 +420,7 @@ def main(loglevel="INFO"):
                     for d in dtt_configs
                 } if compute_dtt_inline else {}
 
-                # flow: Read the stacks of the batch's days (whitened if wct_whiten); rolling reference: mean of earlier stacks
+                # flow: Read the stacks of the batch's days (wct_whiten); rolling ref: earlier stacks
                 try:
                     data = xr_get_ccf(root, lineage_names_mov, station1, station2,
                                       component, mov_stack, taxis)
@@ -472,7 +472,7 @@ def main(loglevel="INFO"):
                         cur_ref_data = ref_wct_data
 
                     try:
-                        # flow: Wavelet coherence with the reference: amplitude, coherence, delay per frequency and lag (apply_wct)
+                        # flow: Wavelet coherence with the reference: amplitude, coherence, delay (apply_wct)
                         if cur_ref_data is not None:
                             # Mode A fast path: ref CWT already computed
                             WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = apply_wct(

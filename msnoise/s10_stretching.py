@@ -432,7 +432,7 @@ def main(loglevel="INFO"):
 
             # Lag window parameters (same for Mode A and Mode B)
             dist = 0.0
-            # flow: Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width
+            # flow: Lag window: stretching_minlag (or after the direct wave), stretching_width
             if (params.stretching.stretching_lag == "dynamic"
                     and station1 != station2):
                 SS1 = station1.split(".")
@@ -491,7 +491,7 @@ def main(loglevel="INFO"):
                 # every stretched row (as on the current CCFs).  Masking
                 # first stretched the window edges too and pulled dv/v
                 # towards 0 (about 40 % of the true value recovered).
-                # flow: Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window
+                # flow: Whiten it (stretching_whiten); stretch it within ±stretching_max; lag window
                 if _whiten is not None:
                     ref = whiten_ccf(ref, **_whiten)
                 ref_stretched, deltas = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
@@ -500,7 +500,7 @@ def main(loglevel="INFO"):
 
             # flow: ? each moving stack
             for mov_stack in mov_stacks:
-                # flow: Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten)
+                # flow: Read the stacks of the batch's days; keep the lag window (stretching_whiten)
                 try:
                     data = xr_get_ccf(root, lineage_names_mov,
                                       station1, station2, components, mov_stack, taxis)
@@ -586,7 +586,7 @@ def main(loglevel="INFO"):
                 else:
                     # Mode A: one matrix product for all traces
                     alldays = data.coords["times"].values
-                    # flow: Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure)
+                    # flow: Correlate each stack with the stretched REF: best stretch, coefficient, error
                     alldeltas, allcoefs, allerrs, _ = stretching_measure(
                         ref_stretched, deltas, data_values, str_range, nstr,
                         band=_band, sampling_rate=goal_sampling_rate)

@@ -232,7 +232,7 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
                         continue
 
 
-                # flow: Insert or update its data availability row (start, end, sampling rate, gaps); flag N(ew) or M(odified)
+                # flow: Insert or update its data availability row; flag N(ew) or M(odified)
                 update_rv = process_stream(db, folder, basename, stream, id,
                                            startdate, enddate,
                                            goal_sampling_rate)
@@ -624,7 +624,7 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
 
             # Build scan plan for each local DataSource while db is still open
             scan_plans = []   # list of (ds, data_folder, archive_format, folders)
-            # flow: List the station folders of each local data source (archive structure SDS, BUD…; years of startdate…enddate)
+            # flow: List the station folders of each local data source (startdate…enddate)
             for ds in local_ds:
                 ds_uri       = ds.uri or ""
                 data_folder  = os.path.realpath(ds_uri) if ds_uri else os.getcwd()

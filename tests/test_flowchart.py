@@ -57,3 +57,14 @@ def _misplaced():
 def test_misplaced_decision():
     with pytest.raises(ValueError, match="just above an if"):
         flow_dot(f"{__name__}._misplaced")
+
+
+def test_flow_comments_fit_a_box():
+    """``# flow:`` comments are box labels: at most 80 characters."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1] / "msnoise"
+    long = [f"{p.relative_to(root)}:{i}" for p in root.rglob("*.py")
+            for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+            if (m := re.search(r"# flow: (.*)$", line)) and len(m.group(1)) > 80]
+    assert not long, long

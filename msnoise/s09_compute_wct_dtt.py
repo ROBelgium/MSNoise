@@ -445,7 +445,7 @@ def main(loglevel="INFO"):
                               else teff_np[i] if teff_np.ndim == 3 else teff_np)
 
                     try:
-                        # flow: dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt)
+                        # flow: dt/t per frequency: weighted fit of the delays in the lag window
                         dtt, err, coh, freqs_subset = compute_wct_dtt_batch(
                             freqs, taxis, WXamp_i, Wcoh_i, WXdt_i,
                             params, dist=dist, kappa=kappa_i, lagmap=teff_i,

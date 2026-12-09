@@ -424,7 +424,7 @@ def main(stype, loglevel="INFO"):
         else:
             components_to_compute = params.cc.components_to_compute
 
-        # flow: Add the earlier days the longest window needs (and margins for the Wiener filter)
+        # flow: Add the earlier days the longest window needs (and Wiener filter margins)
         days, all_days, excess_days = _padded_days(days, mov_stacks, wienerfilt, wiener_mlen)
         _common_cache = {}
         # flow: ? each component

@@ -572,7 +572,7 @@ def main(loglevel="INFO", chunk_size=0):
             data *= taper   # broadcast: (n_stations, N) * (N,)
             # index net.sta comps for energy later
             channel_index = {}
-            # flow: Spectra for PSD whitening (whitening_type), shared between components (whitening_psd_share)
+            # flow: Spectra for PSD whitening, shared between components (whitening_psd_share)
             if params.cc.whitening != "N" and params.cc.whitening_type == "PSD":
                 psds = []
                 for i, name in enumerate(names):
@@ -638,7 +638,7 @@ def main(loglevel="INFO", chunk_size=0):
             for filter_name, filter in filters:
                 # Standard operator for CC
                 cc_index = []
-                # flow: List the pairs: inter-station (CC), single-station cross-component (SC), autocorrelation (AC)
+                # flow: List the pairs: between stations (CC), cross-component (SC), auto (AC)
                 if filter.CC:
                     if len(params.cc.components_to_compute):
                         for sta1, sta2 in itertools.combinations(names, 2):
@@ -742,11 +742,11 @@ def main(loglevel="INFO", chunk_size=0):
                     (single_station_pair_index_ac, params.cc.cc_type_single_station_AC, False),
                     (single_station_pair_index_sc, params.cc.cc_type_single_station_SC, _w != "N")]
                 band = (low, high, p1, p2, psds_f)
-                # flow: ? each group of pairs (inter-station, by whitening; autocorrelations, never whitened; same-station cross-components)
+                # flow: ? each group of pairs (CC by whitening; AC, never whitened; SC)
                 for index, cc_type, do_whiten in groups:
                     if not len(index):
                         continue
-                    # flow: Correlate: CC (FFT, whiten, clip and band-limit again, myCorr2) or PCC (pcc_xcorr)
+                    # flow: Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr)
                     corr = _correlate(_data_raw, _data_bp, index, cc_type,
                                       do_whiten, params, dt, nfft, band)
                     for key, ccf in corr.items():
