@@ -1316,43 +1316,6 @@ def config():
 
 
 
-@config.command(name='sync')
-def config_sync():
-    """
-    Synchronise station metadata from inventory/dataless.
-    """
-    from ..core.db import connect
-    from ..core.stations import get_stations, update_station
-    from ..core.signal import preload_instrument_responses
-
-    db = connect()
-    responses = preload_instrument_responses(db)
-    netsta = []
-    for id, row in responses.iterrows():
-        net, sta, loc, chan = row["channel_id"].split(".")
-        netsta.append("%s.%s"%(net,sta))
-    responses["netsta"] = netsta
-
-    for station in get_stations(db):
-        id = "%s.%s" % (station.net, station.sta)
-        coords = responses[responses["netsta"] == id]
-        if not len(coords):
-            logger.error("No coords for %s, skipping,..." % id)
-            continue
-        try:
-            lon = float(coords["longitude"].values[0])
-            lat = float(coords["latitude"].values[0])
-            elevation = float(coords["elevation"].values[0])
-        except Exception:
-            logging.warning(
-                'Problem getting coordinates for '
-                '"%s": %s' % (id, str(coords)))
-            continue
-        update_station(db, net=station.net, sta=station.sta, X=lon, Y=lat,
-                       altitude=elevation, coordinates="DEG")
-        logging.info("Added coordinates (%.5f %.5f %.1f) for station %s.%s" %
-                     (lon, lat, elevation, station.net, station.sta))
-    db.close()
 
 
 def _print_issues(issues):
@@ -2026,36 +1989,6 @@ def list_sets(category):
         session.close()
 
 
-@config.command()
-@click.argument('set_name')
-@click.argument('set_number', type=int)
-def show_set(set_name, set_number):
-    """Show details of a configuration set.
-
-    SET_NAME: The category name (e.g., mwcs, mwcs_dtt)
-    SET_NUMBER: The set number to show
-    """
-    session = connect()
-
-    try:
-        details = get_config_set_details(session, set_name, set_number)
-
-        if not details:
-            raise click.ClickException(
-                f"Config set '{set_name}' set_number {set_number} not found.")
-
-        click.echo(f"Config Set: {set_name} #{set_number}")
-        click.echo("=" * 60)
-
-        for detail in details:
-            click.echo(f"Name: {detail['name']}")
-            click.echo(f"Value: {detail['value']}")
-            if detail['description']:
-                click.echo(f"Description: {detail['description']}")
-            click.echo("-" * 40)
-
-    finally:
-        session.close()
 
 
 @config.command()
@@ -2152,64 +2085,7 @@ def create_all_sets(force, dry_run):
     finally:
         db.close()
 
-@config.command()
-@click.pass_context
-def create_workflow_step(ctx):
-    """Create a new workflow step interactively"""
-    from ..core.workflow import create_workflow_step
 
-    session = connect()
-
-    step_name = click.prompt('Step name')
-    category = click.prompt('Category (preprocess, cc, filter, stack, etc.)')
-    set_number = click.prompt('Set number', type=int)
-    description = click.prompt('Description (optional)', default='')
-
-    try:
-        step = create_workflow_step(session, step_name, category, set_number, description)
-        click.echo(f'Created workflow step: {step.step_name} ({step.category}:{step.set_number})')
-    except Exception as e:
-        click.echo(f'Error: {str(e)}', err=True)
-
-@config.command()
-@click.option('--verbose', '-v', is_flag=True, help='Show detailed output')
-def create_workflow_steps_from_configs(verbose):
-    """Create workflow steps automatically from all existing config sets.
-
-    This command scans all configuration sets in the database and creates
-    corresponding workflow steps, sorted by natural workflow order.
-    """
-    from ..core.db import connect
-    from ..core.workflow import create_workflow_steps_from_config_sets
-
-    if verbose:
-        click.echo("Creating workflow steps")
-
-    try:
-        db = connect()
-        created_count, existing_count, error_message = create_workflow_steps_from_config_sets(
-            db
-        )
-
-        if error_message:
-            raise click.ClickException(f"creating workflow steps: {error_message}")
-
-        if created_count > 0:
-            click.echo(f"✓ Created {created_count} workflow steps from config sets", color='green')
-
-        if existing_count > 0:
-            click.echo(f"ℹ {existing_count} workflow steps already existed", color='yellow')
-
-        if created_count == 0 and existing_count == 0:
-            click.echo("⚠ No config sets found to create workflow steps from", color='yellow')
-
-        if verbose and (created_count > 0 or existing_count > 0):
-            click.echo(f"Total workflow steps processed: {created_count + existing_count}")
-
-    except click.ClickException:
-        raise
-    except Exception as e:
-        raise click.ClickException(str(e))
 
 @config.command()
 @click.pass_context
@@ -3612,228 +3488,47 @@ def utils_export_dvv(ctx, lineage, preprocessid, ccid, filterid, stackid,
 
 
 
-@utils.command(name="create_preprocess_jobs")
+@utils.command(name="create_jobs")
+@click.argument("category", type=click.Choice(["preprocess", "psd"]))
 @click.option("--date", default=None, type=str,
               help="Single date to create jobs for (YYYY-MM-DD).")
-@click.option("--date-range", "--date_range", "date_range", nargs=2, default=(None, None), type=str,
+@click.option("--date-range", "date_range", nargs=2, default=(None, None), type=str,
               metavar="START END",
               help="Date range: START END (inclusive, YYYY-MM-DD).")
 @click.option("--set-number", default=1, type=int,
-              help="Preprocess config set number (default 1).")
-def create_preprocess_jobs_cmd(date, date_range, set_number):
-    """Create preprocess T jobs for FDSN/EIDA sources (bypasses scan_archive).
+              help="Config set number of the step (default 1).")
+def utils_create_jobs(category, date, date_range, set_number):
+    """Create preprocess or psd jobs for dates, without scan_archive.
 
-    For local/SDS sources, only creates jobs where DataAvailability records
-    already exist for the requested date(s).  For FDSN/EIDA sources, creates
-    jobs for all active stations regardless (the preprocess worker fetches on
-    demand).
+    FDSN/EIDA stations get a job for every date (the worker downloads);
+    local archives only where the availability table has files.
 
     Examples::
 
-        msnoise utils create_preprocess_jobs --date 2026-03-28
-
-        msnoise utils create_preprocess_jobs --date_range 2026-01-01 2026-03-28
+        msnoise utils create_jobs preprocess --date 2026-03-28
+        msnoise utils create_jobs psd --date-range 2026-01-01 2026-03-28
     """
     import datetime
     from ..core.db import connect
-    from ..core.stations import (get_stations, resolve_data_source,
-                                 get_data_availability)
-    from ..core.fdsn import is_remote_source
-    from ..core.workflow import get_workflow_steps
-    from ..s02_new_jobs import update_job
+    from ..core.workflow import create_day_jobs
 
-    if not date and not any(date_range):
-        raise click.UsageError("Provide --date or --date_range START END.")
-    if date and any(date_range):
-        raise click.UsageError("Provide --date OR --date_range, not both.")
-
-    # Build date list
+    if bool(date) == bool(any(date_range)):
+        raise click.UsageError("Give --date or --date-range START END.")
     if date:
         dates = [date]
     else:
-        start = datetime.date.fromisoformat(date_range[0])
-        end   = datetime.date.fromisoformat(date_range[1])
-        dates = []
-        cur = start
-        while cur <= end:
-            dates.append(cur.isoformat())
-            cur += datetime.timedelta(days=1)
-
+        d0, d1 = (datetime.date.fromisoformat(d) for d in date_range)
+        dates = [(d0 + datetime.timedelta(days=i)).isoformat()
+                 for i in range((d1 - d0).days + 1)]
     db = connect()
-
-    # Find the preprocess step
-    steps = get_workflow_steps(db)
-    pre_step = next(
-        (s for s in steps
-         if s.category == "preprocess" and s.set_number == set_number),
-        None
-    )
-    if pre_step is None:
+    try:
+        created, skipped = create_day_jobs(db, category, dates, set_number)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    finally:
         db.close()
-        raise click.ClickException(
-            f"No preprocess step with set_number={set_number} found.")
-
-    stations = list(get_stations(db, all=False))
-    if not stations:
-        click.echo("No active stations found.", err=True)
-        db.close()
-        return
-
-    created = 0
-    skipped = 0
-
-    for goal_day in dates:
-        gd = datetime.datetime.strptime(goal_day, "%Y-%m-%d")
-        gd_end = gd + datetime.timedelta(seconds=86401)
-
-        for station in stations:
-            ds  = resolve_data_source(db, station)
-
-            if is_remote_source(ds.uri):
-                # FDSN/EIDA — create job unconditionally
-                locs = station.locs() or [""]
-                for loc in locs:
-                    pair = f"{station.net}.{station.sta}.{loc}"
-                    update_job(db, goal_day, pair, pre_step.step_name, "T",
-                               step_id=pre_step.step_id,
-                               lineage=pre_step.step_name,
-                               commit=False)
-                    created += 1
-            else:
-                # Local/SDS — only create if DA records exist for this day
-                for loc in (station.locs() or [""]):
-                    da_records = get_data_availability(
-                        db, net=station.net, sta=station.sta,
-                        loc=loc, starttime=gd, endtime=gd_end
-                    )
-                    if da_records:
-                        pair = f"{station.net}.{station.sta}.{loc}"
-                        update_job(db, goal_day, pair, pre_step.step_name, "T",
-                                   step_id=pre_step.step_id,
-                                   lineage=pre_step.step_name,
-                                   commit=False)
-                        created += 1
-                    else:
-                        skipped += 1
-
-        db.commit()
-
-    click.echo(f"Created {created} preprocess T job(s) across {len(dates)} day(s) "
-               f"({skipped} skipped — no DA records for local sources).")
-    db.close()
-
-
-@utils.command(name="create_psd_jobs")
-@click.option("--date", default=None, type=str,
-              help="Single date to create jobs for (YYYY-MM-DD).")
-@click.option("--date-range", "--date_range", "date_range", nargs=2, default=(None, None), type=str,
-              metavar="START END",
-              help="Date range: START END (inclusive, YYYY-MM-DD).")
-@click.option("--set-number", default=1, type=int,
-              help="PSD config set number (default 1).")
-def create_psd_jobs_cmd(date, date_range, set_number):
-    """Create psd T jobs for FDSN/EIDA sources (bypasses scan_archive).
-
-    For FDSN/EIDA sources, creates jobs for all active stations for the
-    requested date(s) regardless of DataAvailability (the psd worker fetches
-    on demand).  For local/SDS sources, only creates jobs where
-    DataAvailability records already exist for the requested date(s).
-
-    Examples::
-
-        msnoise utils create_psd_jobs --date 2026-03-28
-
-        msnoise utils create_psd_jobs --date_range 2026-01-01 2026-03-28
-    """
-    import datetime
-    from ..core.db import connect
-    from ..core.stations import (get_stations, resolve_data_source,
-                                 get_data_availability)
-    from ..core.fdsn import is_remote_source
-    from ..core.workflow import get_workflow_steps
-    from ..s02_new_jobs import update_job
-
-    if not date and not any(date_range):
-        raise click.UsageError("Provide --date or --date_range START END.")
-    if date and any(date_range):
-        raise click.UsageError("Provide --date OR --date_range, not both.")
-
-    # Build date list
-    if date:
-        dates = [date]
-    else:
-        start = datetime.date.fromisoformat(date_range[0])
-        end   = datetime.date.fromisoformat(date_range[1])
-        dates = []
-        cur = start
-        while cur <= end:
-            dates.append(cur.isoformat())
-            cur += datetime.timedelta(days=1)
-
-    db = connect()
-
-    # Find the psd step
-    steps = get_workflow_steps(db)
-    psd_step = next(
-        (s for s in steps
-         if s.category == "psd" and s.set_number == set_number),
-        None
-    )
-    if psd_step is None:
-        db.close()
-        raise click.ClickException(
-            f"No psd step with set_number={set_number} found.")
-
-    stations = list(get_stations(db, all=False))
-    if not stations:
-        click.echo("No active stations found.", err=True)
-        db.close()
-        return
-
-    created = 0
-    skipped = 0
-
-    for goal_day in dates:
-        gd     = datetime.datetime.strptime(goal_day, "%Y-%m-%d")
-        gd_end = gd + datetime.timedelta(seconds=86401)
-
-        for station in stations:
-            ds     = resolve_data_source(db, station)
-            locs   = station.locs() or [""]
-
-            if is_remote_source(ds.uri):
-                # FDSN/EIDA — create job unconditionally
-                for loc in locs:
-                    pair = f"{station.net}.{station.sta}.{loc}"
-                    update_job(db, goal_day, pair, psd_step.step_name, "T",
-                               step_id=psd_step.step_id,
-                               lineage=psd_step.step_name,
-                               commit=False)
-                    created += 1
-            else:
-                # Local/SDS — only create if DA records exist for this day
-                for loc in locs:
-                    da_records = get_data_availability(
-                        db, net=station.net, sta=station.sta,
-                        loc=loc, starttime=gd, endtime=gd_end
-                    )
-                    if da_records:
-                        pair = f"{station.net}.{station.sta}.{loc}"
-                        update_job(db, goal_day, pair, psd_step.step_name, "T",
-                                   step_id=psd_step.step_id,
-                                   lineage=psd_step.step_name,
-                                   commit=False)
-                        created += 1
-                    else:
-                        skipped += 1
-
-        db.commit()
-
-    click.echo(f"Created {created} psd T job(s) across {len(dates)} day(s) "
-               f"({skipped} skipped — no DA records for local sources).")
-    db.close()
-
-
+    click.echo(f"Created {created} {category} T job(s) across {len(dates)} day(s) "
+               f"({skipped} skipped: no availability record for local sources).")
 
 
 @utils.command(name="import-stationxml")

@@ -747,6 +747,11 @@ Running
   ``--dttname`` of ``plot mwcs_dvv``, the ``used`` argument of
   ``get_station_pairs`` (ignored), and the 1.x index creation in ``db init``
   and ``db upgrade`` (always failed silently).
+- ``msnoise utils create_jobs preprocess|psd`` (``--date``,
+  ``--date-range``, ``--set-number``) replaces ``create_preprocess_jobs``
+  and ``create_psd_jobs``. Removed: ``config show-set`` (use ``config list
+  mwcs.1``), ``config sync`` and ``config create-workflow-step(s)``
+  (``config create-set`` wires new steps).
 
 New CLI commands
 ~~~~~~~~~~~~~~~~
@@ -759,7 +764,6 @@ Config management:
     msnoise config create-set stack
     msnoise config copy-set mwcs 1 mwcs 2
     msnoise config delete-set mwcs 2 --cascade
-    msnoise config show-set mwcs 1
     msnoise config get cc.cc_sampling_rate
     msnoise config set mwcs.2.freqmin 1.0
     msnoise config reset mwcs.2.freqmin
@@ -785,8 +789,8 @@ Job utilities:
 
 .. code-block:: sh
 
-    msnoise utils create_preprocess_jobs --date 2024-01-01
-    msnoise utils create_psd_jobs --date_range 2024-01-01 2024-01-31
+    msnoise utils create_jobs preprocess --date 2024-01-01
+    msnoise utils create_jobs psd --date-range 2024-01-01 2024-01-31
 
 PSD quality control
 ~~~~~~~~~~~~~~~~~~~

@@ -345,8 +345,10 @@ def test_007_update_stations(setup_environment):
             pytest.fail()
 
     runner = setup_environment['runner']
-    result = runner.invoke(msnoise_script.config_sync)
-    assert result.exit_code == 0, f"Command failed with exit code {result.exit_code}"
+    inv = os.path.join(setup_environment['response_path'], 'test_inventory.xml')
+    result = runner.invoke(msnoise_script.cli, ["utils", "import-stationxml", inv,
+                                               "--only-existing", "--no-save"], obj={})
+    assert result.exit_code == 0, result.output
 
     result = runner.invoke(msnoise_script.info)
     assert result.exit_code == 0, f"Command failed with exit code {result.exit_code}"
@@ -1440,7 +1442,6 @@ def test_20000_invoke_script(setup_environment):
     runner = setup_environment['runner']
 
     for cmd in [
-        msnoise_script.config_sync,
         msnoise_script.db_upgrade,
         ]:
 

@@ -527,10 +527,8 @@ msnoise reset cc_1 --all                 # reset all cc_1 jobs to T (any flag)
 msnoise reset cc --all                   # reset all cc_N steps (category mode)
 msnoise reset cc_1 --all --downstream    # reset cc_1 + every downstream step
 msnoise reset cc --all --downstream      # reset all cc_N + everything downstream
-msnoise utils create_preprocess_jobs --date 2026-03-28        # FDSN bypass
-msnoise utils create_preprocess_jobs --date_range START END   # FDSN bypass, range
-msnoise utils create_psd_jobs --date 2026-03-28               # PSD jobs for FDSN station
-msnoise utils create_psd_jobs --date_range START END --set-number 1
+msnoise utils create_jobs preprocess --date 2026-03-28         # FDSN bypass
+msnoise utils create_jobs psd --date-range START END --set-number 1
 msnoise utils run_workflow                                     # run all steps in topo order
 msnoise utils run_workflow -t 8                                # 8 parallel workers per step
 msnoise utils run_workflow -t 8 --chunk-size 50               # + 50 pairs/day for CC/PSD
@@ -546,7 +544,7 @@ msnoise utils run_workflow --on-failure continue               # keep going if a
 
 `msnoise utils run_workflow` discovers active steps from the DB, performs a topological sort (tie-broken by `_BUILTIN_WORKFLOW_ORDER`), and runs each category's worker in sequence. The `"cli"` key on each entry in `_BUILTIN_WORKFLOW_CHAINS` maps the category to its CLI command tokens — plugin categories just add a `"cli"` key to their `msnoise.plugins.workflow_chains` entry. `--export-script` writes a standalone `.sh` file with all commands in order, suitable for HPC submission or sharing.
 
-`create_preprocess_jobs` and `create_psd_jobs` create T jobs directly without scanning DataAvailability — essential when adding a new FDSN-sourced station. For local/SDS sources they only create jobs where DA records already exist.
+`utils create_jobs` (core: `create_day_jobs`) creates T jobs directly without scanning DataAvailability — essential when adding a new FDSN-sourced station. For local/SDS sources they only create jobs where DA records already exist.
 
 **Compute workers**:
 ```sh
@@ -596,7 +594,6 @@ msnoise config list mwcs.2                   # mwcs set 2 only
 msnoise config create-set mwcs               # add a second mwcs set (wired in the workflow)
 msnoise config delete-set mwcs 2
 msnoise config list-sets
-msnoise config show-set mwcs 1
 msnoise config copy-set mwcs 1 mwcs 2        # copy set 1 → set 2 (wired in the workflow)
 msnoise config add-band 1.0 2.0              # new filter band with its whole dv/v branch
 msnoise config check                         # cross-parameter checks (core/checks.py)
