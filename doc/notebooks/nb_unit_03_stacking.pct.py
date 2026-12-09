@@ -140,7 +140,7 @@ r"""
 One strong transient spoils every stack: the phase-weighted stacks a little
 less, as the transient is incoherent with the other traces, but none is
 immune. Transients must be removed before stacking, by the temporal
-normalisation of the CC step (`winsorizing`, Benchmark 02).
+normalisation of the CC step (`time_norm_before_whiten`, Benchmark 02).
 
 ## Try it
 

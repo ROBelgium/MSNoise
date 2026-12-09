@@ -252,18 +252,19 @@ def getGaps(stream, min_gap=None, max_gap=None):
 
 
 
-def _ramn(trace, params):
+def _ramn(trace, params, eqfilt=True):
     """Running absolute mean normalisation (:footcite:t:`Bensen2007`):
     divide by the running mean of ``|trace|`` over ``cc.ramn_window`` s.
-    With ``cc.ramn_eqfilt = "fmin,fmax"`` the mean is taken on a zero-phase
-    band-passed copy (earthquake band) and applied to the raw trace.
+    With ``cc.ramn_eqfilt = "fmin,fmax"`` (and *eqfilt*: the broadband
+    stage) the mean is taken on a zero-phase band-passed copy (earthquake
+    band) and applied to the raw trace.
     Shrunk windows at the edges; near-zero means are left as they are.
     """
     import scipy.signal
     fs = float(params.cc.cc_sampling_rate)
     half_win = int(round(float(params.cc.ramn_window) * fs))
     src = trace
-    eqfilt = str(getattr(params.cc, "ramn_eqfilt", "") or "")
+    eqfilt = str(getattr(params.cc, "ramn_eqfilt", "") or "") if eqfilt else ""
     if eqfilt.count(",") == 1:
         fmin, fmax = (float(v) for v in eqfilt.split(","))
         if 0.0 < fmin < fmax < 0.5 * fs:
@@ -310,11 +311,18 @@ def day_windows(stream, day, corr_duration, overlap, dt):
             yield w
 
 
-def winsorizing(data, params, input="timeseries", nfft=0):
-    """Clip or normalise each row (``cc.winsorizing``): > 0 clip at N × RMS,
-    -1 one-bit, -2 RAMN (:func:`_ramn`). ``input="fft"``: *data* are FFTs
-    (``nfft``), processed in the time domain and transformed back.
+def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
+                eqfilt=True):
+    """Clip or normalise each row in time (``cc.time_norm_before_whiten``,
+    ``cc.time_norm_after_whiten``): *mode* > 0 clip at *mode* × RMS, -1
+    one-bit, -2 RAMN (:func:`_ramn`, needs *params*; ``cc.ramn_eqfilt`` with
+    *eqfilt*, the broadband stage), 0 none.
+    ``input="fft"``: *data* are FFTs (``nfft``), processed in the time domain
+    and transformed back.
     """
+    mode = float(mode or 0)
+    if mode == 0:
+        return data
     import scipy.fft as sf
     input1D = False
     if len(data.shape) == 1:
@@ -327,17 +335,17 @@ def winsorizing(data, params, input="timeseries", nfft=0):
         # noise, but the intent should be explicit.
         # NOTE: the array is nfft long while the trace is only npts long, so
         # the trailing zero-padding slightly dilutes the RMS below and makes
-        # the clip threshold marginally tighter than the clip_after_whiten=N
-        # path.  next_fast_len keeps nfft/npts under ~1.05, so the effect is
-        # under ~2.5 % on the threshold.
+        # the clip threshold marginally tighter than on the broadband trace.
+        # next_fast_len keeps nfft/npts under ~1.05, so the effect is under
+        # ~2.5 % on the threshold.
         data = np.real(sf.ifftn(data, [nfft, ], axes=[1, ]))
     for i in range(data.shape[0]):
-        if params.cc.winsorizing == -1:
+        if mode == -1:
             np.sign(data[i], data[i])  # inplace
-        elif params.cc.winsorizing == -2:
-            data[i] = _ramn(data[i], params)
-        elif params.cc.winsorizing != 0:
-            rms = data[i].std() * params.cc.winsorizing
+        elif mode == -2:
+            data[i] = _ramn(data[i], params, eqfilt=eqfilt)
+        else:
+            rms = data[i].std() * mode
             np.clip(data[i], -rms, rms, data[i])  # inplace
     if input == "fft":
         data = sf.fftn(data, [nfft, ], axes=[1, ])

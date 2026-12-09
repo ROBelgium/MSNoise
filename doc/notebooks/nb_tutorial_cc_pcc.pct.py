@@ -38,7 +38,6 @@ import warnings
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from obspy.core import AttribDict
 from scipy.fft import irfft, rfft, rfftfreq
 from scipy.signal import butter, hilbert, sosfiltfilt
 
@@ -147,10 +146,9 @@ def window(quake, seed):
     return s1, s2
 
 
-clip = AttribDict(cc=AttribDict(winsorizing=3.0))
 a, b = window(True, 1)
 res = {"CC, no normalisation": cc(a, b, maxlag),
-       "CC, clip 3 × RMS": cc(winsorizing(a.copy(), clip), winsorizing(b.copy(), clip), maxlag),
+       "CC, clip 3 × RMS": cc(winsorizing(a.copy(), 3.0), winsorizing(b.copy(), 3.0), maxlag),
        "CC, one-bit": cc(np.sign(a), np.sign(b), maxlag),
        "PCC": pcc(a, b, maxlag)}
 fig, ax = plt.subplots(len(res), 1, figsize=(10, 7), sharex=True)
@@ -180,7 +178,7 @@ the Green's function.
 W = {name: [] for name in ("CC, clip 3 × RMS", "CC, one-bit", "PCC")}
 for j in range(48):
     a, b = window(j % 10 == 0, 100 + j)
-    W["CC, clip 3 × RMS"].append(cc(winsorizing(a.copy(), clip), winsorizing(b.copy(), clip), maxlag))
+    W["CC, clip 3 × RMS"].append(cc(winsorizing(a.copy(), 3.0), winsorizing(b.copy(), 3.0), maxlag))
     W["CC, one-bit"].append(cc(np.sign(a), np.sign(b), maxlag))
     W["PCC"].append(pcc(a, b, maxlag))
 fig, ax = plt.subplots(figsize=(10, 3.5))
@@ -200,7 +198,7 @@ r"""
 The pair and days of [Tutorial 1](nb_tutorial_preprocessing.ipynb) (CI.JRC2
 and CI.TOW2, 2019-06-27 to 07-09, 0.5–2 Hz). Three `cc` sets:
 
-| set | cc_type | winsorizing | whitening |
+| set | cc_type | time_norm_before_whiten | whitening |
 |---|---|---|---|
 | cc_1 | CC | 3 (clip at 3 × RMS) | A (**defaults**) |
 | cc_2 | PCC | 3 | A |
@@ -228,7 +226,7 @@ p = project.create(os.path.join(work, "tutorial3"), sds, stations=STATIONS,
                            "filter.freqmin": BAND[0], "filter.freqmax": BAND[1],
                            "filter.AC": "N"})
 setups = {2: {"cc_type": "PCC"},
-          3: {"cc_type": "PCC", "winsorizing": 0, "whitening": "N"}}
+          3: {"cc_type": "PCC", "time_norm_before_whiten": 0, "whitening": "N"}}
 for n_, values in setups.items():
     project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n_)
     for k_, v in values.items():

@@ -94,12 +94,14 @@ The classic ambient-noise cross-correlation (:footcite:t:`ShapiroCampillo2004`;
 :footcite:t:`Bensen2007`), computed in the frequency domain
 (:func:`~msnoise.core.compute.myCorr2`).
 
-First, for station pairs and cross-components, each window is normalised
-in time to keep earthquakes and glitches from dominating
-(:footcite:t:`Bensen2007`): once on the broadband trace before the
-whitening, or, with :confval:`cc.clip_after_whiten`, per filter on the
-trace whitened in that band, that is after the band-pass.
-:confval:`cc.winsorizing` sets how:
+Each window is normalised in time to keep earthquakes and glitches from
+dominating (:footcite:t:`Bensen2007`), at two stages, each optional:
+:confval:`cc.time_norm_before_whiten` once on the broadband trace, before
+the whitening and the band-pass (default: clip at 3σ), and
+:confval:`cc.time_norm_after_whiten` per filter, on the trace whitened in
+that band, or band-passed when there is no whitening (autocorrelations,
+``whitening = N``), then limited to the band again (default: none). Both
+take the same values:
 
 :math:`k > 0`
     clipping at :math:`\pm k\,\sigma_x`, :math:`\sigma_x` the standard
@@ -129,8 +131,8 @@ filters. On synthetics (a coherent 1–5 Hz signal, whitened in that band, 24
 windows of 30 min), with a microseism 3, 10 and 30 times stronger than the
 signal, one-bit gave a stacked SNR 2, 7 and 24 times lower than one-bit
 after a 1–5 Hz band-pass; RAMN 1.1–1.2 times lower. Clipping at 3σ (the
-default) lost nothing, and one-bit with :confval:`cc.clip_after_whiten` did
-as well as one-bit after the band-pass. For bands far
+default) lost nothing, and one-bit as :confval:`cc.time_norm_after_whiten`
+did as well as one-bit after the band-pass. For bands far
 above the microseism, use one of these, or raise
 :confval:`preprocess.preprocess_highpass` (``msnoise config check`` flags
 the case).
@@ -155,10 +157,16 @@ measurable harmonics (:math:`10^{-4}` of the power; 3 % at
 first, amplitude operations (one-bit, RAMN, clipping, PCC) after, never on
 a record that one band dominates. Then the window is tapered
 (cosine, :confval:`cc.cc_taper_fraction` of its length at each end) and
-band-passed once per filter (Butterworth, order 4). With
-:confval:`cc.clip_after_whiten`, the normalisation acts on the whitened
-trace instead, and the result is limited to the band again (one-bit spreads
-about a quarter of the power into odd harmonics outside the band).
+band-passed once per filter (Butterworth, order 4). After the whitening,
+:confval:`cc.time_norm_after_whiten` normalises the trace of each band and
+the result is limited to the band again (one-bit spreads about a quarter of
+the power into odd harmonics outside the band).
+
+Doing both is the usual robust choice: a light clip before (3σ) keeps a
+transient from setting the whitening of its window (the whitening is a long
+filter in time: it spreads a spike over the window, where no later clip can
+find it), and one-bit or RAMN after equalises the amplitudes in the band.
+One-bit or RAMN at both stages is redundant (``msnoise config check`` warns).
 
 Order of the steps, per filter, for each kind of pair:
 
@@ -166,25 +174,19 @@ Order of the steps, per filter, for each kind of pair:
    :header-rows: 1
 
    * - pairs
-     - ``clip_after_whiten = N`` (default)
-     - ``clip_after_whiten = Y``
+     - order (*before*: ``time_norm_before_whiten``, *after*:
+       ``time_norm_after_whiten``; each skipped when 0)
    * - CC and SC, ``cc_type`` CC
-     - normalise (broadband), whiten, correlate
-     - whiten, normalise, band-limit, correlate
+     - *before* (broadband), whiten, *after* (then band-limit), correlate
    * - CC and SC, ``cc_type`` PCC
-     - normalise (broadband), band-pass, whiten if asked, PCC
-     - band-pass, whiten if asked, normalise, PCC
+     - *before* (broadband), band-pass, whiten if asked, *after*, PCC
    * - AC, ``cc_type_single_station_AC`` CC (never whitened)
-     - normalise (broadband), band-pass, correlate
-     - band-pass, normalise, band-limit, correlate
+     - *before* (broadband), band-pass, *after* (then band-limit), correlate
    * - AC, PCC
-     - normalise (broadband), band-pass, PCC
-     - band-pass, normalise, PCC
+     - *before* (broadband), band-pass, *after*, PCC
 
-Without whitening, "whiten" is the band-pass. Band-pass, then one-bit,
-then whiten, in that order, is not available: whiten then one-bit did as
-well in
-the test above (stacked SNR 140 against 115 with a microseism 30 times
+Band-pass, then one-bit, then whiten, in that order, is not available:
+whiten then one-bit did as well in the test above (stacked SNR 140 against 115 with a microseism 30 times
 stronger than the signal).
 
 The correlation in the frequency domain is circular: lags near
@@ -316,7 +318,7 @@ that does not come from the medium:
 
 To keep the relative amplitudes of the Z, E, N autocorrelations (e.g. for
 diffuse-field H/V ratios), use ``cc_type_single_station_AC = CC``,
-``cc_normalisation = NO`` and ``winsorizing = 0``.
+``cc_normalisation = NO`` and both ``time_norm_*`` = 0.
 
 Stacking the windows of a day
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -362,21 +364,23 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
     """Correlate the pairs of *index* in one window and filter band.
 
     ``CC``: FFT of the raw data (whitened) or of the band-passed copy, then,
-    with ``clip_after_whiten``, clip in the time domain and band-limit again
+    with ``time_norm_after_whiten``, normalise in time and band-limit again
     (the clip spreads energy out of the band), :func:`myCorr2`. ``PCC``:
     band-passed copy, whitened if asked, clipped, :func:`pcc_xcorr`.
 
     :param band: ``(low, high, p1, p2, psds)`` of :func:`whiten2`.
     """
     low, high, p1, p2, psds = band
+    after = params.cc.time_norm_after_whiten
     maxlag = np.round(params.cc.maxlag / dt)
     norm = params.cc.cc_normalisation
     if cc_type == "CC":
         ffts = sf.fftn(data_raw if do_whiten else data_bp, [nfft, ], axes=[1, ])
         if do_whiten:
             whiten2(ffts, nfft, low, high, p1, p2, psds, params.cc.whitening_type)
-        if params.cc.clip_after_whiten:
-            ffts = winsorizing(ffts, params, input="fft", nfft=nfft)
+        if after:
+            ffts = winsorizing(ffts, after, params, input="fft", nfft=nfft,
+                               eqfilt=False)
             ffts *= band_window(nfft, low, high, p1, p2)[None, :]
         energy = np.real(np.sqrt(np.mean(sf.ifft(ffts, n=nfft, axis=1) ** 2, axis=1)))
         return myCorr2(ffts, maxlag, energy, index, nfft=nfft, normalized=norm)
@@ -386,8 +390,8 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
             f = sf.fftn(d, [nfft, ], axes=[1, ])
             whiten2(f, nfft, low, high, p1, p2, psds, params.cc.whitening_type)
             d = np.real(sf.ifft(f, n=nfft, axis=1)[:, :d.shape[1]])
-        if params.cc.clip_after_whiten:
-            d = winsorizing(d, params, input="timeseries")
+        if after:
+            d = winsorizing(d, after, params, eqfilt=False)
         return pcc_xcorr(d, maxlag, None, index, normalized=norm)
     raise ValueError(f"cc_type {cc_type!r} is not implemented (CC or PCC)")
 
@@ -558,9 +562,8 @@ def main(loglevel="INFO", chunk_size=0):
             data = np.asarray([tr.data for tr in tmp])
             names = [tr.id.split(".") for tr in tmp]
 
-            # flow: Winsorize (winsorizing, unless clip_after_whiten), taper, FFT
-            if not params.cc.clip_after_whiten:
-                data = winsorizing(data, params) #inplace
+            # flow: Normalise in time (time_norm_before_whiten), taper, FFT
+            data = winsorizing(data, params.cc.time_norm_before_whiten, params)
 
             # Time-domain cosine taper fraction (config: cc_taper_fraction, default 4%).
             # Applied symmetrically to both ends of each trace before CC.

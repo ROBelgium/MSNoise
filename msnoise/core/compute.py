@@ -302,7 +302,7 @@ def band_window(Nfft, low, high, porte1, porte2):
     """The :func:`whiten2` window on the full (two-sided) FFT of length
     *Nfft*. Multiplying a spectrum by it limits it to the filter band again,
     e.g. after a clip or one-bit in the time domain
-    (``cc.clip_after_whiten``), which spreads energy out of the band (odd
+    (``cc.time_norm_after_whiten``), which spreads energy out of the band (odd
     harmonics: a quarter of the power for one-bit)."""
     t = _whiten_taper(Nfft, low, high, porte1, porte2)
     full = np.zeros(Nfft)

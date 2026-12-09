@@ -169,15 +169,16 @@ def rotation_config_issues(params):
                       f"CCF separately (use NO)")
     if str(getattr(cc, "cc_type", "CC")).upper() != "CC":
         issues.append(f"cc.cc_type={cc.cc_type} discards amplitude (use CC)")
-    try:
-        wz = float(getattr(cc, "winsorizing", 0))
+    for key in ("time_norm_before_whiten", "time_norm_after_whiten"):
+        try:
+            wz = float(getattr(cc, key, 0) or 0)
+        except (TypeError, ValueError):
+            continue
         if wz < 0:
-            issues.append("cc.winsorizing < 0 (1-bit / RAMN) discards amplitude")
+            issues.append(f"cc.{key} < 0 (1-bit / RAMN) discards amplitude")
         elif wz > 0:
-            issues.append(f"cc.winsorizing={wz:g} clips each component at its "
+            issues.append(f"cc.{key}={wz:g} clips each component at its "
                           f"own RMS (use 0)")
-    except (TypeError, ValueError):
-        pass
     for key in ("cc_type_single_station_AC", "cc_type_single_station_SC"):
         v = str(getattr(cc, key, "CC")).upper()
         if v != "CC":

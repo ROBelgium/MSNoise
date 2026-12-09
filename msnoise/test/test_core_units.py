@@ -559,7 +559,7 @@ class TestMSNoiseParams:
         p._set_lineage_names(["preprocess_1", "cc_1", "filter_1"])
         p._add_layer("global",     AttribDict({"output_folder": "./out", "hpc": "N"}))
         p._add_layer("preprocess", AttribDict({"preprocess_sampling_rate": 20.0}))
-        p._add_layer("cc",         AttribDict({"maxlag": 60.0, "winsorizing": 2.0}))
+        p._add_layer("cc",         AttribDict({"maxlag": 60.0, "time_norm_before_whiten": 2.0}))
         p._add_layer("filter",     AttribDict({"freqmin": 0.1, "freqmax": 1.0}))
         return p
 
@@ -642,7 +642,7 @@ class TestMSNoiseParams:
         fpath = str(tmp_path / "params.yaml")
         p.to_yaml(fpath)
         p2 = MSNoiseParams.from_yaml(fpath)
-        assert p2.cc.winsorizing == pytest.approx(2.0)
+        assert p2.cc.time_norm_before_whiten == pytest.approx(2.0)
 
     def test_empty_params_raises_on_category(self):
         from ..params import MSNoiseParams
@@ -1293,15 +1293,14 @@ class TestStretching:
 
 
 # ============================================================================
-# core/signal.py — winsorizing RAMN (-2)
+# core/signal.py — time-domain normalisation (winsorizing), RAMN (-2)
 # ============================================================================
 
 class TestWinsorizingRamn:
     @staticmethod
-    def _params(winsorizing=-2.0, ramn_window=5.0, ramn_eqfilt="", fs=20.0):
+    def _params(ramn_window=5.0, ramn_eqfilt="", fs=20.0):
         from obspy.core.util.attribdict import AttribDict
         return AttribDict({"cc": AttribDict({
-            "winsorizing": winsorizing,
             "cc_sampling_rate": fs,
             "ramn_window": ramn_window,
             "ramn_eqfilt": ramn_eqfilt,
@@ -1320,7 +1319,7 @@ class TestWinsorizingRamn:
         d = self._trace()
         ev = slice(900, 1100)
         p = self._params()
-        out = winsorizing(d.copy(), p)
+        out = winsorizing(d.copy(), -2, p)
         # RAMN targets sustained high-amplitude intervals (Bensen eq. 1-2):
         # the event segment must be strongly suppressed relative to raw
         assert out[ev].std() < 0.2 * d[ev].std()
@@ -1332,22 +1331,22 @@ class TestWinsorizingRamn:
     def test_single_sample_window_equals_one_bit(self):
         from ..core.signal import winsorizing
         d = self._trace(event_gain=1.0)
-        r = winsorizing(d.copy(), self._params(ramn_window=0.0))
-        b = winsorizing(d.copy(), self._params(winsorizing=-1.0))
+        r = winsorizing(d.copy(), -2, self._params(ramn_window=0.0))
+        b = winsorizing(d.copy(), -1.0, self._params())
         assert np.allclose(r, b)
 
     def test_zero_trace_is_safe(self):
         from ..core.signal import winsorizing
-        out = winsorizing(np.zeros(101), self._params())
+        out = winsorizing(np.zeros(101), -2, self._params())
         assert np.all(out == 0.0)
         assert np.all(np.isfinite(out))
 
     def test_2d_and_1d_shapes_preserved(self):
         from ..core.signal import winsorizing
         d = np.stack([self._trace(seed=1), self._trace(seed=2)])
-        out = winsorizing(d.copy(), self._params())
+        out = winsorizing(d.copy(), -2, self._params())
         assert out.shape == d.shape
-        out1 = winsorizing(d[0].copy(), self._params())
+        out1 = winsorizing(d[0].copy(), -2, self._params())
         assert out1.shape == d[0].shape
         assert np.allclose(out[0], out1)
 
@@ -1356,9 +1355,13 @@ class TestWinsorizingRamn:
         d = self._trace()
         ev = slice(900, 1100)
         p = self._params(ramn_eqfilt="0.5,4.0")
-        out = winsorizing(d.copy(), p)
+        out = winsorizing(d.copy(), -2, p)
         assert np.all(np.isfinite(out))
         assert out[ev].std() < 0.2 * d[ev].std()
+        # the band-limited stage ignores ramn_eqfilt
+        plain = winsorizing(d.copy(), -2, self._params())
+        assert np.allclose(winsorizing(d.copy(), -2, p, eqfilt=False), plain)
+        assert not np.allclose(out, plain)
 
     def test_fft_input_roundtrip(self):
         import scipy.fft as sf
@@ -1366,19 +1369,19 @@ class TestWinsorizingRamn:
         d = self._trace()
         nfft = 4096
         f = sf.fftn(d, [nfft])
-        out = winsorizing(f, self._params(), input="fft", nfft=nfft)
+        out = winsorizing(f, -2, self._params(), input="fft", nfft=nfft)
         back = np.real(sf.ifftn(out, [nfft]))
         # the fft path normalises the zero-padded trace, so compare against
         # RAMN of the padded trace, not of the bare one
-        ref = winsorizing(np.pad(d, (0, nfft - len(d))), self._params())
+        ref = winsorizing(np.pad(d, (0, nfft - len(d))), -2, self._params())
         assert np.allclose(back, ref, atol=1e-8)
 
     def test_existing_modes_unchanged(self):
         from ..core.signal import winsorizing
         d = self._trace(event_gain=1.0)
-        off = winsorizing(d.copy(), self._params(winsorizing=0.0))
+        off = winsorizing(d.copy(), 0.0, self._params())
         assert np.array_equal(off, d)
-        clip = winsorizing(d.copy(), self._params(winsorizing=3.0))
+        clip = winsorizing(d.copy(), 3.0, self._params())
         assert np.abs(clip).max() <= 3.0 * d.std() + 1e-12
 
 

@@ -68,7 +68,8 @@ need:
 
 - `preprocess.remove_response = Y`: the three channels in the same physical
   unit.
-- `cc.whitening = N` and `cc.winsorizing = 0`: no spectral or temporal
+- `cc.whitening = N` and `cc.time_norm_before_whiten = 0` (and
+  `time_norm_after_whiten = 0`, the default): no spectral or temporal
   normalisation, which would act on each component separately.
 - `cc.cc_type_single_station_AC = CC`: the phase cross-correlation (PCC,
   the default for autocorrelations) discards the amplitudes, and H/V would
@@ -96,7 +97,7 @@ p = project.create(
     startdate="2014-06-20", enddate="2014-06-22",
     config={"preprocess.remove_response": "Y",
             "cc.whitening": "N",
-            "cc.winsorizing": 0,
+            "cc.time_norm_before_whiten": 0,
             "cc.cc_type_single_station_AC": "CC",
             "cc.components_to_compute": "ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN",
             "cc.components_to_compute_single_station": "ZZ,EE,NN",
@@ -523,13 +524,13 @@ r"""
   wavelength apart, and the direct waves overlap with lag 0: the particle
   motion is only indicative.
 - All the methods here need the relative amplitudes of the components.
-  Whitening, winsorizing, 1-bit normalisation and PCC remove them.
+  Whitening, clipping, 1-bit normalisation and PCC remove them.
   `msnoise cc rotate` refuses to run (without `--force`) when the
   configuration does not keep them, and `msnoise config check` says why.
 
 ## Try it
 
-- Set `cc.winsorizing = 3` and compare the H/V curves from the
+- Set `cc.time_norm_before_whiten = 3` and compare the H/V curves from the
   autocorrelations ([Tutorial 1](nb_tutorial_preprocessing.ipynb) explains
   the clipping).
 - Average the 2-hour H/V without the tremor (before 2014-06-20 18:00 and
