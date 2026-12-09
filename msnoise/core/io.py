@@ -521,10 +521,11 @@ def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, d
             return xr.Dataset()
 
     # Sort by time (stable to preserve intra-day window order)
-    order = np.argsort(all_times, kind="stable")
-    all_times = all_times[order]
-    all_data  = all_data[order]
-    del order
+    if not np.all(all_times[1:] >= all_times[:-1]):    # else no copy
+        order = np.argsort(all_times, kind="stable")
+        all_times = all_times[order]
+        all_data  = all_data[order]
+        del order
 
     return xr.Dataset(
         {"CCF": (["times", "taxis"], all_data)},
