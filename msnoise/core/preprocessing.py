@@ -21,7 +21,7 @@ except Exception:   # optional: only for resampling_method = Resample
 from .db import connect, get_logger
 import logging as _logging
 from .stations import get_data_availability
-from .signal import check_and_phase_shift, getGaps
+from .signal import check_and_phase_shift, detrend_linear, getGaps
 import datetime
 import glob
 
@@ -102,7 +102,9 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
         else:
             # detrend("linear") removes mean + trend in one pass;
             # a prior detrend("demean") would be redundant.
-            tr.detrend(type="linear")
+            # closed-form line (obspy/scipy detrend solves a least-squares
+            # system: 0.17 s per day at 40 Hz)
+            tr.data = detrend_linear(tr.data)
             tr.taper(max_percentage=None, max_length=taper_length)
 
     if not stream:
