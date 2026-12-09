@@ -770,6 +770,8 @@ Running
 - ``msnoise utils download`` stopped with a TypeError after the waveforms,
   when fetching the StationXML (callback signature of ObsPy's
   MassDownloader).
+  It now prints the commands that point the stations to the downloaded
+  archive (the guide missed that step: ``scan-archive`` found nothing).
 - ``--help``: the example commands of a command were reflowed into one
   paragraph; they are now shown line by line.
 - WCT dt/t (``wavelet_dtt``) skipped the rotated components (RR, TT…)

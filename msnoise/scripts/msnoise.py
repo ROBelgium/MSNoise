@@ -3865,15 +3865,30 @@ def utils_download(ctx, sds_path, startdate, enddate):
     """
     from ..core.db import connect
     from ..msnoise_table_def import declare_tables
-    from ..core.fdsn import mass_download
+    from ..core.fdsn import is_remote_source, mass_download
     from pathlib import Path
 
     db      = connect()
     _schema = declare_tables()
-    mass_download(db, _schema,
-                  sds_root=Path(sds_path) if sds_path else None,
-                  startdate_override=startdate,
-                  enddate_override=enddate)
+    sds_root = mass_download(db, _schema,
+                             sds_root=Path(sds_path) if sds_path else None,
+                             startdate_override=startdate,
+                             enddate_override=enddate).resolve()
+    # the next steps read the stations' data source: point them to the archive
+    local = [ds for ds in db.query(_schema.DataSource)
+             if ds.uri and Path(ds.uri).expanduser().resolve() == sds_root]
+    remote_ids = {ds.ref for ds in db.query(_schema.DataSource)
+                  if is_remote_source(ds.uri)}
+    on_remote = [f"{s.net}.{s.sta}" for s in db.query(_schema.Station)
+                 if s.used and (s.data_source_id or 1) in remote_ids]
+    if on_remote:
+        click.echo(f"\nWaveforms saved in {sds_root}. To process them from disk:")
+        if not local:
+            click.echo(f"  msnoise datasource add local --uri {sds_root}")
+        name = local[0].name if local else "local"
+        click.echo(f'  msnoise station set "{",".join(on_remote)}" source={name}')
+        click.echo("  msnoise scan-archive --init")
+    db.close()
 
 
 # msnoise project  — project archive commands (no DB required)

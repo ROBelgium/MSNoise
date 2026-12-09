@@ -500,6 +500,7 @@ def mass_download(session, schema, sds_root=None,
         to auto-resolve (see :func:`_resolve_sds_root`).
     :param startdate_override: Override project startdate (``YYYY-MM-DD``).
     :param enddate_override: Override project enddate (``YYYY-MM-DD``).
+    :returns: the SDS root written to.
     :raises ValueError: If no remote DataSource or no valid stations found.
     """
     from collections import defaultdict
@@ -593,3 +594,4 @@ def mass_download(session, schema, sds_root=None,
         stationxml_storage=_stationxml_storage(xml_root),
     )
     logger.info("MassDownload complete.")
+    return sds_root
