@@ -1347,14 +1347,28 @@ def propagate_downstream(session, batch: dict) -> int:
         _redo = set(batch.get("days") or [])
         cc_jobs, n_cc = create_cc_jobs_from_preprocess(session,
                                                        days=sorted(_redo) or None)
-        for _j in cc_jobs:
-            update_job(session, _j["day"], _j["pair"],
-                       _j["jobtype"], _j["flag"],
-                       step_id=_j.get("step_id"),
-                       lineage=_j.get("lineage"),
-                       commit=False, force=_j["day"] in _redo)
-        if cc_jobs:
-            session.commit()
+        # Two workers finishing preprocess batches at the same time can both
+        # insert the same CC job (check-then-insert): the second commit then
+        # fails on the unique key. Roll back and redo the upserts, which now
+        # find the other worker's rows and update them.
+        from sqlalchemy.exc import IntegrityError
+        for _attempt in range(5):
+            try:
+                with session.no_autoflush:
+                    for _j in cc_jobs:
+                        update_job(session, _j["day"], _j["pair"],
+                                   _j["jobtype"], _j["flag"],
+                                   step_id=_j.get("step_id"),
+                                   lineage=_j.get("lineage"),
+                                   commit=False, force=_j["day"] in _redo)
+                if cc_jobs:
+                    session.commit()
+                break
+            except IntegrityError:
+                session.rollback()
+                if _attempt == 4:
+                    raise
+                time.sleep(0.2 * (_attempt + 1))
         return n_cc
 
     if category == "cc":
