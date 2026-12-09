@@ -154,8 +154,8 @@ class MRP:
             dest = paper_cache / fname
             try:
                 self._download(f"{base}/{fname}", dest)
-            except Exception:
-                pass  # bundle_pointer.yaml may not exist for all papers
+            except OSError:  # HTTP 404 etc.: bundle_pointer.yaml is optional
+                pass
 
         # Discover and cache project*.yaml files listed in registry
         meta_entry = next(p for p in self._papers() if p["id"] == paper_id)
@@ -165,14 +165,14 @@ class MRP:
             if not dest.exists():
                 try:
                     self._download(f"{base}/{pf}", dest)
-                except Exception:
+                except OSError:  # not in the registry
                     pass
         # Fallback: always try project.yaml
         project_yaml = paper_cache / "project.yaml"
         if not project_yaml.exists():
             try:
                 self._download(f"{base}/project.yaml", project_yaml)
-            except Exception:
+            except OSError:
                 pass
 
         return MRPPaper(paper_id, paper_cache, self)
