@@ -180,13 +180,15 @@ def fetch_waveforms_bulk(client, bulk_request, retries=3):
 # High-level: fetch + optional raw cache + per-station result
 
 def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
-                        client=None):
+                        client=None, components=None):
     """Raw waveforms of the stations of *jobs* (one DataSource) for
     *goal_day*, in one ``get_waveforms_bulk`` request; cached on disk with
     ``fdsn_keep_raw``. No preprocessing (PSD needs raw data;
     :func:`fetch_and_preprocess` otherwise).
 
     :param t_start, t_end: window (default: the day).
+    :param components: component letters to fetch (``"Z"``, ``["E", "N", "Z"]``);
+        ``None``: every channel of the station.
     :returns: Stream, empty on failure.
     """
     from obspy import UTCDateTime, Stream
@@ -207,16 +209,28 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
     t1 = t_start if t_start is not None else UTCDateTime(goal_day)
     t2 = t_end   if t_end   is not None else t1 + 86400
 
-    # Build bulk request from station channel info
+    # Build bulk request from station channel info (only the wanted
+    # components: the other channels were downloaded and preprocessed for
+    # nothing, 3x the time and memory for a Z-only project)
+    if isinstance(components, str):
+        components = [c.strip() for c in components.split(",") if c.strip()]
+    comps = set(components or [])
     bulk = []
     for job in jobs:
         net, sta, loc = job.pair.split(".")
         fdsn_loc = "" if loc == "--" else loc
         station_obj = get_station(db, net, sta)
         chans = station_obj.chans() if station_obj and station_obj.chans() else []
+        chans = [c for c in chans if c]
+        if comps:
+            chans = [c for c in chans if c[-1] in comps]
         if chans:
             for chan in chans:
                 bulk.append((net, sta, fdsn_loc, chan, t1, t2))
+        elif comps:
+            # no channel list: wildcard per wanted component
+            for c in sorted(comps):
+                bulk.append((net, sta, fdsn_loc, "??" + c, t1, t2))
         else:
             # Fallback: wildcard per station
             bulk.append((net, sta, fdsn_loc, "*", t1, t2))
@@ -282,7 +296,8 @@ def fetch_and_preprocess(
 
     # Delegate the actual FDSN fetch (+ optional raw cache) to fetch_raw_waveforms
     raw_stream = fetch_raw_waveforms(db, jobs, goal_day, params, t_start=t1, t_end=t2,
-                                     client=client)
+                                     client=client,
+                                     components=params.preprocess.preprocess_components)
 
     if not raw_stream:
         return Stream(), [], jobs

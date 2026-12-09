@@ -93,6 +93,21 @@ def test_fetch_raw_waveforms_bulk_and_cache(project, tmp_path):
     assert client.calls[0] == [("XX", "AAA", "", c, t1, t1 + 86400)
                                for c in ("HHE", "HHZ")]
     assert (tmp_path / "OUT/preprocess_1/_output/raw/2020-01-01/XX.AAA..HHZ.mseed").is_file()
+    # only the wanted components are requested (a Z-only project fetched
+    # and preprocessed every channel)
+    client = FakeClient(st=Stream([tr]))
+    fdsn.fetch_raw_waveforms(db, jobs, "2020-01-01", params, client=client,
+                             components="Z")
+    assert client.calls[0] == [("XX", "AAA", "", "HHZ", t1, t1 + 86400)]
+    sta.used_channel_names = ""
+    db.commit()
+    client = FakeClient(st=Stream([tr]))
+    fdsn.fetch_raw_waveforms(db, jobs, "2020-01-01", params, client=client,
+                             components=["E", "Z"])
+    assert client.calls[0] == [("XX", "AAA", "", "??" + c, t1, t1 + 86400)
+                               for c in ("E", "Z")]
+    sta.used_channel_names = "HHE,HHZ"
+    db.commit()
     client = FakeClient([RuntimeError("403 Forbidden")])
     assert not len(fdsn.fetch_raw_waveforms(db, jobs, "2020-01-01", params,
                                             client=client))
