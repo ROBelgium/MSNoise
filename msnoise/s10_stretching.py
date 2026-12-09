@@ -284,11 +284,9 @@ def stretch_mat_creation(refcc, str_range=0.01, nstr=1001, keep=None):
     idx = np.arange(n) if keep is None else np.flatnonzero(keep)
     # Build all (nstr, n_kept) time-index rows at once — no Python loop
     str_timemat = samples_idx[None, idx] / strvec[::-1, None]   # (nstr, n_kept)
-    # Single batch map_coordinates call replaces the per-row loop
-    rows = (str_timemat + n // 2).ravel()
-    cols = np.zeros(rows.size)
+    # One 1-D map_coordinates call (a 2-D (n, 1) input costs 4x the taps)
     vals = map_coordinates(
-        refcc.reshape(n, 1), [rows, cols], order=3
+        np.asarray(refcc), [(str_timemat + n // 2).ravel()], order=3
     ).reshape(nstr, idx.size)
     if keep is None:
         return vals, strvec
@@ -487,7 +485,12 @@ def main(loglevel="INFO"):
                 # flow: Whiten it (stretching_whiten); stretch it within ±stretching_max; lag window
                 if _whiten is not None:
                     ref = whiten_ccf(ref, **_whiten)
-                ref_stretched, deltas = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
+                # only the samples in the lag window are interpolated
+                ref_stretched, deltas = stretch_mat_creation(
+                    ref, str_range=str_range, nstr=nstr,
+                    keep=coda_keep(len(ref), mid, minlag, maxlag2,
+                                   goal_sampling_rate,
+                                   sides=lag_sides(sides, station1, station2, components)))
                 apply_coda_mask(ref_stretched, mid, minlag, maxlag2,
                                 goal_sampling_rate, sides=lag_sides(sides, station1, station2, components))
 
