@@ -914,44 +914,41 @@ def create_workflow_steps_from_config_sets(session):
     sorted by natural workflow order.
 
     Returns:
-        tuple: (created_count, existing_count, error_message)
+        tuple: (created_count, existing_count); errors raise
     """
-    try:
-        config_sets = session.query(
-            Config.category, Config.set_number,
-        ).filter(Config.set_number.isnot(None)).distinct().all()
+    config_sets = session.query(
+        Config.category, Config.set_number,
+    ).filter(Config.set_number.isnot(None)).distinct().all()
 
-        _order = get_workflow_order()
-        def _key(cs):
-            try:
-                return _order.index(cs[0])
-            except ValueError:
-                return len(_order)
+    _order = get_workflow_order()
+    def _key(cs):
+        try:
+            return _order.index(cs[0])
+        except ValueError:
+            return len(_order)
 
-        config_sets = sorted(config_sets, key=_key)
-        created_count = 0
-        existing_count = 0
+    config_sets = sorted(config_sets, key=_key)
+    created_count = 0
+    existing_count = 0
 
-        for category, set_number in config_sets:
-            existing_step = session.query(WorkflowStep).filter(
-                WorkflowStep.category == category,
-                WorkflowStep.set_number == set_number,
-            ).first()
+    for category, set_number in config_sets:
+        existing_step = session.query(WorkflowStep).filter(
+            WorkflowStep.category == category,
+            WorkflowStep.set_number == set_number,
+        ).first()
 
-            if not existing_step:
-                create_workflow_step(
-                    session, f"{category}_{set_number}", category, set_number,
-                    f"Auto-generated step for {category} configuration set {set_number}",
-                    validate=False,
-                )
-                created_count += 1
-            else:
-                existing_count += 1
+        if not existing_step:
+            create_workflow_step(
+                session, f"{category}_{set_number}", category, set_number,
+                f"Auto-generated step for {category} configuration set {set_number}",
+                validate=False,
+            )
+            created_count += 1
+        else:
+            existing_count += 1
 
-        return created_count, existing_count, None
+    return created_count, existing_count
 
-    except Exception as e:
-        return 0, 0, str(e)
 
 
 
@@ -971,46 +968,43 @@ def create_workflow_links_from_steps(session, step_ids=None):
     not re-added (see :func:`wire_new_config_sets`).
 
     Returns:
-        tuple: (created_count, existing_count, error_message)
+        tuple: (created_count, existing_count); errors raise
     """
-    try:
-        only = None if step_ids is None else set(step_ids)
-        steps = session.query(WorkflowStep).all()
-        steps_by_category: dict[str, list] = {}
-        for step in steps:
-            steps_by_category.setdefault(step.category, []).append(step)
+    only = None if step_ids is None else set(step_ids)
+    steps = session.query(WorkflowStep).all()
+    steps_by_category: dict[str, list] = {}
+    for step in steps:
+        steps_by_category.setdefault(step.category, []).append(step)
 
-        created_count = 0
-        existing_count = 0
+    created_count = 0
+    existing_count = 0
 
-        for source_category, chain_info in get_workflow_chains().items():
-            target_categories = chain_info.get('next_steps', []) if isinstance(chain_info, dict) else chain_info
-            if source_category not in steps_by_category:
-                continue
-            for source_step in steps_by_category[source_category]:
-                for target_category in target_categories:
-                    if target_category not in steps_by_category:
+    for source_category, chain_info in get_workflow_chains().items():
+        target_categories = chain_info.get('next_steps', []) if isinstance(chain_info, dict) else chain_info
+        if source_category not in steps_by_category:
+            continue
+        for source_step in steps_by_category[source_category]:
+            for target_category in target_categories:
+                if target_category not in steps_by_category:
+                    continue
+                for target_step in steps_by_category[target_category]:
+                    if only is not None and not (
+                            source_step.step_id in only
+                            or target_step.step_id in only):
                         continue
-                    for target_step in steps_by_category[target_category]:
-                        if only is not None and not (
-                                source_step.step_id in only
-                                or target_step.step_id in only):
-                            continue
-                        existing_link = session.query(WorkflowLink).filter(
-                            WorkflowLink.from_step_id == source_step.step_id,
-                            WorkflowLink.to_step_id == target_step.step_id,
-                        ).first()
-                        if not existing_link:
-                            create_workflow_link(session, source_step.step_id, target_step.step_id, 'default',
-                                                     validate=False)
-                            created_count += 1
-                        else:
-                            existing_count += 1
+                    existing_link = session.query(WorkflowLink).filter(
+                        WorkflowLink.from_step_id == source_step.step_id,
+                        WorkflowLink.to_step_id == target_step.step_id,
+                    ).first()
+                    if not existing_link:
+                        create_workflow_link(session, source_step.step_id, target_step.step_id, 'default',
+                                                 validate=False)
+                        created_count += 1
+                    else:
+                        existing_count += 1
 
-        return created_count, existing_count, None
+    return created_count, existing_count
 
-    except Exception as e:
-        return 0, 0, str(e)
 
 def wire_new_config_sets(session):
     """Create workflow steps for config sets that have none, and link only
@@ -1019,17 +1013,15 @@ def wire_new_config_sets(session):
     Existing steps keep their links as the user left them.
 
     Returns:
-        tuple: (n_steps, n_links, error_message)
+        tuple: (n_steps, n_links); errors raise
     """
     before = {s.step_id for s in session.query(WorkflowStep).all()}
-    n_steps, _, err = create_workflow_steps_from_config_sets(session)
-    if err:
-        return 0, 0, err
+    n_steps, _ = create_workflow_steps_from_config_sets(session)
     new = {s.step_id for s in session.query(WorkflowStep).all()} - before
     if not new:
-        return 0, 0, None
-    n_links, _, err = create_workflow_links_from_steps(session, step_ids=new)
-    return n_steps, n_links, err
+        return 0, 0
+    n_links, _ = create_workflow_links_from_steps(session, step_ids=new)
+    return n_steps, n_links
 
 
 def add_step_like(session, category, set_number, like=None):
@@ -1050,9 +1042,7 @@ def add_step_like(session, category, set_number, like=None):
     ref = (q.filter(WorkflowStep.step_name == like).first() if like
            else q.order_by(WorkflowStep.set_number).first())
     if ref is None:
-        _, n, err = wire_new_config_sets(session)
-        if err:
-            raise ValueError(err)
+        _, n = wire_new_config_sets(session)
         return name, n
     new = create_workflow_step(session, name, category, set_number,
                                description=f"variant of {ref.step_name}", validate=False)
@@ -1750,19 +1740,18 @@ def create_day_jobs(session, category, dates, set_number=1):
 
 
 def massive_update_job(session, jobs, flag="D"):
+    """Set the flag of many :class:`~msnoise.msnoise_table_def.declare_tables.Job`
+    in one bulk update by primary key (``ref``).
+
+    A locked database or a lost connection (``OperationalError``) or a
+    session left to roll back is retried 10 times with random exponential
+    back-off (capped at 30 s); any other error raises at once.
+
+    :param jobs: the jobs to update.
+    :param flag: the new flag.
     """
-    Routine to use a low level function to update much faster a list of
-    :class:`~msnoise.msnoise_table_def.declare_tables.Job`. This method uses the Job.ref
-    which is unique.
+    from sqlalchemy.exc import OperationalError, PendingRollbackError
 
-    Note: If session becomes invalid, will attempt to get a fresh session from the engine.
-
-    :param jobs: a list of :class:`~msnoise.msnoise_table_def.declare_tables.Job` to update.
-    :param flag: The destination flag.
-    """
-    from sqlalchemy.exc import OperationalError, InvalidRequestError
-
-    updated = False
     if flag == "F":
         from . import log as _log
         _log.count_failed(len(jobs))
@@ -1770,84 +1759,18 @@ def massive_update_job(session, jobs, flag="D"):
     mappings = [{'ref': job.ref, 'flag': flag, 'lastmod': _now} for job in jobs]
     if flag != "I":
         _CLAIMED_REFS.difference_update(m['ref'] for m in mappings)
-    max_retries = 10
-    retry_count = 0
-    session_reconnected = False
-    active_session = session
-
-    while not updated and retry_count < max_retries:
+    attempts = 10
+    for attempt in range(1, attempts + 1):
         try:
-            active_session.bulk_update_mappings(Job, mappings)
-            active_session.commit()
-            updated = True
-
-        except OperationalError as e:
-            # Database locked or temporary connection issue - retry with backoff
-            retry_count += 1
-            if retry_count >= max_retries:
-                raise RuntimeError(
-                    f"Failed to update jobs after {max_retries} retries due to database lock/connection issues"
-                ) from e
-            time.sleep(np.random.random() * (2 ** retry_count))  # exponential backoff
-
-            # After a few retries, try to rollback the session
-            if retry_count >= 3:
-                try:
-                    active_session.rollback()
-                except Exception:
-                    pass  # rollback failed, continue with retries
-
-        except (InvalidRequestError, Exception) as e:
-            # Session is invalid/closed or other error - try to get a fresh session from engine
-            if not session_reconnected:
-                try:
-                    # Get the engine from the current session
-                    engine = active_session.get_bind()
-
-                    # Close the old session
-                    try:
-                        active_session.close()
-                    except Exception:
-                        pass
-
-                    # Create a new session from the engine
-                    from sqlalchemy.orm import sessionmaker
-                    Session = sessionmaker(bind=engine)
-                    active_session = Session()
-                    session_reconnected = True
-                    retry_count += 1
-
-                    if retry_count >= max_retries:
-                        raise RuntimeError(
-                            f"Failed to update jobs after session reconnection and {max_retries} retries"
-                        ) from e
-
-                    time.sleep(1.0)
-                    continue
-
-                except Exception as recovery_error:
-                    raise RuntimeError(
-                        f"Cannot reconnect to database: {recovery_error}"
-                    ) from e
-            else:
-                # Already reconnected session, this is a permanent failure
-                raise RuntimeError(
-                    f"Error persists after session reconnection: {type(e).__name__}: {e}"
-                ) from e
-
-    if not updated:
-        raise RuntimeError(
-            f"Failed to update jobs after {max_retries} retries"
-        )
-
-    # Clean up: if we created a new session, close it
-    if session_reconnected:
-        try:
-            active_session.close()
-        except Exception:
-            pass
-
-    return
+            session.bulk_update_mappings(Job, mappings)
+            session.commit()
+            return
+        except (OperationalError, PendingRollbackError) as e:
+            session.rollback()
+            if attempt == attempts:
+                raise RuntimeError(f"Could not update {len(mappings)} job(s) after "
+                                   f"{attempts} attempts: {e}") from e
+            time.sleep(np.random.random() * min(2 ** attempt, 30))
 
 
 
@@ -2612,20 +2535,16 @@ def build_movstack_datelist(session):
         start = datetime.date.today() + datetime.timedelta(days=int(begin))
         end = datetime.date.today() + datetime.timedelta(days=int(end))
     elif begin == "1970-01-01": # TODO this fails when the DA is empty
-        try:
-            start = session.query(DataAvailability).order_by(
-                DataAvailability.starttime).first().starttime.date()
-        except Exception:
-            start = datetime.date(1970, 1, 1)
+        row = session.query(DataAvailability).order_by(
+            DataAvailability.starttime).first()
+        start = row.starttime.date() if row else datetime.date(1970, 1, 1)
     else:
         start = datetime.datetime.strptime(begin, '%Y-%m-%d').date()
 
     if end == "2100-01-01":
-        try:
-            end = session.query(DataAvailability).order_by(
-                DataAvailability.endtime.desc()).first().endtime.date()
-        except Exception:
-            end = datetime.date.today()
+        row = session.query(DataAvailability).order_by(
+            DataAvailability.endtime.desc()).first()
+        end = row.endtime.date() if row else datetime.date.today()
     else:
         end = datetime.datetime.strptime(end, '%Y-%m-%d').date()
     end = min(end, datetime.date.today())

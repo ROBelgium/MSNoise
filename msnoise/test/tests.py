@@ -222,11 +222,9 @@ def test_002b_create_workflow():
                      'psd', 'psd_rms']:
         set_number = create_config_set(db, category)
         assert set_number == 1, f"Expected set_number=1 for {category}, got {set_number}"
-    created_steps, _, err = create_workflow_steps_from_config_sets(db)
-    assert err is None, f"Error creating workflow steps: {err}"
+    created_steps, _ = create_workflow_steps_from_config_sets(db)
     assert created_steps > 0
-    created_links, _, err = create_workflow_links_from_steps(db)
-    assert err is None, f"Error creating workflow links: {err}"
+    created_links, _ = create_workflow_links_from_steps(db)
     assert created_links > 0
     db.close()
 

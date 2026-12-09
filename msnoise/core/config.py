@@ -981,43 +981,36 @@ def get_config_set_details(session, set_name, set_number, format="list"):
     :param set_number: The set number
     :returns: List of config entries in the set
     """
-    try:
-        from ..msnoise_table_def import Config
+    from ..msnoise_table_def import Config
 
-        configs = session.query(Config).filter(
-            Config.category == set_name,
-            Config.set_number == set_number
-        ).order_by(Config.name).all()
+    configs = session.query(Config).filter(
+        Config.category == set_name,
+        Config.set_number == set_number
+    ).order_by(Config.name).all()
 
-        if format == "list":
-            return [{'name': c.name, 'value': c.value, 'description': c.description}
-             for c in configs]
-        elif format == "AttribDict":
-            from obspy.core import AttribDict
-            import pydoc
-            attrib_dict = AttribDict()
-            for c in configs:
-                if c.value is None or c.value == '':
-                    if c.param_type == 'str':
-                        attrib_dict[c.name] = ''
-                    # else: skip — can't convert empty string to int/float/eval
-                    continue
-                itemtype = pydoc.locate(c.param_type)
-                if itemtype is bool:
-                    if c.value in [True, 'True', 'true', 'Y', 'y', '1', 1]:
-                        attrib_dict[c.name] = True
-                    else:
-                        attrib_dict[c.name] = False
-                else:
-                    attrib_dict[c.name] = itemtype(c.value)
-            return attrib_dict
-
-
-    except Exception as e:
-        from obspy.core import AttribDict
-        get_logger("msnoise", loglevel="ERROR").error(f"Failed to get config set details: {str(e)}")
-        return AttribDict() if format == "AttribDict" else []
-
+    if format == "list":
+        return [{'name': c.name, 'value': c.value, 'description': c.description}
+                for c in configs]
+    from obspy.core import AttribDict
+    import pydoc
+    attrib_dict = AttribDict()
+    for c in configs:
+        if c.value is None or c.value == '':
+            if c.param_type == 'str':
+                attrib_dict[c.name] = ''
+            # else: skip — can't convert empty string to int/float/eval
+            continue
+        itemtype = pydoc.locate(c.param_type)
+        if itemtype is bool:
+            attrib_dict[c.name] = c.value in [True, 'True', 'true', 'Y', 'y', '1', 1]
+            continue
+        try:
+            attrib_dict[c.name] = itemtype(c.value)
+        except (TypeError, ValueError, SyntaxError) as e:
+            # a bad stored value used to empty the whole set silently
+            raise ValueError(f"{set_name}_{set_number}.{c.name} = {c.value!r} is not "
+                             f"a valid {c.param_type}: {e}") from e
+    return attrib_dict
 
 
 def get_config_categories_definition():

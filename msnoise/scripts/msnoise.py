@@ -961,19 +961,13 @@ def _create_default_workflow():
 
     # 2. Workflow steps
     click.echo('[2/3] Creating workflow steps from config sets...')
-    created, existing, err = create_workflow_steps_from_config_sets(db)
-    if err:
-        click.echo(f'      Error: {err}', err=True)
-    else:
-        click.echo(f'      Created {created} step(s), {existing} already existed.')
+    created, existing = create_workflow_steps_from_config_sets(db)
+    click.echo(f'      Created {created} step(s), {existing} already existed.')
 
     # 3. Workflow links
     click.echo('[3/3] Creating workflow links between steps...')
-    created, existing, err = create_workflow_links_from_steps(db)
-    if err:
-        click.echo(f'      Error: {err}', err=True)
-    else:
-        click.echo(f'      Created {created} link(s), {existing} already existed.')
+    created, existing = create_workflow_links_from_steps(db)
+    click.echo(f'      Created {created} link(s), {existing} already existed.')
 
     db.close()
     click.echo('\nSetup complete! Your workflow is ready to use.')
@@ -1174,7 +1168,7 @@ def db_upgrade():
         _unwired = sorted((c, n) for c, n in _sets - _steps
                           if c in _cats_with_steps and c != "global")
         if any(c not in _cats_with_steps and c != "global" for c, _ in _sets):
-            n_steps, n_links, _ = wire_new_config_sets(_db)
+            n_steps, n_links = wire_new_config_sets(_db)
             if n_steps or n_links:
                 click.echo(f"✓ Workflow: {n_steps} step(s) and {n_links} link(s) "
                            f"added for new categories.")
@@ -2191,9 +2185,7 @@ def create_workflow_links(verbose, all_to_all):
             if not ids:
                 click.echo("Every step already has links: nothing to do.")
                 return
-        created, existing, err = create_workflow_links_from_steps(db, step_ids=ids)
-        if err:
-            raise click.ClickException(f"Error creating workflow links: {err}")
+        created, existing = create_workflow_links_from_steps(db, step_ids=ids)
         click.echo(f"✓ Created {created} workflow link(s)."
                    + (" Check them with 'msnoise config check'." if created else ""))
         if verbose:
