@@ -762,6 +762,11 @@ Running
   export-dvv`` and ``export-params`` take the lineage (``-l``) only; the
   per-step ID options are removed (their short names differed between the
   two commands).
+- Unreadable output files: reading (``MSNoiseResult``, plots, workers
+  reading upstream results) deleted a corrupt NetCDF file and returned an
+  empty array; it now raises. ``MSNoiseResult`` skips the file with a
+  warning and flags Failed the jobs that wrote it (``msnoise reset``
+  re-runs them); it silently dropped it before.
 
 New CLI commands
 ~~~~~~~~~~~~~~~~

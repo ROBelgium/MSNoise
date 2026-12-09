@@ -104,7 +104,8 @@ def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
     handle blocks the subsequent ``_xr_save_and_close`` write token, causing
     a spurious ``PermissionError`` even on files owned by the same process.
 
-    For **read** paths (``lazy=True``): returns a lazily memory-mapped Dataset.
+    For **read** paths (``lazy=True``): returns a lazily memory-mapped
+    Dataset; an unreadable file raises (only the write path deletes it).
 
     When the file does not yet exist, returns a zero-filled empty template with
     the correct coordinates and dimensions for *name*.  The template always has
@@ -123,9 +124,11 @@ def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
             with xr.open_dataset(fn) as ds:
                 return ds.load()
         except (ValueError, OverflowError, OSError) as e:
-            # File exists but is corrupt or has time values outside the range
-            # supported by the current xarray/pandas version (e.g. INT64_MIN
-            # sentinel written by an older run).  Delete and recreate fresh.
+            if lazy:
+                raise  # a reader never deletes data; the caller decides
+            # Write path: the file is corrupt or has time values outside the
+            # range of the current xarray/pandas (e.g. INT64_MIN sentinel
+            # written by an older run). Delete and recreate fresh.
             import logging as _log
             _log.getLogger("msnoise").warning(
                 f"Corrupt/unreadable NetCDF file {fn!r}: {e}. "
