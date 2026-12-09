@@ -756,6 +756,13 @@ Running
 - MWCS, MWCS dt/t, WCT, WCT dt/t and stretching: jobs of a pair type
   switched off in the filter (``CC``/``SC``/``AC`` = N) stayed In progress;
   they are now marked Done.
+- New jobs after a moving stack: a single-pair ``mov_stack`` such as
+  ``('10D','1D')`` was read as one day, so too few stack jobs were created
+  after new CC results; an unreadable value now raises instead.
+- A stored config value that cannot be read as its type (edited in the
+  database) emptied its whole set silently; it now raises with the name.
+- ``config check``: a check that cannot run is reported (``check.skipped``)
+  instead of being skipped silently.
 - Recomputing a day that now gives NaN (stricter cut, decorrelated stack)
   kept the old stored value: the update refilled NaN from the file. The
   recomputed values now replace the stored ones, NaN included (every

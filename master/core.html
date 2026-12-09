@@ -772,7 +772,7 @@ unwanted links via the admin UI.  The DAG is determined entirely by
 steps are created, so links the user removed between existing steps are
 not re-added (see <a class="reference internal" href="#msnoise.core.workflow.wire_new_config_sets" title="msnoise.core.workflow.wire_new_config_sets"><code class="xref py py-func docutils literal notranslate"><span class="pre">wire_new_config_sets()</span></code></a>).</p>
 <dl class="simple">
-<dt>Returns:</dt><dd><p>tuple: (created_count, existing_count, error_message)</p>
+<dt>Returns:</dt><dd><p>tuple: (created_count, existing_count); errors raise</p>
 </dd>
 </dl>
 </dd></dl>
@@ -784,7 +784,7 @@ not re-added (see <a class="reference internal" href="#msnoise.core.workflow.wir
 those new steps (to every step of the neighbouring categories).</p>
 <p>Existing steps keep their links as the user left them.</p>
 <dl class="simple">
-<dt>Returns:</dt><dd><p>tuple: (n_steps, n_links, error_message)</p>
+<dt>Returns:</dt><dd><p>tuple: (n_steps, n_links); errors raise</p>
 </dd>
 </dl>
 </dd></dl>
@@ -876,7 +876,7 @@ upstream of <em>from_step</em>.</p>
 <dd><p>Create workflow steps automatically from all existing config sets,
 sorted by natural workflow order.</p>
 <dl class="simple">
-<dt>Returns:</dt><dd><p>tuple: (created_count, existing_count, error_message)</p>
+<dt>Returns:</dt><dd><p>tuple: (created_count, existing_count); errors raise</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1116,15 +1116,16 @@ If False, silently skips missing steps.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.massive_update_job">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">massive_update_job</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'D'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.massive_update_job" title="Link to this definition"></a></dt>
-<dd><p>Routine to use a low level function to update much faster a list of
-<code class="xref py py-class docutils literal notranslate"><span class="pre">Job</span></code>. This method uses the Job.ref
-which is unique.</p>
-<p>Note: If session becomes invalid, will attempt to get a fresh session from the engine.</p>
+<dd><p>Set the flag of many <code class="xref py py-class docutils literal notranslate"><span class="pre">Job</span></code>
+in one bulk update by primary key (<code class="docutils literal notranslate"><span class="pre">ref</span></code>).</p>
+<p>A locked database or a lost connection (<code class="docutils literal notranslate"><span class="pre">OperationalError</span></code>) or a
+session left to roll back is retried 10 times with random exponential
+back-off (capped at 30 s); any other error raises at once.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>jobs</strong> – a list of <code class="xref py py-class docutils literal notranslate"><span class="pre">Job</span></code> to update.</p></li>
-<li><p><strong>flag</strong> – The destination flag.</p></li>
+<li><p><strong>jobs</strong> – the jobs to update.</p></li>
+<li><p><strong>flag</strong> – the new flag.</p></li>
 </ul>
 </dd>
 </dl>
@@ -4388,7 +4389,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 09:21.
+      <span class="lastupdated">Last updated on 2026-12-09 10:13.
       </span></p>
   </div>
 

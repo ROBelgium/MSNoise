@@ -226,6 +226,10 @@ at run time.</p>
 <li><p><strong>info</strong> — Clipping at … × RMS on the pre-processed trace: a hard clip creates harmonics of the strongest band (3 % of the power at 1 × RMS, 8 % at 0.5 ×, nothing measurable at 3 ×; Van Vleck &amp; Middleton 1966), some of them in the …–… Hz band. <em>Fix:</em> Clip at 3 × RMS, or set cc.clip_after_whiten = Y.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">check.skipped</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — … not checked (…: …). <em>Fix:</em> This is a bug: please report it (msnoise utils bugreport).</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">data.source</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — No data source is defined. <em>Fix:</em> msnoise datasource set local –uri /path/to/SDS –structure SDS</p></li>
 <li><p><strong>error</strong> — Data source ‘…’ has no URI. <em>Fix:</em> msnoise datasource set … –uri PATH</p></li>
@@ -385,6 +389,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — mov_stack entry … is not a (window, step) pair of durations. <em>Fix:</em> Use e.g. ((‘1D’,’1D’),(‘10D’,’1D’)).</p></li>
 <li><p><strong>warning</strong> — Moving stack … every …: the window is shorter than the step, days between windows are skipped. <em>Fix:</em> Use a window ≥ the step, e.g. (’…’,’…’).</p></li>
 <li><p><strong>warning</strong> — Moving-stack step … is shorter than corr_duration (… s): most windows are empty. <em>Fix:</em> Use a step ≥ corr_duration.</p></li>
 </ul>
@@ -447,7 +452,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">workflow.no_lineage</span></code></dt><dd><ul class="simple">
-<li><p><strong>warning</strong> — …: no valid lineage reaches this step, its parameters are not checked (missing link, e.g. stack → refstack?). <em>Fix:</em> Link the steps as msnoise db init does (msnoise admin, Workflow).</p></li>
+<li><p><strong>warning</strong> — …: no valid lineage reaches this step, its parameters are not checked (missing link, e.g. stack → refstack?). <em>Fix:</em> Link the steps as msnoise db init does (msnoise config link).</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">workflow.orphan</span></code></dt><dd><ul class="simple">
@@ -562,7 +567,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 09:21.
+      <span class="lastupdated">Last updated on 2026-12-09 10:13.
       </span></p>
   </div>
 
