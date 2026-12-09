@@ -342,7 +342,7 @@ with PCC.</span><a class="headerlink" href="#id22" title="Link to this image">ÔÉ
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">ÔÉÅ</a></h2>
 <figure class="align-center" id="id23">
-<div class="graphviz"><object data="../_images/graphviz-92501288017927e5450362f8890c1d998119bb72.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-6007657076a3082b6d03d098164828a26f1f5ca7.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Normalise in time (time_norm_before_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF; keep_days?; Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -664,7 +664,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 17:13.
+      <span class="lastupdated">Last updated on 2026-12-09 18:57.
       </span></p>
   </div>
 

@@ -2396,8 +2396,8 @@ duration with <em>row_spacing</em>; default half of it). Without
 one-bit, -2 RAMN (<code class="xref py py-func docutils literal notranslate"><span class="pre">_ramn()</span></code>, needs <em>params</em>; <code class="docutils literal notranslate"><span class="pre">cc.ramn_eqfilt</span></code> with
 <em>eqfilt</em>, the broadband stage; <em>ramn_s</em>: half-window in s, see
 <a class="reference internal" href="#msnoise.core.signal.ramn_seconds" title="msnoise.core.signal.ramn_seconds"><code class="xref py py-func docutils literal notranslate"><span class="pre">ramn_seconds()</span></code></a>), 0 none.
-<code class="docutils literal notranslate"><span class="pre">input=&quot;fft&quot;</span></code>: <em>data</em> are FFTs (<code class="docutils literal notranslate"><span class="pre">nfft</span></code>), processed in the time domain
-and transformed back.</p>
+<code class="docutils literal notranslate"><span class="pre">input=&quot;fft&quot;</span></code>: <em>data</em> are FFTs (<code class="docutils literal notranslate"><span class="pre">nfft</span></code>, or the <code class="docutils literal notranslate"><span class="pre">rfft</span></code> half),
+processed in the time domain and transformed back.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -2544,7 +2544,8 @@ valid only while <code class="docutils literal notranslate"><span class="pre">|d
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>data</strong> – <code class="docutils literal notranslate"><span class="pre">(n_stations,</span> <span class="pre">nfft)</span></code> FFTs.</p></li>
+<li><p><strong>data</strong> – <code class="docutils literal notranslate"><span class="pre">(n_stations,</span> <span class="pre">nfft)</span></code> FFTs, or their non-negative half
+<code class="docutils literal notranslate"><span class="pre">(n_stations,</span> <span class="pre">nfft</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1)</span></code> (<code class="docutils literal notranslate"><span class="pre">rfft</span></code>).</p></li>
 <li><p><strong>maxlag</strong> – half-length of the output (samples).</p></li>
 <li><p><strong>energy</strong> – <code class="docutils literal notranslate"><span class="pre">(n_stations,)</span></code> RMS, for <code class="docutils literal notranslate"><span class="pre">normalized=&quot;POW&quot;</span></code>.</p></li>
 <li><p><strong>index</strong> – <code class="docutils literal notranslate"><span class="pre">[(ccf_id,</span> <span class="pre">i,</span> <span class="pre">j),</span> <span class="pre">...]</span></code>.</p></li>
@@ -2618,7 +2619,8 @@ amplitude spectrum <em>psds</em>, bins beyond the 5–95 % range clipped
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>fft</strong> – <code class="docutils literal notranslate"><span class="pre">(n_traces,</span> <span class="pre">Nfft)</span></code> complex, modified in place.</p></li>
+<li><p><strong>fft</strong> – <code class="docutils literal notranslate"><span class="pre">(n_traces,</span> <span class="pre">Nfft)</span></code> complex, or the non-negative half
+<code class="docutils literal notranslate"><span class="pre">(n_traces,</span> <span class="pre">Nfft</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1)</span></code> (<code class="docutils literal notranslate"><span class="pre">rfft</span></code>; no mirror), modified in place.</p></li>
 <li><p><strong>high</strong> (<em>low</em><em>,</em>) – first and last bin of the tapers.</p></li>
 <li><p><strong>porte2</strong> (<em>porte1</em><em>,</em>) – first and last bin of the flat band.</p></li>
 <li><p><strong>psds</strong> – <code class="docutils literal notranslate"><span class="pre">(n_traces,</span> <span class="pre">Nfft//2+1)</span></code> smoothed amplitude spectra (<code class="docutils literal notranslate"><span class="pre">PSD</span></code> only).</p></li>
@@ -4321,7 +4323,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 17:13.
+      <span class="lastupdated">Last updated on 2026-12-09 18:57.
       </span></p>
   </div>
 
