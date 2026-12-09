@@ -3042,13 +3042,11 @@ def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, refstackid, stretchi
 @click.option('-v', '--visualize', default="timeseries",
               type=click.Choice(["timeseries", "heatmap"]),
               help='Plot style: timeseries (uses dvv aggregate) or heatmap (uses per-pair data)')
-@click.option('-r', '--ranges', default="[0.5, 1.0], [1.0, 2.0], [2.0, 4.0]",
-              help='Frequency ranges for band averaging (first range used for timeseries)')
 @show_option
 @outfile_option
 @click.pass_context
 def dtt_dvv_plot_wct(ctx, filterid, refstackid, comp, mov_stack, wctid, wctdttid, dvvid,
-                     pair_type, visualize, ranges, show, outfile):
+                     pair_type, visualize, show, outfile):
     """Plot dv/v from WCT-DTT aggregate. Use -v heatmap for per-pair frequency view."""
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.wavelet_dtt_dvv import main
@@ -3056,7 +3054,7 @@ def dtt_dvv_plot_wct(ctx, filterid, refstackid, comp, mov_stack, wctid, wctdttid
     try:
         main(mov_stackid=mov_stack, components=comp, filterid=filterid,
              refstackid=refstackid, wctid=wctid, dttid=wctdttid, dvvid=dvvid, pair_type=pair_type,
-             visualize=visualize, ranges=ranges, show=show, outfile=outfile, loglevel=loglevel)
+             visualize=visualize, show=show, outfile=outfile, loglevel=loglevel)
     except NothingToPlot as e:
         raise click.ClickException(str(e))
 
