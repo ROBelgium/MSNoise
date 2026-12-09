@@ -218,11 +218,11 @@ import numpy as np
 import xarray as xr
 
 from .core.db import connect, get_logger
-from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, labels_for_days, get_t_axis, massive_update_job, refstack_is_rolling, claimed_batches, finish_batch)
+from .core.workflow import (resilient_worker, read_fixed_ref, read_batch_stacks, MissingReference, get_t_axis, massive_update_job, refstack_is_rolling, claimed_batches, finish_batch)
 from .core.signal import whiten_ccf
 from .core.compute import mwcs_windows
-from .core.io import xr_get_ccf, xr_get_ref, xr_save_mwcs, mwcs_phase_vars
-from .core.rotation import pair_components, is_rotated_only
+from .core.io import xr_save_mwcs, mwcs_phase_vars
+from .core.rotation import pair_components
 
 @resilient_worker
 def main(loglevel="INFO"):
@@ -287,59 +287,26 @@ def main(loglevel="INFO"):
             elif not rolling_mode:
                 # Mode A: load fixed REF from disk (under refstack_M folder)
                 try:
-                    ref = xr_get_ref(params.global_.output_folder, lineage_names_ref,
-                                     station1, station2, components, taxis)
-                    ref = ref.values
-                except FileNotFoundError as fullpath:
-                    if is_rotated_only(params, components):
-                        logger.warning("%s:%s %s: no rotated reference (run 'msnoise "
-                                       "cc rotate'; it needs the full Z/E/N tensor "
-                                       "of the pair); skipped." % (station1, station2,
-                                                                  components))
-                        continue
-                    logger.error("No reference stack %s: run 'msnoise cc "
-                                 "stack_refstack' (after 'msnoise cc stack') "
-                                 "before MWCS; these jobs are marked Failed."
-                                 % fullpath)
+                    ref = read_fixed_ref(params.global_.output_folder,
+                                         lineage_names_ref, station1, station2,
+                                         components, taxis, params, "MWCS", logger)
+                except MissingReference:
                     missing_ref = True
                     continue
-                if not len(ref):
+                if ref is None or not len(ref):
                     continue
             # Mode B: ref computed per time-step below after data is loaded
 
             # flow: ? each moving stack
             for mov_stack in mov_stacks:
-                # flow: Read the stacks of the batch's days
-                try:
-                    data = xr_get_ccf(params.global_.output_folder, lineage_names_mov,
-                                      station1, station2, components, mov_stack, taxis)
-                except FileNotFoundError as fullpath:
-                    if is_rotated_only(params, components):
-                        logger.warning("%s:%s %s %s: no rotated stack (run 'msnoise cc rotate' for this moving stack); skipped." % (station1, station2, components, mov_stack))
-                    else:
-                        logger.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
+                # flow: Read the batch's stacks; rolling ref: mean of earlier stacks
+                got = read_batch_stacks(params.global_.output_folder,
+                                        lineage_names_mov, station1, station2,
+                                        components, mov_stack, taxis, days,
+                                        params, rolling_mode, logger)
+                if got is None:
                     continue
-                logger.debug("Processing %s:%s m%s %s" % (station1, station2, mov_stack, components))
-
-                # Drop all-NaN time steps, then keep the labels using data of
-                # this batch's days (labels_for_days).
-                # The rolling reference (Mode B) is computed on the FULL
-                # series first, so it does not depend on how jobs are batched.
-                data = data.dropna('times', how='all')
-                _keep = labels_for_days(data.times.values, days, mov_stack)
-                # flow: ? rolling reference?
-                if rolling_mode:
-                    # flow: Reference of each stack: mean of earlier stacks; stacks without one are dropped
-                    ref_rolling = compute_rolling_ref(
-                        data, params.refstack.ref_begin, params.refstack.ref_end
-                    )[_keep]
-                    # ref_rolling shape: (n_times, n_lag_samples)
-                data = data.isel(times=_keep)
-                if rolling_mode:
-                    data, ref_rolling = drop_rows_without_ref(
-                        data, ref_rolling, f"{station1}:{station2} {components}")
-                if not data.sizes['times']:
-                    continue
+                data, ref_rolling = got
 
                 # Whitening (mwcs_whiten): each stack and the REF by its own
                 # smoothed spectrum in the MWCS band (zero phase)
