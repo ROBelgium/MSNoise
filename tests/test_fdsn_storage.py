@@ -15,7 +15,7 @@ def test_stationxml_storage(tmp_path):
     assert kept["missing_channels"] == [] and kept["available_channels"] == chans
 
 
-def test_download_prints_next_steps(project, tmp_path, monkeypatch):
+def test_download_assigns_stations_to_archive(project, tmp_path, monkeypatch):
     from click.testing import CliRunner
     from msnoise.msnoise_table_def import DataSource, Station
     from msnoise.scripts.msnoise import cli
@@ -31,6 +31,11 @@ def test_download_prints_next_steps(project, tmp_path, monkeypatch):
     db.commit()
     monkeypatch.setattr(fdsn, "mass_download", lambda *a, **k: tmp_path / "DL")
     out = CliRunner().invoke(cli, ["utils", "download"], obj={}).output
-    assert f"msnoise datasource add local --uri {tmp_path / 'DL'}" in out
-    assert 'msnoise station set "XX.AAA,XX.BBB" source=local' in out
-    assert "msnoise scan-archive --init" in out
+    db.expire_all()
+    ds = db.query(DataSource).filter_by(name="local2").one()   # "local" exists
+    assert ds.uri == str(tmp_path / "DL")
+    assert {s.data_source_id for s in db.query(Station)} == {ds.ref}
+    assert "2 station(s) now read from 'local2'" in out
+    # second download: already assigned, nothing to say or change
+    out = CliRunner().invoke(cli, ["utils", "download"], obj={}).output
+    assert "now read from" not in out

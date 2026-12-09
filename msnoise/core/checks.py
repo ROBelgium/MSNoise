@@ -433,15 +433,15 @@ def _rule_mwcs_dtt(p, names, ctx):
         sides = 1 if str(_s(d, "dtt_sides", "both")).lower() in ("left", "right") else 2
         if wlen and width and step and width >= wlen:
             # windows entirely inside the lag window (mwcs_dtt_fit); the fit
-            # needs 5 that pass the coherence and error cuts (m0: 4)
+            # needs 3 that pass the coherence and error cuts (m0: 2)
             n = sides * (int((width - wlen) / step + 1e-9) + 1)
-            if n < 10:
-                k = -(-10 // sides)
+            if n < 6:
+                k = -(-6 // sides)
                 out.append(Issue("warning", "mwcs_dtt.width",
                                  f"The dt/t lag window holds {n} MWCS windows "
                                  f"({wlen:g} s every {step:g} s in {width:g} s"
-                                 f"{', both sides' if sides == 2 else ''}); m needs 5 "
-                                 f"that pass dtt_mincoh, m0 4: many days will be NaN.",
+                                 f"{', both sides' if sides == 2 else ''}); m needs 3 "
+                                 f"that pass dtt_mincoh, m0 2: many days will be NaN.",
                                  f"Use dtt_width ≥ {wlen + (k - 1) * step:g} s or a "
                                  f"smaller mwcs_step.",
                                  (_step_of(names, "mwcs_dtt"), _step_of(names, "mwcs")),

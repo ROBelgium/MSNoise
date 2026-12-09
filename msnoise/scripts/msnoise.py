@@ -3866,6 +3866,7 @@ def utils_download(ctx, sds_path, startdate, enddate):
     from ..core.db import connect
     from ..msnoise_table_def import declare_tables
     from ..core.fdsn import is_remote_source, mass_download
+    from ..core.stations import add_data_source
     from pathlib import Path
 
     db      = connect()
@@ -3875,19 +3876,28 @@ def utils_download(ctx, sds_path, startdate, enddate):
                              startdate_override=startdate,
                              enddate_override=enddate).resolve()
     # the next steps read the stations' data source: point them to the archive
+    # (later downloads still use every remote source, whatever the station's)
     local = [ds for ds in db.query(_schema.DataSource)
-             if ds.uri and Path(ds.uri).expanduser().resolve() == sds_root]
+             if ds.uri and not is_remote_source(ds.uri)
+             and Path(ds.uri).expanduser().resolve() == sds_root]
     remote_ids = {ds.ref for ds in db.query(_schema.DataSource)
                   if is_remote_source(ds.uri)}
-    on_remote = [f"{s.net}.{s.sta}" for s in db.query(_schema.Station)
-                 if s.used and (s.data_source_id or 1) in remote_ids]
-    if on_remote:
-        click.echo(f"\nWaveforms saved in {sds_root}. To process them from disk:")
-        if not local:
-            click.echo(f"  msnoise datasource add local --uri {sds_root}")
-        name = local[0].name if local else "local"
-        click.echo(f'  msnoise station set "{",".join(on_remote)}" source={name}')
-        click.echo("  msnoise scan-archive --init")
+    moved = [s for s in db.query(_schema.Station)
+             if s.used and (s.data_source_id or 1) in remote_ids]
+    if moved:
+        if local:
+            ds = local[0]
+        else:
+            names = {d.name for d in db.query(_schema.DataSource)}
+            name = next(n for n in ("local", *(f"local{i}" for i in range(2, 99)))
+                        if n not in names)
+            ds = add_data_source(db, name, uri=str(sds_root))
+            click.echo(f"Data source {ds.name!r} added: {sds_root}")
+        for s in moved:
+            s.data_source_id = ds.ref
+        db.commit()
+        click.echo(f"{len(moved)} station(s) now read from {ds.name!r}. "
+                   f"Next: msnoise scan-archive --init")
     db.close()
 
 

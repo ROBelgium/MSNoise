@@ -138,14 +138,13 @@ residuals :math:`\chi^2 = \sum_j w_j^2 r_j^2` over :math:`n` windows,
 Monte Carlo (0.1–8 Hz, SNR 1–10, steps of 1/6 and 1/2 window): reported /
 actual scatter 0.9–1.4 (``huber``); before, 0.4–0.8.
 
-A fit needs at least three degrees of freedom: ``m0`` at least 4 valid
-windows, ``m`` and ``a`` at least 5; otherwise NaN. With fewer windows the
-residuals say nothing about the noise and one window decides the slope: on
-real 1-day stacks where only 1–3 windows passed the coherence threshold,
-``m`` was far off and its error 5 times too small. Only the windows
-entirely inside the lag window count: (``dtt_width`` − ``mwcs_wlen``) /
-``mwcs_step`` + 1 per side; ``msnoise config check`` warns below 10 in all
-(25 s with 12 s windows every 4 s: 8, and most days NaN).
+A fit needs one degree of freedom: ``m0`` at least 2 valid windows, ``m``
+and ``a`` at least 3; otherwise NaN. With so few windows the residuals say
+little about the noise, so the errors never go below the ones propagated
+from the window errors (on real 1-day stacks with 1–3 coherent windows the
+residuals alone gave errors 5 times too small). Only the windows entirely
+inside the lag window count: (``dtt_width`` − ``mwcs_wlen``) /
+``mwcs_step`` + 1 per side; ``msnoise config check`` warns below 6 in all.
 
 **Robust fit** (:confval:`mwcs_dtt.dtt_fit` = ``huber``, default). The two
 fits are repeated ten times with the weights :math:`w_j^2 h_j`, with the
