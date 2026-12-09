@@ -148,6 +148,9 @@ def main(loglevel="INFO"):
     # Cache FDSN clients keyed by DataSource.ref — built lazily, reused across days.
     # Avoids re-opening HTTP connections for every day's batch.
     _client_cache = {}
+    # instrument responses: read once per worker (response_path is global),
+    # on the first day that needs them, not again for every day
+    _responses = None
 
     # flow: ? next day with jobs To do
     for batch in claimed_batches(db, CATEGORY,
@@ -173,8 +176,10 @@ def main(loglevel="INFO"):
 
             # flow: Load the instrument responses (remove_response)
             if params.preprocess.remove_response in ('Y', 'y', True):
-                logger.debug('Pre-loading all instrument responses')
-                responses = preload_instrument_responses(db, return_format="inventory")
+                if _responses is None:
+                    logger.debug('Pre-loading all instrument responses')
+                    _responses = preload_instrument_responses(db, return_format="inventory")
+                responses = _responses
             else:
                 responses = None
 
