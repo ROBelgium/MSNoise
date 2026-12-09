@@ -359,3 +359,73 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
     del MULTIPLEX_files
     logger.debug("Finished preprocessing")
     return output
+
+
+def preprocess_day(db, jobs, goal_day, params, responses=None, client_cache=None,
+                   loglevel="INFO", logger=None):
+    """Read and preprocess one day of the stations of *jobs* (objects with a
+    ``pair`` attribute ``NET.STA.LOC``), each from its own DataSource: a
+    local archive (:func:`preprocess`) or FDSN/EIDA
+    (:func:`~msnoise.core.fdsn.fetch_and_preprocess`, one retry after a lost
+    connection). Used by the preprocess step, and by the CC step when
+    :confval:`preprocess.preprocess_store` is N (nothing written).
+
+    :param client_cache: ``{DataSource.ref: client}``, reused across days.
+    :returns: ``(stream, done_jobs, failed_jobs)``.
+    """
+    from collections import defaultdict
+    from obspy import Stream as _Stream
+    from .stations import resolve_data_source, get_station
+    from .fdsn import (is_remote_source, fetch_and_preprocess, build_client,
+                       FDSNConnectionError)
+    if logger is None:
+        logger = _logging.getLogger("msnoise.preprocess")
+    if client_cache is None:
+        client_cache = {}
+    raw = params.preprocess.preprocess_components
+    components = raw.split(',') if isinstance(raw, str) else (list(raw) if raw else ['Z'])
+
+    # a batch may hold stations of several DataSources (local and remote)
+    jobs_by_ds = defaultdict(list)
+    for job in jobs:
+        net, sta, _ = job.pair.split(".")
+        ds = resolve_data_source(db, get_station(db, net, sta))
+        jobs_by_ds[(ds.ref, is_remote_source(ds.uri), ds)].append(job)
+
+    stream, done_jobs, failed_jobs = _Stream(), [], []
+    # flow: ? each data source
+    for (_ref, remote, ds), ds_jobs in jobs_by_ds.items():
+        # flow: ? remote source (FDSN / EIDA)?
+        if remote:
+            # flow: Fetch and preprocess with get_waveforms_bulk (one retry on connection loss)
+            logger.info(f"DataSource {ds.name!r} is remote ({ds.uri}) — "
+                        f"fetching {len(ds_jobs)} station(s) via FDSN/EIDA")
+            if ds.ref not in client_cache:
+                client_cache[ds.ref] = build_client(ds)
+            for attempt in range(2):
+                try:
+                    st, done, failed = fetch_and_preprocess(
+                        db, ds_jobs, goal_day, params, responses=responses,
+                        loglevel=loglevel, client=client_cache[ds.ref])
+                    break
+                except FDSNConnectionError as e:
+                    if attempt == 0:
+                        logger.warning(f"FDSN connection lost for {ds.name!r} ({e}), "
+                                       f"rebuilding client and retrying.")
+                        client_cache[ds.ref] = build_client(ds)
+                    else:
+                        logger.error(f"FDSN connection failed again after rebuild "
+                                     f"for {ds.name!r} on {goal_day} — marking jobs Failed.")
+                        st, done, failed = _Stream(), [], ds_jobs
+            stream += st
+            done_jobs += done
+            failed_jobs += failed
+        else:
+            # flow: > msnoise.core.preprocessing.preprocess
+            st = preprocess([j.pair for j in ds_jobs], components, goal_day, params,
+                            responses=responses, loglevel=loglevel)
+            ids = {f"{tr.stats.network}.{tr.stats.station}.{tr.stats.location}" for tr in st}
+            done_jobs += [j for j in ds_jobs if j.pair in ids]
+            failed_jobs += [j for j in ds_jobs if j.pair not in ids]
+            stream += st
+    return stream, done_jobs, failed_jobs

@@ -99,7 +99,13 @@ frequency domain, :math:`X(f)/I(f)`, within the cosine pre-filter
 the division away from the frequencies where :math:`I(f)` is small. The
 output is ground velocity (m/s, ObsPy's default), whatever the sensor.
 
-The days are written as ``float32`` MiniSEED.
+The days are written as ``float32`` MiniSEED (about 7 MB per station-day at
+20 Hz). With :confval:`preprocess.preprocess_store` = N nothing is written:
+this step only marks its jobs Done and the CC step preprocesses each day in
+memory, with the same code (:func:`~msnoise.core.preprocessing.preprocess_day`),
+from the local archive or the FDSN/EIDA DataSource. Use it for long or large
+projects (or FDSN, day by day, with no local copy); the preprocessing is
+redone by each CC step that reads this preprocess set.
 
 
 
@@ -124,11 +130,15 @@ import traceback
 from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, massive_update_job, claimed_batches)
 from .core.signal import preload_instrument_responses, save_preprocessed_streams
-from .core.stations import resolve_data_source, get_station
-from .core.fdsn import is_remote_source, fetch_and_preprocess, build_client, FDSNConnectionError
-from .core.preprocessing import preprocess
+from .core.preprocessing import preprocess_day
 
 CATEGORY = "preprocess"
+
+
+def _store(params):
+    """False when :confval:`preprocess.preprocess_store` is N: the CC step
+    preprocesses each day in memory and nothing is written here."""
+    return str(getattr(params.preprocess, "preprocess_store", "Y")).upper() not in ("N", "FALSE", "0")
 
 
 @resilient_worker
@@ -171,91 +181,28 @@ def main(loglevel="INFO"):
         massive_update_job(db, jobs, "I")
 
         try:
-            raw = params.preprocess.preprocess_components
-            components = raw.split(',') if isinstance(raw, str) else (list(raw) if raw else ['Z'])
-
-            # flow: Load the instrument responses (remove_response)
-            if params.preprocess.remove_response in ('Y', 'y', True):
-                if _responses is None:
-                    logger.debug('Pre-loading all instrument responses')
-                    _responses = preload_instrument_responses(db, return_format="inventory")
-                responses = _responses
+            # flow: ? preprocess_store = N?
+            if not _store(params):
+                # flow: Nothing to do here: the CC step preprocesses the day in memory
+                done_jobs, failed_jobs = jobs, []
             else:
-                responses = None
-
-            # Resolve DataSource per station — group by (ds_ref, remote)
-            # A batch may contain stations from different DataSources (e.g.
-            # some from a local SDS archive, others from an FDSN service).
-            # Resolving only from the first job was wrong for mixed batches.
-            from collections import defaultdict
-            _jobs_by_ds = defaultdict(list)
-            for _job in jobs:
-                _net, _sta, _ = _job.pair.split(".")
-                _sta_obj = get_station(db, _net, _sta)
-                _ds = resolve_data_source(db, _sta_obj)
-                _jobs_by_ds[(_ds.ref, is_remote_source(_ds.uri), _ds)].append(_job)
-
-            from obspy import Stream as _Stream
-            stream     = _Stream()
-            done_jobs  = []
-            failed_jobs = []
-
-            # flow: ? each data source
-            for (_ds_ref, _remote, _ds), _ds_jobs in _jobs_by_ds.items():
-                # flow: ? remote source (FDSN / EIDA)?
-                if _remote:
-                    # flow: Fetch and preprocess with get_waveforms_bulk (one retry on connection loss)
-                    # FDSN / EIDA path
-                    logger.info(
-                        f"DataSource {_ds.name!r} is remote ({_ds.uri}) — "
-                        f"fetching {len(_ds_jobs)} station(s) via FDSN/EIDA"
-                    )
-                    if _ds.ref not in _client_cache:
-                        logger.debug(f"Building FDSN client for DataSource {_ds.name!r}")
-                        _client_cache[_ds.ref] = build_client(_ds)
-                    for _attempt in range(2):
-                        try:
-                            _st, _done, _failed = fetch_and_preprocess(
-                                db, _ds_jobs, goal_day, params,
-                                responses=responses, loglevel=loglevel,
-                                client=_client_cache[_ds.ref],
-                            )
-                            break
-                        except FDSNConnectionError as _e:
-                            if _attempt == 0:
-                                logger.warning(
-                                    f"FDSN connection lost for {_ds.name!r} "
-                                    f"({_e}), rebuilding client and retrying."
-                                )
-                                _client_cache[_ds.ref] = build_client(_ds)
-                            else:
-                                logger.error(
-                                    f"FDSN connection failed again after rebuild "
-                                    f"for {_ds.name!r} on {goal_day} — marking jobs Failed."
-                                )
-                                _st, _done, _failed = _Stream(), [], _ds_jobs
-                    stream      += _st
-                    done_jobs   += _done
-                    failed_jobs += _failed
+                # flow: Load the instrument responses (remove_response)
+                if params.preprocess.remove_response in ('Y', 'y', True):
+                    if _responses is None:
+                        logger.debug('Pre-loading all instrument responses')
+                        _responses = preload_instrument_responses(db, return_format="inventory")
+                    responses = _responses
                 else:
-                    # Local / SDS path
-                    _stations = [j.pair for j in _ds_jobs]
-                    logger.debug(f"Processing stations (local, DataSource {_ds.name!r}): {_stations}")
-                    # flow: > msnoise.core.preprocessing.preprocess
-                    _st = preprocess(_stations, components, goal_day, params,
-                                     responses=responses, loglevel=loglevel)
-                    _ids = {f"{tr.stats.network}.{tr.stats.station}.{tr.stats.location}"
-                            for tr in _st}
-                    done_jobs   += [j for j in _ds_jobs if j.pair in _ids]
-                    failed_jobs += [j for j in _ds_jobs if j.pair not in _ids]
-                    stream += _st
-
-            # Write per-station output files
-            # flow: Write one MiniSEED per station
-            if stream:
-                saved_files = save_preprocessed_streams(
-                    stream, output_dir, step_name, goal_day)
-                logger.debug(f"Saved {len(saved_files)} preprocessed file(s)")
+                    responses = None
+                # flow: > msnoise.core.preprocessing.preprocess_day
+                stream, done_jobs, failed_jobs = preprocess_day(
+                    db, jobs, goal_day, params, responses=responses,
+                    client_cache=_client_cache, loglevel=loglevel, logger=logger)
+                # flow: Write one MiniSEED per station
+                if stream:
+                    saved_files = save_preprocessed_streams(
+                        stream, output_dir, step_name, goal_day)
+                    logger.debug(f"Saved {len(saved_files)} preprocessed file(s)")
 
             # flow: Mark jobs Done (Failed: station missing), create the cc jobs
             if done_jobs:

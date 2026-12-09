@@ -465,6 +465,42 @@ def test_013_s03compute_cc():
     _assert_min_jobs(db, 'cc_1', 'D', 1, 'cc_1 jobs must be Done after compute_cc')
     db.close()
 
+@pytest.mark.order(16)
+def test_013b_cc_live_preprocessing():
+    """preprocess_store = N: CC preprocesses the day in memory, without the
+    preprocessed files, and gives the same CCFs."""
+    import numpy as np
+    import xarray as xr
+    from sqlalchemy import text
+    from ..core.config import set_config_value
+    files = sorted(glob.glob(os.path.join("OUTPUT", "preprocess_1", "cc_1", "*",
+                                          "_output", "daily", "*", "*", "*.nc")))
+    assert files, "need daily CCFs from test_013"
+    day = os.path.basename(files[0])[:-3]
+    before = {f: xr.load_dataset(f) for f in files if f.endswith(day + ".nc")}
+    pp_day = os.path.join("OUTPUT", "preprocess_1", "_output", day)
+    hidden = pp_day + ".hidden"
+    os.rename(pp_day, hidden)              # CC must not need them
+    db = connect()
+    try:
+        set_config_value(db, "preprocess", 1, "preprocess_store", "N")
+        for f in before:
+            os.remove(f)
+        n = db.execute(text("UPDATE jobs SET flag='T' WHERE day=:d AND step_id IN "
+                            "(SELECT step_id FROM workflow_steps WHERE step_name='cc_1')"),
+                       {"d": day}).rowcount
+        db.commit()
+        assert n > 0
+        compute_cc_main()
+        for f, ds in before.items():
+            new = xr.load_dataset(f)
+            np.testing.assert_allclose(new["CCF"].values, ds["CCF"].values, rtol=1e-6, atol=1e-9)
+    finally:
+        set_config_value(db, "preprocess", 1, "preprocess_store", "Y")
+        db.close()
+        os.rename(hidden, pp_day)
+
+
 @pytest.mark.order(17)
 def test_014_check_done_jobs():
     db = connect()
