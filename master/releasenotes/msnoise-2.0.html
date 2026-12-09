@@ -197,7 +197,7 @@ lineage with <a class="reference internal" href="../results.html#msnoise.results
 <li><p><strong>Stations and data.</strong> Location codes everywhere. Data sources per
 station: local archives or FDSN/EIDA. Databases: SQLite, MySQL/MariaDB,
 PostgreSQL, MSNoiseDB.</p></li>
-<li><p><strong>One command for the whole workflow.</strong> <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code>:
+<li><p><strong>One command for the whole workflow.</strong> <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>:
 dry run, partial runs, HPC mode, shell-script export. Failed batches are
 marked Failed and the run goes on. New or modified data re-queue exactly
 the results that depend on them (cron).</p></li>
@@ -266,7 +266,7 @@ pair type and component), PSD and PSD-RMS.</p></li>
 <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>.</p></li>
 <li><p><strong>Location codes</strong> everywhere; <strong>data sources</strong> (local archives,
 FDSN/EIDA) per station; SQLite, MySQL/MariaDB, PostgreSQL and MSNoiseDB.</p></li>
-<li><p><strong>One command for the whole workflow</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code>
+<li><p><strong>One command for the whole workflow</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>
 (dry run, partial runs, HPC mode, shell-script export). Failed batches
 are marked Failed and the run goes on; new or modified data re-queue
 exactly the results that depend on them (cron).</p></li>
@@ -468,8 +468,8 @@ later than 1.x ones. See <a class="reference internal" href="../workflow_concept
 <li><p>Preprocessing is its own step (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>), before the
 cross-correlation.</p></li>
 <li><p>The reference stack is a separate step, run <strong>after</strong> the moving stacks
-(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack_refstack</span></code>).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code> runs every step in order. It is the
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack-refstack</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> runs every step in order. It is the
 recommended way to process a project (<a class="reference internal" href="../how_tos.html#run-workflow"><span class="std std-ref">Run the whole workflow</span></a>).</p></li>
 <li><p>Changing which pairs exist (autocorrelations, new components) needs the
 CC jobs recreated from the preprocessing: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">preprocess</span> <span class="pre">-a</span>
@@ -479,11 +479,12 @@ CC jobs recreated from the preprocessing: <code class="docutils literal notransl
 <section id="cli">
 <h3>CLI<a class="headerlink" href="#cli" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Commands are grouped by step: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute_cc</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span>
-<span class="pre">dtt</span> <span class="pre">compute_mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">mwcs_dvv</span></code>… The full map is
+<li><p>Commands are grouped by step: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span>
+<span class="pre">dtt</span> <span class="pre">compute-mwcs</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">mwcs-dvv</span></code>… The full map is
 in <a class="reference internal" href="../migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a>.</p></li>
-<li><p>An old command name (<code class="docutils literal notranslate"><span class="pre">compute_cc</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span> <span class="pre">dvv</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">gui</span></code>…)
-prints its 2.x equivalent and exits with code 2.</p></li>
+<li><p>Commands and options are kebab-case only (<code class="docutils literal notranslate"><span class="pre">scan-archive</span></code>,
+<code class="docutils literal notranslate"><span class="pre">compute-cc</span></code>, <code class="docutils literal notranslate"><span class="pre">--pair-type</span></code>; Click’s default). A snake_case name
+suggests the kebab-case one.</p></li>
 </ul>
 </section>
 <section id="results-that-differ-from-1-x">
@@ -806,7 +807,7 @@ builds it (<a class="reference internal" href="../workflow_000/005_configsets.ht
 <section id="checks-and-parameter-documentation">
 <h3>Checks and parameter documentation<a class="headerlink" href="#checks-and-parameter-documentation" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> runs before <code class="docutils literal notranslate"><span class="pre">run_workflow</span></code> and from the
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> runs before <code class="docutils literal notranslate"><span class="pre">run-workflow</span></code> and from the
 command line; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">explain</span> <span class="pre">NAME</span></code> documents one parameter.</p></li>
 <li><p>Each parameter has a description, unit, level and “used when” condition
 in the config CSVs. Parameters without effect for the current values are
@@ -827,7 +828,7 @@ interactive plots. It also shows the workflow, jobs and results.</p>
 <section id="running">
 <h3>Running<a class="headerlink" href="#running" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code> (<a class="reference internal" href="../how_tos.html#run-workflow"><span class="std std-ref">Run the whole workflow</span></a>): <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>,
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> (<a class="reference internal" href="../how_tos.html#run-workflow"><span class="std std-ref">Run the whole workflow</span></a>): <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>,
 <code class="docutils literal notranslate"><span class="pre">--from</span></code> / <code class="docutils literal notranslate"><span class="pre">--until</span></code>, HPC mode, export as a shell script. Failed
 jobs are reported and the run carries on with the other pairs; it exits
 1 at the end.</p></li>
@@ -838,6 +839,90 @@ jobs are reported and the run carries on with the other pairs; it exits
 (the next <code class="docutils literal notranslate"><span class="pre">|ref_begin|</span></code> windows, or days for a time span, +1 day).
 Before, only that day was recomputed and the later rows kept the old
 reference until a manual <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span></code>.</p></li>
+<li><p>Logging: one format for every command and worker,
+<code class="docutils literal notranslate"><span class="pre">2026-12-08</span> <span class="pre">21:36:29</span> <span class="pre">INFO</span>&#160;&#160;&#160; <span class="pre">[cc</span> <span class="pre">13716]</span> <span class="pre">job</span> <span class="pre">cc_1:</span> <span class="pre">2019-06-20,</span> <span class="pre">3</span> <span class="pre">jobs</span></code>.
+The tag is <code class="docutils literal notranslate"><span class="pre">main</span></code> for the command and <code class="docutils literal notranslate"><span class="pre">&lt;step&gt;</span> <span class="pre">&lt;pid&gt;</span></code> for a worker.
+Every step logs <code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">&lt;step&gt;</span></code>, one <code class="docutils literal notranslate"><span class="pre">job</span></code> line per batch and
+<code class="docutils literal notranslate"><span class="pre">end</span> <span class="pre">&lt;step&gt;:</span> <span class="pre">N</span> <span class="pre">jobs</span> <span class="pre">in</span> <span class="pre">T</span> <span class="pre">s,</span> <span class="pre">K</span> <span class="pre">failed</span></code>. <code class="docutils literal notranslate"><span class="pre">-q</span></code> and <code class="docutils literal notranslate"><span class="pre">-v</span></code> now apply to
+every message (<code class="docutils literal notranslate"><span class="pre">-q</span></code> printed info lines from the job helpers). The job
+bookkeeping is at DEBUG, per-window lines at TRACE (below DEBUG). Standard
+<code class="docutils literal notranslate"><span class="pre">logging</span></code> replaces logbook (10–17 times cheaper per filtered call); the
+messages of the core modules are no longer dropped.</p></li>
+<li><p>Progress bars: in a terminal, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> and every step
+command (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code>…) draw one bar per step (jobs done,
+rate, ETA, failed) from the job counts of the database. The log lines go
+to <code class="docutils literal notranslate"><span class="pre">logs/&lt;step&gt;_&lt;time&gt;.log</span></code>, the warnings (5 per step) and errors are
+printed above the bars. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">watch</span></code> shows the same bars from
+another terminal, for any workers. <code class="docutils literal notranslate"><span class="pre">--no-progress</span></code>, <code class="docutils literal notranslate"><span class="pre">-v</span></code>,
+<code class="docutils literal notranslate"><span class="pre">MSNOISE_PROGRESS=0</span></code> or an output to a file keep the plain log lines.
+New dependency: <code class="docutils literal notranslate"><span class="pre">rich</span></code>.</p></li>
+<li><p>PSD: stations with an empty location code were all marked Failed (“No
+files in DataAvailability”): the worker looked for location <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> where
+the archive scan stores <code class="docutils literal notranslate"><span class="pre">--</span></code>.</p></li>
+<li><p>Dependencies: <code class="docutils literal notranslate"><span class="pre">tables</span></code> (PyTables), <code class="docutils literal notranslate"><span class="pre">click-plugins</span></code> and <code class="docutils literal notranslate"><span class="pre">markdown</span></code>
+are no longer required (nothing used them). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">bugreport</span></code>
+lists MSNoise’s actual requirements and extras.</p></li>
+<li><p>Autocorrelations with <code class="docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span> <span class="pre">=</span> <span class="pre">CC</span></code> and
+<code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code> are band-limited again after the clip, as the
+cross-correlations already were: the clip harmonics outside the band are
+removed (Ridgecrest demo: in-band shape unchanged, correlation ≥ 0.998;
+out-of-band power 21 → 13 %, one-bit 32 → 18 %; on 130 days of 5 stations
+the dv/v scatter is equal or lower). Other CCFs are bit-identical.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">/admin/</span></code> keeps only the raw table editors (stations, data sources,
+availability, workflow steps and links, jobs, config rows). Its custom
+pages (configuration sets, workflow builder, StationXML import,
+dashboard, JSON job routes) are removed: the web interface (<code class="docutils literal notranslate"><span class="pre">/</span></code>) and the
+CLI cover them. <code class="docutils literal notranslate"><span class="pre">flask-admin&gt;=2</span></code> is required.</p></li>
+<li><p>The hidden 1.x command stubs (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_cc</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span> <span class="pre">dvv</span></code>,
+<code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">gui</span></code>, <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">compute_cc_rot</span></code>…) and <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">stack</span> <span class="pre">-m/-r/-s</span></code> are
+removed (<code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">stack</span></code> computes the moving stacks), as is the deprecated
+<code class="docutils literal notranslate"><span class="pre">make_same_length</span></code>. <a class="reference internal" href="../migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a> maps 1.x to 2.x.</p></li>
+<li><p>Removed unused functions: <code class="docutils literal notranslate"><span class="pre">set_station_source</span></code>, <code class="docutils literal notranslate"><span class="pre">set_network_source</span></code>,
+<code class="docutils literal notranslate"><span class="pre">set_all_stations_source</span></code> (use <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span> <span class="pre">add</span> <span class="pre">--source</span></code> or the
+web UI), <code class="docutils literal notranslate"><span class="pre">xr_open_ccf_mfdataset</span></code>, <code class="docutils literal notranslate"><span class="pre">psd_ppsd_to_dataframe</span></code>, the
+<code class="docutils literal notranslate"><span class="pre">Config</span></code>/<code class="docutils literal notranslate"><span class="pre">WorkflowStep</span></code> helper methods and the module-level
+<code class="docutils literal notranslate"><span class="pre">get_config</span></code>/<code class="docutils literal notranslate"><span class="pre">set_config</span></code> of <code class="docutils literal notranslate"><span class="pre">msnoise_table_def</span></code> (use
+<a class="reference internal" href="../core.html#module-msnoise.core.config" title="msnoise.core.config"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.config</span></code></a>).</p></li>
+<li><p>Table prefix (several projects in one database): <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span>
+<span class="pre">--prefix</span> <span class="pre">NAME</span></code>; every command now uses the prefixed tables (before, only
+<code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">init</span></code> created them and the rest of MSNoise used the plain names).
+Index and constraint names are prefixed too. <code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">dump</span></code> writes only the
+tables of the project, as <code class="docutils literal notranslate"><span class="pre">jobs.csv</span></code>…; <code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">import</span></code> loads them back into
+the prefixed tables. <code class="docutils literal notranslate"><span class="pre">declare_tables()</span></code> now returns the module classes
+(it built a new set on every call).</p></li>
+<li><p>New jobs: a duplicate in a batch of new jobs dropped the whole batch (and
+the batches before it) while counting them as created. Duplicates are now
+removed first; rows inserted meanwhile by another worker are skipped one
+by one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">populate</span> <span class="pre">--fromDA</span></code> keeps the coordinates of known stations
+(#463). <code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">test</span></code> exits non-zero when tests fail. <code class="docutils literal notranslate"><span class="pre">qc</span> <span class="pre">plot-psd-rms</span></code>
+follows <code class="docutils literal notranslate"><span class="pre">-v</span></code>/<code class="docutils literal notranslate"><span class="pre">-q</span></code>. <code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">jupyter</span></code> listens on localhost only.</p></li>
+<li><p>Removed: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">clean_duplicates</span></code> (it deleted valid jobs of other
+lineages; the unique index already prevents duplicates), the no-op
+<code class="docutils literal notranslate"><span class="pre">--dttname</span></code> of <code class="docutils literal notranslate"><span class="pre">plot</span> <span class="pre">mwcs-dvv</span></code>, the <code class="docutils literal notranslate"><span class="pre">used</span></code> argument of
+<code class="docutils literal notranslate"><span class="pre">get_station_pairs</span></code> (ignored), and the 1.x index creation in <code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">init</span></code>
+and <code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">upgrade</span></code> (always failed silently).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">create-jobs</span> <span class="pre">preprocess|psd</span></code> (<code class="docutils literal notranslate"><span class="pre">--date</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--date-range</span></code>, <code class="docutils literal notranslate"><span class="pre">--set-number</span></code>) replaces <code class="docutils literal notranslate"><span class="pre">create_preprocess_jobs</span></code>
+and <code class="docutils literal notranslate"><span class="pre">create_psd_jobs</span></code>. Removed: <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">show-set</span></code> (use <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">list</span>
+<span class="pre">mwcs.1</span></code>), <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">sync</span></code> and <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">create-workflow-step(s)</span></code>
+(<code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">create-set</span></code> wires new steps).</p></li>
+<li><p>MWCS, MWCS dt/t, WCT, WCT dt/t and stretching: jobs of a pair type
+switched off in the filter (<code class="docutils literal notranslate"><span class="pre">CC</span></code>/<code class="docutils literal notranslate"><span class="pre">SC</span></code>/<code class="docutils literal notranslate"><span class="pre">AC</span></code> = N) stayed In progress;
+they are now marked Done.</p></li>
+<li><p>WCT dt/t (<code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code>) skipped the rotated components (RR, TT…)
+that the WCT step writes; it now processes them like the other steps.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dvv_cc_error</span></code>, <code class="docutils literal notranslate"><span class="pre">dvv_sc_error</span></code>, <code class="docutils literal notranslate"><span class="pre">dvv_ac_error</span></code>: removed. The error
+column follows the dv/v column (<code class="docutils literal notranslate"><span class="pre">em</span></code> for <code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">em0</span></code> for <code class="docutils literal notranslate"><span class="pre">m0</span></code>).</p></li>
+<li><p>Plots: <code class="docutils literal notranslate"><span class="pre">--show/--no-show</span></code> only (<code class="docutils literal notranslate"><span class="pre">-s</span> <span class="pre">BOOL</span></code> removed). <code class="docutils literal notranslate"><span class="pre">utils</span>
+<span class="pre">export-dvv</span></code> and <code class="docutils literal notranslate"><span class="pre">export-params</span></code> take the lineage (<code class="docutils literal notranslate"><span class="pre">-l</span></code>) only; the
+per-step ID options are removed (their short names differed between the
+two commands).</p></li>
+<li><p>Unreadable output files: reading (<code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code>, plots, workers
+reading upstream results) deleted a corrupt NetCDF file and returned an
+empty array; it now raises. <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> skips the file with a
+warning and flags Failed the jobs that wrote it (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span></code>
+re-runs them); it silently dropped it before.</p></li>
 </ul>
 </section>
 <section id="new-cli-commands">
@@ -847,7 +932,6 @@ reference until a manual <code class="docutils literal notranslate"><span class=
 msnoise<span class="w"> </span>config<span class="w"> </span>create-set<span class="w"> </span>stack
 msnoise<span class="w"> </span>config<span class="w"> </span>copy-set<span class="w"> </span>mwcs<span class="w"> </span><span class="m">1</span><span class="w"> </span>mwcs<span class="w"> </span><span class="m">2</span>
 msnoise<span class="w"> </span>config<span class="w"> </span>delete-set<span class="w"> </span>mwcs<span class="w"> </span><span class="m">2</span><span class="w"> </span>--cascade
-msnoise<span class="w"> </span>config<span class="w"> </span>show-set<span class="w"> </span>mwcs<span class="w"> </span><span class="m">1</span>
 msnoise<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span>cc.cc_sampling_rate
 msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>mwcs.2.freqmin<span class="w"> </span><span class="m">1</span>.0
 msnoise<span class="w"> </span>config<span class="w"> </span>reset<span class="w"> </span>mwcs.2.freqmin
@@ -869,8 +953,8 @@ msnoise<span class="w"> </span>station<span class="w"> </span>remove<span class=
 </pre></div>
 </div>
 <p>Job utilities:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>create_preprocess_jobs<span class="w"> </span>--date<span class="w"> </span><span class="m">2024</span>-01-01
-msnoise<span class="w"> </span>utils<span class="w"> </span>create_psd_jobs<span class="w"> </span>--date_range<span class="w"> </span><span class="m">2024</span>-01-01<span class="w"> </span><span class="m">2024</span>-01-31
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>create-jobs<span class="w"> </span>preprocess<span class="w"> </span>--date<span class="w"> </span><span class="m">2024</span>-01-01
+msnoise<span class="w"> </span>utils<span class="w"> </span>create-jobs<span class="w"> </span>psd<span class="w"> </span>--date-range<span class="w"> </span><span class="m">2024</span>-01-01<span class="w"> </span><span class="m">2024</span>-01-31
 </pre></div>
 </div>
 </section>
@@ -889,7 +973,7 @@ can:</p>
 <ul class="simple">
 <li><p>register new workflow categories with the <code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_chains</span></code>
 and <code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_order</span></code> entry points. New categories work
-with <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span></code>, job propagation and <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code>;</p></li>
+with <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span></code>, job propagation and <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code>;</p></li>
 <li><p>import from the stable <a class="reference internal" href="../plugins.html#module-msnoise.plugins" title="msnoise.plugins"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plugins</span></code></a> module instead of
 <code class="docutils literal notranslate"><span class="pre">msnoise.core.*</span></code>.</p></li>
 </ul>
@@ -962,7 +1046,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

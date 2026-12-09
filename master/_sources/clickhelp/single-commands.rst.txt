@@ -48,13 +48,13 @@ msnoise info
       --help      Show this message and exit.
 
 
-msnoise new_jobs
+msnoise new-jobs
 ----------------
 .. code-block:: text
 
-    msnoise new_jobs --help
+    msnoise new-jobs --help
 
-    Usage: msnoise new_jobs [OPTIONS]
+    Usage: msnoise new-jobs [OPTIONS]
     
       Create jobs for new or modified data (and the next steps)
     
@@ -64,7 +64,7 @@ msnoise new_jobs
       --after TEXT  Create the next runnable jobs in the workflow based on DONE
                     jobs of the given config-set type/category (e.g. 'cc',
                     'stack', 'mwcs'), skipping filter steps in between. Example:
-                    'msnoise new_jobs --after cc' will create STACK jobs from CC
+                    'msnoise new-jobs --after cc' will create STACK jobs from CC
                     jobs marked D (via CC -> filter -> stack).
       --help        Show this message and exit.
 
@@ -126,13 +126,13 @@ msnoise reset
       --help            Show this message and exit.
 
 
-msnoise scan_archive
+msnoise scan-archive
 --------------------
 .. code-block:: text
 
-    msnoise scan_archive --help
+    msnoise scan-archive --help
 
-    Usage: msnoise scan_archive [OPTIONS]
+    Usage: msnoise scan-archive [OPTIONS]
     
       Scan the archive and insert into the Data Availability table.
     

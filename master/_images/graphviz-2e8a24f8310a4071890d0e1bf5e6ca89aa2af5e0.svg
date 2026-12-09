@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;preprocessing.py:75&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;preprocessing.py:59&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M193.16,-787.07C193.16,-787.07 76.88,-787.07 76.88,-787.07 70.88,-787.07 64.88,-781.07 64.88,-775.07 64.88,-775.07 64.88,-742.31 64.88,-742.31 64.88,-736.31 70.88,-730.31 76.88,-730.31 76.88,-730.31 193.16,-730.31 193.16,-730.31 199.16,-730.31 205.16,-736.31 205.16,-742.31 205.16,-742.31 205.16,-775.07 205.16,-775.07 205.16,-781.07 199.16,-787.07 193.16,-787.07"/>
 <text xml:space="preserve" text-anchor="middle" x="135.02" y="-774.69" font-family="Helvetica,sans-Serif" font-size="10.00">Shift each trace onto</text>
 <text xml:space="preserve" text-anchor="middle" x="135.02" y="-761.94" font-family="Helvetica,sans-Serif" font-size="10.00">the sample grid</text>
@@ -41,7 +41,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;preprocessing.py:81&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;preprocessing.py:65&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="135.02,-707.31 97.27,-689.31 135.01,-671.31 172.76,-689.31 135.02,-707.31"/>
 <text xml:space="preserve" text-anchor="middle" x="135.02" y="-686.18" font-family="Helvetica,sans-Serif" font-size="10.00">gaps?</text>
 </a>
@@ -56,7 +56,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;preprocessing.py:83&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;preprocessing.py:67&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M138.03,-638.06C138.03,-638.06 12,-638.06 12,-638.06 6,-638.06 0,-632.06 0,-626.06 0,-626.06 0,-606.05 0,-606.05 0,-600.05 6,-594.05 12,-594.05 12,-594.05 138.03,-594.05 138.03,-594.05 144.03,-594.05 150.03,-600.05 150.03,-606.05 150.03,-606.05 150.03,-626.06 150.03,-626.06 150.03,-632.06 144.03,-638.06 138.03,-638.06"/>
 <text xml:space="preserve" text-anchor="middle" x="75.02" y="-625.68" font-family="Helvetica,sans-Serif" font-size="10.00">Interpolate gaps up to</text>
 <text xml:space="preserve" text-anchor="middle" x="75.02" y="-612.93" font-family="Helvetica,sans-Serif" font-size="10.00">preprocess_max_gap, keep</text>
@@ -74,7 +74,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;preprocessing.py:107&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;preprocessing.py:91&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M183.53,-571.05C183.53,-571.05 84.5,-571.05 84.5,-571.05 78.5,-571.05 72.5,-565.05 72.5,-559.05 72.5,-559.05 72.5,-513.54 72.5,-513.54 72.5,-507.54 78.5,-501.54 84.5,-501.54 84.5,-501.54 183.53,-501.54 183.53,-501.54 189.53,-501.54 195.53,-507.54 195.53,-513.54 195.53,-513.54 195.53,-559.05 195.53,-559.05 195.53,-565.05 189.53,-571.05 183.53,-571.05"/>
 <text xml:space="preserve" text-anchor="middle" x="134.02" y="-558.67" font-family="Helvetica,sans-Serif" font-size="10.00">Drop traces below</text>
 <text xml:space="preserve" text-anchor="middle" x="134.02" y="-545.92" font-family="Helvetica,sans-Serif" font-size="10.00">cc_sampling_rate or</text>
@@ -100,7 +100,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;preprocessing.py:148&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;preprocessing.py:132&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M185.41,-478.54C185.41,-478.54 82.63,-478.54 82.63,-478.54 76.63,-478.54 70.63,-472.54 70.63,-466.54 70.63,-466.54 70.63,-454.54 70.63,-454.54 70.63,-448.54 76.63,-442.54 82.63,-442.54 82.63,-442.54 185.41,-442.54 185.41,-442.54 191.41,-442.54 197.41,-448.54 197.41,-454.54 197.41,-454.54 197.41,-466.54 197.41,-466.54 197.41,-472.54 191.41,-478.54 185.41,-478.54"/>
 <text xml:space="preserve" text-anchor="middle" x="134.02" y="-463.79" font-family="Helvetica,sans-Serif" font-size="10.00">High&#45;pass</text>
 <text xml:space="preserve" text-anchor="middle" x="134.02" y="-451.04" font-family="Helvetica,sans-Serif" font-size="10.00">(preprocess_highpass)</text>
@@ -116,7 +116,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;preprocessing.py:152&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;preprocessing.py:136&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="134.02,-419.54 25.99,-388.28 134.01,-357.02 242.05,-388.28 134.02,-419.54"/>
 <text xml:space="preserve" text-anchor="middle" x="134.02" y="-391.53" font-family="Helvetica,sans-Serif" font-size="10.00">sampling rate !=</text>
 <text xml:space="preserve" text-anchor="middle" x="134.02" y="-378.78" font-family="Helvetica,sans-Serif" font-size="10.00">cc_sampling_rate?</text>
@@ -132,7 +132,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;preprocessing.py:154&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;preprocessing.py:138&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M136.03,-323.77C136.03,-323.77 16,-323.77 16,-323.77 10,-323.77 4,-317.77 4,-311.77 4,-311.77 4,-266.26 4,-266.26 4,-260.26 10,-254.26 16,-254.26 16,-254.26 136.03,-254.26 136.03,-254.26 142.03,-254.26 148.03,-260.26 148.03,-266.26 148.03,-266.26 148.03,-311.77 148.03,-311.77 148.03,-317.77 142.03,-323.77 136.03,-323.77"/>
 <text xml:space="preserve" text-anchor="middle" x="76.02" y="-311.39" font-family="Helvetica,sans-Serif" font-size="10.00">Low&#45;pass</text>
 <text xml:space="preserve" text-anchor="middle" x="76.02" y="-298.64" font-family="Helvetica,sans-Serif" font-size="10.00">(preprocess_lowpass),</text>
@@ -152,7 +152,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;preprocessing.py:196&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;preprocessing.py:180&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M184.28,-231.26C184.28,-231.26 83.75,-231.26 83.75,-231.26 77.75,-231.26 71.75,-225.26 71.75,-219.26 71.75,-219.26 71.75,-207.26 71.75,-207.26 71.75,-201.26 77.75,-195.26 83.75,-195.26 83.75,-195.26 184.28,-195.26 184.28,-195.26 190.28,-195.26 196.28,-201.26 196.28,-207.26 196.28,-207.26 196.28,-219.26 196.28,-219.26 196.28,-225.26 190.28,-231.26 184.28,-231.26"/>
 <text xml:space="preserve" text-anchor="middle" x="134.02" y="-216.51" font-family="Helvetica,sans-Serif" font-size="10.00">Shift again onto the</text>
 <text xml:space="preserve" text-anchor="middle" x="134.02" y="-203.76" font-family="Helvetica,sans-Serif" font-size="10.00">cc_sampling_rate grid</text>
@@ -175,7 +175,7 @@
 <!-- n9 -->
 <g id="node11" class="node">
 <title>n9</title>
-<g id="a_node11"><a xlink:title="(None, &#39;preprocessing.py:201&#39;)">
+<g id="a_node11"><a xlink:title="(None, &#39;preprocessing.py:185&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="134.02,-172.26 43.72,-154.26 134.01,-136.26 224.31,-154.26 134.02,-172.26"/>
 <text xml:space="preserve" text-anchor="middle" x="134.02" y="-151.13" font-family="Helvetica,sans-Serif" font-size="10.00">remove_response?</text>
 </a>
@@ -197,7 +197,7 @@
 <!-- n10 -->
 <g id="node12" class="node">
 <title>n10</title>
-<g id="a_node12"><a xlink:title="(None, &#39;preprocessing.py:203&#39;)">
+<g id="a_node12"><a xlink:title="(None, &#39;preprocessing.py:187&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M269.41,-103.01C269.41,-103.01 160.62,-103.01 160.62,-103.01 154.62,-103.01 148.62,-97.01 148.62,-91.01 148.62,-91.01 148.62,-71 148.62,-71 148.62,-65 154.62,-59 160.62,-59 160.62,-59 269.41,-59 269.41,-59 275.41,-59 281.41,-65 281.41,-71 281.41,-71 281.41,-91.01 281.41,-91.01 281.41,-97.01 275.41,-103.01 269.41,-103.01"/>
 <text xml:space="preserve" text-anchor="middle" x="215.02" y="-90.63" font-family="Helvetica,sans-Serif" font-size="10.00">Remove the instrument</text>
 <text xml:space="preserve" text-anchor="middle" x="215.02" y="-77.88" font-family="Helvetica,sans-Serif" font-size="10.00">response</text>

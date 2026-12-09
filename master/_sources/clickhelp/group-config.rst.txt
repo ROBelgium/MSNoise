@@ -24,7 +24,7 @@ msnoise config add-band
       Copies filter_N and everything downstream of it (stack, reference, MWCS,
       stretching, wavelet, dv/v) with the band set to FREQMIN–FREQMAX, so each
       band has its own dv/v parameters. Then recompute the cross-correlations:
-      msnoise reset cc -a -d && msnoise utils run_workflow
+      msnoise reset cc -a -d && msnoise utils run-workflow
     
     Options:
       --from-filter INTEGER  Filter set whose branch is copied.  [default: 1]
@@ -138,38 +138,6 @@ msnoise config create-workflow-links
       -v, --verbose  Show detailed output
       --all          Link every step to every step of the next category (all bands
                      with all bands: only for a project with one set per step).
-      --help         Show this message and exit.
-
-
-msnoise config create-workflow-step
------------------------------------
-.. code-block:: text
-
-    msnoise config create-workflow-step --help
-
-    Usage: msnoise config create-workflow-step [OPTIONS]
-    
-      Create a new workflow step interactively
-    
-    Options:
-      --help  Show this message and exit.
-
-
-msnoise config create-workflow-steps-from-configs
--------------------------------------------------
-.. code-block:: text
-
-    msnoise config create-workflow-steps-from-configs --help
-
-    Usage: msnoise config create-workflow-steps-from-configs [OPTIONS]
-    
-      Create workflow steps automatically from all existing config sets.
-    
-      This command scans all configuration sets in the database and creates
-      corresponding workflow steps, sorted by natural workflow order.
-    
-    Options:
-      -v, --verbose  Show detailed output
       --help         Show this message and exit.
 
 
@@ -393,23 +361,6 @@ msnoise config set
       --help  Show this message and exit.
 
 
-msnoise config show-set
------------------------
-.. code-block:: text
-
-    msnoise config show-set --help
-
-    Usage: msnoise config show-set [OPTIONS] SET_NAME SET_NUMBER
-    
-      Show details of a configuration set.
-    
-      SET_NAME: The category name (e.g., mwcs, mwcs_dtt) SET_NUMBER: The set
-      number to show
-    
-    Options:
-      --help  Show this message and exit.
-
-
 msnoise config show-workflow-graph
 ----------------------------------
 .. code-block:: text
@@ -419,20 +370,6 @@ msnoise config show-workflow-graph
     Usage: msnoise config show-workflow-graph [OPTIONS]
     
       Show the workflow graph (steps, links, scopes)
-    
-    Options:
-      --help  Show this message and exit.
-
-
-msnoise config sync
--------------------
-.. code-block:: text
-
-    msnoise config sync --help
-
-    Usage: msnoise config sync [OPTIONS]
-    
-      Synchronise station metadata from inventory/dataless.
     
     Options:
       --help  Show this message and exit.

@@ -163,7 +163,7 @@ comparison of the three methods in Yuan <em>et al.</em><a class="footnote-refere
 <a class="reference internal" href="007_compute_mwcs.html#module-msnoise.s05_compute_mwcs" title="msnoise.s05_compute_mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">MWCS</span></code></a>, <a class="reference internal" href="010_compute_wct.html#module-msnoise.s08_compute_wct" title="msnoise.s08_compute_wct"><code class="xref py py-mod docutils literal notranslate"><span class="pre">wavelet</span> <span class="pre">coherence</span></code></a>.</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_stretching<span class="w">    </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute-stretching<span class="w">    </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
 </pre></div>
 </div>
 </section>
@@ -263,15 +263,15 @@ reference the first stacks (no reference yet) are not written.</p>
 <section id="check">
 <h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">stretching_dvv</span></code> after the
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">stretching-dvv</span></code> after the
 <a class="reference internal" href="009_compute_dvv.html#step-dvv"><span class="std std-ref">aggregate step</span></a> (<a class="reference internal" href="011b_plot_stretching.html#module-msnoise.plots.stretching_dvv" title="msnoise.plots.stretching_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.stretching_dvv</span></code></a>).</p></li>
-<li><p>Benchmark on a known dv/v: <a class="reference internal" href="../notebooks/nb_unit_06_stretching.html"><span class="doc">Unit 06: stretching on a known dilation</span></a>.</p></li>
+<li><p>Benchmark on a known dv/v: <a class="reference internal" href="../notebooks/nb_unit_06_stretching.html"><span class="doc">Benchmark 06: stretching on a known dilation</span></a>.</p></li>
 </ul>
 <figure class="align-default" id="id9">
 <a class="reference internal image-reference" href="../_images/unit_06_stretching.png"><img alt="Left: reference and current CCF, zero outside the coda window. Right: correlation against trial dv/v, a broad peak near 0.2 %." src="../_images/unit_06_stretching.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">What the benchmark shows (Unit 06): reference and current CCF after the
+<p><span class="caption-text">What the benchmark shows (Benchmark 06): reference and current CCF after the
 coda mask (left), and their correlation against the trial dv/v (right).
 Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> 0.972. The peak is about
 1 % wide: a resolution of the grid search, not the uncertainty.</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
@@ -281,7 +281,7 @@ Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notransl
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id10">
-<div class="graphviz"><object data="../_images/graphviz-184c88ad0c93be0275eb0943b88c1ddf62e68c29.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-2245baa9e9ca642379cbb68a9743965ab2574625.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width; fixed reference?; Read the REF; Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window; each moving stack; Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure); Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -383,9 +383,9 @@ spline, <code class="docutils literal notranslate"><span class="pre">order=3</sp
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>refcc</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a>) – 1-D ndarray — the reference trace to stretch.</p></li>
-<li><p><strong>str_range</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)"><em>float</em></a>) – Maximum stretch amount (one side).</p></li>
-<li><p><strong>nstr</strong> (<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#int" title="(in Python v2.7)"><em>int</em></a>) – Number of stretching steps (total).</p></li>
+<li><p><strong>refcc</strong> – 1-D ndarray — the reference trace to stretch.</p></li>
+<li><p><strong>str_range</strong> – Maximum stretch amount (one side).</p></li>
+<li><p><strong>nstr</strong> – Number of stretching steps (total).</p></li>
 <li><p><strong>keep</strong> – Boolean mask of the samples to compute (the coda window,
 <code class="xref py py-func docutils literal notranslate"><span class="pre">coda_keep()</span></code>); the others are 0, as <code class="xref py py-func docutils literal notranslate"><span class="pre">apply_coda_mask()</span></code>
 would leave them. <code class="docutils literal notranslate"><span class="pre">None</span></code>: all samples.</p></li>
@@ -457,7 +457,7 @@ NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

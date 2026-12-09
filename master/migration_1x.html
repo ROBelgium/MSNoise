@@ -170,9 +170,9 @@ coexist without overwriting each other.
 <li><p><strong>Preprocessing is its own step</strong> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>), before
 the cross-correlation.</p></li>
 <li><p><strong>Reference stacks are a separate step, run after the moving stacks</strong>:
-<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code> then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack_refstack</span></code> (the REF is built
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code> then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack-refstack</span></code> (the REF is built
 from the Done stack days).</p></li>
-<li><p><strong>One command runs everything in order</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code>
+<li><p><strong>One command runs everything in order</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>
 (<code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> to preview, <code class="docutils literal notranslate"><span class="pre">--from</span></code>/<code class="docutils literal notranslate"><span class="pre">--until</span></code> to run a part).</p></li>
 </ol>
 </section>
@@ -215,11 +215,11 @@ from the Done stack days).</p></li>
 <td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">import-stationxml</span> <span class="pre">FILES…</span></code></p></td>
 <td><p>or <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">populate</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan_archive</span> <span class="pre">--init</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan-archive</span> <span class="pre">--init</span></code></p></td>
 <td><p>same</p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--init</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--init</span></code></p></td>
 <td><p>same</p></td>
 <td><p>creates preprocess (+ PSD) jobs</p></td>
 </tr>
@@ -228,7 +228,7 @@ from the Done stack days).</p></li>
 <td><p>new step</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_cc</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute_cc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code></p></td>
 <td></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stack</span> <span class="pre">-m</span></code></p></td>
@@ -236,27 +236,27 @@ from the Done stack days).</p></li>
 <td></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stack</span> <span class="pre">-r</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack_refstack</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack-refstack</span></code></p></td>
 <td><p>after <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">stack</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_mwcs</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute_mwcs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-mwcs</span></code></p></td>
 <td></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_dtt</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute_mwcs_dtt</span></code></p></td>
-<td><p>then <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">compute_mwcs_dtt_dvv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-mwcs-dtt</span></code></p></td>
+<td><p>then <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">compute-mwcs-dtt-dvv</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_stretching</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute_stretching</span></code></p></td>
-<td><p>then <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">compute_stretching_dvv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-stretching</span></code></p></td>
+<td><p>then <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">compute-stretching-dvv</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>—</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute_wct</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-wct</span></code></p></td>
 <td><p>wavelet method</p></td>
 </tr>
 <tr class="row-even"><td><p>all of the above</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code></p></td>
 <td><p>recommended</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">insert</span> <span class="pre">into</span> <span class="pre">filters</span> <span class="pre">…</span></code></p></td>
@@ -272,8 +272,8 @@ from the Done stack days).</p></li>
 <td></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">dvv</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">mwcs_dvv</span></code></p></td>
-<td><p>also <code class="docutils literal notranslate"><span class="pre">stretching_dvv</span></code>, <code class="docutils literal notranslate"><span class="pre">wavelet_dvv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">mwcs-dvv</span></code></p></td>
+<td><p>also <code class="docutils literal notranslate"><span class="pre">stretching-dvv</span></code>, <code class="docutils literal notranslate"><span class="pre">wavelet-dvv</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">ccftime</span> <span class="pre">A</span> <span class="pre">B</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">ccftime</span> <span class="pre">NET.STA.LOC</span> <span class="pre">NET.STA.LOC</span></code></p></td>
@@ -292,11 +292,11 @@ from the Done stack days).</p></li>
 <td></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">dtt</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs_dtt_day</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs-dtt-day</span></code></p></td>
 <td></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">timing</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs_dtt_timing</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs-dtt-timing</span></code></p></td>
 <td></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_cc_rot</span></code></p></td>
@@ -308,13 +308,13 @@ from the Done stack days).</p></li>
 <td></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">N</span> <span class="pre">compute_cc</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">N</span> <span class="pre">cc</span> <span class="pre">compute_cc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">N</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code></p></td>
 <td><p>parallel workers need PostgreSQL/MySQL</p></td>
 </tr>
 </tbody>
 </table>
-<p>Typing an old command name (<code class="docutils literal notranslate"><span class="pre">compute_cc</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span> <span class="pre">dvv</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">gui</span></code>…)
-prints its 2.x equivalent and exits with code 2. Parameters are set with
+<p>The 1.x command names are gone: use the table above (an unknown command
+suggests close 2.x names). Parameters are set with
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">NAME</span> <span class="pre">VALUE</span></code>, where NAME is <code class="docutils literal notranslate"><span class="pre">name</span></code>,
 <code class="docutils literal notranslate"><span class="pre">category.name</span></code> or <code class="docutils literal notranslate"><span class="pre">category.N.name</span></code> (config set N); the 1.x form
 <code class="docutils literal notranslate"><span class="pre">name=value</span></code> is no longer accepted. Negative values need no quoting
@@ -366,7 +366,7 @@ open files by path (see <a class="reference internal" href="results.html"><span 
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

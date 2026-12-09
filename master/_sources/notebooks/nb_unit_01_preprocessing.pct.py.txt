@@ -13,14 +13,14 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 01: preprocessing, alignment, gaps and resampling
+r"""
+# Benchmark 01: preprocessing, alignment, gaps and resampling
 
 **Step:** `preprocess`. **Function used:**
 `msnoise.core.preprocessing.apply_preprocessing_to_stream`, the function the
 step applies to every station-day.
 
-## What the unit does
+## What the step does
 
 1. **Sub-sample alignment** (`check_and_phase_shift`): samples that do not
    fall on the grid of the CC sampling rate are moved onto it (Fourier phase
@@ -93,7 +93,7 @@ out = run(st)
 print(out)
 
 # %% [markdown]
-"""
+r"""
 ## Same grid, zero delay
 """
 
@@ -119,7 +119,7 @@ d = delay(xa[:int(1700 * 20)], xb[:int(1700 * 20)], a.stats.sampling_rate)
 print("delay of B vs A at", freqs, "Hz:", np.round(d * 1000, 3), "ms  (truth 0)")
 
 # %% [markdown]
-"""
+r"""
 Without the alignment, B would be sampled 13 ms later than A: a 13-ms
 delay at every lag of their cross-correlation, i.e. a clock error. Compare
 with the raw data resampled without phase shift:
@@ -136,7 +136,7 @@ print("naive decimation, delay of B vs A:",
       np.round(delay(xa_n[:int(1700 * 20)], xb_n[:int(1700 * 20)], 20.0) * 1000, 3), "ms")
 
 # %% [markdown]
-"""
+r"""
 (The naive delay is −13 ms because B's samples carry B's own, later,
 start time: sample *k* of B is 13 ms later than sample *k* of A.)
 
@@ -165,13 +165,13 @@ ax[1].legend()
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 The crosses are the true amplitudes: in the band they are kept (the taper
 removes a little energy at the ends of the trace); above
 `preprocess_lowpass` (8 Hz) everything is removed before decimating, so
 nothing aliases.
 
-## Parameter sweep — resampling method and gap length
+## Parameter sweep: resampling method and gap length
 """
 
 # %%
@@ -187,7 +187,7 @@ for max_gap in (2.0, 10.0):
           f"{len(o.select(station='B'))} piece(s)")
 
 # %% [markdown]
-"""
+r"""
 A gap longer than `preprocess_max_gap` splits the trace: the CC step then
 skips the windows that are not complete.
 

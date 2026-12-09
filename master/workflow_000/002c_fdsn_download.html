@@ -190,10 +190,10 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>import-stationxml<sp
 msnoise<span class="w"> </span>utils<span class="w"> </span>download
 
 <span class="c1"># 4. Scan the archive to populate data availability</span>
-msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--init
+msnoise<span class="w"> </span>scan-archive<span class="w"> </span>--init
 
 <span class="c1"># 5. Run the whole workflow</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
+msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow
 </pre></div>
 </div>
 <p>The SDS folder to write to is chosen in this order:</p>
@@ -218,10 +218,10 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>download<span class=
 msnoise<span class="w"> </span>db<span class="w"> </span>init<span class="w"> </span>--from-yaml<span class="w"> </span>project.yaml
 
 <span class="c1"># 2. Create preprocess jobs directly (no scan_archive needed)</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>create_preprocess_jobs<span class="w"> </span>--date_range<span class="w"> </span><span class="m">2013</span>-04-01<span class="w"> </span><span class="m">2014</span>-10-31
+msnoise<span class="w"> </span>utils<span class="w"> </span>create-jobs<span class="w"> </span>preprocess<span class="w"> </span>--date-range<span class="w"> </span><span class="m">2013</span>-04-01<span class="w"> </span><span class="m">2014</span>-10-31
 
 <span class="c1"># 3. Run the workflow: preprocess fetches the data from FDSN on demand</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
+msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow
 </pre></div>
 </div>
 </section>
@@ -251,7 +251,7 @@ project sets <code class="docutils literal notranslate"><span class="pre">startd
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

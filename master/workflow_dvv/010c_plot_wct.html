@@ -158,18 +158,17 @@ moving stack (from <a class="reference internal" href="009_compute_dvv.html#step
 <li><p><code class="docutils literal notranslate"><span class="pre">heatmap</span></code>: dv/v of one pair against time and frequency (from
 <a class="reference internal" href="010b_compute_wct_dtt.html#step-wct-dtt"><span class="std std-ref">Wavelet dt/t: dv/v per frequency</span></a>): see which frequencies, hence depths, change.</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">--ranges</span></code> averages the dv/v in several frequency bands.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>wavelet_dvv
-msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>wavelet_dvv<span class="w"> </span>-v<span class="w"> </span>heatmap<span class="w"> </span>-f<span class="w"> </span><span class="m">1</span><span class="w"> </span>-w<span class="w"> </span><span class="m">1</span><span class="w"> </span>-d<span class="w"> </span><span class="m">1</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>wavelet-dvv
+msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>wavelet-dvv<span class="w"> </span>-v<span class="w"> </span>heatmap<span class="w"> </span>-f<span class="w"> </span><span class="m">1</span><span class="w"> </span>-w<span class="w"> </span><span class="m">1</span><span class="w"> </span>-d<span class="w"> </span><span class="m">1</span>
 </pre></div>
 </div>
 <img alt="Example wavelet dv/v plot: network dv/v against time for two moving stacks" src="../_images/wavelet_dvv.png" />
 <img alt="Example wavelet heatmap: dt/t, error and coherence of one pair against time and frequency" src="../_images/wavelet_heatmap.png" />
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv plot wavelet_dvv --help
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv plot wavelet-dvv --help
 
-Usage: msnoise cc dtt dvv plot wavelet_dvv [OPTIONS]
+Usage: msnoise cc dtt dvv plot wavelet-dvv [OPTIONS]
 
   Plot dv/v from WCT-DTT aggregate. Use -v heatmap for per-pair frequency
   view.
@@ -180,20 +179,17 @@ Options:
                                   first lineage found)
   -c, --comp TEXT                 Components (ZZ, ZE, NZ, 1E,...). Defaults to
                                   ZZ
-  -m, --mov_stack INTEGER         Plot specific mov stack (1-based index,
+  -m, --mov-stack INTEGER         Plot specific mov stack (1-based index,
                                   0=all)
   -w, --wctid INTEGER             WCT config set number
   -d, --wctdttid INTEGER          WCT-DTT config set number
   -D, --dvvid INTEGER             DVV aggregate config set number
-  -P, --pair_type, --pair-type [CC|SC|AC]
-                                  Pair type to plot (CC/SC/AC). Default: CC
+  -P, --pair-type [CC|SC|AC]      Pair type to plot (CC/SC/AC). Default: CC
   -v, --visualize [timeseries|heatmap]
                                   Plot style: timeseries (uses dvv aggregate)
                                   or heatmap (uses per-pair data)
-  -r, --ranges TEXT               Frequency ranges for band averaging (first
-                                  range used for timeseries)
-  --no-show                       Do not open a window (same as -s False).
-  -s, --show BOOLEAN              Show figure interactively? (or --no-show)
+  --show / --no-show              Open the figure in a window.  [default:
+                                  show]
   -o, --outfile TEXT              Output filename (?=auto). Supports any
                                   matplotlib format, e.g. ?.pdf for PDF with
                                   automatic naming.
@@ -215,7 +211,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

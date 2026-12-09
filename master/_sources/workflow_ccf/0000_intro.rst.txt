@@ -5,8 +5,8 @@ Workflow: cross-correlations
 
 From the archive to moving stacks and references, after the
 :ref:`project setup <workflow>`. The commands, in order: ``msnoise cc
-preprocess``, ``compute_cc``, ``stack``, ``stack_refstack`` (the reference is
-built from the stacked days). ``msnoise utils run_workflow`` runs them in
+preprocess``, ``compute-cc``, ``stack``, ``stack-refstack`` (the reference is
+built from the stacked days). ``msnoise utils run-workflow`` runs them in
 order.
 
 .. toctree::

@@ -163,12 +163,12 @@ Alternatives on the same stacks: <a class="reference internal" href="007_compute
 <a class="reference internal" href="011_compute_stretching.html#module-msnoise.s10_stretching" title="msnoise.s10_stretching"><code class="xref py py-mod docutils literal notranslate"><span class="pre">stretching</span></code></a>.</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_wct<span class="w">           </span><span class="c1"># msnoise -t 4 cc dtt compute_wct: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute-wct<span class="w">           </span><span class="c1"># msnoise -t 4 cc dtt compute-wct: 4 workers</span>
 </pre></div>
 </div>
 <p>With <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_compute_dtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_compute_dtt</span></code></a> <code class="docutils literal notranslate"><span class="pre">Y</span></code> (default) this step also does
 the dt/t of every downstream <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> config set in the same pass
-(“fused mode”, below); <code class="docutils literal notranslate"><span class="pre">compute_wct_dtt</span></code> then has nothing left to do.</p>
+(“fused mode”, below); <code class="docutils literal notranslate"><span class="pre">compute-wct-dtt</span></code> then has nothing left to do.</p>
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
@@ -273,15 +273,15 @@ for the dt/t errors), <code class="docutils literal notranslate"><span class="pr
 <section id="check">
 <h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">wavelet_dvv</span></code>: dv/v per frequency and time
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">wavelet-dvv</span></code>: dv/v per frequency and time
 (<a class="reference internal" href="010c_plot_wct.html#module-msnoise.plots.wavelet_dtt_dvv" title="msnoise.plots.wavelet_dtt_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.wavelet_dtt_dvv</span></code></a>).</p></li>
-<li><p>Benchmark on a known dv/v: <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Unit 07: wavelet coherence (WCT), dv/v per frequency</span></a>.</p></li>
+<li><p>Benchmark on a known dv/v: <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Benchmark 07: wavelet coherence (WCT), dv/v per frequency</span></a>.</p></li>
 </ul>
 <figure class="align-default" id="id11">
 <a class="reference internal image-reference" href="../_images/unit_07_coherence_delays.png"><img alt="Two lag-frequency maps: coherence (left) and delay (right, red at negative lags, blue at positive lags). White curves mark the lag window at each frequency." src="../_images/unit_07_coherence_delays.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">What the benchmark shows (Unit 07): coherence (left) and delay (right,
+<p><span class="caption-text">What the benchmark shows (Benchmark 07): coherence (left) and delay (right,
 where the coherence is above 0.6) for a dv/v of +0.2 % at every frequency.
 The delays grow with lag, with opposite signs on the two sides. White
 lines: the lag window of each frequency, later and longer at low
@@ -292,7 +292,7 @@ frequency.</span><a class="headerlink" href="#id11" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id12">
-<div class="graphviz"><object data="../_images/graphviz-24d33c39f4a3cf7ab1ad81083014b2f73321fc48.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-93bee7b072ee9080e301ca0bfb0aceb26376801c.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s08_compute_wct.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets; each component; fixed reference?; Read the REF (whitened if wct_whiten), precompute its wavelet transform; each moving stack; Read the stacks of the batch's days (whitened if wct_whiten); rolling reference: mean of earlier stacks; each stack; Wavelet coherence with the reference: amplitude, coherence, delay per frequency and lag (apply_wct); fused mode?; dt/t per frequency for each wavelet_dtt set (compute_wct_dtt); Keep the WCT arrays; fused mode?; Write DTT, ERR, COH of each wavelet_dtt set; Write WXamp, Wcoh, WXdt; Mark Done, create the next jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -372,7 +372,7 @@ in periods.</p></li>
 5 for 0.1–1 Hz: the wavelet bandwidth and the scale smoothing set it), the
 same with 8 or 24 frequencies per octave; more frequencies cost time and
 storage, not information. On synthetic CCFs (0.02–8 Hz, SNR 0.5–10, 60
-realisations, <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Unit 07: wavelet coherence (WCT), dv/v per frequency</span></a>) the band dv/v has the same
+realisations, <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Benchmark 07: wavelet coherence (WCT), dv/v per frequency</span></a>) the band dv/v has the same
 bias and scatter with 8, 12 or 24 frequencies per octave and with a smoothing
 of 0.25 or 0.6 octave; 8 per octave is 4–7× faster and 4–6× smaller than the
 100-point linear grid of earlier versions (whose lower scatter at high SNR
@@ -437,7 +437,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../work
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

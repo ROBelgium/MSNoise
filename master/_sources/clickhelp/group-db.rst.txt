@@ -9,20 +9,6 @@ Commands to interact with the database
    :local:
    :depth: 1
 
-msnoise db clean_duplicates
----------------------------
-.. code-block:: text
-
-    msnoise db clean_duplicates --help
-
-    Usage: msnoise db clean_duplicates [OPTIONS]
-    
-      Delete duplicate entries in the jobs table
-    
-    Options:
-      --help  Show this message and exit.
-
-
 msnoise db dump
 ---------------
 .. code-block:: text
@@ -31,7 +17,8 @@ msnoise db dump
 
     Usage: msnoise db dump [OPTIONS]
     
-      Dump the complete database to files (CSV by default).
+      Dump the tables of this project to CSV files (``jobs.csv``…, without the
+      table prefix).
     
     Options:
       --format TEXT  File format (pandas writer name, e.g. csv).  [default: csv]
@@ -109,16 +96,18 @@ msnoise db init
                         + after keys).
       -y, --yes         Skip interactive prompts, accepting all defaults (e.g.
                         auto-create jobs).
+      --prefix TEXT     Table prefix, to share one database between projects
+                        (asked interactively when --tech is not given).
       --help            Show this message and exit.
 
 
-msnoise db update_loc_chan
+msnoise db update-loc-chan
 --------------------------
 .. code-block:: text
 
-    msnoise db update_loc_chan --help
+    msnoise db update-loc-chan --help
 
-    Usage: msnoise db update_loc_chan [OPTIONS]
+    Usage: msnoise db update-loc-chan [OPTIONS]
     
       Fill station location & channel codes from the data availability table.
       Warning: rewrites automatically, no confirmation.

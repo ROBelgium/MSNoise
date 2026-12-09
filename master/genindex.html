@@ -143,6 +143,7 @@
  | <a href="#H"><strong>H</strong></a>
  | <a href="#I"><strong>I</strong></a>
  | <a href="#J"><strong>J</strong></a>
+ | <a href="#K"><strong>K</strong></a>
  | <a href="#L"><strong>L</strong></a>
  | <a href="#M"><strong>M</strong></a>
  | <a href="#N"><strong>N</strong></a>
@@ -201,6 +202,8 @@
       <li><a href="core.html#msnoise.demo.synth.band_noise">band_noise() (in module msnoise.demo.synth)</a>
 </li>
       <li><a href="glossary.html#term-batch"><strong>batch</strong></a>
+</li>
+      <li><a href="core.html#msnoise.core.progress.ProgressView.begin">begin() (msnoise.core.progress.ProgressView method)</a>
 </li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.branches">branches() (msnoise.results.MSNoiseResult method)</a>
 </li>
@@ -586,11 +589,7 @@
 </li>
         <li><a href="config_reference.html#confval-mwcs_dtt.dtt_width">mwcs_dtt.dtt_width</a>
 </li>
-        <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_ac_error">mwcs_dtt_dvv.dvv_ac_error</a>
-</li>
         <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_ac_value">mwcs_dtt_dvv.dvv_ac_value</a>
-</li>
-        <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_cc_error">mwcs_dtt_dvv.dvv_cc_error</a>
 </li>
         <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_cc_value">mwcs_dtt_dvv.dvv_cc_value</a>
 </li>
@@ -605,8 +604,6 @@
         <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_anchor">mwcs_dtt_dvv.dvv_reconstruct_anchor</a>
 </li>
         <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_smooth">mwcs_dtt_dvv.dvv_reconstruct_smooth</a>
-</li>
-        <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_sc_error">mwcs_dtt_dvv.dvv_sc_error</a>
 </li>
         <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_sc_value">mwcs_dtt_dvv.dvv_sc_value</a>
 </li>
@@ -819,6 +816,10 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.db.connect">connect() (in module msnoise.core.db)</a>
 </li>
+      <li><a href="core.html#msnoise.core.log.count_failed">count_failed() (in module msnoise.core.log)</a>
+</li>
+      <li><a href="core.html#msnoise.core.log.count_jobs">count_jobs() (in module msnoise.core.log)</a>
+</li>
       <li><a href="core.html#msnoise.demo.project.create">create() (in module msnoise.demo.project)</a>
 </li>
       <li><a href="core.html#msnoise.core.config.create_config_set">create_config_set() (in module msnoise.core.config)</a>
@@ -883,6 +884,8 @@
 <h2 id="E">E</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="core.html#msnoise.core.log.end">end() (in module msnoise.core.log)</a>
+</li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.export_bundle">export_bundle() (msnoise.results.MSNoiseResult method)</a>
 </li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.export_dvv">export_dvv() (msnoise.results.MSNoiseResult method)</a>
@@ -947,8 +950,6 @@
         <li><a href="config_reference.html#confval-filter.freqmin">configuration value</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     filter.SC
 
@@ -956,17 +957,23 @@
         <li><a href="config_reference.html#confval-filter.SC">configuration value</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.workflow.filter_within_daterange">filter_within_daterange() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.signal.find_segments">find_segments() (in module msnoise.core.signal)</a>
 </li>
       <li><a href="core.html#msnoise.core.signal.find_segments_times">find_segments_times() (in module msnoise.core.signal)</a>
 </li>
+      <li><a href="core.html#msnoise.core.progress.ProgressView.finish">finish() (msnoise.core.progress.ProgressView method)</a>
+</li>
       <li><a href="checks.html#msnoise.core.checks.Issue.fix">fix (msnoise.core.checks.Issue attribute)</a>
 </li>
       <li><a href="glossary.html#term-fixed-reference"><strong>fixed reference</strong></a>
 </li>
       <li><a href="core.html#msnoise.core.flowchart.flow_dot">flow_dot() (in module msnoise.core.flowchart)</a>
+</li>
+      <li><a href="core.html#msnoise.core.progress.follow">follow() (in module msnoise.core.progress)</a>
 </li>
       <li><a href="project.html#msnoise.project.MSNoiseProject.from_archive">from_archive() (msnoise.project.MSNoiseProject class method)</a>
 </li>
@@ -1004,10 +1011,6 @@
 </li>
       <li><a href="core.html#msnoise.core.config.get_config_categories_definition">get_config_categories_definition() (in module msnoise.core.config)</a>
 </li>
-      <li><a href="table_def.html#msnoise.msnoise_table_def.Config.get_config_dict">get_config_dict() (msnoise.msnoise_table_def.Config class method)</a>
-</li>
-      <li><a href="table_def.html#msnoise.msnoise_table_def.WorkflowStep.get_config_params">get_config_params() (msnoise.msnoise_table_def.WorkflowStep method)</a>
-</li>
       <li><a href="core.html#msnoise.core.config.get_config_set_details">get_config_set_details() (in module msnoise.core.config)</a>
 </li>
       <li><a href="core.html#msnoise.core.config.get_config_sets_organized">get_config_sets_organized() (in module msnoise.core.config)</a>
@@ -1037,8 +1040,6 @@
       <li><a href="core.html#msnoise.core.workflow.get_filter_steps_for_cc_step">get_filter_steps_for_cc_step() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.get_first_runnable_steps_per_branch">get_first_runnable_steps_per_branch() (in module msnoise.core.workflow)</a>
-</li>
-      <li><a href="table_def.html#msnoise.msnoise_table_def.Config.get_global_config">get_global_config() (msnoise.msnoise_table_def.Config class method)</a>
 </li>
       <li><a href="core.html#msnoise.core.stations.get_interstation_distance">get_interstation_distance() (in module msnoise.core.stations)</a>
 </li>
@@ -1098,8 +1099,6 @@
 </li>
       <li><a href="core.html#msnoise.core.workflow.get_t_axis">get_t_axis() (in module msnoise.core.workflow)</a>
 </li>
-      <li><a href="table_def.html#msnoise.msnoise_table_def.Config.get_typed_value">get_typed_value() (msnoise.msnoise_table_def.Config method)</a>
-</li>
       <li><a href="core.html#msnoise.core.stations.get_waveform_path">get_waveform_path() (in module msnoise.core.stations)</a>
 </li>
       <li><a href="core.html#msnoise.core.signal.get_wavelet_type">get_wavelet_type() (in module msnoise.core.signal)</a>
@@ -1113,8 +1112,6 @@
       <li><a href="core.html#msnoise.core.signal.get_window">get_window() (in module msnoise.core.signal)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.get_workflow_chains">get_workflow_chains() (in module msnoise.core.workflow)</a>
-</li>
-      <li><a href="table_def.html#msnoise.msnoise_table_def.Config.get_workflow_config">get_workflow_config() (msnoise.msnoise_table_def.Config class method)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.get_workflow_graph">get_workflow_graph() (in module msnoise.core.workflow)</a>
 </li>
@@ -1226,19 +1223,17 @@
 </li>
       <li><a href="project.html#msnoise.project.MSNoiseProject.init_db">init_db() (msnoise.project.MSNoiseProject method)</a>
 </li>
-      <li><a href="core.html#msnoise.core.workflow.is_entry_category">is_entry_category() (in module msnoise.core.workflow)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="table_def.html#msnoise.msnoise_table_def.Config.is_global_config">is_global_config() (msnoise.msnoise_table_def.Config method)</a>
+      <li><a href="core.html#msnoise.core.log.is_configured">is_configured() (in module msnoise.core.log)</a>
+</li>
+      <li><a href="core.html#msnoise.core.workflow.is_entry_category">is_entry_category() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.is_next_job_for_step">is_next_job_for_step() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.fdsn.is_remote_source">is_remote_source() (in module msnoise.core.fdsn)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.is_terminal_category">is_terminal_category() (in module msnoise.core.workflow)</a>
-</li>
-      <li><a href="table_def.html#msnoise.msnoise_table_def.Config.is_workflow_config">is_workflow_config() (msnoise.msnoise_table_def.Config method)</a>
 </li>
       <li><a href="checks.html#msnoise.core.checks.Issue">Issue (class in msnoise.core.checks)</a>
 </li>
@@ -1253,6 +1248,14 @@
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="table_def.html#msnoise.msnoise_table_def.Job">Job (class in msnoise.msnoise_table_def)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="K">K</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="core.html#msnoise.core.progress.LogTail.KEYS">KEYS (msnoise.core.progress.LogTail attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1284,10 +1287,10 @@
 </li>
       <li><a href="core.html#msnoise.core.workflow.lineage_allowed">lineage_allowed() (in module msnoise.core.workflow)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.params.MSNoiseParams.lineage_names">lineage_names (msnoise.params.MSNoiseParams property)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.workflow.lineage_str_to_step_names">lineage_str_to_step_names() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.lineage_str_to_steps">lineage_str_to_steps() (in module msnoise.core.workflow)</a>
@@ -1314,6 +1317,8 @@
 </li>
       <li><a href="table_def.html#msnoise.msnoise_table_def.Station.locs">locs() (msnoise.msnoise_table_def.Station method)</a>
 </li>
+      <li><a href="core.html#msnoise.core.progress.LogTail">LogTail (class in msnoise.core.progress)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -1322,8 +1327,6 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="workflow_psd/010b_plot_psd_rms.html#msnoise.plots.psd_rms.main">main() (in module msnoise.plots.psd_rms)</a>
 </li>
-      <li><a href="core.html#msnoise.core.signal.make_same_length">make_same_length() (in module msnoise.core.signal)</a>
-</li>
       <li><a href="core.html#msnoise.core.stations.mark_data_availability">mark_data_availability() (in module msnoise.core.stations)</a>
 </li>
       <li><a href="core.html#msnoise.core.fdsn.mass_download">mass_download() (in module msnoise.core.fdsn)</a>
@@ -1331,6 +1334,8 @@
       <li><a href="core.html#msnoise.core.workflow.massive_insert_job">massive_insert_job() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.massive_update_job">massive_update_job() (in module msnoise.core.workflow)</a>
+</li>
+      <li><a href="core.html#msnoise.core.progress.LogTail.MAX_SHOWN">MAX_SHOWN (msnoise.core.progress.LogTail attribute)</a>
 </li>
       <li><a href="checks.html#msnoise.core.checks.Issue.message">message (msnoise.core.checks.Issue attribute)</a>
 </li>
@@ -1358,7 +1363,11 @@
 </li>
         <li><a href="core.html#module-msnoise.core.io">msnoise.core.io</a>
 </li>
+        <li><a href="core.html#module-msnoise.core.log">msnoise.core.log</a>
+</li>
         <li><a href="core.html#module-msnoise.core.preprocessing">msnoise.core.preprocessing</a>
+</li>
+        <li><a href="core.html#module-msnoise.core.progress">msnoise.core.progress</a>
 </li>
         <li><a href="core.html#module-msnoise.core.project_io">msnoise.core.project_io</a>
 </li>
@@ -1534,10 +1543,24 @@
 </li>
       </ul></li>
       <li>
+    msnoise.core.log
+
+      <ul>
+        <li><a href="core.html#module-msnoise.core.log">module</a>
+</li>
+      </ul></li>
+      <li>
     msnoise.core.preprocessing
 
       <ul>
         <li><a href="core.html#module-msnoise.core.preprocessing">module</a>
+</li>
+      </ul></li>
+      <li>
+    msnoise.core.progress
+
+      <ul>
+        <li><a href="core.html#module-msnoise.core.progress">module</a>
 </li>
       </ul></li>
       <li>
@@ -1666,6 +1689,8 @@
         <li><a href="workflow_dvv/007b_plot_mwcs.html#module-msnoise.plots.mwcs">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     msnoise.plots.mwcs_dtt_dvv
 
@@ -1687,8 +1712,6 @@
         <li><a href="workflow_psd/010b_plot_psd_rms.html#module-msnoise.plots.psd_rms">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     msnoise.plots.spectime
 
@@ -2016,24 +2039,10 @@
 </li>
       </ul></li>
       <li>
-    mwcs_dtt_dvv.dvv_ac_error
-
-      <ul>
-        <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_ac_error">configuration value</a>
-</li>
-      </ul></li>
-      <li>
     mwcs_dtt_dvv.dvv_ac_value
 
       <ul>
         <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_ac_value">configuration value</a>
-</li>
-      </ul></li>
-      <li>
-    mwcs_dtt_dvv.dvv_cc_error
-
-      <ul>
-        <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_cc_error">configuration value</a>
 </li>
       </ul></li>
       <li>
@@ -2083,13 +2092,6 @@
 
       <ul>
         <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_reconstruct_smooth">configuration value</a>
-</li>
-      </ul></li>
-      <li>
-    mwcs_dtt_dvv.dvv_sc_error
-
-      <ul>
-        <li><a href="config_reference.html#confval-mwcs_dtt_dvv.dvv_sc_error">configuration value</a>
 </li>
       </ul></li>
       <li>
@@ -2150,10 +2152,12 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="workflow_dvv/012_rolling_reference.html#msnoise.core.dvv_reconstruct.n_rows_without_ref">n_rows_without_ref() (in module msnoise.core.dvv_reconstruct)</a>
 </li>
-      <li><a href="core.html#msnoise.core.signal.nextpow2">nextpow2() (in module msnoise.core.signal)</a>
+      <li><a href="core.html#msnoise.core.progress.LogTail.new_lines">new_lines() (msnoise.core.progress.LogTail method)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="core.html#msnoise.core.signal.nextpow2">nextpow2() (in module msnoise.core.signal)</a>
+</li>
       <li><a href="workflow_psd/010b_plot_psd_rms.html#msnoise.plots.psd_rms.DayNightWindow.night_alpha">night_alpha (msnoise.plots.psd_rms.DayNightWindow attribute)</a>
 </li>
       <li><a href="workflow_psd/010b_plot_psd_rms.html#msnoise.plots.psd_rms.DayNightWindow.night_color">night_color (msnoise.plots.psd_rms.DayNightWindow attribute)</a>
@@ -2281,6 +2285,8 @@
         <li><a href="config_reference.html#confval-preprocess.response_prefilt">configuration value</a>
 </li>
       </ul></li>
+      <li><a href="core.html#msnoise.core.progress.ProgressView">ProgressView (class in msnoise.core.progress)</a>
+</li>
       <li><a href="papers.html#msnoise.papers.MRPPaper.project_yaml">project_yaml (msnoise.papers.MRPPaper property)</a>
 </li>
       <li><a href="papers.html#msnoise.papers.MRPPaper.projects">projects (msnoise.papers.MRPPaper property)</a>
@@ -2341,8 +2347,6 @@
 </li>
       </ul></li>
       <li><a href="core.html#msnoise.core.signal.psd_df_rms">psd_df_rms() (in module msnoise.core.signal)</a>
-</li>
-      <li><a href="core.html#msnoise.core.io.psd_ppsd_to_dataframe">psd_ppsd_to_dataframe() (in module msnoise.core.io)</a>
 </li>
       <li><a href="core.html#msnoise.core.io.psd_ppsd_to_dataset">psd_ppsd_to_dataset() (in module msnoise.core.io)</a>
 </li>
@@ -2472,6 +2476,8 @@
 </li>
       <li><a href="core.html#msnoise.core.workflow.refstack_needs_recompute">refstack_needs_recompute() (in module msnoise.core.workflow)</a>
 </li>
+      <li><a href="core.html#msnoise.core.progress.LogTail.reset">reset() (msnoise.core.progress.LogTail method)</a>
+</li>
       <li><a href="core.html#msnoise.core.workflow.reset_jobs">reset_jobs() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.resilient_worker">resilient_worker() (in module msnoise.core.workflow)</a>
@@ -2498,6 +2504,8 @@
 </li>
       <li><a href="core.html#msnoise.core.rotation.rotation_matrix">rotation_matrix() (in module msnoise.core.rotation)</a>
 </li>
+      <li><a href="core.html#msnoise.core.progress.run_step">run_step() (in module msnoise.core.progress)</a>
+</li>
       <li><a href="core.html#msnoise.core.workflow.run_workflow_plan">run_workflow_plan() (in module msnoise.core.workflow)</a>
 </li>
   </ul></td>
@@ -2516,13 +2524,11 @@
 </li>
       <li><a href="core.html#msnoise.demo.synth.scenario">scenario() (in module msnoise.demo.synth)</a>
 </li>
-      <li><a href="core.html#msnoise.core.stations.set_all_stations_source">set_all_stations_source() (in module msnoise.core.stations)</a>
-</li>
       <li><a href="core.html#msnoise.core.workflow.set_link_scope">set_link_scope() (in module msnoise.core.workflow)</a>
 </li>
-      <li><a href="core.html#msnoise.core.stations.set_network_source">set_network_source() (in module msnoise.core.stations)</a>
+      <li><a href="core.html#msnoise.core.log.set_tag">set_tag() (in module msnoise.core.log)</a>
 </li>
-      <li><a href="core.html#msnoise.core.stations.set_station_source">set_station_source() (in module msnoise.core.stations)</a>
+      <li><a href="core.html#msnoise.core.log.setup">setup() (in module msnoise.core.log)</a>
 </li>
       <li><a href="workflow_psd/010b_plot_psd_rms.html#msnoise.plots.psd_rms.DayNightWindow.shade_cartesian_hour">shade_cartesian_hour() (msnoise.plots.psd_rms.DayNightWindow method)</a>
 </li>
@@ -2535,6 +2541,8 @@
       <li><a href="core.html#msnoise.core.compute.smooth">smooth() (in module msnoise.core.compute)</a>
 </li>
       <li><a href="core.html#msnoise.core.signal.smoothCFS">smoothCFS() (in module msnoise.core.signal)</a>
+</li>
+      <li><a href="core.html#msnoise.core.progress.snapshot">snapshot() (in module msnoise.core.progress)</a>
 </li>
       <li><a href="core.html#msnoise.demo.synth.spectral_tilt">spectral_tilt() (in module msnoise.demo.synth)</a>
 </li>
@@ -2612,6 +2620,8 @@
       </ul></li>
       <li><a href="workflow_psd/010b_plot_psd_rms.html#msnoise.plots.psd_rms.stack_wday_time">stack_wday_time() (in module msnoise.plots.psd_rms)</a>
 </li>
+      <li><a href="core.html#msnoise.core.log.start">start() (in module msnoise.core.log)</a>
+</li>
       <li><a href="table_def.html#msnoise.msnoise_table_def.Station">Station (class in msnoise.msnoise_table_def)</a>
 </li>
       <li><a href="glossary.html#term-step"><strong>step</strong></a>
@@ -2626,10 +2636,10 @@
 </li>
       <li><a href="core.html#msnoise.demo.synth.stretch">stretch() (in module msnoise.demo.synth)</a>
 </li>
-      <li><a href="workflow_dvv/011_compute_stretching.html#msnoise.s10_stretching.stretch_mat_creation">stretch_mat_creation() (in module msnoise.s10_stretching)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="workflow_dvv/011_compute_stretching.html#msnoise.s10_stretching.stretch_mat_creation">stretch_mat_creation() (in module msnoise.s10_stretching)</a>
+</li>
       <li><a href="glossary.html#term-stretching"><strong>stretching</strong></a>
 </li>
       <li><a href="core.html#msnoise.demo.dvv.stretching">stretching() (in module msnoise.demo.dvv)</a>
@@ -2807,6 +2817,8 @@
 <h2 id="U">U</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="core.html#msnoise.core.progress.ProgressView.update">update() (msnoise.core.progress.ProgressView method)</a>
+</li>
       <li><a href="core.html#msnoise.core.config.update_config">update_config() (in module msnoise.core.config)</a>
 </li>
       <li><a href="core.html#msnoise.core.stations.update_data_availability">update_data_availability() (in module msnoise.core.stations)</a>
@@ -2829,8 +2841,6 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="table_def.html#msnoise.msnoise_table_def.Config.validate_value">validate_value() (msnoise.msnoise_table_def.Config method)</a>
-</li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.verify">verify() (msnoise.results.MSNoiseResult method)</a>
 </li>
   </ul></td>
@@ -2839,6 +2849,8 @@
 <h2 id="W">W</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="core.html#msnoise.core.progress.wanted">wanted() (in module msnoise.core.progress)</a>
+</li>
       <li><a href="glossary.html#term-wavelet-coherence"><strong>wavelet coherence</strong></a>
 </li>
       <li>
@@ -3224,7 +3236,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

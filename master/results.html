@@ -218,7 +218,7 @@ as the data you want to read:</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_ccf_raw</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cc</span></code></p></td>
-<td><p>Raw per-window or daily-stacked CCFs written by <code class="docutils literal notranslate"><span class="pre">compute_cc</span></code></p></td>
+<td><p>Raw per-window or daily-stacked CCFs written by <code class="docutils literal notranslate"><span class="pre">compute-cc</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_ccf</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">stack</span></code></p></td>
@@ -226,19 +226,19 @@ as the data you want to read:</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_ref</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">refstack</span></code></p></td>
-<td><p>Reference stacks written by <code class="docutils literal notranslate"><span class="pre">stack_refstack</span></code></p></td>
+<td><p>Reference stacks written by <code class="docutils literal notranslate"><span class="pre">stack-refstack</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_mwcs</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mwcs</span></code></p></td>
-<td><p>MWCS results written by <code class="docutils literal notranslate"><span class="pre">compute_mwcs</span></code></p></td>
+<td><p>MWCS results written by <code class="docutils literal notranslate"><span class="pre">compute-mwcs</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_mwcs_dtt</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code></p></td>
-<td><p>MWCS dt/t results written by <code class="docutils literal notranslate"><span class="pre">compute_mwcs_dtt</span></code></p></td>
+<td><p>MWCS dt/t results written by <code class="docutils literal notranslate"><span class="pre">compute-mwcs-dtt</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_stretching</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">stretching</span></code></p></td>
-<td><p>Stretching results written by <code class="docutils literal notranslate"><span class="pre">compute_stretching</span></code></p></td>
+<td><p>Stretching results written by <code class="docutils literal notranslate"><span class="pre">compute-stretching</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_wct</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">wavelet</span></code></p></td>
@@ -429,28 +429,14 @@ in <code class="docutils literal notranslate"><span class="pre">core/io.py</span
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.results.</span></span><span class="sig-name descname"><span class="pre">MSNoiseResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult" title="Link to this definition"></a></dt>
-<dd><p>A resolved pipeline branch with dynamically gated data-loading methods.</p>
-<p>Only <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods whose required step category appears in
-<code class="docutils literal notranslate"><span class="pre">lineage_names</span></code> are accessible.  Accessing a gated method raises
-<code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> with a helpful message and the method does not appear
-in <code class="docutils literal notranslate"><span class="pre">dir()</span></code> or tab-completion.</p>
-<p>Do not instantiate directly — use <a class="reference internal" href="#msnoise.results.MSNoiseResult.from_ids" title="msnoise.results.MSNoiseResult.from_ids"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_ids()</span></code></a>, <a class="reference internal" href="#msnoise.results.MSNoiseResult.from_names" title="msnoise.results.MSNoiseResult.from_names"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_names()</span></code></a>,
-or <a class="reference internal" href="#msnoise.results.MSNoiseResult.list" title="msnoise.results.MSNoiseResult.list"><code class="xref py py-meth docutils literal notranslate"><span class="pre">list()</span></code></a>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Attributes<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt><strong>lineage_names</strong><span class="classifier">list[str]</span></dt><dd><p>Ordered step-name strings, e.g.
-<code class="docutils literal notranslate"><span class="pre">['preprocess_1',</span> <span class="pre">'cc_1',</span> <span class="pre">'filter_1',</span> <span class="pre">'stack_1',</span> <span class="pre">'refstack_1']</span></code>.</p>
-</dd>
-<dt><strong>category</strong><span class="classifier">str</span></dt><dd><p>Category of the terminal step, e.g. <code class="docutils literal notranslate"><span class="pre">'refstack'</span></code>.</p>
-</dd>
-<dt><strong>params</strong><span class="classifier">MSNoiseParams</span></dt><dd><p>Merged configuration parameters for this lineage.</p>
-</dd>
-<dt><strong>output_folder</strong><span class="classifier">str</span></dt><dd><p>Root output folder.</p>
-</dd>
-</dl>
-</dd>
-</dl>
+<dd><p>A resolved branch of the workflow (<code class="xref py py-attr docutils literal notranslate"><span class="pre">lineage_names</span></code>, e.g.
+<code class="docutils literal notranslate"><span class="pre">['preprocess_1',</span> <span class="pre">'cc_1',</span> <span class="pre">'filter_1',</span> <span class="pre">'stack_1',</span> <span class="pre">'refstack_1']</span></code>) and
+its data. Only the <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods of the steps in the lineage exist
+(others raise <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> and are hidden from <code class="docutils literal notranslate"><span class="pre">dir()</span></code>).</p>
+<p>Build with <a class="reference internal" href="#msnoise.results.MSNoiseResult.from_ids" title="msnoise.results.MSNoiseResult.from_ids"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_ids()</span></code></a>, <a class="reference internal" href="#msnoise.results.MSNoiseResult.from_names" title="msnoise.results.MSNoiseResult.from_names"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_names()</span></code></a>, <a class="reference internal" href="#msnoise.results.MSNoiseResult.list" title="msnoise.results.MSNoiseResult.list"><code class="xref py py-meth docutils literal notranslate"><span class="pre">list()</span></code></a> or
+<a class="reference internal" href="#msnoise.results.MSNoiseResult.from_bundle" title="msnoise.results.MSNoiseResult.from_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_bundle()</span></code></a>. Attributes: <code class="docutils literal notranslate"><span class="pre">lineage_names</span></code>, <code class="docutils literal notranslate"><span class="pre">category</span></code> (last
+step), <code class="docutils literal notranslate"><span class="pre">params</span></code> (merged <a class="reference internal" href="core.html#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a>),
+<code class="docutils literal notranslate"><span class="pre">output_folder</span></code>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.from_names">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_names</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><span class="pre">MSNoiseResult</span></a></span></span><a class="headerlink" href="#msnoise.results.MSNoiseResult.from_names" title="Link to this definition"></a></dt>
@@ -475,33 +461,18 @@ in the lineage (ready for <a class="reference internal" href="#msnoise.results.M
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.from_bundle">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_bundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><span class="pre">MSNoiseResult</span></a></span></span><a class="headerlink" href="#msnoise.results.MSNoiseResult.from_bundle" title="Link to this definition"></a></dt>
-<dd><p>Load a read-only <a class="reference internal" href="#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a> from a bundle directory or
-<code class="docutils literal notranslate"><span class="pre">.zip</span></code> file produced by <a class="reference internal" href="#msnoise.results.MSNoiseResult.export_bundle" title="msnoise.results.MSNoiseResult.export_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_bundle()</span></code></a>.</p>
-<p>No database connection is required.  All <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods work
-immediately after construction.  <a class="reference internal" href="#msnoise.results.MSNoiseResult.branches" title="msnoise.results.MSNoiseResult.branches"><code class="xref py py-meth docutils literal notranslate"><span class="pre">branches()</span></code></a> uses a folder scan
-rather than the DB.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>path</strong> – Path to a bundle directory <strong>or</strong> a <code class="docutils literal notranslate"><span class="pre">.zip</span></code> file.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a> with <code class="docutils literal notranslate"><span class="pre">_db=None</span></code>.</p>
-</dd>
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>FileNotFoundError</strong> – if <code class="docutils literal notranslate"><span class="pre">params.yaml</span></code> is absent from the bundle.</p>
-</dd>
-</dl>
-<p>Example — directory bundle:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_bundle</span><span class="p">(</span><span class="s2">"/data/msnoise_bundle/"</span><span class="p">)</span>
+<dd><p>Read-only <a class="reference internal" href="#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a> from a bundle folder or <code class="docutils literal notranslate"><span class="pre">.zip</span></code> of
+<a class="reference internal" href="#msnoise.results.MSNoiseResult.export_bundle" title="msnoise.results.MSNoiseResult.export_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_bundle()</span></code></a>; no database needed (<a class="reference internal" href="#msnoise.results.MSNoiseResult.branches" title="msnoise.results.MSNoiseResult.branches"><code class="xref py py-meth docutils literal notranslate"><span class="pre">branches()</span></code></a> scans the
+folders):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_bundle</span><span class="p">(</span><span class="s2">"bundle.zip"</span><span class="p">)</span>
 <span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_dvv</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>Example — zip bundle:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_bundle</span><span class="p">(</span><span class="s2">"/data/bundle.zip"</span><span class="p">)</span>
-<span class="n">da</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ:BE.MEM..HHZ"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
-<span class="n">r</span><span class="o">.</span><span class="n">verify</span><span class="p">()</span>
-</pre></div>
-</div>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>FileNotFoundError</strong> – no <code class="docutils literal notranslate"><span class="pre">params.yaml</span></code> in the bundle.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -516,9 +487,6 @@ rather than the DB.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Distance in kilometres.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)">float</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -539,9 +507,6 @@ so no DB is required.  Distances are computed via <a class="reference internal" 
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Dict mapping pair string → distance in km.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/2.7/library/stdtypes.html#dict" title="(in Python v2.7)">dict</a>[<a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)">str</a>, <a class="reference external" href="https://docs.python.org/2.7/library/functions.html#float" title="(in Python v2.7)">float</a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -596,63 +561,26 @@ DataArrays keyed by <code class="docutils literal notranslate"><span class="pre"
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_ccf_raw">
 <span class="sig-name descname"><span class="pre">get_ccf_raw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'all'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_ccf_raw" title="Link to this definition"></a></dt>
-<dd><p>Load raw CC step outputs (per-window or daily-stacked CCFs).</p>
-<p>Reads the files written by <code class="docutils literal notranslate"><span class="pre">s03_compute_no_rotation</span></code> <strong>before</strong>
-stacking.  Requires only <code class="docutils literal notranslate"><span class="pre">'cc'</span></code> in the lineage, so a result
-initialised down to <code class="docutils literal notranslate"><span class="pre">filter_N</span></code> (e.g.
-<code class="docutils literal notranslate"><span class="pre">MSNoiseResult.from_ids(db,</span> <span class="pre">preprocess=1,</span> <span class="pre">cc=1,</span> <span class="pre">filter=1)</span></code>) exposes
-this method.</p>
-<p>Path layout on disk:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">o</span><span class="o">&gt;</span> <span class="o">/</span> <span class="n">preprocess_1</span> <span class="o">/</span> <span class="n">cc_1</span> <span class="o">/</span> <span class="n">filter_1</span> <span class="o">/</span> <span class="n">_output</span> <span class="o">/</span> <span class="nb">all</span><span class="o">|</span><span class="n">daily</span>
-             <span class="o">/</span> <span class="o">&lt;</span><span class="n">comp</span><span class="o">&gt;</span> <span class="o">/</span> <span class="o">&lt;</span><span class="n">sta1</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">sta2</span><span class="o">&gt;</span> <span class="o">/</span> <span class="o">&lt;</span><span class="n">YYYY</span><span class="o">-</span><span class="n">MM</span><span class="o">-</span><span class="n">DD</span><span class="o">&gt;.</span><span class="n">nc</span>
-</pre></div>
-</div>
+<dd><p>CCFs of the CC step before stacking (needs <code class="docutils literal notranslate"><span class="pre">cc</span></code> in the lineage, e.g.
+<code class="docutils literal notranslate"><span class="pre">from_ids(db,</span> <span class="pre">preprocess=1,</span> <span class="pre">cc=1,</span> <span class="pre">filter=1)</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt><strong>pair</strong><span class="classifier">str or None</span></dt><dd><p>Station pair in <code class="docutils literal notranslate"><span class="pre">&quot;NET.STA.LOC:NET.STA.LOC&quot;</span></code> format.
-When <em>None</em> all available pairs are returned.</p>
-</dd>
-<dt><strong>components</strong><span class="classifier">str or None</span></dt><dd><p>Component string, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;ZZ&quot;</span></code>.  <em>None</em> = all.</p>
-</dd>
-<dt><strong>date</strong><span class="classifier">str or None</span></dt><dd><p>ISO date <code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD&quot;</span></code>.  <em>None</em> = all available dates.</p>
-</dd>
-<dt><strong>kind</strong><span class="classifier">{“all”, “daily”}</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>   — per-window CCFs (<code class="docutils literal notranslate"><span class="pre">_output/all/</span></code>), dims
-<code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis)</span></code> per file.
-<code class="docutils literal notranslate"><span class="pre">&quot;daily&quot;</span></code> — daily-stacked CCFs (<code class="docutils literal notranslate"><span class="pre">_output/daily/</span></code>), dim
-<code class="docutils literal notranslate"><span class="pre">(taxis,)</span></code> per file, expanded with a <code class="docutils literal notranslate"><span class="pre">times</span></code> coordinate so
-results can be concatenated by the caller.</p>
-</dd>
-</dl>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pair</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;NET.STA.LOC:NET.STA.LOC&quot;</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code>: all.</p></li>
+<li><p><strong>components</strong> – e.g. <code class="docutils literal notranslate"><span class="pre">&quot;ZZ&quot;</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code>: all.</p></li>
+<li><p><strong>date</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD&quot;</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code>: all.</p></li>
+<li><p><strong>kind</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>: per-window CCFs <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis)</span></code>;
+<code class="docutils literal notranslate"><span class="pre">&quot;daily&quot;</span></code>: daily stacks (with a <code class="docutils literal notranslate"><span class="pre">times</span></code> coordinate).</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><dl class="simple">
-<dt>xarray.DataArray</dt><dd><p>When <em>pair</em>, <em>components</em> <strong>and</strong> <em>date</em> are all specified.</p>
-</dd>
-<dt>dict</dt><dd><p>Otherwise: keys are <code class="docutils literal notranslate"><span class="pre">(pair_key,</span> <span class="pre">comp,</span> <span class="pre">date_str)</span></code> tuples,
-collapsed to 1-tuples for any dimension fixed by the caller.</p>
-</dd>
-</dl>
+<dd class="field-even"><p>a DataArray when <em>pair</em>, <em>components</em> and <em>date</em> are given,
+else a dict keyed by the unspecified ones.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt>ValueError</dt><dd><p>If no <code class="docutils literal notranslate"><span class="pre">cc_*</span></code> or filter step is found in the lineage.</p>
+<dd class="field-odd"><p><strong>ValueError</strong> – no <code class="docutils literal notranslate"><span class="pre">cc</span></code> or filter step in the lineage.</p>
 </dd>
 </dl>
-</dd>
-</dl>
-<p class="rubric">Examples</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-
-<span class="c1"># Single file — per-window DataArray (times, taxis)</span>
-<span class="n">da</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf_raw</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ:BE.MEM..HHZ"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span>
-                    <span class="n">date</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
-
-<span class="c1"># All dates for one pair/comp — daily stacks</span>
-<span class="n">d</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf_raw</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ:BE.MEM..HHZ"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"daily"</span><span class="p">)</span>
-<span class="c1"># d is {date_str: DataArray(times=[T], taxis=...)}</span>
-</pre></div>
-</div>
 </dd></dl>
 
 <dl class="py method">
@@ -721,27 +649,11 @@ pair type present.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_dvv_pairs">
 <span class="sig-name descname"><span class="pre">get_dvv_pairs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pair_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_dvv_pairs" title="Link to this definition"></a></dt>
-<dd><p>Load per-pair dv/v time series. Requires a DVV step in lineage.</p>
-<p>Returns a Dataset with dims <code class="docutils literal notranslate"><span class="pre">(pair,</span> <span class="pre">times)</span></code> and variables <code class="docutils literal notranslate"><span class="pre">dvv</span></code>
-and <code class="docutils literal notranslate"><span class="pre">err</span></code>, containing the standardised dv/v for every pair that was
-included in the aggregate — useful for per-pair QC, selection, and
-rejection.</p>
-<p>Same signature as <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_dvv" title="msnoise.results.MSNoiseResult.get_dvv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv()</span></code></a>.  Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for any
-combination where the pairs file was not yet produced (e.g. results
-computed before this feature was added).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> or dict of Datasets keyed by
-<code class="docutils literal notranslate"><span class="pre">(pair_type,</span> <span class="pre">comp,</span> <span class="pre">mov_stack)</span></code>.</p>
-</dd>
-</dl>
+<dd><p>dv/v of every pair in the aggregate, Dataset <code class="docutils literal notranslate"><span class="pre">(pair,</span> <span class="pre">times)</span></code> with
+<code class="docutils literal notranslate"><span class="pre">dvv</span></code> and <code class="docutils literal notranslate"><span class="pre">err</span></code>: per-pair checks and selection. Same arguments as
+<a class="reference internal" href="#msnoise.results.MSNoiseResult.get_dvv" title="msnoise.results.MSNoiseResult.get_dvv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">None</span></code> where the pairs file does not exist.</p>
 <p>Example:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-                           <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">refstack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mwcs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-                           <span class="n">mwcs_dtt</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mwcs_dtt_dvv</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_dvv_pairs</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
-<span class="c1"># ds["dvv"].sel(pair="PF.FOR.00:PF.CSS.00").plot()</span>
-<span class="c1"># mask bad pairs and re-aggregate:</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_dvv_pairs</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
 <span class="n">good</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"dvv"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"err"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"pair"</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -796,83 +708,32 @@ seed_id.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.export_bundle">
 <span class="sig-name descname"><span class="pre">export_bundle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dest</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compress</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#bool" title="(in Python v2.7)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overwrite</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#bool" title="(in Python v2.7)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.results.MSNoiseResult.export_bundle" title="Link to this definition"></a></dt>
-<dd><p>Export a portable, self-describing bundle of computed results.</p>
-<p>Copies the selected portion of the <code class="docutils literal notranslate"><span class="pre">_output/</span></code> tree together with
-<code class="docutils literal notranslate"><span class="pre">params.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">MANIFEST.json</span></code> (sha256 per file) into <em>dest</em>.
-The result can be read on any machine with MSNoise installed using
-<a class="reference internal" href="#msnoise.results.MSNoiseResult.from_bundle" title="msnoise.results.MSNoiseResult.from_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_bundle()</span></code></a> — no database connection required.</p>
-<p>The full lineage directory nesting is preserved verbatim, so that
-<a class="reference internal" href="#msnoise.results.MSNoiseResult.from_bundle" title="msnoise.results.MSNoiseResult.from_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_bundle()</span></code></a> can set <code class="docutils literal notranslate"><span class="pre">output_folder</span> <span class="pre">=</span> <span class="pre">bundle_root</span></code> and all
-existing <code class="xref py py-func docutils literal notranslate"><span class="pre">xr_get_*()</span></code> calls resolve paths
-identically.</p>
-<dl class="field-list">
+<dd><p>Copy the outputs from <em>from_step</em> down, with <code class="docutils literal notranslate"><span class="pre">params.yaml</span></code> and
+<code class="docutils literal notranslate"><span class="pre">MANIFEST.json</span></code> (sha256 of each file), into <em>dest</em>: a bundle that
+<a class="reference internal" href="#msnoise.results.MSNoiseResult.from_bundle" title="msnoise.results.MSNoiseResult.from_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_bundle()</span></code></a> reads anywhere without a database. The lineage
+folders are kept as they are.</p>
+<dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><dl>
-<dt><strong>dest:</strong></dt><dd><p>Output directory path.  Created if absent.  If <em>compress</em> is
-<code class="docutils literal notranslate"><span class="pre">True</span></code>, a <code class="docutils literal notranslate"><span class="pre">&lt;dest&gt;.zip</span></code> file is written instead and the
-temporary directory is removed on success.</p>
-</dd>
-<dt><strong>from_step:</strong></dt><dd><p>Category name of the first step whose <code class="docutils literal notranslate"><span class="pre">_output/</span></code> to include.
-Must be present in the lineage.  All downstream steps are
-included automatically; ancestor directory names are created as
-empty path components to preserve the full nesting.</p>
-<p>Accepted values (examples): <code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;refstack&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;mwcs_dtt_dvv&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;psd&quot;</span></code>.  <code class="docutils literal notranslate"><span class="pre">&quot;cc&quot;</span></code> advances
-automatically to <code class="docutils literal notranslate"><span class="pre">&quot;filter&quot;</span></code> because raw CCFs are physically
-stored under the filter-step directory.</p>
-<p><code class="docutils literal notranslate"><span class="pre">None</span></code> (default) picks the earliest step in the lineage that
-has an <code class="docutils literal notranslate"><span class="pre">_output</span></code> directory (<code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code> for CC workflows,
-<code class="docutils literal notranslate"><span class="pre">&quot;psd&quot;</span></code> for PSD-only workflows).</p>
-</dd>
-<dt><strong>compress:</strong></dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">True</span></code>, zip the bundle directory after writing and return
-the <code class="docutils literal notranslate"><span class="pre">.zip</span></code> path.  The directory is removed on success.</p>
-</dd>
-<dt><strong>overwrite:</strong></dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">True</span></code>, overwrite an existing <em>dest</em> directory or <code class="docutils literal notranslate"><span class="pre">.zip</span></code>.</p>
-</dd>
-</dl>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>from_step</strong> – first step included (<code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;refstack&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;mwcs_dtt_dvv&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;psd&quot;</span></code>…; <code class="docutils literal notranslate"><span class="pre">&quot;cc&quot;</span></code> means its filter folder).
+<code class="docutils literal notranslate"><span class="pre">None</span></code>: the earliest step with outputs.</p></li>
+<li><p><strong>compress</strong> – write <code class="docutils literal notranslate"><span class="pre">&lt;dest&gt;.zip</span></code> instead of a folder.</p></li>
+<li><p><strong>overwrite</strong> – replace an existing <em>dest</em>.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><dl class="simple">
-<dt>str</dt><dd><p>Absolute path to the bundle directory or <code class="docutils literal notranslate"><span class="pre">.zip</span></code> file written.</p>
-</dd>
-</dl>
+<dd class="field-even"><p>path of the bundle folder or zip.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt>ValueError</dt><dd><p>If <em>from_step</em> is not found in the lineage.</p>
-</dd>
-<dt>FileExistsError</dt><dd><p>If <em>dest</em> (or <code class="docutils literal notranslate"><span class="pre">&lt;dest&gt;.zip</span></code>) already exists and <em>overwrite</em>
-is <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
-</dd>
-<dt>FileNotFoundError</dt><dd><p>If the source directory for <em>from_step</em> does not exist on disk.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – <em>from_step</em> not in the lineage.</p></li>
+<li><p><strong>FileExistsError</strong> – <em>dest</em> exists and not <em>overwrite</em>.</p></li>
+<li><p><strong>FileNotFoundError</strong> – no outputs for <em>from_step</em>.</p></li>
+</ul>
 </dd>
 </dl>
-</dd>
-</dl>
-<p class="rubric">Examples</p>
-<p>Export from refstack downwards, compressed:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
-<span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">"mwcs_dtt_dvv"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">path</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">export_bundle</span><span class="p">(</span>
-    <span class="s2">"belgium_2023/"</span><span class="p">,</span>
-    <span class="n">from_step</span><span class="o">=</span><span class="s2">"refstack"</span><span class="p">,</span>
-    <span class="n">compress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="c1"># → belgium_2023.zip</span>
-</pre></div>
-</div>
-<p>Read on another machine:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r2</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_bundle</span><span class="p">(</span><span class="s2">"belgium_2023.zip"</span><span class="p">)</span>
-<span class="n">r2</span><span class="o">.</span><span class="n">verify</span><span class="p">()</span>
-<span class="n">ds</span> <span class="o">=</span> <span class="n">r2</span><span class="o">.</span><span class="n">get_dvv</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
-</pre></div>
-</div>
-<p>Journal supplementary data (dvv only):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span><span class="o">.</span><span class="n">export_bundle</span><span class="p">(</span>
-    <span class="s2">"paper_SI/"</span><span class="p">,</span>
-    <span class="n">from_step</span><span class="o">=</span><span class="s2">"mwcs_dtt_dvv"</span><span class="p">,</span>
-    <span class="n">compress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">path</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">export_bundle</span><span class="p">(</span><span class="s2">"paper_SI/"</span><span class="p">,</span> <span class="n">from_step</span><span class="o">=</span><span class="s2">"mwcs_dtt_dvv"</span><span class="p">,</span> <span class="n">compress</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -880,100 +741,32 @@ is <code class="docutils literal notranslate"><span class="pre">False</span></co
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.to_dataframe">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">to_dataframe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.to_dataframe" title="Link to this definition"></a></dt>
-<dd><p>Convert an xarray Dataset or DataArray returned by any <code class="docutils literal notranslate"><span class="pre">get_*</span></code>
-method to a <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a>.</p>
-<p>This is the recommended escape hatch for users who need pandas
-for custom analysis, plotting, or export.  All <code class="docutils literal notranslate"><span class="pre">get_*</span></code> methods
-return xarray objects; call this helper when you need a DataFrame:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">mwcs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mwcs_dtt</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_mwcs_dtt</span><span class="p">(</span><span class="s2">"BE.UCC:BE.MEM"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
-<span class="n">df</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">to_dataframe</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Shapes returned:</p>
-<ul class="simple">
-<li><p>2-D <code class="xref py py-class docutils literal notranslate"><span class="pre">DataArray</span></code> with a <code class="docutils literal notranslate"><span class="pre">times</span></code> dimension (CCFs:
-<code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis)</span></code>) → wide DataFrame, index <code class="docutils literal notranslate"><span class="pre">times</span></code>, one column
-per lag.</p></li>
-<li><p>1-D DataArray (e.g. a REF stack over <code class="docutils literal notranslate"><span class="pre">taxis</span></code>) → one-column
-DataFrame indexed by that dimension.</p></li>
-<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code> with <code class="docutils literal notranslate"><span class="pre">times</span></code> plus other dimensions
-(e.g. MWCS <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis)</span></code>) → index <code class="docutils literal notranslate"><span class="pre">times</span></code>, columns a
-<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.MultiIndex.html#pandas.MultiIndex" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiIndex</span></code></a> <code class="docutils literal notranslate"><span class="pre">(variable,</span> <span class="pre">coordinate)</span></code>.</p></li>
-<li><p>Dataset with <code class="docutils literal notranslate"><span class="pre">times</span></code> only → index <code class="docutils literal notranslate"><span class="pre">times</span></code>, one column per
-variable.</p></li>
-</ul>
-<p>Non-dimension coordinates are dropped.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ds</strong> – <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code>.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a>.</p>
-</dd>
-</dl>
+<dd><p>A <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a> from any <code class="docutils literal notranslate"><span class="pre">get_*</span></code> result: index <code class="docutils literal notranslate"><span class="pre">times</span></code>
+(or the only dimension), one column per lag / variable, or a
+<code class="docutils literal notranslate"><span class="pre">(variable,</span> <span class="pre">coordinate)</span></code> MultiIndex for Datasets with more dimensions.
+Non-dimension coordinates are dropped.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.export_dvv">
 <span class="sig-name descname"><span class="pre">export_dvv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'CC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span></span></span><a class="headerlink" href="#msnoise.results.MSNoiseResult.export_dvv" title="Link to this definition"></a></dt>
-<dd><p>Export dv/v time series bundled with full parameter provenance.</p>
-<p>Writes one NetCDF file per <code class="docutils literal notranslate"><span class="pre">(components,</span> <span class="pre">mov_stack)</span></code> combination.
-Each file embeds the dv/v statistics (<code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">std</span></code>, <code class="docutils literal notranslate"><span class="pre">median</span></code>,
-<code class="docutils literal notranslate"><span class="pre">n_pairs</span></code>, and any weighted / trimmed variants) plus global
-attributes for full reproducibility:</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">lineage</span></code></dt><dd><p>Slash-separated step-name path.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">msnoise_params</span></code></dt><dd><p>Full YAML dump of <code class="xref py py-attr docutils literal notranslate"><span class="pre">params</span></code> — one block per config category.
-Load offline with <code class="docutils literal notranslate"><span class="pre">yaml.safe_load(ds.attrs[&quot;msnoise_params&quot;])</span></code>.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">msnoise_version</span></code></dt><dd><p>Package version string.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">generated</span></code></dt><dd><p>ISO-8601 UTC timestamp.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">pair_type</span></code>, <code class="docutils literal notranslate"><span class="pre">components</span></code>, <code class="docutils literal notranslate"><span class="pre">mov_stack</span></code></dt><dd><p>Provenance of the specific slice exported.</p>
-</dd>
-</dl>
+<dd><p>Write the dv/v of this lineage with its provenance: one NetCDF per
+<code class="docutils literal notranslate"><span class="pre">(components,</span> <span class="pre">mov_stack)</span></code>, with the statistics and the attributes
+<code class="docutils literal notranslate"><span class="pre">lineage</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise_params</span></code> (YAML of <code class="xref py py-attr docutils literal notranslate"><span class="pre">params</span></code>:
+<code class="docutils literal notranslate"><span class="pre">yaml.safe_load(ds.attrs[&quot;msnoise_params&quot;])</span></code>), <code class="docutils literal notranslate"><span class="pre">msnoise_version</span></code>,
+<code class="docutils literal notranslate"><span class="pre">generated</span></code>, <code class="docutils literal notranslate"><span class="pre">pair_type</span></code>, <code class="docutils literal notranslate"><span class="pre">components</span></code>, <code class="docutils literal notranslate"><span class="pre">mov_stack</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt><strong>path:</strong></dt><dd><p>Output directory (created if absent) <strong>or</strong> a full <code class="docutils literal notranslate"><span class="pre">.nc</span></code> path.
-When a directory is given, files are named
-<code class="docutils literal notranslate"><span class="pre">dvv_&lt;pair_type&gt;_&lt;comp&gt;__&lt;lineage_tag&gt;__m&lt;ms&gt;.nc</span></code>.
-A full path requires exactly one <code class="docutils literal notranslate"><span class="pre">(components,</span> <span class="pre">mov_stack)</span></code> to be
-specified.</p>
-</dd>
-<dt><strong>pair_type:</strong></dt><dd><p>Pair-type filter (default <code class="docutils literal notranslate"><span class="pre">&quot;CC&quot;</span></code>).</p>
-</dd>
-<dt><strong>components:</strong></dt><dd><p>Component string, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;ZZ&quot;</span></code>.  <code class="docutils literal notranslate"><span class="pre">None</span></code> exports all found.</p>
-</dd>
-<dt><strong>mov_stack:</strong></dt><dd><p>Tuple <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code>.  <code class="docutils literal notranslate"><span class="pre">None</span></code> exports all found.</p>
-</dd>
-</dl>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> – folder (files <code class="docutils literal notranslate"><span class="pre">dvv_&lt;pair_type&gt;_&lt;comp&gt;__&lt;lineage&gt;__m&lt;ms&gt;.nc</span></code>)
+or one <code class="docutils literal notranslate"><span class="pre">.nc</span></code> path (then exactly one combination).</p></li>
+<li><p><strong>mov_stack</strong> (<em>components</em><em>,</em>) – <code class="docutils literal notranslate"><span class="pre">None</span></code>: all found.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><dl class="simple">
-<dt>list of str</dt><dd><p>Paths of files written.</p>
+<dd class="field-even"><p>paths written.</p>
 </dd>
 </dl>
-</dd>
-</dl>
-<p class="rubric">Examples</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
-<span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">"mwcs_dtt_dvv"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">written</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">export_dvv</span><span class="p">(</span><span class="s2">"exports/"</span><span class="p">,</span> <span class="n">pair_type</span><span class="o">=</span><span class="s2">"CC"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">written</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-    <span class="c1"># dvv_CC_ZZ__pre1-cc1-f1-stk1-ref1-mwcs1-dtt1-dvv1__m1D-1D.nc</span>
-
-<span class="c1"># Reload and inspect provenance</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span><span class="o">,</span><span class="w"> </span><span class="nn">yaml</span>
-<span class="n">ds</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="n">written</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<span class="n">params</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"msnoise_params"</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s2">"mwcs"</span><span class="p">][</span><span class="s2">"mwcs_wlen"</span><span class="p">])</span>
-</pre></div>
-</div>
 </dd></dl>
 
 </dd></dl>
@@ -992,7 +785,7 @@ specified.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

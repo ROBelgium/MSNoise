@@ -68,6 +68,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#where-the-outputs-are">8. Where the outputs are</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#look-at-the-results">9. Look at the results</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#change-something-and-run-again">10. Change something and run again</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#learn-more">Learn more</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
@@ -215,8 +216,8 @@ counts). Check the dv/v band of the MWCS step too
 </section>
 <section id="scan-the-archive-and-create-the-jobs">
 <h2>6. Scan the archive and create the jobs<a class="headerlink" href="#scan-the-archive-and-create-the-jobs" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--init
-msnoise<span class="w"> </span>new_jobs<span class="w"> </span>--init
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>scan-archive<span class="w"> </span>--init
+msnoise<span class="w"> </span>new-jobs<span class="w"> </span>--init
 msnoise<span class="w"> </span>info<span class="w"> </span>-j
 </pre></div>
 </div>
@@ -226,15 +227,15 @@ processing advances.</p>
 </section>
 <section id="run">
 <h2>7. Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--dry-run<span class="w">     </span><span class="c1"># what will run, in which order</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>--dry-run<span class="w">     </span><span class="c1"># what will run, in which order</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow
 </pre></div>
 </div>
 <p>Each step runs until it has no job left. A step marked ⚠ finished with
 Failed jobs: the worker log says why; fix the cause, then
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;step&gt;</span></code> and run again. Step by step equivalents:
-<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute_cc</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code>,
-<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack_refstack</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute_mwcs</span></code>, …</p>
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code>,
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack-refstack</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-mwcs</span></code>, …</p>
 </section>
 <section id="where-the-outputs-are">
 <h2>8. Where the outputs are<a class="headerlink" href="#where-the-outputs-are" title="Link to this heading"></a></h2>
@@ -249,7 +250,7 @@ Do not parse these paths yourself: use <a class="reference internal" href="resul
 <section id="look-at-the-results">
 <h2>9. Look at the results<a class="headerlink" href="#look-at-the-results" title="Link to this heading"></a></h2>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>plot<span class="w"> </span>ccftime<span class="w"> </span>PF.FJS.00<span class="w"> </span>PF.FOR.00
-msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>mwcs_dvv<span class="w"> </span>-o<span class="w"> </span>dvv.png
+msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>mwcs-dvv<span class="w"> </span>-o<span class="w"> </span>dvv.png
 </pre></div>
 </div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span>
@@ -273,7 +274,7 @@ downstream). Changing which pairs exist (<code class="docutils literal notransla
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>add-band<span class="w"> </span><span class="m">1</span>.0<span class="w"> </span><span class="m">2</span>.0<span class="w">     </span><span class="c1"># filter_2 + its own stack, REF, MWCS, stretching, WCT, dv/v</span>
 msnoise<span class="w"> </span>config<span class="w"> </span>check
 msnoise<span class="w"> </span>reset<span class="w"> </span>cc<span class="w"> </span>-a<span class="w"> </span>-d<span class="w">              </span><span class="c1"># the cross-correlation step applies the filters</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow
+msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">add-band</span></code> copies the whole branch of <code class="docutils literal notranslate"><span class="pre">filter_1</span></code> and sets every band
@@ -283,7 +284,7 @@ parameter (MWCS, wavelet, dv/v) of the copy to 1–2 Hz.
 <li><p>Check the parameters at any time with <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code>: it
 reports bands outside their filter, lag windows longer than <code class="docutils literal notranslate"><span class="pre">maxlag</span></code>,
 missing components, reference periods outside the data, etc.
-<code class="docutils literal notranslate"><span class="pre">run_workflow</span></code> runs it first.</p></li>
+<code class="docutils literal notranslate"><span class="pre">run-workflow</span></code> runs it first.</p></li>
 <li><p>Keep the project as a file: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">export-yaml</span> <span class="pre">project.yaml</span></code>;
 rebuild it elsewhere with
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span> <span class="pre">--tech</span> <span class="pre">1</span> <span class="pre">-y</span> <span class="pre">--from-yaml</span> <span class="pre">project.yaml</span></code>
@@ -294,15 +295,23 @@ rebuild it elsewhere with
 (<code class="docutils literal notranslate"><span class="pre">cc.components_to_compute</span> <span class="pre">ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN</span></code>), list the
 rotated ones in <code class="docutils literal notranslate"><span class="pre">cc.rotation_components</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">RR,TT</span></code>), and rotate
 the stacked CCFs between the stack and dv/v steps (<code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">rotate</span></code> is not
-run by <code class="docutils literal notranslate"><span class="pre">run_workflow</span></code>):</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--until<span class="w"> </span>refstack
+run by <code class="docutils literal notranslate"><span class="pre">run-workflow</span></code>):</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>--until<span class="w"> </span>refstack
 msnoise<span class="w"> </span>cc<span class="w"> </span>rotate<span class="w">                    </span><span class="c1"># every filter/stack branch</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run_workflow<span class="w"> </span>--from<span class="w"> </span>mwcs
+msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>--from<span class="w"> </span>mwcs
 </pre></div>
 </div>
 <p>See the rotation pitfalls in <a class="reference internal" href="migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a> (amplitude-changing
 options such as whitening are refused).</p>
 </li>
+</ul>
+</section>
+<section id="learn-more">
+<h2>Learn more<a class="headerlink" href="#learn-more" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="notebooks/index.html"><span class="doc">Example notebooks</span></a>: the tutorials (start with Tutorial 1, from noise
+records to a correlation function), then the benchmarks, the methods and
+the case studies.</p></li>
 </ul>
 </section>
 </section>
@@ -319,7 +328,7 @@ options such as whitening are refused).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

@@ -22,7 +22,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s02_preprocessing.py:153&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s02_preprocessing.py:152&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="182.8,-765.6 137.1,-783.6 45.7,-783.6 0,-765.6 45.7,-747.6 137.1,-747.6 182.8,-765.6"/>
 <text xml:space="preserve" text-anchor="middle" x="91.4" y="-762.47" font-family="Helvetica,sans-Serif" font-size="10.00">next day with jobs To do</text>
 </a>
@@ -68,7 +68,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s02_preprocessing.py:180&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s02_preprocessing.py:174&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M281.16,-647.34C281.16,-647.34 189.63,-647.34 189.63,-647.34 183.63,-647.34 177.63,-641.34 177.63,-635.34 177.63,-635.34 177.63,-615.33 177.63,-615.33 177.63,-609.33 183.63,-603.33 189.63,-603.33 189.63,-603.33 281.16,-603.33 281.16,-603.33 287.16,-603.33 293.16,-609.33 293.16,-615.33 293.16,-615.33 293.16,-635.34 293.16,-635.34 293.16,-641.34 287.16,-647.34 281.16,-647.34"/>
 <text xml:space="preserve" text-anchor="middle" x="235.4" y="-634.96" font-family="Helvetica,sans-Serif" font-size="10.00">Load the instrument</text>
 <text xml:space="preserve" text-anchor="middle" x="235.4" y="-622.21" font-family="Helvetica,sans-Serif" font-size="10.00">responses</text>
@@ -85,7 +85,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s02_preprocessing.py:204&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s02_preprocessing.py:198&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="353.07,-552.08 319.24,-570.08 251.56,-570.08 217.73,-552.08 251.56,-534.08 319.24,-534.08 353.07,-552.08"/>
 <text xml:space="preserve" text-anchor="middle" x="285.4" y="-548.95" font-family="Helvetica,sans-Serif" font-size="10.00">each data source</text>
 </a>
@@ -100,7 +100,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s02_preprocessing.py:206&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s02_preprocessing.py:200&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="285.4,-500.83 157.87,-469.57 285.4,-438.31 412.93,-469.57 285.4,-500.83"/>
 <text xml:space="preserve" text-anchor="middle" x="285.4" y="-472.82" font-family="Helvetica,sans-Serif" font-size="10.00">remote source (FDSN /</text>
 <text xml:space="preserve" text-anchor="middle" x="285.4" y="-460.07" font-family="Helvetica,sans-Serif" font-size="10.00">EIDA)?</text>
@@ -117,7 +117,7 @@
 <!-- n12 -->
 <g id="node9" class="node">
 <title>n12</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s02_preprocessing.py:255&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s02_preprocessing.py:249&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M583.79,-487.57C583.79,-487.57 475.01,-487.57 475.01,-487.57 469.01,-487.57 463.01,-481.57 463.01,-475.57 463.01,-475.57 463.01,-463.57 463.01,-463.57 463.01,-457.57 469.01,-451.57 475.01,-451.57 475.01,-451.57 583.79,-451.57 583.79,-451.57 589.79,-451.57 595.79,-457.57 595.79,-463.57 595.79,-463.57 595.79,-475.57 595.79,-475.57 595.79,-481.57 589.79,-487.57 583.79,-487.57"/>
 <text xml:space="preserve" text-anchor="middle" x="529.4" y="-472.82" font-family="Helvetica,sans-Serif" font-size="10.00">Write one MiniSEED per</text>
 <text xml:space="preserve" text-anchor="middle" x="529.4" y="-460.07" font-family="Helvetica,sans-Serif" font-size="10.00">station</text>
@@ -134,7 +134,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s02_preprocessing.py:208&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s02_preprocessing.py:202&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M238.04,-379.31C238.04,-379.31 118.76,-379.31 118.76,-379.31 112.76,-379.31 106.76,-373.31 106.76,-367.31 106.76,-367.31 106.76,-334.55 106.76,-334.55 106.76,-328.55 112.76,-322.55 118.76,-322.55 118.76,-322.55 238.04,-322.55 238.04,-322.55 244.04,-322.55 250.04,-328.55 250.04,-334.55 250.04,-334.55 250.04,-367.31 250.04,-367.31 250.04,-373.31 244.04,-379.31 238.04,-379.31"/>
 <text xml:space="preserve" text-anchor="middle" x="178.4" y="-366.93" font-family="Helvetica,sans-Serif" font-size="10.00">Fetch and preprocess</text>
 <text xml:space="preserve" text-anchor="middle" x="178.4" y="-354.18" font-family="Helvetica,sans-Serif" font-size="10.00">with get_waveforms_bulk</text>
@@ -153,7 +153,7 @@
 <!-- n7 -->
 <g id="node11" class="node">
 <title>n7</title>
-<g id="a_node11"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:324&#39;)">
+<g id="a_node11"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:275&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M394.29,-379.31C394.29,-379.31 288.51,-379.31 288.51,-379.31 282.51,-379.31 276.51,-373.31 276.51,-367.31 276.51,-367.31 276.51,-334.55 276.51,-334.55 276.51,-328.55 282.51,-322.55 288.51,-322.55 288.51,-322.55 394.29,-322.55 394.29,-322.55 400.29,-322.55 406.29,-328.55 406.29,-334.55 406.29,-334.55 406.29,-367.31 406.29,-367.31 406.29,-373.31 400.29,-379.31 394.29,-379.31"/>
 <text xml:space="preserve" text-anchor="middle" x="341.4" y="-366.93" font-family="Helvetica,sans-Serif" font-size="10.00">Find the files of each</text>
 <text xml:space="preserve" text-anchor="middle" x="341.4" y="-354.18" font-family="Helvetica,sans-Serif" font-size="10.00">station and component</text>
@@ -178,7 +178,7 @@
 <!-- n13 -->
 <g id="node10" class="node">
 <title>n13</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s02_preprocessing.py:261&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s02_preprocessing.py:255&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M611.79,-372.93C611.79,-372.93 503.01,-372.93 503.01,-372.93 497.01,-372.93 491.01,-366.93 491.01,-360.93 491.01,-360.93 491.01,-340.92 491.01,-340.92 491.01,-334.92 497.01,-328.92 503.01,-328.92 503.01,-328.92 611.79,-328.92 611.79,-328.92 617.79,-328.92 623.79,-334.92 623.79,-340.92 623.79,-340.92 623.79,-360.93 623.79,-360.93 623.79,-366.93 617.79,-372.93 611.79,-372.93"/>
 <text xml:space="preserve" text-anchor="middle" x="557.4" y="-360.55" font-family="Helvetica,sans-Serif" font-size="10.00">Mark jobs Done (Failed:</text>
 <text xml:space="preserve" text-anchor="middle" x="557.4" y="-347.8" font-family="Helvetica,sans-Serif" font-size="10.00">station missing), create</text>
@@ -201,7 +201,7 @@
 <!-- n8 -->
 <g id="node12" class="node">
 <title>n8</title>
-<g id="a_node12"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:325&#39;)">
+<g id="a_node12"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:276&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="426.64,-239.02 386.52,-264.55 306.28,-264.55 266.15,-239.02 306.28,-213.5 386.52,-213.5 426.64,-239.02"/>
 <text xml:space="preserve" text-anchor="middle" x="346.4" y="-242.27" font-family="Helvetica,sans-Serif" font-size="10.00">each station and</text>
 <text xml:space="preserve" text-anchor="middle" x="346.4" y="-229.52" font-family="Helvetica,sans-Serif" font-size="10.00">component</text>
@@ -224,7 +224,7 @@
 <!-- n9 -->
 <g id="node13" class="node">
 <title>n9</title>
-<g id="a_node13"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:371&#39;)">
+<g id="a_node13"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:319&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M380.79,-180.25C380.79,-180.25 278.01,-180.25 278.01,-180.25 272.01,-180.25 266.01,-174.25 266.01,-168.25 266.01,-168.25 266.01,-156.25 266.01,-156.25 266.01,-150.25 272.01,-144.25 278.01,-144.25 278.01,-144.25 380.79,-144.25 380.79,-144.25 386.79,-144.25 392.79,-150.25 392.79,-156.25 392.79,-156.25 392.79,-168.25 392.79,-168.25 392.79,-174.25 386.79,-180.25 380.79,-180.25"/>
 <text xml:space="preserve" text-anchor="middle" x="329.4" y="-165.5" font-family="Helvetica,sans-Serif" font-size="10.00">Read the day from the</text>
 <text xml:space="preserve" text-anchor="middle" x="329.4" y="-152.75" font-family="Helvetica,sans-Serif" font-size="10.00">files</text>
@@ -241,7 +241,7 @@
 <!-- n10 -->
 <g id="node14" class="node">
 <title>n10</title>
-<g id="a_node14"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:382&#39;)">
+<g id="a_node14"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:330&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="329.4,-121.25 280.53,-103.25 329.4,-85.25 378.27,-103.25 329.4,-121.25"/>
 <text xml:space="preserve" text-anchor="middle" x="329.4" y="-100.12" font-family="Helvetica,sans-Serif" font-size="10.00">no data?</text>
 </a>
@@ -263,7 +263,7 @@
 <!-- n11 -->
 <g id="node15" class="node">
 <title>n11</title>
-<g id="a_node15"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:394&#39;)">
+<g id="a_node15"><a xlink:title="(&#39;preprocess&#39;, &#39;preprocessing.py:342&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M374.04,-52C374.04,-52 284.76,-52 284.76,-52 278.76,-52 272.76,-46 272.76,-40 272.76,-40 272.76,-28 272.76,-28 272.76,-22 278.76,-16 284.76,-16 284.76,-16 374.04,-16 374.04,-16 380.04,-16 386.04,-22 386.04,-28 386.04,-28 386.04,-40 386.04,-40 386.04,-46 380.04,-52 374.04,-52"/>
 <text xml:space="preserve" text-anchor="middle" x="329.4" y="-37.25" font-family="Helvetica,sans-Serif" font-size="10.00">Merge overlapping</text>
 <text xml:space="preserve" text-anchor="middle" x="329.4" y="-24.5" font-family="Helvetica,sans-Serif" font-size="10.00">traces, split at gaps</text>

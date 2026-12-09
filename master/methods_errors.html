@@ -149,7 +149,7 @@ that value if the measurement were repeated with new noise. It weights the
 pairs in the network average (<a class="reference internal" href="config_reference.html#confval-mwcs_dtt_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_weighted_mean</span></code></a>) and
 tells whether a change is significant. This page gives the model of each
 method and how it was checked. Figures:
-<a class="reference internal" href="notebooks/nb_methods_statistics.html"><span class="doc">Measurement methods: fits, errors and tests</span></a>.</p>
+<a class="reference internal" href="notebooks/nb_methods_statistics.html"><span class="doc">Methods: fits, errors and tests</span></a>.</p>
 <section id="the-common-problem-correlated-samples">
 <h2>The common problem: correlated samples<a class="headerlink" href="#the-common-problem-correlated-samples" title="Link to this heading"></a></h2>
 <p>A regression error assumes independent samples. The samples of a CCF are
@@ -223,9 +223,19 @@ resolution of the grid search, 10–300 times the scatter.</p>
 <span class="math notranslate nohighlight">\(N = n/(\tau f_s)\)</span> independent samples; the regression error is
 multiplied by <span class="math notranslate nohighlight">\(\sqrt{\min(\tau f_s, n)\,N/(N-1)}\)</span>. For the band
 average, the errors of the frequencies combine as <span class="math notranslate nohighlight">\(N_f\)</span> independent
-values (<a class="reference internal" href="methods_phasor.html#methods-phasor"><span class="std std-ref">The WCT phasor fit</span></a>). Monte Carlo (0.1–1, 0.5–2, 2–8 Hz; SNR
-1–10; dv/v 0.01–0.1 %): reported / actual 0.95–1.1, per frequency and for
-the band.</p>
+values (<a class="reference internal" href="methods_phasor.html#methods-phasor"><span class="std std-ref">The WCT phasor fit</span></a>).</p>
+<p>Monte Carlo at the defaults (<code class="docutils literal notranslate"><span class="pre">wct_codacycles</span></code> 5, <code class="docutils literal notranslate"><span class="pre">wct_width</span></code> 30 s,
+phasor fit, <span class="math notranslate nohighlight">\(n_s\)</span> 0.6, <span class="math notranslate nohighlight">\(n_t\)</span> 0.25, 8 voices per octave), dv/v
+0.05 %, 3 references × 80 noise realisations, rms of the errors over the
+standard deviation of the estimates:</p>
+<ul class="simple">
+<li><p>per frequency: median 1.02–1.20 over 0.1–1, 0.5–2 and 2–8 Hz and SNR 1,
+3 and 10 (range 0.89–1.32). The lowest frequency at SNR 1 is 1.8: at
+0.1 Hz the window holds 5 periods, and a few realisations have a large
+error;</p></li>
+<li><p>band mean: 0.95–1.16; band median (error divided by the same
+<span class="math notranslate nohighlight">\(\sqrt{N_f}\)</span>): 1.0–1.35, on the conservative side.</p></li>
+</ul>
 </section>
 <section id="checks">
 <h2>Checks<a class="headerlink" href="#checks" title="Link to this heading"></a></h2>
@@ -280,7 +290,7 @@ stacks before the earthquakes, reported error / scatter is 0.86 (WCT), 0.90
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

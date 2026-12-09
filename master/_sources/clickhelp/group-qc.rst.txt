@@ -9,13 +9,13 @@ Commands for computing PSD, RMS, etc...
    :local:
    :depth: 1
 
-msnoise qc compute_psd
+msnoise qc compute-psd
 ----------------------
 .. code-block:: text
 
-    msnoise qc compute_psd --help
+    msnoise qc compute-psd --help
 
-    Usage: msnoise qc compute_psd [OPTIONS]
+    Usage: msnoise qc compute-psd [OPTIONS]
     
       Compute the PSD jobs (psd_N), saved as NetCDF files.
     
@@ -31,13 +31,13 @@ msnoise qc compute_psd
       --help                Show this message and exit.
 
 
-msnoise qc compute_psd_rms
+msnoise qc compute-psd-rms
 --------------------------
 .. code-block:: text
 
-    msnoise qc compute_psd_rms --help
+    msnoise qc compute-psd-rms --help
 
-    Usage: msnoise qc compute_psd_rms [OPTIONS]
+    Usage: msnoise qc compute-psd-rms [OPTIONS]
     
       Compute the RMS in frequency bands from the PSDs (psd_rms_N).
     
@@ -48,13 +48,13 @@ msnoise qc compute_psd_rms
       --help  Show this message and exit.
 
 
-msnoise qc plot_psd
+msnoise qc plot-psd
 -------------------
 .. code-block:: text
 
-    msnoise qc plot_psd --help
+    msnoise qc plot-psd --help
 
-    Usage: msnoise qc plot_psd [OPTIONS] SEED_ID
+    Usage: msnoise qc plot-psd [OPTIONS] SEED_ID
     
       Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN) from
       the psd_N NetCDF outputs.
@@ -68,13 +68,13 @@ msnoise qc plot_psd
       --help              Show this message and exit.
 
 
-msnoise qc plot_psd_rms
+msnoise qc plot-psd-rms
 -----------------------
 .. code-block:: text
 
-    msnoise qc plot_psd_rms --help
+    msnoise qc plot-psd-rms --help
 
-    Usage: msnoise qc plot_psd_rms [OPTIONS] [SEED_ID...]
+    Usage: msnoise qc plot-psd-rms [OPTIONS] [SEED_ID...]
     
       Plot PSD-RMS results: time-series, clock plots, hour-maps, grid-maps.
     
@@ -82,16 +82,16 @@ msnoise qc plot_psd_rms
       omitted, all stations found on disk for the given psd/psd_rms lineage are
       plotted.  Uses MSNoiseResult for lineage-correct path resolution.
     
-          msnoise qc plot_psd_rms BE.UCC..HHZ
-          msnoise qc plot_psd_rms                           # all stations
-          msnoise qc plot_psd_rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
-          msnoise qc plot_psd_rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
-          msnoise qc plot_psd_rms BE.UCC..HHZ --type all --outfile noise.pdf
-          msnoise qc plot_psd_rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
-          msnoise qc plot_psd_rms BE.UCC..HHZ --day-start 8 --day-end 20
-          msnoise qc plot_psd_rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
-          msnoise qc plot_psd_rms BE.UCC..HHZ --resample-freq 1h --agg-func median
-          msnoise qc plot_psd_rms BE.UCC..HHZ -R 15min -A max
+          msnoise qc plot-psd-rms BE.UCC..HHZ
+          msnoise qc plot-psd-rms                           # all stations
+          msnoise qc plot-psd-rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
+          msnoise qc plot-psd-rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
+          msnoise qc plot-psd-rms BE.UCC..HHZ --type all --outfile noise.pdf
+          msnoise qc plot-psd-rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
+          msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 8 --day-end 20
+          msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
+          msnoise qc plot-psd-rms BE.UCC..HHZ --resample-freq 1h --agg-func median
+          msnoise qc plot-psd-rms BE.UCC..HHZ -R 15min -A max
     
     Options:
       --psd-id INTEGER                Config-set number for the psd step (matches
@@ -117,16 +117,16 @@ msnoise qc plot_psd_rms
                                       (clockplot, dailyplot)
       -a, --annotate TEXT             Event annotations as DATE=LABEL,DATE=LABEL
       -R, --resample-freq TEXT        Pandas offset string for time-bin resampling
-                                      (e.g. "15min", "1h", "2h").  Default: 30min
-                                      [default: 30min]
+                                      (e.g. "1h", "2h"); auto = the PSD segment
+                                      step, never finer  [default: auto]
       -A, --agg-func TEXT             Aggregation method for each resampled bin:
                                       mean, median, max, min, std, sum, or any
                                       pandas agg string.  Default: mean  [default:
                                       mean]
-      -o, --outfile TEXT              Base filename for saved figure(s). Type
-                                      suffix is appended.
-      --no-show                       Do not call plt.show() (useful in non-
-                                      interactive environments)
+      -o, --outfile TEXT              File name of the figure; with -t all, the
+                                      plot type is appended to each.
+      --show / --no-show              Open the figure in a window.  [default:
+                                      show]
       --help                          Show this message and exit.
 
 

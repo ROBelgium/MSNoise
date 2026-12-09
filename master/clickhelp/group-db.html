@@ -154,36 +154,23 @@
 <nav class="contents local" id="commands">
 <p class="topic-title">Commands</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#msnoise-db-clean-duplicates" id="id1">msnoise db clean_duplicates</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-db-dump" id="id2">msnoise db dump</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-db-execute" id="id3">msnoise db execute</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-db-export-yaml" id="id4">msnoise db export-yaml</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-db-import" id="id5">msnoise db import</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-db-init" id="id6">msnoise db init</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-db-update-loc-chan" id="id7">msnoise db update_loc_chan</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-db-upgrade" id="id8">msnoise db upgrade</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-db-dump" id="id1">msnoise db dump</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-db-execute" id="id2">msnoise db execute</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-db-export-yaml" id="id3">msnoise db export-yaml</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-db-import" id="id4">msnoise db import</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-db-init" id="id5">msnoise db init</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-db-update-loc-chan" id="id6">msnoise db update-loc-chan</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-db-upgrade" id="id7">msnoise db upgrade</a></p></li>
 </ul>
 </nav>
-<section id="msnoise-db-clean-duplicates">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise db clean_duplicates</a><a class="headerlink" href="#msnoise-db-clean-duplicates" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise db clean_duplicates --help
-
-Usage: msnoise db clean_duplicates [OPTIONS]
-
-  Delete duplicate entries in the jobs table
-
-Options:
-  --help  Show this message and exit.
-</pre></div>
-</div>
-</section>
 <section id="msnoise-db-dump">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise db dump</a><a class="headerlink" href="#msnoise-db-dump" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise db dump</a><a class="headerlink" href="#msnoise-db-dump" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise db dump --help
 
 Usage: msnoise db dump [OPTIONS]
 
-  Dump the complete database to files (CSV by default).
+  Dump the tables of this project to CSV files (``jobs.csv``…, without the
+  table prefix).
 
 Options:
   --format TEXT  File format (pandas writer name, e.g. csv).  [default: csv]
@@ -192,7 +179,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-db-execute">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise db execute</a><a class="headerlink" href="#msnoise-db-execute" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise db execute</a><a class="headerlink" href="#msnoise-db-execute" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise db execute --help
 
 Usage: msnoise db execute [OPTIONS] SQL_COMMAND
@@ -208,7 +195,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-db-export-yaml">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise db export-yaml</a><a class="headerlink" href="#msnoise-db-export-yaml" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise db export-yaml</a><a class="headerlink" href="#msnoise-db-export-yaml" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise db export-yaml --help
 
 Usage: msnoise db export-yaml [OPTIONS] PATH
@@ -225,7 +212,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-db-import">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">msnoise db import</a><a class="headerlink" href="#msnoise-db-import" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise db import</a><a class="headerlink" href="#msnoise-db-import" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise db import --help
 
 Usage: msnoise db import [OPTIONS] TABLE
@@ -240,7 +227,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-db-init">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise db init</a><a class="headerlink" href="#msnoise-db-init" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">msnoise db init</a><a class="headerlink" href="#msnoise-db-init" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise db init --help
 
 Usage: msnoise db init [OPTIONS]
@@ -257,15 +244,17 @@ Options:
                     + after keys).
   -y, --yes         Skip interactive prompts, accepting all defaults (e.g.
                     auto-create jobs).
+  --prefix TEXT     Table prefix, to share one database between projects
+                    (asked interactively when --tech is not given).
   --help            Show this message and exit.
 </pre></div>
 </div>
 </section>
 <section id="msnoise-db-update-loc-chan">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise db update_loc_chan</a><a class="headerlink" href="#msnoise-db-update-loc-chan" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise db update_loc_chan --help
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise db update-loc-chan</a><a class="headerlink" href="#msnoise-db-update-loc-chan" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise db update-loc-chan --help
 
-Usage: msnoise db update_loc_chan [OPTIONS]
+Usage: msnoise db update-loc-chan [OPTIONS]
 
   Fill station location &amp; channel codes from the data availability table.
   Warning: rewrites automatically, no confirmation.
@@ -276,7 +265,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-db-upgrade">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise db upgrade</a><a class="headerlink" href="#msnoise-db-upgrade" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise db upgrade</a><a class="headerlink" href="#msnoise-db-upgrade" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise db upgrade --help
 
 Usage: msnoise db upgrade [OPTIONS]
@@ -309,7 +298,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

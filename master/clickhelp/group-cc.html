@@ -154,7 +154,7 @@
 <nav class="contents local" id="commands">
 <p class="topic-title">Commands</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#msnoise-cc-compute-cc" id="id1">msnoise cc compute_cc</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-compute-cc" id="id1">msnoise cc compute-cc</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-cc-plot-ccftime" id="id2">msnoise cc plot ccftime</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-cc-plot-distance" id="id3">msnoise cc plot distance</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-cc-plot-interferogram" id="id4">msnoise cc plot interferogram</a></p></li>
@@ -162,14 +162,14 @@
 <li><p><a class="reference internal" href="#msnoise-cc-preprocess" id="id6">msnoise cc preprocess</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-cc-rotate" id="id7">msnoise cc rotate</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-cc-stack" id="id8">msnoise cc stack</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-stack-refstack" id="id9">msnoise cc stack_refstack</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-stack-refstack" id="id9">msnoise cc stack-refstack</a></p></li>
 </ul>
 </nav>
 <section id="msnoise-cc-compute-cc">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise cc compute_cc</a><a class="headerlink" href="#msnoise-cc-compute-cc" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc compute_cc --help
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise cc compute-cc</a><a class="headerlink" href="#msnoise-cc-compute-cc" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc compute-cc --help
 
-Usage: msnoise cc compute_cc [OPTIONS]
+Usage: msnoise cc compute-cc [OPTIONS]
 
   Compute the cross-correlation jobs (cc_N).
 
@@ -201,7 +201,7 @@ Options:
   -cc, --ccid INTEGER             CC step ID
   -f, --filterid INTEGER          Filter ID
   -m, --stackid INTEGER           Stack step ID
-  -mi, --stackid_item INTEGER     Mov Stack item within that Stack step ID
+  -mi, --stackid-item INTEGER     Mov Stack item within that Stack step ID
   -rs, --refstackid INTEGER       REF Stack step ID
   -c, --comp TEXT                 Components (ZZ, ZE, NZ, 1E,...). Defaults to
                                   ZZ
@@ -209,8 +209,8 @@ Options:
                                   vertical axis  [default: 5.0]
   -S, --seismic                   Seismic style: fill the space between the
                                   zero and the positive wiggles
-  --no-show                       Do not open a window (same as -s False).
-  -s, --show BOOLEAN              Show figure interactively? (or --no-show)
+  --show / --no-show              Open the figure in a window.  [default:
+                                  show]
   -o, --outfile TEXT              Output filename (?=auto). Supports any
                                   matplotlib format, e.g. ?.pdf for PDF with
                                   automatic naming.
@@ -239,8 +239,7 @@ Options:
   -c, --comp TEXT         Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
   -a, --ampli FLOAT       Amplification of the individual lines on the
                           vertical axis  [default: 1.0]
-  --no-show               Do not open a window (same as -s False).
-  -s, --show BOOLEAN      Show figure interactively? (or --no-show)
+  --show / --no-show      Open the figure in a window.  [default: show]
   -o, --outfile TEXT      Output filename (?=auto). Supports any matplotlib
                           format, e.g. ?.pdf for PDF with automatic naming.
   -r, --refilter TEXT     Refilter CCFs before plotting (e.g. 4:8 for
@@ -266,11 +265,10 @@ Options:
   -cc, --ccid INTEGER          CC step ID
   -f, --filterid INTEGER       Filter ID
   -m, --stackid INTEGER        Stack step ID
-  -mi, --stackid_item INTEGER  Mov Stack item within that Stack step ID
+  -mi, --stackid-item INTEGER  Mov Stack item within that Stack step ID
   -rs, --refstackid INTEGER    REF Stack step ID
   -c, --comp TEXT              Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
-  --no-show                    Do not open a window (same as -s False).
-  -s, --show BOOLEAN           Show figure interactively? (or --no-show)
+  --show / --no-show           Open the figure in a window.  [default: show]
   -o, --outfile TEXT           Output filename (?=auto). Supports any
                                matplotlib format, e.g. ?.pdf for PDF with
                                automatic naming.
@@ -295,13 +293,12 @@ Options:
   -cc, --ccid INTEGER          CC step ID
   -f, --filterid INTEGER       Filter ID
   -m, --stackid INTEGER        Stack step ID
-  -mi, --stackid_item INTEGER  Mov Stack item within that Stack step ID
+  -mi, --stackid-item INTEGER  Mov Stack item within that Stack step ID
   -rs, --refstackid INTEGER    REF Stack step ID
   -c, --comp TEXT              Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
   -a, --ampli FLOAT            Amplification of the individual lines on the
                                vertical axis  [default: 5.0]
-  --no-show                    Do not open a window (same as -s False).
-  -s, --show BOOLEAN           Show figure interactively? (or --no-show)
+  --show / --no-show           Open the figure in a window.  [default: show]
   -o, --outfile TEXT           Output filename (?=auto). Supports any
                                matplotlib format, e.g. ?.pdf for PDF with
                                automatic naming.
@@ -365,21 +362,20 @@ Usage: msnoise cc stack [OPTIONS]
 
   Compute the moving stacks (stack_N jobs).
 
-  Reference stacks are computed by 'msnoise cc stack_refstack', which must run
+  Reference stacks are computed by 'msnoise cc stack-refstack', which must run
   AFTER this command (it reads the Done stack days). Documentation:
   https://docs.msnoise.org/latest/workflow_ccf/006_stack.html
 
 Options:
-  -m, --mov  Compute the moving stacks (default when no flag is given)
-  --help     Show this message and exit.
+  --help  Show this message and exit.
 </pre></div>
 </div>
 </section>
 <section id="msnoise-cc-stack-refstack">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise cc stack_refstack</a><a class="headerlink" href="#msnoise-cc-stack-refstack" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc stack_refstack --help
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise cc stack-refstack</a><a class="headerlink" href="#msnoise-cc-stack-refstack" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc stack-refstack --help
 
-Usage: msnoise cc stack_refstack [OPTIONS]
+Usage: msnoise cc stack-refstack [OPTIONS]
 
   Compute REF stacks for all pending refstack configset jobs.
 
@@ -412,7 +408,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

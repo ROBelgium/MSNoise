@@ -19,7 +19,7 @@ msnoise station add
     
       Add stations NET.STA by hand, before or instead of scanning.
     
-      Only these stations' folders are scanned by 'msnoise scan_archive', so a few
+      Only these stations' folders are scanned by 'msnoise scan-archive', so a few
       stations of a large SDS archive are quick to scan. Coordinates can come
       later from StationXML ('msnoise utils import-stationxml') or 'msnoise
       station set NET.STA x=… y=…'.

@@ -150,7 +150,7 @@ or acceleration (<a class="reference internal" href="../config_reference.html#co
 against time (traffic, wind, lockdowns…).</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>qc<span class="w"> </span>compute_psd_rms<span class="w">           </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>qc<span class="w"> </span>compute-psd-rms<span class="w">           </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
 </pre></div>
 </div>
 </section>
@@ -196,15 +196,15 @@ band).</p>
 <section id="check">
 <h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">qc</span> <span class="pre">plot_psd_rms</span> <span class="pre">BE.UCC..HHZ</span></code>: time series, clock plots,
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">qc</span> <span class="pre">plot-psd-rms</span> <span class="pre">BE.UCC..HHZ</span></code>: time series, clock plots,
 hour maps (<a class="reference internal" href="010b_plot_psd_rms.html#module-msnoise.plots.psd_rms" title="msnoise.plots.psd_rms"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.psd_rms</span></code></a>).</p></li>
-<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_10_psd.html"><span class="doc">Unit 10: PSD and RMS of a known signal</span></a>.</p></li>
+<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_10_psd.html"><span class="doc">Benchmark 10: PSD and RMS of a known signal</span></a>.</p></li>
 </ul>
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id3">
-<div class="graphviz"><object data="../_images/graphviz-4b08e5c219fc52657a36695f65fe93881c858978.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-e81286d505dda1cf5f1abf8930bfe61aab3b844c.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s21_psd_compute_rms.main: next batch To do (one station, some days); Claim the batch, mark it In progress; each channel; Read the daily PSDs of all the station's days; Note the bands cut at the Nyquist frequency; RMS in each band of psd_rms_frequency_ranges (psd_rms_type: displacement, velocity, acceleration); Write RMS (times × bands); Mark Done (Failed after an error)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -253,7 +253,7 @@ log say so.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

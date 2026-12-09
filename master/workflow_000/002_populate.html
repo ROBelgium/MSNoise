@@ -152,10 +152,10 @@
 <code class="docutils literal notranslate"><span class="pre">used=Y</span></code> are scanned and processed.</p>
 <section id="a-few-stations-of-a-large-archive">
 <h2>A few stations of a large archive<a class="headerlink" href="#a-few-stations-of-a-large-archive" title="Link to this heading"></a></h2>
-<p>Add the stations by hand before scanning: <code class="docutils literal notranslate"><span class="pre">scan_archive</span></code> then reads only
+<p>Add the stations by hand before scanning: <code class="docutils literal notranslate"><span class="pre">scan-archive</span></code> then reads only
 their folders, not the whole archive.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>station<span class="w"> </span>add<span class="w"> </span>BE.UCC<span class="w"> </span>BE.MEM<span class="w"> </span>BE.RCHB<span class="w"> </span>--chan<span class="w"> </span>HHZ,HHE,HHN<span class="w"> </span>--loc<span class="w"> </span><span class="m">00</span>
-msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--init
+msnoise<span class="w"> </span>scan-archive<span class="w"> </span>--init
 msnoise<span class="w"> </span>station<span class="w"> </span>list<span class="w">                 </span><span class="c1"># files found per station</span>
 </pre></div>
 </div>
@@ -215,9 +215,9 @@ msnoise<span class="w"> </span>station<span class="w"> </span><span class="nb">s
 <p>Without StationXML, the station table can be filled from the files already
 scanned into the data availability table (coordinates are then 0, 0: set them
 with <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">station</span> <span class="pre">set</span></code>, or import StationXML later):</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>scan_archive<span class="w"> </span>--init
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>scan-archive<span class="w"> </span>--init
 msnoise<span class="w"> </span>populate<span class="w"> </span>--fromDA
-msnoise<span class="w"> </span>db<span class="w"> </span>update_loc_chan
+msnoise<span class="w"> </span>db<span class="w"> </span>update-loc-chan
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">populate</span></code> (without <code class="docutils literal notranslate"><span class="pre">--fromDA</span></code>) instead derives station codes from
@@ -237,7 +237,7 @@ the archive’s file names, for the known archive structures.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

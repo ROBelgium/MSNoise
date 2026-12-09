@@ -255,48 +255,6 @@ a unified approach to configuration management.</p>
 </ul>
 </dd>
 </dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Config.get_config_dict">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_config_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_number</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Config.get_config_dict" title="Link to this definition"></a></dt>
-<dd><p>Get configuration as a dictionary</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Config.get_global_config">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_global_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Config.get_global_config" title="Link to this definition"></a></dt>
-<dd><p>Get a global configuration parameter</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Config.get_typed_value">
-<span class="sig-name descname"><span class="pre">get_typed_value</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Config.get_typed_value" title="Link to this definition"></a></dt>
-<dd><p>Convert string value to the appropriate type</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Config.get_workflow_config">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_workflow_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_number</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Config.get_workflow_config" title="Link to this definition"></a></dt>
-<dd><p>Get all parameters for a workflow configuration set</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Config.is_global_config">
-<span class="sig-name descname"><span class="pre">is_global_config</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Config.is_global_config" title="Link to this definition"></a></dt>
-<dd><p>Check if this is a global configuration parameter</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Config.is_workflow_config">
-<span class="sig-name descname"><span class="pre">is_workflow_config</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Config.is_workflow_config" title="Link to this definition"></a></dt>
-<dd><p>Check if this is a workflow-specific configuration parameter</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Config.validate_value">
-<span class="sig-name descname"><span class="pre">validate_value</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Config.validate_value" title="Link to this definition"></a></dt>
-<dd><p>Validate the value against possible_values if defined</p>
-</dd></dl>
-
 </dd></dl>
 
 </section>
@@ -382,12 +340,6 @@ potentially millions of rows (~20× storage saving for the column).</p>
 <dt class="sig sig-object py" id="msnoise.msnoise_table_def.WorkflowStep">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">WorkflowStep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.WorkflowStep" title="Link to this definition"></a></dt>
 <dd><p>Simple workflow step container - just wraps a config category+set_number</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="msnoise.msnoise_table_def.WorkflowStep.get_config_params">
-<span class="sig-name descname"><span class="pre">get_config_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.WorkflowStep.get_config_params" title="Link to this definition"></a></dt>
-<dd><p>Get configuration parameters for this step</p>
-</dd></dl>
-
 </dd></dl>
 
 </section>
@@ -414,7 +366,7 @@ potentially millions of rows (~20× storage saving for the column).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

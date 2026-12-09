@@ -34,7 +34,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Tutorial 4: one-bit normalisation and its ringing" href="nb_tutorial_onebit.html" />
-    <link rel="prev" title="MSNoise Reproducible Papers — Analysis Notebook" href="nb_mrp_analysis.html" /> 
+    <link rel="prev" title="Tutorial 2: stacking, and why more windows give a better CCF" href="nb_tutorial_stacking.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -86,26 +86,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="nb_clustering_ridgecrest.html">Clustering correlation functions: Ridgecrest 2019</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_methods_statistics.html">Measurement methods: fits, errors and tests</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Tutorial 3: classical correlation (CC) against phase correlation (PCC)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_onebit.html">Tutorial 4: one-bit normalisation and its ringing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_preprocessing.html">Tutorial 1: from noise records to a correlation function</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_stacking.html">Tutorial 2: stacking, and why more windows give a better CCF</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_01_preprocessing.html">Unit 01: preprocessing, alignment, gaps and resampling</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_02_cross_correlation.html">Unit 02: cross-correlation of known records</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_03_stacking.html">Unit 03: stacking, linear and phase-weighted</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_04_moving_stacks.html">Unit 04: moving stacks, which data and which time label</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_05_mwcs.html">Unit 05: MWCS and dt/t on a known delay</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_06_stretching.html">Unit 06: stretching on a known dilation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_07_wct.html">Unit 07: wavelet coherence (WCT), dv/v per frequency</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_08_dvv_methods.html">Unit 08: three dv/v methods on the same input</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_09_rolling_reference.html">Unit 09: rolling references, what they measure</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_10_psd.html">Unit 10: PSD and RMS of a known signal</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_11_autocorrelation.html">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_99_end_to_end.html">Unit 99: a known dv/v through the whole workflow</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#tutorials">Tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#benchmarks">Benchmarks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#methods">Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#case-studies">Case studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#results-and-reproducible-papers">Results and reproducible papers</a></li>
 </ul>
 </li>
 </ul>
@@ -367,7 +352,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 <tr class="row-even"><td><p>cc_1</p></td>
 <td><p>CC</p></td>
 <td><p>3 (clip at 3 × RMS)</p></td>
-<td><p>A — <strong>defaults</strong></p></td>
+<td><p>A (<strong>defaults</strong>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>cc_2</p></td>
 <td><p>PCC</p></td>
@@ -377,7 +362,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 <tr class="row-even"><td><p>cc_3</p></td>
 <td><p>PCC</p></td>
 <td><p>0 (none)</p></td>
-<td><p>N — PCC alone</p></td>
+<td><p>N (PCC alone)</p></td>
 </tr>
 </tbody>
 </table>
@@ -386,22 +371,12 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">obspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTCDateTime</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">obspy.clients.fdsn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Client</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">RIDGECREST</span><span class="p">,</span> <span class="n">fetch_ridgecrest</span>
 
 <span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_WORK"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"msnoise_nb_ridgecrest"</span><span class="p">))</span>
-<span class="n">sds</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_RC_SDS"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"SDS"</span><span class="p">))</span>
-<span class="n">STATIONS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"CI.JRC2"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">117.80885</span><span class="p">,</span> <span class="mf">35.98249</span><span class="p">),</span> <span class="s2">"CI.TOW2"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">117.76488</span><span class="p">,</span> <span class="mf">35.80856</span><span class="p">)}</span>
+<span class="n">STATIONS</span> <span class="o">=</span> <span class="n">RIDGECREST</span>
 <span class="n">DAYS</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2019-06-27"</span><span class="p">,</span> <span class="s2">"2019-07-09"</span><span class="p">))</span>
-<span class="n">client</span> <span class="o">=</span> <span class="n">Client</span><span class="p">(</span><span class="s2">"SCEDC"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">STATIONS</span><span class="p">:</span>
-    <span class="n">net</span><span class="p">,</span> <span class="n">sta</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">DAYS</span><span class="p">:</span>
-        <span class="n">u</span> <span class="o">=</span> <span class="n">UTCDateTime</span><span class="p">(</span><span class="n">day</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sds</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">u</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">net</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">/BHZ.D/</span><span class="si">{</span><span class="n">net</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">..BHZ.D.</span><span class="si">{</span><span class="n">u</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">u</span><span class="o">.</span><span class="n">julday</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">"</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
-            <span class="n">st</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_waveforms</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">sta</span><span class="p">,</span> <span class="s2">"*"</span><span class="p">,</span> <span class="s2">"BHZ"</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">u</span> <span class="o">+</span> <span class="mi">86400</span><span class="p">)</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="n">st</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"MSEED"</span><span class="p">)</span>
+<span class="n">sds</span> <span class="o">=</span> <span class="n">fetch_ridgecrest</span><span class="p">(</span><span class="n">DAYS</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">DAYS</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>   <span class="c1"># SCEDC, cached after the first run</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span>
 
@@ -420,7 +395,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
     <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"copy-set"</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="n">n_</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">k_</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"set"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"cc.</span><span class="si">{</span><span class="n">n_</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">k_</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
-<span class="n">log</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"utils"</span><span class="p">,</span> <span class="s2">"run_workflow"</span><span class="p">,</span> <span class="s2">"--until"</span><span class="p">,</span> <span class="s2">"stack"</span><span class="p">)</span>
+<span class="n">log</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"utils"</span><span class="p">,</span> <span class="s2">"run-workflow"</span><span class="p">,</span> <span class="s2">"--until"</span><span class="p">,</span> <span class="s2">"stack"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">log</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="s2">"Run complete"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -430,7 +405,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 37.5s: 3 ✓  0 ✗  0 skipped
+ Run complete in 31.0s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
@@ -572,7 +547,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="nb_mrp_analysis.html" class="btn btn-neutral float-left" title="MSNoise Reproducible Papers — Analysis Notebook" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_tutorial_stacking.html" class="btn btn-neutral float-left" title="Tutorial 2: stacking, and why more windows give a better CCF" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="nb_tutorial_onebit.html" class="btn btn-neutral float-right" title="Tutorial 4: one-bit normalisation and its ringing" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -580,7 +555,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

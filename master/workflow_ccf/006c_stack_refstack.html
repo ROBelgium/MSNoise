@@ -165,7 +165,7 @@ reconstructs dv/v (<a class="reference internal" href="../workflow_dvv/012_rolli
 <code class="docutils literal notranslate"><span class="pre">filter</span></code>); the dv/v jobs start once both are done for a pair.</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>stack_refstack<span class="w">            </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>stack-refstack<span class="w">            </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
 </pre></div>
 </div>
 </section>
@@ -259,8 +259,8 @@ reconstructs dv/v (<a class="reference internal" href="../workflow_dvv/012_rolli
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">distance</span></code>: all references against interstation
 distance; the direct waves should line up (<a class="reference internal" href="006b_plot_distance.html#module-msnoise.plots.distance" title="msnoise.plots.distance"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.distance</span></code></a>).</p></li>
-<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_03_stacking.html"><span class="doc">Unit 03: stacking, linear and phase-weighted</span></a>,
-<a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Unit 09: rolling references, what they measure</span></a>.</p></li>
+<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_03_stacking.html"><span class="doc">Benchmark 03: stacking, linear and phase-weighted</span></a>,
+<a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Benchmark 09: rolling references, what they measure</span></a>.</p></li>
 </ul>
 <figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../_images/reference_fixed_rolling.svg"><img alt="Moving stacks as a row of boxes. Fixed reference: the mean of the stacks between two dates, compared with every stack. Rolling reference -10, -6: the reference of row i is the mean of rows i-10 to i-6." src="../_images/reference_fixed_rolling.svg" style="width: 100%;" />
@@ -275,7 +275,7 @@ the <code class="docutils literal notranslate"><span class="pre">*_dvv</span></c
 <a class="reference internal image-reference" href="../_images/unit_03_stack_snr.png"><img alt="Left: SNR of the stack against the number of traces N for linear, pws and tfpws, log-log. Right: correlation of the stack with the true waveform against N; linear ends highest." src="../_images/unit_03_stack_snr.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">What the benchmark shows (Unit 03): SNR of the stack (left) and
+<p><span class="caption-text">What the benchmark shows (Benchmark 03): SNR of the stack (left) and
 correlation of its coda with the true waveform (right) against the number
 of traces N. For N = 200: linear SNR 5.8, correlation 0.991; pws SNR 270,
 correlation 0.903. Phase-weighted stacks remove more noise but change the
@@ -286,7 +286,7 @@ waveform that dv/v is measured on.</span><a class="headerlink" href="#id3" title
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id4">
-<div class="graphviz"><object data="../_images/graphviz-64316c13a94b9a463fa6e5e8b0d295d9dbd8d57e.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-19e25f4089822a987fd6e50ed5837246089ba92e.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_refstack.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; rolling reference?; Nothing to write: mark Done, create the dv/v jobs; no new day inside ref_begin…ref_end (REF already written)?; Mark Done (REF unchanged); each component; Linear stack: running sum of the CCFs, 30 days at a time; Read the daily (or per-window) CCFs between ref_begin and ref_end; wienerfilt?; Wiener filter on the CCFs (lag × day); Stack them (stack_method: linear, pws, tfpws); Write the REF; no valid data for any component?; Mark the batch Failed; Mark Done, create the dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -381,7 +381,7 @@ aggregate step reconstructs dv/v.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

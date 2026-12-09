@@ -192,15 +192,11 @@ MSNoise tests on GitHub:</p>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sqlalchemy</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sqlalchemy-utils</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flask</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flask-admin&lt;2</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flask-admin&gt;=2</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flask-wtf</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flask-babel</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">markdown</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wtforms&lt;3.2</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">logbook</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytables</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wtforms</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">click</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">click-plugins</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pandas</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">folium</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pymysql</span>
@@ -226,7 +222,7 @@ conda<span class="w"> </span>activate<span class="w"> </span>msnoise
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">--version</span></code> shows a <code class="docutils literal notranslate"><span class="pre">1.6.2.devN</span></code> number until 2.0 is tagged;
-<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span> <span class="pre">--help</span></code> working means you have 2.x.</p>
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span> <span class="pre">--help</span></code> working means you have 2.x.</p>
 <p>Verify the installation:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>--version
 msnoise<span class="w"> </span>utils<span class="w"> </span>bugreport<span class="w"> </span>-s<span class="w"> </span>-m
@@ -316,7 +312,7 @@ msnoise<span class="w"> </span>db<span class="w"> </span>init<span class="w">   
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>SQLite does not support concurrent writes. More than one worker
-(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">2</span> <span class="pre">cc</span> <span class="pre">compute_cc</span></code>) on an SQLite project gives database
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">2</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code>) on an SQLite project gives database
 lock errors. Use PostgreSQL with MSNoiseDB for real processing.</p>
 </div>
 </section>
@@ -428,7 +424,7 @@ in published research, please also cite them:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

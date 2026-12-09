@@ -13,14 +13,14 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 03: stacking, linear and phase-weighted
+r"""
+# Benchmark 03: stacking, linear and phase-weighted
 
 **Steps:** `stack` (moving stacks, `stack.stack_method`) and `refstack`
 (reference, `refstack.stack_method`). **Function used:**
 `msnoise.core.signal.stack`, as in both steps.
 
-## What the unit does
+## What the step does
 
 - **linear**: $s(t) = \frac{1}{N}\sum_j d_j(t)$. Incoherent noise decreases
   as $1/\sqrt{N}$; the waveform is unchanged.
@@ -75,7 +75,7 @@ def do_stack(d, method):
 
 
 # %% [markdown]
-"""
+r"""
 ## Stacks of 10 and 200 traces
 """
 
@@ -92,7 +92,7 @@ ax[-1].set_xlabel("lag (s)")
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 ## SNR and fidelity against $N$
 """
 
@@ -115,11 +115,11 @@ for m, r in res.items():
     print(f"{m:7s} N=200: SNR {r[-1, 0]:7.1f}, correlation with truth {r[-1, 1]:.3f}")
 
 # %% [markdown]
-"""
+r"""
 - The linear stack follows $\sqrt{N}$ and converges to the truth.
 - PWS gives a much higher SNR (the noise-only lags are suppressed), but the
   waveform is weighted by the coherence: amplitudes are not linear, and
-  weak, late coda — where the coherence is low — is damped. For dv/v the
+  weak, late coda, where the coherence is low, is damped. For dv/v the
   waveform shape matters: compare the correlations.
 
 ## A transient in one trace
@@ -136,11 +136,11 @@ for m in ("linear", "pws", "tfpws"):
           f"(without the transient {quality(do_stack(traces[:20], m))[1]:.3f})")
 
 # %% [markdown]
-"""
+r"""
 One strong transient spoils every stack: the phase-weighted stacks a little
 less, as the transient is incoherent with the other traces, but none is
 immune. Transients must be removed before stacking, by the temporal
-normalisation of the CC step (`winsorizing`, Unit 02).
+normalisation of the CC step (`winsorizing`, Benchmark 02).
 
 ## Try it
 

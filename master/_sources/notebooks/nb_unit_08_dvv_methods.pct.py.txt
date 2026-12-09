@@ -13,13 +13,13 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 08: three dv/v methods on the same input
+r"""
+# Benchmark 08: three dv/v methods on the same input
 
 **Steps:** `mwcs`+`mwcs_dtt`, `stretching`, `wavelet`+`wavelet_dtt`, each
 with the option `*_whiten`. **Functions used:** `msnoise.demo.dvv.mwcs`,
-`.stretching`, `.wct` — the kernels of Units 05–07 with the MSNoise default
-parameters — and `msnoise.core.signal.whiten_ccf`.
+`.stretching`, `.wct` (the kernels of Benchmarks 05–07 with the MSNoise default
+parameters) and `msnoise.core.signal.whiten_ccf`.
 
 Three experiments, each with a known answer:
 
@@ -66,7 +66,7 @@ ax[1].set_title("peaked spectrum", loc="left")
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 ## 1 · A dv/v time series in noise
 
 60 days, a drop of 0.3 % on day 30 recovering over 10 days, SNR 3 in the
@@ -90,7 +90,7 @@ fig.tight_layout()
 metrics.compare(truth, demean=False, **est).round(3)
 
 # %% [markdown]
-"""
+r"""
 ## 2 · A change of the noise spectrum, no dv/v
 
 The spectrum of the daily CCFs is tilted by $(f/f_0)^{\alpha}$ with
@@ -120,7 +120,7 @@ pd.DataFrame({k: {"max |dv/v| (%)": np.abs(v).max(), "RMS (%)": np.sqrt(np.mean(
               for k, v in spur.items()}).T.round(3)
 
 # %% [markdown]
-"""
+r"""
 Whitening removes a change of the noise spectrum that is the same over the
 whole lag axis. It cannot remove a change that differs between the direct
 waves and the coda, or between the two sides (Daskalakis et al., 2016).
@@ -146,7 +146,7 @@ table.index.name = "SNR"
 table.round(3)
 
 # %% [markdown]
-"""
+r"""
 On this waveform, stretching keeps its amplitude and has the lowest RMS;
 WCT is attenuated already without noise (a peaked spectrum leaks into the
 wavelet phase) and strongly at SNR ≤ 2; MWCS stays near 1 down to SNR 2 and

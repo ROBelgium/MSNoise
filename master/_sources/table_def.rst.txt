@@ -23,7 +23,6 @@ Config
 ------
 
 .. autoclass:: msnoise.msnoise_table_def.Config
-   :members: get_config_dict, get_global_config, get_workflow_config, get_typed_value, is_global_config, is_workflow_config, validate_value
 
 DataAvailability
 ----------------
@@ -44,7 +43,6 @@ WorkflowStep
 ------------
 
 .. autoclass:: msnoise.msnoise_table_def.WorkflowStep
-   :members: get_config_params
 
 WorkflowLink
 ------------

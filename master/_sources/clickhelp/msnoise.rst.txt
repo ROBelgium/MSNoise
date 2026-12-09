@@ -3,7 +3,7 @@
 Command reference
 =================
 
-Every command, as printed by ``--help``, one page per group. Typing a 1.x command name (``compute_cc``, ``plot dvv``...) prints its 2.x equivalent.
+Every command, as printed by ``--help``, one page per group.
 
 .. list-table::
    :header-rows: 1
@@ -12,7 +12,7 @@ Every command, as printed by ``--help``, one page per group. Typing a 1.x comman
    * - Command
      - What it does
    * - :ref:`msnoise … <cli_top>`
-     - Single commands: ``admin``, ``info``, ``new_jobs``, ``populate``, ``reset``, ``scan_archive``
+     - Single commands: ``admin``, ``info``, ``new-jobs``, ``populate``, ``reset``, ``scan-archive``
    * - :ref:`msnoise cc <cli_cc>`
      - Commands for the "Cross-Correlations" Workflow
    * - :ref:`msnoise cc dtt <cli_cc_dtt>`

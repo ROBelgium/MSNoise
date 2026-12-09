@@ -151,7 +151,7 @@
 filters, resamples to <a class="reference internal" href="../config_reference.html#confval-preprocess.cc_sampling_rate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.cc_sampling_rate</span></code></a> and optionally
 removes the instrument response. The cross-correlation step reads the result.</p>
 <p>Local or SDS archives are read through the data availability table (filled
-by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan_archive</span></code>); FDSN/EIDA sources are fetched with
+by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan-archive</span></code>); FDSN/EIDA sources are fetched with
 <code class="docutils literal notranslate"><span class="pre">get_waveforms_bulk</span></code> and the raw files optionally kept
 (<a class="reference internal" href="../config_reference.html#confval-global.fdsn_keep_raw"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.fdsn_keep_raw</span></code></a>).</p>
 <section id="run">
@@ -241,14 +241,14 @@ by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <
 <section id="check">
 <h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_01_preprocessing.html"><span class="doc">Unit 01: preprocessing, alignment, gaps and resampling</span></a> (gaps, resampling
+<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_01_preprocessing.html"><span class="doc">Benchmark 01: preprocessing, alignment, gaps and resampling</span></a> (gaps, resampling
 and response on a known signal).</p></li>
 </ul>
 <figure class="align-default" id="id4">
 <a class="reference internal image-reference" href="../_images/unit_01_gap_spectrum.png"><img alt="Top: a trace with a 4-second gap filled by a straight line. Bottom: amplitude spectra of two stations with the input sines at their true amplitude and no energy above 8 Hz." src="../_images/unit_01_gap_spectrum.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">What the benchmark shows (Unit 01): a 4-s gap, shorter than
+<p><span class="caption-text">What the benchmark shows (Benchmark 01): a 4-s gap, shorter than
 <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_max_gap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_max_gap</span></code></a>, is interpolated (top). The three
 sines keep their amplitude (crosses) and nothing is left above
 <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_lowpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_lowpass</span></code></a> (bottom). Station B, 13 ms late in
@@ -299,7 +299,7 @@ the division away from the frequencies where <span class="math notranslate nohig
 output is ground velocity (m/s, ObsPy’s default), whatever the sensor.</p>
 <p>The days are written as <code class="docutils literal notranslate"><span class="pre">float32</span></code> MiniSEED.</p>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-6371a87ac57b7e408a3d4437dcc992f5e1c207fc.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-8479ebd3a931460cd059b1523b3e98f6b5e358f1.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s02_preprocessing.main: next day with jobs To do; Claim the day's jobs (one per station), mark them In progress; Load the instrument responses (remove_response); each data source; remote source (FDSN / EIDA)?; Fetch and preprocess with get_waveforms_bulk (one retry on connection loss); msnoise.core.preprocessing.preprocess; Write one MiniSEED per station; Mark jobs Done (Failed: station missing), create the cc jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -307,7 +307,7 @@ output is ground velocity (m/s, ObsPy’s default), whatever the sensor.</p>
 </figcaption>
 </figure>
 <figure class="align-center" id="id6">
-<div class="graphviz"><object data="../_images/graphviz-6ee5c994859c49ebabeacc59e3fafd3f810d6958.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-2e8a24f8310a4071890d0e1bf5e6ca89aa2af5e0.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.core.preprocessing.apply_preprocessing_to_stream: Shift each trace onto the sample grid (fraction of a sample, in the frequency domain); gaps?; Interpolate gaps up to preprocess_max_gap, keep longer ones; Drop traces below cc_sampling_rate or shorter than 4 tapers; detrend and taper the others; High-pass (preprocess_highpass); sampling rate != cc_sampling_rate?; Low-pass (preprocess_lowpass), then Resample, Decimate or Lanczos (resampling_method); Shift again onto the cc_sampling_rate grid; remove_response?; Remove the instrument response (response_prefilt)</p></object></div>
 <figcaption>
 <p><span class="caption-text">What is done to the traces of each station (local and FDSN).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
@@ -339,7 +339,7 @@ traces of the day.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

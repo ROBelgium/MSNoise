@@ -148,21 +148,21 @@
   <section id="new-jobs">
 <span id="step-new-jobs"></span><span id="module-msnoise.s02_new_jobs"></span><h1>New jobs<a class="headerlink" href="#new-jobs" title="Link to this heading"></a></h1>
 <p>Turns new or modified data into <a class="reference internal" href="../glossary.html#term-job"><span class="xref std std-term">jobs</span></a>: one preprocess (and PSD)
-job per station and day covered by the files that <code class="docutils literal notranslate"><span class="pre">scan_archive</span></code> flagged.
+job per station and day covered by the files that <code class="docutils literal notranslate"><span class="pre">scan-archive</span></code> flagged.
 The later steps create their own jobs as they finish, except in <a class="reference internal" href="../glossary.html#term-hpc"><span class="xref std std-term">hpc</span></a>
 mode, where this command does it between steps (<code class="docutils literal notranslate"><span class="pre">--after</span></code>).</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>new_jobs<span class="w"> </span>--init<span class="w">              </span><span class="c1"># first time: bulk insert</span>
-msnoise<span class="w"> </span>new_jobs<span class="w">                     </span><span class="c1"># then, after each scan_archive</span>
-msnoise<span class="w"> </span>new_jobs<span class="w"> </span>--after<span class="w"> </span>cc<span class="w">          </span><span class="c1"># hpc mode: stack and refstack jobs</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>new-jobs<span class="w"> </span>--init<span class="w">              </span><span class="c1"># first time: bulk insert</span>
+msnoise<span class="w"> </span>new-jobs<span class="w">                     </span><span class="c1"># then, after each scan_archive</span>
+msnoise<span class="w"> </span>new-jobs<span class="w"> </span>--after<span class="w"> </span>cc<span class="w">          </span><span class="c1"># hpc mode: stack and refstack jobs</span>
 <span class="w">                                     </span><span class="c1"># from the Done cc jobs</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">--init</span></code> only once: it inserts without checking for existing jobs.
 <code class="docutils literal notranslate"><span class="pre">--after</span></code> takes a step category (<code class="docutils literal notranslate"><span class="pre">cc</span></code>, <code class="docutils literal notranslate"><span class="pre">stack</span></code>, <code class="docutils literal notranslate"><span class="pre">refstack</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs</span></code>,
-<code class="docutils literal notranslate"><span class="pre">psd</span></code>…). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run_workflow</span></code> runs every step in order, and with
-<code class="docutils literal notranslate"><span class="pre">--hpc</span></code> inserts the <code class="docutils literal notranslate"><span class="pre">new_jobs</span> <span class="pre">--after</span></code> calls between them (options:
+<code class="docutils literal notranslate"><span class="pre">psd</span></code>…). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> runs every step in order, and with
+<code class="docutils literal notranslate"><span class="pre">--hpc</span></code> inserts the <code class="docutils literal notranslate"><span class="pre">new-jobs</span> <span class="pre">--after</span></code> calls between them (options:
 <code class="docutils literal notranslate"><span class="pre">--from</span></code>, <code class="docutils literal notranslate"><span class="pre">--until</span></code>, <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>, <code class="docutils literal notranslate"><span class="pre">--export-script</span></code>,
 <code class="docutils literal notranslate"><span class="pre">--on-failure</span></code>).</p>
 </section>
@@ -207,7 +207,7 @@ msnoise<span class="w"> </span>new_jobs<span class="w"> </span>--after<span clas
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-global.hpc"><code class="xref std std-confval docutils literal notranslate"><span class="pre">hpc</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
-<td><p>Y: workers do not create the jobs of the next step; run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> between steps (<code class="docutils literal notranslate"><span class="pre">run_workflow</span> <span class="pre">--hpc</span></code> does it). For schedulers that run each step as a separate job.</p></td>
+<td><p>Y: workers do not create the jobs of the next step; run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> between steps (<code class="docutils literal notranslate"><span class="pre">run-workflow</span> <span class="pre">--hpc</span></code> does it). For schedulers that run each step as a separate job.</p></td>
 </tr>
 </tbody>
 </table>
@@ -226,7 +226,7 @@ set back to <code class="docutils literal notranslate"><span class="pre">T</span
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id2">
-<div class="graphviz"><object data="../_images/graphviz-c985052b8ee9d0a5db5ecb1e677e294c63c7a9d1.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-1b3e0397b020940193bfe8033979b35c043c2ae8.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s02_new_jobs.main: --after <category> (hpc mode)?; Create the next step's jobs from the Done jobs of that category, then stop; Find the preprocess and psd steps; each file flagged N(ew) or M(odified) in the data availability; One job per station and day it covers (inside startdate…enddate), for each preprocess and psd step; Insert the jobs (bulk with --init), or set existing ones back to To do; Flag the files A(rchived); hpc and not --nocc?; Create the cc jobs from the Done preprocess jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">Drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
@@ -247,7 +247,7 @@ set back to <code class="docutils literal notranslate"><span class="pre">T</span
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

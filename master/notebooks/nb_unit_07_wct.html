@@ -7,7 +7,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Unit 07: wavelet coherence (WCT), dv/v per frequency &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+  <title>Benchmark 07: wavelet coherence (WCT), dv/v per frequency &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -33,8 +33,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Unit 08: three dv/v methods on the same input" href="nb_unit_08_dvv_methods.html" />
-    <link rel="prev" title="Unit 06: stretching on a known dilation" href="nb_unit_06_stretching.html" /> 
+    <link rel="next" title="Benchmark 08: three dv/v methods on the same input" href="nb_unit_08_dvv_methods.html" />
+    <link rel="prev" title="Benchmark 06: stretching on a known dilation" href="nb_unit_06_stretching.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -86,26 +86,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="nb_clustering_ridgecrest.html">Clustering correlation functions: Ridgecrest 2019</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_methods_statistics.html">Measurement methods: fits, errors and tests</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_mrp_2014_lecocq.html">MRP — 2014 Lecocq <em>et al.</em> (MSNoise/UnderVolc)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_mrp_analysis.html">MSNoise Reproducible Papers — Analysis Notebook</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_cc_pcc.html">Tutorial 3: classical correlation (CC) against phase correlation (PCC)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_onebit.html">Tutorial 4: one-bit normalisation and its ringing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_preprocessing.html">Tutorial 1: from noise records to a correlation function</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_tutorial_stacking.html">Tutorial 2: stacking, and why more windows give a better CCF</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_01_preprocessing.html">Unit 01: preprocessing, alignment, gaps and resampling</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_02_cross_correlation.html">Unit 02: cross-correlation of known records</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_03_stacking.html">Unit 03: stacking, linear and phase-weighted</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_04_moving_stacks.html">Unit 04: moving stacks, which data and which time label</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_05_mwcs.html">Unit 05: MWCS and dt/t on a known delay</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_06_stretching.html">Unit 06: stretching on a known dilation</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Unit 07: wavelet coherence (WCT), dv/v per frequency</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_08_dvv_methods.html">Unit 08: three dv/v methods on the same input</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_09_rolling_reference.html">Unit 09: rolling references, what they measure</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_10_psd.html">Unit 10: PSD and RMS of a known signal</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_11_autocorrelation.html">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nb_unit_99_end_to_end.html">Unit 99: a known dv/v through the whole workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#tutorials">Tutorials</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#benchmarks">Benchmarks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#methods">Methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#case-studies">Case studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#results-and-reproducible-papers">Results and reproducible papers</a></li>
 </ul>
 </li>
 </ul>
@@ -149,7 +134,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
-      <li class="breadcrumb-item active">Unit 07: wavelet coherence (WCT), dv/v per frequency</li>
+      <li class="breadcrumb-item active">Benchmark 07: wavelet coherence (WCT), dv/v per frequency</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/notebooks/nb_unit_07_wct.pct.py.txt" rel="nofollow"> View page source</a>
       </li>
@@ -159,11 +144,11 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="Unit-07:-wavelet-coherence-(WCT),-dv/v-per-frequency">
-<h1>Unit 07: wavelet coherence (WCT), dv/v per frequency<a class="headerlink" href="#Unit-07:-wavelet-coherence-(WCT),-dv/v-per-frequency" title="Link to this heading"></a></h1>
+  <section id="Benchmark-07:-wavelet-coherence-(WCT),-dv/v-per-frequency">
+<h1>Benchmark 07: wavelet coherence (WCT), dv/v per frequency<a class="headerlink" href="#Benchmark-07:-wavelet-coherence-(WCT),-dv/v-per-frequency" title="Link to this heading"></a></h1>
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">wavelet</span></code> (cross-wavelet transform) → <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> (dt/t per frequency; fused into <code class="docutils literal notranslate"><span class="pre">wavelet</span></code> by default). <strong>Functions used:</strong> <code class="docutils literal notranslate"><span class="pre">msnoise.core.signal.xwt</span></code> and <code class="docutils literal notranslate"><span class="pre">msnoise.core.compute.compute_wct_dtt_batch</span></code> (which calls <code class="docutils literal notranslate"><span class="pre">compute_wct_dtt</span></code>), as in the steps.</p>
-<section id="What-the-unit-does">
-<h2>What the unit does<a class="headerlink" href="#What-the-unit-does" title="Link to this heading"></a></h2>
+<section id="What-the-step-does">
+<h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
 <li><p>Continuous wavelet transforms of the reference and the current CCF (Morlet), their cross-spectrum <span class="math notranslate nohighlight">\(W_{xy}(f, t)\)</span> and the coherence <span class="math notranslate nohighlight">\(C(f, t)\)</span> after smoothing in scale (<code class="docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code>, in octaves) and time (<code class="docutils literal notranslate"><span class="pre">wct_nt</span></code>, in wavelet scales), on a grid of <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> frequencies per octave.</p></li>
 <li><p>The phase of <span class="math notranslate nohighlight">\(W_{xy}\)</span> gives a delay <span class="math notranslate nohighlight">\(\delta t(f, t) = \phi / (2\pi f)\)</span>.</p></li>
@@ -296,8 +281,8 @@ band mean dv/v = +0.1748 %, median +0.1899 % (truth +0.2000 %)
 </div>
 <p>The error bars are the errors of one realisation, corrected for the correlation of the WCT samples along lag. The wiggles across frequency are the noise: neighbouring frequencies share it, hence the smooth curve, and the error bars have the size of the wiggles. Averaging over the band (aggregation step, <code class="docutils literal notranslate"><span class="pre">dvv_freqmin–dvv_freqmax</span></code>) reduces them by about <span class="math notranslate nohighlight">\(\sqrt{N_f}\)</span>, <span class="math notranslate nohighlight">\(N_f = \ln(f_{max}/f_{min})/0.46\)</span> independent frequencies.</p>
 </section>
-<section id="Parameter-sweep-1-—-noise">
-<h2>Parameter sweep 1 — noise<a class="headerlink" href="#Parameter-sweep-1-—-noise" title="Link to this heading"></a></h2>
+<section id="Parameter-sweep-1:-noise">
+<h2>Parameter sweep 1: noise<a class="headerlink" href="#Parameter-sweep-1:-noise" title="Link to this heading"></a></h2>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
@@ -324,10 +309,10 @@ SNR    2: slope 0.85   RMS 0.167 %
 SNR    1: slope 0.79   RMS 0.216 %
 </pre></div></div>
 </div>
-<p>Like MWCS (Unit 05), the phase of noisy points scatters and the regression is pulled towards zero as the SNR drops, less strongly when the coherence threshold (<code class="docutils literal notranslate"><span class="pre">wct_mincoh</span></code>) removes them.</p>
+<p>Like MWCS (Benchmark 05), the phase of noisy points scatters and the regression is pulled towards zero as the SNR drops, less strongly when the coherence threshold (<code class="docutils literal notranslate"><span class="pre">wct_mincoh</span></code>) removes them.</p>
 </section>
-<section id="Parameter-sweep-2-—-coda-length-and-time-smoothing">
-<h2>Parameter sweep 2 — coda length and time smoothing<a class="headerlink" href="#Parameter-sweep-2-—-coda-length-and-time-smoothing" title="Link to this heading"></a></h2>
+<section id="Parameter-sweep-2:-coda-length-and-time-smoothing">
+<h2>Parameter sweep 2: coda length and time smoothing<a class="headerlink" href="#Parameter-sweep-2:-coda-length-and-time-smoothing" title="Link to this heading"></a></h2>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
@@ -361,8 +346,8 @@ codacycles 10, nt 5.00: slope 1.11   RMS 0.182 %
 </div>
 <p>More cycles use more of the coda as long as it has energy. Time smoothing (<code class="docutils literal notranslate"><span class="pre">wct_nt</span></code>) trades bias for scatter: it mixes the delays of neighbouring lags (noise-free, <code class="docutils literal notranslate"><span class="pre">wct_nt</span> <span class="pre">=</span> <span class="pre">5</span></code> reads ~5 % low on this waveform; ~20 % in an earlier comparison with noise on both traces), and averages noise. With this number of realisations, differences smaller than the RMS are not significant: run more realisations, with your band and lag window, before changing the default (0.25).</p>
 </section>
-<section id="Parameter-sweep-3-—-frequencies-per-octave-and-scale-smoothing">
-<h2>Parameter sweep 3 — frequencies per octave and scale smoothing<a class="headerlink" href="#Parameter-sweep-3-—-frequencies-per-octave-and-scale-smoothing" title="Link to this heading"></a></h2>
+<section id="Parameter-sweep-3:-frequencies-per-octave-and-scale-smoothing">
+<h2>Parameter sweep 3: frequencies per octave and scale smoothing<a class="headerlink" href="#Parameter-sweep-3:-frequencies-per-octave-and-scale-smoothing" title="Link to this heading"></a></h2>
 <p>The grid samples a continuous transform. With the smoothing in octaves, the band dv/v should not depend on the number of frequencies per octave; the cost does (time per trace, size of the per-frequency output).</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
@@ -392,19 +377,19 @@ codacycles 10, nt 5.00: slope 1.11   RMS 0.182 %
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo  8, ns 0.25 octave:  28 frequencies,   955 ms/trace, slope 1.18, RMS 0.188 %
-vpo  8, ns 0.60 octave:  28 frequencies,   957 ms/trace, slope 1.19, RMS 0.180 %
-vpo 12, ns 0.25 octave:  41 frequencies,  1410 ms/trace, slope 1.19, RMS 0.186 %
-vpo 12, ns 0.60 octave:  41 frequencies,  1440 ms/trace, slope 1.19, RMS 0.179 %
-vpo 24, ns 0.25 octave:  81 frequencies,  2893 ms/trace, slope 1.18, RMS 0.186 %
-vpo 24, ns 0.60 octave:  81 frequencies,  3210 ms/trace, slope 1.19, RMS 0.177 %
+vpo  8, ns 0.25 octave:  28 frequencies,   805 ms/trace, slope 1.18, RMS 0.188 %
+vpo  8, ns 0.60 octave:  28 frequencies,   808 ms/trace, slope 1.19, RMS 0.180 %
+vpo 12, ns 0.25 octave:  41 frequencies,  1191 ms/trace, slope 1.19, RMS 0.186 %
+vpo 12, ns 0.60 octave:  41 frequencies,  1204 ms/trace, slope 1.19, RMS 0.179 %
+vpo 24, ns 0.25 octave:  81 frequencies,  2408 ms/trace, slope 1.18, RMS 0.186 %
+vpo 24, ns 0.60 octave:  81 frequencies,  2522 ms/trace, slope 1.19, RMS 0.177 %
 </pre></div></div>
 </div>
 <p>Slope and RMS do not change with <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> (beyond the noise): the band holds about <span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.46\)</span> independent frequencies whatever the grid, and more points per octave only cost time and storage. A wider scale smoothing gives a smoother dv/v(f) with fewer independent frequencies. Earlier versions used a 100-point linear grid: as accurate, 4–7× slower, and its band average weighted the high frequencies (more points per octave there), which lowered the scatter at high SNR; on
 a log grid every octave counts the same.</p>
 </section>
-<section id="Parameter-sweep-4-—-dv/v-that-changes-with-frequency,-and-phase-wrap">
-<h2>Parameter sweep 4 — dv/v that changes with frequency, and phase wrap<a class="headerlink" href="#Parameter-sweep-4-—-dv/v-that-changes-with-frequency,-and-phase-wrap" title="Link to this heading"></a></h2>
+<section id="Parameter-sweep-4:-dv/v-that-changes-with-frequency,-and-phase-wrap">
+<h2>Parameter sweep 4: dv/v that changes with frequency, and phase wrap<a class="headerlink" href="#Parameter-sweep-4:-dv/v-that-changes-with-frequency,-and-phase-wrap" title="Link to this heading"></a></h2>
 <p>The reference is split below and above 0.4 Hz and the two parts are stretched by different amounts. The WCT separates them, smeared over about one independent frequency (≈ 0.66 octave).</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
@@ -481,15 +466,15 @@ decorrelate. Below, dv/v = 3 % over a 40-period window (<code class="docutils li
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="nb_unit_06_stretching.html" class="btn btn-neutral float-left" title="Unit 06: stretching on a known dilation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="nb_unit_08_dvv_methods.html" class="btn btn-neutral float-right" title="Unit 08: three dv/v methods on the same input" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="nb_unit_06_stretching.html" class="btn btn-neutral float-left" title="Benchmark 06: stretching on a known dilation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_unit_08_dvv_methods.html" class="btn btn-neutral float-right" title="Benchmark 08: three dv/v methods on the same input" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

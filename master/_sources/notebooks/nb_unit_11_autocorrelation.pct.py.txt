@@ -13,8 +13,8 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 11 · Autocorrelations — CC or PCC, and the noise floor
+r"""
+# Benchmark 11: autocorrelations, CC or PCC, and the noise floor
 
 **Step:** `cc` (single-station autocorrelations, `filter.AC = Y`).
 **Settings:** `cc.cc_type_single_station_AC` (default `PCC`), and the
@@ -85,7 +85,7 @@ def coda_stats(a, b):
 
 
 # %% [markdown]
-"""
+r"""
 ## 1 · The noise floor: filter ringing
 
 Two independent "days" of white noise, band-passed 0.5–2 Hz. If their AC
@@ -103,7 +103,7 @@ for order in (8, 4):
         print(f"order {order}  {kind:3s}  day-to-day X {X:5.2f}   coda / zero-lag energy {E:.0e}")
 
 # %% [markdown]
-"""
+r"""
 An order-8 Butterworth rings: the noise ACs of two independent days share a
 coda (X ≈ 0.45, CC and PCC alike). With order 4 it is gone (X ≈ 0).
 MSNoise uses order 4 in the CC step.
@@ -129,7 +129,7 @@ ax[0].legend()
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 ## 2 · Transients: CC against PCC
 
 Same noise, plus a few short bursts 30 times stronger (local earthquakes,
@@ -143,7 +143,7 @@ for kind in ("CC", "PCC"):
     print(f"{kind:3s} with transients: day-to-day X {X:5.2f}   coda / zero-lag energy {E:.0e}")
 
 # %% [markdown]
-"""
+r"""
 Neither shows a stable coda (it is noise). The coda energy of the CC
 doubles with the transients; the PCC keeps the floor of plain noise. On
 real data the transients differ from day to day, so the CC coda does too.
@@ -174,7 +174,7 @@ for kind in ("CC", "PCC"):
     print(f"{kind:3s} peaked source: day-to-day X {X:5.2f}")
 
 # %% [markdown]
-"""
+r"""
 The coda is the same every day for both: it belongs to the source, not the
 medium, and a slow drift of that peak would look like a dv/v. Look at the
 spectra of the raw data before trusting an autocorrelation coda.

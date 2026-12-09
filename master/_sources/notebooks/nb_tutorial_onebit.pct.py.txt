@@ -425,23 +425,12 @@ of $\rho$ (0.1–0.35 Hz), and the arcsine decomposition of the one-bit CCF.
 """
 
 # %%
-import tempfile
 import pandas as pd
 from obspy import read, UTCDateTime
-from obspy.clients.fdsn import Client
+from msnoise.demo.data import fetch_ridgecrest
 
-work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_ridgecrest"))
-sds = os.environ.get("MSNOISE_RC_SDS", os.path.join(work, "SDS"))
 DAYS = pd.date_range("2019-06-20", "2019-07-03")
-client = Client("SCEDC", timeout=120)
-for sta in ("JRC2", "TOW2"):                       # cached after the first run
-    for day in DAYS:
-        u = UTCDateTime(day.strftime("%Y-%m-%d"))
-        path = f"{sds}/{u.year}/CI/{sta}/BHZ.D/CI.{sta}..BHZ.D.{u.year}.{u.julday:03d}"
-        if not os.path.exists(path):
-            st = client.get_waveforms("CI", sta, "*", "BHZ", u, u + 86400)
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            st.write(path, format="MSEED")
+sds = fetch_ridgecrest(DAYS[0], DAYS[-1])   # SCEDC, cached after the first run
 ml = int(60 * FS)
 lags = np.arange(-ml, ml + 1) / FS
 W = int(1800 * FS)

@@ -94,18 +94,18 @@
 <li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Configuration parameter reference</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#global">Global</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#global-parameters">Global Parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#preprocessing">Preprocessing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#cross-correlation">Cross-Correlation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#filters">Filters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#moving-stack">Moving Stack</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#reference-stack">Reference Stack</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#moving-stacks">Moving Stacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reference-stacks">Reference Stacks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#mwcs">MWCS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#mwcs-dt-t">MWCS dt/t</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#mwcs-dv-v-aggregate">MWCS dv/v Aggregate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#stretching">Stretching</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#stretching-dv-v-aggregate">Stretching dv/v Aggregate</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#wavelet-coherence">Wavelet Coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#wavelet">Wavelet</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#wavelet-dt-t">Wavelet dt/t</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#wavelet-dv-v-aggregate">Wavelet dv/v Aggregate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#psd">PSD</a></li>
@@ -158,26 +158,26 @@
 Grouped by workflow category in pipeline order.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#global" id="id1">Global</a></p></li>
+<li><p><a class="reference internal" href="#global-parameters" id="id1">Global Parameters</a></p></li>
 <li><p><a class="reference internal" href="#preprocessing" id="id2">Preprocessing</a></p></li>
 <li><p><a class="reference internal" href="#cross-correlation" id="id3">Cross-Correlation</a></p></li>
 <li><p><a class="reference internal" href="#filters" id="id4">Filters</a></p></li>
-<li><p><a class="reference internal" href="#moving-stack" id="id5">Moving Stack</a></p></li>
-<li><p><a class="reference internal" href="#reference-stack" id="id6">Reference Stack</a></p></li>
+<li><p><a class="reference internal" href="#moving-stacks" id="id5">Moving Stacks</a></p></li>
+<li><p><a class="reference internal" href="#reference-stacks" id="id6">Reference Stacks</a></p></li>
 <li><p><a class="reference internal" href="#mwcs" id="id7">MWCS</a></p></li>
 <li><p><a class="reference internal" href="#mwcs-dt-t" id="id8">MWCS dt/t</a></p></li>
 <li><p><a class="reference internal" href="#mwcs-dv-v-aggregate" id="id9">MWCS dv/v Aggregate</a></p></li>
 <li><p><a class="reference internal" href="#stretching" id="id10">Stretching</a></p></li>
 <li><p><a class="reference internal" href="#stretching-dv-v-aggregate" id="id11">Stretching dv/v Aggregate</a></p></li>
-<li><p><a class="reference internal" href="#wavelet-coherence" id="id12">Wavelet Coherence</a></p></li>
+<li><p><a class="reference internal" href="#wavelet" id="id12">Wavelet</a></p></li>
 <li><p><a class="reference internal" href="#wavelet-dt-t" id="id13">Wavelet dt/t</a></p></li>
 <li><p><a class="reference internal" href="#wavelet-dv-v-aggregate" id="id14">Wavelet dv/v Aggregate</a></p></li>
 <li><p><a class="reference internal" href="#psd" id="id15">PSD</a></p></li>
 <li><p><a class="reference internal" href="#psd-rms" id="id16">PSD RMS</a></p></li>
 </ul>
 </nav>
-<section id="global">
-<span id="global-params"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Global</a><a class="headerlink" href="#global" title="Link to this heading"></a></h2>
+<section id="global-parameters">
+<span id="global-params"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Global Parameters</a><a class="headerlink" href="#global-parameters" title="Link to this heading"></a></h2>
 <p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">global</span></code></p>
 <dl class="std confval" id="param-global-response-path">
 <dt class="sig sig-object std" id="confval-global.response_path">
@@ -218,7 +218,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-global.hpc">
 <span class="sig-name descname"><span class="pre">global.hpc</span></span><a class="headerlink" href="#confval-global.hpc" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Y: workers do not create the jobs of the next step; run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new_jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> between steps (<code class="docutils literal notranslate"><span class="pre">run_workflow</span> <span class="pre">--hpc</span></code> does it). For schedulers that run each step as a separate job.</p>
+<p>Y: workers do not create the jobs of the next step; run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> between steps (<code class="docutils literal notranslate"><span class="pre">run-workflow</span> <span class="pre">--hpc</span></code> does it). For schedulers that run each step as a separate job.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-global-output-folder">
@@ -555,8 +555,8 @@ Grouped by workflow category in pipeline order.</p>
 </dd></dl>
 
 </section>
-<section id="moving-stack">
-<span id="stack-params"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">Moving Stack</a><a class="headerlink" href="#moving-stack" title="Link to this heading"></a></h2>
+<section id="moving-stacks">
+<span id="stack-params"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">Moving Stacks</a><a class="headerlink" href="#moving-stacks" title="Link to this heading"></a></h2>
 <p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">stack</span></code></p>
 <dl class="std confval" id="param-stack-stack-method">
 <dt class="sig sig-object std" id="confval-stack.stack_method">
@@ -635,8 +635,8 @@ Grouped by workflow category in pipeline order.</p>
 </dd></dl>
 
 </section>
-<section id="reference-stack">
-<span id="refstack-params"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Reference Stack</a><a class="headerlink" href="#reference-stack" title="Link to this heading"></a></h2>
+<section id="reference-stacks">
+<span id="refstack-params"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Reference Stacks</a><a class="headerlink" href="#reference-stacks" title="Link to this heading"></a></h2>
 <p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">refstack</span></code></p>
 <dl class="std confval" id="param-refstack-ref-begin">
 <dt class="sig sig-object std" id="confval-refstack.ref_begin">
@@ -889,14 +889,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_cc_value">
 <span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_cc_value</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_cc_value" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">m</span></code> · one of <code class="docutils literal notranslate"><span class="pre">m/m0</span></code></p>
-<p>dv/v column to use for CC (inter-station) pairs. m=free-intercept slope; m0=forced-through-zero slope.</p>
-</dd></dl>
-
-<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-cc-error">
-<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_cc_error">
-<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_cc_error</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_cc_error" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">em</span></code> · one of <code class="docutils literal notranslate"><span class="pre">em/em0</span></code></p>
-<p>Error column for CC pairs. Must match dvv_cc_value: em for m; em0 for m0.</p>
+<p>dv/v column to use for CC (inter-station) pairs. m=free-intercept slope; m0=forced-through-zero slope. The error column follows (em or em0).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dvv-dvv-sc-value">
@@ -906,25 +899,11 @@ Grouped by workflow category in pipeline order.</p>
 <p>dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected.</p>
 </dd></dl>
 
-<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-sc-error">
-<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_sc_error">
-<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_sc_error</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_sc_error" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">em0</span></code> · one of <code class="docutils literal notranslate"><span class="pre">em/em0</span></code></p>
-<p>Error column for SC (cross-component, same station) pairs: em for m, em0 for m0.</p>
-</dd></dl>
-
 <dl class="std confval" id="param-mwcs-dtt-dvv-dvv-ac-value">
 <dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_ac_value">
 <span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_ac_value</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_ac_value" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">m0</span></code> · one of <code class="docutils literal notranslate"><span class="pre">m/m0</span></code></p>
 <p>dv/v column for AC (autocorrelation) pairs. m0 recommended: no clock error expected.</p>
-</dd></dl>
-
-<dl class="std confval" id="param-mwcs-dtt-dvv-dvv-ac-error">
-<dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_ac_error">
-<span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_ac_error</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_ac_error" title="Link to this definition"></a></dt>
-<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">em0</span></code> · one of <code class="docutils literal notranslate"><span class="pre">em/em0</span></code></p>
-<p>Error column for AC (autocorrelation) pairs: em for m, em0 for m0.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dvv-dvv-quality-min">
@@ -1154,8 +1133,8 @@ Grouped by workflow category in pipeline order.</p>
 </dd></dl>
 
 </section>
-<section id="wavelet-coherence">
-<span id="wavelet-params"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Wavelet Coherence</a><a class="headerlink" href="#wavelet-coherence" title="Link to this heading"></a></h2>
+<section id="wavelet">
+<span id="wavelet-params"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Wavelet</a><a class="headerlink" href="#wavelet" title="Link to this heading"></a></h2>
 <p>Configuration set category: <code class="docutils literal notranslate"><span class="pre">wavelet</span></code></p>
 <dl class="std confval" id="param-wavelet-wct-freqmin">
 <dt class="sig sig-object std" id="confval-wavelet.wct_freqmin">
@@ -1522,7 +1501,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

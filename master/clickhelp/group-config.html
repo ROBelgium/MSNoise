@@ -164,22 +164,18 @@ invoked subcommands.</p>
 <li><p><a class="reference internal" href="#msnoise-config-create-all-sets" id="id4">msnoise config create-all-sets</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-config-create-set" id="id5">msnoise config create-set</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-config-create-workflow-links" id="id6">msnoise config create-workflow-links</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-create-workflow-step" id="id7">msnoise config create-workflow-step</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-create-workflow-steps-from-configs" id="id8">msnoise config create-workflow-steps-from-configs</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-delete-set" id="id9">msnoise config delete-set</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-explain" id="id10">msnoise config explain</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-get" id="id11">msnoise config get</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-link" id="id12">msnoise config link</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-links" id="id13">msnoise config links</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-list" id="id14">msnoise config list</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-list-sets" id="id15">msnoise config list-sets</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-list-workflow-steps" id="id16">msnoise config list-workflow-steps</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-remove-band" id="id17">msnoise config remove-band</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-reset" id="id18">msnoise config reset</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-set" id="id19">msnoise config set</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-show-set" id="id20">msnoise config show-set</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-show-workflow-graph" id="id21">msnoise config show-workflow-graph</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-config-sync" id="id22">msnoise config sync</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-delete-set" id="id7">msnoise config delete-set</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-explain" id="id8">msnoise config explain</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-get" id="id9">msnoise config get</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-link" id="id10">msnoise config link</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-links" id="id11">msnoise config links</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-list" id="id12">msnoise config list</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-list-sets" id="id13">msnoise config list-sets</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-list-workflow-steps" id="id14">msnoise config list-workflow-steps</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-remove-band" id="id15">msnoise config remove-band</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-reset" id="id16">msnoise config reset</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-set" id="id17">msnoise config set</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-config-show-workflow-graph" id="id18">msnoise config show-workflow-graph</a></p></li>
 </ul>
 </nav>
 <section id="msnoise-config-add-band">
@@ -193,7 +189,7 @@ Usage: msnoise config add-band [OPTIONS] FREQMIN FREQMAX
   Copies filter_N and everything downstream of it (stack, reference, MWCS,
   stretching, wavelet, dv/v) with the band set to FREQMIN–FREQMAX, so each
   band has its own dv/v parameters. Then recompute the cross-correlations:
-  msnoise reset cc -a -d &amp;&amp; msnoise utils run_workflow
+  msnoise reset cc -a -d &amp;&amp; msnoise utils run-workflow
 
 Options:
   --from-filter INTEGER  Filter set whose branch is copied.  [default: 1]
@@ -306,38 +302,8 @@ Options:
 </pre></div>
 </div>
 </section>
-<section id="msnoise-config-create-workflow-step">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise config create-workflow-step</a><a class="headerlink" href="#msnoise-config-create-workflow-step" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config create-workflow-step --help
-
-Usage: msnoise config create-workflow-step [OPTIONS]
-
-  Create a new workflow step interactively
-
-Options:
-  --help  Show this message and exit.
-</pre></div>
-</div>
-</section>
-<section id="msnoise-config-create-workflow-steps-from-configs">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise config create-workflow-steps-from-configs</a><a class="headerlink" href="#msnoise-config-create-workflow-steps-from-configs" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config create-workflow-steps-from-configs --help
-
-Usage: msnoise config create-workflow-steps-from-configs [OPTIONS]
-
-  Create workflow steps automatically from all existing config sets.
-
-  This command scans all configuration sets in the database and creates
-  corresponding workflow steps, sorted by natural workflow order.
-
-Options:
-  -v, --verbose  Show detailed output
-  --help         Show this message and exit.
-</pre></div>
-</div>
-</section>
 <section id="msnoise-config-delete-set">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise config delete-set</a><a class="headerlink" href="#msnoise-config-delete-set" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise config delete-set</a><a class="headerlink" href="#msnoise-config-delete-set" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config delete-set --help
 
 Usage: msnoise config delete-set [OPTIONS] SET_NAME SET_NUMBER
@@ -358,7 +324,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-explain">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">msnoise config explain</a><a class="headerlink" href="#msnoise-config-explain" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise config explain</a><a class="headerlink" href="#msnoise-config-explain" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config explain --help
 
 Usage: msnoise config explain [OPTIONS] NAME
@@ -374,7 +340,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-get">
-<h2><a class="toc-backref" href="#id11" role="doc-backlink">msnoise config get</a><a class="headerlink" href="#msnoise-config-get" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise config get</a><a class="headerlink" href="#msnoise-config-get" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config get --help
 
 Usage: msnoise config get [OPTIONS] KEY
@@ -397,7 +363,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-link">
-<h2><a class="toc-backref" href="#id12" role="doc-backlink">msnoise config link</a><a class="headerlink" href="#msnoise-config-link" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">msnoise config link</a><a class="headerlink" href="#msnoise-config-link" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config link --help
 
 Usage: msnoise config link [OPTIONS] [FROM_STEP] [TO_STEP]
@@ -420,7 +386,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-links">
-<h2><a class="toc-backref" href="#id13" role="doc-backlink">msnoise config links</a><a class="headerlink" href="#msnoise-config-links" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">msnoise config links</a><a class="headerlink" href="#msnoise-config-links" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config links --help
 
 Usage: msnoise config links [OPTIONS]
@@ -433,7 +399,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-list">
-<h2><a class="toc-backref" href="#id14" role="doc-backlink">msnoise config list</a><a class="headerlink" href="#msnoise-config-list" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">msnoise config list</a><a class="headerlink" href="#msnoise-config-list" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config list --help
 
 Usage: msnoise config list [OPTIONS] [CATEGORY[.N]]
@@ -455,7 +421,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-list-sets">
-<h2><a class="toc-backref" href="#id15" role="doc-backlink">msnoise config list-sets</a><a class="headerlink" href="#msnoise-config-list-sets" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id13" role="doc-backlink">msnoise config list-sets</a><a class="headerlink" href="#msnoise-config-list-sets" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config list-sets --help
 
 Usage: msnoise config list-sets [OPTIONS]
@@ -469,7 +435,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-list-workflow-steps">
-<h2><a class="toc-backref" href="#id16" role="doc-backlink">msnoise config list-workflow-steps</a><a class="headerlink" href="#msnoise-config-list-workflow-steps" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">msnoise config list-workflow-steps</a><a class="headerlink" href="#msnoise-config-list-workflow-steps" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config list-workflow-steps --help
 
 Usage: msnoise config list-workflow-steps [OPTIONS]
@@ -482,7 +448,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-remove-band">
-<h2><a class="toc-backref" href="#id17" role="doc-backlink">msnoise config remove-band</a><a class="headerlink" href="#msnoise-config-remove-band" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">msnoise config remove-band</a><a class="headerlink" href="#msnoise-config-remove-band" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config remove-band --help
 
 Usage: msnoise config remove-band [OPTIONS] FILTER_NUMBER
@@ -500,7 +466,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-reset">
-<h2><a class="toc-backref" href="#id18" role="doc-backlink">msnoise config reset</a><a class="headerlink" href="#msnoise-config-reset" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">msnoise config reset</a><a class="headerlink" href="#msnoise-config-reset" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config reset --help
 
 Usage: msnoise config reset [OPTIONS] KEY
@@ -519,7 +485,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-config-set">
-<h2><a class="toc-backref" href="#id19" role="doc-backlink">msnoise config set</a><a class="headerlink" href="#msnoise-config-set" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id17" role="doc-backlink">msnoise config set</a><a class="headerlink" href="#msnoise-config-set" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config set --help
 
 Usage: msnoise config set [OPTIONS] KEY VALUE
@@ -545,42 +511,13 @@ Options:
 </pre></div>
 </div>
 </section>
-<section id="msnoise-config-show-set">
-<h2><a class="toc-backref" href="#id20" role="doc-backlink">msnoise config show-set</a><a class="headerlink" href="#msnoise-config-show-set" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config show-set --help
-
-Usage: msnoise config show-set [OPTIONS] SET_NAME SET_NUMBER
-
-  Show details of a configuration set.
-
-  SET_NAME: The category name (e.g., mwcs, mwcs_dtt) SET_NUMBER: The set
-  number to show
-
-Options:
-  --help  Show this message and exit.
-</pre></div>
-</div>
-</section>
 <section id="msnoise-config-show-workflow-graph">
-<h2><a class="toc-backref" href="#id21" role="doc-backlink">msnoise config show-workflow-graph</a><a class="headerlink" href="#msnoise-config-show-workflow-graph" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id18" role="doc-backlink">msnoise config show-workflow-graph</a><a class="headerlink" href="#msnoise-config-show-workflow-graph" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config show-workflow-graph --help
 
 Usage: msnoise config show-workflow-graph [OPTIONS]
 
   Show the workflow graph (steps, links, scopes)
-
-Options:
-  --help  Show this message and exit.
-</pre></div>
-</div>
-</section>
-<section id="msnoise-config-sync">
-<h2><a class="toc-backref" href="#id22" role="doc-backlink">msnoise config sync</a><a class="headerlink" href="#msnoise-config-sync" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise config sync --help
-
-Usage: msnoise config sync [OPTIONS]
-
-  Synchronise station metadata from inventory/dataless.
 
 Options:
   --help  Show this message and exit.
@@ -601,7 +538,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

@@ -155,7 +155,7 @@ Inter-station: Shapiro and Campillo<a class="footnote-reference brackets" href="
 phase cross-correlation (PCC2), which is less sensitive to transients.</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>compute_cc<span class="w">               </span><span class="c1"># msnoise -t 4 cc compute_cc: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>compute-cc<span class="w">               </span><span class="c1"># msnoise -t 4 cc compute-cc: 4 workers</span>
 </pre></div>
 </div>
 <p>One job per day (all pairs of that day). Done jobs create the <code class="docutils literal notranslate"><span class="pre">stack</span></code>
@@ -322,13 +322,16 @@ reads these.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">ccftime</span> <span class="pre">STA1</span> <span class="pre">STA2</span></code>, <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span>
 <span class="pre">STA1</span> <span class="pre">STA2</span></code> (after the stack step): the CCFs against time
 (<a class="reference internal" href="005b_plot_ccftime.html#module-msnoise.plots.ccftime" title="msnoise.plots.ccftime"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.ccftime</span></code></a>, <a class="reference internal" href="005b_plot_ccftime.html#module-msnoise.plots.interferogram" title="msnoise.plots.interferogram"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.interferogram</span></code></a>).</p></li>
-<li><p>Benchmark on a known Green’s function: <a class="reference internal" href="../notebooks/nb_unit_02_cross_correlation.html"><span class="doc">Unit 02: cross-correlation of known records</span></a>.</p></li>
+<li><p>Benchmark on a known Green’s function: <a class="reference internal" href="../notebooks/nb_unit_02_cross_correlation.html"><span class="doc">Benchmark 02: cross-correlation of known records</span></a>.</p></li>
+<li><p>Tutorials on real records: normalisation and whitening
+(<a class="reference internal" href="../notebooks/nb_tutorial_preprocessing.html"><span class="doc">Tutorial 1: from noise records to a correlation function</span></a>), CC against PCC
+(<a class="reference internal" href="../notebooks/nb_tutorial_cc_pcc.html"><span class="doc">Tutorial 3: classical correlation (CC) against phase correlation (PCC)</span></a>).</p></li>
 </ul>
 <figure class="align-default" id="id22">
 <a class="reference internal image-reference" href="../_images/unit_02_ccf_vs_truth.png"><img alt="Four panels, one per cc set-up, each with the CCF of S1:S2 in red over the true Green's function in grey; the panel without normalisation does not match the truth." src="../_images/unit_02_ccf_vs_truth.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">What the benchmark shows (Unit 02): the CCF of a station pair 20 km apart
+<p><span class="caption-text">What the benchmark shows (Benchmark 02): the CCF of a station pair 20 km apart
 (red) against the Green’s function the records were built from (grey), for
 four set-ups. Correlation with the truth: 0.825 with the defaults, 0.017
 without temporal normalisation, 0.892 with one-bit normalisation, 0.832
@@ -339,8 +342,8 @@ with PCC.</span><a class="headerlink" href="#id22" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id23">
-<div class="graphviz"><object data="../_images/graphviz-cdc6a78d1ddf2150b35daad31d3d607e51306b46.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Winsorize (winsorizing, unless clip_after_whiten), taper, FFT; Spectra for PSD whitening (whitening_type), shared between components (whitening_psd_share); each filter; List the pairs: inter-station (CC), single-station cross-component (SC), autocorrelation (AC); Band-pass copy of the data; AC pairs?; Autocorrelations: band-passed, never whitened; CC or PCC (cc_type_single_station_AC); each group of inter-station pairs (whitening = C: same and cross components apart); cc_type = CC (else PCC)?; FFT of the raw data (to be whitened) or of the band-passed copy; whiten this group (whitening = A, or C and different components)?; Whiten in the filter band (whitening_type: B, PSD or HANN); clip_after_whiten?; Winsorize the whitened traces, band-limit again; Correlate in the frequency domain, normalise (cc_normalisation) (myCorr2); Phase cross-correlation of the band-passed data, whitened if asked (pcc_xcorr); SC pairs?; Same-station cross-components: as inter-station, CC or PCC (cc_type_single_station_SC); keep_all?; Write every window's CCF; keep_days?; Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-05be72c90e885f28d1ea0f27abfabd28a89d47a3.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Winsorize (winsorizing, unless clip_after_whiten), taper, FFT; Spectra for PSD whitening (whitening_type), shared between components (whitening_psd_share); each filter; List the pairs: inter-station (CC), single-station cross-component (SC), autocorrelation (AC); Band-pass copy of the data; each group of pairs (inter-station, by whitening; autocorrelations, never whitened; same-station cross-components); Correlate: CC (FFT, whiten, clip and band-limit again, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF; keep_days?; Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id23" title="Link to this image"></a></p>
@@ -438,9 +441,13 @@ about a quarter of the power into odd harmonics outside the band).</p>
 <td><p>normalise (broadband), band-pass, whiten if asked, PCC</p></td>
 <td><p>band-pass, whiten if asked, normalise, PCC</p></td>
 </tr>
-<tr class="row-even"><td><p>AC (never whitened)</p></td>
-<td><p>normalise (broadband), band-pass, CC or PCC</p></td>
-<td><p>band-pass, normalise, CC or PCC</p></td>
+<tr class="row-even"><td><p>AC, <code class="docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code> CC (never whitened)</p></td>
+<td><p>normalise (broadband), band-pass, correlate</p></td>
+<td><p>band-pass, normalise, band-limit, correlate</p></td>
+</tr>
+<tr class="row-odd"><td><p>AC, PCC</p></td>
+<td><p>normalise (broadband), band-pass, PCC</p></td>
+<td><p>band-pass, normalise, PCC</p></td>
 </tr>
 </tbody>
 </table>
@@ -550,14 +557,14 @@ that does not come from the medium:</p>
 <li><p>the source spectrum: noise with a narrow peak gives a stable coda too,
 and a shift of that peak looks like a dv/v.</p></li>
 </ul>
-<p><a class="reference internal" href="../notebooks/nb_unit_11_autocorrelation.html"><span class="doc">Unit 11 · Autocorrelations — CC or PCC, and the noise floor</span></a> shows both.</p>
+<p><a class="reference internal" href="../notebooks/nb_unit_11_autocorrelation.html"><span class="doc">Benchmark 11: autocorrelations, CC or PCC, and the noise floor</span></a> shows both.</p>
 <figure class="align-default" id="id24">
 <a class="reference internal image-reference" href="../_images/unit_11_ac_ringing.png"><img alt="Autocorrelations of two independent days of noise. With an order-8 filter the two days share wiggles up to 8 s of lag; with order 4 they do not." src="../_images/unit_11_ac_ringing.png" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Autocorrelations of two independent days of white noise, band-passed
 0.5 to 2 Hz. Order 8 (left): the days share a coda, X = 0.47. Order 4
-(right): X = 0.06 (Unit 11).</span><a class="headerlink" href="#id24" title="Link to this image"></a></p>
+(right): X = 0.06 (Benchmark 11).</span><a class="headerlink" href="#id24" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>To keep the relative amplitudes of the Z, E, N autocorrelations (e.g. for
@@ -646,7 +653,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

@@ -154,17 +154,17 @@
 <nav class="contents local" id="commands">
 <p class="topic-title">Commands</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#msnoise-qc-compute-psd" id="id1">msnoise qc compute_psd</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-qc-compute-psd-rms" id="id2">msnoise qc compute_psd_rms</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-qc-plot-psd" id="id3">msnoise qc plot_psd</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-qc-plot-psd-rms" id="id4">msnoise qc plot_psd_rms</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-qc-compute-psd" id="id1">msnoise qc compute-psd</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-qc-compute-psd-rms" id="id2">msnoise qc compute-psd-rms</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-qc-plot-psd" id="id3">msnoise qc plot-psd</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-qc-plot-psd-rms" id="id4">msnoise qc plot-psd-rms</a></p></li>
 </ul>
 </nav>
 <section id="msnoise-qc-compute-psd">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise qc compute_psd</a><a class="headerlink" href="#msnoise-qc-compute-psd" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc compute_psd --help
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise qc compute-psd</a><a class="headerlink" href="#msnoise-qc-compute-psd" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc compute-psd --help
 
-Usage: msnoise qc compute_psd [OPTIONS]
+Usage: msnoise qc compute-psd [OPTIONS]
 
   Compute the PSD jobs (psd_N), saved as NetCDF files.
 
@@ -182,10 +182,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-qc-compute-psd-rms">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise qc compute_psd_rms</a><a class="headerlink" href="#msnoise-qc-compute-psd-rms" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc compute_psd_rms --help
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise qc compute-psd-rms</a><a class="headerlink" href="#msnoise-qc-compute-psd-rms" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc compute-psd-rms --help
 
-Usage: msnoise qc compute_psd_rms [OPTIONS]
+Usage: msnoise qc compute-psd-rms [OPTIONS]
 
   Compute the RMS in frequency bands from the PSDs (psd_rms_N).
 
@@ -198,10 +198,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-qc-plot-psd">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise qc plot_psd</a><a class="headerlink" href="#msnoise-qc-plot-psd" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot_psd --help
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise qc plot-psd</a><a class="headerlink" href="#msnoise-qc-plot-psd" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot-psd --help
 
-Usage: msnoise qc plot_psd [OPTIONS] SEED_ID
+Usage: msnoise qc plot-psd [OPTIONS] SEED_ID
 
   Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN) from
   the psd_N NetCDF outputs.
@@ -217,10 +217,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-qc-plot-psd-rms">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise qc plot_psd_rms</a><a class="headerlink" href="#msnoise-qc-plot-psd-rms" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot_psd_rms --help
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise qc plot-psd-rms</a><a class="headerlink" href="#msnoise-qc-plot-psd-rms" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot-psd-rms --help
 
-Usage: msnoise qc plot_psd_rms [OPTIONS] [SEED_ID...]
+Usage: msnoise qc plot-psd-rms [OPTIONS] [SEED_ID...]
 
   Plot PSD-RMS results: time-series, clock plots, hour-maps, grid-maps.
 
@@ -228,16 +228,16 @@ Usage: msnoise qc plot_psd_rms [OPTIONS] [SEED_ID...]
   omitted, all stations found on disk for the given psd/psd_rms lineage are
   plotted.  Uses MSNoiseResult for lineage-correct path resolution.
 
-      msnoise qc plot_psd_rms BE.UCC..HHZ
-      msnoise qc plot_psd_rms                           # all stations
-      msnoise qc plot_psd_rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
-      msnoise qc plot_psd_rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
-      msnoise qc plot_psd_rms BE.UCC..HHZ --type all --outfile noise.pdf
-      msnoise qc plot_psd_rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
-      msnoise qc plot_psd_rms BE.UCC..HHZ --day-start 8 --day-end 20
-      msnoise qc plot_psd_rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
-      msnoise qc plot_psd_rms BE.UCC..HHZ --resample-freq 1h --agg-func median
-      msnoise qc plot_psd_rms BE.UCC..HHZ -R 15min -A max
+      msnoise qc plot-psd-rms BE.UCC..HHZ
+      msnoise qc plot-psd-rms                           # all stations
+      msnoise qc plot-psd-rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
+      msnoise qc plot-psd-rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
+      msnoise qc plot-psd-rms BE.UCC..HHZ --type all --outfile noise.pdf
+      msnoise qc plot-psd-rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
+      msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 8 --day-end 20
+      msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
+      msnoise qc plot-psd-rms BE.UCC..HHZ --resample-freq 1h --agg-func median
+      msnoise qc plot-psd-rms BE.UCC..HHZ -R 15min -A max
 
 Options:
   --psd-id INTEGER                Config-set number for the psd step (matches
@@ -263,16 +263,16 @@ Options:
                                   (clockplot, dailyplot)
   -a, --annotate TEXT             Event annotations as DATE=LABEL,DATE=LABEL
   -R, --resample-freq TEXT        Pandas offset string for time-bin resampling
-                                  (e.g. "15min", "1h", "2h").  Default: 30min
-                                  [default: 30min]
+                                  (e.g. "1h", "2h"); auto = the PSD segment
+                                  step, never finer  [default: auto]
   -A, --agg-func TEXT             Aggregation method for each resampled bin:
                                   mean, median, max, min, std, sum, or any
                                   pandas agg string.  Default: mean  [default:
                                   mean]
-  -o, --outfile TEXT              Base filename for saved figure(s). Type
-                                  suffix is appended.
-  --no-show                       Do not call plt.show() (useful in non-
-                                  interactive environments)
+  -o, --outfile TEXT              File name of the figure; with -t all, the
+                                  plot type is appended to each.
+  --show / --no-show              Open the figure in a window.  [default:
+                                  show]
   --help                          Show this message and exit.
 </pre></div>
 </div>
@@ -291,7 +291,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

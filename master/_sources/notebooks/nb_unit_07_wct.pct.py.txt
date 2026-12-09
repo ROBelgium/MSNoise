@@ -13,15 +13,15 @@
 # ---
 
 # %% [markdown]
-"""
-# Unit 07: wavelet coherence (WCT), dv/v per frequency
+r"""
+# Benchmark 07: wavelet coherence (WCT), dv/v per frequency
 
 **Steps:** `wavelet` (cross-wavelet transform) → `wavelet_dtt` (dt/t per
 frequency; fused into `wavelet` by default). **Functions used:**
 `msnoise.core.signal.xwt` and `msnoise.core.compute.compute_wct_dtt_batch`
 (which calls `compute_wct_dtt`), as in the steps.
 
-## What the unit does
+## What the step does
 
 1. Continuous wavelet transforms of the reference and the current CCF
    (Morlet), their cross-spectrum $W_{xy}(f, t)$ and the coherence
@@ -78,7 +78,7 @@ def dvv_per_freq(ref, cur, params=pdt, dist=distance):
 
 
 # %% [markdown]
-"""
+r"""
 ## Run: coherence, delays, lag window per frequency
 """
 
@@ -104,7 +104,7 @@ fig.colorbar(im2, ax=ax[1])
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 The delays grow linearly with lag, with the opposite sign on the two sides
 (blue at positive lags: earlier arrivals). Only the part between the white
 lines is used (solid: one period after `lag0`; dashed: `wct_codacycles`
@@ -125,7 +125,7 @@ print(f"band mean dv/v = {np.nanmean(dvv_f):+.4f} %, median {np.nanmedian(dvv_f)
       f" (truth {dvv_true:+.4f} %)")
 
 # %% [markdown]
-"""
+r"""
 The error bars are the errors of one realisation, corrected for the
 correlation of the WCT samples along lag. The wiggles across frequency are
 the noise: neighbouring frequencies share it, hence the smooth curve, and
@@ -135,8 +135,8 @@ $\sqrt{N_f}$, $N_f = \ln(f_{max}/f_{min})/0.46$ independent frequencies.
 """
 
 # %% [markdown]
-"""
-## Parameter sweep 1 — noise
+r"""
+## Parameter sweep 1: noise
 """
 
 # %%
@@ -150,12 +150,12 @@ for snr in (np.inf, 4, 2, 1):
     print(f"SNR {snr:>4}: slope {r['slope']:.2f}   RMS {r['rms']:.3f} %")
 
 # %% [markdown]
-"""
-Like MWCS (Unit 05), the phase of noisy points scatters and the regression is
+r"""
+Like MWCS (Benchmark 05), the phase of noisy points scatters and the regression is
 pulled towards zero as the SNR drops, less strongly when the coherence
 threshold (`wct_mincoh`) removes them.
 
-## Parameter sweep 2 — coda length and time smoothing
+## Parameter sweep 2: coda length and time smoothing
 """
 
 # %%
@@ -172,7 +172,7 @@ for cycles in (3, 5, 10):
 pw.wct_nt = defaults("wavelet").wct_nt
 
 # %% [markdown]
-"""
+r"""
 More cycles use more of the coda as long as it has energy. Time smoothing
 (`wct_nt`) trades bias for scatter: it mixes the delays of neighbouring lags
 (noise-free, `wct_nt = 5` reads ~5 % low on this waveform; ~20 % in an
@@ -181,7 +181,7 @@ this number of realisations, differences smaller than the RMS are not
 significant: run more realisations, with your band and lag window, before
 changing the default (0.25).
 
-## Parameter sweep 3 — frequencies per octave and scale smoothing
+## Parameter sweep 3: frequencies per octave and scale smoothing
 
 The grid samples a continuous transform. With the smoothing in octaves, the
 band dv/v should not depend on the number of frequencies per octave; the
@@ -207,7 +207,7 @@ pw.wct_vpo = defaults("wavelet").wct_vpo
 pw.wct_ns_octaves = defaults("wavelet").wct_ns_octaves
 
 # %% [markdown]
-"""
+r"""
 Slope and RMS do not change with `wct_vpo` (beyond the noise): the band holds
 about $\ln(f_{max}/f_{min})/0.46$ independent frequencies whatever the grid,
 and more points per octave only cost time and storage. A wider scale
@@ -217,7 +217,7 @@ and its band average weighted the high frequencies (more points per octave
 there), which lowered the scatter at high SNR; on a log grid every octave
 counts the same.
 
-## Parameter sweep 4 — dv/v that changes with frequency, and phase wrap
+## Parameter sweep 4: dv/v that changes with frequency, and phase wrap
 
 The reference is split below and above 0.4 Hz and the two parts are
 stretched by different amounts. The WCT separates them, smeared over about
@@ -241,7 +241,7 @@ ax.legend()
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 The delay is a phase: it is unambiguous only while
 $|\delta t| = |dv/v|\, t < 1/(2f)$. At 1 Hz and 20 s of lag that is
 2.5 %; at 8 Hz and 15 s, 0.4 %. Beyond, the delays wrap and a straight-line
@@ -270,7 +270,7 @@ ax.legend()
 fig.tight_layout()
 
 # %% [markdown]
-"""
+r"""
 With a straight-line fit, `msnoise config check` reports the largest
 measurable dv/v of a `wavelet_dtt` lag window (code `wavelet_dtt.wrap`).
 

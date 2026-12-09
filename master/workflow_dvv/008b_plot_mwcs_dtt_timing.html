@@ -157,16 +157,16 @@
 lines of <a class="reference internal" href="008_compute_dtt.html#step-mwcs-dtt"><span class="std std-ref">MWCS dt/t: dv/v from the MWCS delays</span></a> (<code class="docutils literal notranslate"><span class="pre">m</span></code>: free intercept, <code class="docutils literal notranslate"><span class="pre">m0</span></code>: through the
 origin). The slope is dt/t = −dv/v; a large intercept points to a clock
 error.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>plot<span class="w"> </span>mwcs_dtt_day<span class="w"> </span>BE.UCC.--<span class="w"> </span>BE.MEM.--<span class="w"> </span><span class="m">2023</span>-06-15<span class="w"> </span>-f<span class="w"> </span><span class="m">1</span><span class="w"> </span>-w<span class="w"> </span><span class="m">1</span><span class="w"> </span>-d<span class="w"> </span><span class="m">1</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>plot<span class="w"> </span>mwcs-dtt-day<span class="w"> </span>BE.UCC.--<span class="w"> </span>BE.MEM.--<span class="w"> </span><span class="m">2023</span>-06-15<span class="w"> </span>-f<span class="w"> </span><span class="m">1</span><span class="w"> </span>-w<span class="w"> </span><span class="m">1</span><span class="w"> </span>-d<span class="w"> </span><span class="m">1</span>
 </pre></div>
 </div>
-<img alt="Example of msnoise cc dtt plot mwcs_dtt_day: MWCS delays against lag and the fitted line" src="../_images/dtt.png" />
+<img alt="Example of msnoise cc dtt plot mwcs-dtt-day: MWCS delays against lag and the fitted line" src="../_images/dtt.png" />
 <p>Data from <a class="reference internal" href="008_compute_dtt.html#step-mwcs-dtt"><span class="std std-ref">MWCS dt/t: dv/v from the MWCS delays</span></a>.</p>
 <section id="options">
 <h3>Options<a class="headerlink" href="#options" title="Link to this heading"></a></h3>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt plot mwcs_dtt_day --help
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt plot mwcs-dtt-day --help
 
-Usage: msnoise cc dtt plot mwcs_dtt_day [OPTIONS] STA1 STA2 DAY
+Usage: msnoise cc dtt plot mwcs-dtt-day [OPTIONS] STA1 STA2 DAY
 
   Plot dt against t (scatter + regression) for a single day. STA1, STA2:
   NET.STA.LOC. DAY: YYYY-MM-DD. Lineage: -p preprocess, -cc cc, -f filter, -m
@@ -177,13 +177,12 @@ Options:
   -cc, --ccid INTEGER          CC step ID
   -f, --filterid INTEGER       Filter ID
   -m, --stackid INTEGER        Stack step ID
-  -mi, --stackid_item INTEGER  Mov Stack item within that Stack step ID
+  -mi, --stackid-item INTEGER  Mov Stack item within that Stack step ID
   -rs, --refstackid INTEGER    REF Stack step ID
   -w, --mwcsid INTEGER         MWCS step set number
   -d, --dttid INTEGER          MWCS-DTT step set number
   -c, --comp TEXT              Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
-  --no-show                    Do not open a window (same as -s False).
-  -s, --show BOOLEAN           Show figure interactively? (or --no-show)
+  --show / --no-show           Open the figure in a window.  [default: show]
   -o, --outfile TEXT           Output filename (?=auto). Supports any
                                matplotlib format, e.g. ?.pdf for PDF with
                                automatic naming.
@@ -197,17 +196,17 @@ Options:
 <p>The MWCS dt/t of each pair and their network mean (<code class="docutils literal notranslate"><span class="pre">m</span></code> or <code class="docutils literal notranslate"><span class="pre">m0</span></code>,
 <code class="docutils literal notranslate"><span class="pre">--dttname</span></code>), before aggregation: find the pairs that disagree, highlight
 one with <code class="docutils literal notranslate"><span class="pre">--pair</span></code>.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>plot<span class="w"> </span>mwcs_dtt_timing
-msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>plot<span class="w"> </span>mwcs_dtt_timing<span class="w"> </span>-M<span class="w"> </span>m0<span class="w"> </span>-p<span class="w"> </span>BE.UCC.--:BE.MEM.--
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>plot<span class="w"> </span>mwcs-dtt-timing
+msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>plot<span class="w"> </span>mwcs-dtt-timing<span class="w"> </span>-M<span class="w"> </span>m0<span class="w"> </span>-p<span class="w"> </span>BE.UCC.--:BE.MEM.--
 </pre></div>
 </div>
 <img alt="Example dt/t timing plot: network mean and median dv/v from the MWCS dt/t of every pair" src="../_images/timing.png" />
 <p>Data from <a class="reference internal" href="008_compute_dtt.html#step-mwcs-dtt"><span class="std std-ref">MWCS dt/t: dv/v from the MWCS delays</span></a>.</p>
 <section id="id1">
 <h3>Options<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt plot mwcs_dtt_timing --help
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt plot mwcs-dtt-timing --help
 
-Usage: msnoise cc dtt plot mwcs_dtt_timing [OPTIONS]
+Usage: msnoise cc dtt plot mwcs-dtt-timing [OPTIONS]
 
   Plot the network-mean dt/t time series from MWCS-DTT results. Optionally
   highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC.
@@ -219,12 +218,11 @@ Options:
   -w, --mwcsid INTEGER       MWCS step set number
   -d, --dttid INTEGER        MWCS-DTT step set number
   -c, --comp TEXT            Components (ZZ, ZR,...). Defaults to ZZ
-  -m, --mov_stack INTEGER    Plot specific mov stack (1-based index, 0=all)
+  -m, --mov-stack INTEGER    Plot specific mov stack (1-based index, 0=all)
   -p, --pair TEXT            Highlight a specific pair
                              (NET.STA.LOC:NET.STA.LOC)
   -M, --dttname TEXT         DTT column: m (slope=dt/t) or m0 (zero-intercept)
-  --no-show                  Do not open a window (same as -s False).
-  -s, --show BOOLEAN         Show figure interactively? (or --no-show)
+  --show / --no-show         Open the figure in a window.  [default: show]
   -o, --outfile TEXT         Output filename (?=auto). Supports any matplotlib
                              format, e.g. ?.pdf for PDF with automatic naming.
   --help                     Show this message and exit.
@@ -246,7 +244,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

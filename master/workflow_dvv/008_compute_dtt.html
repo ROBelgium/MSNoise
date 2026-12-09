@@ -161,7 +161,7 @@ ambient noise by Brenguier <em>et al.</em><a class="footnote-reference brackets"
 <a class="reference internal" href="009_compute_dvv.html#step-dvv"><span class="std std-ref">dv/v aggregate step</span></a>.</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_mwcs_dtt<span class="w">      </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute-mwcs-dtt<span class="w">      </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
 </pre></div>
 </div>
 </section>
@@ -264,16 +264,16 @@ error through the origin) and <code class="docutils literal notranslate"><span c
 <section id="check">
 <h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs_dtt_day</span></code>: delays against lag and the fitted
-line for one day; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs_dtt_timing</span></code>: network-mean
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs-dtt-day</span></code>: delays against lag and the fitted
+line for one day; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs-dtt-timing</span></code>: network-mean
 dt/t against time (<a class="reference internal" href="008b_plot_mwcs_dtt_timing.html#module-msnoise.plots.timing" title="msnoise.plots.timing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.timing</span></code></a>).</p></li>
-<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05: MWCS and dt/t on a known delay</span></a>.</p></li>
+<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Benchmark 05: MWCS and dt/t on a known delay</span></a>.</p></li>
 </ul>
 <figure class="align-default" id="id10">
 <a class="reference internal image-reference" href="../_images/unit_05_dtt_fit.png"><img alt="Delay against lag: blue points used in the fit, grey points rejected, a red line with an intercept and an orange dashed line through the origin." src="../_images/unit_05_dtt_fit.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">What the benchmark shows (Unit 05): the windows used (blue) and
+<p><span class="caption-text">What the benchmark shows (Benchmark 05): the windows used (blue) and
 rejected (grey), and the two fits. Truth: dv/v = +0.2 %, clock error
 0.05 s. With an intercept: m = −0.00178 ± 0.00024 (dv/v = +0.18 %), a =
 0.052 ± 0.006 s. Through the origin: m0 = −0.00277 ± 0.00097.</span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
@@ -283,7 +283,7 @@ rejected (grey), and the two fits. Truth: dv/v = +0.2 %, clock error
 <a class="reference internal image-reference" href="../_images/unit_05_low_snr.png"><img alt="Recovered over true dv/v against SNR for four cases; three stay near 1, the MSNoise 1.x settings with an 80-second lag window fall to 0.58 at SNR 0.7." src="../_images/unit_05_low_snr.png" style="width: 75%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Recovered over true dv/v against the SNR in the lag window (Unit 05).
+<p><span class="caption-text">Recovered over true dv/v against the SNR in the lag window (Benchmark 05).
 The defaults stay between 0.89 and 1.03 down to SNR 0.7. The MSNoise 1.x
 settings with an 80-s lag window fall to 0.58: windows of pure noise pass
 the coherence threshold and pull the fit towards zero.</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
@@ -293,7 +293,7 @@ the coherence threshold and pull the fit towards zero.</span><a class="headerlin
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id12">
-<div class="graphviz"><object data="../_images/graphviz-86af472d8f01c4d3f415b4782c796fd83dc5aabb.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-9e3a3eb6904ec6fdd0771745c1b8817cf2986a48.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s06_compute_mwcs_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the MWCS delays (M, EM, MCOH); Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width; Keep windows inside it with coherence, error and |dt/t| within limits; weighted (robust) fits with and without intercept (mwcs_dtt_fit); Write m, em, a, ea, m0, em0, mcoh; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -533,7 +533,7 @@ make a valid day fail.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

@@ -164,7 +164,7 @@ coherence) and <a class="reference internal" href="010_compute_wct.html#module-m
 frequency).</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_mwcs<span class="w">          </span><span class="c1"># msnoise -t 4 cc dtt compute_mwcs: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute-mwcs<span class="w">          </span><span class="c1"># msnoise -t 4 cc dtt compute-mwcs: 4 workers</span>
 </pre></div>
 </div>
 <p>Jobs are created by the stack step (one per pair and day). Done jobs create
@@ -288,13 +288,13 @@ the mean reference). Noise-free synthetics then give the dv/v within
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs</span> <span class="pre">STA1</span> <span class="pre">STA2</span></code>: delay and coherence images (lag ×
 time). The delays should grow linearly with lag where the coherence is
 high (<a class="reference internal" href="007b_plot_mwcs.html#module-msnoise.plots.mwcs" title="msnoise.plots.mwcs"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.mwcs</span></code></a>).</p></li>
-<li><p>Benchmark on a known delay: <a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05: MWCS and dt/t on a known delay</span></a>.</p></li>
+<li><p>Benchmark on a known delay: <a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Benchmark 05: MWCS and dt/t on a known delay</span></a>.</p></li>
 </ul>
 <figure class="align-default" id="id6">
 <a class="reference internal image-reference" href="../_images/unit_05_mwcs_delays.png"><img alt="Top: MWCS delays against window centre, on a straight line in the green lag windows and scattered outside. Bottom: coherence per window, high in the lag windows, with the dtt_mincoh threshold." src="../_images/unit_05_mwcs_delays.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">What the benchmark shows (Unit 05): delay (top) and coherence (bottom)
+<p><span class="caption-text">What the benchmark shows (Benchmark 05): delay (top) and coherence (bottom)
 of each window for a known dv/v of +0.2 % and a clock error of 0.05 s. The
 delays follow the truth where the coda has energy; where it has decayed,
 the coherence drops and the delays scatter. The dt/t step keeps the
@@ -305,7 +305,7 @@ coherent windows inside the lag window (green).</span><a class="headerlink" href
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id7">
-<div class="graphviz"><object data="../_images/graphviz-b6e40f3d766bd6020b90be1bef58daba122be54a.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-01effa82de82d78c14666049540c8c0181b529ae.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the stacks of the batch's days; rolling reference?; Reference of each stack: mean of earlier stacks; stacks without one are dropped; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH and the coherencies; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -381,13 +381,21 @@ actual variance 1.04, 0.55–1.28; without <span class="math notranslate nohighl
 error was 3–4 times too small). <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> is the mean of <span class="math notranslate nohighlight">\(\gamma\)</span>
 in the band.</p>
 </li>
+<li><p><strong>Lag of each window.</strong> The delay of a window is that of the lags where
+its energy is, not of its centre (in a coda the energy is uneven): the
+lag stored for a window is its effective lag, the delay of the reference
+stretched by 0.01 % divided by 0.01 %. Fitted at the window centres, dt/t
+gave 0.94–0.99 of the dv/v (noise free, 12-s windows, coda decay 5–40 s);
+at the effective lags, 1.00. A window keeps its centre where the
+effective lag is outside 0.5–2 × the centre, within one window of zero
+lag, or would make the lags decrease.</p></li>
 </ol>
 <p>On a synthetic coda with noise (0.5–2 Hz, 6-s windows, 15–95 s lag window,
 150 noise realisations), the defaults recover 94 % of the dv/v at SNR 1 and
 82 % at SNR 0.5, against 68 % and 37 % with the MSNoise &lt; 2.0 settings
 (<code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span> <span class="pre">=</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">=</span> <span class="pre">unwrap</span></code>,
 <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a> = <code class="docutils literal notranslate"><span class="pre">ls</span></code>); see the sweep in
-<a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Unit 05: MWCS and dt/t on a known delay</span></a>.</p>
+<a class="reference internal" href="../notebooks/nb_unit_05_mwcs.html"><span class="doc">Benchmark 05: MWCS and dt/t on a known delay</span></a>.</p>
 <p>The band must hold at least two frequency bins of the padded window, else the
 step stops with an error; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns when a window is
 shorter than one period of <a class="reference internal" href="../config_reference.html#confval-mwcs.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code></a> (<code class="docutils literal notranslate"><span class="pre">mwcs.wlen</span></code>).
@@ -423,7 +431,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

@@ -212,7 +212,7 @@ misinterpretation.</p>
 <p><span class="caption-text">What a rolling reference (<code class="docutils literal notranslate"><span class="pre">-10</span></code>, <code class="docutils literal notranslate"><span class="pre">-6</span></code>) measures for a trend, a drop
 and a step with recovery (orange), against a fixed reference (blue) with
 <code class="docutils literal notranslate"><span class="pre">('5D','1D')</span></code> stacks. The cumulative sum of the measurements (red dashes)
-is wrong here; it is right only for <code class="docutils literal notranslate"><span class="pre">-1</span></code>, <code class="docutils literal notranslate"><span class="pre">-1</span></code> (Unit 09).</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+is wrong here; it is right only for <code class="docutils literal notranslate"><span class="pre">-1</span></code>, <code class="docutils literal notranslate"><span class="pre">-1</span></code> (Benchmark 09).</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -223,7 +223,7 @@ several references, by least squares with a constraint on the constant
 (Sens-Schönfelder et al. 2014; Brenguier et al. 2014). The derivation below
 is written for the MSNoise rolling reference and checked on synthetic series
 in
-<a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Unit 09: rolling references, what they measure</span></a> and <code class="docutils literal notranslate"><span class="pre">tests/test_dvv_reconstruct.py</span></code>.
+<a class="reference internal" href="../notebooks/nb_unit_09_rolling_reference.html"><span class="doc">Benchmark 09: rolling references, what they measure</span></a> and <code class="docutils literal notranslate"><span class="pre">tests/test_dvv_reconstruct.py</span></code>.
 The regularised least squares is standard (Tikhonov).</p>
 <p><span class="math notranslate nohighlight">\(\mathbf I - \mathbf K_{ref}\)</span> is lower triangular with a unit diagonal,
 so a complete, noise-free series is inverted exactly by forward substitution
@@ -270,7 +270,7 @@ window (<code class="docutils literal notranslate"><span class="pre">-1</span></
 <figcaption>
 <p><span class="caption-text">Reconstruction of noisy measurements (σ = 0.02 %, 4 rejected rows) with
 <span class="math notranslate nohighlight">\(\lambda\)</span> = 0.01, 3 and 100, against the fixed-reference curve (blue).
-Grey: ±1 error for <span class="math notranslate nohighlight">\(\lambda\)</span> = 0.01 (Unit 09).</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+Grey: ±1 error for <span class="math notranslate nohighlight">\(\lambda\)</span> = 0.01 (Benchmark 09).</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -296,7 +296,7 @@ taken as measurements.</p></li>
 <li><p>Data added or recomputed later (a late station day, a re-run of the
 preprocessing) change the reference of the rows after it. When the stack
 of that day is done, the dv/v rows that use it in their reference are
-queued again (<code class="docutils literal notranslate"><span class="pre">new_jobs</span></code>, or inline with <code class="docutils literal notranslate"><span class="pre">hpc=N</span></code>): the next
+queued again (<code class="docutils literal notranslate"><span class="pre">new-jobs</span></code>, or inline with <code class="docutils literal notranslate"><span class="pre">hpc=N</span></code>): the next
 <code class="docutils literal notranslate"><span class="pre">|ref_begin|</span></code> windows of stacks (window offsets count rows, so across
 gaps), or the next <code class="docutils literal notranslate"><span class="pre">|ref_begin|</span></code> days (time spans), with one day of
 margin. Their dt/t and dv/v follow. To redo a longer range by hand:
@@ -464,7 +464,7 @@ end day included in full.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

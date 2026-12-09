@@ -14,8 +14,8 @@ Grouped by workflow category in pipeline order.
 
 .. _global_params:
 
-Global
-------
+Global Parameters
+-----------------
 
 Configuration set category: ``global``
 
@@ -65,7 +65,7 @@ Configuration set category: ``global``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Y: workers do not create the jobs of the next step; run ``msnoise new_jobs --after <category>`` between steps (``run_workflow --hpc`` does it). For schedulers that run each step as a separate job.
+   Y: workers do not create the jobs of the next step; run ``msnoise new-jobs --after <category>`` between steps (``run-workflow --hpc`` does it). For schedulers that run each step as a separate job.
 
 .. _param-global-output_folder:
 
@@ -472,8 +472,8 @@ Configuration set category: ``filter``
 
 .. _stack_params:
 
-Moving Stack
-------------
+Moving Stacks
+-------------
 
 Configuration set category: ``stack``
 
@@ -572,8 +572,8 @@ Configuration set category: ``stack``
 
 .. _refstack_params:
 
-Reference Stack
----------------
+Reference Stacks
+----------------
 
 Configuration set category: ``refstack``
 
@@ -885,15 +885,7 @@ Configuration set category: ``mwcs_dtt_dvv``
 
    str · default ``m`` · one of ``m/m0``
 
-   dv/v column to use for CC (inter-station) pairs. m=free-intercept slope; m0=forced-through-zero slope.
-
-.. _param-mwcs_dtt_dvv-dvv_cc_error:
-
-.. confval:: mwcs_dtt_dvv.dvv_cc_error
-
-   str · default ``em`` · one of ``em/em0``
-
-   Error column for CC pairs. Must match dvv_cc_value: em for m; em0 for m0.
+   dv/v column to use for CC (inter-station) pairs. m=free-intercept slope; m0=forced-through-zero slope. The error column follows (em or em0).
 
 .. _param-mwcs_dtt_dvv-dvv_sc_value:
 
@@ -903,14 +895,6 @@ Configuration set category: ``mwcs_dtt_dvv``
 
    dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected.
 
-.. _param-mwcs_dtt_dvv-dvv_sc_error:
-
-.. confval:: mwcs_dtt_dvv.dvv_sc_error
-
-   str · default ``em0`` · one of ``em/em0``
-
-   Error column for SC (cross-component, same station) pairs: em for m, em0 for m0.
-
 .. _param-mwcs_dtt_dvv-dvv_ac_value:
 
 .. confval:: mwcs_dtt_dvv.dvv_ac_value
@@ -918,14 +902,6 @@ Configuration set category: ``mwcs_dtt_dvv``
    str · default ``m0`` · one of ``m/m0``
 
    dv/v column for AC (autocorrelation) pairs. m0 recommended: no clock error expected.
-
-.. _param-mwcs_dtt_dvv-dvv_ac_error:
-
-.. confval:: mwcs_dtt_dvv.dvv_ac_error
-
-   str · default ``em0`` · one of ``em/em0``
-
-   Error column for AC (autocorrelation) pairs: em for m, em0 for m0.
 
 .. _param-mwcs_dtt_dvv-dvv_quality_min:
 
@@ -1202,8 +1178,8 @@ Configuration set category: ``stretching_dvv``
 
 .. _wavelet_params:
 
-Wavelet Coherence
------------------
+Wavelet
+-------
 
 Configuration set category: ``wavelet``
 

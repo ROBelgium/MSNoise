@@ -151,15 +151,15 @@ models of Peterson<a class="footnote-reference brackets" href="#footcite-peterso
 </ul>
 <p>A station far above the high noise model, or a narrow peak, points to a site
 or instrument problem.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>qc<span class="w"> </span>plot_psd<span class="w"> </span>YA.UV01.00.HHZ<span class="w"> </span>-o<span class="w"> </span>uv01.png
-msnoise<span class="w"> </span>qc<span class="w"> </span>plot_psd<span class="w"> </span>YA.UV01.00.HHZ<span class="w"> </span>--period-lim<span class="w"> </span><span class="m">0</span>.1:20
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>qc<span class="w"> </span>plot-psd<span class="w"> </span>YA.UV01.00.HHZ<span class="w"> </span>-o<span class="w"> </span>uv01.png
+msnoise<span class="w"> </span>qc<span class="w"> </span>plot-psd<span class="w"> </span>YA.UV01.00.HHZ<span class="w"> </span>--period-lim<span class="w"> </span><span class="m">0</span>.1:20
 </pre></div>
 </div>
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot_psd --help
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot-psd --help
 
-Usage: msnoise qc plot_psd [OPTIONS] SEED_ID
+Usage: msnoise qc plot-psd [OPTIONS] SEED_ID
 
   Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN) from
   the psd_N NetCDF outputs.
@@ -200,7 +200,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

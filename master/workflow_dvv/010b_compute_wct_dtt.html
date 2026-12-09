@@ -162,7 +162,7 @@ in standard mode, or to try other <code class="docutils literal notranslate"><sp
 arrays.</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute_wct_dtt
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute-wct-dtt
 </pre></div>
 </div>
 </section>
@@ -276,15 +276,15 @@ is made by the <a class="reference internal" href="009_compute_dvv.html#step-dvv
 <section id="check">
 <h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">wavelet_dvv</span></code>
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">wavelet-dvv</span></code>
 (<a class="reference internal" href="010c_plot_wct.html#module-msnoise.plots.wavelet_dtt_dvv" title="msnoise.plots.wavelet_dtt_dvv"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.wavelet_dtt_dvv</span></code></a>).</p></li>
-<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Unit 07: wavelet coherence (WCT), dv/v per frequency</span></a>.</p></li>
+<li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Benchmark 07: wavelet coherence (WCT), dv/v per frequency</span></a>.</p></li>
 </ul>
 <figure class="align-default" id="id6">
 <a class="reference internal image-reference" href="../_images/unit_07_dvv_per_frequency.png"><img alt="dv/v against frequency: points at 0.1 % below 0.4 Hz and 0.4 % above, with a smooth transition around the step of the truth." src="../_images/unit_07_dvv_per_frequency.png" style="width: 75%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">What the benchmark shows (Unit 07): a dv/v of 0.1 % below 0.4 Hz and
+<p><span class="caption-text">What the benchmark shows (Benchmark 07): a dv/v of 0.1 % below 0.4 Hz and
 0.4 % above. The WCT separates them, smeared over about one independent
 frequency (0.66 octave).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
 </figcaption>
@@ -293,7 +293,7 @@ frequency (0.66 octave).</span><a class="headerlink" href="#id6" title="Link to 
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id7">
-<div class="graphviz"><object data="../_images/graphviz-7469fcfbd26bbc8b32ca4248e951f0f4648b6bf0.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-0d5dbb6585c5d6db8c5a58d0d5e70de697bd094d.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s09_compute_wct_dtt.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; each moving stack; Read the stored WCT (WXamp, Wcoh, WXdt); each stack of the batch's days; dt/t per frequency: weighted fit of the delays in the lag window (compute_wct_dtt); Write DTT, ERR, COH per frequency; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -539,7 +539,7 @@ from deeper changes, which is the point of the wavelet method
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

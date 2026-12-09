@@ -154,33 +154,33 @@
 <nav class="contents local" id="commands">
 <p class="topic-title">Commands</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-mwcs" id="id1">msnoise cc dtt compute_mwcs</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-mwcs-dtt" id="id2">msnoise cc dtt compute_mwcs_dtt</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-stretching" id="id3">msnoise cc dtt compute_stretching</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-wct" id="id4">msnoise cc dtt compute_wct</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-wct-dtt" id="id5">msnoise cc dtt compute_wct_dtt</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-compute-mwcs-dtt-dvv" id="id6">msnoise cc dtt dvv compute_mwcs_dtt_dvv</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-compute-stretching-dvv" id="id7">msnoise cc dtt dvv compute_stretching_dvv</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-compute-wavelet-dtt-dvv" id="id8">msnoise cc dtt dvv compute_wavelet_dtt_dvv</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-plot-mwcs-dvv" id="id9">msnoise cc dtt dvv plot mwcs_dvv</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-plot-stretching-dvv" id="id10">msnoise cc dtt dvv plot stretching_dvv</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-plot-wavelet-dvv" id="id11">msnoise cc dtt dvv plot wavelet_dvv</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-mwcs" id="id1">msnoise cc dtt compute-mwcs</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-mwcs-dtt" id="id2">msnoise cc dtt compute-mwcs-dtt</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-stretching" id="id3">msnoise cc dtt compute-stretching</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-wct" id="id4">msnoise cc dtt compute-wct</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-compute-wct-dtt" id="id5">msnoise cc dtt compute-wct-dtt</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-compute-mwcs-dtt-dvv" id="id6">msnoise cc dtt dvv compute-mwcs-dtt-dvv</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-compute-stretching-dvv" id="id7">msnoise cc dtt dvv compute-stretching-dvv</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-compute-wavelet-dtt-dvv" id="id8">msnoise cc dtt dvv compute-wavelet-dtt-dvv</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-plot-mwcs-dvv" id="id9">msnoise cc dtt dvv plot mwcs-dvv</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-plot-stretching-dvv" id="id10">msnoise cc dtt dvv plot stretching-dvv</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-dvv-plot-wavelet-dvv" id="id11">msnoise cc dtt dvv plot wavelet-dvv</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-cc-dtt-plot-mwcs" id="id12">msnoise cc dtt plot mwcs</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-plot-mwcs-dtt-day" id="id13">msnoise cc dtt plot mwcs_dtt_day</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-dtt-plot-mwcs-dtt-timing" id="id14">msnoise cc dtt plot mwcs_dtt_timing</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-plot-mwcs-dtt-day" id="id13">msnoise cc dtt plot mwcs-dtt-day</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-dtt-plot-mwcs-dtt-timing" id="id14">msnoise cc dtt plot mwcs-dtt-timing</a></p></li>
 </ul>
 </nav>
 <section id="msnoise-cc-dtt-compute-mwcs">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise cc dtt compute_mwcs</a><a class="headerlink" href="#msnoise-cc-dtt-compute-mwcs" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute_mwcs --help
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise cc dtt compute-mwcs</a><a class="headerlink" href="#msnoise-cc-dtt-compute-mwcs" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute-mwcs --help
 
-Usage: msnoise cc dtt compute_mwcs [OPTIONS]
+Usage: msnoise cc dtt compute-mwcs [OPTIONS]
 
   Compute the MWCS jobs (mwcs_N).
 
   Delay, error and coherence between each moving stack and the reference, in
   sliding lag windows (mwcs_wlen, mwcs_step) between mwcs freqmin and freqmax.
-  Next: 'msnoise cc dtt compute_mwcs_dtt'. Documentation:
+  Next: 'msnoise cc dtt compute-mwcs-dtt'. Documentation:
   https://docs.msnoise.org/latest/workflow_dvv/007_compute_mwcs.html
 
 Options:
@@ -189,16 +189,16 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-compute-mwcs-dtt">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise cc dtt compute_mwcs_dtt</a><a class="headerlink" href="#msnoise-cc-dtt-compute-mwcs-dtt" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute_mwcs_dtt --help
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise cc dtt compute-mwcs-dtt</a><a class="headerlink" href="#msnoise-cc-dtt-compute-mwcs-dtt" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute-mwcs-dtt --help
 
-Usage: msnoise cc dtt compute_mwcs_dtt [OPTIONS]
+Usage: msnoise cc dtt compute-mwcs-dtt [OPTIONS]
 
   Compute dt/t from the MWCS results (mwcs_dtt_N).
 
   Weighted fits of the MWCS delays against lag in the coda window (dtt_minlag,
   dtt_width; limits dtt_mincoh, dtt_maxerr_cycles, dtt_maxdtt), with and
-  without intercept. Next: 'msnoise cc dtt dvv compute_mwcs_dtt_dvv'.
+  without intercept. Next: 'msnoise cc dtt dvv compute-mwcs-dtt-dvv'.
   Documentation:
   https://docs.msnoise.org/latest/workflow_dvv/008_compute_dtt.html
 
@@ -208,16 +208,16 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-compute-stretching">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise cc dtt compute_stretching</a><a class="headerlink" href="#msnoise-cc-dtt-compute-stretching" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute_stretching --help
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise cc dtt compute-stretching</a><a class="headerlink" href="#msnoise-cc-dtt-compute-stretching" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute-stretching --help
 
-Usage: msnoise cc dtt compute_stretching [OPTIONS]
+Usage: msnoise cc dtt compute-stretching [OPTIONS]
 
   Compute the stretching jobs (stretching_N).
 
   dv/v of each moving stack from the stretch of the reference coda that best
   matches it (stretching_max, stretching_nsteps, lag window). Next: 'msnoise
-  cc dtt dvv compute_stretching_dvv'. Documentation:
+  cc dtt dvv compute-stretching-dvv'. Documentation:
   https://docs.msnoise.org/latest/workflow_dvv/011_compute_stretching.html
 
 Options:
@@ -226,17 +226,17 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-compute-wct">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise cc dtt compute_wct</a><a class="headerlink" href="#msnoise-cc-dtt-compute-wct" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute_wct --help
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise cc dtt compute-wct</a><a class="headerlink" href="#msnoise-cc-dtt-compute-wct" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute-wct --help
 
-Usage: msnoise cc dtt compute_wct [OPTIONS]
+Usage: msnoise cc dtt compute-wct [OPTIONS]
 
   Compute the wavelet coherence jobs (wavelet_N).
 
   Wavelet coherence between each moving stack and the reference: delay per
   frequency and lag. With wct_compute_dtt = Y (default) also the dt/t of every
-  wavelet_dtt set, in the same pass. Next: 'msnoise cc dtt dvv
-  compute_wavelet_dtt_dvv'. Documentation:
+  wavelet_dtt set, in the same pass. Next: 'msnoise cc dtt dvv compute-
+  wavelet-dtt-dvv'. Documentation:
   https://docs.msnoise.org/latest/workflow_dvv/010_compute_wct.html
 
 Options:
@@ -245,10 +245,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-compute-wct-dtt">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">msnoise cc dtt compute_wct_dtt</a><a class="headerlink" href="#msnoise-cc-dtt-compute-wct-dtt" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute_wct_dtt --help
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">msnoise cc dtt compute-wct-dtt</a><a class="headerlink" href="#msnoise-cc-dtt-compute-wct-dtt" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt compute-wct-dtt --help
 
-Usage: msnoise cc dtt compute_wct_dtt [OPTIONS]
+Usage: msnoise cc dtt compute-wct-dtt [OPTIONS]
 
   Compute dt/t from the wavelet results (wavelet_dtt_N).
 
@@ -262,10 +262,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-dvv-compute-mwcs-dtt-dvv">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise cc dtt dvv compute_mwcs_dtt_dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-compute-mwcs-dtt-dvv" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv compute_mwcs_dtt_dvv --help
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise cc dtt dvv compute-mwcs-dtt-dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-compute-mwcs-dtt-dvv" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv compute-mwcs-dtt-dvv --help
 
-Usage: msnoise cc dtt dvv compute_mwcs_dtt_dvv [OPTIONS]
+Usage: msnoise cc dtt dvv compute-mwcs-dtt-dvv [OPTIONS]
 
   Aggregate MWCS dv/v across station pairs (mwcs_dtt_dvv step).
 
@@ -278,10 +278,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-dvv-compute-stretching-dvv">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise cc dtt dvv compute_stretching_dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-compute-stretching-dvv" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv compute_stretching_dvv --help
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise cc dtt dvv compute-stretching-dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-compute-stretching-dvv" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv compute-stretching-dvv --help
 
-Usage: msnoise cc dtt dvv compute_stretching_dvv [OPTIONS]
+Usage: msnoise cc dtt dvv compute-stretching-dvv [OPTIONS]
 
   Aggregate Stretching dv/v across station pairs (stretching_dvv step).
 
@@ -294,10 +294,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-dvv-compute-wavelet-dtt-dvv">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise cc dtt dvv compute_wavelet_dtt_dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-compute-wavelet-dtt-dvv" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv compute_wavelet_dtt_dvv --help
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise cc dtt dvv compute-wavelet-dtt-dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-compute-wavelet-dtt-dvv" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv compute-wavelet-dtt-dvv --help
 
-Usage: msnoise cc dtt dvv compute_wavelet_dtt_dvv [OPTIONS]
+Usage: msnoise cc dtt dvv compute-wavelet-dtt-dvv [OPTIONS]
 
   Aggregate WCT dv/v across station pairs (wavelet_dtt_dvv step).
 
@@ -311,72 +311,63 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-dvv-plot-mwcs-dvv">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise cc dtt dvv plot mwcs_dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-plot-mwcs-dvv" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv plot mwcs_dvv --help
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise cc dtt dvv plot mwcs-dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-plot-mwcs-dvv" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv plot mwcs-dvv --help
 
-Usage: msnoise cc dtt dvv plot mwcs_dvv [OPTIONS]
+Usage: msnoise cc dtt dvv plot mwcs-dvv [OPTIONS]
 
   Plot dv/v from MWCS-DTT aggregate. Requires mwcs_dtt_dvv step.
 
 Options:
-  -p, --preprocessid INTEGER      Preprocessing step ID
-  -cc, --ccid INTEGER             CC step ID
-  -f, --filterid INTEGER          Filter ID
-  -m, --stackid INTEGER           Stack step ID
-  -mi, --stackid_item INTEGER     Mov Stack item within that Stack step ID
-  -rs, --refstackid INTEGER       REF Stack step ID
-  -w, --mwcsid INTEGER            MWCS config set number
-  -c, --comp TEXT                 Components (ZZ, ZE, NZ, 1E,...). Defaults to
-                                  ZZ
-  -wi, --mwcsdttid INTEGER        MWCS-DTT config set number
-  -D, --dvvid INTEGER             DVV aggregate config set number
-  -M, --dttname TEXT              DTT column: m (slope) or m0 (zero-intercept
-                                  slope)
-  -P, --pair_type, --pair-type [CC|SC|AC]
-                                  Pair type to plot (CC/SC/AC). Default: CC
-  --no-show                       Do not open a window (same as -s False).
-  -s, --show BOOLEAN              Show figure interactively? (or --no-show)
-  -o, --outfile TEXT              Output filename (?=auto). Supports any
-                                  matplotlib format, e.g. ?.pdf for PDF with
-                                  automatic naming.
-  --help                          Show this message and exit.
+  -p, --preprocessid INTEGER   Preprocessing step ID
+  -cc, --ccid INTEGER          CC step ID
+  -f, --filterid INTEGER       Filter ID
+  -m, --stackid INTEGER        Stack step ID
+  -mi, --stackid-item INTEGER  Mov Stack item within that Stack step ID
+  -rs, --refstackid INTEGER    REF Stack step ID
+  -w, --mwcsid INTEGER         MWCS config set number
+  -c, --comp TEXT              Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
+  -wi, --mwcsdttid INTEGER     MWCS-DTT config set number
+  -D, --dvvid INTEGER          DVV aggregate config set number
+  -P, --pair-type [CC|SC|AC]   Pair type to plot (CC/SC/AC). Default: CC
+  --show / --no-show           Open the figure in a window.  [default: show]
+  -o, --outfile TEXT           Output filename (?=auto). Supports any
+                               matplotlib format, e.g. ?.pdf for PDF with
+                               automatic naming.
+  --help                       Show this message and exit.
 </pre></div>
 </div>
 </section>
 <section id="msnoise-cc-dtt-dvv-plot-stretching-dvv">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">msnoise cc dtt dvv plot stretching_dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-plot-stretching-dvv" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv plot stretching_dvv --help
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">msnoise cc dtt dvv plot stretching-dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-plot-stretching-dvv" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv plot stretching-dvv --help
 
-Usage: msnoise cc dtt dvv plot stretching_dvv [OPTIONS]
+Usage: msnoise cc dtt dvv plot stretching-dvv [OPTIONS]
 
   Plot dv/v from Stretching aggregate. Requires stretching_dvv step.
 
 Options:
-  -f, --filterid INTEGER          Filter ID
-  -rs, --refstackid INTEGER       REF stack config set number (default: the
-                                  first lineage found)
-  -S, --stretchingid INTEGER      Stretching config set number
-  -D, --dvvid INTEGER             DVV aggregate config set number
-  -c, --comp TEXT                 Components (ZZ, ZE, NZ, 1E,...). Defaults to
-                                  ZZ
-  -m, --mov_stack INTEGER         Plot specific mov stack (1-based index,
-                                  0=all)
-  -P, --pair_type, --pair-type [CC|SC|AC]
-                                  Pair type to plot (CC/SC/AC). Default: CC
-  --no-show                       Do not open a window (same as -s False).
-  -s, --show BOOLEAN              Show figure interactively? (or --no-show)
-  -o, --outfile TEXT              Output filename (?=auto). Supports any
-                                  matplotlib format, e.g. ?.pdf for PDF with
-                                  automatic naming.
-  --help                          Show this message and exit.
+  -f, --filterid INTEGER      Filter ID
+  -rs, --refstackid INTEGER   REF stack config set number (default: the first
+                              lineage found)
+  -S, --stretchingid INTEGER  Stretching config set number
+  -D, --dvvid INTEGER         DVV aggregate config set number
+  -c, --comp TEXT             Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
+  -m, --mov-stack INTEGER     Plot specific mov stack (1-based index, 0=all)
+  -P, --pair-type [CC|SC|AC]  Pair type to plot (CC/SC/AC). Default: CC
+  --show / --no-show          Open the figure in a window.  [default: show]
+  -o, --outfile TEXT          Output filename (?=auto). Supports any
+                              matplotlib format, e.g. ?.pdf for PDF with
+                              automatic naming.
+  --help                      Show this message and exit.
 </pre></div>
 </div>
 </section>
 <section id="msnoise-cc-dtt-dvv-plot-wavelet-dvv">
-<h2><a class="toc-backref" href="#id11" role="doc-backlink">msnoise cc dtt dvv plot wavelet_dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-plot-wavelet-dvv" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv plot wavelet_dvv --help
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">msnoise cc dtt dvv plot wavelet-dvv</a><a class="headerlink" href="#msnoise-cc-dtt-dvv-plot-wavelet-dvv" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt dvv plot wavelet-dvv --help
 
-Usage: msnoise cc dtt dvv plot wavelet_dvv [OPTIONS]
+Usage: msnoise cc dtt dvv plot wavelet-dvv [OPTIONS]
 
   Plot dv/v from WCT-DTT aggregate. Use -v heatmap for per-pair frequency
   view.
@@ -387,20 +378,17 @@ Options:
                                   first lineage found)
   -c, --comp TEXT                 Components (ZZ, ZE, NZ, 1E,...). Defaults to
                                   ZZ
-  -m, --mov_stack INTEGER         Plot specific mov stack (1-based index,
+  -m, --mov-stack INTEGER         Plot specific mov stack (1-based index,
                                   0=all)
   -w, --wctid INTEGER             WCT config set number
   -d, --wctdttid INTEGER          WCT-DTT config set number
   -D, --dvvid INTEGER             DVV aggregate config set number
-  -P, --pair_type, --pair-type [CC|SC|AC]
-                                  Pair type to plot (CC/SC/AC). Default: CC
+  -P, --pair-type [CC|SC|AC]      Pair type to plot (CC/SC/AC). Default: CC
   -v, --visualize [timeseries|heatmap]
                                   Plot style: timeseries (uses dvv aggregate)
                                   or heatmap (uses per-pair data)
-  -r, --ranges TEXT               Frequency ranges for band averaging (first
-                                  range used for timeseries)
-  --no-show                       Do not open a window (same as -s False).
-  -s, --show BOOLEAN              Show figure interactively? (or --no-show)
+  --show / --no-show              Open the figure in a window.  [default:
+                                  show]
   -o, --outfile TEXT              Output filename (?=auto). Supports any
                                   matplotlib format, e.g. ?.pdf for PDF with
                                   automatic naming.
@@ -423,13 +411,12 @@ Options:
   -cc, --ccid INTEGER          CC step ID
   -f, --filterid INTEGER       Filter ID
   -m, --stackid INTEGER        Stack step ID
-  -mi, --stackid_item INTEGER  Mov Stack item within that Stack step ID
+  -mi, --stackid-item INTEGER  Mov Stack item within that Stack step ID
   -rs, --refstackid INTEGER    REF Stack step ID
   -w, --mwcsid INTEGER         MWCS step set number
   -d, --dttid INTEGER          MWCS-DTT step set number
   -c, --comp TEXT              Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
-  --no-show                    Do not open a window (same as -s False).
-  -s, --show BOOLEAN           Show figure interactively? (or --no-show)
+  --show / --no-show           Open the figure in a window.  [default: show]
   -o, --outfile TEXT           Output filename (?=auto). Supports any
                                matplotlib format, e.g. ?.pdf for PDF with
                                automatic naming.
@@ -438,10 +425,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-plot-mwcs-dtt-day">
-<h2><a class="toc-backref" href="#id13" role="doc-backlink">msnoise cc dtt plot mwcs_dtt_day</a><a class="headerlink" href="#msnoise-cc-dtt-plot-mwcs-dtt-day" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt plot mwcs_dtt_day --help
+<h2><a class="toc-backref" href="#id13" role="doc-backlink">msnoise cc dtt plot mwcs-dtt-day</a><a class="headerlink" href="#msnoise-cc-dtt-plot-mwcs-dtt-day" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt plot mwcs-dtt-day --help
 
-Usage: msnoise cc dtt plot mwcs_dtt_day [OPTIONS] STA1 STA2 DAY
+Usage: msnoise cc dtt plot mwcs-dtt-day [OPTIONS] STA1 STA2 DAY
 
   Plot dt against t (scatter + regression) for a single day. STA1, STA2:
   NET.STA.LOC. DAY: YYYY-MM-DD. Lineage: -p preprocess, -cc cc, -f filter, -m
@@ -452,13 +439,12 @@ Options:
   -cc, --ccid INTEGER          CC step ID
   -f, --filterid INTEGER       Filter ID
   -m, --stackid INTEGER        Stack step ID
-  -mi, --stackid_item INTEGER  Mov Stack item within that Stack step ID
+  -mi, --stackid-item INTEGER  Mov Stack item within that Stack step ID
   -rs, --refstackid INTEGER    REF Stack step ID
   -w, --mwcsid INTEGER         MWCS step set number
   -d, --dttid INTEGER          MWCS-DTT step set number
   -c, --comp TEXT              Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ
-  --no-show                    Do not open a window (same as -s False).
-  -s, --show BOOLEAN           Show figure interactively? (or --no-show)
+  --show / --no-show           Open the figure in a window.  [default: show]
   -o, --outfile TEXT           Output filename (?=auto). Supports any
                                matplotlib format, e.g. ?.pdf for PDF with
                                automatic naming.
@@ -467,10 +453,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-dtt-plot-mwcs-dtt-timing">
-<h2><a class="toc-backref" href="#id14" role="doc-backlink">msnoise cc dtt plot mwcs_dtt_timing</a><a class="headerlink" href="#msnoise-cc-dtt-plot-mwcs-dtt-timing" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt plot mwcs_dtt_timing --help
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">msnoise cc dtt plot mwcs-dtt-timing</a><a class="headerlink" href="#msnoise-cc-dtt-plot-mwcs-dtt-timing" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc dtt plot mwcs-dtt-timing --help
 
-Usage: msnoise cc dtt plot mwcs_dtt_timing [OPTIONS]
+Usage: msnoise cc dtt plot mwcs-dtt-timing [OPTIONS]
 
   Plot the network-mean dt/t time series from MWCS-DTT results. Optionally
   highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC.
@@ -482,12 +468,11 @@ Options:
   -w, --mwcsid INTEGER       MWCS step set number
   -d, --dttid INTEGER        MWCS-DTT step set number
   -c, --comp TEXT            Components (ZZ, ZR,...). Defaults to ZZ
-  -m, --mov_stack INTEGER    Plot specific mov stack (1-based index, 0=all)
+  -m, --mov-stack INTEGER    Plot specific mov stack (1-based index, 0=all)
   -p, --pair TEXT            Highlight a specific pair
                              (NET.STA.LOC:NET.STA.LOC)
   -M, --dttname TEXT         DTT column: m (slope=dt/t) or m0 (zero-intercept)
-  --no-show                  Do not open a window (same as -s False).
-  -s, --show BOOLEAN         Show figure interactively? (or --no-show)
+  --show / --no-show         Open the figure in a window.  [default: show]
   -o, --outfile TEXT         Output filename (?=auto). Supports any matplotlib
                              format, e.g. ?.pdf for PDF with automatic naming.
   --help                     Show this message and exit.
@@ -508,7 +493,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 

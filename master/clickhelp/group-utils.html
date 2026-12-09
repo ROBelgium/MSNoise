@@ -155,15 +155,15 @@
 <p class="topic-title">Commands</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#msnoise-utils-bugreport" id="id1">msnoise utils bugreport</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-create-preprocess-jobs" id="id2">msnoise utils create_preprocess_jobs</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-create-psd-jobs" id="id3">msnoise utils create_psd_jobs</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-download" id="id4">msnoise utils download</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-export-dvv" id="id5">msnoise utils export-dvv</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-export-params" id="id6">msnoise utils export-params</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-import-stationxml" id="id7">msnoise utils import-stationxml</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-jupyter" id="id8">msnoise utils jupyter</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-run-workflow" id="id9">msnoise utils run_workflow</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-utils-test" id="id10">msnoise utils test</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-create-jobs" id="id2">msnoise utils create-jobs</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-download" id="id3">msnoise utils download</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-export-dvv" id="id4">msnoise utils export-dvv</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-export-params" id="id5">msnoise utils export-params</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-import-stationxml" id="id6">msnoise utils import-stationxml</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-jupyter" id="id7">msnoise utils jupyter</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-run-workflow" id="id8">msnoise utils run-workflow</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-test" id="id9">msnoise utils test</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-utils-watch" id="id10">msnoise utils watch</a></p></li>
 </ul>
 </nav>
 <section id="msnoise-utils-bugreport">
@@ -183,66 +183,32 @@ Options:
 </pre></div>
 </div>
 </section>
-<section id="msnoise-utils-create-preprocess-jobs">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise utils create_preprocess_jobs</a><a class="headerlink" href="#msnoise-utils-create-preprocess-jobs" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils create_preprocess_jobs --help
+<section id="msnoise-utils-create-jobs">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise utils create-jobs</a><a class="headerlink" href="#msnoise-utils-create-jobs" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils create-jobs --help
 
-Usage: msnoise utils create_preprocess_jobs [OPTIONS]
+Usage: msnoise utils create-jobs [OPTIONS] {preprocess|psd}
 
-  Create preprocess T jobs for FDSN/EIDA sources (bypasses scan_archive).
+  Create preprocess or psd jobs for dates, without scan_archive.
 
-  For local/SDS sources, only creates jobs where DataAvailability records
-  already exist for the requested date(s).  For FDSN/EIDA sources, creates
-  jobs for all active stations regardless (the preprocess worker fetches on
-  demand).
+  FDSN/EIDA stations get a job for every date (the worker downloads); local
+  archives only where the availability table has files.
 
   Examples::
 
-      msnoise utils create_preprocess_jobs --date 2026-03-28
-
-      msnoise utils create_preprocess_jobs --date_range 2026-01-01 2026-03-28
-
-Options:
-  --date TEXT                     Single date to create jobs for (YYYY-MM-DD).
-  --date-range, --date_range START END
-                                  Date range: START END (inclusive, YYYY-MM-
-                                  DD).
-  --set-number INTEGER            Preprocess config set number (default 1).
-  --help                          Show this message and exit.
-</pre></div>
-</div>
-</section>
-<section id="msnoise-utils-create-psd-jobs">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise utils create_psd_jobs</a><a class="headerlink" href="#msnoise-utils-create-psd-jobs" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils create_psd_jobs --help
-
-Usage: msnoise utils create_psd_jobs [OPTIONS]
-
-  Create psd T jobs for FDSN/EIDA sources (bypasses scan_archive).
-
-  For FDSN/EIDA sources, creates jobs for all active stations for the
-  requested date(s) regardless of DataAvailability (the psd worker fetches on
-  demand).  For local/SDS sources, only creates jobs where DataAvailability
-  records already exist for the requested date(s).
-
-  Examples::
-
-      msnoise utils create_psd_jobs --date 2026-03-28
-
-      msnoise utils create_psd_jobs --date_range 2026-01-01 2026-03-28
+      msnoise utils create-jobs preprocess --date 2026-03-28     msnoise utils
+      create-jobs psd --date-range 2026-01-01 2026-03-28
 
 Options:
-  --date TEXT                     Single date to create jobs for (YYYY-MM-DD).
-  --date-range, --date_range START END
-                                  Date range: START END (inclusive, YYYY-MM-
-                                  DD).
-  --set-number INTEGER            PSD config set number (default 1).
-  --help                          Show this message and exit.
+  --date TEXT             Single date to create jobs for (YYYY-MM-DD).
+  --date-range START END  Date range: START END (inclusive, YYYY-MM-DD).
+  --set-number INTEGER    Config set number of the step (default 1).
+  --help                  Show this message and exit.
 </pre></div>
 </div>
 </section>
 <section id="msnoise-utils-download">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise utils download</a><a class="headerlink" href="#msnoise-utils-download" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise utils download</a><a class="headerlink" href="#msnoise-utils-download" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils download --help
 
 Usage: msnoise utils download [OPTIONS]
@@ -276,110 +242,63 @@ Options:
 </div>
 </section>
 <section id="msnoise-utils-export-dvv">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">msnoise utils export-dvv</a><a class="headerlink" href="#msnoise-utils-export-dvv" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise utils export-dvv</a><a class="headerlink" href="#msnoise-utils-export-dvv" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils export-dvv --help
 
 Usage: msnoise utils export-dvv [OPTIONS]
 
   Export dv/v time series as NetCDF with embedded parameter provenance.
 
-  Each output file contains dv/v statistics (mean, std, median, n_pairs,
-  weighted/trimmed variants) on a ``times`` dimension, with the complete
-  processing parameter chain embedded as a global YAML attribute for full
-  reproducibility.
-
-  Either supply --lineage as a slash-separated string ending at a DVV step, or
-  build it from individual step IDs.
+  Each file holds the dv/v statistics (mean, std, median, n_pairs,
+  weighted/trimmed variants) on a ``times`` dimension, with the parameter
+  chain as a global YAML attribute (``msnoise_params``).
 
   Examples::
 
-      # MWCS dv/v, all components and mov_stacks, output to current directory
-      # (here -s is the stack set and -m the MWCS set)     msnoise utils
-      export-dvv -p 1 -cc 1 -f 1 -s 1 -r 1 -m 1 -md 1 -mdd 1
+      msnoise utils export-dvv \         -l preprocess_1/cc_1/filter_1/stack_1
+      /refstack_1/mwcs_1/mwcs_dtt_1/mwcs_dtt_dvv_1
 
-      # Stretching dv/v, ZZ only, custom output directory     msnoise utils
-      export-dvv -p 1 -cc 1 -f 1 -s 1 -r 1 -S 1 -sd 1             --components
-      ZZ --output /data/release/
-
-      # Using a lineage string     msnoise utils export-dvv
-      --lineage preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_
-      1/mwcs_dtt_dvv_1
-
-      # Reload the result in Python     # &gt;&gt;&gt; import xarray as xr, yaml     #
-      &gt;&gt;&gt; ds = xr.open_dataset("dvv_CC_ZZ__pre1-...nc")     # &gt;&gt;&gt; params =
-      yaml.safe_load(ds.attrs["msnoise_params"])     # &gt;&gt;&gt;
-      print(params["mwcs"]["mwcs_wlen"])
+      msnoise utils export-dvv \         -l preprocess_1/cc_1/filter_1/stack_1
+      /refstack_1/stretching_1/stretching_dvv_1 \         --components ZZ
+      --output /data/release/
 
 Options:
-  -l, --lineage TEXT              Slash-separated lineage string ending at a
-                                  DVV step
-  -p, --preprocessid INTEGER      preprocess_N set number.
-  -cc, --ccid INTEGER             cc_N set number.
-  -f, --filterid INTEGER          filter_N set number.
-  -s, --stackid INTEGER           stack_N set number.
-  -r, --refstackid INTEGER        refstack_N set number.
-  -m, --mwcsid INTEGER            mwcs_N (MWCS branch).
-  -md, --mwcsdttid INTEGER        mwcs_dtt_N.
-  -mdd, --mwcsdvvid INTEGER       mwcs_dtt_dvv_N.
-  -S, --stretchingid INTEGER      stretching_N (stretching branch).
-  -sd, --stretchingdvvid INTEGER  stretching_dvv_N.
-  -W, --wctid INTEGER             wavelet_N (wavelet branch).
-  -wd, --wctdttid INTEGER         wavelet_dtt_N.
-  -wdv, --waveletdvvid INTEGER    wavelet_dtt_dvv_N.
-  --pair-type TEXT                CC (between stations), SC, AC or ALL.
-                                  [default: CC]
-  --components TEXT               Component to export (e.g. ZZ). Default: all.
-  --mov-stack TEXT                Moving stack as window_step (e.g. 1D_1D).
-                                  Default: all.
-  -o, --output TEXT               Output directory (or full .nc path for a
-                                  single export)  [default: .]
-  --help                          Show this message and exit.
+  -l, --lineage TEXT  Lineage ending at a dv/v step  [required]
+  --pair-type TEXT    CC (between stations), SC, AC or ALL.  [default: CC]
+  --components TEXT   Component to export (e.g. ZZ). Default: all.
+  --mov-stack TEXT    Moving stack as window_step (e.g. 1D_1D). Default: all.
+  -o, --output TEXT   Output directory (or full .nc path for a single export)
+                      [default: .]
+  --help              Show this message and exit.
 </pre></div>
 </div>
 </section>
 <section id="msnoise-utils-export-params">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise utils export-params</a><a class="headerlink" href="#msnoise-utils-export-params" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">msnoise utils export-params</a><a class="headerlink" href="#msnoise-utils-export-params" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils export-params --help
 
 Usage: msnoise utils export-params [OPTIONS]
 
   Export the full layered parameter chain for a lineage to YAML.
 
-  Either supply --lineage as a slash-separated string, or build it from
-  individual step IDs.  The resulting YAML contains one block per config
-  category in lineage order — no key collisions, fully self-describing for
-  reproducibility.
+  One block per config category in lineage order.
 
-  Examples::
+  Example::
 
-      msnoise utils export-params --lineage preprocess_1/cc_1/filter_1/stack_1
-      msnoise utils export-params -p 1 -cc 1 -f 1 -m 1 -w 1 -wi 1     msnoise
-      utils export-params -p 1 -cc 1 -f 1 -m 1 -S 1 -sd 1     msnoise utils
-      export-params -p 1 -cc 1 -f 1 -m 1 -W 1 -wd 1 -wdv 1
+      msnoise utils export-params -l preprocess_1/cc_1/filter_1/stack_1
 
 Options:
-  -l, --lineage TEXT              Lineage string e.g. "preprocess_1/cc_1/filte
-                                  r_1/stack_1/mwcs_1/mwcs_dtt_1"
-  -p, --preprocessid INTEGER      Preprocessing step ID
-  -cc, --ccid INTEGER             CC step ID
-  -f, --filterid INTEGER          Filter ID
-  -m, --stackid INTEGER           Stack step ID
-  -rs, --refstackid INTEGER       REF Stack step ID (optional)
-  -w, --mwcsid INTEGER            MWCS step ID (optional)
-  -wi, --mwcsdttid INTEGER        MWCS-DTT step ID (optional)
-  -S, --stretchingid INTEGER      Stretching step ID (optional)
-  -sd, --stretchingdvvid INTEGER  Stretching-DVV step ID (optional)
-  -W, --wctid INTEGER             WCT step ID (optional)
-  -wd, --wctdttid INTEGER         WCT-DTT step ID (optional)
-  -wdv, --waveletdvvid INTEGER    Wavelet-DVV step ID (optional)
-  -o, --output TEXT               Output YAML path (default:
-                                  params_&lt;lineage&gt;.yaml in current dir)
-  --help                          Show this message and exit.
+  -l, --lineage TEXT  Lineage, e.g.
+                      "preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1"
+                      [required]
+  -o, --output TEXT   Output YAML path (default: params_&lt;lineage&gt;.yaml in
+                      current dir)
+  --help              Show this message and exit.
 </pre></div>
 </div>
 </section>
 <section id="msnoise-utils-import-stationxml">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise utils import-stationxml</a><a class="headerlink" href="#msnoise-utils-import-stationxml" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise utils import-stationxml</a><a class="headerlink" href="#msnoise-utils-import-stationxml" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils import-stationxml --help
 
 Usage: msnoise utils import-stationxml [OPTIONS] SOURCES...
@@ -420,7 +339,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-utils-jupyter">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise utils jupyter</a><a class="headerlink" href="#msnoise-utils-jupyter" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise utils jupyter</a><a class="headerlink" href="#msnoise-utils-jupyter" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils jupyter --help
 
 Usage: msnoise utils jupyter [OPTIONS]
@@ -433,10 +352,10 @@ Options:
 </div>
 </section>
 <section id="msnoise-utils-run-workflow">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise utils run_workflow</a><a class="headerlink" href="#msnoise-utils-run-workflow" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils run_workflow --help
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise utils run-workflow</a><a class="headerlink" href="#msnoise-utils-run-workflow" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils run-workflow --help
 
-Usage: msnoise utils run_workflow [OPTIONS]
+Usage: msnoise utils run-workflow [OPTIONS]
 
   Run all workflow steps in topological order.
 
@@ -446,17 +365,17 @@ Usage: msnoise utils run_workflow [OPTIONS]
 
   Examples:
 
-    msnoise utils run_workflow                    # run everything, 1 worker
-    msnoise utils run_workflow -t 8               # 8 parallel workers
-    msnoise utils run_workflow --from stack        # resume from stack
-    msnoise utils run_workflow --until mwcs_dtt    # stop after mwcs_dtt
-    msnoise utils run_workflow --dry-run           # preview plan
-    msnoise utils run_workflow --export-script run.sh  # write shell script
+    msnoise utils run-workflow                    # run everything, 1 worker
+    msnoise utils run-workflow -t 8               # 8 parallel workers
+    msnoise utils run-workflow --from stack        # resume from stack
+    msnoise utils run-workflow --until mwcs_dtt    # stop after mwcs_dtt
+    msnoise utils run-workflow --dry-run           # preview plan
+    msnoise utils run-workflow --export-script run.sh  # write shell script
 
 Options:
   -t, --threads INTEGER         Number of parallel workers per step (default:
                                 the top-level 'msnoise -t N', else 1).
-  --hpc                         Force HPC mode: insert 'new_jobs --after'
+  --hpc                         Force HPC mode: insert 'new-jobs --after'
                                 between steps (overrides db config).
   --from CATEGORY               Run this category and the steps that come
                                 after it in the workflow graph.
@@ -465,7 +384,7 @@ Options:
   --on-failure [stop|continue]  What to do when a step exits non-zero.
                                 [default: stop]
   --chunk-size INTEGER          --chunk-size passed to 'cc compute' and 'qc
-                                compute_psd'.  [default: 0]
+                                compute-psd'.  [default: 0]
   --dry-run                     Print the execution plan without running
                                 anything.
   --export-script PATH          Write a shell script to PATH instead of
@@ -477,7 +396,7 @@ Options:
 </div>
 </section>
 <section id="msnoise-utils-test">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">msnoise utils test</a><a class="headerlink" href="#msnoise-utils-test" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise utils test</a><a class="headerlink" href="#msnoise-utils-test" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils test --help
 
 Usage: msnoise utils test [OPTIONS]
@@ -497,6 +416,26 @@ Options:
 </pre></div>
 </div>
 </section>
+<section id="msnoise-utils-watch">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">msnoise utils watch</a><a class="headerlink" href="#msnoise-utils-watch" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils watch --help
+
+Usage: msnoise utils watch [OPTIONS]
+
+  Show the progress of the running steps until no job is left to do.
+
+  Reads the job table: works for any workers, started by run_workflow, by
+  hand, or on other machines sharing the database. Ctrl-C to stop watching
+  (the workers go on).
+
+Options:
+  --interval FLOAT  Seconds between two counts of the jobs.  [default: 2.0]
+  --step CATEGORY   Show only these steps (repeat the option); default: all
+                    steps that have jobs.
+  --help            Show this message and exit.
+</pre></div>
+</div>
+</section>
 </section>
 
 
@@ -511,7 +450,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-08 21:28.
+      <span class="lastupdated">Last updated on 2026-12-09 02:26.
       </span></p>
   </div>
 
