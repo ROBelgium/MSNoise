@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s10_stretching.py:399&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s10_stretching.py:397&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="199.68,-999.08 149.76,-1024.61 49.92,-1024.61 0,-999.08 49.92,-973.56 149.76,-973.56 199.68,-999.08"/>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-1002.33" font-family="Helvetica,sans-Serif" font-size="10.00">next batch To do (one</text>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-989.58" font-family="Helvetica,sans-Serif" font-size="10.00">pair, a set of days)</text>
@@ -46,7 +46,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s10_stretching.py:402&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s10_stretching.py:400&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M239.73,-940.31C239.73,-940.31 127.95,-940.31 127.95,-940.31 121.95,-940.31 115.95,-934.31 115.95,-928.31 115.95,-928.31 115.95,-916.31 115.95,-916.31 115.95,-910.31 121.95,-904.31 127.95,-904.31 127.95,-904.31 239.73,-904.31 239.73,-904.31 245.73,-904.31 251.73,-910.31 251.73,-916.31 251.73,-916.31 251.73,-928.31 251.73,-928.31 251.73,-934.31 245.73,-940.31 239.73,-940.31"/>
 <text xml:space="preserve" text-anchor="middle" x="183.84" y="-925.56" font-family="Helvetica,sans-Serif" font-size="10.00">Claim the batch, mark it</text>
 <text xml:space="preserve" text-anchor="middle" x="183.84" y="-912.81" font-family="Helvetica,sans-Serif" font-size="10.00">In progress</text>
@@ -63,7 +63,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s10_stretching.py:428&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s10_stretching.py:426&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="254,-863.31 220.92,-881.31 154.76,-881.31 121.68,-863.31 154.76,-845.31 220.92,-845.31 254,-863.31"/>
 <text xml:space="preserve" text-anchor="middle" x="187.84" y="-860.18" font-family="Helvetica,sans-Serif" font-size="10.00">each component</text>
 </a>
@@ -78,7 +78,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s10_stretching.py:435&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s10_stretching.py:433&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M238.48,-812.06C238.48,-812.06 137.2,-812.06 137.2,-812.06 131.2,-812.06 125.2,-806.06 125.2,-800.06 125.2,-800.06 125.2,-767.3 125.2,-767.3 125.2,-761.3 131.2,-755.3 137.2,-755.3 137.2,-755.3 238.48,-755.3 238.48,-755.3 244.48,-755.3 250.48,-761.3 250.48,-767.3 250.48,-767.3 250.48,-800.06 250.48,-800.06 250.48,-806.06 244.48,-812.06 238.48,-812.06"/>
 <text xml:space="preserve" text-anchor="middle" x="187.84" y="-799.68" font-family="Helvetica,sans-Serif" font-size="10.00">Lag window:</text>
 <text xml:space="preserve" text-anchor="middle" x="187.84" y="-786.93" font-family="Helvetica,sans-Serif" font-size="10.00">stretching_minlag (or</text>
@@ -97,7 +97,7 @@
 <!-- n15 -->
 <g id="node17" class="node">
 <title>n15</title>
-<g id="a_node17"><a xlink:title="(None, &#39;s10_stretching.py:601&#39;)">
+<g id="a_node17"><a xlink:title="(None, &#39;s10_stretching.py:604&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="361.84,-801.68 272.16,-783.68 361.84,-765.68 451.52,-783.68 361.84,-801.68"/>
 <text xml:space="preserve" text-anchor="middle" x="361.84" y="-780.55" font-family="Helvetica,sans-Serif" font-size="10.00">fixed REF missing?</text>
 </a>
@@ -113,7 +113,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s10_stretching.py:465&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s10_stretching.py:463&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="193.84,-722.05 115.29,-704.05 193.84,-686.05 272.39,-704.05 193.84,-722.05"/>
 <text xml:space="preserve" text-anchor="middle" x="193.84" y="-700.92" font-family="Helvetica,sans-Serif" font-size="10.00">fixed reference?</text>
 </a>
@@ -128,7 +128,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s10_stretching.py:468&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s10_stretching.py:466&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M222.11,-652.8C222.11,-652.8 163.58,-652.8 163.58,-652.8 157.58,-652.8 151.58,-646.8 151.58,-640.8 151.58,-640.8 151.58,-628.8 151.58,-628.8 151.58,-622.8 157.58,-616.8 163.58,-616.8 163.58,-616.8 222.11,-616.8 222.11,-616.8 228.11,-616.8 234.11,-622.8 234.11,-628.8 234.11,-628.8 234.11,-640.8 234.11,-640.8 234.11,-646.8 228.11,-652.8 222.11,-652.8"/>
 <text xml:space="preserve" text-anchor="middle" x="192.84" y="-631.67" font-family="Helvetica,sans-Serif" font-size="10.00">Read the REF</text>
 </a>
@@ -144,7 +144,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s10_stretching.py:494&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s10_stretching.py:497&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="315.57,-473.04 278.71,-491.04 204.98,-491.04 168.11,-473.04 204.98,-455.04 278.71,-455.04 315.57,-473.04"/>
 <text xml:space="preserve" text-anchor="middle" x="241.84" y="-469.91" font-family="Helvetica,sans-Serif" font-size="10.00">each moving stack</text>
 </a>
@@ -160,7 +160,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s10_stretching.py:487&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s10_stretching.py:485&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M237.98,-583.55C237.98,-583.55 139.7,-583.55 139.7,-583.55 133.7,-583.55 127.7,-577.55 127.7,-571.55 127.7,-571.55 127.7,-526.04 127.7,-526.04 127.7,-520.04 133.7,-514.04 139.7,-514.04 139.7,-514.04 237.98,-514.04 237.98,-514.04 243.98,-514.04 249.98,-520.04 249.98,-526.04 249.98,-526.04 249.98,-571.55 249.98,-571.55 249.98,-577.55 243.98,-583.55 237.98,-583.55"/>
 <text xml:space="preserve" text-anchor="middle" x="188.84" y="-571.17" font-family="Helvetica,sans-Serif" font-size="10.00">Whiten it</text>
 <text xml:space="preserve" text-anchor="middle" x="188.84" y="-558.42" font-family="Helvetica,sans-Serif" font-size="10.00">(stretching_whiten);</text>
@@ -192,7 +192,7 @@
 <!-- n9 -->
 <g id="node11" class="node">
 <title>n9</title>
-<g id="a_node11"><a xlink:title="(None, &#39;s10_stretching.py:496&#39;)">
+<g id="a_node11"><a xlink:title="(None, &#39;s10_stretching.py:499&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M298.11,-421.79C298.11,-421.79 185.58,-421.79 185.58,-421.79 179.58,-421.79 173.58,-415.79 173.58,-409.79 173.58,-409.79 173.58,-389.78 173.58,-389.78 173.58,-383.78 179.58,-377.78 185.58,-377.78 185.58,-377.78 298.11,-377.78 298.11,-377.78 304.11,-377.78 310.11,-383.78 310.11,-389.78 310.11,-389.78 310.11,-409.79 310.11,-409.79 310.11,-415.79 304.11,-421.79 298.11,-421.79"/>
 <text xml:space="preserve" text-anchor="middle" x="241.84" y="-409.41" font-family="Helvetica,sans-Serif" font-size="10.00">Read the batch&#39;s stacks;</text>
 <text xml:space="preserve" text-anchor="middle" x="241.84" y="-396.66" font-family="Helvetica,sans-Serif" font-size="10.00">keep the lag window</text>
@@ -210,7 +210,7 @@
 <!-- n10 -->
 <g id="node12" class="node">
 <title>n10</title>
-<g id="a_node12"><a xlink:title="(None, &#39;s10_stretching.py:520&#39;)">
+<g id="a_node12"><a xlink:title="(None, &#39;s10_stretching.py:523&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="241.84,-354.78 157.11,-336.78 241.84,-318.78 326.58,-336.78 241.84,-354.78"/>
 <text xml:space="preserve" text-anchor="middle" x="241.84" y="-333.65" font-family="Helvetica,sans-Serif" font-size="10.00">rolling reference?</text>
 </a>
@@ -225,7 +225,7 @@
 <!-- n11 -->
 <g id="node13" class="node">
 <title>n11</title>
-<g id="a_node13"><a xlink:title="(None, &#39;s10_stretching.py:522&#39;)">
+<g id="a_node13"><a xlink:title="(None, &#39;s10_stretching.py:525&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M251.86,-285.53C251.86,-285.53 137.83,-285.53 137.83,-285.53 131.83,-285.53 125.83,-279.53 125.83,-273.53 125.83,-273.53 125.83,-240.77 125.83,-240.77 125.83,-234.77 131.83,-228.77 137.83,-228.77 137.83,-228.77 251.86,-228.77 251.86,-228.77 257.86,-228.77 263.86,-234.77 263.86,-240.77 263.86,-240.77 263.86,-273.53 263.86,-273.53 263.86,-279.53 257.86,-285.53 251.86,-285.53"/>
 <text xml:space="preserve" text-anchor="middle" x="194.84" y="-273.15" font-family="Helvetica,sans-Serif" font-size="10.00">Reference of each stack:</text>
 <text xml:space="preserve" text-anchor="middle" x="194.84" y="-260.4" font-family="Helvetica,sans-Serif" font-size="10.00">mean of earlier stacks</text>
@@ -244,7 +244,7 @@
 <!-- n13 -->
 <g id="node15" class="node">
 <title>n13</title>
-<g id="a_node15"><a xlink:title="(None, &#39;s10_stretching.py:563&#39;)">
+<g id="a_node15"><a xlink:title="(None, &#39;s10_stretching.py:566&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M350.73,-217.77C350.73,-217.77 244.95,-217.77 244.95,-217.77 238.95,-217.77 232.95,-211.77 232.95,-205.77 232.95,-205.77 232.95,-173.01 232.95,-173.01 232.95,-167.01 238.95,-161.01 244.95,-161.01 244.95,-161.01 350.73,-161.01 350.73,-161.01 356.73,-161.01 362.73,-167.01 362.73,-173.01 362.73,-173.01 362.73,-205.77 362.73,-205.77 362.73,-211.77 356.73,-217.77 350.73,-217.77"/>
 <text xml:space="preserve" text-anchor="middle" x="297.84" y="-205.39" font-family="Helvetica,sans-Serif" font-size="10.00">Correlate each stack</text>
 <text xml:space="preserve" text-anchor="middle" x="297.84" y="-192.64" font-family="Helvetica,sans-Serif" font-size="10.00">with the stretched REF:</text>
@@ -263,7 +263,7 @@
 <!-- n12 -->
 <g id="node14" class="node">
 <title>n12</title>
-<g id="a_node14"><a xlink:title="(None, &#39;s10_stretching.py:534&#39;)">
+<g id="a_node14"><a xlink:title="(None, &#39;s10_stretching.py:537&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M252.23,-150.01C252.23,-150.01 137.45,-150.01 137.45,-150.01 131.45,-150.01 125.45,-144.01 125.45,-138.01 125.45,-138.01 125.45,-118 125.45,-118 125.45,-112 131.45,-106 137.45,-106 137.45,-106 252.23,-106 252.23,-106 258.23,-106 264.23,-112 264.23,-118 264.23,-118 264.23,-138.01 264.23,-138.01 264.23,-144.01 258.23,-150.01 252.23,-150.01"/>
 <text xml:space="preserve" text-anchor="middle" x="194.84" y="-137.63" font-family="Helvetica,sans-Serif" font-size="10.00">Stretch each stack&#39;s own</text>
 <text xml:space="preserve" text-anchor="middle" x="194.84" y="-124.88" font-family="Helvetica,sans-Serif" font-size="10.00">reference, correlate</text>
@@ -280,7 +280,7 @@
 <!-- n14 -->
 <g id="node16" class="node">
 <title>n14</title>
-<g id="a_node16"><a xlink:title="(None, &#39;s10_stretching.py:594&#39;)">
+<g id="a_node16"><a xlink:title="(None, &#39;s10_stretching.py:597&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M306.48,-83C306.48,-83 223.2,-83 223.2,-83 217.2,-83 211.2,-77 211.2,-71 211.2,-71 211.2,-59 211.2,-59 211.2,-53 217.2,-47 223.2,-47 223.2,-47 306.48,-47 306.48,-47 312.48,-47 318.48,-53 318.48,-59 318.48,-59 318.48,-71 318.48,-71 318.48,-77 312.48,-83 306.48,-83"/>
 <text xml:space="preserve" text-anchor="middle" x="264.84" y="-68.25" font-family="Helvetica,sans-Serif" font-size="10.00">Write Delta, Coeff,</text>
 <text xml:space="preserve" text-anchor="middle" x="264.84" y="-55.5" font-family="Helvetica,sans-Serif" font-size="10.00">Error</text>
@@ -308,7 +308,7 @@
 <!-- n16 -->
 <g id="node18" class="node">
 <title>n16</title>
-<g id="a_node18"><a xlink:title="(None, &#39;s10_stretching.py:603&#39;)">
+<g id="a_node18"><a xlink:title="(None, &#39;s10_stretching.py:606&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M407.98,-722.05C407.98,-722.05 309.7,-722.05 309.7,-722.05 303.7,-722.05 297.7,-716.05 297.7,-710.05 297.7,-710.05 297.7,-698.05 297.7,-698.05 297.7,-692.05 303.7,-686.05 309.7,-686.05 309.7,-686.05 407.98,-686.05 407.98,-686.05 413.98,-686.05 419.98,-692.05 419.98,-698.05 419.98,-698.05 419.98,-710.05 419.98,-710.05 419.98,-716.05 413.98,-722.05 407.98,-722.05"/>
 <text xml:space="preserve" text-anchor="middle" x="358.84" y="-700.92" font-family="Helvetica,sans-Serif" font-size="10.00">Mark the batch Failed</text>
 </a>
@@ -324,7 +324,7 @@
 <!-- n17 -->
 <g id="node19" class="node">
 <title>n17</title>
-<g id="a_node19"><a xlink:title="(None, &#39;s10_stretching.py:606&#39;)">
+<g id="a_node19"><a xlink:title="(None, &#39;s10_stretching.py:609&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M555.86,-722.05C555.86,-722.05 453.83,-722.05 453.83,-722.05 447.83,-722.05 441.83,-716.05 441.83,-710.05 441.83,-710.05 441.83,-698.05 441.83,-698.05 441.83,-692.05 447.83,-686.05 453.83,-686.05 453.83,-686.05 555.86,-686.05 555.86,-686.05 561.86,-686.05 567.86,-692.05 567.86,-698.05 567.86,-698.05 567.86,-710.05 567.86,-710.05 567.86,-716.05 561.86,-722.05 555.86,-722.05"/>
 <text xml:space="preserve" text-anchor="middle" x="504.84" y="-707.3" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done, create the</text>
 <text xml:space="preserve" text-anchor="middle" x="504.84" y="-694.55" font-family="Helvetica,sans-Serif" font-size="10.00">dv/v aggregate jobs</text>
