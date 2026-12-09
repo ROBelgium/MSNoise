@@ -221,23 +221,11 @@ _BUILTIN_WORKFLOW_ORDER = [
 ]
 
 def get_workflow_chains():
-    """Return the full workflow adjacency map, including any plugin extensions.
-
-    Merges the built-in topology with addenda registered via the
-    ``msnoise.plugins.workflow_chains`` entry point group.  Each registered
-    callable must return a dict of the same schema as the built-in chains::
-
-        {
-            "my_step": {
-                "next_steps": ["other_step"],
-                "is_entry_point": False,
-                "is_terminal": False,
-            }
-        }
-
-    Plugin entries are merged in load order; later plugins can override
-    earlier ones for the same category key.
-
+    """Workflow adjacency map: the built-in topology updated by the callables
+    of the ``msnoise.plugins.workflow_chains`` entry points (in load order,
+    later ones override), each returning the same schema:
+    ``{"my_step": {"next_steps": [...], "is_entry_point": False,
+    "is_terminal": False}}``.
     """
     from importlib.metadata import entry_points
     chains = dict(_BUILTIN_WORKFLOW_CHAINS)
@@ -914,22 +902,14 @@ def create_workflow_steps_from_config_sets(session):
 
 
 def create_workflow_links_from_steps(session, step_ids=None):
-    """
-    Create workflow links automatically between existing workflow steps,
-    following the DAG defined by :func:`get_workflow_chains`.
+    """Link every step of a category to every step of its successor categories
+    (:func:`get_workflow_chains`; set numbers carry no topology, the user
+    removes unwanted links).
 
-    **Linking rule**: every step in a source category is linked to every step
-    in each of its successor categories (ALL×ALL).  Set numbers carry no
-    topological meaning — all combinations are created and the user removes
-    unwanted links via the admin UI.  The DAG is determined entirely by
-    ``WorkflowLink`` rows.
-
-    If *step_ids* is given, only links that start or end at one of these
-    steps are created, so links the user removed between existing steps are
-    not re-added (see :func:`wire_new_config_sets`).
-
-    Returns:
-        tuple: (created_count, existing_count); errors raise
+    :param step_ids: only links starting or ending at these steps, so removed
+        links between existing steps are not re-added
+        (:func:`wire_new_config_sets`).
+    :returns: ``(created, existing)``; errors raise.
     """
     only = None if step_ids is None else set(step_ids)
     steps = session.query(WorkflowStep).all()
@@ -2024,23 +2004,10 @@ def lineage_str_to_step_names(lineage_str, sep="/"):
 
 
 def lineage_str_to_steps(session, lineage_str, sep="/", strict=True):
-    """
-    Resolve a lineage string to a list of WorkflowStep ORM objects (ordered).
+    """Ordered ``WorkflowStep`` objects of a lineage string
+    (``"preprocess_1/cc_1/filter_1"``, steps separated by *sep*).
 
-    Parameters
-    ----------
-    session : sqlalchemy.orm.session.Session
-    lineage_str : str
-        e.g. "preprocess_1/cc_1/filter_1"
-    sep : str
-        Separator used in lineage strings.
-    strict : bool
-        If True, raises if any step_name can't be resolved.
-        If False, silently skips missing steps.
-
-    Returns
-    -------
-    list[WorkflowStep]
+    :param strict: raise on an unknown step name (``False``: skip it).
     """
     names = lineage_str_to_step_names(lineage_str, sep=sep)
     if not names:
@@ -2305,19 +2272,13 @@ def get_next_lineage_batch(
 
 
 def get_refstack_lineage_for_filter(session, filterid, refstack_set_number=1):
-    """Get the full lineage path from root through a filter step to its refstack.
-
-    Refstack is now a sibling of stack (both children of the filter pass-through).
-    Returns the path ending at ``refstack_M`` directly downstream of
-    ``filter_{filterid}`` — suitable for :func:`xr_get_ref`.
-
-    Example for the default single-pipeline::
+    """Lineage from the root to ``refstack_M`` after ``filter_{filterid}``
+    (refstack is a sibling of stack), for :func:`xr_get_ref`::
 
         get_refstack_lineage_for_filter(db, 1)
         # → ['preprocess_1', 'cc_1', 'filter_1', 'refstack_1']
 
-    :param filterid: The filter set_number (e.g. 1 for filter_1).
-    :param refstack_set_number: Which refstack set to use (default 1).
+    :param refstack_set_number: refstack set (default 1).
     """
     filter_step, step_map, links, path = _walk_upstream_from_filter(session, filterid)
     if filter_step is None or not path:
@@ -2401,18 +2362,14 @@ def extend_days(days):
 def labels_for_days(times, days, mov_stack):
     """Mask of the moving-stack labels that use data of the job *days*.
 
-    A stack labelled ``L`` holds the data of ``[L - rolling, L)`` (labels
-    are the END of the stacking window). Day ``d`` is in it when
-    ``d < L < d + 1 day + rolling``: for ``('1D','1D')`` the label ``d+1``;
-    for ``('2D','1D')`` ``d+1`` and ``d+2``; for ``('12h','6h')`` the labels
-    from ``d 06:00`` to ``d+1 06:00``. (The previous rule, the job days
-    plus the day after the LAST one, missed ``d+1`` for every day but the
-    last of a non-contiguous batch, and ``d+2`` for 2-day stacks.)
+    A stack labelled ``L`` (END of the window) holds ``[L - rolling, L)``; day
+    ``d`` is in it when ``d < L < d + 1 day + rolling``: for ``('1D','1D')``
+    the label ``d+1``, for ``('2D','1D')`` ``d+1`` and ``d+2``, for
+    ``('12h','6h')`` the labels from ``d 06:00`` to ``d+1 06:00``.
 
-    :param times: Stack labels (array-like of datetime64).
-    :param days: Job days (date-like).
+    :param times: stack labels (datetime64).
     :param mov_stack: ``(rolling, step)``, e.g. ``("2D", "1D")``.
-    :returns: Boolean :class:`numpy.ndarray`, one value per label.
+    :returns: boolean array, one value per label.
     """
     t = pd.DatetimeIndex(pd.to_datetime(np.asarray(times)))
     if not len(t) or not len(days):
@@ -2713,22 +2670,13 @@ def compute_rolling_ref(data, ref_begin, ref_end, times=None):
 
 
 def _strip_stack_from_lineage(lineage_names):
-    """Return a copy of ``lineage_names`` with any ``stack_*`` entries removed.
-
-    Used to build ``lineage_names_ref`` — the path for :func:`xr_get_ref`,
-    which lives under the ``refstack_M`` step folder.  In convention A1 the
-    mwcs lineage string encodes both parents as ``…/stack_N/refstack_M/mwcs_1``,
-    but the REF file is written by the refstack worker under
-    ``…/filter_N/refstack_M/_output/REF/`` — i.e. without the ``stack_N``
-    prefix that appears in the mwcs lineage.
-
-    Example::
+    """Copy of *lineage_names* without the ``stack_*`` steps: the path of
+    the REF (:func:`xr_get_ref`), written under ``…/filter_N/refstack_M/``
+    while the dv/v lineage is ``…/stack_N/refstack_M/mwcs_1``::
 
         _strip_stack_from_lineage(
-            ['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'refstack_1']
-        )
+            ['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'refstack_1'])
         # → ['preprocess_1', 'cc_1', 'filter_1', 'refstack_1']
-
     """
     return [n for n in lineage_names if not n.startswith("stack_")]
 

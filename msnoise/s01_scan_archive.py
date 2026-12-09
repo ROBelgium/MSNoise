@@ -290,22 +290,15 @@ def list_directory(folder, mintime):
 
 def scan_folders(folders, mintime, startdate, enddate, goal_sampling_rate,
                  archive_format, loglevel=None):
-    """
-    Reads files in a list of folders and updates their data availability in
-    database, silently ignoring non-matching files and empty folders.
-    If mintime is not None, only files modified since the mintime epoch will be
-    considered.
+    """Read the files of *folders* and update their data availability
+    (non-matching files and empty folders are ignored).
 
-    :param db: the sqlalchemy session object.
-    :param folder: the directory where lies the miniseed files.
-    :param files: the list of files of the folder to read.
-    :param stream: unfiltered obspy.core.stream.Stream object.
-    :param id_: the id of the stream to read.
-    :param startdate: the startdate configuration value.
-    :param enddate: the enddate configuration value.
+    :param mintime: only files modified since this epoch (seconds); ``None``:
+        all files.
+    :param startdate, enddate: configured period.
     :param goal_sampling_rate: the sampling rate.
-    :param loglevel: the loglevel to use in the children processes (if None,
-        use the global logger instance).
+    :param archive_format: ObsPy format ("" or ``None``: autodetect).
+    :param loglevel: log level of the child processes (``None``: the global one).
     """
     global logger
     # Reconfigure logger to show the pid number in log records
@@ -395,21 +388,12 @@ def get_archives_folders(data_folder, data_structure,
 
 
 def get_data_structure(config_data_st):
-    """
-    Returns the data structure description string according to the
-    'data_structure' configuration variable.
+    """Data structure description string of the ``data_structure`` setting:
+    a template name of ``data_structures.py``, or the description itself
+    (``'YEAR/NET/STA/CHAN.TYPE/NET.STA.LOC.CHAN.TYPE.YEAR.DAY'``). Otherwise
+    ``rawpath`` of a ``custom.py`` module in the current directory.
 
-    This variable holds either a pre-defined template name (defined in the
-    data_structures.py module), or the description string itself (in a form
-    similar to 'YEAR/NET/STA/CHAN.TYPE/NET.STA.LOC.CHAN.TYPE.YEAR.DAY').
-
-    If none of these formats are found, and attempt is made to read the
-    'rawpath' variable from a 'custom.py' module in the current directory.
-
-    :param config_sta_st: the value of the data_structure setting in the
-        configuration
-
-    Returns None if the description string cannot be found.
+    :returns: the string, or ``None`` if none is found.
     """
     if config_data_st in ARCHIVE_STRUCTURES:
         return ARCHIVE_STRUCTURES[config_data_st]
@@ -458,20 +442,15 @@ def await_children(children):
 
 def scan_archive(folder_globs, nproc, mintime, startdate, enddate,
                  goal_sampling_rate, archive_format):
-    """
-    For each files in the archive folders, fork a process to read its data, and
-    updates the availibility in the database. If mintime is not None, only
-    consider files whose 'mtime' timestamp is equal of older than mintime (in
-    seconds since 01/01/1970).
+    """Update the data availability of the files of the archive folders, in
+    up to *nproc* processes.
 
-    :param folder_globs: the glob string designating the folders to scan
-    :param nproc: the maximum number of concurrent process to spawn to scan the
-        files
-    :param mintime: the datetime.datetime object representing the minimal
-        modification time of miniseed files that should be analysed
-    :param startdate: the startdate configuration value
-    :param enddate: the enddate configuration value
-    :param goal_sampling_rate: the sampling rate
+    :param folder_globs: glob strings of the folders to scan.
+    :param mintime: only files modified since this epoch (seconds); ``None``:
+        all files.
+    :param startdate, enddate: configured period.
+    :param goal_sampling_rate: the sampling rate.
+    :param archive_format: ObsPy format ("" or ``None``: autodetect).
     """
     # develop the list of directories matching the globs
     logger.debug('Building directory list from archive folders {}...'
