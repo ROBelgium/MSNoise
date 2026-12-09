@@ -30,11 +30,11 @@ import numpy as np
 from obspy.signal.filter import bandpass
 
 from ..core.db import connect, get_logger
-from ..core.config import build_plot_outfile
 from ..core.stations import check_stations_uniqueness
 from ..core.workflow import build_movstack_datelist
 from ..core.signal import prepare_abs_positive_fft
 from ..results import MSNoiseResult
+from . import finish
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=1,
          components="ZZ", ampli=5, show=True, outfile=None,  refilter=None,
@@ -119,15 +119,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
         title += ", Re-filtered (%.2f - %.2f Hz)" % (freqmin, freqmax)
     ax.set_title(title)
 
-    if outfile:
-        outfile = build_plot_outfile(
-            outfile, "spectime", result.lineage_names,
-            pair=pair, components=components, mov_stack=mov_stack)
-        if outfile:
-            logger.info(f"Saving to: {outfile}")
-            plt.savefig(outfile)
     if show:
         cursor = Cursor(ax, useblit=True, color='red', linewidth=1)  # noqa: F841
-        plt.show()
-    else:
-        plt.close(fig)
+    finish(plt.gcf(), outfile, "spectime", result, show, logger,
+           pair=pair, components=components, mov_stack=mov_stack)

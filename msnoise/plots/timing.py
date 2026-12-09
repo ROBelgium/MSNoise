@@ -25,10 +25,11 @@ import matplotlib.pyplot as plt
 from matplotlib.dates import DateFormatter
 
 from ..core.db import connect, get_logger
-from ..core.config import build_plot_outfile, get_config_set_details
+from ..core.config import get_config_set_details
 from ..core.stations import get_station_pairs
 from ..core.workflow import build_movstack_datelist
 from ..results import MSNoiseResult
+from . import finish
 
 
 def main(mov_stackid=None, dttname="m", components="ZZ",
@@ -194,17 +195,8 @@ def main(mov_stackid=None, dttname="m", components="ZZ",
         % (components, filterid, low, high, mwcsid, dttid, col)
     )
 
-    if outfile:
-        outfile = build_plot_outfile(
-            outfile, "timing", result.lineage_names,
-            components=components, extra=col)
-        if outfile:
-            logger.info(f"Saving to: {outfile}")
-            plt.savefig(outfile)
-    if show:
-        plt.show()
-    else:
-        plt.close()
+    finish(plt.gcf(), outfile, "timing", result, show, logger,
+           components=components, extra=col)
 
 
 if __name__ == "__main__":
