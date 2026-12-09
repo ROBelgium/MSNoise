@@ -1376,6 +1376,18 @@ class TestWinsorizingRamn:
         ref = winsorizing(np.pad(d, (0, nfft - len(d))), -2, self._params())
         assert np.allclose(back, ref, atol=1e-8)
 
+    def test_ramn_seconds_auto(self):
+        import pytest
+        from ..core.signal import ramn_seconds, winsorizing
+        assert ramn_seconds(self._params(ramn_window=2.0), 0.5) == 2.0
+        assert ramn_seconds(self._params(ramn_window=0.0), 0.5) == pytest.approx(0.5)
+        with pytest.raises(ValueError):
+            ramn_seconds(self._params(ramn_window=0.0), 0.0)
+        d = self._trace()
+        a = winsorizing(d.copy(), -2, self._params(ramn_window=5.0), ramn_s=0.5)
+        b = winsorizing(d.copy(), -2, self._params(ramn_window=0.5))
+        assert np.allclose(a, b)
+
     def test_existing_modes_unchanged(self):
         from ..core.signal import winsorizing
         d = self._trace(event_gain=1.0)

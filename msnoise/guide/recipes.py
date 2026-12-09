@@ -487,8 +487,8 @@ Rules behind the table:
   ``dtt_ac_minlag``), as long as the coda is above the noise
   (``msnoise cc plot interferogram``), at least 3 periods of ``freqmin`` and
   3 MWCS windows;
-- ``ramn_window`` ≈ a quarter to half of the longest period
-  (Bensen et al., 2007);
+- ``ramn_window`` ≈ a quarter of the longest period (Bensen et al., 2007),
+  which ``ramn_window = 0`` (auto) uses for each filter band;
 - ``maxlag`` ≥ the end of the lag window, ``corr_duration`` ≥ 2 ×
   ``maxlag``.
 
