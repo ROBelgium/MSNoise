@@ -8,7 +8,7 @@ dependencies:
   - obspy>=1.4.1
   - sqlalchemy
   - flask
-  - flask-admin
+  - flask-admin>=2
   - flask-sqlalchemy
   - flask-wtf
   - flask-babel

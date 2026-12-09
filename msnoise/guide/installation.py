@@ -40,10 +40,10 @@ MSNoise tests on GitHub:
       - sqlalchemy
       - sqlalchemy-utils
       - flask
-      - flask-admin<2
+      - flask-admin>=2
       - flask-wtf
       - flask-babel
-      - wtforms<3.2
+      - wtforms
       - click
       - pandas
       - folium

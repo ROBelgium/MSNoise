@@ -707,6 +707,11 @@ Running
 - Dependencies: ``tables`` (PyTables), ``click-plugins`` and ``markdown``
   are no longer required (nothing used them). ``msnoise utils bugreport``
   lists MSNoise's actual requirements and extras.
+- ``/admin/`` keeps only the raw table editors (stations, data sources,
+  availability, workflow steps and links, jobs, config rows). Its custom
+  pages (configuration sets, workflow builder, StationXML import,
+  dashboard, JSON job routes) are removed: the web interface (``/``) and the
+  CLI cover them. ``flask-admin>=2`` is required.
 - The hidden 1.x command stubs (``msnoise compute_cc``, ``plot dvv``,
   ``config gui``, ``cc compute_cc_rot``…) and ``cc stack -m/-r/-s`` are
   removed (``cc stack`` computes the moving stacks), as is the deprecated
