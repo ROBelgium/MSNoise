@@ -88,6 +88,18 @@ def test_coda_mask_symmetric_inclusive():
     x = apply_coda_mask(np.ones(21), 10, 0.2, 0.4, 10)
     k = np.arange(21) - 10
     assert np.array_equal(x.astype(bool), (np.abs(k) >= 2) & (np.abs(k) <= 4))
+    # the 2-D path (current CCFs) masks every row the same way
+    x2 = apply_coda_mask(np.ones((3, 21)), 10, 0.2, 0.4, 10)
+    assert all(np.array_equal(r, x) for r in x2)
+
+
+def test_coda_mask_non_integer_rate():
+    from msnoise.s10_stretching import apply_coda_mask
+    sr, n = 12.5, 2001
+    mid = n // 2
+    d = apply_coda_mask(np.ones(n), mid, 10.0, 40.0, sr)
+    assert (d[mid - 124:mid + 125] == 0).all()      # |lag| < round(10*12.5)
+    assert d[mid - 125] == 1 and d[mid + 125] == 1
 
 
 def test_coda_mask_beyond_maxlag_keeps_coda():
@@ -104,6 +116,12 @@ def test_coda_mask_sides(sides, keep):
     k = np.arange(21) - 10
     assert np.array_equal(x[0].astype(bool),
                           (np.abs(k) >= 2) & (np.abs(k) <= 4) & keep(k))
+
+
+def test_coda_mask_bad_side():
+    from msnoise.s10_stretching import apply_coda_mask
+    with pytest.raises(ValueError):
+        apply_coda_mask(np.ones(21), 10, 0.2, 0.4, 10, sides="up")
 
 
 def test_mwcs_window_centres_exact():

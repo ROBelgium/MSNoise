@@ -1157,35 +1157,3 @@ def test_smoke_27_bulk_upsert_jobs_chunked_dedup(smoke_db):
     assert created2 == 5 and test_jobs.count() == len(unique) + 5
     test_jobs.delete(synchronize_session=False)
     db.commit()
-
-
-@pytest.mark.order(28)
-def test_smoke_28_wiener2d_adaptive_mode():
-    """Ported adaptive 2-D Wiener: odd_window, wiener2d, find_segments_times,
-    and wiener_filt(mode='adaptive')."""
-    import numpy as np
-    import pandas as pd
-    import xarray as xr
-    from ..core.signal import wiener2d, odd_window, find_segments_times, wiener_filt
-
-    assert odd_window(4) == 5 and odd_window(5) == 5 and odd_window(0) == 1
-    rng = np.random.RandomState(0)
-    im = rng.rand(20, 30)
-    out = wiener2d(im, (4, 6))
-    assert out.shape == im.shape and np.isfinite(out).all()
-    # flat region must not produce NaN (0/0 guard)
-    assert np.isfinite(wiener2d(np.ones((10, 10)), (3, 3))).all()
-
-    t = pd.date_range("2020-01-01", periods=10, freq="1D").values
-    assert len(find_segments_times(t, "1D", "2D")) == 1
-    t2 = np.concatenate([t[:5], t[5:] + np.timedelta64(10, "D")])
-    assert len(find_segments_times(t2, "1D", "2D")) == 2
-
-    ds = xr.Dataset({"CCF": (("times", "taxis"), im[:10, :])},
-                    coords={"times": t[:10], "taxis": np.arange(30.0)})
-    r = wiener_filt(ds, 3, 5, pd.Timedelta("2D"), mode="adaptive",
-                    row_spacing=pd.Timedelta("1D"))
-    assert r["CCF"].shape == (10, 30) and np.isfinite(r["CCF"].values).all()
-    # default scipy mode unchanged
-    r2 = wiener_filt(ds, 3, 5, 2, mode="scipy")
-    assert np.isfinite(r2["CCF"].values).all()

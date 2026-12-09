@@ -220,6 +220,7 @@ def test_aggregate_fixed_reference_untouched(monkeypatch):
         [("A.B.00", "C.D.00")], _params(ref_begin="2020-01-01", ref_end="2020-02-01"))
     assert ds.attrs["dvv_reference"].startswith("fixed")
     np.testing.assert_allclose(ds["mean"].values, 0.2)
+    assert np.isnan(ds["std"].values).all()        # one pair: no std
 
 
 # ── checks ─────────────────────────────────────────────────────────────

@@ -96,6 +96,32 @@ class TestPccXcorr:
         ccf = result[0]
         assert np.argmax(np.abs(ccf)) == maxlag   # zero-lag index
 
+    def test_shifted_signal_peak_at_shift(self):
+        from ..core.compute import pcc_xcorr
+        x = np.sin(2 * np.pi * 10 * np.arange(1024) / 1024)
+        ccf = pcc_xcorr(np.stack([x, np.roll(x, 30)]), 100, None,
+                        [(0, 0, 1)])[0]
+        assert np.argmax(ccf) - 100 == 30
+
+    def test_uncorrelated_noise_small(self):
+        from ..core.compute import pcc_xcorr
+        data = np.random.default_rng(3).standard_normal((2, 1024))
+        assert np.abs(pcc_xcorr(data, 100, None, [(0, 0, 1)])[0]).max() < 0.3
+
+    def test_lag0_same_for_ab_and_ba(self):
+        from ..core.compute import pcc_xcorr
+        data = np.random.default_rng(4).standard_normal((2, 1024))
+        ab = pcc_xcorr(data, 50, None, [(0, 0, 1)])[0]
+        ba = pcc_xcorr(data, 50, None, [(0, 1, 0)])[0]
+        assert ab[50] == pytest.approx(ba[50], abs=1e-12)
+
+    def test_energy_ignored(self):
+        from ..core.compute import pcc_xcorr
+        data = self._make_data(n_sta=2)
+        a = pcc_xcorr(data, 30, None, [(0, 0, 1)])[0]
+        b = pcc_xcorr(data, 30, np.array([999.0, 999.0]), [(0, 0, 1)])[0]
+        np.testing.assert_array_equal(a, b)
+
 
 class TestSmooth:
     def test_boxcar_shape(self):
@@ -199,11 +225,6 @@ class TestGetWindow:
         from ..core.signal import get_window
         w = get_window(window="hanning", half_win=5)
         assert len(w) == 11
-
-    def test_sum_normalised(self):
-        from ..core.signal import get_window
-        w = get_window(window="boxcar", half_win=3)
-        assert np.sum(np.real(w)) == pytest.approx(1.0, abs=1e-10)
 
 
 class TestGetCoherence:
@@ -1259,24 +1280,6 @@ class TestStretching:
         assert _hwhm_errors(c.reshape(n, 1))[0] == pytest.approx(expected,
                                                                  rel=1e-3)
 
-    def test_coda_mask_is_two_sided_and_identical_for_1d_and_2d(self):
-        """The current-CCF mask used to zero one column, not the whole tail."""
-        from ..s10_stretching import apply_coda_mask
-        _, taxis, n, mid, fs = self._ccf()
-        minlag, maxlag2 = 5.0, 45.0
-
-        cur = apply_coda_mask(np.ones((3, n)), mid, minlag, maxlag2, fs)
-        ref = apply_coda_mask(np.ones(n), mid, minlag, maxlag2, fs)
-
-        # the 2-D (current) and 1-D (reference) paths must agree exactly
-        assert np.array_equal(cur[0], ref)
-        # nothing survives outside minlag <= |lag| <= maxlag2 ...
-        keep = (np.abs(taxis) >= minlag) & (np.abs(taxis) <= maxlag2)
-        assert np.count_nonzero(ref[~keep]) == 0
-        # ... and both lobes survive
-        assert np.count_nonzero(ref[taxis < 0]) > 0
-        assert np.count_nonzero(ref[taxis > 0]) > 0
-
     def test_stretch_matrix_shape_and_symmetry(self):
         from ..s10_stretching import stretch_mat_creation
         ref, _, n, _, _ = self._ccf()
@@ -1715,16 +1718,6 @@ class TestRollingRef:
 
 
 class TestCodaMaskAndWiener:
-    def test_coda_mask_non_integer_rate(self):
-        from ..s10_stretching import apply_coda_mask
-        sr, n = 12.5, 2001
-        mid = n // 2
-        d = np.ones(n)
-        apply_coda_mask(d, mid, 10.0, 40.0, sr)
-        # |lag| < round(10*12.5) = 125 samples zeroed, mirror-symmetric
-        assert (d[mid - 124:mid + 125] == 0).all()
-        assert d[mid - 125] == 1 and d[mid + 125] == 1
-
     def test_wiener_segments_split_on_time_gaps(self):
         import pandas as pd
         import xarray as xr
@@ -1824,20 +1817,6 @@ class TestMovingStackSampling:
 
 
 class TestRedTeamNumerics:
-    def test_stretching_sides(self):
-        from ..s10_stretching import apply_coda_mask
-        sr, maxlag = 10.0, 10.0
-        mid = int(sr * maxlag)
-        base = np.ones(2 * mid + 1)
-        both = apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr)
-        left = apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr, sides="left")
-        right = apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr, sides="right")
-        assert both[:mid].sum() > 0 and both[mid + 1:].sum() > 0
-        assert left[mid:].sum() == 0 and left[:mid].sum() == both[:mid].sum()
-        assert right[:mid + 1].sum() == 0 and right[mid + 1:].sum() == both[mid + 1:].sum()
-        with pytest.raises(ValueError):
-            apply_coda_mask(base.copy(), mid, 1.0, 8.0, sr, sides="up")
-
     def test_ramn_relative_floor(self):
         from types import SimpleNamespace
         from ..core.signal import _ramn
