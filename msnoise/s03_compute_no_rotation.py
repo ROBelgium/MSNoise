@@ -428,6 +428,13 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
     raise ValueError(f"cc_type {cc_type!r} is not implemented (CC or PCC)")
 
 
+def _preprocess_stored(params):
+    """False when :confval:`preprocess.preprocess_store` is N: the day is
+    preprocessed here, in memory, instead of read from the preprocess step's
+    files."""
+    return str(getattr(params.preprocess, "preprocess_store", "Y")).upper() not in ("N", "FALSE", "0")
+
+
 def main(loglevel="INFO", chunk_size=0):
     """Worker of ``msnoise cc compute-cc``: claims CC batches (one day, all pairs), correlates every window for every filter of the CC step, writes daily (and, with ``keep_all``, per-window) CCFs, then creates the stack and reference jobs of that day.
 
@@ -443,6 +450,10 @@ def main(loglevel="INFO", chunk_size=0):
 
     # Connection to the DB
     db = connect()
+
+    # preprocess_store = N: each day is preprocessed here, in memory
+    _client_cache = {}      # FDSN clients, reused across days
+    _responses = None       # instrument responses, read once
 
     logger.debug("Checking if there are jobs to do")
     if chunk_size > 0:
@@ -503,15 +514,30 @@ def main(loglevel="INFO", chunk_size=0):
                      (goal_day, len(pairs), len(stations)))
         jt = time.time()
 
-        # Read per-station preprocessed files — one file per NET.STA.LOC
-        # under _output/<goal_day>/<NET.STA.LOC>.mseed (v2 layout).
-        _preprocess_step = lineage_names_upstream[-1] if lineage_names_upstream else ""
-        _preprocess_out  = os.path.join(params.global_.output_folder,
-                                        *lineage_names_upstream[:-1])
-        # flow: Read the preprocessed traces of the day
-        stream = get_preprocessed_stream(
-            _preprocess_out, _preprocess_step, goal_day, stations
-        )
+        # flow: ? preprocess_store = N?
+        if not _preprocess_stored(params):
+            # flow: Preprocess the day in memory (local archive or FDSN), nothing written
+            from types import SimpleNamespace
+            from .core.preprocessing import preprocess_day
+            if _responses is None and str(params.preprocess.remove_response).upper() in ("Y", "TRUE"):
+                from .core.signal import preload_instrument_responses
+                _responses = preload_instrument_responses(db, return_format="inventory")
+            stream, _, _missing = preprocess_day(
+                db, [SimpleNamespace(pair=s) for s in stations], goal_day, params,
+                responses=_responses, client_cache=_client_cache,
+                loglevel=loglevel, logger=logger)
+            if _missing:
+                logger.debug(f"{goal_day}: no data for {[m.pair for m in _missing]}")
+        else:
+            # Read per-station preprocessed files — one file per NET.STA.LOC
+            # under _output/<goal_day>/<NET.STA.LOC>.mseed (v2 layout).
+            _preprocess_step = lineage_names_upstream[-1] if lineage_names_upstream else ""
+            _preprocess_out  = os.path.join(params.global_.output_folder,
+                                            *lineage_names_upstream[:-1])
+            # flow: Read the preprocessed traces of the day
+            stream = get_preprocessed_stream(
+                _preprocess_out, _preprocess_step, goal_day, stations
+            )
 
 
         # flow: ? no data?
