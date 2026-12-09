@@ -305,7 +305,7 @@ pws    : correlation with truth 0.329 (without the transient 0.867)
 tfpws  : correlation with truth 0.446 (without the transient 0.848)
 </pre></div></div>
 </div>
-<p>One strong transient spoils every stack: the phase-weighted stacks a little less, as the transient is incoherent with the other traces, but none is immune. Transients must be removed before stacking, by the temporal normalisation of the CC step (<code class="docutils literal notranslate"><span class="pre">winsorizing</span></code>, Benchmark 02).</p>
+<p>One strong transient spoils every stack: the phase-weighted stacks a little less, as the transient is incoherent with the other traces, but none is immune. Transients must be removed before stacking, by the temporal normalisation of the CC step (<code class="docutils literal notranslate"><span class="pre">time_norm_before_whiten</span></code>, Benchmark 02).</p>
 </section>
 <section id="Try-it">
 <h2>Try it<a class="headerlink" href="#Try-it" title="Link to this heading"></a></h2>
@@ -328,7 +328,7 @@ tfpws  : correlation with truth 0.446 (without the transient 0.848)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

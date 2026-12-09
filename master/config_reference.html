@@ -356,27 +356,33 @@ Grouped by workflow category in pipeline order.</p>
 <p>Overlap between consecutive windows, as a fraction of <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> (0 = none, 0.5 = half).</p>
 </dd></dl>
 
-<dl class="std confval" id="param-cc-winsorizing">
-<dt class="sig sig-object std" id="confval-cc.winsorizing">
-<span class="sig-name descname"><span class="pre">cc.winsorizing</span></span><a class="headerlink" href="#confval-cc.winsorizing" title="Link to this definition"></a></dt>
+<dl class="std confval" id="param-cc-time-norm-before-whiten">
+<dt class="sig sig-object std" id="confval-cc.time_norm_before_whiten">
+<span class="sig-name descname"><span class="pre">cc.time_norm_before_whiten</span></span><a class="headerlink" href="#confval-cc.time_norm_before_whiten" title="Link to this definition"></a></dt>
 <dd><p>× RMS · float · default <code class="docutils literal notranslate"><span class="pre">3.0</span></code> · essential</p>
-<p>Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007). Applied to the broadband trace, or per filter with clip_after_whiten = Y.</p>
+<p>Time-domain normalisation of the broadband trace, once, before the whitening and the band-pass (Bensen et al. 2007): k &gt; 0 clips at k × RMS, -1 one-bit, -2 running absolute mean normalisation (RAMN), 0 none. Protects the whitening from earthquakes and glitches; one-bit or RAMN here are set by the strongest band of the record (usually the microseism).</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-time-norm-after-whiten">
+<dt class="sig sig-object std" id="confval-cc.time_norm_after_whiten">
+<span class="sig-name descname"><span class="pre">cc.time_norm_after_whiten</span></span><a class="headerlink" href="#confval-cc.time_norm_after_whiten" title="Link to this definition"></a></dt>
+<dd><p>× RMS · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code> · essential</p>
+<p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Use -1 (one-bit) or -2 (RAMN) here when the band is above a dominant microseism: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-ramn-window">
 <dt class="sig sig-object std" id="confval-cc.ramn_window">
 <span class="sig-name descname"><span class="pre">cc.ramn_window</span></span><a class="headerlink" href="#confval-cc.ramn_window" title="Link to this definition"></a></dt>
 <dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">2.5</span></code></p>
-<p>RAMN window half-length in seconds (used when winsorizing=-2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.</p>
-<p><em>Used when winsorizing = -2.</em></p>
+<p>RAMN window half-length in seconds (used when a time_norm_* parameter is -2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-ramn-eqfilt">
 <dt class="sig sig-object std" id="confval-cc.ramn_eqfilt">
 <span class="sig-name descname"><span class="pre">cc.ramn_eqfilt</span></span><a class="headerlink" href="#confval-cc.ramn_eqfilt" title="Link to this definition"></a></dt>
 <dd><p>Hz · str</p>
-<p>Optional earthquake-band filter ‘fmin,fmax’ in Hz: RAMN weights are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace</p>
-<p><em>Used when winsorizing = -2.</em></p>
+<p>Optional earthquake-band filter ‘fmin,fmax’ in Hz: RAMN weights of time_norm_before_whiten = -2 are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace</p>
+<p><em>Used when time_norm_before_whiten = -2.</em></p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-whitening">
@@ -392,14 +398,6 @@ Grouped by workflow category in pipeline order.</p>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">B</span></code> · one of <code class="docutils literal notranslate"><span class="pre">B/PSD/HANN</span></code> · essential</p>
 <p>Type of spectral whitening function to use: [B]rutal (amplitude to 1.0), divide spectrum by its [PSD] or by band-passing the white spectrum with a hanning-window [HANN]. B and HANN normalise each component separately: for rotated components (msnoise cc rotate) use whitening=N.</p>
 <p><em>Used when whitening ≠ N.</em></p>
-</dd></dl>
-
-<dl class="std confval" id="param-cc-clip-after-whiten">
-<dt class="sig sig-object std" id="confval-cc.clip_after_whiten">
-<span class="sig-name descname"><span class="pre">cc.clip_after_whiten</span></span><a class="headerlink" href="#confval-cc.clip_after_whiten" title="Link to this definition"></a></dt>
-<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Apply winsorizing (clip, one-bit, RAMN) per filter, after the whitening in that band, instead of once on the broadband trace before it. Use Y with one-bit or RAMN when the band is above a dominant microseism: on the broadband trace they lose most of the signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p>
-<p><em>Used when winsorizing ≠ 0.</em></p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-stack-method">
@@ -1501,7 +1499,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

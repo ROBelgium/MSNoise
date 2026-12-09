@@ -187,11 +187,11 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code></dt><dd><ul class="simple">
-<li><p><strong>…</strong> — … normalises the pre-processed trace (… Hz and up) before the …–… Hz band-pass: the strongest band of the record (usually the microseism) sets it, and this band loses signal-to-noise ratio (Ridgecrest, 0.5–2 Hz: the daily CCFs correlate 0.5 with the classical ones, 0.92 with one-bit after the band-pass). A coherent strong source also leaves harmonics in the band, at its own lags.… <em>Fix:</em> Set cc.clip_after_whiten = Y (normalise per filter, after the whitening), or clip at 3 × RMS (winsorizing 3).</p></li>
+<li><p><strong>…</strong> — … normalises the pre-processed trace (… Hz and up) before the …–… Hz band-pass: the strongest band of the record (usually the microseism) sets it, and this band loses signal-to-noise ratio (Ridgecrest, 0.5–2 Hz: the daily CCFs correlate 0.5 with the classical ones, 0.92 with one-bit after the band-pass). A coherent strong source also leaves harmonics in the band, at its own lags.… <em>Fix:</em> Move it after the whitening: time_norm_before_whiten = 3 (clip) and time_norm_after_whiten = ….</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.normalisation_single</span></code></dt><dd><ul class="simple">
-<li><p><strong>…</strong> — … on the pre-processed trace, for …: at a single station the microseism correlation is close to 1 at short lags, and … copies it into the …–… Hz band as harmonics (3f₀, 5f₀) that dominate the first seconds of the CCF (Ridgecrest JRC2, 0.5–2 Hz, lags 5–10 s: 4–5 times the true autocorrelation). Autocorrelations are never whitened: nothing removes them. <em>Fix:</em> Set cc.clip_after_whiten = Y (the autocorrelations are then normalised after the band-pass), or clip at 3 × RMS (winsorizing 3).</p></li>
+<li><p><strong>…</strong> — … on the pre-processed trace, for …: at a single station the microseism correlation is close to 1 at short lags, and … copies it into the …–… Hz band as harmonics (3f₀, 5f₀) that dominate the first seconds of the CCF (Ridgecrest JRC2, 0.5–2 Hz, lags 5–10 s: 4–5 times the true autocorrelation). Autocorrelations are never whitened: nothing removes them. <em>Fix:</em> Move it after the band-pass: time_norm_before_whiten = 3 (clip) and time_norm_after_whiten = ….</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.overlap</span></code></dt><dd><ul class="simple">
@@ -222,8 +222,12 @@ at run time.</p>
 <li><p><strong>error</strong> — cc.cc_sampling_rate (… Hz) differs from preprocess.cc_sampling_rate (… Hz): the lag axis would be wrong. <em>Fix:</em> Set both to the same value.</p></li>
 </ul>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">cc.winsorizing_low</span></code></dt><dd><ul class="simple">
-<li><p><strong>info</strong> — Clipping at … × RMS on the pre-processed trace: a hard clip creates harmonics of the strongest band (3 % of the power at 1 × RMS, 8 % at 0.5 ×, nothing measurable at 3 ×; Van Vleck &amp; Middleton 1966), some of them in the …–… Hz band. <em>Fix:</em> Clip at 3 × RMS, or set cc.clip_after_whiten = Y.</p></li>
+<dt><code class="docutils literal notranslate"><span class="pre">cc.time_norm_low</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — Clipping at … × RMS on the pre-processed trace: a hard clip creates harmonics of the strongest band (3 % of the power at 1 × RMS, 8 % at 0.5 ×, nothing measurable at 3 ×; Van Vleck &amp; Middleton 1966), some of them in the …–… Hz band. <em>Fix:</em> Clip at 3 × RMS before the whitening (low clips, if wanted, after it: time_norm_after_whiten).</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cc.time_norm_twice</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — … both before and after the whitening: the second pass changes little and the first already set the window by its strongest band. <em>Fix:</em> Clip before (time_norm_before_whiten = 3) and keep time_norm_after_whiten = ….</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">check.skipped</span></code></dt><dd><ul class="simple">
@@ -568,7 +572,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

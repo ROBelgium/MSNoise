@@ -149,7 +149,7 @@
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">preprocess</span></code> → <code class="docutils literal notranslate"><span class="pre">cc</span></code> → <code class="docutils literal notranslate"><span class="pre">stack</span></code>, run by MSNoise itself on a synthetic archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>). Four <code class="docutils literal notranslate"><span class="pre">cc</span></code> config sets are compared in <strong>one</strong> project (one lineage each).</p>
 <section id="What-the-step-does">
 <h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
-<p>For every window of <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> seconds and every station pair: temporal normalisation (<code class="docutils literal notranslate"><span class="pre">winsorizing</span></code>: clip at N × RMS, −1 = one-bit, −2 = running-mean normalisation), taper, spectral whitening (<code class="docutils literal notranslate"><span class="pre">whitening</span></code>, <code class="docutils literal notranslate"><span class="pre">whitening_type</span></code>) in the filter band, then the cross-correlation <span class="math notranslate nohighlight">\(C_{ab}(\tau) = \sum_t r_a(t)\, r_b(t+\tau)\)</span> (<code class="docutils literal notranslate"><span class="pre">cc_type=CC</span></code>) or the phase cross-correlation (<code class="docutils literal notranslate"><span class="pre">PCC</span></code>); windows are stacked per day.</p>
+<p>For every window of <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> seconds and every station pair: temporal normalisation (<code class="docutils literal notranslate"><span class="pre">time_norm_before_whiten</span></code>: clip at N × RMS, −1 = one-bit, −2 = running-mean normalisation), taper, spectral whitening (<code class="docutils literal notranslate"><span class="pre">whitening</span></code>, <code class="docutils literal notranslate"><span class="pre">whitening_type</span></code>) in the filter band, then the cross-correlation <span class="math notranslate nohighlight">\(C_{ab}(\tau) = \sum_t r_a(t)\, r_b(t+\tau)\)</span> (<code class="docutils literal notranslate"><span class="pre">cc_type=CC</span></code>) or the phase cross-correlation (<code class="docutils literal notranslate"><span class="pre">PCC</span></code>); windows are stacked per day.</p>
 </section>
 <section id="The-known-answer">
 <h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
@@ -203,7 +203,7 @@
 <thead>
 <tr class="row-odd"><th class="head"><p>set</p></th>
 <th class="head"><p>whitening</p></th>
-<th class="head"><p>winsorizing</p></th>
+<th class="head"><p>time_norm_before_whiten</p></th>
 <th class="head"><p>cc_type</p></th>
 </tr>
 </thead>
@@ -239,8 +239,8 @@
                              <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="ow">in</span> <span class="n">stations</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
                    <span class="n">startdate</span><span class="o">=</span><span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="s2">"2024-01-02"</span><span class="p">,</span>
                    <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"cc.maxlag"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span> <span class="s2">"cc.components_to_compute"</span><span class="p">:</span> <span class="s2">"ZZ"</span><span class="p">})</span>
-<span class="n">setups</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2</span><span class="p">:</span> <span class="p">{</span><span class="s2">"whitening"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span> <span class="s2">"winsorizing"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-          <span class="mi">3</span><span class="p">:</span> <span class="p">{</span><span class="s2">"winsorizing"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span>
+<span class="n">setups</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2</span><span class="p">:</span> <span class="p">{</span><span class="s2">"whitening"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span> <span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+          <span class="mi">3</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span>
           <span class="mi">4</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cc_type"</span><span class="p">:</span> <span class="s2">"PCC"</span><span class="p">}}</span>
 <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">setups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"copy-set"</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
@@ -256,7 +256,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 13.4s: 3 ✓  0 ✗  0 skipped
+ Run complete in 14.1s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 </section>
@@ -383,8 +383,8 @@
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">ambient_records(...,</span> <span class="pre">transients=0)</span></code>: all set-ups agree.</p></li>
 <li><p>Add more days (convergence with time) or <code class="docutils literal notranslate"><span class="pre">local_snr=0.5</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">winsorizing=-2</span></code> (running-mean normalisation, <code class="docutils literal notranslate"><span class="pre">ramn_window</span></code>).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">clip_after_whiten=&quot;Y&quot;</span></code> with one-bit: the normalisation per filter, after the band-pass. It matters when a stronger microseism lies below the band (see the recipe “One-bit or RAMN normalisation”).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">time_norm_before_whiten=-2</span></code> (running-mean normalisation, <code class="docutils literal notranslate"><span class="pre">ramn_window</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">time_norm_after_whiten=-1</span></code> (one-bit) with <code class="docutils literal notranslate"><span class="pre">time_norm_before_whiten=3</span></code>: the normalisation per filter, after the whitening. It matters when a stronger microseism lies below the band (see the recipe “One-bit or RAMN normalisation”).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">clock={&quot;S2&quot;:</span> <span class="pre">0.1}</span></code>: the CCFs shift by 0.1 s, what MWCS’s intercept measures (Benchmark 05).</p></li>
 </ul>
 </section>
@@ -402,7 +402,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

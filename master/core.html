@@ -2390,10 +2390,13 @@ duration with <em>row_spacing</em>; default half of it). Without
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.winsorizing">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">winsorizing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'timeseries'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.winsorizing" title="Link to this definition"></a></dt>
-<dd><p>Clip or normalise each row (<code class="docutils literal notranslate"><span class="pre">cc.winsorizing</span></code>): &gt; 0 clip at N × RMS,
--1 one-bit, -2 RAMN (<code class="xref py py-func docutils literal notranslate"><span class="pre">_ramn()</span></code>). <code class="docutils literal notranslate"><span class="pre">input=&quot;fft&quot;</span></code>: <em>data</em> are FFTs
-(<code class="docutils literal notranslate"><span class="pre">nfft</span></code>), processed in the time domain and transformed back.</p>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">winsorizing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'timeseries'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eqfilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.winsorizing" title="Link to this definition"></a></dt>
+<dd><p>Clip or normalise each row in time (<code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code>): <em>mode</em> &gt; 0 clip at <em>mode</em> × RMS, -1
+one-bit, -2 RAMN (<code class="xref py py-func docutils literal notranslate"><span class="pre">_ramn()</span></code>, needs <em>params</em>; <code class="docutils literal notranslate"><span class="pre">cc.ramn_eqfilt</span></code> with
+<em>eqfilt</em>, the broadband stage), 0 none.
+<code class="docutils literal notranslate"><span class="pre">input=&quot;fft&quot;</span></code>: <em>data</em> are FFTs (<code class="docutils literal notranslate"><span class="pre">nfft</span></code>), processed in the time domain
+and transformed back.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -4309,7 +4312,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

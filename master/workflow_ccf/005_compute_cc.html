@@ -192,31 +192,35 @@ jobs.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> fraction</p></td>
 <td><p>Overlap between consecutive windows, as a fraction of <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> (0 = none, 0.5 = half).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.winsorizing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">winsorizing</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.time_norm_before_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">time_norm_before_whiten</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">3.0</span></code> × RMS</p></td>
-<td><p>Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007). Applied to the broadband trace, or per filter with clip_after_whiten = Y.</p></td>
+<td><p>Time-domain normalisation of the broadband trace, once, before the whitening and the band-pass (Bensen et al. 2007): k &gt; 0 clips at k × RMS, -1 one-bit, -2 running absolute mean normalisation (RAMN), 0 none. Protects the whitening from earthquakes and glitches; one-bit or RAMN here are set by the strongest band of the record (usually the microseism).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">time_norm_after_whiten</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> × RMS</p></td>
+<td><p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Use -1 (one-bit) or -2 (RAMN) here when the band is above a dominant microseism: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">A</span></code></p></td>
 <td><p>Whiten Traces before cross-correlation: [A]ll (except for autocorr), [N]one, or only if [C]omponents are different</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening_type</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening_type</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">B</span></code></p></td>
 <td><p>Type of spectral whitening function to use: [B]rutal (amplitude to 1.0), divide spectrum by its [PSD] or by band-passing the white spectrum with a hanning-window [HANN]. B and HANN normalise each component separately: for rotated components (msnoise cc rotate) use whitening=N.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">components_to_compute</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute"><code class="xref std std-confval docutils literal notranslate"><span class="pre">components_to_compute</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ZZ</span></code></p></td>
 <td><p>Components correlated between two stations, comma separated (ZZ, ZE, …, NN). For R/T, compute all 9 Z/E/N pairs and set <code class="docutils literal notranslate"><span class="pre">rotation_components</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">components_to_compute_single_station</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.components_to_compute_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">components_to_compute_single_station</span></code></a></p></td>
 <td></td>
 <td><p>Components correlated within one station: ZZ, EE, NN are autocorrelations, ZE, ZN, EN… cross-components. Empty: no single-station correlation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.keep_all"><code class="xref std std-confval docutils literal notranslate"><span class="pre">keep_all</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.keep_all"><code class="xref std std-confval docutils literal notranslate"><span class="pre">keep_all</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
 <td><p>Keep all cross-corr (length: <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code>)</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.keep_days"><code class="xref std std-confval docutils literal notranslate"><span class="pre">keep_days</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.keep_days"><code class="xref std std-confval docutils literal notranslate"><span class="pre">keep_days</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
 <td><p>Write the daily CCFs (all windows of a day stacked). The stack and reference steps read them: keep Y.</p></td>
 </tr>
@@ -242,57 +246,53 @@ jobs.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.ramn_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">ramn_window</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">2.5</span></code> s</p></td>
-<td><p>RAMN window half-length in seconds (used when winsorizing=-2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.</p></td>
+<td><p>RAMN window half-length in seconds (used when a time_norm_* parameter is -2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.ramn_eqfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">ramn_eqfilt</span></code></a></p></td>
 <td><p>Hz</p></td>
-<td><p>Optional earthquake-band filter ‘fmin,fmax’ in Hz: RAMN weights are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace</p></td>
+<td><p>Optional earthquake-band filter ‘fmin,fmax’ in Hz: RAMN weights of time_norm_before_whiten = -2 are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.clip_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">clip_after_whiten</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
-<td><p>Apply winsorizing (clip, one-bit, RAMN) per filter, after the whitening in that band, instead of once on the broadband trace before it. Use Y with one-bit or RAMN when the band is above a dominant microseism: on the broadband trace they lose most of the signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack_method</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack_method</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">linear</span></code></p></td>
 <td><p>Stack of the windows of a day into the daily file (keep_days): linear, pws or tfpws. The stack step reads the per-window files when keep_all = Y, so this only shapes the daily files then.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.pws_timegate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">pws_timegate</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.pws_timegate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">pws_timegate</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">10.0</span></code> s</p></td>
 <td><p>If <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> =’pws’, width of the smoothing (in seconds)</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.pws_power"><code class="xref std std-confval docutils literal notranslate"><span class="pre">pws_power</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.pws_power"><code class="xref std std-confval docutils literal notranslate"><span class="pre">pws_power</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">2.0</span></code></p></td>
 <td><p>If <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> is <code class="docutils literal notranslate"><span class="pre">pws</span></code> or <code class="docutils literal notranslate"><span class="pre">tfpws</span></code>, power of the coherence weight</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.tfpws_nscales"><code class="xref std std-confval docutils literal notranslate"><span class="pre">tfpws_nscales</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.tfpws_nscales"><code class="xref std std-confval docutils literal notranslate"><span class="pre">tfpws_nscales</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
 <td><p>Number of log-spaced CWT scales for tf-PWS daily stacking (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = tfpws only)</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CC</span></code></p></td>
 <td><p>Correlation type: CC, classical FFT correlation; PCC, phase cross-correlation (FastPCC PCC2, Ventosa et al.), amplitude-independent.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PCC</span></code></p></td>
 <td><p>Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (on real 1-day stacks at 0.5–2 Hz, correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_SC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_SC</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_SC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_SC</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CC</span></code></p></td>
 <td><p>Cross-Correlation type for Cross-Components (same as for cc_type: CC or PCC)</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_taper_fraction"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_taper_fraction</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_taper_fraction"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_taper_fraction</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.04</span></code> fraction</p></td>
 <td><p>Fraction of each trace to taper (cosine) before cross-correlation. Applied symmetrically to both ends. Standard seismological convention is 0.04 (4%). Range: 0.0 (no taper) to 0.5 (full Hann window).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_components</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_components</span></code></a></p></td>
 <td></td>
 <td><p>Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_azimuth_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_azimuth_single_station</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_azimuth_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_azimuth_single_station</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> °</p></td>
 <td><p>Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening_psd_share"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening_psd_share</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening_psd_share"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening_psd_share</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ZEN</span></code></p></td>
 <td><p>Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing). With ZEN, a Z-only study is still divided by the mean Z/E/N spectrum: use it with rotation.</p></td>
 </tr>
@@ -342,8 +342,8 @@ with PCC.</span><a class="headerlink" href="#id22" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id23">
-<div class="graphviz"><object data="../_images/graphviz-be14106ceb3f911567f1d88d556a427ad5d22354.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Winsorize (winsorizing, unless clip_after_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF; keep_days?; Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-24ac2f24a5bd88db81ac326fd3908416525d24a6.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Normalise in time (time_norm_before_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF; keep_days?; Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id23" title="Link to this image"></a></p>
@@ -363,12 +363,14 @@ cross-correlation (CC) and the phase cross-correlation (PCC).</p>
 <p>The classic ambient-noise cross-correlation (Shapiro and Campillo<a class="footnote-reference brackets" href="#footcite-shapirocampillo2004" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>;
 Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>), computed in the frequency domain
 (<a class="reference internal" href="../core.html#msnoise.core.compute.myCorr2" title="msnoise.core.compute.myCorr2"><code class="xref py py-func docutils literal notranslate"><span class="pre">myCorr2()</span></code></a>).</p>
-<p>First, for station pairs and cross-components, each window is normalised
-in time to keep earthquakes and glitches from dominating
-(Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>): once on the broadband trace before the
-whitening, or, with <a class="reference internal" href="../config_reference.html#confval-cc.clip_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.clip_after_whiten</span></code></a>, per filter on the
-trace whitened in that band, that is after the band-pass.
-<a class="reference internal" href="../config_reference.html#confval-cc.winsorizing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.winsorizing</span></code></a> sets how:</p>
+<p>Each window is normalised in time to keep earthquakes and glitches from
+dominating (Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>), at two stages, each optional:
+<a class="reference internal" href="../config_reference.html#confval-cc.time_norm_before_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code></a> once on the broadband trace, before
+the whitening and the band-pass (default: clip at 3σ), and
+<a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a> per filter, on the trace whitened in
+that band, or band-passed when there is no whitening (autocorrelations,
+<code class="docutils literal notranslate"><span class="pre">whitening</span> <span class="pre">=</span> <span class="pre">N</span></code>), then limited to the band again (default: none). Both
+take the same values:</p>
 <dl>
 <dt><span class="math notranslate nohighlight">\(k &gt; 0\)</span></dt><dd><p>clipping at <span class="math notranslate nohighlight">\(\pm k\,\sigma_x\)</span>, <span class="math notranslate nohighlight">\(\sigma_x\)</span> the standard
 deviation of the window;</p>
@@ -395,8 +397,8 @@ filters. On synthetics (a coherent 1–5 Hz signal, whitened in that band, 24
 windows of 30 min), with a microseism 3, 10 and 30 times stronger than the
 signal, one-bit gave a stacked SNR 2, 7 and 24 times lower than one-bit
 after a 1–5 Hz band-pass; RAMN 1.1–1.2 times lower. Clipping at 3σ (the
-default) lost nothing, and one-bit with <a class="reference internal" href="../config_reference.html#confval-cc.clip_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.clip_after_whiten</span></code></a> did
-as well as one-bit after the band-pass. For bands far
+default) lost nothing, and one-bit as <a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a>
+did as well as one-bit after the band-pass. For bands far
 above the microseism, use one of these, or raise
 <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_highpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_highpass</span></code></a> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> flags
 the case).</p>
@@ -420,41 +422,40 @@ measurable harmonics (<span class="math notranslate nohighlight">\(10^{-4}\)</sp
 first, amplitude operations (one-bit, RAMN, clipping, PCC) after, never on
 a record that one band dominates. Then the window is tapered
 (cosine, <a class="reference internal" href="../config_reference.html#confval-cc.cc_taper_fraction"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_taper_fraction</span></code></a> of its length at each end) and
-band-passed once per filter (Butterworth, order 4). With
-<a class="reference internal" href="../config_reference.html#confval-cc.clip_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.clip_after_whiten</span></code></a>, the normalisation acts on the whitened
-trace instead, and the result is limited to the band again (one-bit spreads
-about a quarter of the power into odd harmonics outside the band).</p>
+band-passed once per filter (Butterworth, order 4). After the whitening,
+<a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a> normalises the trace of each band and
+the result is limited to the band again (one-bit spreads about a quarter of
+the power into odd harmonics outside the band).</p>
+<p>Doing both is the usual robust choice: a light clip before (3σ) keeps a
+transient from setting the whitening of its window (the whitening is a long
+filter in time: it spreads a spike over the window, where no later clip can
+find it), and one-bit or RAMN after equalises the amplitudes in the band.
+One-bit or RAMN at both stages is redundant (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns).</p>
 <p>Order of the steps, per filter, for each kind of pair:</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>pairs</p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span> <span class="pre">=</span> <span class="pre">N</span></code> (default)</p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code></p></th>
+<th class="head"><p>order (<em>before</em>: <code class="docutils literal notranslate"><span class="pre">time_norm_before_whiten</span></code>, <em>after</em>:
+<code class="docutils literal notranslate"><span class="pre">time_norm_after_whiten</span></code>; each skipped when 0)</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>CC and SC, <code class="docutils literal notranslate"><span class="pre">cc_type</span></code> CC</p></td>
-<td><p>normalise (broadband), whiten, correlate</p></td>
-<td><p>whiten, normalise, band-limit, correlate</p></td>
+<td><p><em>before</em> (broadband), whiten, <em>after</em> (then band-limit), correlate</p></td>
 </tr>
 <tr class="row-odd"><td><p>CC and SC, <code class="docutils literal notranslate"><span class="pre">cc_type</span></code> PCC</p></td>
-<td><p>normalise (broadband), band-pass, whiten if asked, PCC</p></td>
-<td><p>band-pass, whiten if asked, normalise, PCC</p></td>
+<td><p><em>before</em> (broadband), band-pass, whiten if asked, <em>after</em>, PCC</p></td>
 </tr>
 <tr class="row-even"><td><p>AC, <code class="docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code> CC (never whitened)</p></td>
-<td><p>normalise (broadband), band-pass, correlate</p></td>
-<td><p>band-pass, normalise, band-limit, correlate</p></td>
+<td><p><em>before</em> (broadband), band-pass, <em>after</em> (then band-limit), correlate</p></td>
 </tr>
 <tr class="row-odd"><td><p>AC, PCC</p></td>
-<td><p>normalise (broadband), band-pass, PCC</p></td>
-<td><p>band-pass, normalise, PCC</p></td>
+<td><p><em>before</em> (broadband), band-pass, <em>after</em>, PCC</p></td>
 </tr>
 </tbody>
 </table>
-<p>Without whitening, “whiten” is the band-pass. Band-pass, then one-bit,
-then whiten, in that order, is not available: whiten then one-bit did as
-well in
-the test above (stacked SNR 140 against 115 with a microseism 30 times
+<p>Band-pass, then one-bit, then whiten, in that order, is not available:
+whiten then one-bit did as well in the test above (stacked SNR 140 against 115 with a microseism 30 times
 stronger than the signal).</p>
 <p>The correlation in the frequency domain is circular: lags near
 <code class="docutils literal notranslate"><span class="pre">±maxlag</span></code> also correlate the start of each window with its end. With
@@ -569,7 +570,7 @@ and a shift of that peak looks like a dv/v.</p></li>
 </figure>
 <p>To keep the relative amplitudes of the Z, E, N autocorrelations (e.g. for
 diffuse-field H/V ratios), use <code class="docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span> <span class="pre">=</span> <span class="pre">CC</span></code>,
-<code class="docutils literal notranslate"><span class="pre">cc_normalisation</span> <span class="pre">=</span> <span class="pre">NO</span></code> and <code class="docutils literal notranslate"><span class="pre">winsorizing</span> <span class="pre">=</span> <span class="pre">0</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">cc_normalisation</span> <span class="pre">=</span> <span class="pre">NO</span></code> and both <code class="docutils literal notranslate"><span class="pre">time_norm_*</span></code> = 0.</p>
 </section>
 <section id="stacking-the-windows-of-a-day">
 <h3>Stacking the windows of a day<a class="headerlink" href="#stacking-the-windows-of-a-day" title="Link to this heading"></a></h3>
@@ -653,7 +654,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

@@ -338,11 +338,16 @@ is a <em>rolling</em> reference: each window gets the mean of the
 previous one). For a fixed REF use dates.</p></li>
 <li><p><strong>Rotation (R/T components)</strong> is done on the stacked Z/E/N tensor and is
 only valid when the processing keeps the relative amplitudes of Z, E and
-N: <code class="docutils literal notranslate"><span class="pre">cc.whitening</span> <span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.winsorizing</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">cc_normalisation</span> <span class="pre">NO</span></code>,
+N: <code class="docutils literal notranslate"><span class="pre">cc.whitening</span> <span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span> <span class="pre">0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">cc_normalisation</span> <span class="pre">NO</span></code>,
 <code class="docutils literal notranslate"><span class="pre">cc_type</span> <span class="pre">CC</span></code>, linear stacks, no Wiener filter, and responses removed
 (<code class="docutils literal notranslate"><span class="pre">preprocess.remove_response</span> <span class="pre">Y</span></code>) when E and N gains differ.
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> lists what is wrong and refuses otherwise
 (<code class="docutils literal notranslate"><span class="pre">--force</span></code> to run anyway).</p></li>
+<li><p><strong>Time-domain normalisation:</strong> 1.x <code class="docutils literal notranslate"><span class="pre">windsorizing</span></code> is
+<code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code> (same values: k &gt; 0 clip at k σ, -1
+one-bit, -2 RAMN, 0 none). <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code> normalises again
+per filter, after the whitening (or the band-pass for autocorrelations).</p></li>
 <li><p><strong>run_workflow</strong> reports jobs that end Failed (e.g. a pair without
 reference) and carries on with the other pairs; it exits 1 at the end.</p></li>
 <li><p><strong>Changing which pairs exist</strong> (enabling autocorrelations with
@@ -366,7 +371,7 @@ open files by path (see <a class="reference internal" href="results.html"><span 
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

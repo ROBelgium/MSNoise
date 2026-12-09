@@ -151,7 +151,7 @@
 <li><p><strong>Synthetic records</strong>: each operation on one hour of noise, and why one-bit and clipping “ring”.</p></li>
 <li><p><strong>Real records</strong> (Ridgecrest 2019, two stations 20 km apart): the same choices run by MSNoise, compared on CCFs before the M6.4 and during the aftershocks.</p></li>
 </ol>
-<p>The parameters are in the <code class="docutils literal notranslate"><span class="pre">cc</span></code> step (<code class="docutils literal notranslate"><span class="pre">cc.winsorizing</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.clip_after_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.whitening</span></code>); the checks of the cross-correlation against a known answer are in the benchmark <a class="reference internal" href="nb_unit_02_cross_correlation.html"><span class="doc">Benchmark 02</span></a>.</p>
+<p>The parameters are in the <code class="docutils literal notranslate"><span class="pre">cc</span></code> step (<code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.whitening</span></code>); the checks of the cross-correlation against a known answer are in the benchmark <a class="reference internal" href="nb_unit_02_cross_correlation.html"><span class="doc">Benchmark 02</span></a>.</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -182,7 +182,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">params</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Minimal parameter object for the MSNoise functions used here."""</span>
-    <span class="n">cc</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">winsorizing</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">cc_sampling_rate</span><span class="o">=</span><span class="n">FS</span><span class="p">,</span> <span class="n">ramn_window</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">ramn_eqfilt</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">cc</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">cc_sampling_rate</span><span class="o">=</span><span class="n">FS</span><span class="p">,</span> <span class="n">ramn_window</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">ramn_eqfilt</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
     <span class="n">cc</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">kw</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">AttribDict</span><span class="p">(</span><span class="n">cc</span><span class="o">=</span><span class="n">AttribDict</span><span class="p">(</span><span class="n">cc</span><span class="p">))</span>
 
@@ -224,10 +224,10 @@
 
 <span class="n">schemes</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"raw"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">d</span><span class="p">,</span>
-    <span class="s2">"clip 3 × RMS (default)"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">winsorizing</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">params</span><span class="p">(</span><span class="n">winsorizing</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)),</span>
+    <span class="s2">"clip 3 × RMS (default)"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">winsorizing</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="mf">3.0</span><span class="p">),</span>
     <span class="s2">"one-bit, broadband"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">d</span><span class="p">),</span>
     <span class="s2">"one-bit, after band-pass"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">bp</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">BAND</span><span class="p">)),</span>
-    <span class="s2">"RAMN 2.5 s (Bensen 2007)"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">_ramn</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">params</span><span class="p">(</span><span class="n">winsorizing</span><span class="o">=-</span><span class="mi">2</span><span class="p">)),</span>
+    <span class="s2">"RAMN 2.5 s (Bensen 2007)"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">_ramn</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">params</span><span class="p">()),</span>
     <span class="s2">"whitening only"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">whiten</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">BAND</span><span class="p">),</span>
 <span class="p">}</span>
 <span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="n">k_</span><span class="p">:</span> <span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">k_</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">schemes</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
@@ -312,7 +312,7 @@ clip at 0.5 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.138 / 0.028 / 0.01
 clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.012
 </pre></div></div>
 </div>
-<p>One-bit puts 42 % of the microseism amplitude at 0.6 Hz (<span class="math notranslate nohighlight">\(4/3\pi\)</span>) and 25 % at 1 Hz; clipping at half the amplitude, 14 % and 3 %; at 90 %, about 3 % and 2 %. This is the reason for <code class="docutils literal notranslate"><span class="pre">cc.clip_after_whiten</span></code>: normalising <em>after</em> the whitening in the analysis band removes the microseism first.</p>
+<p>One-bit puts 42 % of the microseism amplitude at 0.6 Hz (<span class="math notranslate nohighlight">\(4/3\pi\)</span>) and 25 % at 1 Hz; clipping at half the amplitude, 14 % and 3 %; at 90 %, about 3 % and 2 %. This is the reason for <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code>: normalising <em>after</em> the whitening in the analysis band removes the microseism first.</p>
 </section>
 <section id="3-·-Real-records:-Ridgecrest-2019">
 <h2>3 · Real records: Ridgecrest 2019<a class="headerlink" href="#3-·-Real-records:-Ridgecrest-2019" title="Link to this heading"></a></h2>
@@ -357,35 +357,35 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>set</p></th>
-<th class="head"><p>winsorizing</p></th>
-<th class="head"><p>clip_after_whiten</p></th>
+<th class="head"><p>time_norm_before_whiten</p></th>
+<th class="head"><p>time_norm_after_whiten</p></th>
 <th class="head"><p>whitening</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>cc_1</p></td>
 <td><p>3 (clip at 3 × RMS)</p></td>
-<td><p>N</p></td>
+<td><p>0</p></td>
 <td><p>A (<strong>defaults</strong>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>cc_2</p></td>
 <td><p>0 (none)</p></td>
-<td><p>N</p></td>
+<td><p>0</p></td>
 <td><p>N (raw)</p></td>
 </tr>
 <tr class="row-even"><td><p>cc_3</p></td>
-<td><p>−1 (one-bit)</p></td>
-<td><p>N (broadband)</p></td>
+<td><p>−1 (one-bit, broadband)</p></td>
+<td><p>0</p></td>
 <td><p>A</p></td>
 </tr>
 <tr class="row-odd"><td><p>cc_4</p></td>
-<td><p>−1 (one-bit)</p></td>
-<td><p>Y (in the band)</p></td>
+<td><p>0</p></td>
+<td><p>−1 (one-bit, in the band)</p></td>
 <td><p>A</p></td>
 </tr>
 <tr class="row-even"><td><p>cc_5</p></td>
 <td><p>−2 (RAMN, 2.5 s)</p></td>
-<td><p>N</p></td>
+<td><p>0</p></td>
 <td><p>A</p></td>
 </tr>
 </tbody>
@@ -405,10 +405,10 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
                            <span class="s2">"cc.keep_all"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span>
                            <span class="s2">"filter.freqmin"</span><span class="p">:</span> <span class="n">BAND</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"filter.freqmax"</span><span class="p">:</span> <span class="n">BAND</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
                            <span class="s2">"filter.AC"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">})</span>
-<span class="n">setups</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2</span><span class="p">:</span> <span class="p">{</span><span class="s2">"winsorizing"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"whitening"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">},</span>
-          <span class="mi">3</span><span class="p">:</span> <span class="p">{</span><span class="s2">"winsorizing"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span>
-          <span class="mi">4</span><span class="p">:</span> <span class="p">{</span><span class="s2">"winsorizing"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"clip_after_whiten"</span><span class="p">:</span> <span class="s2">"Y"</span><span class="p">},</span>
-          <span class="mi">5</span><span class="p">:</span> <span class="p">{</span><span class="s2">"winsorizing"</span><span class="p">:</span> <span class="o">-</span><span class="mi">2</span><span class="p">}}</span>
+<span class="n">setups</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"whitening"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">},</span>
+          <span class="mi">3</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span>
+          <span class="mi">4</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"time_norm_after_whiten"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span>
+          <span class="mi">5</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="o">-</span><span class="mi">2</span><span class="p">}}</span>
 <span class="k">for</span> <span class="n">n_</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">setups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"copy-set"</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="n">n_</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">k_</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -423,7 +423,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 44.8s: 3 ✓  0 ✗  0 skipped
+ Run complete in 48.0s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 <div class="nbinput nblast docutils container">
@@ -595,7 +595,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <p>The table gives the numbers for this pair and band; the general points:</p>
 <ul class="simple">
 <li><p><strong>Some normalisation is needed.</strong> Without it (“raw”), a few hours with large signals (local earthquakes) dominate each day: the daily CCF is that of those events, different every day (match about 0), although its SNR is high. SNR alone is not a measure of quality.</p></li>
-<li><p><strong>Where one-bit is applied matters.</strong> On the broadband trace it is controlled by the microseism (section 2): it rings into the band and loses the 0.5–2 Hz noise. Applied in the band (<code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code>) it behaves like the others.</p></li>
+<li><p><strong>Where one-bit is applied matters.</strong> On the broadband trace it is controlled by the microseism (section 2): it rings into the band and loses the 0.5–2 Hz noise. Applied in the band (<code class="docutils literal notranslate"><span class="pre">time_norm_after_whiten</span> <span class="pre">=</span> <span class="pre">-1</span></code>) it behaves like the others.</p></li>
 <li><p><strong>During the aftershocks no choice restores the pre-event CCF</strong>: the aftershocks are the dominant, localised source, not the noise (see <a class="reference internal" href="../how_tos.html#dv-v-across-a-large-earthquake"><span class="std std-ref">the large-earthquake recipe</span></a>). Normalisation reduces their weight; it does not remove them.</p></li>
 </ul>
 <p>More: the convergence of the CCFs with the number of windows (<a class="reference internal" href="nb_tutorial_stacking.html"><span class="doc">Tutorial 2</span></a>), CC against PCC (<a class="reference internal" href="nb_tutorial_cc_pcc.html"><span class="doc">Tutorial 3</span></a>), and why one-bit on a broadband record “rings” (<a class="reference internal" href="nb_tutorial_onebit.html"><span class="doc">Tutorial 4</span></a>).</p>
@@ -614,7 +614,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

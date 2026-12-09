@@ -230,7 +230,7 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 <p>The responses, station coordinates and channels come from the StationXML files. The parameters differ from the defaults where the three components must keep their relative amplitudes, which both H/V and the rotation need:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">preprocess.remove_response</span> <span class="pre">=</span> <span class="pre">Y</span></code>: the three channels in the same physical unit.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">cc.whitening</span> <span class="pre">=</span> <span class="pre">N</span></code> and <code class="docutils literal notranslate"><span class="pre">cc.winsorizing</span> <span class="pre">=</span> <span class="pre">0</span></code>: no spectral or temporal normalisation, which would act on each component separately.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cc.whitening</span> <span class="pre">=</span> <span class="pre">N</span></code> and <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span> <span class="pre">=</span> <span class="pre">0</span></code> (and <code class="docutils literal notranslate"><span class="pre">time_norm_after_whiten</span> <span class="pre">=</span> <span class="pre">0</span></code>, the default): no spectral or temporal normalisation, which would act on each component separately.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span> <span class="pre">=</span> <span class="pre">CC</span></code>: the phase cross-correlation (PCC, the default for autocorrelations) discards the amplitudes, and H/V would be close to 1.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code>: the nine combinations of Z, E and N, needed for the rotation; <code class="docutils literal notranslate"><span class="pre">cc.components_to_compute_single_station</span> <span class="pre">=</span> <span class="pre">ZZ,EE,NN</span></code>, the three autocorrelations for H/V.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cc.rotation_components</span></code>: the rotated components that <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> writes.</p></li>
@@ -249,7 +249,7 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
     <span class="n">startdate</span><span class="o">=</span><span class="s2">"2014-06-20"</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="s2">"2014-06-22"</span><span class="p">,</span>
     <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"preprocess.remove_response"</span><span class="p">:</span> <span class="s2">"Y"</span><span class="p">,</span>
             <span class="s2">"cc.whitening"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span>
-            <span class="s2">"cc.winsorizing"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s2">"cc.time_norm_before_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
             <span class="s2">"cc.cc_type_single_station_AC"</span><span class="p">:</span> <span class="s2">"CC"</span><span class="p">,</span>
             <span class="s2">"cc.components_to_compute"</span><span class="p">:</span> <span class="s2">"ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN"</span><span class="p">,</span>
             <span class="s2">"cc.components_to_compute_single_station"</span><span class="p">:</span> <span class="s2">"ZZ,EE,NN"</span><span class="p">,</span>
@@ -296,214 +296,16 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 </pre></div>
 </div>
 </div>
-<div class="nboutput docutils container">
+<div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
 ✓ No problem found.
 
-</pre></div></div>
-</div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">RuntimeError</span>                              Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[2]</span><span class="ansi-green-fg">, line 25</span>
-<span class="ansi-green-fg">     21</span>     project.msnoise(p, &#34;config&#34;, &#34;delete-set&#34;, category, 1, &#34;--confirm&#34;,
-<span class="ansi-green-fg">     22</span>                     <span class="ansi-yellow-fg">&#34;--cascade&#34;</span>)
-<span class="ansi-green-fg">     23</span> print(project.msnoise(p, <span class="ansi-yellow-fg">&#34;config&#34;</span>, <span class="ansi-yellow-fg">&#34;check&#34;</span>))
-<span class="ansi-green-fg">     24</span>
-<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">25</span> project.msnoise(p, <span class="ansi-yellow-fg">&#34;utils&#34;</span>, <span class="ansi-yellow-fg">&#34;run-workflow&#34;</span>)
-<span class="ansi-green-fg">     26</span> jobs = project.msnoise(p, <span class="ansi-yellow-fg">&#34;info&#34;</span>, <span class="ansi-yellow-fg">&#34;-j&#34;</span>)
-<span class="ansi-green-fg">     27</span> <span class="ansi-bold" style="color: rgb(0,135,0)">assert</span> <span class="ansi-yellow-fg">&#34;Failed: 0&#34;</span> <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> jobs, jobs
-<span class="ansi-green-fg">     28</span> <span style="color: rgb(95,135,135)"># rotate the stacks and references of filter 1 (the inter-station band)</span>
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/demo/project.py:34</span>, in <span class="ansi-cyan-fg">msnoise</span><span class="ansi-blue-fg">(folder, check, quiet, *args)</span>
-<span class="ansi-green-fg">     32</span> out = r.stdout + r.stderr
-<span class="ansi-green-fg">     33</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> check <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> r.returncode != <span class="ansi-green-fg">0</span>:
-<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">34</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">RuntimeError</span>(<span class="ansi-yellow-fg">f</span><span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">msnoise </span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg"> </span><span class="ansi-yellow-fg">&#39;</span>.join(<span style="color: rgb(0,135,0)">map</span>(<span style="color: rgb(0,135,0)">str</span>,<span style="color: rgb(188,188,188)"> </span>args))<span class="ansi-bold" style="color: rgb(175,95,135)">}</span><span class="ansi-yellow-fg"> failed:</span><span class="ansi-bold" style="color: rgb(175,95,0)">\n</span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span>out<span class="ansi-bold" style="color: rgb(175,95,135)">}</span><span class="ansi-yellow-fg">&#34;</span>)
-<span class="ansi-green-fg">     35</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span class="ansi-bold" style="color: rgb(175,0,255)">not</span> quiet:
-<span class="ansi-green-fg">     36</span>     <span style="color: rgb(0,135,0)">print</span>(out)
-
-<span class="ansi-red-fg">RuntimeError</span>: msnoise utils run-workflow failed:
-
-[01/06] preprocess (9 jobs to do)
-      → msnoise cc preprocess
-2026-12-09 14:03:29 INFO    [preprocess 3025] start preprocess
-2026-12-09 14:03:29 INFO    [preprocess 3025] job preprocess_1: 2014-06-20, 3 jobs
-2026-12-09 14:03:30 WARNING [preprocess 3025] ObsPyDeprecationWarning: Stream.attach_response() is deprecated and will be removed in a future release. Pass metadata via the `inventory` argument of remove_response() instead. (decorator.py:298)
-2026-12-09 14:04:32 INFO    [preprocess 3025] job preprocess_1: 2014-06-21, 3 jobs
-2026-12-09 14:04:33 WARNING [preprocess 3025] ObsPyDeprecationWarning: Stream.attach_response() is deprecated and will be removed in a future release. Pass metadata via the `inventory` argument of remove_response() instead. (decorator.py:298)
-2026-12-09 14:05:36 INFO    [preprocess 3025] job preprocess_1: 2014-06-22, 3 jobs
-2026-12-09 14:05:36 WARNING [preprocess 3025] ObsPyDeprecationWarning: Stream.attach_response() is deprecated and will be removed in a future release. Pass metadata via the `inventory` argument of remove_response() instead. (decorator.py:298)
-2026-12-09 14:06:39 INFO    [preprocess 3025] end preprocess: 9 jobs in 189.5 s
-      ✓ done in 191.6s
-
-[02/06] cc (jobs come from the previous steps)
-      → msnoise cc compute-cc
-2026-12-09 14:06:41 INFO    [cc 3098] start cc
-2026-12-09 14:06:41 INFO    [cc 3098] job cc_1: 2014-06-20, 6 jobs
-2026-12-09 14:06:44 INFO    [cc 3098] job cc_1: 2014-06-21, 6 jobs
-2026-12-09 14:06:48 INFO    [cc 3098] job cc_1: 2014-06-22, 6 jobs
-2026-12-09 14:06:51 INFO    [cc 3098] end cc: 18 jobs in 10.6 s
-      ✓ done in 12.7s
-
-[03/06] psd (9 jobs to do)
-      → msnoise qc compute-psd
-2026-12-09 14:06:53 INFO    [psd 3114] start psd
-2026-12-09 14:06:54 INFO    [psd 3114] job psd_1: 2014-06-20, 3 jobs
-2026-12-09 14:06:54 INFO    [psd 3114] PF.CSS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:06:55 INFO    [psd 3114] PF.CSS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:06:56 INFO    [psd 3114] PF.CSS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:06:56 INFO    [psd 3114] PF.FJS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:06:57 INFO    [psd 3114] PF.FJS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:06:58 INFO    [psd 3114] PF.FJS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:06:59 INFO    [psd 3114] PF.FOR.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:00 INFO    [psd 3114] PF.FOR.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:00 INFO    [psd 3114] PF.FOR.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:01 INFO    [psd 3114] job psd_1: 2014-06-21, 3 jobs
-2026-12-09 14:07:01 INFO    [psd 3114] PF.CSS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:02 INFO    [psd 3114] PF.CSS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:03 INFO    [psd 3114] PF.CSS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:04 INFO    [psd 3114] PF.FJS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:05 INFO    [psd 3114] PF.FJS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:05 INFO    [psd 3114] PF.FJS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:06 INFO    [psd 3114] PF.FOR.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:07 INFO    [psd 3114] PF.FOR.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:08 INFO    [psd 3114] PF.FOR.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:08 INFO    [psd 3114] job psd_1: 2014-06-22, 3 jobs
-2026-12-09 14:07:08 INFO    [psd 3114] PF.CSS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:09 INFO    [psd 3114] PF.CSS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:10 INFO    [psd 3114] PF.CSS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:11 INFO    [psd 3114] PF.FJS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:12 INFO    [psd 3114] PF.FJS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:13 INFO    [psd 3114] PF.FJS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:13 INFO    [psd 3114] PF.FOR.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:14 INFO    [psd 3114] PF.FOR.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:15 INFO    [psd 3114] PF.FOR.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 14:07:16 INFO    [psd 3114] end psd: 9 jobs in 22.4 s
-      ✓ done in 24.6s
-
-[04/06] psd_rms (jobs come from the previous steps)
-      → msnoise qc compute-psd-rms
-2026-12-09 14:07:18 INFO    [psd_rms 3125] start psd_rms
-2026-12-09 14:07:18 INFO    [psd_rms 3125] job psd_rms_1: PF.FJS.00, 3 days
-2026-12-09 14:07:18 INFO    [psd_rms 3125] New PSD_RMS batch: PF.FJS.00 n_days=3 lineage=psd_1/psd_rms_1
-2026-12-09 14:07:18 INFO    [psd_rms 3125] Saved RMS NC for PF.FJS.00.HHE under psd_1/psd_rms_1/
-2026-12-09 14:07:18 INFO    [psd_rms 3125] Saved RMS NC for PF.FJS.00.HHN under psd_1/psd_rms_1/
-2026-12-09 14:07:18 INFO    [psd_rms 3125] Saved RMS NC for PF.FJS.00.HHZ under psd_1/psd_rms_1/
-2026-12-09 14:07:18 INFO    [psd_rms 3125] job psd_rms_1: PF.FOR.00, 3 days
-2026-12-09 14:07:18 INFO    [psd_rms 3125] New PSD_RMS batch: PF.FOR.00 n_days=3 lineage=psd_1/psd_rms_1
-2026-12-09 14:07:18 INFO    [psd_rms 3125] Saved RMS NC for PF.FOR.00.HHE under psd_1/psd_rms_1/
-2026-12-09 14:07:18 INFO    [psd_rms 3125] Saved RMS NC for PF.FOR.00.HHN under psd_1/psd_rms_1/
-2026-12-09 14:07:18 INFO    [psd_rms 3125] Saved RMS NC for PF.FOR.00.HHZ under psd_1/psd_rms_1/
-2026-12-09 14:07:18 INFO    [psd_rms 3125] job psd_rms_1: PF.CSS.00, 3 days
-2026-12-09 14:07:18 INFO    [psd_rms 3125] New PSD_RMS batch: PF.CSS.00 n_days=3 lineage=psd_1/psd_rms_1
-2026-12-09 14:07:18 INFO    [psd_rms 3125] Saved RMS NC for PF.CSS.00.HHE under psd_1/psd_rms_1/
-2026-12-09 14:07:18 INFO    [psd_rms 3125] Saved RMS NC for PF.CSS.00.HHN under psd_1/psd_rms_1/
-2026-12-09 14:07:18 INFO    [psd_rms 3125] Saved RMS NC for PF.CSS.00.HHZ under psd_1/psd_rms_1/
-2026-12-09 14:07:18 INFO    [psd_rms 3125] end psd_rms: 9 jobs in 0.3 s
-      ✓ done in 2.3s
-
-[05/06] stack (jobs come from the previous steps)
-      → msnoise cc stack
-2026-12-09 14:07:20 INFO    [stack 3134] start stack
-2026-12-09 14:07:20 INFO    [stack 3134] job stack_1: PF.CSS.00:PF.FJS.00, 3 days
-2026-12-09 14:07:21 ERROR   [stack 3134] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
-Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
-    out = fn(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 439, in main
-    _key = (tuple(str(d) for d in all_days),)
-                                  ^^^^^^^^
-UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 14:07:21 INFO    [stack 3134] start stack
-2026-12-09 14:07:21 INFO    [stack 3134] job stack_1: PF.CSS.00:PF.FOR.00, 3 days
-2026-12-09 14:07:21 ERROR   [stack 3134] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
-Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
-    out = fn(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 439, in main
-    _key = (tuple(str(d) for d in all_days),)
-                                  ^^^^^^^^
-UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 14:07:21 INFO    [stack 3134] start stack
-2026-12-09 14:07:21 INFO    [stack 3134] job stack_1: PF.FJS.00:PF.FOR.00, 3 days
-2026-12-09 14:07:21 ERROR   [stack 3134] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
-Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
-    out = fn(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 439, in main
-    _key = (tuple(str(d) for d in all_days),)
-                                  ^^^^^^^^
-UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 14:07:21 INFO    [stack 3134] start stack
-2026-12-09 14:07:21 INFO    [stack 3134] job stack_1: PF.FJS.00:PF.FJS.00, 3 days
-2026-12-09 14:07:21 ERROR   [stack 3134] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
-Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
-    out = fn(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 454, in main
-    sta1, sta2, components, all_days,
-                            ^^^^^^^^
-UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 14:07:21 INFO    [stack 3134] start stack
-2026-12-09 14:07:21 INFO    [stack 3134] job stack_1: PF.FOR.00:PF.FOR.00, 3 days
-2026-12-09 14:07:21 ERROR   [stack 3134] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
-Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
-    out = fn(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 454, in main
-    sta1, sta2, components, all_days,
-                            ^^^^^^^^
-UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 14:07:21 INFO    [stack 3134] start stack
-2026-12-09 14:07:22 INFO    [stack 3134] job stack_1: PF.CSS.00:PF.CSS.00, 3 days
-2026-12-09 14:07:22 ERROR   [stack 3134] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
-Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
-    out = fn(*args, **kwargs)
-          ^^^^^^^^^^^^^^^^^^^
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 454, in main
-    sta1, sta2, components, all_days,
-                            ^^^^^^^^
-UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 14:07:22 INFO    [stack 3134] start stack
-2026-12-09 14:07:22 INFO    [stack 3134] end stack in 0.0 s
-2026-12-09 14:07:22 ERROR   [stack 3134] 6 batch(es) failed in this run (jobs marked Failed).
-
-[06/06] refstack (jobs come from the previous steps)
-      → msnoise cc stack-refstack
-2026-12-09 14:07:24 INFO    [refstack 3143] start refstack
-2026-12-09 14:07:24 INFO    [refstack 3143] job refstack_1: PF.CSS.00:PF.FJS.00, 1 day
-2026-12-09 14:07:24 ERROR   [refstack 3143] No REF for PF.CSS.00:PF.FJS.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 14:07:24 INFO    [refstack 3143] job refstack_1: PF.CSS.00:PF.FOR.00, 1 day
-2026-12-09 14:07:24 ERROR   [refstack 3143] No REF for PF.CSS.00:PF.FOR.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 14:07:24 INFO    [refstack 3143] job refstack_1: PF.FJS.00:PF.FOR.00, 1 day
-2026-12-09 14:07:24 ERROR   [refstack 3143] No REF for PF.FJS.00:PF.FOR.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 14:07:24 INFO    [refstack 3143] job refstack_1: PF.FJS.00:PF.FJS.00, 1 day
-2026-12-09 14:07:24 ERROR   [refstack 3143] No REF for PF.FJS.00:PF.FJS.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 14:07:24 INFO    [refstack 3143] job refstack_1: PF.FOR.00:PF.FOR.00, 1 day
-2026-12-09 14:07:24 ERROR   [refstack 3143] No REF for PF.FOR.00:PF.FOR.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 14:07:24 INFO    [refstack 3143] job refstack_1: PF.CSS.00:PF.CSS.00, 1 day
-2026-12-09 14:07:24 ERROR   [refstack 3143] No REF for PF.CSS.00:PF.CSS.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 14:07:24 INFO    [refstack 3143] end refstack: 6 jobs in 0.1 s, 6 failed
-
-══════════════════════════════════════════════════════
- Run complete in 236.9s: 4 ✓  2 ✗  0 skipped
-      ⚠ done in 3.5s — 18 job(s) Failed (inspect with &#39;msnoise info -j&#39;, retry with &#39;msnoise reset stack&#39;)
-      ⚠ done in 2.2s — 6 job(s) Failed (inspect with &#39;msnoise info -j&#39;, retry with &#39;msnoise reset refstack&#39;)
- Failed: stack, refstack
-
+2026-12-09 15:03:34 INFO    [cc_rotate 3173] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-09 15:03:35 INFO    [cc_rotate 3173] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-09 15:03:37 INFO    [cc_rotate 3173] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
 </pre></div></div>
 </div>
 </section>
@@ -523,14 +325,8 @@ UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is n
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[3]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> run_plot(<span class="ansi-yellow-fg">&#34;qc&#34;</span>, <span class="ansi-yellow-fg">&#34;plot-psd&#34;</span>, <span class="ansi-yellow-fg">&#34;PF.FJS.00.HHZ&#34;</span>, png=<span class="ansi-yellow-fg">&#34;psd_FJS_HHZ.png&#34;</span>)
-
-<span class="ansi-red-fg">NameError</span>: name &#39;run_plot&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_case_three_components_5_0.png" src="../_images/notebooks_nb_case_three_components_5_0.png" />
+</div>
 </div>
 <p>From Python, <code class="docutils literal notranslate"><span class="pre">get_psd</span></code> of the <code class="docutils literal notranslate"><span class="pre">psd</span></code> result returns one Dataset per day, with dimensions <code class="docutils literal notranslate"><span class="pre">times</span></code> (the segments) and <code class="docutils literal notranslate"><span class="pre">periods</span></code> (s). Here the median PSD of the three components of each station.</p>
 <div class="nbinput docutils container">
@@ -575,48 +371,8 @@ UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is n
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">FileNotFoundError</span>                         Traceback (most recent call last)
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/core/db.py:146</span>, in <span class="ansi-cyan-fg">read_db_inifile</span><span class="ansi-blue-fg">(inifile)</span>
-<span class="ansi-green-fg">    145</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
-<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">146</span>     f = <span class="ansi-black-fg ansi-yellow-bg">open</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">inifile</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">&#39;</span><span class="ansi-black-fg ansi-yellow-bg">rb</span><span class="ansi-black-fg ansi-yellow-bg">&#39;</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">    147</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> <span class="ansi-bold" style="color: rgb(215,95,95)">IOError</span>:
-
-<span class="ansi-red-fg">FileNotFoundError</span>: [Errno 2] No such file or directory: &#39;/home/runner/work/MSNoise/MSNoise/doc/notebooks/db.ini&#39;
-
-During handling of the above exception, another exception occurred:
-
-<span class="ansi-red-fg">DBConfigNotFoundError</span>                     Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[4]</span><span class="ansi-green-fg">, line 4</span>
-<span class="ansi-green-fg">      1</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.core.db <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> connect
-<span class="ansi-green-fg">      2</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.results <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> MSNoiseResult
-<span class="ansi-green-fg">      3</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">4</span> db = connect()
-<span class="ansi-green-fg">      5</span> psd = MSNoiseResult.from_ids(db, psd=<span class="ansi-green-fg">1</span>)
-<span class="ansi-green-fg">      6</span> STATIONS = [<span class="ansi-yellow-fg">&#34;PF.CSS.00&#34;</span>, <span class="ansi-yellow-fg">&#34;PF.FJS.00&#34;</span>, <span class="ansi-yellow-fg">&#34;PF.FOR.00&#34;</span>]
-<span class="ansi-green-fg">      7</span>
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/core/db.py:104</span>, in <span class="ansi-cyan-fg">connect</span><span class="ansi-blue-fg">(inifile)</span>
-<span class="ansi-green-fg">    101</span>     inifile = os.path.join(os.getcwd(), <span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg">db.ini</span><span class="ansi-yellow-fg">&#39;</span>)
-<span class="ansi-green-fg">    103</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">msnoise_table_def</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-bold" style="color: rgb(0,135,0)">import</span> set_table_prefix
-<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">104</span> set_table_prefix(<span class="ansi-black-fg ansi-yellow-bg">read_db_inifile</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">inifile</span><span class="ansi-black-fg ansi-yellow-bg">)</span>.prefix)
-<span class="ansi-green-fg">    105</span> engine = get_engine(inifile)
-<span class="ansi-green-fg">    106</span> session = sessionmaker(bind=engine)
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/core/db.py:148</span>, in <span class="ansi-cyan-fg">read_db_inifile</span><span class="ansi-blue-fg">(inifile)</span>
-<span class="ansi-green-fg">    146</span>     f = <span style="color: rgb(0,135,0)">open</span>(inifile, <span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg">rb</span><span class="ansi-yellow-fg">&#39;</span>)
-<span class="ansi-green-fg">    147</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> <span class="ansi-bold" style="color: rgb(215,95,95)">IOError</span>:
-<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">148</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> DBConfigNotFoundError(
-<span class="ansi-green-fg">    149</span>             <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">No db.ini file in this directory, please run </span><span class="ansi-yellow-fg">&#34;</span>
-<span class="ansi-green-fg">    150</span>             <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg">msnoise db init</span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg"> in this folder to initialize it as </span><span class="ansi-yellow-fg">&#34;</span>
-<span class="ansi-green-fg">    151</span>             <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">an MSNoise project folder.</span><span class="ansi-yellow-fg">&#34;</span>)
-<span class="ansi-green-fg">    152</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
-<span class="ansi-green-fg">    153</span>     <span style="color: rgb(95,135,135)"># New ini file with prefix support</span>
-<span class="ansi-green-fg">    154</span>     tech, hostname, database, username, password, prefix = pickle.load(f)
-
-<span class="ansi-red-fg">DBConfigNotFoundError</span>: No db.ini file in this directory, please run &#39;msnoise db init&#39; in this folder to initialize it as an MSNoise project folder.
-</pre></div></div>
+<img alt="../_images/notebooks_nb_case_three_components_7_0.png" src="../_images/notebooks_nb_case_three_components_7_0.png" />
+</div>
 </div>
 <p>The horizontals are 5 to 10 dB above the vertical above 0.2 Hz at the three stations. Below 0.1 Hz, the HHN channel of FJS is about 30 dB above its HHE channel: a sensor problem (tilt or a mass off centre) on that component, which matters for any use of FJS at long periods.</p>
 </section>
@@ -637,16 +393,8 @@ During handling of the above exception, another exception occurred:
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[5]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> run_plot(&#34;qc&#34;, &#34;plot-psd-rms&#34;, &#34;PF.CSS.00.HHZ&#34;, &#34;PF.FJS.00.HHZ&#34;,
-<span class="ansi-green-fg">      2</span>          <span class="ansi-yellow-fg">&#34;PF.FOR.00.HHZ&#34;</span>, <span class="ansi-yellow-fg">&#34;--type&#34;</span>, <span class="ansi-yellow-fg">&#34;timeseries&#34;</span>, <span class="ansi-yellow-fg">&#34;--band&#34;</span>, <span class="ansi-yellow-fg">&#34;4.0-9.0&#34;</span>,
-<span class="ansi-green-fg">      3</span>          <span class="ansi-yellow-fg">&#34;--timezone&#34;</span>, <span class="ansi-yellow-fg">&#34;Indian/Reunion&#34;</span>, <span class="ansi-yellow-fg">&#34;--resample-freq&#34;</span>, <span class="ansi-yellow-fg">&#34;1h&#34;</span>, png=<span class="ansi-yellow-fg">&#34;rms.png&#34;</span>)
-
-<span class="ansi-red-fg">NameError</span>: name &#39;run_plot&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_case_three_components_10_0.png" src="../_images/notebooks_nb_case_three_components_10_0.png" />
+</div>
 </div>
 <p>The same functions are in <code class="docutils literal notranslate"><span class="pre">msnoise.plots.psd_rms</span></code>. <code class="docutils literal notranslate"><span class="pre">load_rms</span></code> returns one DataFrame per channel (index: UTC times, columns: the bands). A table of the median and the 5th and 95th percentiles per channel shows at once which station is the noisiest.</p>
 <div class="nbinput docutils container">
@@ -671,24 +419,117 @@ During handling of the above exception, another exception occurred:
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
+<div class="nboutput docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[6]</span><span class="ansi-green-fg">, line 4</span>
-<span class="ansi-green-fg">      1</span> from msnoise.plots.psd_rms import (DayNightWindow, load_rms, plot_gridmap,
-<span class="ansi-green-fg">      2</span>                                    plot_timeseries)
-<span class="ansi-green-fg">      3</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">4</span> rms_result = MSNoiseResult.from_ids(db, psd=<span class="ansi-green-fg">1</span>, psd_rms=<span class="ansi-green-fg">1</span>)
-<span class="ansi-green-fg">      5</span> rms = load_rms(rms_result, <span class="ansi-bold" style="color: rgb(0,135,0)">None</span>)
-<span class="ansi-green-fg">      6</span> print(<span class="ansi-yellow-fg">&#34;bands:&#34;</span>, list(next(iter(rms.values())).columns))
-<span class="ansi-green-fg">      7</span> BAND, SCALE, UNIT = <span class="ansi-yellow-fg">&#34;1.0-4.0&#34;</span>, <span class="ansi-green-fg">1e9</span>, <span class="ansi-yellow-fg">&#34;nm&#34;</span>
-
-<span class="ansi-red-fg">NameError</span>: name &#39;db&#39; is not defined
+bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0-9.0&#39;)]
 </pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>segments</th>
+      <th>median (nm)</th>
+      <th>P5 (nm)</th>
+      <th>P95 (nm)</th>
+    </tr>
+    <tr>
+      <th>channel</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>PF.CSS.00.HHE</th>
+      <td>73</td>
+      <td>39.490002</td>
+      <td>19.81</td>
+      <td>434.48</td>
+    </tr>
+    <tr>
+      <th>PF.CSS.00.HHN</th>
+      <td>73</td>
+      <td>45.360001</td>
+      <td>21.45</td>
+      <td>579.21</td>
+    </tr>
+    <tr>
+      <th>PF.CSS.00.HHZ</th>
+      <td>73</td>
+      <td>27.030001</td>
+      <td>13.69</td>
+      <td>272.92</td>
+    </tr>
+    <tr>
+      <th>PF.FJS.00.HHE</th>
+      <td>74</td>
+      <td>96.870003</td>
+      <td>58.03</td>
+      <td>1175.45</td>
+    </tr>
+    <tr>
+      <th>PF.FJS.00.HHN</th>
+      <td>74</td>
+      <td>61.450001</td>
+      <td>37.42</td>
+      <td>860.86</td>
+    </tr>
+    <tr>
+      <th>PF.FJS.00.HHZ</th>
+      <td>74</td>
+      <td>40.330002</td>
+      <td>23.60</td>
+      <td>654.55</td>
+    </tr>
+    <tr>
+      <th>PF.FOR.00.HHE</th>
+      <td>73</td>
+      <td>92.459999</td>
+      <td>45.72</td>
+      <td>1651.69</td>
+    </tr>
+    <tr>
+      <th>PF.FOR.00.HHN</th>
+      <td>73</td>
+      <td>60.310001</td>
+      <td>32.68</td>
+      <td>1247.25</td>
+    </tr>
+    <tr>
+      <th>PF.FOR.00.HHZ</th>
+      <td>73</td>
+      <td>45.139999</td>
+      <td>24.24</td>
+      <td>834.07</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
 </div>
 <p>The time series of the three components of one station, and the date x hour-of-day map of the vertical, in local time (UTC+4). The day/night window (<code class="docutils literal notranslate"><span class="pre">DayNightWindow</span></code>) sets the hours used for the daytime median. In the 1 to 4 Hz band the tremor raises the level by a factor of about 10 for a day; the daily cycle of human noise is not visible under it.</p>
 <p>The clock plot and the daily plot (<code class="docutils literal notranslate"><span class="pre">--type</span> <span class="pre">clockplot</span></code>, <code class="docutils literal notranslate"><span class="pre">dailyplot</span></code>) show the median per weekday and hour. With three days (a Friday, a Saturday and a Sunday), each weekday has one day only: they are not shown here.</p>
@@ -711,22 +552,19 @@ During handling of the above exception, another exception occurred:
 </pre></div>
 </div>
 </div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_case_three_components_14_0.png" src="../_images/notebooks_nb_case_three_components_14_0.png" />
+</div>
+</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[7]</span><span class="ansi-green-fg">, line 2</span>
-<span class="ansi-green-fg">      1</span> day_night = DayNightWindow(day_start=<span class="ansi-green-fg">7</span>, day_end=<span class="ansi-green-fg">19</span>)
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">2</span> fjs = {sid: df <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> sid, df <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> rms.items() <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> sid.startswith(<span class="ansi-yellow-fg">&#34;PF.FJS&#34;</span>)}
-<span class="ansi-green-fg">      3</span> plot_timeseries(fjs, band=BAND, scale=SCALE, unit=UNIT, day_night=day_night,
-<span class="ansi-green-fg">      4</span>                 time_zone=<span class="ansi-yellow-fg">&#34;Indian/Reunion&#34;</span>, resample_freq=<span class="ansi-yellow-fg">&#34;1h&#34;</span>, show=<span class="ansi-bold" style="color: rgb(0,135,0)">False</span>)
-<span class="ansi-green-fg">      5</span> plt.show()
-
-<span class="ansi-red-fg">NameError</span>: name &#39;rms&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_case_three_components_14_1.png" src="../_images/notebooks_nb_case_three_components_14_1.png" />
+</div>
 </div>
 </section>
 <section id="H/V-from-the-PSDs">
@@ -768,23 +606,12 @@ During handling of the above exception, another exception occurred:
 </div>
 </div>
 <div class="nboutput docutils container">
-<div class="prompt empty docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[8]</span><span class="ansi-green-fg">, line 16</span>
-<span class="ansi-green-fg">     12</span>
-<span class="ansi-green-fg">     13</span>
-<span class="ansi-green-fg">     14</span> hv_from_psd = {}
-<span class="ansi-green-fg">     15</span> fig, axes = plt.subplots(<span class="ansi-green-fg">1</span>, <span class="ansi-green-fg">3</span>, figsize=(<span class="ansi-green-fg">13</span>, <span class="ansi-green-fg">4</span>), sharey=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>)
-<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">16</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> ax, sta <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> zip(axes, STATIONS):
-<span class="ansi-green-fg">     17</span>     hourly, mean = hv_psd(sta)
-<span class="ansi-green-fg">     18</span>     hv_from_psd[sta] = mean
-<span class="ansi-green-fg">     19</span>     im = ax.pcolormesh(hourly.columns, hourly.index, hourly.values,
-
-<span class="ansi-red-fg">NameError</span>: name &#39;STATIONS&#39; is not defined
+&lt;matplotlib.colorbar.Colorbar at 0x7b43f8624920&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -849,21 +676,21 @@ During handling of the above exception, another exception occurred:
 </pre></div>
 </div>
 </div>
+<div class="nboutput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;matplotlib.colorbar.Colorbar at 0x7b43f8427bf0&gt;
+</pre></div></div>
+</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[9]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> ac = MSNoiseResult.from_ids(db, preprocess=<span class="ansi-green-fg">1</span>, cc=<span class="ansi-green-fg">1</span>, filter=<span class="ansi-green-fg">2</span>, stack=<span class="ansi-green-fg">1</span>)
-<span class="ansi-green-fg">      2</span> fs = float(ac.params.cc.cc_sampling_rate)
-<span class="ansi-green-fg">      3</span>
-<span class="ansi-green-fg">      4</span>
-
-<span class="ansi-red-fg">NameError</span>: name &#39;db&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_case_three_components_18_1.png" src="../_images/notebooks_nb_case_three_components_18_1.png" />
+</div>
 </div>
 <p>The two maps show the same pattern. H/V is stable outside the tremor, and changes during it, above 1 Hz: the tremor comes from one direction and one source, and the wavefield is no longer diffuse. The diffuse-field definition of H/V does not hold there, whatever the method. On a longer dataset, such periods are excluded before averaging.</p>
 </section>
@@ -891,28 +718,11 @@ During handling of the above exception, another exception occurred:
 </pre></div>
 </div>
 </div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[10]</span><span class="ansi-green-fg">, line 2</span>
-<span class="ansi-green-fg">      1</span> fig, axes = plt.subplots(<span class="ansi-green-fg">1</span>, <span class="ansi-green-fg">3</span>, figsize=(<span class="ansi-green-fg">13</span>, <span class="ansi-green-fg">4</span>), sharey=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>)
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">2</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> ax, sta <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> zip(axes, STATIONS):
-<span class="ansi-green-fg">      3</span>     hv_day = hv_ac(sta, (<span class="ansi-yellow-fg">&#34;1D&#34;</span>, <span class="ansi-yellow-fg">&#34;1D&#34;</span>))
-<span class="ansi-green-fg">      4</span>     ax.semilogx(hv_day.columns, hv_day.mean(), <span class="ansi-yellow-fg">&#34;k&#34;</span>, label=<span class="ansi-yellow-fg">&#34;autocorrelations&#34;</span>)
-<span class="ansi-green-fg">      5</span>     ax.semilogx(hv_from_psd[sta].index, hv_from_psd[sta].values, &#34;C1&#34;,
-
-<span class="ansi-red-fg">NameError</span>: name &#39;STATIONS&#39; is not defined
-</pre></div></div>
-</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_case_three_components_21_1.png" src="../_images/notebooks_nb_case_three_components_21_1.png" />
+<img alt="../_images/notebooks_nb_case_three_components_21_0.png" src="../_images/notebooks_nb_case_three_components_21_0.png" />
 </div>
 </div>
 </section>
@@ -948,21 +758,20 @@ During handling of the above exception, another exception occurred:
 </pre></div>
 </div>
 </div>
-<div class="nboutput nblast docutils container">
+<div class="nboutput docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[11]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> ref = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1, stack=1,
-<span class="ansi-green-fg">      2</span>                              refstack=<span class="ansi-green-fg">1</span>)
-<span class="ansi-green-fg">      3</span> pair = <span class="ansi-yellow-fg">&#34;PF.FJS.00:PF.FOR.00&#34;</span>
-<span class="ansi-green-fg">      4</span> refs = ref.get_ref(pair=pair)
-
-<span class="ansi-red-fg">NameError</span>: name &#39;db&#39; is not defined
+PF.FJS.00:PF.FOR.00: 3.6 km
 </pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_case_three_components_23_1.png" src="../_images/notebooks_nb_case_three_components_23_1.png" />
+</div>
 </div>
 </section>
 <section id="Particle-motion">
@@ -1000,17 +809,8 @@ During handling of the above exception, another exception occurred:
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[12]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> win = (taxis &gt;= <span class="ansi-green-fg">1</span>) &amp; (taxis &lt;= <span class="ansi-green-fg">8</span>)
-<span class="ansi-green-fg">      2</span> fig, axes = plt.subplots(<span class="ansi-green-fg">1</span>, <span class="ansi-green-fg">3</span>, figsize=(<span class="ansi-green-fg">14</span>, <span class="ansi-green-fg">4.5</span>), width_ratios=(<span class="ansi-green-fg">1.6</span>, <span class="ansi-green-fg">1</span>, <span class="ansi-green-fg">1</span>))
-<span class="ansi-green-fg">      3</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> comp, color <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> ((<span class="ansi-yellow-fg">&#34;ZZ&#34;</span>, <span class="ansi-yellow-fg">&#34;k&#34;</span>), (<span class="ansi-yellow-fg">&#34;ZR&#34;</span>, <span class="ansi-yellow-fg">&#34;C0&#34;</span>), (<span class="ansi-yellow-fg">&#34;RR&#34;</span>, <span class="ansi-yellow-fg">&#34;C3&#34;</span>), (<span class="ansi-yellow-fg">&#34;TT&#34;</span>, <span class="ansi-yellow-fg">&#34;C2&#34;</span>)):
-<span class="ansi-green-fg">      4</span>     axes[<span class="ansi-green-fg">0</span>].plot(taxis, refs[comp] / amax, color=color, lw=<span class="ansi-green-fg">0.8</span>, label=comp)
-
-<span class="ansi-red-fg">NameError</span>: name &#39;taxis&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_case_three_components_25_0.png" src="../_images/notebooks_nb_case_three_components_25_0.png" />
+</div>
 </div>
 </section>
 <section id="What-to-read-here,-and-the-limits">
@@ -1020,13 +820,13 @@ During handling of the above exception, another exception occurred:
 <li><p>H/V: the two estimates use different data (one-hour PSD segments of the raw records; stacked autocorrelations of the preprocessed records) and the same definition. Their curves agree closely at the three stations, so the shape is a property of the sites and not of the processing. The autocorrelation curve is noisier: its frequency resolution, about 1/<code class="docutils literal notranslate"><span class="pre">maxlag</span></code>, is finer than the 1/8-octave smoothing of the PSDs (<code class="docutils literal notranslate"><span class="pre">psd.psd_ppsd_period_smoothing_width_octaves</span></code>).</p></li>
 <li><p>The tremor changes H/V above 1 Hz. Three days, one of them with tremor, are not enough to give a site H/V curve.</p></li>
 <li><p>Rotation: the T terms that mix with Z or R (ZT, TZ, RT, TR) are close to zero, as expected for surface waves between the two stations. TT is nearly as large as RR: Love waves carry a good part of the horizontal energy. The particle motion in the Z-R plane is a loop, as for a Rayleigh wave. At 3.6 km and 0.1 to 1.0 Hz the stations are less than one wavelength apart, and the direct waves overlap with lag 0: the particle motion is only indicative.</p></li>
-<li><p>All the methods here need the relative amplitudes of the components. Whitening, winsorizing, 1-bit normalisation and PCC remove them. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> refuses to run (without <code class="docutils literal notranslate"><span class="pre">--force</span></code>) when the configuration does not keep them, and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> says why.</p></li>
+<li><p>All the methods here need the relative amplitudes of the components. Whitening, clipping, 1-bit normalisation and PCC remove them. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> refuses to run (without <code class="docutils literal notranslate"><span class="pre">--force</span></code>) when the configuration does not keep them, and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> says why.</p></li>
 </ul>
 </section>
 <section id="Try-it">
 <h2>Try it<a class="headerlink" href="#Try-it" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Set <code class="docutils literal notranslate"><span class="pre">cc.winsorizing</span> <span class="pre">=</span> <span class="pre">3</span></code> and compare the H/V curves from the autocorrelations (<a class="reference internal" href="nb_tutorial_preprocessing.html"><span class="doc">Tutorial 1</span></a> explains the clipping).</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span> <span class="pre">=</span> <span class="pre">3</span></code> and compare the H/V curves from the autocorrelations (<a class="reference internal" href="nb_tutorial_preprocessing.html"><span class="doc">Tutorial 1</span></a> explains the clipping).</p></li>
 <li><p>Average the 2-hour H/V without the tremor (before 2014-06-20 18:00 and after 2014-06-21 18:00, UTC) and compare with the mean curve above.</p></li>
 <li><p>Another pair: <code class="docutils literal notranslate"><span class="pre">pair</span> <span class="pre">=</span> <span class="pre">&quot;PF.CSS.00:PF.FJS.00&quot;</span></code>.</p></li>
 </ul>
@@ -1045,7 +845,7 @@ During handling of the above exception, another exception occurred:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

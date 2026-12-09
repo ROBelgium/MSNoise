@@ -387,12 +387,21 @@ Steps: :mod:`msnoise.s03_compute_no_rotation`, :mod:`msnoise.s04_rotate`.
   all filters. New checks ``cc.normalisation_band`` and
   ``cc.normalisation_single`` (one-bit or RAMN on the broadband trace: SNR
   loss, and harmonics of the microseism at its lags, worst for
-  autocorrelations), ``cc.winsorizing_low`` and ``cc.pcc_band``.
+  autocorrelations), ``cc.time_norm_low`` and ``cc.pcc_band``.
 - **IMPACT** — :confval:`cc.ramn_window` default 2.5 s (was 10 s).
-- **IMPACT** — :confval:`cc.clip_after_whiten` band-limits the clipped
+- Time-domain normalisation at two stages: 1.x ``windsorizing`` is
+  :confval:`cc.time_norm_before_whiten` (broadband trace, default clip at
+  3σ), and :confval:`cc.time_norm_after_whiten` (per filter, after the
+  whitening or the band-pass, default none) normalises again; same values
+  (k > 0 clip, -1 one-bit, -2 RAMN, 0 none). Both can be used: a light clip
+  before keeps transients from setting the whitening, one-bit after
+  equalises the band. ``cc.time_norm_twice`` warns about one-bit or RAMN at
+  both stages. Replaces ``winsorizing`` + ``clip_after_whiten`` of the 2.0
+  development versions.
+- **IMPACT** — the normalisation after the whitening band-limits the clipped
   spectrum again (one-bit clipping left a quarter of the power out of the
   band).
-- **IMPACT** — :confval:`cc.clip_after_whiten` with PCC: CC and SC pairs
+- **IMPACT** — the normalisation after the whitening with PCC: CC and SC pairs
   with :confval:`cc.cc_type` PCC were not normalised at all. They are now
   normalised per filter, after the band-pass, as CC and AC pairs.
 - **IMPACT** — one channel per component: HHZ and BHZ at one location
@@ -709,7 +718,7 @@ Running
   are no longer required (nothing used them). ``msnoise utils bugreport``
   lists MSNoise's actual requirements and extras.
 - Autocorrelations with ``cc_type_single_station_AC = CC`` and
-  ``clip_after_whiten = Y`` are band-limited again after the clip, as the
+  a normalisation after the band-pass are band-limited again after the clip, as the
   cross-correlations already were: the clip harmonics outside the band are
   removed (Ridgecrest demo: in-band shape unchanged, correlation ≥ 0.998;
   out-of-band power 21 → 13 %, one-bit 32 → 18 %; on 130 days of 5 stations

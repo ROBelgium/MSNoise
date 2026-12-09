@@ -254,7 +254,7 @@ max |measured - arcsine law|: 0.0045
 </div>
 <section id="Clipping-level:-Van-Vleck-&amp;-Middleton's-Table-I">
 <h3>Clipping level: Van Vleck &amp; Middleton’s Table I<a class="headerlink" href="#Clipping-level:-Van-Vleck-&-Middleton's-Table-I" title="Link to this heading"></a></h3>
-<p>A narrow-band Gaussian record (0.9–1.1 Hz) clipped at <span class="math notranslate nohighlight">\(b\)</span> times its RMS; fraction of the output power in the harmonics (<span class="math notranslate nohighlight">\(3f_0, 5f_0, \dots\)</span>). <span class="math notranslate nohighlight">\(b = 0\)</span> is one-bit; MSNoise’s default <code class="docutils literal notranslate"><span class="pre">cc.winsorizing</span> <span class="pre">=</span> <span class="pre">3</span></code> is <span class="math notranslate nohighlight">\(b = 3\)</span>.</p>
+<p>A narrow-band Gaussian record (0.9–1.1 Hz) clipped at <span class="math notranslate nohighlight">\(b\)</span> times its RMS; fraction of the output power in the harmonics (<span class="math notranslate nohighlight">\(3f_0, 5f_0, \dots\)</span>). <span class="math notranslate nohighlight">\(b = 0\)</span> is one-bit; MSNoise’s default <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span> <span class="pre">=</span> <span class="pre">3</span></code> is <span class="math notranslate nohighlight">\(b = 3\)</span>.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
 </pre></div>
@@ -935,7 +935,7 @@ one_bit_on                 analysis
 </table>
 <p><strong>Practical rules</strong></p>
 <ul class="simple">
-<li><p>Apply one-bit (or any strong normalisation) <em>after</em> the band-pass of the analysis band (<code class="docutils literal notranslate"><span class="pre">cc.clip_after_whiten</span> <span class="pre">=</span> <span class="pre">Y</span></code> in MSNoise), or at least on a band that excludes the dominant source (here the microseism).</p></li>
+<li><p>Apply one-bit (or any strong normalisation) <em>after</em> the band-pass of the analysis band (<code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span> <span class="pre">=</span> <span class="pre">-1</span></code> in MSNoise), or at least on a band that excludes the dominant source (here the microseism).</p></li>
 <li><p>Whatever comes after one-bit (whitening, filtering, stacking, rotation) is linear and cannot remove what one-bit put inside the band.</p></li>
 <li><p>The only undo is the inverse <span class="math notranslate nohighlight">\(\sin(\pi\rho^1/2)\)</span> on the normalised CCF of the one-bit records, before any band-pass or whitening.</p></li>
 <li><p>Clipping at 3 × RMS (MSNoise default) creates no measurable harmonics.</p></li>
@@ -958,7 +958,7 @@ one_bit_on                 analysis
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 14:41.
+      <span class="lastupdated">Last updated on 2026-12-09 15:39.
       </span></p>
   </div>
 

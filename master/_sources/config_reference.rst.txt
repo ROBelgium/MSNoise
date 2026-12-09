@@ -229,13 +229,21 @@ Configuration set category: ``cc``
 
    Overlap between consecutive windows, as a fraction of ``corr_duration`` (0 = none, 0.5 = half).
 
-.. _param-cc-winsorizing:
+.. _param-cc-time_norm_before_whiten:
 
-.. confval:: cc.winsorizing
+.. confval:: cc.time_norm_before_whiten
 
    × RMS · float · default ``3.0`` · essential
 
-   Winsorizing at N time RMS, 0 disables winsorizing, -1 enables 1-bit normalization, -2 enables running absolute mean normalization (RAMN, Bensen et al. 2007). Applied to the broadband trace, or per filter with clip_after_whiten = Y.
+   Time-domain normalisation of the broadband trace, once, before the whitening and the band-pass (Bensen et al. 2007): k > 0 clips at k × RMS, -1 one-bit, -2 running absolute mean normalisation (RAMN), 0 none. Protects the whitening from earthquakes and glitches; one-bit or RAMN here are set by the strongest band of the record (usually the microseism).
+
+.. _param-cc-time_norm_after_whiten:
+
+.. confval:: cc.time_norm_after_whiten
+
+   × RMS · float · default ``0.0`` · essential
+
+   Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Use -1 (one-bit) or -2 (RAMN) here when the band is above a dominant microseism: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).
 
 .. _param-cc-ramn_window:
 
@@ -243,9 +251,7 @@ Configuration set category: ``cc``
 
    s · float · default ``2.5``
 
-   RAMN window half-length in seconds (used when winsorizing=-2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.
-
-   *Used when winsorizing = -2.*
+   RAMN window half-length in seconds (used when a time_norm_* parameter is -2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.
 
 .. _param-cc-ramn_eqfilt:
 
@@ -253,9 +259,9 @@ Configuration set category: ``cc``
 
    Hz · str
 
-   Optional earthquake-band filter 'fmin,fmax' in Hz: RAMN weights are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace
+   Optional earthquake-band filter 'fmin,fmax' in Hz: RAMN weights of time_norm_before_whiten = -2 are computed on a bandpassed copy of the trace (Bensen et al. 2007 eq. 2); empty = weights from the raw trace
 
-   *Used when winsorizing = -2.*
+   *Used when time_norm_before_whiten = -2.*
 
 .. _param-cc-whitening:
 
@@ -274,16 +280,6 @@ Configuration set category: ``cc``
    Type of spectral whitening function to use: [B]rutal (amplitude to 1.0), divide spectrum by its [PSD] or by band-passing the white spectrum with a hanning-window [HANN]. B and HANN normalise each component separately: for rotated components (msnoise cc rotate) use whitening=N.
 
    *Used when whitening ≠ N.*
-
-.. _param-cc-clip_after_whiten:
-
-.. confval:: cc.clip_after_whiten
-
-   bool · default ``N`` · one of ``Y/N``
-
-   Apply winsorizing (clip, one-bit, RAMN) per filter, after the whitening in that band, instead of once on the broadband trace before it. Use Y with one-bit or RAMN when the band is above a dominant microseism: on the broadband trace they lose most of the signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).
-
-   *Used when winsorizing ≠ 0.*
 
 .. _param-cc-stack_method:
 
