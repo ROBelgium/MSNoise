@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s02_new_jobs.py:1403&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s02_new_jobs.py:1341&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="133.53,-618.66 0,-587.4 133.53,-556.14 267.06,-587.4 133.53,-618.66"/>
 <text xml:space="preserve" text-anchor="middle" x="133.53" y="-590.65" font-family="Helvetica,sans-Serif" font-size="10.00">&#45;&#45;after &lt;category&gt; (hpc</text>
 <text xml:space="preserve" text-anchor="middle" x="133.53" y="-577.9" font-family="Helvetica,sans-Serif" font-size="10.00">mode)?</text>
@@ -39,7 +39,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s02_new_jobs.py:1408&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s02_new_jobs.py:1346&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M157.67,-475.89C157.67,-475.89 47.39,-475.89 47.39,-475.89 41.39,-475.89 35.39,-469.89 35.39,-463.89 35.39,-463.89 35.39,-431.13 35.39,-431.13 35.39,-425.13 41.39,-419.13 47.39,-419.13 47.39,-419.13 157.67,-419.13 157.67,-419.13 163.67,-419.13 169.67,-425.13 169.67,-431.13 169.67,-431.13 169.67,-463.89 169.67,-463.89 169.67,-469.89 163.67,-475.89 157.67,-475.89"/>
 <text xml:space="preserve" text-anchor="middle" x="102.53" y="-463.51" font-family="Helvetica,sans-Serif" font-size="10.00">Create the next step&#39;s</text>
 <text xml:space="preserve" text-anchor="middle" x="102.53" y="-450.76" font-family="Helvetica,sans-Serif" font-size="10.00">jobs from the Done jobs</text>
@@ -58,7 +58,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s02_new_jobs.py:1570&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s02_new_jobs.py:1508&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M273.3,-522.89C273.3,-522.89 163.76,-522.89 163.76,-522.89 157.76,-522.89 151.76,-516.89 151.76,-510.89 151.76,-510.89 151.76,-498.89 151.76,-498.89 151.76,-492.89 157.76,-486.89 163.76,-486.89 163.76,-486.89 273.3,-486.89 273.3,-486.89 279.3,-486.89 285.3,-492.89 285.3,-498.89 285.3,-498.89 285.3,-510.89 285.3,-510.89 285.3,-516.89 279.3,-522.89 273.3,-522.89"/>
 <text xml:space="preserve" text-anchor="middle" x="218.53" y="-508.14" font-family="Helvetica,sans-Serif" font-size="10.00">Find the preprocess and</text>
 <text xml:space="preserve" text-anchor="middle" x="218.53" y="-495.39" font-family="Helvetica,sans-Serif" font-size="10.00">psd steps</text>
@@ -81,7 +81,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s02_new_jobs.py:1598&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s02_new_jobs.py:1536&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="329.49,-372.19 276.51,-408.13 170.55,-408.13 117.57,-372.19 170.55,-336.26 276.51,-336.26 329.49,-372.19"/>
 <text xml:space="preserve" text-anchor="middle" x="223.53" y="-381.82" font-family="Helvetica,sans-Serif" font-size="10.00">each file flagged N(ew)</text>
 <text xml:space="preserve" text-anchor="middle" x="223.53" y="-369.07" font-family="Helvetica,sans-Serif" font-size="10.00">or M(odified) in the</text>
@@ -98,7 +98,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s02_new_jobs.py:1610&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s02_new_jobs.py:1548&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M241.42,-296.63C241.42,-296.63 129.64,-296.63 129.64,-296.63 123.64,-296.63 117.64,-290.63 117.64,-284.63 117.64,-284.63 117.64,-264.62 117.64,-264.62 117.64,-258.62 123.64,-252.62 129.64,-252.62 129.64,-252.62 241.42,-252.62 241.42,-252.62 247.42,-252.62 253.42,-258.62 253.42,-264.62 253.42,-264.62 253.42,-284.63 253.42,-284.63 253.42,-290.63 247.42,-296.63 241.42,-296.63"/>
 <text xml:space="preserve" text-anchor="middle" x="185.53" y="-284.25" font-family="Helvetica,sans-Serif" font-size="10.00">One job per station and</text>
 <text xml:space="preserve" text-anchor="middle" x="185.53" y="-271.5" font-family="Helvetica,sans-Serif" font-size="10.00">day it covers, for each</text>
@@ -116,7 +116,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s02_new_jobs.py:1642&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s02_new_jobs.py:1580&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M398.04,-303.01C398.04,-303.01 287.01,-303.01 287.01,-303.01 281.01,-303.01 275.01,-297.01 275.01,-291.01 275.01,-291.01 275.01,-258.25 275.01,-258.25 275.01,-252.25 281.01,-246.25 287.01,-246.25 287.01,-246.25 398.04,-246.25 398.04,-246.25 404.04,-246.25 410.04,-252.25 410.04,-258.25 410.04,-258.25 410.04,-291.01 410.04,-291.01 410.04,-297.01 404.04,-303.01 398.04,-303.01"/>
 <text xml:space="preserve" text-anchor="middle" x="342.53" y="-290.63" font-family="Helvetica,sans-Serif" font-size="10.00">Insert the jobs (bulk</text>
 <text xml:space="preserve" text-anchor="middle" x="342.53" y="-277.88" font-family="Helvetica,sans-Serif" font-size="10.00">with &#45;&#45;init), or set</text>
@@ -141,7 +141,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s02_new_jobs.py:1658&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s02_new_jobs.py:1596&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M357.67,-223.25C357.67,-223.25 301.39,-223.25 301.39,-223.25 295.39,-223.25 289.39,-217.25 289.39,-211.25 289.39,-211.25 289.39,-199.25 289.39,-199.25 289.39,-193.25 295.39,-187.25 301.39,-187.25 301.39,-187.25 357.67,-187.25 357.67,-187.25 363.67,-187.25 369.67,-193.25 369.67,-199.25 369.67,-199.25 369.67,-211.25 369.67,-211.25 369.67,-217.25 363.67,-223.25 357.67,-223.25"/>
 <text xml:space="preserve" text-anchor="middle" x="329.53" y="-208.5" font-family="Helvetica,sans-Serif" font-size="10.00">Flag the files</text>
 <text xml:space="preserve" text-anchor="middle" x="329.53" y="-195.75" font-family="Helvetica,sans-Serif" font-size="10.00">A(rchived)</text>
@@ -157,7 +157,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s02_new_jobs.py:1669&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s02_new_jobs.py:1607&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="268.53,-164.25 175.76,-146.25 268.53,-128.25 361.3,-146.25 268.53,-164.25"/>
 <text xml:space="preserve" text-anchor="middle" x="268.53" y="-143.12" font-family="Helvetica,sans-Serif" font-size="10.00">hpc and not &#45;&#45;nocc?</text>
 </a>
@@ -179,7 +179,7 @@
 <!-- n9 -->
 <g id="node11" class="node">
 <title>n9</title>
-<g id="a_node11"><a xlink:title="(None, &#39;s02_new_jobs.py:1673&#39;)">
+<g id="a_node11"><a xlink:title="(None, &#39;s02_new_jobs.py:1611&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M327.04,-95C327.04,-95 210.01,-95 210.01,-95 204.01,-95 198.01,-89 198.01,-83 198.01,-83 198.01,-71 198.01,-71 198.01,-65 204.01,-59 210.01,-59 210.01,-59 327.04,-59 327.04,-59 333.04,-59 339.04,-65 339.04,-71 339.04,-71 339.04,-83 339.04,-83 339.04,-89 333.04,-95 327.04,-95"/>
 <text xml:space="preserve" text-anchor="middle" x="268.53" y="-80.25" font-family="Helvetica,sans-Serif" font-size="10.00">Create the cc jobs from</text>
 <text xml:space="preserve" text-anchor="middle" x="268.53" y="-67.5" font-family="Helvetica,sans-Serif" font-size="10.00">the Done preprocess jobs</text>
