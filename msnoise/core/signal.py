@@ -463,6 +463,10 @@ def prepare_abs_positive_fft(line, sampling_rate):
 
 
 
+_SMOOTH_CACHE = {}
+_PSI_CACHE = {}
+
+
 def smoothCFS(cfs, scales, dt, ns, nt):
     """Smooth CWT coefficients in time and scale (MATLAB ``wcoherence``
     ``smoothCFS``; :footcite:t:`TorrenceWebster1999`, :footcite:t:`Grinsted2004`).
@@ -481,15 +485,21 @@ def smoothCFS(cfs, scales, dt, ns, nt):
     # (it mixed +maxlag into -maxlag, where the delays have opposite signs)
     sig_max = np.sqrt(2.0 * float(nt)) * float(np.max(scales)) / dt
     npad = sf.next_fast_len(int(N + 4 * sig_max) + 1, real=True)
-    normscales = (np.asarray(scales, float) / dt).reshape(-1, 1)
+    cplx = np.iscomplexobj(cfs)
+    # the Gaussian filter only depends on the grid: cached (one per
+    # reference, reused for every current trace)
+    key = (np.asarray(scales, float).tobytes(), float(dt), float(nt), npad, cplx)
+    F = _SMOOTH_CACHE.get(key)
+    if F is None:
+        if len(_SMOOTH_CACHE) > 8:
+            _SMOOTH_CACHE.clear()
+        normscales = (np.asarray(scales, float) / dt).reshape(-1, 1)
+        omega = 2 * np.pi * (sf.fftfreq(npad) if cplx else sf.rfftfreq(npad))
+        F = _SMOOTH_CACHE[key] = np.exp(-nt * normscales ** 2 * omega[None, :] ** 2)
     # all rows at once; a real input (the powers) takes the real FFT
-    if np.iscomplexobj(cfs):
-        omega = 2 * np.pi * sf.fftfreq(npad)
-        F = np.exp(-nt * normscales ** 2 * omega[None, :] ** 2)
+    if cplx:
         cfs = sf.ifft(F * sf.fft(cfs, npad, axis=1), axis=1)[:, :N]
     else:
-        omega = 2 * np.pi * sf.rfftfreq(npad)
-        F = np.exp(-nt * normscales ** 2 * omega[None, :] ** 2)
         cfs = sf.irfft(F * sf.rfft(cfs, npad, axis=1), npad, axis=1)[:, :N]
     # scale smoothing: boxcar of *ns* rows (fractional widths allowed: the
     # end rows get partial weights), edges reflected so the first and last
@@ -502,8 +512,9 @@ def smoothCFS(cfs, scales, dt, ns, nt):
         ker = np.clip(half + 0.5 - np.abs(k), 0.0, 1.0)
         ker /= ker.sum()
         if np.iscomplexobj(cfs):
-            cfs = (convolve1d(cfs.real, ker, axis=0, mode="reflect")
-                   + 1j * convolve1d(cfs.imag, ker, axis=0, mode="reflect"))
+            # real and imaginary parts as interleaved float columns: one pass
+            cfs = convolve1d(np.ascontiguousarray(cfs).view(np.float64), ker,
+                             axis=0, mode="reflect").view(np.complex128)
         else:
             cfs = convolve1d(cfs, ker, axis=0, mode="reflect")
     return cfs
@@ -637,8 +648,16 @@ def _cwt(signal, dt, dj=1 / 12, s0=-1, J=-1, wavelet=None, freqs=None):
     signal_ft = np.fft.fft(signal, n=N)
     ftfreqs = 2 * np.pi * np.fft.fftfreq(N, dt)
     sj_col = sj[:, np.newaxis]
-    psi_ft_bar = ((sj_col * ftfreqs[1] * N) ** 0.5
-                  * np.conj(wavelet.psi_ft(sj_col * ftfreqs)))
+    # the wavelet spectra only depend on the grid: cached (reference and
+    # every current trace share it)
+    key = (type(wavelet).__name__, tuple(sorted(vars(wavelet).items())),
+           sj.tobytes(), N, float(dt))
+    psi_ft_bar = _PSI_CACHE.get(key)
+    if psi_ft_bar is None:
+        if len(_PSI_CACHE) > 8:
+            _PSI_CACHE.clear()
+        psi_ft_bar = _PSI_CACHE[key] = ((sj_col * ftfreqs[1] * N) ** 0.5
+                                        * np.conj(wavelet.psi_ft(sj_col * ftfreqs)))
     W = np.fft.ifft(signal_ft * psi_ft_bar, axis=1)
     sel = ~np.isnan(W).all(axis=1)
     sj, freqs, W = sj[sel], freqs[sel], W[sel, :n0]
@@ -809,7 +828,6 @@ def apply_wct(ref_wct_data, trace_current):
     if nonfinite:          # no measurement: NaN coherence and delays below
         trace_current = np.where(np.isfinite(trace_current), trace_current, 0.0)
     x_cur = np.transpose(trace_current)
-    nx = np.size(trace_current)
     # ``freqs=freqlim`` overrides dj/s0/J inside _cwt, so they are unused here.
     # The mother wavelet MUST be the same one used for the reference: the
     # scales are derived as 1/(mother.flambda()*f), so a mismatch would make
@@ -817,11 +835,11 @@ def apply_wct(ref_wct_data, trace_current):
     cwt_cur, _, _, _, _, _ = _cwt(
         x_cur, dt, 1.0 / 12, -1, -1, mother, freqs=freqlim)
     # Recompute invscales for current length (same as ref if length unchanged)
-    inv_cur = np.kron(np.ones((1, nx)), 1.0 / scales_col)
+    inv_cur = 1.0 / scales_col                     # broadcast over times
     power_cur = inv_cur * abs(cwt_cur) ** 2
     crossCFS_raw = cwt_ref * np.conj(cwt_cur)
     WXamp = abs(crossCFS_raw)
-    cross_spectrum = (inv_cur * crossCFS_raw).astype(complex)
+    cross_spectrum = (inv_cur * crossCFS_raw).astype(complex, copy=False)
     cfs2 = smoothCFS(power_cur, scales_col, dt, rows, nt)
     crossCFS = smoothCFS(cross_spectrum, scales_col, dt, rows, nt)
     valid_mask = (cfs1 > 0) & (cfs2 > 0)
