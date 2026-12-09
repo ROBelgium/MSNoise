@@ -7,7 +7,7 @@ Parameters can be valid one by one and wrong together: a filter band above the
 Nyquist frequency, a coda window longer than ``maxlag``, a rolling reference
 without reconstruction… :func:`check_project` walks the workflow graph, builds
 the parameters of every lineage and runs the rules below. It is used by
-``msnoise config check``, by ``msnoise utils run_workflow`` before running, and
+``msnoise config check``, by ``msnoise utils run-workflow`` before running, and
 by the web interface (live, while you edit).
 
 .. code-block:: sh
@@ -308,8 +308,8 @@ def _rule_components(p, names, ctx):
                          f"Rotated components ({', '.join(rot)}) are made by "
                          f"'msnoise cc rotate', which run_workflow does not run: "
                          f"run it after the stacks, before MWCS/stretching/WCT.",
-                         "msnoise utils run_workflow --until refstack; msnoise cc "
-                         "rotate; msnoise utils run_workflow --from mwcs",
+                         "msnoise utils run-workflow --until refstack; msnoise cc "
+                         "rotate; msnoise utils run-workflow --from mwcs",
                          (_step_of(names, "cc"),), ("cc.rotation_components",)))
     return out
 
@@ -1119,7 +1119,7 @@ def _project_rules(session, gparams, ctx):
                          f"No scanned data in the processing period {sd}–{ed}: "
                          f"the data cover {dr[0]}–{dr[1]}.",
                          "Change global.startdate/enddate, or scan the archive "
-                         "(msnoise scan_archive --init).",
+                         "(msnoise scan-archive --init).",
                          ("global_1",), ("global.startdate", "global.enddate")))
     srcs = session.query(DataSource).all()
     if not srcs:

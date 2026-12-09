@@ -200,8 +200,8 @@ def getting_started(session, issues=None):
          "msnoise utils import-stationxml /path/to/stationxml/"),
         ("Choose the processing period", not default_dates,
          "msnoise config set global.startdate YYYY-MM-DD (and global.enddate)"),
-        ("Scan the archive", n_files > 0, "msnoise scan_archive --init"),
-        ("Create the jobs", n_jobs > 0, "msnoise new_jobs --init"),
+        ("Scan the archive", n_files > 0, "msnoise scan-archive --init"),
+        ("Create the jobs", n_jobs > 0, "msnoise new-jobs --init"),
     ]
     if issues is not None:
         out.append(("Fix the parameter problems",
@@ -210,7 +210,7 @@ def getting_started(session, issues=None):
     out.append(("Run the workflow",
                 n_jobs > 0 and not flags.get("T") and not flags.get("I")
                 and flags.get("D", 0) > 0,
-                "msnoise utils run_workflow"))
+                "msnoise utils run-workflow"))
     return out
 
 

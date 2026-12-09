@@ -429,7 +429,7 @@ def test_010b_preprocess():
 
 @pytest.mark.order(13)
 def test_010c_propagate_preprocess():
-    """new_jobs --after preprocess creates cc_1 T jobs."""
+    """new-jobs --after preprocess creates cc_1 T jobs."""
     try:
         new_jobs_main(after='preprocess')
     except:
@@ -612,10 +612,10 @@ def test_023a_stack_config():
 
 @pytest.mark.order(21)
 def test_023b_new_jobs_after_cc():
-    """new_jobs --after cc creates stack_1 T jobs."""
+    """new-jobs --after cc creates stack_1 T jobs."""
     new_jobs_main(after='cc')
     db = connect()
-    _assert_min_jobs(db, 'stack_1', 'T', 1, 'new_jobs --after cc must create stack T jobs')
+    _assert_min_jobs(db, 'stack_1', 'T', 1, 'new-jobs --after cc must create stack T jobs')
     db.close()
 
 
@@ -747,7 +747,7 @@ def test_032_stretching():
 
 @pytest.mark.order(55)
 def test_041_new_jobs_after_mwcs_dtt():
-    """new_jobs --after mwcs_dtt inserts mwcs_dtt_dvv sentinel jobs."""
+    """new-jobs --after mwcs_dtt inserts mwcs_dtt_dvv sentinel jobs."""
     new_jobs_main(after='mwcs_dtt')
     db = connect()
     from ..msnoise_table_def import declare_tables
@@ -788,7 +788,7 @@ def test_042_compute_mwcs_dtt_dvv():
 
 @pytest.mark.order(57)
 def test_043_new_jobs_after_stretching():
-    """new_jobs --after stretching inserts stretching_dvv sentinel jobs."""
+    """new-jobs --after stretching inserts stretching_dvv sentinel jobs."""
     new_jobs_main(after='stretching')
     db = connect()
     from ..msnoise_table_def import declare_tables
@@ -1355,47 +1355,47 @@ def test_400_run_manually(setup_environment):
     run("cc stack")
 
     # ── Refstack ─────────────────────────────────────────────────────────────
-    run("new_jobs --after stack")
+    run("new-jobs --after stack")
     run("reset refstack_1 --all")
-    run("new_jobs --after stack")
-    run("cc stack_refstack")
+    run("new-jobs --after stack")
+    run("cc stack-refstack")
 
     # ── Propagate refstack → downstream ──────────────────────────────────────
-    run("new_jobs --after refstack")
+    run("new-jobs --after refstack")
 
     # ── MWCS ─────────────────────────────────────────────────────────────────
     run("reset mwcs_1 --all")
-    run("cc dtt compute_mwcs")
+    run("cc dtt compute-mwcs")
     run("reset mwcs_dtt_1 --all")
-    run("new_jobs --after mwcs")
-    run("cc dtt compute_mwcs_dtt")
-    run("new_jobs --after mwcs_dtt")
+    run("new-jobs --after mwcs")
+    run("cc dtt compute-mwcs-dtt")
+    run("new-jobs --after mwcs_dtt")
     run("reset mwcs_dtt_dvv_1 --all")
-    run("cc dtt dvv compute_mwcs_dtt_dvv")
+    run("cc dtt dvv compute-mwcs-dtt-dvv")
 
     # ── Stretching ───────────────────────────────────────────────────────────
     run("reset stretching_1 --all")
-    run("cc dtt compute_stretching")
-    run("new_jobs --after stretching")
+    run("cc dtt compute-stretching")
+    run("new-jobs --after stretching")
     run("reset stretching_dvv_1 --all")
-    run("cc dtt dvv compute_stretching_dvv")
+    run("cc dtt dvv compute-stretching-dvv")
 
     # ── Wavelet (WCT) ────────────────────────────────────────────────────────
     run("reset wavelet_1 --all")
-    run("cc dtt compute_wct")
-    run("new_jobs --after wavelet")
+    run("cc dtt compute-wct")
+    run("new-jobs --after wavelet")
     run("reset wavelet_dtt_1 --all")
-    run("cc dtt compute_wct_dtt")
-    run("new_jobs --after wavelet_dtt")
+    run("cc dtt compute-wct-dtt")
+    run("new-jobs --after wavelet_dtt")
     run("reset wavelet_dtt_dvv_1 --all")
-    run("cc dtt dvv compute_wavelet_dtt_dvv")
+    run("cc dtt dvv compute-wavelet-dtt-dvv")
 
     # ── PSDs ─────────────────────────────────────────────────────────────────
     run("reset psd_1 --all")
-    run("qc compute_psd")
-    run("new_jobs --after psd")
+    run("qc compute-psd")
+    run("new-jobs --after psd")
     run("reset psd_rms_1 --all")
-    run("qc compute_psd_rms")
+    run("qc compute-psd-rms")
 
 
 @pytest.mark.order(100000)

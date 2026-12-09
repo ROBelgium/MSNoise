@@ -114,7 +114,7 @@ for category in ("mwcs_dtt_dvv", "mwcs_dtt", "mwcs", "stretching_dvv",
                     "--cascade")
 print(project.msnoise(p, "config", "check"))
 
-project.msnoise(p, "utils", "run_workflow")
+project.msnoise(p, "utils", "run-workflow")
 jobs = project.msnoise(p, "info", "-j")
 assert "Failed: 0" in jobs, jobs
 # rotate the stacks and references of filter 1 (the inter-station band)
@@ -148,7 +148,7 @@ r"""
 
 The `psd` step computes the power spectral density of each channel in
 segments of `psd.psd_ppsd_length` = 3600 s, after removing the response
-(acceleration, in dB relative to 1 (m/s²)²/Hz). `msnoise qc plot_psd` draws
+(acceleration, in dB relative to 1 (m/s²)²/Hz). `msnoise qc plot-psd` draws
 the percentiles over all segments and the spectrogram of one channel.
 
 The spectrogram has strong energy between 1 and 10 Hz (periods 0.1 to 1 s)
@@ -159,7 +159,7 @@ mind for every result below.
 """
 
 # %%
-run_plot("qc", "plot_psd", "PF.FJS.00.HHZ", png="psd_FJS_HHZ.png")
+run_plot("qc", "plot-psd", "PF.FJS.00.HHZ", png="psd_FJS_HHZ.png")
 
 # %% [markdown]
 r"""
@@ -216,14 +216,14 @@ r"""
 The `psd_rms` step integrates each PSD over the bands of
 `psd_rms.psd_rms_frequency_ranges` and stores the root-mean-square
 amplitude, here in displacement (`psd_rms.psd_rms_type = DISP`), one value
-per PSD segment. `msnoise qc plot_psd_rms` plots them; `--type` chooses the
+per PSD segment. `msnoise qc plot-psd-rms` plots them; `--type` chooses the
 figure. The PSD segments are 1 hour long, so the RMS is resampled to
 1 hour (`--resample-freq 1h`; with the default of 30 minutes, every second
 bin would be empty).
 """
 
 # %%
-run_plot("qc", "plot_psd_rms", "PF.CSS.00.HHZ", "PF.FJS.00.HHZ",
+run_plot("qc", "plot-psd-rms", "PF.CSS.00.HHZ", "PF.FJS.00.HHZ",
          "PF.FOR.00.HHZ", "--type", "timeseries", "--band", "4.0-9.0",
          "--timezone", "Indian/Reunion", "--resample-freq", "1h", png="rms.png")
 

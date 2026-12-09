@@ -8,9 +8,9 @@
   archive (SDS or another structure) or an FDSN/EIDA service.
   :func:`add_data_source`, :func:`update_data_source`,
   :func:`resolve_data_source`
-- availability: one row per waveform file found by ``scan_archive``, flagged
+- availability: one row per waveform file found by ``scan-archive``, flagged
   ``N`` new, ``M`` modified or ``A`` archived (already used).
-  ``new_jobs`` turns ``N``/``M`` rows into jobs. :func:`update_data_availability`,
+  ``new-jobs`` turns ``N``/``M`` rows into jobs. :func:`update_data_availability`,
   :func:`get_new_files`, :func:`mark_data_availability`
 - reading: :func:`read_waveforms_from_availability`, :func:`get_waveform_path`
 """

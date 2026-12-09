@@ -249,7 +249,7 @@ Job life cycle
 
 .. code-block:: text
 
-    msnoise new_jobs          ->  creates T jobs for preprocess and psd
+    msnoise new-jobs          ->  creates T jobs for preprocess and psd
     worker takes a job        ->  T to I   (one worker per job, safe in parallel)
     worker finishes           ->  I to D
     worker finishes           ->  creates T jobs for the next step(s)
@@ -267,10 +267,10 @@ After creating the jobs, run every step in order with one command:
 
 .. code-block:: sh
 
-    msnoise utils run_workflow              # sequential, 1 worker
-    msnoise utils run_workflow -t 8         # 8 parallel workers per step
-    msnoise utils run_workflow --dry-run    # show the plan, run nothing
-    msnoise utils run_workflow --export-script run.sh   # write a shell script
+    msnoise utils run-workflow              # sequential, 1 worker
+    msnoise utils run-workflow -t 8         # 8 parallel workers per step
+    msnoise utils run-workflow --dry-run    # show the plan, run nothing
+    msnoise utils run-workflow --export-script run.sh   # write a shell script
 
 See :ref:`run_workflow` in the how-to recipes for all options.
 
@@ -278,8 +278,8 @@ HPC mode
 --------
 
 When :confval:`global.hpc` is ``Y``, the workers do not create the jobs of
-the next step. You run ``msnoise new_jobs --after X`` between steps instead.
-``msnoise utils run_workflow --hpc`` does this for you.
+the next step. You run ``msnoise new-jobs --after X`` between steps instead.
+``msnoise utils run-workflow --hpc`` does this for you.
 
 
 .. _concepts_output_paths:

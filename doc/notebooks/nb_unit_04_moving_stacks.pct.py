@@ -64,7 +64,7 @@ p = project.create(os.path.join(work, "project"), os.path.join(work, "SDS"),
                    startdate=str(days[0].date()), enddate=str(days[-1].date()),
                    config={"cc.maxlag": 60, "cc.components_to_compute": "ZZ",
                            "stack.mov_stack": "(('1D','1D'),('2D','1D'),('12h','6h'))"})
-log = project.msnoise(p, "utils", "run_workflow", "--until", "refstack")
+log = project.msnoise(p, "utils", "run-workflow", "--until", "refstack")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %% [markdown]

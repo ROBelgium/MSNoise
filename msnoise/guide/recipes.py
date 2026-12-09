@@ -19,10 +19,10 @@ A quick look at the noise content of the data:
     msnoise config set global.startdate 2019-01-01
     msnoise config set global.enddate 2019-02-01
 
-    msnoise scan_archive --init
-    msnoise new_jobs --init
-    msnoise qc compute_psd
-    msnoise qc compute_psd_rms
+    msnoise scan-archive --init
+    msnoise new-jobs --init
+    msnoise qc compute-psd
+    msnoise qc compute-psd-rms
 
 The PSD results are read with
 :meth:`MSNoiseResult.get_psd <msnoise.results.MSNoiseResult.get_psd>`.
@@ -47,21 +47,21 @@ version):
     msnoise config set filter.freqmin 0.1
     msnoise config set filter.freqmax 1.0
 
-    msnoise scan_archive --init
-    msnoise new_jobs --init
+    msnoise scan-archive --init
+    msnoise new-jobs --init
 
     # Option A: run all steps automatically (recommended)
-    msnoise utils run_workflow
+    msnoise utils run-workflow
 
     # Option B: step by step (this order)
     msnoise cc preprocess
-    msnoise cc compute_cc
+    msnoise cc compute-cc
     msnoise cc stack
-    msnoise cc stack_refstack
-    msnoise cc dtt compute_mwcs
-    msnoise cc dtt compute_mwcs_dtt
-    msnoise cc dtt dvv compute_mwcs_dtt_dvv
-    msnoise cc dtt dvv plot mwcs_dvv
+    msnoise cc stack-refstack
+    msnoise cc dtt compute-mwcs
+    msnoise cc dtt compute-mwcs-dtt
+    msnoise cc dtt dvv compute-mwcs-dtt-dvv
+    msnoise cc dtt dvv plot mwcs-dvv
 
 
 .. _run_workflow:
@@ -69,19 +69,19 @@ version):
 Run the whole workflow
 ----------------------
 
-After creating jobs (``msnoise new_jobs``) or resetting steps, run all the
+After creating jobs (``msnoise new-jobs``) or resetting steps, run all the
 steps with one command:
 
 .. code-block:: sh
 
-    msnoise utils run_workflow              # run everything, 1 worker
-    msnoise utils run_workflow -t 8         # 8 parallel workers per step
-    msnoise utils run_workflow -t 8 --chunk-size 50   # + 50 pairs/day for CC/PSD
-    msnoise utils run_workflow --from stack            # resume from stack onwards
-    msnoise utils run_workflow --until mwcs_dtt        # stop after mwcs_dtt
-    msnoise utils run_workflow --on-failure continue   # keep going if a step fails
-    msnoise utils run_workflow --dry-run               # preview plan without running
-    msnoise utils run_workflow --export-script run.sh  # write a portable shell script
+    msnoise utils run-workflow              # run everything, 1 worker
+    msnoise utils run-workflow -t 8         # 8 parallel workers per step
+    msnoise utils run-workflow -t 8 --chunk-size 50   # + 50 pairs/day for CC/PSD
+    msnoise utils run-workflow --from stack            # resume from stack onwards
+    msnoise utils run-workflow --until mwcs_dtt        # stop after mwcs_dtt
+    msnoise utils run-workflow --on-failure continue   # keep going if a step fails
+    msnoise utils run-workflow --dry-run               # preview plan without running
+    msnoise utils run-workflow --export-script run.sh  # write a portable shell script
 
 The command reads the active steps from the database and sorts them so that
 each step runs after the steps it depends on (the CC branch before the PSD
@@ -90,11 +90,11 @@ the failed steps. ``--export-script`` writes an executable ``.sh`` file, to
 submit to an HPC scheduler or to share with colleagues.
 
 In HPC mode (``global.hpc`` = Y), pass ``--hpc`` to insert
-``msnoise new_jobs --after <category>`` calls automatically between steps:
+``msnoise new-jobs --after <category>`` calls automatically between steps:
 
 .. code-block:: sh
 
-    msnoise utils run_workflow --hpc -t 20
+    msnoise utils run-workflow --hpc -t 20
 
 Run MSNoise on many cores of an HPC cluster
 -------------------------------------------
@@ -112,33 +112,33 @@ INSERT queries: you create the next jobs with one command instead.
 
 Commands and actions with ``hpc`` = N :
 
-* ``msnoise new_jobs``: creates the preprocess (and PSD) jobs
+* ``msnoise new-jobs``: creates the preprocess (and PSD) jobs
 * ``msnoise cc preprocess``: processes them and creates the CC jobs
-* ``msnoise cc compute_cc``: processes the CC jobs and creates the STACK and
+* ``msnoise cc compute-cc``: processes the CC jobs and creates the STACK and
   REF jobs
 * ``msnoise cc stack``: processes the STACK jobs
-* ``msnoise cc stack_refstack``: computes the references (after the stacks)
+* ``msnoise cc stack-refstack``: computes the references (after the stacks)
   and creates the MWCS / stretching / wavelet jobs
 * etc…
 
 .. tip::
 
     With ``hpc = N``, :ref:`run_workflow` runs all the steps in order:
-    ``msnoise utils run_workflow -t 16``.
+    ``msnoise utils run-workflow -t 16``.
 
 Commands and actions with ``hpc`` = Y :
 
-* ``msnoise new_jobs``: creates the preprocess (and PSD) jobs
-* ``msnoise cc preprocess``, then ``msnoise new_jobs --after preprocess``:
+* ``msnoise new-jobs``: creates the preprocess (and PSD) jobs
+* ``msnoise cc preprocess``, then ``msnoise new-jobs --after preprocess``:
   creates the CC jobs
-* ``msnoise cc compute_cc``, then ``msnoise new_jobs --after cc``: creates
+* ``msnoise cc compute-cc``, then ``msnoise new-jobs --after cc``: creates
   the STACK + REF jobs
-* ``msnoise cc stack``, then ``msnoise new_jobs --after stack``
-* ``msnoise cc stack_refstack`` (after the stacks), then
-  ``msnoise new_jobs --after refstack``: creates the MWCS / stretching /
+* ``msnoise cc stack``, then ``msnoise new-jobs --after stack``
+* ``msnoise cc stack-refstack`` (after the stacks), then
+  ``msnoise new-jobs --after refstack``: creates the MWCS / stretching /
   wavelet jobs
-* ``msnoise cc dtt compute_mwcs``, then ``msnoise new_jobs --after mwcs``…
-* … (or ``msnoise utils run_workflow --hpc``, or ``--export-script`` to get
+* ``msnoise cc dtt compute-mwcs``, then ``msnoise new-jobs --after mwcs``…
+* … (or ``msnoise utils run-workflow --hpc``, or ``--export-script`` to get
   this sequence as a shell script for the scheduler)
 
 Set up the HPC
@@ -159,7 +159,7 @@ A simple setup (check with your system administrator) is to:
   and provide the hostname of the machine running the MySQL server.
 
 The project is then ready. Run ``msnoise populate`` and
-``msnoise scan_archive`` on an interactive node of the cluster. With the PBS
+``msnoise scan-archive`` on an interactive node of the cluster. With the PBS
 scheduler, this command
 
 .. code-block:: sh
@@ -168,7 +168,7 @@ scheduler, this command
 
 requests an interactive node with 16 CPUs and 1 GB of RAM for 2 hours. Once
 connected, check the Python version (or source ``.profile`` again). With 16
-cores, run ``msnoise -t 16 scan_archive --init``.
+cores, run ``msnoise -t 16 scan-archive --init``.
 
 Depending on the server, you may run ``msnoise admin`` on the login node and
 open ``<hostname>:5000`` in your browser. Otherwise, set the parameters with
@@ -194,7 +194,7 @@ With PBS, the job file to compute the CCFs looks like this:
     #PBS -J 1-400
     cd /scratch/user/myproject
     source /home/user/.profile
-    msnoise cc compute_cc
+    msnoise cc compute-cc
 
 This requests 400 cores with 1 GB of RAM each. The ``.profile`` file
 contains:
@@ -228,7 +228,7 @@ the workflow:
 .. code-block:: sh
 
     msnoise reset <step> -a -d
-    msnoise utils run_workflow
+    msnoise utils run-workflow
 
 ``<step>`` is a category (``mwcs``: all ``mwcs_N``) or one step (``mwcs_2``).
 The web Jobs page does the same ("Recompute", with "+ downstream").
@@ -260,16 +260,16 @@ disagree before you spend time recomputing.
 New or modified data (cron mode)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``msnoise scan_archive --crondays 2`` flags new and modified files;
-``msnoise new_jobs`` then puts their days back to Todo (also when they
+``msnoise scan-archive --crondays 2`` flags new and modified files;
+``msnoise new-jobs`` then puts their days back to Todo (also when they
 were Done), and the workflow recomputes the CCs, stacks, references and dv/v
 that depend on them:
 
 .. code-block:: sh
 
-    msnoise scan_archive --crondays 2
-    msnoise new_jobs
-    msnoise utils run_workflow
+    msnoise scan-archive --crondays 2
+    msnoise new-jobs
+    msnoise utils run-workflow
 
 Recompute only some days
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -306,7 +306,7 @@ Declare one data source per archive, and assign stations to them:
 
     msnoise datasource add archive2 --uri /path/to/archive2 --structure SDS
     msnoise datasource list
-    msnoise scan_archive --init
+    msnoise scan-archive --init
 
 Stations use the default data source (``local``) unless set otherwise:
 ``msnoise station set "XX.*" source=archive2``.
@@ -560,7 +560,7 @@ dv/v steps (:ref:`workflow_configsets`):
   expected from :confval:`wavelet_dtt.wct_pmax`. They come from the low end
   of the band: after the M7.1, 35 % of the frequency bins pass at 0.5–0.9 Hz,
   16 % at 2 Hz. The low frequencies keep more of the noise wavefield; a lower
-  band, or the WCT per frequency (``msnoise cc dtt dvv plot wavelet_dvv -v
+  band, or the WCT per frequency (``msnoise cc dtt dvv plot wavelet-dvv -v
   heatmap``), sees more. All three methods give 0.25–0.5 %
   between the two references.
 - Even in October the stacks correlate with the pre-event reference at only
@@ -577,7 +577,7 @@ Two filter frequency bands
 .. code-block:: sh
 
     msnoise config add-band 1.0 5.0
-    msnoise reset cc -a -d && msnoise utils run_workflow
+    msnoise reset cc -a -d && msnoise utils run-workflow
 
     msnoise config remove-band 2          # delete it again (filter_2 and its own steps)
 
@@ -588,7 +588,7 @@ Two MWCS window lengths
 
     msnoise config copy-set mwcs 1 mwcs 3    # mwcs_3, next to mwcs_1
     msnoise config set mwcs.3.mwcs_wlen 20
-    msnoise reset refstack -a -d && msnoise utils run_workflow
+    msnoise reset refstack -a -d && msnoise utils run-workflow
 
 Multiple moving stack windows
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

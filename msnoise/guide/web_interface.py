@@ -104,7 +104,7 @@ The same checks run with:
     msnoise config check --all    # also remarks
     msnoise config check --json
 
-``msnoise utils run_workflow`` runs them first and stops on errors
+``msnoise utils run-workflow`` runs them first and stops on errors
 (``--no-check`` to skip). They cover, among others: filter bands against the
 sampling rate and the preprocessing band, dv/v bands inside their filter,
 lag windows against ``maxlag`` (static and dynamic), MWCS window length,

@@ -7,16 +7,16 @@ Check it before processing: gaps here are gaps in every result.
 
 .. code-block:: sh
 
-    msnoise plot data_availability
-    msnoise plot data_availability -c "?HZ"
+    msnoise plot data-availability
+    msnoise plot data-availability -c "?HZ"
 
 .. image:: /.static/data_availability.png
-    :alt: Example of msnoise plot data_availability: data per station and day
+    :alt: Example of msnoise plot data-availability: data per station and day
 
 Options
 ~~~~~~~
 
-.. include:: /clickhelp/msnoise-plot-data_availability.rst
+.. include:: /clickhelp/msnoise-plot-data-availability.rst
 """
 
 import datetime
@@ -53,7 +53,7 @@ def main(chan, show=False, outfile=None, loglevel="INFO"):
     used_stations = get_stations(db, format="seed_id")
     if not len(used_stations):
         logging.info("There seems to be no configured stations\n"
-                     "Did you run 'msnoise db update_loc_chan'\n"
+                     "Did you run 'msnoise db update-loc-chan'\n"
                      "to populate the channels/location codes?")
         return
     # this is needed in case users use classic FDSN requests with ? as wildcard

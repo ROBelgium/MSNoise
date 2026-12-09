@@ -29,7 +29,7 @@ def test_populate_from_da_keeps_coordinates(project):
 def test_removed_commands():
     runner = CliRunner()
     assert runner.invoke(cli, ["db", "clean_duplicates"], obj={}).exit_code != 0
-    res = runner.invoke(cli, ["cc", "dtt", "dvv", "plot", "mwcs_dvv", "--help"], obj={})
+    res = runner.invoke(cli, ["cc", "dtt", "dvv", "plot", "mwcs-dvv", "--help"], obj={})
     assert res.exit_code == 0 and "--dttname" not in res.output
 
 

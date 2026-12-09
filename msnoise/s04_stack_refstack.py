@@ -25,7 +25,7 @@ Run
 
 .. code-block:: sh
 
-    msnoise cc stack_refstack            # msnoise -t 4 ...: 4 workers
+    msnoise cc stack-refstack            # msnoise -t 4 ...: 4 workers
 
 Parameters
 ----------

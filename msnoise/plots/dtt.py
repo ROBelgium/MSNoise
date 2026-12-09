@@ -8,17 +8,17 @@ error.
 
 .. code-block:: sh
 
-    msnoise cc dtt plot mwcs_dtt_day BE.UCC.-- BE.MEM.-- 2023-06-15 -f 1 -w 1 -d 1
+    msnoise cc dtt plot mwcs-dtt-day BE.UCC.-- BE.MEM.-- 2023-06-15 -f 1 -w 1 -d 1
 
 .. image:: /.static/dtt.png
-    :alt: Example of msnoise cc dtt plot mwcs_dtt_day: MWCS delays against lag and the fitted line
+    :alt: Example of msnoise cc dtt plot mwcs-dtt-day: MWCS delays against lag and the fitted line
 
 Data from :ref:`step_mwcs_dtt`.
 
 Options
 ~~~~~~~
 
-.. include:: /clickhelp/msnoise-cc-dtt-plot-mwcs_dtt_day.rst
+.. include:: /clickhelp/msnoise-cc-dtt-plot-mwcs-dtt-day.rst
 """
 
 import matplotlib.pyplot as plt

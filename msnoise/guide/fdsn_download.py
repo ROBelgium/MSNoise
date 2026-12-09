@@ -44,10 +44,10 @@ Bulk download
     msnoise utils download
 
     # 4. Scan the archive to populate data availability
-    msnoise scan_archive --init
+    msnoise scan-archive --init
 
     # 5. Run the whole workflow
-    msnoise utils run_workflow
+    msnoise utils run-workflow
 
 The SDS folder to write to is chosen in this order:
 
@@ -76,10 +76,10 @@ On-demand download (stream)
     msnoise db init --from-yaml project.yaml
 
     # 2. Create preprocess jobs directly (no scan_archive needed)
-    msnoise utils create_jobs preprocess --date-range 2013-04-01 2014-10-31
+    msnoise utils create-jobs preprocess --date-range 2013-04-01 2014-10-31
 
     # 3. Run the workflow: preprocess fetches the data from FDSN on demand
-    msnoise utils run_workflow
+    msnoise utils run-workflow
 
 
 Prompt at ``db init``

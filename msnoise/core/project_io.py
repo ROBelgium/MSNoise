@@ -525,7 +525,7 @@ def reconstruct_jobs_from_filesystem(session, schema, level: str,
     Follows the job conventions of each step: station jobs for
     ``preprocess``/``psd``/``psd_rms``, pair-day jobs for CC-derived steps,
     ``REF`` for ``refstack``, one ``ALL``/``DVV`` job per dv/v lineage.
-    ``msnoise new_jobs --after <step>`` (see :data:`LEVEL_NEXT`) then
+    ``msnoise new-jobs --after <step>`` (see :data:`LEVEL_NEXT`) then
     creates the next jobs.
 
     :param schema: :func:`~msnoise.msnoise_table_def.declare_tables` result.
@@ -577,7 +577,7 @@ def reconstruct_jobs_from_filesystem(session, schema, level: str,
     return total
 
 
-#: ``msnoise new_jobs --after <category>`` to continue from each level.
+#: ``msnoise new-jobs --after <category>`` to continue from each level.
 LEVEL_NEXT: dict[str, "str | None"] = {
     "preprocess": "preprocess", "psd": None, "cc": "cc",
     "stack": "refstack", "mwcs": "mwcs_dtt", "stretching": "stretching",

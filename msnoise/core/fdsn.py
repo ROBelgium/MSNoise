@@ -16,7 +16,7 @@ external data services.  It provides two distinct modes of data access:
     done server-side via an ObsPy
     :class:`~obspy.core.inventory.Inventory` built from the MSNoise station
     table — avoiding any NSLC cartesian blowup.  After bulk download,
-    run ``msnoise scan_archive`` to populate data availability before
+    run ``msnoise scan-archive`` to populate data availability before
     starting the pipeline.
 
 Typical bulk-download sequence::
@@ -24,8 +24,8 @@ Typical bulk-download sequence::
     msnoise db init --from-yaml project.yaml
     msnoise utils import-stationxml https://...   # populates locs/chans
     msnoise utils download                        # calls mass_download()
-    msnoise scan_archive --init
-    msnoise utils run_workflow
+    msnoise scan-archive --init
+    msnoise utils run-workflow
 
 SDS root resolution (in order):
 

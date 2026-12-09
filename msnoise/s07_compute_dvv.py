@@ -13,9 +13,9 @@ Run
 
 .. code-block:: sh
 
-    msnoise cc dtt dvv compute_mwcs_dtt_dvv      # after MWCS dt/t
-    msnoise cc dtt dvv compute_stretching_dvv    # after stretching
-    msnoise cc dtt dvv compute_wavelet_dtt_dvv   # after wavelet dt/t
+    msnoise cc dtt dvv compute-mwcs-dtt-dvv      # after MWCS dt/t
+    msnoise cc dtt dvv compute-stretching-dvv    # after stretching
+    msnoise cc dtt dvv compute-wavelet-dtt-dvv   # after wavelet dt/t
 
 Parameters
 ----------
@@ -58,8 +58,8 @@ In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 Check
 -----
 
-- ``msnoise cc dtt dvv plot mwcs_dvv`` (or ``stretching_dvv``,
-  ``wavelet_dvv``): dv/v against time with its spread
+- ``msnoise cc dtt dvv plot mwcs-dvv`` (or ``stretching-dvv``,
+  ``wavelet-dvv``): dv/v against time with its spread
   (:mod:`msnoise.plots.mwcs_dtt_dvv`).
 - Benchmark: :doc:`/notebooks/nb_unit_08_dvv_methods` (three methods on one
   synthetic change), :doc:`/notebooks/nb_unit_09_rolling_reference`.

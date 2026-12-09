@@ -16,7 +16,7 @@
 r"""
 # Benchmark 99: a known dv/v through the whole workflow
 
-The whole workflow, run by MSNoise (`msnoise utils run_workflow`) on a
+The whole workflow, run by MSNoise (`msnoise utils run-workflow`) on a
 synthetic archive whose answer is known: preprocessing, cross-correlation,
 moving stacks, reference (fixed **and** rolling), MWCS + dt/t, stretching,
 WCT, and the network dv/v aggregation.
@@ -79,7 +79,7 @@ p = project.create(os.path.join(work, "project"), os.path.join(work, "SDS"),
 project.msnoise(p, "config", "copy-set", "refstack", 1, "refstack", 2)
 project.msnoise(p, "config", "set", "refstack.2.ref_begin", -10)
 project.msnoise(p, "config", "set", "refstack.2.ref_end", -6)
-log = project.msnoise(p, "utils", "run_workflow")
+log = project.msnoise(p, "utils", "run-workflow")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 # every job must be Done: a step that fails its jobs still exits with 0
 jobs = project.msnoise(p, "info", "-j")

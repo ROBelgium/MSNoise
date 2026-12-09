@@ -20,7 +20,7 @@ Run
 
 .. code-block:: sh
 
-    msnoise cc dtt compute_mwcs          # msnoise -t 4 cc dtt compute_mwcs: 4 workers
+    msnoise cc dtt compute-mwcs          # msnoise -t 4 cc dtt compute-mwcs: 4 workers
 
 Jobs are created by the stack step (one per pair and day). Done jobs create
 the ``mwcs_dtt`` jobs (unless :confval:`global.hpc` is ``Y``).
@@ -227,7 +227,7 @@ from .core.rotation import components_with_rotated, is_rotated_only
 
 @resilient_worker
 def main(loglevel="INFO"):
-    """Worker of ``msnoise cc dtt compute_mwcs``: claims MWCS batches (one pair, a set of days), compares each moving stack with the reference window by window, writes delay, error and coherence per lag window.
+    """Worker of ``msnoise cc dtt compute-mwcs``: claims MWCS batches (one pair, a set of days), compares each moving stack with the reference window by window, writes delay, error and coherence per lag window.
 
     Runs until no job of the category is To do. Wrapped by
     :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is

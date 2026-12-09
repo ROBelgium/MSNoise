@@ -6,7 +6,7 @@ Scan the archive
 Finds the waveform files of the stations in the local archives and records
 what each holds (station, channel, start, end, sampling rate, gaps) in the
 :term:`data availability` table. New or modified files are flagged so that
-``msnoise new_jobs`` creates their jobs. FDSN / EIDA :term:`data sources
+``msnoise new-jobs`` creates their jobs. FDSN / EIDA :term:`data sources
 <data source>` are not scanned (their data are fetched by the preprocessing).
 
 Run
@@ -14,8 +14,8 @@ Run
 
 .. code-block:: sh
 
-    msnoise scan_archive --init          # first time: every file
-    msnoise -t 2 scan_archive            # then (e.g. nightly): files modified
+    msnoise scan-archive --init          # first time: every file
+    msnoise -t 2 scan-archive            # then (e.g. nightly): files modified
                                          # in the last crondays, 2 processes
 
 Options: ``--crondays`` overrides :confval:`global.crondays` for one run
@@ -35,12 +35,12 @@ Outputs
 -------
 
 Rows of the ``data_availability`` table, flagged ``N`` (new) or ``M``
-(modified); ``new_jobs`` sets them to ``A`` (archived) once jobs exist.
+(modified); ``new-jobs`` sets them to ``A`` (archived) once jobs exist.
 
 Check
 -----
 
-- ``msnoise plot data_availability``: data per station and day
+- ``msnoise plot data-availability``: data per station and day
   (:mod:`msnoise.plots.data_availability`).
 
 How it works
@@ -66,8 +66,8 @@ To process a few files that are not in an archive structure:
 
 .. code-block:: sh
 
-    msnoise scan_archive --path /path/to/files --init
-    msnoise scan_archive --path /path/to/archive --recursively --init
+    msnoise scan-archive --path /path/to/files --init
+    msnoise scan-archive --path /path/to/archive --recursively --init
 
 Any file ObsPy reads works, if its headers have the network, station and
 channel codes. Then add the stations from the data availability

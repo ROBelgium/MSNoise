@@ -105,7 +105,7 @@ the package is installed, the command appears under ``msnoise plugin``:
 msnoise.plugins.jobtypes
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-Registers custom job types that are created during ``msnoise new_jobs``.
+Registers custom job types that are created during ``msnoise new-jobs``.
 The callable must return a list of dicts with ``name`` and ``after`` keys:
 
 .. code-block:: python
@@ -124,9 +124,9 @@ msnoise.plugins.workflow_chains
 
 Adds new categories to the workflow DAG.  The callable must return a dict
 with the same schema as ``msnoise.core.workflow._BUILTIN_WORKFLOW_CHAINS``.
-Once registered, the category is automatically valid in ``msnoise new_jobs
+Once registered, the category is automatically valid in ``msnoise new-jobs
 --after``, in job propagation, ``MSNoiseResult``, and
-``msnoise utils run_workflow``:
+``msnoise utils run-workflow``:
 
 .. code-block:: python
 
@@ -156,9 +156,9 @@ Once registered, the category is automatically valid in ``msnoise new_jobs
 .. note::
 
     The ``"cli"`` key maps the category to the ``msnoise`` sub-command token
-    list used by ``msnoise utils run_workflow``.  Pass-through categories
+    list used by ``msnoise utils run-workflow``.  Pass-through categories
     (no worker, no jobs) should use ``"cli": None``.  If omitted, the category
-    is silently skipped by ``run_workflow``.
+    is silently skipped by ``run-workflow``.
 
 
 msnoise.plugins.workflow_order
@@ -220,7 +220,7 @@ project's ``plugins`` global configuration key (comma-separated, no spaces):
     $ msnoise config set plugins myplugin,anotherplugin
 
 The plugin will then appear in ``msnoise plugin`` and its workflow categories
-will be available in ``msnoise new_jobs --after``.
+will be available in ``msnoise new-jobs --after``.
 
 
 Minimal plugin structure

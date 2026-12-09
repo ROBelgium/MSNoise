@@ -71,22 +71,22 @@ Available get_* methods
      - Returns
    * - ``get_ccf_raw``
      - ``cc``
-     - Raw per-window or daily-stacked CCFs written by ``compute_cc``
+     - Raw per-window or daily-stacked CCFs written by ``compute-cc``
    * - ``get_ccf``
      - ``stack``
      - Moving-stacked CCFs written by ``stack``
    * - ``get_ref``
      - ``refstack``
-     - Reference stacks written by ``stack_refstack``
+     - Reference stacks written by ``stack-refstack``
    * - ``get_mwcs``
      - ``mwcs``
-     - MWCS results written by ``compute_mwcs``
+     - MWCS results written by ``compute-mwcs``
    * - ``get_mwcs_dtt``
      - ``mwcs_dtt``
-     - MWCS dt/t results written by ``compute_mwcs_dtt``
+     - MWCS dt/t results written by ``compute-mwcs-dtt``
    * - ``get_stretching``
      - ``stretching``
-     - Stretching results written by ``compute_stretching``
+     - Stretching results written by ``compute-stretching``
    * - ``get_wct``
      - ``wavelet``
      - Wavelet coherence results written by ``compute_wavelet``

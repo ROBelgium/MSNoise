@@ -8,12 +8,12 @@ minimal valid NetCDF files.  Two suites are provided:
 
 hpc=False (default, tests 01-33)
     Worker stubs call ``propagate_downstream`` inline — no manual
-    ``new_jobs --after X`` calls needed.  This matches the default user
+    ``new-jobs --after X`` calls needed.  This matches the default user
     experience.
 
 hpc=True  (tests 40-60, class ``TestSmokeHPC``)
     Worker stubs do NOT call ``propagate_downstream``.  The test explicitly
-    calls ``new_jobs --after X`` at each step, matching HPC cluster usage.
+    calls ``new-jobs --after X`` at each step, matching HPC cluster usage.
 
 What is tested
 --------------
@@ -26,7 +26,7 @@ What is tested
 * ``MSNoiseResult.list()`` finds results after DVV aggregation.
 * Second-day: adding new jobs only creates downstream T jobs for the new day.
 * Idempotency: calling ``propagate_downstream`` twice is a no-op.
-* HPC path: ``new_jobs --after X`` creates the right T jobs (hpc=True only).
+* HPC path: ``new-jobs --after X`` creates the right T jobs (hpc=True only).
 
 Speed target
 ------------
@@ -502,7 +502,7 @@ def _stub_psd_rms(db, params, root):
 
 # ─────────────────────────────────────────────────────────────────────────────
 # hpc=False suite  (tests 01–33)
-# Worker stubs call propagate_downstream inline — no new_jobs --after needed.
+# Worker stubs call propagate_downstream inline — no new-jobs --after needed.
 # ─────────────────────────────────────────────────────────────────────────────
 
 @pytest.mark.order(1)
@@ -820,13 +820,13 @@ def test_smoke_173_get_waveform_path_datasource(smoke_db):
 
 @pytest.mark.order(174)
 def test_smoke_174_create_jobs_cmd(smoke_db, tmp_path):
-    """msnoise utils create_jobs psd creates T jobs for the correct date."""
+    """msnoise utils create-jobs psd creates T jobs for the correct date."""
     db, _, _ = smoke_db
     from click.testing import CliRunner
     from ..scripts.msnoise import cli
 
     runner = CliRunner()
-    result = runner.invoke(cli, ["utils", "create_jobs", "psd",
+    result = runner.invoke(cli, ["utils", "create-jobs", "psd",
                                  "--date", "2010-09-01",
                                  "--set-number", "1"], obj={})
     assert result.exit_code == 0, (

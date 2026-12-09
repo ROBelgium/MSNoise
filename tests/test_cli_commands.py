@@ -139,18 +139,18 @@ def test_info_and_jobs_table(proj):
 def test_reset_and_new_jobs_errors(proj):
     run("reset", "nonsense_step", ok=False)
     run("reset", "cc", "-a")
-    run("new_jobs")
+    run("new-jobs")
 
 
 def test_run_workflow_plan_and_errors(proj):
-    res = run("utils", "run_workflow", "--dry-run", "--no-check")
+    res = run("utils", "run-workflow", "--dry-run", "--no-check")
     assert "cc" in res.output
-    run("utils", "run_workflow", "--from", "nope", ok=False)
-    run("utils", "run_workflow", "--until", "nope", ok=False)
-    run("utils", "run_workflow", "--from", "stack", "--until", "mwcs", "--dry-run",
+    run("utils", "run-workflow", "--from", "nope", ok=False)
+    run("utils", "run-workflow", "--until", "nope", ok=False)
+    run("utils", "run-workflow", "--from", "stack", "--until", "mwcs", "--dry-run",
         "--no-check")
     script = proj / "run.sh"
-    run("utils", "run_workflow", "--export-script", str(script), "--no-check")
+    run("utils", "run-workflow", "--export-script", str(script), "--no-check")
     assert script.exists() and "msnoise" in script.read_text()
 
 
@@ -235,9 +235,9 @@ def test_config_set_validates_components_and_sets(proj):
 
 
 def test_run_workflow_from_until_is_graph_closure(proj):
-    res = run("utils", "run_workflow", "--dry-run", "--no-check", "--until", "psd_rms")
-    assert "compute_psd" in res.output and "compute_cc" not in res.output
-    run("utils", "run_workflow", "--dry-run", "--no-check", "--from", "mwcs",
+    res = run("utils", "run-workflow", "--dry-run", "--no-check", "--until", "psd_rms")
+    assert "compute-psd" in res.output and "compute-cc" not in res.output
+    run("utils", "run-workflow", "--dry-run", "--no-check", "--from", "mwcs",
         "--until", "stack", ok=False)
 
 

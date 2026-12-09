@@ -19,7 +19,7 @@ Run
 
 .. code-block:: sh
 
-    msnoise cc dtt compute_stretching    # msnoise -t 4 ...: 4 workers
+    msnoise cc dtt compute-stretching    # msnoise -t 4 ...: 4 workers
 
 Parameters
 ----------
@@ -52,7 +52,7 @@ In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 Check
 -----
 
-- ``msnoise cc dtt dvv plot stretching_dvv`` after the
+- ``msnoise cc dtt dvv plot stretching-dvv`` after the
   :ref:`aggregate step <step_dvv>` (:mod:`msnoise.plots.stretching_dvv`).
 - Benchmark on a known dv/v: :doc:`/notebooks/nb_unit_06_stretching`.
 
@@ -446,7 +446,7 @@ def stretching_measure(ref_stretched, deltas, current, str_range, nstr,
 
 @resilient_worker
 def main(loglevel="INFO"):
-    """Worker of ``msnoise cc dtt compute_stretching``: finds, for each moving stack, the stretching factor that best matches the reference in the coda windows; writes dv/v, its error and the correlation coefficient.
+    """Worker of ``msnoise cc dtt compute-stretching``: finds, for each moving stack, the stretching factor that best matches the reference in the coda windows; writes dv/v, its error and the correlation coefficient.
 
     Runs until no job of the category is To do. Wrapped by
     :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is

@@ -8,7 +8,7 @@ filters, resamples to :confval:`preprocess.cc_sampling_rate` and optionally
 removes the instrument response. The cross-correlation step reads the result.
 
 Local or SDS archives are read through the data availability table (filled
-by ``msnoise scan_archive``); FDSN/EIDA sources are fetched with
+by ``msnoise scan-archive``); FDSN/EIDA sources are fetched with
 ``get_waveforms_bulk`` and the raw files optionally kept
 (:confval:`global.fdsn_keep_raw`).
 

@@ -12,13 +12,13 @@ import-stationxml`` or the :ref:`webadmin` (Stations table). Only stations with
 A few stations of a large archive
 ---------------------------------
 
-Add the stations by hand before scanning: ``scan_archive`` then reads only
+Add the stations by hand before scanning: ``scan-archive`` then reads only
 their folders, not the whole archive.
 
 .. code-block:: sh
 
     msnoise station add BE.UCC BE.MEM BE.RCHB --chan HHZ,HHE,HHN --loc 00
-    msnoise scan_archive --init
+    msnoise scan-archive --init
     msnoise station list                 # files found per station
 
 Coordinates are needed for distances and rotation. Import StationXML with
@@ -92,9 +92,9 @@ with ``msnoise station set``, or import StationXML later):
 
 .. code-block:: sh
 
-    msnoise scan_archive --init
+    msnoise scan-archive --init
     msnoise populate --fromDA
-    msnoise db update_loc_chan
+    msnoise db update-loc-chan
 
 ``msnoise populate`` (without ``--fromDA``) instead derives station codes from
 the archive's file names, for the known archive structures.

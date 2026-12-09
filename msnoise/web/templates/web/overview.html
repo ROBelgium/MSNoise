@@ -8,7 +8,7 @@
   {% if n_err %}{{ n_err }} problem{{ 's' if n_err > 1 }} must be fixed before running the workflow.
   {% elif n_warn %}Ready to run, with {{ n_warn }} warning{{ 's' if n_warn > 1 }} to review.
   {% else %}The parameters work together: ready to run.{% endif %}
-  Run it with <code>msnoise utils run_workflow</code>.
+  Run it with <code>msnoise utils run-workflow</code>.
 </p>
 
 {% set n_ok = start|selectattr(1)|list|length %}
@@ -57,7 +57,7 @@
         <a class="n" href="{{ url_for('web.jobs', step=p.name, flag='F' if p.F else 'all') }}">{% if p.total %}{{ p.D }}/{{ p.total }}{% if p.F %} · <span style="color:var(--err)">{{ p.F }} failed</span>{% endif %}{% else %}no jobs{% endif %}</a>
       {% endfor %}
       </div>
-      <p class="muted small mt-3 mb-0">Jobs are created by <code>msnoise new_jobs</code> and step by step as the processing advances.</p>
+      <p class="muted small mt-3 mb-0">Jobs are created by <code>msnoise new-jobs</code> and step by step as the processing advances.</p>
     </div>
   </div>
 </div>

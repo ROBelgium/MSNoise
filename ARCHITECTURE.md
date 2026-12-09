@@ -149,7 +149,7 @@ Re-queue gates compare it with the upstream jobs (2026-12):
 
 | Done job | queued again when |
 |---|---|
-| preprocess / psd | `new_jobs` finds new or modified files for its day (`update_job(force=True)`) |
+| preprocess / psd | `new-jobs` finds new or modified files for its day (`update_job(force=True)`) |
 | cc | its day was preprocessed in this batch (inline), or a station's preprocess is newer (`--after preprocess`, HPC) |
 | stack | a CC of its day — or of an earlier day inside its longest `mov_stack` window — is newer |
 | refstack (fixed) | a CC **inside `[ref_begin, ref_end]`** is newer; rolling: never |
@@ -276,7 +276,7 @@ The common observatory case (new days outside `ref_begin..ref_end`):
 
 ### HPC mode (`hpc=Y`)
 
-`propagate_downstream` is NOT called by workers. Operator runs `msnoise new_jobs --after X` manually. In hpc=False mode, `new_jobs --after X` still works as a reconciliation/safety pass (logs debug message + runs anyway).
+`propagate_downstream` is NOT called by workers. Operator runs `msnoise new-jobs --after X` manually. In hpc=False mode, `new-jobs --after X` still works as a reconciliation/safety pass (logs debug message + runs anyway).
 
 ---
 
@@ -297,7 +297,7 @@ compute_ref_stack(); write_ref_file(); mark_done(); propagate_downstream()
 
 `refstack_needs_recompute(session, pair, cc_lineage_prefix, params)` lives in `core/workflow.py`. It takes `batch["lineage_names_upstream"]` from the refstack worker — which now ends at `filter_N` (the pass-through above refstack). It queries ALL active `stack_N` steps whose lineage matches `cc_lineage_prefix/stack_N`, checks Done days for the pair, and returns `True` if any fall inside `[ref_begin, ref_end]`. Cross-branch lookup: refstack and stack are siblings, not parent/child.
 
-**Mode B (rolling ref)**: `ref_begin` is a negative integer (e.g. `"-5"` = last 5 days). No REF file written; reference computed on-the-fly in MWCS/stretching/WCT. The Mode B path marks Done and calls `propagate_downstream` immediately (in `hpc=False`) — downstream MWCS/stretching/wavelet jobs are created inline, not via `new_jobs --after refstack`.
+**Mode B (rolling ref)**: `ref_begin` is a negative integer (e.g. `"-5"` = last 5 days). No REF file written; reference computed on-the-fly in MWCS/stretching/WCT. The Mode B path marks Done and calls `propagate_downstream` immediately (in `hpc=False`) — downstream MWCS/stretching/wavelet jobs are created inline, not via `new-jobs --after refstack`.
 
 ---
 
@@ -520,52 +520,52 @@ Entry point: `msnoise` (maps to `scripts/msnoise.py:run`).
 
 **Job management**:
 ```sh
-msnoise new_jobs                         # scan DA + create preprocess/cc/stack jobs
-msnoise new_jobs --after psd             # propagate psd→psd_rms
+msnoise new-jobs                         # scan DA + create preprocess/cc/stack jobs
+msnoise new-jobs --after psd             # propagate psd→psd_rms
 msnoise reset cc_1                       # reset in-progress/failed cc_1 jobs to T
 msnoise reset cc_1 --all                 # reset all cc_1 jobs to T (any flag)
 msnoise reset cc --all                   # reset all cc_N steps (category mode)
 msnoise reset cc_1 --all --downstream    # reset cc_1 + every downstream step
 msnoise reset cc --all --downstream      # reset all cc_N + everything downstream
-msnoise utils create_jobs preprocess --date 2026-03-28         # FDSN bypass
-msnoise utils create_jobs psd --date-range START END --set-number 1
-msnoise utils run_workflow                                     # run all steps in topo order
-msnoise utils run_workflow -t 8                                # 8 parallel workers per step
-msnoise utils run_workflow -t 8 --chunk-size 50               # + 50 pairs/day for CC/PSD
-msnoise utils run_workflow --from stack                        # resume from stack onwards
-msnoise utils run_workflow --until mwcs_dtt                    # stop after mwcs_dtt
-msnoise utils run_workflow --dry-run                           # preview plan, don't execute
-msnoise utils run_workflow --export-script run.sh              # write executable shell script
-msnoise utils run_workflow --hpc                               # force HPC mode (inserts new_jobs --after)
-msnoise utils run_workflow --on-failure continue               # keep going if a step fails
+msnoise utils create-jobs preprocess --date 2026-03-28         # FDSN bypass
+msnoise utils create-jobs psd --date-range START END --set-number 1
+msnoise utils run-workflow                                     # run all steps in topo order
+msnoise utils run-workflow -t 8                                # 8 parallel workers per step
+msnoise utils run-workflow -t 8 --chunk-size 50               # + 50 pairs/day for CC/PSD
+msnoise utils run-workflow --from stack                        # resume from stack onwards
+msnoise utils run-workflow --until mwcs_dtt                    # stop after mwcs_dtt
+msnoise utils run-workflow --dry-run                           # preview plan, don't execute
+msnoise utils run-workflow --export-script run.sh              # write executable shell script
+msnoise utils run-workflow --hpc                               # force HPC mode (inserts new-jobs --after)
+msnoise utils run-workflow --on-failure continue               # keep going if a step fails
 ```
 
 `msnoise reset` accepts either a step name (`cc_1`) or a category (`cc`). Category mode resets all active steps of that category. `--downstream` (`-d`) walks `WorkflowLink` from the seed step(s) and resets every reachable step in BFS order.
 
-`msnoise utils run_workflow` discovers active steps from the DB, performs a topological sort (tie-broken by `_BUILTIN_WORKFLOW_ORDER`), and runs each category's worker in sequence. The `"cli"` key on each entry in `_BUILTIN_WORKFLOW_CHAINS` maps the category to its CLI command tokens — plugin categories just add a `"cli"` key to their `msnoise.plugins.workflow_chains` entry. `--export-script` writes a standalone `.sh` file with all commands in order, suitable for HPC submission or sharing.
+`msnoise utils run-workflow` discovers active steps from the DB, performs a topological sort (tie-broken by `_BUILTIN_WORKFLOW_ORDER`), and runs each category's worker in sequence. The `"cli"` key on each entry in `_BUILTIN_WORKFLOW_CHAINS` maps the category to its CLI command tokens — plugin categories just add a `"cli"` key to their `msnoise.plugins.workflow_chains` entry. `--export-script` writes a standalone `.sh` file with all commands in order, suitable for HPC submission or sharing.
 
-`utils create_jobs` (core: `create_day_jobs`) creates T jobs directly without scanning DataAvailability — essential when adding a new FDSN-sourced station. For local/SDS sources they only create jobs where DA records already exist.
+`utils create-jobs` (core: `create_day_jobs`) creates T jobs directly without scanning DataAvailability — essential when adding a new FDSN-sourced station. For local/SDS sources they only create jobs where DA records already exist.
 
 **Compute workers**:
 ```sh
 msnoise cc preprocess                    # preprocessing
-msnoise cc compute_cc                    # cross-correlation
-msnoise cc compute_cc --chunk-size 50   # claim 50 pairs/day (large networks, ≥50 stations)
-msnoise -t 8 cc compute_cc --chunk-size 50  # 8 parallel workers × 50 pairs each
-msnoise qc compute_psd --chunk-size 20  # claim 20 stations/day for PSD
+msnoise cc compute-cc                    # cross-correlation
+msnoise cc compute-cc --chunk-size 50   # claim 50 pairs/day (large networks, ≥50 stations)
+msnoise -t 8 cc compute-cc --chunk-size 50  # 8 parallel workers × 50 pairs each
+msnoise qc compute-psd --chunk-size 20  # claim 20 stations/day for PSD
 msnoise cc stack                         # moving stack
-msnoise cc stack_refstack                # reference stack
-msnoise cc dtt compute_mwcs             # MWCS
-msnoise cc dtt compute_mwcs_dtt         # MWCS DTT
-msnoise cc dtt dvv compute_mwcs_dtt_dvv # MWCS DVV aggregate
-msnoise cc dtt compute_stretching       # Stretching
-msnoise cc dtt dvv compute_stretching_dvv # Stretching DVV aggregate
-msnoise cc dtt compute_wct              # Wavelet coherence
-msnoise cc dtt compute_wct_dtt          # Wavelet DTT
-msnoise cc dtt dvv compute_wavelet_dtt_dvv # WCT DVV aggregate
-msnoise qc compute_psd                  # PSD
-msnoise qc compute_psd_rms              # PSD RMS
-msnoise -t 4 qc compute_psd             # parallel (4 workers)
+msnoise cc stack-refstack                # reference stack
+msnoise cc dtt compute-mwcs             # MWCS
+msnoise cc dtt compute-mwcs-dtt         # MWCS DTT
+msnoise cc dtt dvv compute-mwcs-dtt-dvv # MWCS DVV aggregate
+msnoise cc dtt compute-stretching       # Stretching
+msnoise cc dtt dvv compute-stretching-dvv # Stretching DVV aggregate
+msnoise cc dtt compute-wct              # Wavelet coherence
+msnoise cc dtt compute-wct-dtt          # Wavelet DTT
+msnoise cc dtt dvv compute-wavelet-dtt-dvv # WCT DVV aggregate
+msnoise qc compute-psd                  # PSD
+msnoise qc compute-psd-rms              # PSD RMS
+msnoise -t 4 qc compute-psd             # parallel (4 workers)
 ```
 
 **Configuration** (dot-notation, see §9):
@@ -662,7 +662,7 @@ repository variable); weekly link check.
 
 4. **`propagate_downstream` is idempotent**: calling twice for the same batch is safe — existing T/I jobs are left unchanged; existing D/F jobs are bumped to T (upstream changed semantics).
 
-4. **`new_jobs --after X` in hpc=False**: logs a debug message and runs anyway (reconciliation pass). Does NOT block. This preserves backward compatibility.
+4. **`new-jobs --after X` in hpc=False**: logs a debug message and runs anyway (reconciliation pass). Does NOT block. This preserves backward compatibility.
 
 5. **`_lineage_through(cat)` vs `_lineage_upstream_of(cat)`**: DVV files are saved with `upstream` lineage + step_name. Use `_lineage_upstream_of(dvv_cat)` in `get_dvv()` to match the save path. Using `_lineage_through` produces a doubled path like `.../dvv_1/dvv_1/_output/...`.
 
@@ -702,7 +702,7 @@ repository variable); weekly link check.
     - `msnoise.plugins.workflow_chains` → callable returning `{category: {next_steps, is_entry_point, is_terminal, abbrev, display_name, level}}`
     - `msnoise.plugins.workflow_order` → callable returning `[category, ...]` (appended after built-in order)
 
-19. **`chunk_size` is a CLI-only parameter** (not a config CSV key): pass `--chunk-size N` to `msnoise cc compute` or `msnoise qc compute_psd`. It controls how many pairs (CC) or stations (PSD) a single worker claims per day. Default 0 = claim all (original behaviour). Only effective for `group_by="day_lineage"` steps. Do NOT add it to downstream steps (stack, MWCS, stretching) — those use `pair_lineage` and write to per-pair accumulated files where concurrent writes would corrupt data.
+19. **`chunk_size` is a CLI-only parameter** (not a config CSV key): pass `--chunk-size N` to `msnoise cc compute` or `msnoise qc compute-psd`. It controls how many pairs (CC) or stations (PSD) a single worker claims per day. Default 0 = claim all (original behaviour). Only effective for `group_by="day_lineage"` steps. Do NOT add it to downstream steps (stack, MWCS, stretching) — those use `pair_lineage` and write to per-pair accumulated files where concurrent writes would corrupt data.
 
 22. **Propagator shared helpers in `core/workflow.py`**: all `propagate_*` functions in `s02_new_jobs.py` use three shared utilities — do not inline these patterns again:
     - `query_active_steps(session, categories)` — returns active `WorkflowStep` rows for one or more category strings.
@@ -711,7 +711,7 @@ repository variable); weekly link check.
 
 23. **`reset_jobs` accepts category names**: `reset_jobs(session, "cc")` resets all active steps in category `cc` (e.g. `cc_1`, `cc_2`). Pass a step name (`"cc_1"`) for single-step reset. `downstream=True` BFS-walks `WorkflowLink` from the seed and resets everything reachable. The function now returns the list of step names actually reset.
 
-24. **`_BUILTIN_WORKFLOW_CHAINS` is the single source of truth for CLI commands**: the `"cli"` key on each chain entry maps the category to its `msnoise` sub-command token list (e.g. `["cc", "compute_cc"]`). `get_category_cli_command(category)` reads this key. Plugin packages adding new workflow categories via the `msnoise.plugins.workflow_chains` entry point must include a `"cli"` key — no separate entry point is needed. Pass-through categories (``filter``, ``global``) use `"cli": None`.
+24. **`_BUILTIN_WORKFLOW_CHAINS` is the single source of truth for CLI commands**: the `"cli"` key on each chain entry maps the category to its `msnoise` sub-command token list (e.g. `["cc", "compute-cc"]`). `get_category_cli_command(category)` reads this key. Plugin packages adding new workflow categories via the `msnoise.plugins.workflow_chains` entry point must include a `"cli"` key — no separate entry point is needed. Pass-through categories (``filter``, ``global``) use `"cli": None`.
 
 ---
 

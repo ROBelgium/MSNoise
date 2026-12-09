@@ -10,8 +10,8 @@ Two styles (``--visualize``):
 
 .. code-block:: sh
 
-    msnoise cc dtt dvv plot wavelet_dvv
-    msnoise cc dtt dvv plot wavelet_dvv -v heatmap -f 1 -w 1 -d 1
+    msnoise cc dtt dvv plot wavelet-dvv
+    msnoise cc dtt dvv plot wavelet-dvv -v heatmap -f 1 -w 1 -d 1
 
 .. image:: /.static/wavelet_dvv.png
     :alt: Example wavelet dv/v plot: network dv/v against time for two moving stacks
@@ -22,7 +22,7 @@ Two styles (``--visualize``):
 Options
 ~~~~~~~
 
-.. include:: /clickhelp/msnoise-cc-dtt-dvv-plot-wavelet_dvv.rst
+.. include:: /clickhelp/msnoise-cc-dtt-dvv-plot-wavelet-dvv.rst
 """
 
 import numpy as np

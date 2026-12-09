@@ -225,9 +225,8 @@ with open(os.path.join("clickhelp", "single-commands.rst"), "w",
 
 with open('clickhelp/msnoise.rst', 'w', encoding='utf-8') as out:
     out.write('.. _cli_reference:\n\nCommand reference\n=================\n\n')
-    out.write('Every command, as printed by ``--help``, one page per group. '
-              'Typing a 1.x command name (``compute_cc``, ``plot dvv``...) '
-              'prints its 2.x equivalent.\n\n')
+    out.write('Every command, as printed by ``--help``, one page per group.'
+              '\n\n')
     out.write('.. list-table::\n   :header-rows: 1\n   :widths: 30 70\n\n'
               '   * - Command\n     - What it does\n')
     out.write('   * - :ref:`msnoise … <cli_top>`\n     - Single commands: '

@@ -15,7 +15,7 @@ Run
 
 .. code-block:: sh
 
-    msnoise cc dtt compute_mwcs_dtt      # msnoise -t 4 ...: 4 workers
+    msnoise cc dtt compute-mwcs-dtt      # msnoise -t 4 ...: 4 workers
 
 Parameters
 ----------
@@ -47,8 +47,8 @@ In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 Check
 -----
 
-- ``msnoise cc dtt plot mwcs_dtt_day``: delays against lag and the fitted
-  line for one day; ``msnoise cc dtt plot mwcs_dtt_timing``: network-mean
+- ``msnoise cc dtt plot mwcs-dtt-day``: delays against lag and the fitted
+  line for one day; ``msnoise cc dtt plot mwcs-dtt-timing``: network-mean
   dt/t against time (:mod:`msnoise.plots.timing`).
 - Benchmark: :doc:`/notebooks/nb_unit_05_mwcs`.
 
@@ -286,7 +286,7 @@ from .core.rotation import components_with_rotated, is_rotated_only
 
 @resilient_worker
 def main(loglevel="INFO"):
-    """Worker of ``msnoise cc dtt compute_mwcs_dtt``: fits dt/t on the MWCS delays (coda lag windows, coherence and error masks) for each pair and day.
+    """Worker of ``msnoise cc dtt compute-mwcs-dtt``: fits dt/t on the MWCS delays (coda lag windows, coherence and error masks) for each pair and day.
 
     Runs until no job of the category is To do. Wrapped by
     :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is

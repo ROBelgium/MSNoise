@@ -89,8 +89,8 @@ counts). Check the dv/v band of the MWCS step too
 
 .. code-block:: sh
 
-    msnoise scan_archive --init
-    msnoise new_jobs --init
+    msnoise scan-archive --init
+    msnoise new-jobs --init
     msnoise info -j
 
 ``info -j`` shows the jobs per workflow step (Todo / In progress / Done /
@@ -102,14 +102,14 @@ processing advances.
 
 .. code-block:: sh
 
-    msnoise utils run_workflow --dry-run     # what will run, in which order
-    msnoise utils run_workflow
+    msnoise utils run-workflow --dry-run     # what will run, in which order
+    msnoise utils run-workflow
 
 Each step runs until it has no job left. A step marked ⚠ finished with
 Failed jobs: the worker log says why; fix the cause, then
 ``msnoise reset <step>`` and run again. Step by step equivalents:
-``msnoise cc preprocess``, ``msnoise cc compute_cc``, ``msnoise cc stack``,
-``msnoise cc stack_refstack``, ``msnoise cc dtt compute_mwcs``, …
+``msnoise cc preprocess``, ``msnoise cc compute-cc``, ``msnoise cc stack``,
+``msnoise cc stack-refstack``, ``msnoise cc dtt compute-mwcs``, …
 
 8. Where the outputs are
 ------------------------
@@ -129,7 +129,7 @@ Do not parse these paths yourself: use :class:`~msnoise.results.MSNoiseResult`
 .. code-block:: sh
 
     msnoise cc plot ccftime PF.FJS.00 PF.FOR.00
-    msnoise cc dtt dvv plot mwcs_dvv -o dvv.png
+    msnoise cc dtt dvv plot mwcs-dvv -o dvv.png
 
 .. code-block:: python
 
@@ -156,7 +156,7 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
       msnoise config add-band 1.0 2.0     # filter_2 + its own stack, REF, MWCS, stretching, WCT, dv/v
       msnoise config check
       msnoise reset cc -a -d              # the cross-correlation step applies the filters
-      msnoise utils run_workflow
+      msnoise utils run-workflow
 
   ``add-band`` copies the whole branch of ``filter_1`` and sets every band
   parameter (MWCS, wavelet, dv/v) of the copy to 1–2 Hz.
@@ -164,7 +164,7 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
 * Check the parameters at any time with ``msnoise config check``: it
   reports bands outside their filter, lag windows longer than ``maxlag``,
   missing components, reference periods outside the data, etc.
-  ``run_workflow`` runs it first.
+  ``run-workflow`` runs it first.
 * Keep the project as a file: ``msnoise db export-yaml project.yaml``;
   rebuild it elsewhere with
   ``msnoise db init --tech 1 -y --from-yaml project.yaml``
@@ -175,13 +175,13 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
   (``cc.components_to_compute ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN``), list the
   rotated ones in ``cc.rotation_components`` (e.g. ``RR,TT``), and rotate
   the stacked CCFs between the stack and dv/v steps (``cc rotate`` is not
-  run by ``run_workflow``):
+  run by ``run-workflow``):
 
   .. code-block:: sh
 
-      msnoise utils run_workflow --until refstack
+      msnoise utils run-workflow --until refstack
       msnoise cc rotate                    # every filter/stack branch
-      msnoise utils run_workflow --from mwcs
+      msnoise utils run-workflow --from mwcs
 
   See the rotation pitfalls in :doc:`migration_1x` (amplitude-changing
   options such as whitening are refused).

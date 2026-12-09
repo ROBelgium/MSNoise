@@ -134,14 +134,14 @@ with ``:term:`CCF```.
 
    hpc
       ``global.hpc = Y``: Done jobs do not create the next step's jobs;
-      ``msnoise new_jobs --after <category>`` does, between steps (clusters).
+      ``msnoise new-jobs --after <category>`` does, between steps (clusters).
 
    data source
       Where waveforms are read: a local archive (SDS, …) or an FDSN / EIDA
       service (``msnoise datasource``).
 
    data availability
-      The table of waveform files found by ``msnoise scan_archive``; the
+      The table of waveform files found by ``msnoise scan-archive``; the
       preprocessing reads through it.
 
    PPSD
