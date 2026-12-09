@@ -68,8 +68,8 @@ need:
 
 - `preprocess.remove_response = Y`: the three channels in the same physical
   unit.
-- `cc.whitening = N` and `cc.time_norm_before_whiten = 0` (and
-  `time_norm_after_whiten = 0`, the default): no spectral or temporal
+- `cc.whitening = N` and both `cc.time_norm_before_whiten` and
+  `cc.time_norm_after_whiten` = 0: no spectral or temporal
   normalisation, which would act on each component separately.
 - `cc.cc_type_single_station_AC = CC`: the phase cross-correlation (PCC,
   the default for autocorrelations) discards the amplitudes, and H/V would
@@ -98,6 +98,7 @@ p = project.create(
     config={"preprocess.remove_response": "Y",
             "cc.whitening": "N",
             "cc.time_norm_before_whiten": 0,
+            "cc.time_norm_after_whiten": 0,
             "cc.cc_type_single_station_AC": "CC",
             "cc.components_to_compute": "ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN",
             "cc.components_to_compute_single_station": "ZZ,EE,NN",

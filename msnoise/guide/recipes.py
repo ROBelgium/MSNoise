@@ -386,11 +386,12 @@ One-bit or RAMN normalisation
 MSNoise normalises in time at two stages: ``cc.time_norm_before_whiten``
 on the pre-processed broadband trace, once for all the filters (default:
 clip at 3σ), and ``cc.time_norm_after_whiten`` per filter, after the
-whitening or the band-pass (default: none). Both take ``-1`` (one-bit),
-``-2`` (RAMN), ``k > 0`` (clip at k σ) or 0. If the microseism dominates the
-record and the filter is above it (e.g. 1–5 Hz), one-bit on the broadband
-trace keeps the sign of the microseism, not of the signal of the band.
-Clip before and use one-bit after:
+whitening or the band-pass (default: RAMN, ``-2``). Both take ``-1``
+(one-bit), ``-2`` (RAMN), ``k > 0`` (clip at k σ) or 0. If the microseism
+dominates the record and the filter is above it (e.g. 1–5 Hz), one-bit on
+the broadband trace keeps the sign of the microseism, not of the signal of
+the band. Keep the clip before and put one-bit after, if one-bit is
+wanted:
 
 .. code-block:: sh
 

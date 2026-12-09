@@ -388,14 +388,16 @@ Steps: :mod:`msnoise.s03_compute_no_rotation`, :mod:`msnoise.s04_rotate`.
   ``cc.normalisation_single`` (one-bit or RAMN on the broadband trace: SNR
   loss, and harmonics of the microseism at its lags, worst for
   autocorrelations), ``cc.time_norm_low`` and ``cc.pcc_band``.
-- **IMPACT** — :confval:`cc.ramn_window` default 2.5 s (was 10 s).
+- **IMPACT** — :confval:`cc.ramn_window` default 0: auto, a quarter of the
+  longest period of each band (was 10 s).
 - Time-domain normalisation at two stages: 1.x ``windsorizing`` is
   :confval:`cc.time_norm_before_whiten` (broadband trace, default clip at
   3σ), and :confval:`cc.time_norm_after_whiten` (per filter, after the
-  whitening or the band-pass, default none) normalises again; same values
-  (k > 0 clip, -1 one-bit, -2 RAMN, 0 none). Both can be used: a light clip
-  before keeps transients from setting the whitening, one-bit after
-  equalises the band. ``cc.time_norm_twice`` warns about one-bit or RAMN at
+  whitening or the band-pass, default RAMN) normalises again; same values
+  (k > 0 clip, -1 one-bit, -2 RAMN, 0 none). **IMPACT**: by default both are
+  used, a light clip before keeps transients from setting the whitening,
+  RAMN after equalises the band (best of 8 combinations on Ridgecrest, Axial
+  Seamount and glitch-injected records). ``cc.time_norm_twice`` warns about one-bit or RAMN at
   both stages. Replaces ``winsorizing`` + ``clip_after_whiten`` of the 2.0
   development versions.
 - **IMPACT** — the normalisation after the whitening band-limits the clipped

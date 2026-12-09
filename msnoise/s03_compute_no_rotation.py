@@ -100,7 +100,7 @@ dominating (:footcite:t:`Bensen2007`), at two stages, each optional:
 the whitening and the band-pass (default: clip at 3σ), and
 :confval:`cc.time_norm_after_whiten` per filter, on the trace whitened in
 that band, or band-passed when there is no whitening (autocorrelations,
-``whitening = N``), then limited to the band again (default: none). Both
+``whitening = N``), then limited to the band again (default: RAMN). Both
 take the same values:
 
 :math:`k > 0`
@@ -165,10 +165,17 @@ band-passed once per filter (Butterworth, order 4). After the whitening,
 the result is limited to the band again (one-bit spreads about a quarter of
 the power into odd harmonics outside the band).
 
-Doing both is the usual robust choice: a light clip before (3σ) keeps a
-transient from setting the whitening of its window (the whitening is a long
-filter in time: it spreads a spike over the window, where no later clip can
-find it), and one-bit or RAMN after equalises the amplitudes in the band.
+Doing both is the default: a light clip before (3σ) keeps a transient from
+setting the whitening of its window (the whitening is a long filter in
+time: it spreads a spike over the window, where no later clip can find it),
+and RAMN after equalises the amplitudes in the band. On Ridgecrest (0.5–2 Hz,
+before and after the M7.1), Axial Seamount (1–2 Hz, 2015 eruption) and
+Ridgecrest records with injected spikes and bursts, this pair gave the
+daily CCFs closest to the reference, the most MWCS measurements, and lost
+the least to the glitches; one-bit on the broadband trace was the worst
+(CCF similarity halved). The RAMN window (0.5–5 s at 0.5–2 Hz) changed
+little; ``ramn_window = 0`` takes a quarter of the longest period of each
+band.
 One-bit or RAMN at both stages is redundant (``msnoise config check`` warns).
 
 Order of the steps, per filter, for each kind of pair:
