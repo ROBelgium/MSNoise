@@ -1159,7 +1159,6 @@ def propagate_psd_rms_jobs_from_psd_done(session, days=None):
     Performance: fully batched — no per-job DB round-trips.
 
     :returns: Number of jobs created.
-    :rtype: int
     """
     Job = _Job
     WorkflowStep = _WorkflowStep

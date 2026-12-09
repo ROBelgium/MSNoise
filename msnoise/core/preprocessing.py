@@ -31,26 +31,10 @@ logger = _logging.getLogger("msnoise.preprocessing")
 
 
 def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
-    """Apply MSNoise signal-processing pipeline to a raw ObsPy Stream.
-
-    This is the core preprocessing logic extracted from :func:`preprocess` so
-    it can be used for both local-archive and FDSN/EIDA data paths.
-
-    Operations applied (in order):
-
-    1. Phase-shift alignment
-    2. Gap detection and filling (up to ``preprocess_max_gap`` samples)
-    3. Sampling-rate check and down-sampling (Resample / Decimate / Lanczos)
-    4. Detrend, taper, highpass / lowpass filter
-    5. Instrument response removal (if ``remove_response`` is set)
-
-    :param stream: Raw :class:`~obspy.core.stream.Stream` for **one station**.
-    :param params: :class:`~msnoise.params.MSNoiseParams` for this lineage.
-    :param responses: ObsPy :class:`~obspy.core.inventory.Inventory` for
-        instrument response removal, or ``None``.
-    :param logger: Python logger (defaults to ``msnoise.preprocessing``).
-    :returns: Processed :class:`~obspy.core.stream.Stream`, or an empty stream
-        if the data could not be processed.
+    """Preprocess a raw Stream of one station (archive or FDSN path): sub-sample
+    alignment, gap filling (``preprocess_max_gap``), resampling, detrend,
+    taper, high/low-pass, response removal (``remove_response``). Returns
+    an empty Stream if the data cannot be processed.
     """
     import numpy as np
     from obspy import Stream as _Stream
@@ -240,43 +224,13 @@ def one_channel(stream):
 
 
 def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO", logger='msnoise.compute_cc_norot_child'):
-    """
-    Fetches data for each ``stations`` and each ``comps`` using the
-    data_availability table in the database.
+    """Read and preprocess one day (*goal_day*, ``YYYY-MM-DD``) of the
+    components *comps* (``Z``, ``N``, ``E``, ``1``, ``2``) of *stations*
+    (``NET.STA.LOC``), from the files of the data availability table.
 
-    To correct for instrument responses, make sure to set ``remove_response``
-    to "Y" in the config and to provide the ``responses`` DataFrame.
-
-    :Example:
-
-    >>> from msnoise.api import connect, get_params
-    >>> from msnoise.core.preprocessing import preprocess
-    >>> db = connect()
-    >>> params = get_params(db)
-    >>> responses = preload_instrument_responses(db)
-    >>> st = preprocess(db, ["YA.UV06","YA.UV10"], ["Z",], "2010-09-01", params, responses, loglevel="INFO")
-    >>> st
-     2 Trace(s) in Stream:
-    YA.UV06.00.HHZ | 2010-09-01T00:00:00.000000Z - 2010-09-01T23:59:59.950000Z | 20.0 Hz, 1728000 samples
-    YA.UV10.00.HHZ | 2010-09-01T00:00:00.000000Z - 2010-09-01T23:59:59.950000Z | 20.0 Hz, 1728000 samples
-
-    :type db: :class:`sqlalchemy.orm.session.Session`
-    :param db: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`msnoise.api.connect`.
-    :type stations: list of str
-    :param stations: a list of station names, in the format NET.STA.LOC
-    :type comps: list of str
-    :param comps: a list of component names, in Z,N,E,1,2.
-    :type goal_day: str
-    :param goal_day: the day of data to load, ISO 8601 format: e.g. 2016-12-31.
-    :type params: class
-    :param params: an object containing the config parameters, as obtained by
-        :func:`msnoise.api.get_params`.
-    :type responses: :class:`pandas.DataFrame`
-    :param responses: a DataFrame containing the instrument responses, as
-        obtained by :func:`msnoise.api.preload_instrument_responses`.
-    :rtype: :class:`obspy.core.stream.Stream`
-    :return: A Stream object containing all traces.
+    :param responses: inventory for ``remove_response``
+        (:func:`~msnoise.core.signal.preload_instrument_responses`).
+    :returns: Stream of all traces.
     """
     logger = get_logger(logger)
     datafiles = {}

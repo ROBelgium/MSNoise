@@ -38,46 +38,18 @@ _MYCORR2_CHUNK = 64  # pairs per tile — tuned for L2 cache locality
 
 def myCorr2(data, maxlag, energy, index, plot=False, nfft=None,
             normalized=False):
-    """Compute cross-correlations for all requested station pairs.
+    """Cross-correlate the FFTs *data* for every pair of *index* (chunked over pairs).
 
-    Tiled-batch implementation: processes pairs in chunks of ``_MYCORR2_CHUNK``
-    to amortise Python loop overhead while keeping peak memory bounded.
-    Faster than the original per-pair loop for N > ~50 stations (~2-3x for
-    N=200-500); falls back gracefully to near-loop speed for small N.
+    :param data: ``(n_stations, nfft)`` FFTs.
+    :param maxlag: half-length of the output (samples).
+    :param energy: ``(n_stations,)`` RMS, for ``normalized="POW"``.
+    :param index: ``[(ccf_id, i, j), ...]``.
+    :param normalized: ``"POW"``, ``"MAX"``, ``"ABSMAX"`` or falsy.
+    :returns: ``{ccf_id: ccf}`` of ``2*maxlag + 1`` samples.
 
-    :type data: :class:`numpy.ndarray`
-    :param data: 2-D array ``(n_stations, nfft)`` containing the FFT of each
-        pre-whitened time series.
-    :type maxlag: int
-    :param maxlag: Output half-length in samples; CCF returned over
-        ``[-maxlag : maxlag]`` (length ``2*maxlag + 1``).
-    :type energy: :class:`numpy.ndarray`
-    :param energy: Per-station RMS energy ``(n_stations,)`` used for POW
-        normalisation.
-    :type index: list
-    :param index: List of ``(ccf_id, sta1_idx, sta2_idx)`` tuples.
-    :type normalized: str or bool
-    :param normalized: ``"POW"``, ``"MAX"``, ``"ABSMAX"``, or falsy for none.
-    :rtype: dict
-    :returns: ``{ccf_id: ccf_array}`` for every pair in *index*.
-
-    .. note::
-
-        **Amplitude scale.** ``sf.ifft`` already applies its own ``1/nfft``,
-        and the result is divided by ``Nt == nfft`` a second time: a fixed
-        ``1/nfft**2`` factor on the spectral product.  How the CCF amplitude
-        then depends on the FFT length depends on the spectra: for whitened
-        spectra (unit modulus) it scales as ``1/nfft``; for raw spectra,
-        whose energy grows with the window length, it is nearly independent
-        of ``nfft``.  This is the historical MSNoise convention and is kept
-        for backward compatibility.  Since ``nfft =
-        next_fast_len(npts)`` is recomputed per window in
-        :mod:`~msnoise.s03_compute_no_rotation`, two windows of a day with
-        different ``npts`` enter the daily stack at slightly different
-        amplitudes.  This is irrelevant for every dv/v method (MWCS, WCT and
-        stretching are all scale-invariant) and for any
-        ``cc_normalisation`` other than ``NO``, but it does affect raw CCF
-        amplitudes.
+    Amplitude: divided by ``nfft`` after ``ifft`` (historical scale), so raw
+    amplitudes depend on ``nfft`` (whitened: as ``1/nfft``). No effect on
+    dv/v or with any ``cc_normalisation`` but ``NO``.
     """
     if not index:
         return {}
@@ -145,21 +117,8 @@ def myCorr2(data, maxlag, energy, index, plot=False, nfft=None,
     }
 
 def _analytic_phase(x: np.ndarray, eps_rel: float = 1e-6) -> np.ndarray:
-    """Return the amplitude-normalised analytic signal (phase signal) of *x*.
-
-    This is a direct Python translation of ``AnalyticSignal`` + ``AmpNorm``
-    from FastPCC (:footcite:t:`Ventosa2019` / :footcite:t:`Ventosa2023`):
-
-    1. FFT of real *x*
-    2. Zero negative-frequency bins, double positive-frequency bins → analytic
-    3. IFFT → complex envelope  ``X_a[n] = x[n] + i·H{x[n]}``
-    4. Divide each sample by its magnitude (+ eps for numerical safety)
-       so every sample lies on the complex unit circle.
-
-    :param x: 1-D real time series.
-    :param eps_rel: Stability floor = ``eps_rel * max|X_a|``. Matches
-        FastPCC's ``AmpNormf`` (which uses ``1e-6 * sqrt(max_power)``).
-    :returns: Complex array of the same length as *x*, ``|y[n]| ≤ 1``.
+    """Amplitude-normalised analytic signal of *x* (FastPCC ``AnalyticSignal``
+    + ``AmpNorm``): ``|y| <= 1``, floor ``eps_rel * max|X_a|``.
     """
     xa = scipy.signal.hilbert(x)          # scipy Hilbert = FFT-based analytic
     amp = np.abs(xa)
@@ -182,53 +141,20 @@ def _analytic_phase_batch(X: np.ndarray, eps_rel: float = 1e-6) -> np.ndarray:
 
 def pcc_xcorr(data, maxlag, energy, index, plot=False, nfft=None,
               normalized=False):
-    """Phase Cross-Correlation v=2 (PCC2) — pure NumPy/SciPy implementation.
+    """Phase cross-correlation (PCC2, :footcite:t:`Ventosa2019`) of the pairs of *index*.
 
-    Replaces the former dependency on the unmaintained ``phasecorr`` package
-    with a self-contained translation of the FFT-accelerated ``pcc2_set``
-    routine from FastPCC (:footcite:t:`Ventosa2019`; :footcite:t:`Ventosa2023`).
+    FFT version of FastPCC ``pcc2_set``: amplitude-normalised analytic
+    signals, zero padded, correlated by FFT (conjugate on the first trace,
+    as :func:`myCorr2`). Insensitive to amplitude transients; amplitudes are
+    bounded by 1 and not comparable with CC. Biased estimator (divided by
+    ``N``, not by the overlap).
 
-    **Algorithm** (as FastPCC ``pcc2_set``, but with the conjugate on the
-    first trace, the MSNoise CC convention: the lags are the mirror of
-    FastPCC's):
-
-    1. Compute the amplitude-normalised analytic signal (phase signal)
-       ``φ[n] = X_a[n] / |X_a[n]|`` for each trace — amplitude information
-       is discarded entirely, so the result is insensitive to amplitude
-       transients (earthquakes, glitches) without explicit temporal
-       normalisation.
-    2. Zero-pad to ``Nz = next_fast_len(N + maxlag)`` to avoid circular
-       wrap-around (linear cross-correlation).
-    3. Compute ``PCC2(lag) = IFFT(conj(FFT(φ1)) · FFT(φ2)) / (Nz · N)``
-       for every pair in *index* — O(N log N), same cost as GNCC.
-
-    :type data: :class:`numpy.ndarray`
-    :param data: 2-D **time-domain** array ``(n_stations, N)``; real-valued.
-        Unlike :func:`myCorr2`, PCC2 requires the time-domain input because
-        the Hilbert transform must be computed before any FFT.
-    :type maxlag: int or float
-    :param maxlag: Half-length of output CCF in **samples**.
-    :param energy: Unused (kept for API compatibility with :func:`myCorr2`).
-    :param index: List of ``(ccf_id, sta1_idx, sta2_idx)`` tuples.
-    :param normalized: ``"MAX"`` or ``"ABSMAX"`` to normalise output; falsy
-        for none. (``"POW"`` is meaningless for PCC2 since amplitudes are
-        discarded; it is silently ignored.)
-    :rtype: dict
-    :returns: ``{ccf_id: ccf_array}`` of length ``2*maxlag + 1`` per pair.
-
-    .. note::
-
-        **Biased estimator.** The sum is divided by the fixed ``N`` rather
-        than by the ``N - |lag|`` samples that actually overlap, so PCC2
-        carries a triangular taper of ``(N - |lag|) / N`` across the lag
-        window (≈3 % at ``maxlag = 0.03 N``).  Like :func:`myCorr2` it
-        uses a fixed normalisation, but PCC amplitudes are bounded by 1 and
-        are not on the same scale as CC amplitudes: compare shapes and
-        arrival times, not absolute values.
-
-    .. rubric:: References
-
-    .. footcite:p:`Ventosa2019,Ventosa2023`
+    :param data: ``(n_stations, N)`` time series (not FFTs: the Hilbert
+        transform comes first).
+    :param maxlag: half-length of the output (samples).
+    :param energy, plot, nfft: unused (same signature as :func:`myCorr2`).
+    :param normalized: ``"MAX"``, ``"ABSMAX"`` or falsy (``"POW"`` is ignored).
+    :returns: ``{ccf_id: ccf}`` of ``2*maxlag + 1`` samples.
     """
     if not index:
         return {}
@@ -270,41 +196,11 @@ def pcc_xcorr(data, maxlag, energy, index, plot=False, nfft=None,
     return corr
 
 def whiten(data, Nfft, delta, freqmin, freqmax, plot=False, returntime=False):
-    """Spectral whitening (1-bit / brutal mode) for a single real trace.
+    """Whiten one trace in ``[freqmin, freqmax]`` (brutal: unit amplitude,
+    100-sample cosine tapers; :footcite:t:`Bensen2007`).
 
-    Computes the FFT of *data*, normalises the amplitude to unity in the
-    passband ``[freqmin, freqmax]``, and returns the result.  A 100-sample
-    cosine taper transitions smoothly to zero outside the passband, ensuring
-    no sharp spectral edges.  This is the "brutal" whitening described by
-    :footcite:t:`Bensen2007` (their Section 2.2).
-
-    .. math::
-
-        \\tilde{X}[k] = \\exp\\!\\left(i\\,\\arg X[k]\\right)
-        \\qquad \\text{for } \\nu_k \\in [f_\\text{low},\\, f_\\text{high}]
-
-    Bins outside the passband are zeroed (with a cosine-tapered transition
-    region); Hermitian symmetry is enforced so that the inverse FFT yields a
-    real signal.
-
-    :type data: :class:`numpy.ndarray`
-    :param data: 1-D real time series.
-    :type Nfft: int
-    :param Nfft: FFT length (zero-padding if larger than ``len(data)``).
-    :type delta: float
-    :param delta: Sampling interval in seconds (``1 / sampling_rate``).
-    :type freqmin: float
-    :param freqmin: Lower passband frequency (Hz).
-    :type freqmax: float
-    :param freqmax: Upper passband frequency (Hz).
-    :type plot: bool
-    :param plot: Show a diagnostic plot of the whitening stages (default False).
-    :type returntime: bool
-    :param returntime: If True, return the whitened time-domain signal instead
-        of the frequency-domain array.
-    :rtype: :class:`numpy.ndarray`
-    :returns: Whitened one-sided FFT array (complex) of length ``Nfft``, or the
-        corresponding real time-domain signal if *returntime* is True.
+    :param delta: sampling interval (s).
+    :param returntime: return the whitened time series instead of the FFT.
     """
     if plot:
         import matplotlib.pyplot as plt
@@ -418,59 +314,17 @@ def band_window(Nfft, low, high, porte1, porte2):
 
 
 def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
-    """Vectorised in-place spectral whitening for a batch of pre-computed FFTs.
+    """Whiten a batch of FFTs in place, in the filter band (:confval:`cc.whitening_type`).
 
-    Operates on the one-sided positive-frequency half of each FFT row and
-    enforces Hermitian symmetry afterward. Three modes are available via
-    *whiten_type*, corresponding to the normalisation strategies described
-    by :footcite:t:`Bensen2007`:
+    ``brutal``: unit amplitude with cosine tapers; ``HANN``: unit amplitude
+    times a Hann window over the band; ``PSD``: divided by the smoothed
+    amplitude spectrum *psds*, bins beyond the 5–95 % range clipped
+    (:footcite:t:`Bensen2007`). Hermitian symmetry is restored afterwards.
 
-    - **brutal** (default) — one-bit normalisation: amplitude set to unity
-      inside the passband with a cosine taper at both edges:
-
-      .. math::
-
-          \\tilde{X}[k] = \\exp\\!\\left(i\\,\\arg X[k]\\right)
-
-    - **HANN** — one-bit normalisation weighted by a Hann window across the
-      passband, smoothly tapering the spectral amplitude:
-
-      .. math::
-
-          \\tilde{X}[k] = \\frac{X[k]}{|X[k]|}\\cdot w_\\text{Hann}[k]
-
-    - **PSD** — divide by a pre-computed smoothed PSD, then clip outlier bins
-      at the 5th–95th percentile to suppress spectral spikes:
-
-      .. math::
-
-          \\tilde{X}[k] = \\operatorname{clip}\\!\\left(
-              \\frac{X[k]}{S[k]},\\,-A,\\,A
-          \\right)
-
-      where :math:`S[k]` is the smoothed PSD and :math:`A` is the RMS of
-      the non-outlier bins.
-
-    :type fft: :class:`numpy.ndarray`
-    :param fft: 2-D complex array ``(n_traces, Nfft)`` of pre-computed FFTs.
-        **Modified in-place.**
-    :type Nfft: int
-    :param Nfft: FFT length (must match ``fft.shape[1]``).
-    :type low: int
-    :param low: Bin index where the left cosine taper begins (below passband).
-    :type high: int
-    :param high: Bin index where the right cosine taper ends (above passband).
-    :type porte1: int
-    :param porte1: First bin of the flat passband.
-    :type porte2: int
-    :param porte2: Last bin of the flat passband.
-    :type psds: :class:`numpy.ndarray` or None
-    :param psds: Smoothed PSD array ``(n_traces, Nfft//2+1)``; used only
-        when *whiten_type* is ``"PSD"``.
-    :type whiten_type: str
-    :param whiten_type: One of ``"brutal"`` (default), ``"HANN"``, or
-        ``"PSD"``.
-    :returns: None (modifies *fft* in-place).
+    :param fft: ``(n_traces, Nfft)`` complex, modified in place.
+    :param low, high: first and last bin of the tapers.
+    :param porte1, porte2: first and last bin of the flat band.
+    :param psds: ``(n_traces, Nfft//2+1)`` smoothed amplitude spectra (``PSD`` only).
     """
     taper = _whiten_taper(Nfft, low, high, porte1, porte2)
 
@@ -530,19 +384,8 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
         fft[i, Nfft - nneg:] = np.conjugate(fft[i, 1:nneg + 1])[::-1]
 
 def smooth(x, window='boxcar', half_win=3):
-    """Smooth a 1-D array with a symmetric window.
-
-    Pads the signal by reflection at both ends (length ``2*half_win + 1``)
-    to reduce boundary effects, then convolves with a normalised window.
-
-    :type x: :class:`numpy.ndarray`
-    :param x: 1-D input array.
-    :type window: str
-    :param window: ``"boxcar"`` (uniform, default) or ``"hanning"``.
-    :type half_win: int
-    :param half_win: Half-width of the window; full width = ``2*half_win+1``.
-    :rtype: :class:`numpy.ndarray`
-    :returns: Smoothed array, same length as *x*.
+    """Smooth *x* with a normalised ``boxcar`` or ``hanning`` window of
+    ``2*half_win + 1`` samples (reflected ends); same length as *x*.
     """
     window_len = 2 * half_win + 1
     # extending the data at beginning and at the end
@@ -558,119 +401,22 @@ def smooth(x, window='boxcar', half_win=3):
 def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
          smoothing_half_win=5, coh_smoothing=7, delay="coherent",
          effective_time=True):
-    """Moving Window Cross-Spectrum (MWCS) time-delay measurement.
+    """MWCS delays of one current trace against a reference: :func:`mwcs_windows`
+    for a single trace.
 
-    Both time series are sliced into overlapping windows. Each window is
-    mean-adjusted and cosine-tapered (85%) before being Fourier-transformed.
+    The traces must already be filtered to ``[freqmin, freqmax]``. Method,
+    weights and errors: :mod:`msnoise.s05_compute_mwcs`.
 
-    The cross-spectrum between the reference and current windows is:
-
-    .. math::
-
-        X(\\nu) = F_\\text{ref}(\\nu)\\, F_\\text{cur}^*(\\nu)
-
-    where :math:`{}^*` denotes complex conjugation. :math:`X(\\nu)` is smoothed
-    by convolution with a Hanning window. Cross-coherency is then:
-
-    .. math::
-
-        C(\\nu) = \\frac{
-            \\left| \\overline{X(\\nu)} \\right|
-        }{
-            \\sqrt{
-                \\overline{\\left|F_\\text{ref}(\\nu)\\right|^2}\\;
-                \\overline{\\left|F_\\text{cur}(\\nu)\\right|^2}
-            }
-        }
-
-    where the over-bar denotes smoothing. The phase of :math:`X` is smoothed
-    over ``smoothing_half_win`` bins; the coherence over ``coh_smoothing``
-    independent frequencies (:math:`1/T`, :math:`T` the window length) on each
-    side, so that it is low for noise (with 5 bins of a 4×-padded spectrum,
-    about one independent frequency, pure noise gives :math:`C \\approx 0.8`).
-    The mean coherence per window is the mean of :math:`C(\\nu)` over the
-    frequency band.
-
-    The phase of :math:`X(\\nu)` is linearly proportional to frequency:
-
-    .. math::
-
-        \\phi_j = 2\\pi\\,\\delta t\\,\\nu_j
-
-    so the time delay :math:`\\delta t` is the slope of a weighted line
-    through the origin over the frequency band. With ``delay="coherent"`` it
-    maximises the weighted coherent sum
-    :math:`\\mathrm{Re}\\sum_j w_j^2\\, e^{i(\\phi_j - \\nu_j \\delta t)}` (grid
-    search, then Gauss-Newton on the wrapped residuals: no unwrapping, robust
-    at low coherence); with ``delay="unwrap"`` the phase is unwrapped and
-    fitted by weighted least squares (:footcite:t:`Clarke2011`, extending
-    :footcite:t:`Poupinet1984`). Weights incorporate both cross-spectral
-    amplitude and coherence. The slope error is:
-
-    .. math::
-
-        e_m = \\sqrt{
-            \\frac{\\hat{\\sigma}^2}{\\sum_j w_j^2\\,\\nu_j^2}
-        }, \\qquad
-        \\hat{\\sigma}^2 =
-            \\frac{\\sum_j w_j^2\\,(\\phi_j - m\\,\\nu_j)^2}{N-1}
-
-    where :math:`w_j` are the per-sample weights (in the
-    :math:`1/\\sigma` convention used by ObsPy's ``linear_regression``) and
-    :math:`\\nu_j` are the angular frequencies.
-
-    Returns one row per moving window: central lag time, :math:`\\delta t`,
-    error, and mean coherence.
-
-.. warning::
-
-    The time series will not be filtered before computing the cross-spectrum!
-    They should be band-pass filtered around the `freqmin`-`freqmax` band of
-    interest beforehand.
-
-.. warning::
-
-    With ``delay="unwrap"`` the phase is unwrapped **inside**
-    ``[freqmin, freqmax]`` only. This is valid as long as
-    :math:`|\\delta t| < 1 / (2\\,f_\\text{min})`: 0.25 s at 2 Hz, reached by a
-    1 % dv/v at 25 s of lag. The coherent search (default) covers ±half a
-    window and gives NaN when the maximum is on its edge. Before MSNoise 2.0 the
-    unwrap started at DC, which let cycle slips in the incoherent sub-``freqmin``
-    bins add a constant :math:`2\\pi k` to the whole band and produce isolated
-    spurious ``dt`` values.
-
-:type current: :class:`numpy.ndarray`
-:param current: The "Current" timeseries
-:type reference: :class:`numpy.ndarray`
-:param reference: The "Reference" timeseries
-:type freqmin: float
-:param freqmin: The lower frequency bound to compute the dephasing (in Hz)
-:type freqmax: float
-:param freqmax: The higher frequency bound to compute the dephasing (in Hz)
-:type df: float
-:param df: The sampling rate of the input timeseries (in Hz)
-:type tmin: float
-:param tmin: The leftmost time lag (used to compute the "time lags array")
-:type window_length: float
-:param window_length: The moving window length (in seconds)
-:type step: float
-:param step: The step to jump for the moving window (in seconds)
-:type smoothing_half_win: int
-:param smoothing_half_win: If different from 0, defines the half length of
-    the smoothing hanning window (bins) of the cross-spectrum phase.
-:type coh_smoothing: float
-:param coh_smoothing: Half length of the coherence smoothing, in independent
-    frequencies (multiples of ``1 / window_length``). 0: the phase smoothing
-    (MSNoise < 2.0).
-:type delay: str
-:param delay: ``"coherent"`` (default) or ``"unwrap"`` (MSNoise < 2.0).
-
-:rtype: :class:`numpy.ndarray`
-:returns: [time_axis,delta_t,delta_err,delta_mcoh]. time_axis contains the
-    central times of the windows. The three other columns contain dt, error and
-    mean coherence for each window.
-
-    .. footbibliography::
+    :param df: sampling rate (Hz).
+    :param tmin: lag of the first sample (s).
+    :param window_length, step: moving window and step (s).
+    :param smoothing_half_win: Hann half-width (bins) of the phase smoothing.
+    :param coh_smoothing: Hann half-width of the coherence smoothing, in
+        independent frequencies (``1 / window_length``); 0: the phase
+        smoothing (MSNoise < 2.0).
+    :param delay: ``"coherent"`` (default) or ``"unwrap"`` (MSNoise < 2.0;
+        valid only while ``|dt| < 1 / (2 freqmin)``).
+    :returns: ``(n_windows, 4)``: lag, delay, error, mean coherence.
     """
     t, M, E, C = mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
                               window_length, step, smoothing_half_win,
@@ -721,43 +467,12 @@ def _taper_enbw(n, p=0.85):
 
 def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win,
                          window_samples=1000):
-    """Number of FFT bins over which the MWCS phase residuals are
-    correlated: :math:`B = \\sqrt{(c\\,p)^2 + (4h/3)^2}`, the equivalent
-    noise bandwidths (bins) of the two kernels, added in quadrature.
+    r"""Number of FFT bins sharing one error in the MWCS phase:
+    :math:`B = \sqrt{(1.74\,p)^2 + (4h/3)^2}` (taper and Hann smoothing in
+    quadrature; derivation and calibration: :doc:`/methods_errors`).
 
-    - *p*: bins per independent frequency (``padd / window_samples``, the
-      zero padding). The noise of two bins *k* apart is correlated as
-      :math:`|\\hat{w^2}(k)|^2`, the spectrum of the squared taper
-      :math:`w`; its sum over *k* (Parseval) is
-      :math:`c\\,p`, :math:`c = n\\sum w^4/(\\sum w^2)^2` = 1.74 (85 %
-      cosine taper; 1.5 was used before 2.0).
-    - *h*: half-width of the Hann phase smoothing ``hann(2h+1)``:
-      :math:`(\\sum g)^2/\\sum g^2 = 4h/3` (*h* = 1 does not smooth).
-
-    Calibrated on the mean of the squared errors (Monte Carlo: synthetic
-    coda, SNR 2, windows 4–30 s, *h* 0–20, *p* 2–10, with
-    :func:`mwcs_error_inflation`): reported / actual variance median 1.04,
-    0.55–1.28 (old 1.5 *p*, 2.8 *h*, min(B, n): 1.03, 0.13–1.45). The
-    coherence smoothing is not modelled: 0.8 at ``coh_smoothing`` 0, 1.25 at
-    15 (7: 1.0).
-
-    Notes (study, not implemented): a window's χ² has only 2.5–8 effective
-    degrees of freedom, so the *median* error is 0.75–0.85 of the rms one;
-    the 2.8 *h* of MSNoise < 2.0 was fitted to the median. The smoothed
-    phase noise also varies with :math:`|R|^2` from bin to bin, which the
-    coherence weights do not follow (×1.2 at *h* = 5, ×1.5 at *h* = 10,
-    depends on ``coh_smoothing``; these partly cancel in the quadrature
-    sum). A linearised sandwich error built from the reference spectrum,
-    the kernels and the actual weights has no constant and follows
-    ``coh_smoothing`` (actual / reported variance 0.8–1.1, 1.37 at *p* = 10).
-
-    Low SNR: the error is a linearisation around the measured delay. Below
-    SNR 2 (in the lag window) the delays of a window have heavy tails (other
-    lobes of the coherent sum), which the residuals do not see: rms error /
-    std of the delays 0.4–0.85 for the windows above ``dtt_mincoh`` at SNR
-    0.5–1 (0.1–1 and 0.5–2 Hz, 6–12 s; 0.9–1.1 at SNR 2–5). Not corrected:
-    the dt/t errors take the scatter of the window delays (sandwich) and
-    stay calibrated (0.9–1.3 at SNR 0.5–5).
+    :param bins_per_frequency: *p*, the zero padding (bins per independent frequency).
+    :param smoothing_half_win: *h* (1: no smoothing).
     """
     h = float(smoothing_half_win or 0)
     h = h if h > 1 else 0.0
@@ -850,34 +565,14 @@ def mwcs_null_power_factor(wl, padd, nbins, win=None):
 
 
 def mwcs_phase_pvalue(gd, taxis, tindex, maxdtt=0.02, full=False):
-    """p-value of the phase consistency of each row of MWCS windows: the
-    probability that a current trace independent of the reference agrees
-    as well with one dt/t in ``±maxdtt``.
+    """p-value of the MWCS phase test: the probability that a current trace
+    independent of the reference agrees as well with one dt/t in
+    ``±maxdtt`` (null distribution conditional on the reference, Rice
+    formula, no fitted constant; :doc:`/methods_tests`).
 
-    *gd*: the dict of :func:`mwcs_windows` (``return_gamma=True``). Score:
-    the coherencies :math:`\\gamma_{jk} = X_{jk}/\\sqrt{P_{r,jk}\\bar P_{c,j}}`
-    of the windows *tindex* (every *q*-th band bin) projected on the phases
-    of one dt/t, :math:`Z(m) = \\sum_j \\sum_k \\mathrm{Re}\\,\\gamma_{jk}
-    e^{-2\\pi i f_k m t_j}`.
-
-    Null distribution, derived, conditional on the reference: for a
-    current trace of white noise, :math:`Z(m)` is linear in its samples,
-    :math:`Z = \\mathrm{Re}\\sum_n x_n \\Psi_n(m)` with
-    :math:`\\Psi_n = \\sum_j w_{n-s_j}\\Phi_{j,n-s_j}`, :math:`w` the taper
-    of window *j* (start :math:`s_j`), :math:`\\Phi_j` the inverse FFT of
-    :math:`c_{jp} = R_{jp}\\sum_k g_{k-p}\\,e^{-2\\pi i f_k m t_j}/
-    \\sqrt{P_{r,jk}}` (:math:`R` the FFT of the reference window,
-    :math:`g` the phase smoothing). So :math:`\\mathrm{Var}\\,Z =
-    \\frac{c}{2}\\sum_n|\\Psi_n|^2/\\sum w^2` exactly (window overlap,
-    bin correlation and the reference spectrum included), :math:`c` the
-    correction for the measured current power
-    (:func:`mwcs_null_power_factor`); likewise for :math:`Z'`. The maximum
-    :math:`u` of :math:`Z/\\sigma_Z` over :math:`|m| \\le` *maxdtt* is tested
-    with the Rice formula, :math:`p = Q(u) + \\frac{e^{-u^2/2}}{2\\pi}
-    \\int\\sqrt{\\lambda_2(m)}\\,dm`, :math:`\\lambda_2` the variance of
-    the derivative of :math:`Z/\\sigma_Z` (:math:`\\sigma_Z` and
-    :math:`\\lambda_2` on 33 values of :math:`m`, once per reference). No
-    fitted constant.
+    :param gd: dict of :func:`mwcs_windows` (``return_gamma=True``).
+    :param tindex: windows of the lag window.
+    :param full: also return the score and its scale.
     """
     import math
     G = np.asarray(gd["gamma"])
@@ -966,51 +661,21 @@ def mwcs_phase_pvalue(gd, taxis, tindex, maxdtt=0.02, full=False):
 def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
                  window_length, step, smoothing_half_win=5, coh_smoothing=7,
                  delay="coherent", effective_time=True, return_gamma=False):
-    """MWCS of many current traces at once: the kernel of the ``mwcs`` step.
+    """MWCS of many current traces at once: the kernel of the ``mwcs`` step
+    (method: :mod:`msnoise.s05_compute_mwcs`).
 
-    Same measurement as :func:`mwcs` (which calls this function with one
-    trace), vectorised over traces.
-
-    :param current: ``(n_times, n)`` (or ``(n,)``) current CCFs.
-    :param reference: ``(n,)`` reference, or ``(n_times, n)`` one reference
-        per trace (rolling reference).
-    :param smoothing_half_win: Hann half-width (bins) of the cross-spectrum
-        smoothing used for the phase.
-    :param coh_smoothing: Hann half-width of the coherence smoothing, in
-        independent frequencies (``1 / window_length``); 0 uses
-        *smoothing_half_win* (MSNoise < 2.0, coherence ≈ 0.8 on pure noise).
-    :param delay: ``"coherent"``: delay maximising the weighted coherent sum
-        of the phases (no unwrapping); ``"unwrap"``: least squares on the
-        unwrapped phase (MSNoise < 2.0).
-    :param effective_time: Return the effective lag of each window instead
-        of its centre (see below).
-    :returns: ``(t, M, E, MCOH)``: window lags ``(n_windows,)`` and
-        delay (s), its error and the mean coherence, each
-        ``(n_times, n_windows)``. A window with no coherent bin (e.g. only
-        zeros) gives ``M = E = NaN`` and ``MCOH = 0``.
-    :param return_gamma: Also return a dict for the phase test of
-        :func:`mwcs_dtt_fit` (:func:`mwcs_phase_pvalue`): ``gamma``, the
-        coherency :math:`X/\\sqrt{P_r \\bar P_c}` of each window
-        ``(n_times, n_windows, n_bins)`` at every *q*-th band bin
-        (*q* = ``padd // wl``: one per independent frequency or more;
-        ``gbin``, ``gfreq``), the reference spectrum of each window
-        (``rspec``, bins ``rbin``: the band and the smoothing margin) and
-        power (``pref``), the smoothing ``gwin``, ``wl``, ``padd``, ``st``,
-        ``df`` and ``cfac`` (:func:`mwcs_null_power_factor`).
-
-    The delay of a window is that of the lags where its energy is, not of
-    its centre: in a coda, the energy within a window is uneven (on
-    synthetics the delay of a dv/v was 0.95–1.08 of that at the centre,
-    0.99 on average). Fitted at the window centres, dt/t gave 0.94–0.99 of
-    the dv/v (noise free, 12-s windows, coda decay 5–40 s, lag windows
-    starting at 10–20 s; the shorter the decay, the lower), with the energy
-    centroid of the tapered reference window 0.99, with the effective lags
-    1.00. *t* is therefore the lag at which the delay of a
-    dv/v is measured: the delay of the reference stretched by 0.01 %,
-    divided by 0.01 % (the mean of the references for a rolling reference).
-    A constant delay (clock error) is measured the same either way.
-    A window keeps its centre where the effective lag is not within 0.5–2×
-    the centre, within one window of zero lag, or would make *t* decrease.
+    :param current: ``(n_times, n)`` or ``(n,)`` current CCFs.
+    :param reference: ``(n,)``, or ``(n_times, n)`` (rolling reference).
+    :param smoothing_half_win, coh_smoothing, delay: as :func:`mwcs`.
+    :param effective_time: return the effective lag of each window instead
+        of its centre (step doc, *Lag of each window*).
+    :param return_gamma: also return the dict of the phase test
+        (:func:`mwcs_phase_pvalue`): coherencies ``gamma`` at every *q*-th
+        band bin (``gbin``, ``gfreq``), reference spectra ``rspec``
+        (``rbin``) and power ``pref``, ``gwin``, ``wl``, ``padd``, ``st``,
+        ``df``, ``cfac``.
+    :returns: ``(t, M, E, MCOH)``: lags ``(n_windows,)``; delay (s), error,
+        mean coherence ``(n_times, n_windows)``. No coherent bin: NaN, NaN, 0.
     """
     from .signal import nextpow2, get_window
     if delay not in ("coherent", "unwrap"):
@@ -1354,38 +1019,21 @@ def lag_sides(sides, station1, station2, components):
 def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
                  mincoh=0.65, maxerr=0.1, maxdtt=0.1, fit="huber", huber_iter=10,
                  gamma=None, pmax=0.05):
-    """dt/t of each row from MWCS delays: the kernel of the ``mwcs_dtt`` step.
+    """dt/t of each row from MWCS delays: the kernel of the ``mwcs_dtt`` step
+    (method: :mod:`msnoise.s06_compute_mwcs_dtt`).
 
-    1. **Lag window**: keep the MWCS windows (centres *taxis*, length
-       *wlen*) lying entirely in ``[start, start + width]`` on the chosen
-       *sides* (``both``, ``left`` = negative lags, ``right``).
-    2. **Rejection**: windows with coherence < *mincoh*, error > *maxerr*
-       (if > 0), or ``|dt / t| > maxdtt``.
-    3. **Weighted least squares** of ``dt`` against ``t`` with weights
-       ``w = 1/error`` (ObsPy ``linear_regression`` convention: minimises
-       :math:`\\sum w^2 r^2`): through the origin (``m0``) and with an
-       intercept (``m``, ``a``; an intercept absorbs a clock error).
-    4. **Robust** (``fit="huber"``, default): the fits are repeated
-       (*huber_iter* times) with the weights multiplied by the Huber factor
-       :math:`\\min(1, k s / |w r|)`, :math:`k = 1.345`, :math:`s` the scaled
-       MAD of the weighted residuals: windows far from the line (late
-       windows near the noise level, cycle slips) lose weight instead of
-       pulling the slope. ``fit="ls"``: plain least squares (MSNoise < 2.0).
+    Keeps the windows inside the lag window (*start*, *width*, *sides*)
+    that pass *mincoh*, *maxerr* and *maxdtt*, then fits dt against t
+    (weights 1/error; ``fit="huber"``: robust, *huber_iter* passes;
+    ``"ls"``: MSNoise < 2.0), through the origin (``m0``) and with an
+    intercept (``m``, ``a``).
 
-    :param M, EM, MCOH: ``(n_times, n_windows)`` delays (s), errors,
-        coherences from :func:`mwcs`.
-    :param taxis: ``(n_windows,)`` window centres (s).
-    :returns: dict of ``(n_times,)`` arrays: ``m, em, a, ea, m0, em0, mcoh``
-        and ``good`` (at least 2 valid windows), plus ``tindex`` (windows in
-        the lag window) and ``valid`` (``(n_times, n_windows)`` mask used).
-        dt/t = ``m`` (dv/v = ``-m``), and ``p``, the p-value of the phase
-        test (NaN without *gamma*).
-    :param gamma: the dict of :func:`mwcs_windows` (``return_gamma=True``):
-        the phase test.
-    :param pmax: Rows whose phases (windows of the lag window, all bins)
-        agree with one dt/t within *maxdtt* no better than a current trace
-        independent of the reference would, at this p-value
-        (:func:`mwcs_phase_pvalue`), are NaN; 0 or ``None``: no test.
+    :param M, EM, MCOH: ``(n_times, n_windows)`` from :func:`mwcs_windows`.
+    :param taxis: window lags (s).
+    :param gamma, pmax: phase test (:func:`mwcs_phase_pvalue`); rows with
+        p > *pmax* are NaN; 0 or ``None``: no test.
+    :returns: dict of ``(n_times,)`` arrays ``m, em, a, ea, m0, em0, mcoh,
+        good, p``, plus ``tindex`` and the ``valid`` mask.
     """
     M = np.array(M, dtype=float)
     EM = np.array(EM, dtype=float)
@@ -1498,22 +1146,9 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
 
 def coda_lag_start(mode, minlag, v=None, dist=0.0, single=False,
                    ac_minlag=None) -> float:
-    """Start of the coda (lag) window, in s, shared by MWCS, stretching
-    and WCT.
-
-    * single-station pairs (*single*, autocorrelations and cross-components
-      of one station) with *ac_minlag* given: *ac_minlag*, in both modes
-      (skips the zero-lag peak).
-    * ``static``: *minlag*.
-    * ``dynamic``: *minlag* after the direct wave, ``dist / v + minlag``
-      (*minlag* is then a margin).
-
-    :param mode: ``"static"`` or ``"dynamic"`` (``*_lag``).
-    :param minlag: ``*_minlag`` (s).
-    :param v: ``*_v`` (km/s); without it, dynamic falls back to static.
-    :param dist: Interstation distance (km).
-    :param single: Single-station pair.
-    :param ac_minlag: ``*_ac_minlag`` (s), start for single-station pairs.
+    """Start of the lag window (s), for MWCS, stretching and WCT: *ac_minlag*
+    for single-station pairs (when given), else *minlag* (``static``) or
+    ``dist / v + minlag`` (``dynamic``; static without *v*).
     """
     if single and ac_minlag is not None:
         return float(ac_minlag)
@@ -1551,30 +1186,18 @@ def _wct_nt(params, default=0.25):
 def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: float = 0.0,
                           autocorrelation: bool = False,
                           kappa=None, lagmap=None, single_station=None):
-    """Compute WCT dt/t and average coherence for one time-step.
+    """dt/t, error and coherence of one WCT time step, shared by the fused s08
+    path and s09.
 
-    Shared implementation used by both the fused path in s08 (where WXamp/Wcoh/WXdt
-    are freshly computed in memory) and the standalone s09 path (where they are
-    loaded from a WCT NetCDF file).
-
-    :param freqs: 1-D frequency array from the WCT (Hz).
-    :param taxis: 1-D lag-time axis array (s).
-    :param WXamp: 2-D cross-wavelet amplitude array ``(freqs, taxis)``.
-    :param Wcoh: 2-D wavelet coherence array ``(freqs, taxis)``.
-    :param WXdt: 2-D time-delay array ``(freqs, taxis)``.
-    :param dtt_params: Merged params object containing ``wavelet_dtt.*`` attributes.
-    :param dist: Interstation distance in km (for dynamic lag). Default 0.
-    :param autocorrelation: ``wct_sides = both`` then uses the positive lags
-        only (:func:`lag_sides`).
-    :param single_station: Single-station pair (lag window starts at
-        ``wct_ac_minlag``); defaults to *autocorrelation*.
-    :param kappa: Calibration of the reference (``KAPPA`` of the WCT file,
-        :func:`~msnoise.core.signal.wct_kappa`).
-    :param lagmap: Effective lag of each sample of the reference (``TEFF`` of
-        the WCT file, :func:`~msnoise.core.signal.wct_lagmap`), for the errors.
-    :returns: Tuple ``(dtt_row, err_row, coh_row, freqs_subset)`` where
-        *dtt_row* and *err_row* are 1-D arrays over the DTT frequency subset
-        and *coh_row* is the average coherence per frequency bin.
+    :param WXamp, Wcoh, WXdt: ``(freqs, taxis)`` amplitude, coherence, delay.
+    :param dtt_params: params with the ``wavelet_dtt`` layer.
+    :param dist: interstation distance (km), for the dynamic lag window.
+    :param autocorrelation: ``wct_sides = both`` uses the positive lags only.
+    :param single_station: lag window starts at ``wct_ac_minlag`` (default:
+        *autocorrelation*).
+    :param kappa, lagmap: ``KAPPA`` and ``TEFF`` of the WCT file
+        (:func:`~msnoise.core.signal.wct_kappa`, :func:`~msnoise.core.signal.wct_lagmap`).
+    :returns: ``(dtt, err, coh, freqs_subset)``.
     """
     from .signal import compute_wct_dtt, get_wct_avgcoh
     from .io import _wct_ns

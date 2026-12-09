@@ -528,7 +528,6 @@ def reconstruct_jobs_from_filesystem(session, schema, level: str,
     ``msnoise new_jobs --after <step>`` (see :data:`LEVEL_NEXT`) then
     creates the next jobs.
 
-    :param session: Database session (initialised from ``project.yaml``).
     :param schema: :func:`~msnoise.msnoise_table_def.declare_tables` result.
     :param level: Entry level (key of :data:`LEVEL_CATEGORIES`).
     :param root: Project folder (holds ``project.yaml``).

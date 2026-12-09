@@ -442,35 +442,15 @@ def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_netw
 
 def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, dates,
                           keep_times=None, daily_fallback=True):
-    """Load per-day CCF data for stacking — the higher-level replacement for ``get_results_all``.
+    """CCFs of one pair and component for *dates*, for the stack step:
+    per-window files (``_output/all/``) or, with *daily_fallback*, daily
+    stacks (``_output/daily/``), as float32.
 
-    Reads the daily CCF NetCDF files written by :func:`~msnoise.s03_compute_no_rotation`
-    for the requested station pair, component and date list.  Tries ``keep_all``
-    (per-window, ``_output/all/``) first; falls back to ``keep_days``
-    (daily stacks, ``_output/daily/``) if the former are absent.
-
-    Path layout (written by s03)::
-
-        <root> / *cc_lineage / filter_step / _output / all|daily / <comp> / <sta1>_<sta2> / <date>.nc
-
-    Data are stored internally as **float32** to halve the working-set size
-    relative to the float64 values written by s03.  Precision loss is negligible
-    for the rolling-mean operations performed by the stack worker.
-
-    :param root: Output folder (``params.global_.output_folder``).
-    :param lineage_names: Full lineage name list including the filter step,
-        e.g. ``["preprocess_1", "cc_1", "filter_1", "stack_1"]``.
-    :param station1: First station SEED id ``NET.STA.LOC``.
-    :param station2: Second station SEED id ``NET.STA.LOC``.
-    :param components: Component pair string e.g. ``"ZZ"``.
-    :param dates: Iterable of ``datetime.date`` or ISO date strings.
-    :param keep_times: Optional array of ``datetime64``: keep only these
-        rows (the windows common to all Z/E/N components, for rotation; see
+    :param lineage_names: lineage up to the stack, e.g.
+        ``["preprocess_1", "cc_1", "filter_1", "stack_1"]``.
+    :param keep_times: keep only these window times (rotation:
         :func:`ccf_common_times`).
-    :param daily_fallback: Read the daily stacks when no per-window file is
-        found (``False``: per-window files only).
-    :returns: :class:`xarray.Dataset` with variable ``CCF`` and dims
-        ``(times, taxis)``, sorted by ``times``.  Empty Dataset if no data found.
+    :returns: Dataset ``CCF`` (times × taxis) sorted by time; empty if no data.
     """
     import logging
     import numpy as np
@@ -797,7 +777,6 @@ def xr_get_wct_dtt(root, lineage, station1, station2, components, mov_stack):
     :func:`xr_save_wct_dtt`.
 
     :raises FileNotFoundError: if the NetCDF file does not exist.
-    :rtype: :class:`xarray.Dataset`
     """
     fn = _pair_output_path(root, lineage, None, mov_stack, components, station1, station2)
     if not os.path.isfile(fn):
@@ -885,25 +864,9 @@ def save_daily_ccf(root, lineage, step_name, station1, station2,
 
 
 def _classify_pair_type(sta1: str, sta2: str, component: str = "") -> str:
-    """Classify a station pair as CC, SC, or AC.
-
-    Classification is based on the SEED ``NET.STA.LOC`` ids and the component
-    pair string (e.g. ``"ZZ"``, ``"ZN"``):
-
-    - **AC** (autocorrelation): ``sta1 == sta2`` *and* both component letters
-      are identical (e.g. ``"ZZ"``, ``"EE"``).  Same instrument correlating
-      with itself.
-    - **SC** (single-channel cross-component): ``sta1 == sta2`` *and*
-      component letters differ (e.g. ``"ZN"``).  Different channels at the
-      same location.
-    - **CC** (cross-correlation): ``sta1 != sta2``.  Different physical
-      locations regardless of component.
-
-    :param sta1: First station SEED id ``NET.STA.LOC``.
-    :param sta2: Second station SEED id ``NET.STA.LOC``.
-    :param component: Component-pair string (e.g. ``"ZZ"``, ``"ZN"``).
-        If empty or length < 2, falls back to comparing only the SEED ids.
-    :returns: ``"AC"``, ``"SC"``, or ``"CC"``.
+    """``"AC"`` (same station, same component letters), ``"SC"`` (same station,
+    different components) or ``"CC"`` (different stations); without a
+    two-letter *component*, from the station ids only.
     """
     if sta1 != sta2:
         return "CC"
@@ -959,25 +922,13 @@ def _wct_ns(params):
 
 def _freq_average_wct(ds, freqmin: float, freqmax: float,
                        quality_min: float, freq_agg: str = "mean", ns: float = 0.0):
-    """Collapse the ``(times, frequency)`` WCT-DTT Dataset to scalar time series.
+    """Collapse WCT dt/t ``(times, frequency)`` to time series: band
+    ``[freqmin, freqmax]``, ``COH < quality_min`` masked, *freq_agg* (mean or
+    median) over frequency. The error is divided by the square root of the
+    number of independent frequencies
+    (:func:`~msnoise.core.signal.wct_independent_frequencies`, *ns*).
 
-    Selects the frequency band ``[freqmin, freqmax]``, masks cells where
-    ``COH < quality_min``, then collapses the frequency axis using *freq_agg*.
-
-    :param ds: :class:`xarray.Dataset` with variables ``DTT``, ``ERR``, ``COH``
-        and dims ``(times, frequency)``.
-    :param freqmin: Lower frequency bound (Hz).
-    :param freqmax: Upper frequency bound (Hz).
-    :param quality_min: Minimum coherence; cells below are set to NaN.
-    :param freq_agg: ``"mean"`` or ``"median"`` over the frequency axis.
-    :param ns: Scale smoothing of the WCT (``wct_ns_octaves``), for the
-        number of independent frequencies.
-    :returns: Tuple ``(dv_da, err_da)`` — two 1-D :class:`xarray.DataArray`
-        with dim ``times``. The error is the mean (median) of the
-        per-frequency errors divided by :math:`\\sqrt{N_f}`, :math:`N_f` the
-        number of independent frequencies of the band measured
-        (:func:`~msnoise.core.signal.wct_independent_frequencies`).
-    :raises ValueError: if no frequencies fall within [freqmin, freqmax].
+    :returns: ``(dv, err)``. :raises ValueError: no frequency in the band.
     """
     freqs = ds.coords["frequency"].values
     mask_freq = (freqs >= freqmin) & (freqs <= freqmax)
@@ -1138,28 +1089,16 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                         parent_category: str, mov_stack, component: str,
                         pair_type: str, pairs, params,
                         components=None) -> xr.Dataset:
-    """Aggregate per-pair DTT/STR/WCT-DTT results into network-level dv/v statistics.
+    """Network dv/v of one ``(mov_stack, component)``: read the per-pair
+    results of the parent step (``mwcs_dtt``, ``stretching`` or
+    ``wavelet_dtt``), keep the pairs of *pair_type* that pass the quality
+    limits, and compute the statistics across pairs at each time.
 
-    Reads all per-pair output files for the given ``(mov_stack, component)``
-    combination, extracts the appropriate dv/v and error columns per pair type,
-    applies quality filtering, then computes across-pair statistics at each
-    time step.
-
-    :param root: Output folder root.
-    :param parent_lineage: Lineage name list up to and including the parent
-        DTT step (e.g. ``["preprocess_1", ..., "mwcs_dtt_1"]``).
-    :param parent_step_name: Step name of the parent DTT step.
-    :param parent_category: ``"mwcs_dtt"``, ``"stretching"``, or ``"wavelet_dtt"``.
-    :param mov_stack: Tuple ``(window, step)`` e.g. ``("1D", "1D")``.
-    :param component: Component string e.g. ``"ZZ"``, or ``"ALL"`` to pool
-        every component listed in *components* (pairs are then labelled
-        ``sta1:sta2:comp``).
-    :param pair_type: ``"CC"``, ``"SC"``, ``"AC"``, or ``"ALL"``.
-    :param pairs: Iterable of ``(sta1, sta2)`` SEED-id string tuples.
-    :param params: Params object from :func:`get_params`.
-    :param components: Components pooled when ``component == "ALL"``.
-    :returns: :class:`xarray.Dataset` with dim ``times`` and stat variables.
-    :raises ValueError: if no data files are found for the given combination.
+    :param parent_lineage: lineage up to the parent step.
+    :param component: e.g. ``"ZZ"``, or ``"ALL"``: pool *components* (pairs
+        labelled ``sta1:sta2:comp``).
+    :param pair_type: ``"CC"``, ``"SC"``, ``"AC"`` or ``"ALL"``.
+    :returns: Dataset with dim ``times``. :raises ValueError: no data file.
     """
     if component == "ALL":
         if not components:

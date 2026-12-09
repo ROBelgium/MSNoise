@@ -139,21 +139,14 @@ def _cast_config_value(name, value_str, param_type):
 def get_config(session, name=None, isbool=False, plugin=None, category='global', set_number=None):
     """Get the value of one or all config bits from the database.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type name: str
     :param name: The name of the config bit to get. If omitted, a dictionary
         with all config items will be returned
-    :type isbool: bool
     :param isbool: if True, returns True/False for config `name`. Defaults to
         False
-    :type plugin: str
     :param plugin: if provided, gives the name of the Plugin config to use. E.g.
         if "Amazing" is provided, MSNoise will try to load the "AmazingConfig"
         entry point. See :doc:`plugins` for details.
 
-    :rtype: str, bool or dict
     :returns: the value for `name` or a dict of all config values
     """
     if plugin:
@@ -192,32 +185,9 @@ def get_config(session, name=None, isbool=False, plugin=None, category='global',
 
 
 def update_config(session, name, value, plugin=None, category='global', set_number=None):
-    """Update one config bit in the database.
-
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-
-    :type name: str
-    :param name: The name of the config bit to set.
-
-    :type value: str
-    :param value: The value of parameter `name`. Can also be NULL if you don't
-        want to use this particular parameter.
-
-    :type plugin: str
-    :param plugin: if provided, gives the name of the Plugin config to use. E.g.
-        if "Amazing" is provided, MSNoise will try to load the "AmazingConfig"
-        entry point. See :doc:`plugins` for details.
-
-    :type category: str
-    :param category: The config category (default 'global'). Use e.g. 'stack',
-        'filter', 'mwcs' to target a specific config set.
-
-    :type set_number: int or None
-    :param set_number: The config set number within the category (default None
-        for global config). Use e.g. 1 for stack_1.
-
+    """Set one parameter (*value* may be ``None``) of the *category* set
+    *set_number* (``None`` for global), or of the *plugin* config
+    (entry point ``<plugin>Config``, :doc:`/plugins`).
     """
     if plugin:
         from importlib.metadata import entry_points
@@ -247,13 +217,8 @@ def create_config_set(session, set_name, set_number_hint=None):
     """
     Create a configuration set for a workflow step.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type set_name: str
     :param set_name: The name of the workflow step (e.g., 'mwcs', 'mwcs_dtt', etc.)
 
-    :rtype: int or None
     :returns: The set_number if set was created successfully, None otherwise
     """
     import os
@@ -315,65 +280,13 @@ def create_config_set(session, set_name, set_number_hint=None):
 
 
 def create_project_from_yaml(session, yaml_path):
-    """Seed a freshly-initialised database from a **project YAML** file.
+    """Seed a fresh database from a project YAML (``category_N`` keys,
+    ``after:`` parents; :ref:`workflow_project_yaml`). Missing ``after``
+    targets give a warning, not an error.
 
-    The project YAML uses ``category_N`` keys so that multiple config sets of
-    the same category are unambiguous.  Each entry may declare an ``after``
-    field (string or list of strings) naming the ``category_N`` steps that
-    must precede it; one :class:`~msnoise.msnoise_table_def.WorkflowLink` row
-    is created per ``after`` entry.  Steps whose ``after`` target is absent
-    from the YAML produce a warning instead of an error, so partial YAMLs and
-    incremental DB builds are both supported.
-
-    Example::
-
-        msnoise_project_version: 1
-
-        global_1:
-          startdate: "2013-04-01"
-          enddate:   "2014-10-31"
-
-        preprocess_1:
-          after: global_1
-          cc_sampling_rate: 20.0
-
-        cc_1:
-          after: preprocess_1
-          cc_type_single_station_AC: PCC
-          whitening: "N"
-
-        filter_1:
-          after: cc_1          # single parent
-          freqmin: 1.0
-          freqmax: 2.0
-          AC: "Y"
-
-        filter_2:
-          after: cc_1          # fan-out from the same cc step
-          freqmin: 0.5
-          freqmax: 1.0
-          AC: "Y"
-
-        stack_1:
-          after: [filter_1, filter_2]
-          mov_stack: "(('2D','1D'))"
-
-        refstack_1:
-          after: [filter_1, filter_2]   # sibling of stack, not child
-          ref_begin: "2013-04-01"
-          ref_end:   "2014-10-31"
-
-        mwcs_1:
-          after: [stack_1, refstack_1]   # list: requires both parents
-          freqmin: 1.0
-          freqmax: 2.0
-
-    :param session: SQLAlchemy session (from :func:`~msnoise.core.db.connect`).
-    :param yaml_path: Path to a project YAML file.
-    :returns: ``(created_steps, warnings)`` — list of ``category_N`` strings
-        created and list of warning strings for missing ``after`` targets.
-    :raises ValueError: if the YAML is missing ``msnoise_project_version`` or
-        a key is not in ``category_N`` format.
+    :returns: ``(created_steps, warnings)``.
+    :raises ValueError: no ``msnoise_project_version``, or a key not in
+        ``category_N`` form.
     """
     import re
     import logging
@@ -591,7 +504,6 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
     ``msnoise_project_version: 1`` YAML that can be re-applied with
     ``msnoise db init --from-yaml``.
 
-    :param session: SQLAlchemy session.
     :param yaml_path: Destination path for the YAML file.
     :param only_non_defaults: When ``True`` (default) only keys whose value
         differs from the CSV default are written, keeping the file minimal.
@@ -716,17 +628,10 @@ def delete_config_set(session, set_name, set_number, cascade=False):
     :class:`~msnoise.msnoise_table_def.WorkflowStep` is only deleted with
     ``cascade=True``, which also deletes that step, its links and its jobs.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type set_name: str
     :param set_name: The name of the workflow step (e.g., 'mwcs', 'mwcs_dtt', etc.)
-    :type set_number: int
     :param set_number: The set number to delete
-    :type cascade: bool
     :param cascade: Also delete the workflow step(s), links and jobs that use
         this set.
-    :rtype: bool
     :returns: True if the set was deleted, False if it does not exist.
     :raises ValueError: for ``global``, bad arguments, or a set still used by
         a workflow step when ``cascade`` is False.
@@ -1033,11 +938,7 @@ def list_config_sets(session, set_name=None):
     """
     List all configuration sets, optionally filtered by category.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object
-    :type set_name: str or None
     :param set_name: Optional category filter (e.g., 'mwcs', 'mwcs_dtt', etc.)
-    :rtype: list
     :returns: List of tuples (category, set_number, entry_count)
     """
     try:
@@ -1077,13 +978,8 @@ def get_config_set_details(session, set_name, set_number, format="list"):
     """
     Get details of a specific configuration set.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object
-    :type set_name: str
     :param set_name: The category name
-    :type set_number: int
     :param set_number: The set number
-    :rtype: list
     :returns: List of config entries in the set
     """
     try:
@@ -1215,10 +1111,6 @@ def get_params(session):
     For full pipeline params (per-step config included), use
     :func:`get_merged_params_for_lineage` instead.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :rtype: :class:`~msnoise.params.MSNoiseParams`
     """
     from obspy.core.util.attribdict import AttribDict
     from ..params import MSNoiseParams
@@ -1288,33 +1180,14 @@ def lineage_to_plot_tag(lineage_names):
 def build_plot_outfile(outfile, plot_name, lineage_names, *,
                        pair=None, components=None,
                        mov_stack=None, extra=None):
-    """Resolve the output filename for a plot.
+    """File name of a plot: *outfile* unchanged, or, when it starts with
+    ``"?"``, ``<plot_name>__<lineage>[__<pair>][__<comp>][__m<ms>][__<extra>]<ext>``
+    (``"?.png"`` → ``ccftime__pre1-cc1-f1-stk1__…png``). ``None`` if empty.
 
-    When *outfile* starts with ``"?"``, replaces ``"?"`` with a standardised
-    auto-generated tag and prepends *plot_name*, producing a filename of the
-    form::
-
-        <plot_name>__<lineage>[__<pair>][__<comp>][__m<ms>][__<extra>].<ext>
-
-    If *outfile* does not start with ``"?"``, it is returned unchanged (the
-    caller supplied an explicit path).
-
-    If *outfile* is ``None`` or empty, returns ``None``.
-
-    :param outfile: Raw ``outfile`` argument passed to the plot function
-        (e.g. ``"?.png"``).
-    :param plot_name: Short plot identifier, e.g. ``"ccftime"`` or
-        ``"dvv_mwcs"``.  Must not contain ``__``.
-    :param lineage_names: List of step name strings (e.g.
-        ``["preprocess_1", "cc_1", "filter_1", "stack_1"]``) from
-        :attr:`MSNoiseResult.lineage_names`.
-    :param pair: Optional station pair string (``"NET.STA.LOC-NET.STA.LOC"``).
-        Dots are kept; colons are replaced with ``-``.
-    :param components: Optional component string, e.g. ``"ZZ"``.
-    :param mov_stack: Optional moving-stack tuple or string,
-        e.g. ``("1D", "1D")`` → ``"m1D-1D"``.
-    :param extra: Optional extra qualifier string appended last.
-    :returns: Resolved filename string, or *outfile* unchanged.
+    :param lineage_names: step names of the lineage
+        (:attr:`MSNoiseResult.lineage_names`).
+    :param pair: ``"NET.STA.LOC:NET.STA.LOC"`` (``:`` becomes ``-``).
+    :param mov_stack: ``("1D", "1D")`` → ``m1D-1D``.
     """
     if not outfile:
         return outfile

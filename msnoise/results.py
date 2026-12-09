@@ -575,7 +575,6 @@ class MSNoiseResult:
 
         :param pair: ``"NET.STA.LOC:NET.STA.LOC"`` formatted pair string.
         :returns: Distance in kilometres.
-        :rtype: float
         """
         from msnoise.core.stations import get_interstation_distance
 
@@ -609,7 +608,6 @@ class MSNoiseResult:
                            ``None`` = all discovered pairs.
         :param components: Component filter (e.g. ``"ZZ"``).  ``None`` = all.
         :returns: Dict mapping pair string → distance in km.
-        :rtype: dict[str, float]
         """
         import os, glob
 
