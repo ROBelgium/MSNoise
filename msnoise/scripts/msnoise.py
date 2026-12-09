@@ -26,6 +26,13 @@ from ..msnoise_table_def import DataAvailability
 from ..msnoise_table_def import Config
 
 
+def project_db():
+    """Database session of the project, closed when the command ends (also
+    on an error)."""
+    from contextlib import closing
+    return click.get_current_context().with_resource(closing(connect()))
+
+
 class HelpCommand(click.Command):
     """``--help`` keeps the indented blocks of the docstring (the commands
     under ``Example::``) as written; Click reflows them otherwise."""
@@ -402,7 +409,7 @@ def _print_ds(ds):
 def datasource_list():
     """List the data sources (id 1 is the project default)."""
     from ..core.stations import list_data_sources
-    db = connect()
+    db = project_db()
     try:
         for ds in list_data_sources(db):
             _print_ds(ds)
@@ -431,7 +438,7 @@ def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_
     """
     from ..core.stations import (get_data_source, update_data_source,
                                  validate_data_source)
-    db = connect()
+    db = project_db()
     try:
         ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
               else get_data_source(db, name=name_or_id))
@@ -474,7 +481,7 @@ def datasource_add(name, uri, data_structure, auth_env, network_code, channels):
     """Add a data source (assign it with 'msnoise station set NET.STA
     source=NAME' or 'msnoise utils import-stationxml -d ID')."""
     from ..core.stations import add_data_source, update_data_source
-    db = connect()
+    db = project_db()
     try:
         try:
             ds = add_data_source(db, name, uri=uri, data_structure=data_structure,
@@ -496,7 +503,7 @@ def datasource_remove(name_or_id):
     """Remove a data source that no station uses (not the default, id 1)."""
     from ..core.stations import get_data_source
     from ..msnoise_table_def import DataSource, Station
-    db = connect()
+    db = project_db()
     try:
         ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
               else get_data_source(db, name=name_or_id))
@@ -603,7 +610,7 @@ def station_list(patterns, only_used):
     from ..core.stations import get_stations
     from ..msnoise_table_def import DataAvailability
     from sqlalchemy import func
-    db = connect()
+    db = project_db()
     try:
         stas = (_match_stations(db, patterns) if patterns
                 else get_stations(db, all=True))
@@ -661,7 +668,7 @@ def station_add(stations, loc, chan, x, y, altitude, coordinates, source,
     'msnoise station set NET.STA x=… y=…'.
     """
     from ..msnoise_table_def import Station
-    db = connect()
+    db = project_db()
     try:
         src = _station_value(db, "source", source) if source else None
         added = []
@@ -705,7 +712,7 @@ def station_set(pattern, assignments):
       msnoise station set BE.UCC used=Y chan=HHZ,HHE,HHN loc=--
       msnoise station set "BE.*" source=fdsn_be
     """
-    db = connect()
+    db = project_db()
     try:
         stas = _match_stations(db, [pattern])
         if not stas:
@@ -752,7 +759,7 @@ def station_remove(patterns, force):
     not deleted.
     """
     from ..msnoise_table_def import DataAvailability, Station
-    db = connect()
+    db = project_db()
     try:
         stas = _match_stations(db, patterns)
         if not stas:
@@ -794,7 +801,7 @@ def db():
 @click.option('--from-yaml', 'from_yaml', default=None, metavar='PATH',
               help='Seed config sets and links from a project YAML (category_N + after keys).')
 @click.option('--yes', '-y', is_flag=True, default=False,
-              help='Skip interactive prompts, accepting all defaults (e.g. auto-create jobs).')
+              help='Skip interactive prompts, accepting all defaults.')
 @click.option('--prefix', default=None,
               help='Table prefix, to share one database between projects '
                    '(asked interactively when --tech is not given).')
@@ -830,19 +837,14 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
         raise click.ClickException("Database initialisation failed.")
 
     if from_yaml:
-        import datetime
         click.echo(f'\nSeeding project config from {from_yaml!r}...')
-        from ..core.db import connect
         from ..core.config import create_project_from_yaml, get_config
         from ..core.fdsn import is_remote_source
         from ..msnoise_table_def import DataSource
-        from ..core.stations import get_stations
-        from ..core.workflow import get_workflow_steps
-        db = connect()
+        db = project_db()
         try:
             created, warnings = create_project_from_yaml(db, from_yaml)
         except ValueError as e:
-            db.close()
             raise click.ClickException(str(e))
         click.echo(f'Created: {", ".join(created)}')
         for w in warnings:
@@ -867,51 +869,14 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
                     err=True,
                 )
             else:
-                click.echo("  How would you like to proceed?")
-                click.echo("  [1] Bulk download first  — fetch all raw waveforms into SDS, then run pipeline")
-                click.echo("  [2] Stream from FDSN     — preprocess fetches on-the-fly (creates jobs now)")
-                click.echo("  [3] Skip                 — I'll handle it manually")
-                choice = "1" if yes else click.prompt(
-                    "Choice", type=click.Choice(["1", "2", "3"]),
-                    default="1", show_default=True)
+                click.echo("  Next steps, either:\n"
+                           "    msnoise utils download          # bulk: raw waveforms into SDS\n"
+                           "    msnoise scan-archive --init && msnoise new-jobs --init\n"
+                           "  or, to stream from FDSN during preprocessing:\n"
+                           f"    msnoise utils create-jobs preprocess --date-range {startdate} {enddate}\n"
+                           "  then:\n"
+                           "    msnoise utils run-workflow")
 
-                if choice == "1":
-                    click.echo("\n  Next steps:")
-                    click.echo("    msnoise utils download          # fetch raw waveforms into SDS")
-                    click.echo("    msnoise scan-archive            # populate data availability")
-                    click.echo("    msnoise utils run-workflow      # run full pipeline")
-
-                elif choice == "2":
-                    pre_steps = [s for s in get_workflow_steps(db)
-                                 if s.category == "preprocess"]
-                    if not pre_steps:
-                        click.echo("  No preprocess step found — skipping job creation.", err=True)
-                    else:
-                        pre_step = pre_steps[0]
-                        start = datetime.date.fromisoformat(startdate)
-                        end   = datetime.date.fromisoformat(enddate)
-                        dates, cur = [], start
-                        while cur <= end:
-                            dates.append(cur.isoformat())
-                            cur += datetime.timedelta(days=1)
-                        from ..core.workflow import massive_insert_job
-                        now = datetime.datetime.now(datetime.timezone.utc)
-                        jobs = [
-                            {"day": day, "pair": f"{sta.net}.{sta.sta}.{loc}",
-                             "jobtype": pre_step.step_name, "flag": "T",
-                             "step_id": pre_step.step_id,
-                             "lineage": pre_step.step_name, "lastmod": now}
-                            for day in dates
-                            for sta in get_stations(db, all=False)
-                            for loc in (sta.locs() or [""])
-                        ]
-                        massive_insert_job(db, jobs)
-                        n = len(jobs)
-                        click.echo(f"  Created {n} preprocess job(s) over {len(dates)} day(s).")
-                        click.echo("\n  Next step:")
-                        click.echo("    msnoise utils run-workflow")
-
-        db.close()
         return
 
     if auto_workflow or yes or click.confirm(
@@ -930,21 +895,14 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
 
 def _create_default_workflow():
     """Create default config sets, workflow steps and links after db init."""
-    from ..core.db import connect
     from ..core.config import create_config_set
     from ..core.workflow import (create_workflow_steps_from_config_sets,
                             create_workflow_links_from_steps)
 
-    ALL_CATEGORIES = [
-        'preprocess', 'cc', 'filter', 'stack',
-        'refstack',
-        'mwcs', 'mwcs_dtt', 'mwcs_dtt_dvv',
-        'stretching', 'stretching_dvv',
-        'wavelet', 'wavelet_dtt', 'wavelet_dtt_dvv',
-        'psd', 'psd_rms',
-    ]
+    from ..core.workflow import _BUILTIN_WORKFLOW_ORDER
+    ALL_CATEGORIES = [c for c in _BUILTIN_WORKFLOW_ORDER if c != "global"]
 
-    db = connect()
+    db = project_db()
 
     # 1. Config sets
     click.echo('\n[1/3] Creating default config sets...')
@@ -969,7 +927,6 @@ def _create_default_workflow():
     created, existing = create_workflow_links_from_steps(db)
     click.echo(f'      Created {created} link(s), {existing} already existed.')
 
-    db.close()
     click.echo('\nSetup complete! Your workflow is ready to use.')
 
 
@@ -978,9 +935,8 @@ def _create_default_workflow():
 def db_da_stations_update_loc_chan(ctx):
     """Fill station location & channel codes from the data availability
     table. Warning: rewrites automatically, no confirmation."""
-    from msnoise.core.db import connect
     from msnoise.core.stations import get_stations
-    session = connect()
+    session = project_db()
     stations = get_stations(session)
     for sta in stations:
         # Select only the grouped columns (DISTINCT) so the query is valid
@@ -1010,8 +966,7 @@ def db_da_stations_update_loc_chan(ctx):
 def db_execute(ctx, sql_command, outfile=None, show=True):
     """EXPERT MODE: Executes 'sql_command' on the database. Use this command
     at your own risk!!"""
-    from msnoise.core.db import connect
-    db = connect()
+    db = project_db()
     for cmd in sql_command.split(";"):
         if not len(cmd):
             continue
@@ -1036,7 +991,6 @@ def db_execute(ctx, sql_command, outfile=None, show=True):
                     else:
                         df.to_csv("%s" % outfile)
     db.commit()
-    db.close()
 
 
 
@@ -1051,12 +1005,9 @@ def db_upgrade():
     Safe to run on an already up-to-date project: existing values are never
     overwritten.
     """
-    import csv
-    import glob
-    import os
-    from ..core.db import connect, read_db_inifile
+    from ..core.db import read_db_inifile
 
-    db = connect()
+    db = project_db()
     dbini = read_db_inifile()
     prefix = (dbini.prefix + '_') if dbini.prefix != '' else ''
 
@@ -1065,7 +1016,6 @@ def db_upgrade():
         f"{prefix}config")} if _sa_inspect(db.get_bind()).has_table(
         f"{prefix}config") else set()
     if _cols and "category" not in _cols:
-        db.close()
         raise click.ClickException(
             "This is a MSNoise 1.x database: 2.x cannot upgrade it in place. "
             "Create a new 2.x project in another folder ('msnoise db init'), "
@@ -1081,63 +1031,26 @@ def db_upgrade():
     if _new:
         click.echo(f"✓ New table(s): {', '.join(_new)}")
 
-    config_dir = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "config"
-    )
-    csv_files = sorted(glob.glob(os.path.join(config_dir, "config_*.csv")))
-
+    from ..core.config import config_row, csv_parameters
+    from ..core.workflow import get_workflow_chains
+    categories = [c for c in get_workflow_chains() if csv_parameters(c) is not None]
     added = removed = 0
-    for csv_path in csv_files:
-        # Derive category name from filename: config_cc.csv → "cc"
-        category = os.path.basename(csv_path)[len("config_"):-len(".csv")]
-
-        # Find every set_number that already exists for this category in the DB
-        existing_sets = [
-            row[0] for row in
-            db.query(Config.set_number)
-              .filter(Config.category == category)
-              .distinct()
-              .all()
-        ]
-        # Global always has set 1; if no sets exist yet for other categories,
-        # there's nothing to upgrade (create_set handles first-time creation).
+    for category in categories:
+        existing_sets = [r[0] for r in db.query(Config.set_number)
+                         .filter(Config.category == category).distinct()]
+        # global always has set 1; other categories without a set have
+        # nothing to upgrade (config create-set makes the first one)
         if not existing_sets:
-            if category == "global":
-                existing_sets = [1]
-            else:
+            if category != "global":
                 continue
-
-        with open(csv_path, newline="", encoding="utf-8") as fh:
-            rows = list(csv.DictReader(fh))
-
+            existing_sets = [1]
+        rows = csv_parameters(category)
         for set_number in existing_sets:
+            have = {n for (n,) in db.query(Config.name).filter(
+                Config.category == category, Config.set_number == set_number)}
             for row in rows:
-                name = row["name"]
-                default_value = row.get("default", "")
-                definition = row.get("definition", "")
-                param_type = row.get("type", "str")
-                possible_values = row.get("possible_values", "")
-
-                # Only insert if the (name, category, set_number) row is absent
-                exists = (
-                    db.query(Config)
-                      .filter(Config.name == name)
-                      .filter(Config.category == category)
-                      .filter(Config.set_number == set_number)
-                      .first()
-                )
-                if exists is None:
-                    db.add(Config(
-                        name=name,
-                        category=category,
-                        set_number=set_number,
-                        value=default_value,
-                        default_value=default_value,
-                        param_type=param_type,
-                        description=definition,
-                        possible_values=possible_values,
-                    ))
+                if row["name"] not in have:
+                    db.add(config_row(category, set_number, row))
                     added += 1
 
         # parameters removed from MSNoise: drop them from the project
@@ -1153,14 +1066,14 @@ def db_upgrade():
         db.commit()
 
     click.echo(f"✓ DB upgrade complete: {added} new parameter(s) added, "
-               f"{removed} removed, across {len(csv_files)} categories.")
+               f"{removed} removed, across {len(categories)} categories.")
     try:
         # Wire only categories new to this project (no step at all yet, e.g.
         # after a version that adds a step). Sets left unwired on purpose in
         # existing categories are reported, not wired.
         from ..core.workflow import wire_new_config_sets
         from ..msnoise_table_def import WorkflowStep
-        _db = connect()
+        _db = project_db()
         _steps = {(s.category, s.set_number) for s in _db.query(WorkflowStep).all()}
         _cats_with_steps = {c for c, _ in _steps}
         _sets = {(c, n) for c, n in _db.query(Config.category, Config.set_number)
@@ -1173,7 +1086,6 @@ def db_upgrade():
                 click.echo(f"✓ Workflow: {n_steps} step(s) and {n_links} link(s) "
                            f"added for new categories.")
                 _unwired = []   # wire_new_config_sets wired them too
-        _db.close()
         if _unwired:
             click.echo("ℹ Config sets not in the workflow (left as they are): "
                        + ", ".join(f"{c}_{n}" for c, n in _unwired)
@@ -1182,7 +1094,6 @@ def db_upgrade():
     except Exception as e:
         click.echo(f"⚠ Could not sync workflow steps/links: {e}", err=True)
 
-    db.close()
 
 
 @db.command(name="export-yaml")
@@ -1195,11 +1106,9 @@ def db_export_yaml(output, all_values):
     The output can be re-applied to a fresh DB with:
     msnoise db init --from-yaml PATH
     """
-    from ..core.db import connect
     from ..core.config import export_project_to_yaml
-    db = connect()
+    db = project_db()
     path = export_project_to_yaml(db, output, only_non_defaults=not all_values)
-    db.close()
     click.echo(f"Project exported to {path!r}")
 
 
@@ -1209,7 +1118,6 @@ def db_export_yaml(output, all_values):
 def db_dump(format):
     """Dump the tables of this project to CSV files (``jobs.csv``…, without
     the table prefix)."""
-    from ..core.db import connect
     from ..msnoise_table_def import Base
     import pandas as pd
 
@@ -1225,7 +1133,6 @@ def db_dump(format):
         df = pd.DataFrame(rows, columns=[c.name for c in table.columns])
         click.echo("Dumping table %s to %s.csv" % (table.name, name))
         df.to_csv("%s.csv" % name, index=False)
-    db.close()
 
 
 @db.command(name="import")
@@ -1272,14 +1179,13 @@ def db_import(table, format, force):
 def info(jobs):
     """Outputs general information about the current install and config, plus
     information about jobs and their status."""
-    from ..core.db import connect
 
     if not os.path.isfile('db.ini'):
         raise click.ClickException(
             "db.ini not found: this is not an MSNoise project folder (create "
             "one with 'msnoise db init').")
 
-    db = connect()
+    db = project_db()
     if not jobs:
         info_folders(db)
         info_parameters(db)
@@ -1294,7 +1200,6 @@ def info(jobs):
             click.echo(f"\nNext: {lab[0].lower() + lab[1:]}: {todo[0][1]}")
     except Exception:
         pass
-    db.close()
 
 
 @cli.group(cls=SuggestGroup)
@@ -1335,12 +1240,10 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
     cross-correlations: msnoise reset cc -a -d && msnoise utils run-workflow
     """
     from ..core.actions import add_frequency_band
-    from ..core.db import connect
-    db = connect()
+    db = project_db()
     try:
         names = add_frequency_band(db, freqmin, freqmax, from_filter)
     except ValueError as e:
-        db.close()
         raise click.ClickException(str(e))
     click.echo(f"✓ New {freqmin:g}–{freqmax:g} Hz branch:")
     for old, new in names.items():
@@ -1360,7 +1263,6 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
                            f"branches, {n_steps} steps)")
     except Exception:
         pass
-    db.close()
 
 
 @config.command(name='remove-band')
@@ -1374,8 +1276,7 @@ def config_remove_band(filter_number, yes):
     Steps shared with other bands are kept; result files on disk too.
     """
     from ..core.actions import band_steps, remove_frequency_band
-    from ..core.db import connect
-    db = connect()
+    db = project_db()
     try:
         steps = band_steps(db, filter_number)
         if not steps:
@@ -1416,10 +1317,9 @@ def config_explain(ctx, name):
 
     NAME is a parameter name (maxlag) or category.name (mwcs.freqmin).
     """
-    from ..core.db import connect
     from ..core.checks import check_project
     from ..web import meta
-    db = connect()
+    db = project_db()
     try:
         cat = None
         if "." in name:
@@ -1465,10 +1365,9 @@ def config_explain(ctx, name):
 @config.command(name='links')
 def config_links():
     """List the workflow links and the lineages they are limited to."""
-    from ..core.db import connect
     from ..core.workflow import get_link_scopes
     from ..msnoise_table_def import WorkflowLink, WorkflowStep
-    db = connect()
+    db = project_db()
     names = {s.step_id: s.step_name for s in db.query(WorkflowStep).all()}
     scopes = get_link_scopes(db)
     for l in sorted(db.query(WorkflowLink).all(),
@@ -1477,7 +1376,6 @@ def config_links():
         via = scopes.get((a, b))
         click.echo(f"{a:>20s} → {b:<20s}" + (f" only after {' or '.join(sorted(via))}"
                                                 if via else ""))
-    db.close()
 
 
 @config.command(name='link')
@@ -1500,9 +1398,8 @@ def config_link(from_step, to_step, via, all_lineages, prune_only):
       msnoise config link mwcs_1 mwcs_dtt_2 --via stack_2
     Jobs already created on excluded lineages are deleted (files are kept).
     """
-    from ..core.db import connect
     from ..core.workflow import set_link_scope, prune_disallowed_jobs
-    db = connect()
+    db = project_db()
     try:
         if prune_only:
             n = prune_disallowed_jobs(db)
@@ -1534,8 +1431,7 @@ def config_check(ctx, as_json, show_info):
     data sources. Exit code 1 when errors are found.
     """
     from ..core.checks import check_project
-    from ..core.db import connect
-    db = connect()
+    db = project_db()
     try:
         issues = check_project(db)
     finally:
@@ -1583,7 +1479,6 @@ def config_set(ctx, key, value):
       msnoise config set refstack.ref_begin -5D   (rolling, time span)
     """
     from ..core.config import parse_config_key, set_config_value
-    from ..core.db import connect
 
     try:
         category, set_number, name = parse_config_key(key)
@@ -1592,7 +1487,7 @@ def config_set(ctx, key, value):
         ctx.exit(1)
         return
 
-    db = connect()
+    db = project_db()
     try:
         _prev = db.query(Config.value).filter(
             Config.category == category, Config.set_number == set_number,
@@ -1685,7 +1580,6 @@ def config_get(ctx, key):
       msnoise config get mwcs.2.mwcs_wlen
     """
     from ..core.config import parse_config_key
-    from ..core.db import connect
 
     try:
         category, set_number, name = parse_config_key(key)
@@ -1694,7 +1588,7 @@ def config_get(ctx, key):
         ctx.exit(1)
         return
 
-    db = connect()
+    db = project_db()
     try:
         row = (db.query(Config)
                .filter(Config.name == name)
@@ -1732,7 +1626,6 @@ def config_list(ctx, filter_key):
     current values of their set (e.g. pws_power with stack_method=linear)
     say so.
     """
-    from ..core.db import connect
     from ..core.param_docs import unused_params
 
     # Parse the optional filter
@@ -1749,7 +1642,7 @@ def config_list(ctx, filter_key):
                 ctx.exit(1)
                 return
 
-    db = connect()
+    db = project_db()
     try:
         q = db.query(Config).order_by(
             Config.category, Config.set_number, Config.name)
@@ -1810,7 +1703,6 @@ def config_reset(ctx, key):
       msnoise config reset mwcs.2.mwcs_wlen
     """
     from ..core.config import parse_config_key, update_config
-    from ..core.db import connect
 
     try:
         category, set_number, name = parse_config_key(key)
@@ -1819,7 +1711,7 @@ def config_reset(ctx, key):
         ctx.exit(1)
         return
 
-    db = connect()
+    db = project_db()
     try:
         row = (db.query(Config)
                .filter(Config.name == name)
@@ -1865,7 +1757,6 @@ def create_set(ctx, set_name, wire):
       msnoise config set stack.2.mov_stack "(('2D','1D'))"
     """
     from ..core.config import create_config_set
-    from ..core.db import connect
 
     if set_name == "global":
         raise click.ClickException("a project has one global set (global_1).")
@@ -1874,7 +1765,7 @@ def create_set(ctx, set_name, wire):
             "a new frequency band needs its own filter, MWCS band and the steps "
             "after them: use 'msnoise config add-band FMIN FMAX' (or "
             "'create-set filter --no-wire' to only create the parameter set).")
-    db = connect()
+    db = project_db()
     try:
         set_number = create_config_set(db, set_name)
         if set_number is None:
@@ -1917,7 +1808,7 @@ def delete_set(set_name, set_number, confirm, cascade):
     The global set cannot be deleted. A set used by a workflow step is only
     deleted with --cascade (which removes that step, its links and jobs).
     """
-    session = connect()
+    session = project_db()
 
     try:
         # Show details of what will be deleted
@@ -1955,7 +1846,7 @@ def delete_set(set_name, set_number, confirm, cascade):
 @click.option('--category', '-c', help='Filter by category name')
 def list_sets(category):
     """List all configuration sets."""
-    session = connect()
+    session = project_db()
 
     try:
         sets = list_config_sets(session, category)
@@ -2006,7 +1897,7 @@ def copy_set(old_set_name, old_set_number, new_set_name, new_set_number, no_wire
         raise click.ClickException(
             "a config set can only be copied within its own category "
             "(parameters differ between categories).")
-    session = connect()
+    session = project_db()
     try:
         exists = session.query(Config).filter(
             Config.category == new_set_name,
@@ -2053,10 +1944,9 @@ def create_all_sets(force, dry_run):
     """Create a config set (and its workflow step) for every category that
     has none (all categories with --force)."""
     from ..core.config import create_config_set
-    from ..core.db import connect
     from ..core.workflow import add_step_like
     from ..msnoise_table_def import Config
-    db = connect()
+    db = project_db()
     try:
         have = {c for (c,) in db.query(Config.category).distinct()}
         todo = [c for c in _DEFAULT_CATEGORIES if force or c not in have]
@@ -2083,12 +1973,10 @@ def create_all_sets(force, dry_run):
 @click.pass_context
 def list_workflow_steps(ctx):
     """List all workflow steps"""
-    from ..core.db import connect
     from ..core.workflow import get_workflow_steps
 
-    session = connect()
+    session = project_db()
     steps = get_workflow_steps(session)
-    session.close()
 
     if not steps:
         click.echo('No workflow steps found.')
@@ -2107,10 +1995,9 @@ def list_workflow_steps(ctx):
 @click.pass_context
 def show_workflow_graph(ctx):
     """Show the workflow graph (steps, links, scopes)"""
-    from ..core.db import connect
     from ..core.workflow import get_workflow_graph
 
-    session = connect()
+    session = project_db()
     graph = get_workflow_graph(session)
 
     names = {n["id"]: n["name"] for n in graph['nodes']}
@@ -2156,7 +2043,6 @@ def show_workflow_graph(ctx):
     for n in graph['nodes']:
         if n["id"] not in has_parent:
             _walk(n["id"], 0)
-    session.close()
 
 @config.command()
 @click.option('--verbose', '-v', is_flag=True, help='Show detailed output')
@@ -2171,10 +2057,9 @@ def create_workflow_links(verbose, all_to_all):
     band use 'msnoise config add-band'; to limit a link to some lineages
     use 'msnoise config link'.
     """
-    from ..core.db import connect
     from ..core.workflow import create_workflow_links_from_steps
     from ..msnoise_table_def import WorkflowStep, WorkflowLink
-    db = connect()
+    db = project_db()
     try:
         if all_to_all:
             ids = None
@@ -2228,21 +2113,19 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes):
     of the other times. --clear deletes the results of the reset steps
     first.
     """
-    from ..core.db import connect, read_db_inifile
+    from ..core.db import read_db_inifile
     from ..core.workflow import reset_jobs
     dbini = read_db_inifile()
     prefix = (dbini.prefix + '_') if dbini.prefix != '' else ''
-    session = connect()
+    session = project_db()
     if jobtype.upper() == "DA":
         n = session.execute(text("UPDATE {0}data_availability SET flag='M'"
                                  .format(prefix))).rowcount
         session.commit()
-        session.close()
         click.echo(f"{n} data availability row(s) marked Modified: "
                    f"'msnoise new-jobs' re-queues their days.")
         return
     if clear and (not alljobs or rule):
-        session.close()
         raise click.UsageError("--clear needs -a and no --rule: it deletes all "
                                "the results of the steps.")
     counts = {}
@@ -2278,7 +2161,6 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes):
                 click.echo("Results kept (jobs are reset).")
         else:
             click.echo("No results to delete.")
-    session.close()
     total = sum(counts.values())
     for name in reset_steps:
         n = counts.get(name, 0)
@@ -2305,7 +2187,7 @@ def populate(ctx, fromda):
     with known archive structures, or with a custom code provided by the user.
     """
     loglevel = ctx.obj['MSNOISE_verbosity']
-    db = connect()
+    db = project_db()
     if fromda:
         logger.info("Populating the Station table")
         logger.info("Overriding workflow...")
@@ -2538,17 +2420,15 @@ def cc_rotate(ctx, preprocessid, ccid, filterid, stackid, force):
     cc.components_to_compute (and components_to_compute_single_station for
     SC/AC pairs).
     """
-    from ..core.db import connect
     from ..msnoise_table_def import WorkflowLink, WorkflowStep
     from ..s04_rotate import main
-    db = connect()
+    db = project_db()
     steps = {s.step_id: s for s in db.query(WorkflowStep)}
     branches = sorted(
         (steps[l.from_step_id].set_number, steps[l.to_step_id].set_number)
         for l in db.query(WorkflowLink)
         if steps[l.from_step_id].category == "filter"
         and steps[l.to_step_id].category == "stack")
-    db.close()
     todo = [(f, m) for f, m in branches
             if (filterid is None or f == filterid) and (stackid is None or m == stackid)]
     if not todo:
@@ -3145,7 +3025,7 @@ def plugin():
     pass
 
 try:
-    db = connect()
+    db = connect()   # at import: no click context yet
     plugins = get_config(db, "plugins")
     db.close()
 except DBConfigNotFoundError:
@@ -3250,10 +3130,9 @@ def utils_export_params(ctx, lineage, output):
         msnoise utils export-params -l preprocess_1/cc_1/filter_1/stack_1
     """
     from ..core.config import get_params, get_merged_params_for_lineage
-    from ..core.db import connect
     from ..core.workflow import lineage_str_to_steps
 
-    db = connect()
+    db = project_db()
     orig_params = get_params(db)
     lin_str = lineage
 
@@ -3263,7 +3142,6 @@ def utils_export_params(ctx, lineage, output):
     out_path = output or f"params_{lin_str.replace('/', '_')}.yaml"
     params.to_yaml(out_path)
     click.echo(f"Exported params for lineage '{lin_str}' -> {out_path}")
-    db.close()
 
 
 
@@ -3295,11 +3173,10 @@ def utils_export_dvv(ctx, lineage, pair_type, components, mov_stack, output):
             -l preprocess_1/cc_1/filter_1/stack_1/refstack_1/stretching_1/stretching_dvv_1 \\
             --components ZZ --output /data/release/
     """
-    from ..core.db import connect
     from ..core.workflow import lineage_str_to_steps
     from ..results import MSNoiseResult
 
-    db = connect()
+    db = project_db()
     lin_str = lineage
 
     steps      = lineage_str_to_steps(db, lin_str, sep="/", strict=False)
@@ -3335,7 +3212,6 @@ def utils_export_dvv(ctx, lineage, pair_type, components, mov_stack, output):
     )
     for fpath in written:
         click.echo(f"Written: {fpath}")
-    db.close()
 
 
 
@@ -3362,7 +3238,6 @@ def utils_create_jobs(category, date, date_range, set_number):
         msnoise utils create-jobs psd --date-range 2026-01-01 2026-03-28
     """
     import datetime
-    from ..core.db import connect
     from ..core.workflow import create_day_jobs
 
     if bool(date) == bool(any(date_range)):
@@ -3373,7 +3248,7 @@ def utils_create_jobs(category, date, date_range, set_number):
         d0, d1 = (datetime.date.fromisoformat(d) for d in date_range)
         dates = [(d0 + datetime.timedelta(days=i)).isoformat()
                  for i in range((d1 - d0).days + 1)]
-    db = connect()
+    db = project_db()
     try:
         created, skipped = create_day_jobs(db, category, dates, set_number)
     except ValueError as e:
@@ -3423,7 +3298,6 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
       msnoise utils import-stationxml big.xml -s "BE.UCC,BE.M*" -c "HH?"
       msnoise utils import-stationxml big.xml --only-existing
     """
-    from ..core.db import connect
     from ..core.stations import import_stationxml
 
     import glob as _glob
@@ -3436,7 +3310,7 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
             expanded.extend(found)
         else:
             expanded.append(src)
-    db = connect()
+    db = project_db()
     n_fail = tot_c = tot_u = 0
     try:
         for source in expanded:
@@ -3524,10 +3398,9 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         threads = (ctx.obj or {}).get("MSNOISE_threads", 1) or 1
     import subprocess
     import datetime as _dt
-    from ..core.db import connect
     from ..core.workflow import run_workflow_plan, get_params
 
-    session = connect()
+    session = project_db()
 
     if not no_check:
         from ..core.checks import check_project
@@ -3543,7 +3416,6 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         if _err:
             click.echo(f"\n{len(_err)} error(s): fix them, or run with "
                        f"--no-check.", err=True)
-            session.close()
             ctx.exit(1)
             return
 
@@ -3566,15 +3438,13 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
             chunk_size=chunk_size,
         )
     except ValueError as e:
-        session.close()
         raise click.BadParameter(str(e))
-    session.close()
 
     if not plan:
         raise click.ClickException(
-            "No runnable steps found in the active workflow. Create the "
-            "default ones with 'msnoise config create-all-sets', or start a "
-            "project with 'msnoise db init -y' / '--from-yaml'.")
+            "No runnable steps found in the active workflow. Start a project "
+            "with 'msnoise db init -y' or '--from-yaml', or add steps with "
+            "'msnoise config create-set'.")
 
     def _flag_count(category, flag):
         """Number of jobs with *flag* in the steps of *category*."""
@@ -3591,16 +3461,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
 
     def _failed_jobs(category):
         """Number of Failed jobs of the steps of *category*."""
-        from ..msnoise_table_def import Job, WorkflowStep
-        from sqlalchemy import func
-        db_ = connect()
-        try:
-            return (db_.query(func.count(Job.ref))
-                    .join(WorkflowStep, Job.step_id == WorkflowStep.step_id)
-                    .filter(WorkflowStep.category == category,
-                            Job.flag == "F").scalar() or 0)
-        finally:
-            db_.close()
+        return _flag_count(category, "F")
 
     # Build the command list for each step
     # Each entry: (display_label, [full argv list], hpc_after bool)
@@ -3696,7 +3557,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         _logfile = _progress.log_path("run_workflow")
         _logfh = open(_logfile, "a", buffering=1, encoding="utf-8")
         _tail = _progress.LogTail(_logfile)
-        _db = connect()
+        _db = project_db()
         try:
             _base = _progress.snapshot(_db)
         finally:
@@ -3816,7 +3677,6 @@ def utils_watch(interval, steps):
     by hand, or on other machines sharing the database. Ctrl-C to stop
     watching (the workers go on).
     """
-    from ..core.db import connect
     from ..core.progress import follow
     try:
         follow(connect, categories=list(steps) or None, interval=interval)
@@ -3855,13 +3715,12 @@ def utils_download(ctx, sds_path, startdate, enddate):
         msnoise utils download --sds-path /data/SDS
         msnoise utils download --startdate 2013-06-01 --enddate 2013-06-30
     """
-    from ..core.db import connect
     from ..msnoise_table_def import declare_tables
     from ..core.fdsn import is_remote_source, mass_download
     from ..core.stations import add_data_source
     from pathlib import Path
 
-    db      = connect()
+    db      = project_db()
     _schema = declare_tables()
     sds_root = mass_download(db, _schema,
                              sds_root=Path(sds_path) if sds_path else None,
@@ -3890,7 +3749,6 @@ def utils_download(ctx, sds_path, startdate, enddate):
         db.commit()
         click.echo(f"{len(moved)} station(s) now read from {ds.name!r}. "
                    f"Next: msnoise scan-archive --init")
-    db.close()
 
 
 # msnoise project  — project archive commands (no DB required)
