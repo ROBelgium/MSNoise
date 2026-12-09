@@ -296,7 +296,7 @@ def main(loglevel="INFO"):
         logger.debug(f"WCT params: freqmin={freqmin} freqmax={freqmax} "
                     f"ns={ns} octave nt={nt} vpo={vpo}")
 
-        # ── Fused mode: resolve all downstream wavelet_dtt configs ───────────
+        # Fused mode: resolve all downstream wavelet_dtt configs
         compute_dtt_inline = bool(getattr(params.wavelet, "wct_compute_dtt", True))
         dtt_configs = []  # list of (dtt_step, dtt_params) for all wavelet_dtt_N
         # flow: Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets
@@ -454,7 +454,7 @@ def main(loglevel="INFO"):
                         logger.error(f"FILE DOES NOT EXIST: {fp}, skipping")
                     continue
 
-                # ── Time filtering ───────────────────────────────────────
+                # Time filtering
                 # rolling reference from the FULL series (independent of the
                 # job batching), then keep the days of this batch
                 data = data.dropna("times", how="all")
@@ -557,7 +557,7 @@ def main(loglevel="INFO"):
 
                 # flow: ? fused mode?
                 if compute_dtt_inline and dtt_configs:
-                    # ── Fused mode: save one WCT-DTT file per wavelet_dtt config ──
+                    # Fused mode: save one WCT-DTT file per wavelet_dtt config
                     # flow: Write DTT, ERR, COH of each wavelet_dtt set
                     for dtt_step, _dtt_params, dtt_lineage in dtt_configs:
                         sname = dtt_step.step_name
@@ -594,7 +594,7 @@ def main(loglevel="INFO"):
                             failed = True
                 else:
                     # flow: Write WXamp, Wcoh, WXdt
-                    # ── Standard mode: store full WCT arrays ─────────────────────
+                    # Standard mode: store full WCT arrays
                     try:
                         wct_ds = xr.Dataset({
                             "WXamp": xr.DataArray(

@@ -85,9 +85,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-# ---------------------------------------------------------------------------
 # Exceptions
-# ---------------------------------------------------------------------------
 
 class LevelNotAvailable(KeyError):
     """Raised when a requested bundle level is absent from ``bundle_pointer.yaml``."""
@@ -98,9 +96,7 @@ class AmbiguousProject(ValueError):
     was supplied to :meth:`MRPPaper.get_project`."""
 
 
-# ---------------------------------------------------------------------------
 # Registry URL
-# ---------------------------------------------------------------------------
 
 _REGISTRY_BASE = (
     "https://raw.githubusercontent.com/ROBelgium/"
@@ -109,9 +105,7 @@ _REGISTRY_BASE = (
 _REGISTRY_URL = f"{_REGISTRY_BASE}/registry.yaml"
 
 
-# ---------------------------------------------------------------------------
 # MRP
-# ---------------------------------------------------------------------------
 
 class MRP:
     """Client for the MSNoise Reproducible Papers registry.
@@ -140,9 +134,9 @@ class MRP:
 
         self._registry: dict = self._fetch_registry(force_refresh)
 
-    # ------------------------------------------------------------------ #
-    # Registry                                                             #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Registry
+    # ------------------------------------------------------------------
 
     def _fetch_registry(self, force_refresh: bool) -> dict:
         """Download (or load from cache) ``registry.yaml``."""
@@ -192,9 +186,9 @@ class MRP:
     def _papers(self) -> list[dict]:
         return self._registry.get("papers", [])
 
-    # ------------------------------------------------------------------ #
-    # Public API                                                           #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
 
     def list_papers(self) -> None:
         """Pretty-print a table of available papers."""
@@ -294,9 +288,7 @@ class MRP:
         print(f"Freed {mb:.1f} MB")
 
 
-# ---------------------------------------------------------------------------
 # MRPPaper
-# ---------------------------------------------------------------------------
 
 class MRPPaper:
     """Represents a single paper in the MRP registry.
@@ -319,9 +311,9 @@ class MRPPaper:
         with open(path, encoding="utf-8") as fh:
             return yaml.safe_load(fh)
 
-    # ------------------------------------------------------------------ #
-    # Properties                                                           #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Properties
+    # ------------------------------------------------------------------
 
     @property
     def project_yaml(self) -> dict:
@@ -354,9 +346,9 @@ class MRPPaper:
             result[key] = str(f)
         return result
 
-    # ------------------------------------------------------------------ #
-    # Methods                                                              #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Methods
+    # ------------------------------------------------------------------
 
     def info(self) -> None:
         """Print metadata for this paper."""

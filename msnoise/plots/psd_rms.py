@@ -75,20 +75,15 @@ __all__ = [
     "clock24_plot_commons",
 ]
 
-# ---------------------------------------------------------------------------
 # Constants
-# ---------------------------------------------------------------------------
 
 _DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 _WRAPPER = textwrap.TextWrapper(width=15, break_long_words=False)
 
 
-# ---------------------------------------------------------------------------
 
 
-# ---------------------------------------------------------------------------
 # Day / Night window
-# ---------------------------------------------------------------------------
 
 @dataclass
 class DayNightWindow:
@@ -219,9 +214,7 @@ class DayNightWindow:
 #: Default window: 07:00-19:00 daytime (mid-latitude urban stations)
 DEFAULT_DAY_NIGHT = DayNightWindow()
 
-# ---------------------------------------------------------------------------
 # Public helper functions (importable for custom notebooks)
-# ---------------------------------------------------------------------------
 
 def localize_tz_and_reindex(
     df: pd.DataFrame,
@@ -318,9 +311,7 @@ def clock24_plot_commons(ax, unit: str = "nm") -> None:
     plt.grid(True)
 
 
-# ---------------------------------------------------------------------------
 # Private drawing helpers
-# ---------------------------------------------------------------------------
 
 def _draw_timeseries_annotations(ax, annotations: dict) -> None:
     """Draw vertical lines + legend entries for event annotations."""
@@ -381,9 +372,7 @@ def _clockpanel(
     ax.set_rmin(0)
 
 
-# ---------------------------------------------------------------------------
 # Data loading
-# ---------------------------------------------------------------------------
 
 
 def _rms_ds_to_df(ds):
@@ -430,9 +419,7 @@ def load_rms(
     return {sid: _rms_ds_to_df(ds) for sid, ds in raw.items() if ds is not None}
 
 
-# ---------------------------------------------------------------------------
 # Plot functions
-# ---------------------------------------------------------------------------
 
 def plot_timeseries(
     data: dict[str, pd.DataFrame],
@@ -790,9 +777,7 @@ def plot_dailyplot(
     return fig
 
 
-# ---------------------------------------------------------------------------
 # Unified entry point (CLI + script)
-# ---------------------------------------------------------------------------
 
 def main(
     seed_ids: list[str],

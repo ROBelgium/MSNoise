@@ -57,7 +57,7 @@ class Issue:
                 "params": list(self.params)}
 
 
-# ── helpers ──────────────────────────────────────────────────────────────
+# helpers
 
 def _f(layer, name, default=None):
     try:
@@ -136,7 +136,7 @@ def _band_issue(code, inner, outer, inner_lbl, outer_lbl, steps, params,
     return []
 
 
-# ── lineage rules: each takes (params, names, ctx) ───────────────────────
+# lineage rules: each takes (params, names, ctx)
 
 def _rule_sampling(p, names, ctx):
     out = []
@@ -1097,7 +1097,7 @@ LINEAGE_RULES = [
 ]
 
 
-# ── project-level rules ──────────────────────────────────────────────────
+# project-level rules
 
 def _project_rules(session, gparams, ctx):
     from ..msnoise_table_def import (DataSource, Station, WorkflowStep,

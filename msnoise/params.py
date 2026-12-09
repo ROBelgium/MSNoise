@@ -40,9 +40,9 @@ class MSNoiseParams:
     there is no flat merged view and no silent key collision.
     """
 
-    # ------------------------------------------------------------------ #
-    # Construction                                                         #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Construction
+    # ------------------------------------------------------------------
 
     def __init__(self) -> None:
         # Ordered from global (outermost) to current step (innermost).
@@ -61,9 +61,9 @@ class MSNoiseParams:
     def _set_lineage_names(self, names: list[str]) -> None:
         object.__setattr__(self, "_lineage_names", list(names))
 
-    # ------------------------------------------------------------------ #
-    # Category access                                                      #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Category access
+    # ------------------------------------------------------------------
 
     def __getattr__(self, name: str):
         """``params.<category>`` returns the AttribDict for that layer.
@@ -100,9 +100,9 @@ class MSNoiseParams:
             f"Available: {list(layers)}"
         )
 
-    # ------------------------------------------------------------------ #
-    # Convenience properties                                               #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Convenience properties
+    # ------------------------------------------------------------------
 
     @property
     def lineage_names(self) -> list[str]:
@@ -140,9 +140,9 @@ class MSNoiseParams:
         """Ordered list of all category names in this params object."""
         return list(object.__getattribute__(self, "_layers"))
 
-    # ------------------------------------------------------------------ #
-    # Inspection / serialisation helpers                                   #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Inspection / serialisation helpers
+    # ------------------------------------------------------------------
 
     def as_flat_dict(self) -> dict:
         """Return a flat merged dict (innermost layer wins on collision).
@@ -249,9 +249,9 @@ class MSNoiseParams:
         )
 
 
-# ------------------------------------------------------------------ #
-# Internal helpers                                                     #
-# ------------------------------------------------------------------ #
+# ------------------------------------------------------------------
+# Internal helpers
+# ------------------------------------------------------------------
 
 def _attribdict_to_plain(ad) -> dict:
     """Convert an AttribDict to a plain Python dict for YAML serialisation."""

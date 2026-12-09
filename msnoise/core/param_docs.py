@@ -71,7 +71,7 @@ def plain(text):
     return re.sub(r"`+([^`]+)`+", r"\1", text).strip()
 
 
-# ── dependencies ────────────────────────────────────────────────────────────
+# dependencies
 
 _COND = re.compile(r"^(!?)\s*([A-Za-z_]\w*)\s*(!=|=|<|>)\s*(.*)$")
 

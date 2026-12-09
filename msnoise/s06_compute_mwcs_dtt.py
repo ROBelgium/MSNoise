@@ -375,7 +375,7 @@ def main(loglevel="INFO"):
                         logger.error("FILE DOES NOT EXIST: %s, skipping" % fullpath)
                     continue
 
-                # ── Time filtering ───────────────────────────────────────
+                # Time filtering
                 mask = labels_for_days(ds.coords["times"].values, days, mov_stack)
                 ds = ds.isel(times=mask)
                 # rows without a measurement are kept (NaN): the dv/v
@@ -383,7 +383,7 @@ def main(loglevel="INFO"):
                 if ds.sizes["times"] == 0:
                     continue
 
-                # ── Extract per-key arrays: shape (times, taxis) ─────────
+                # Extract per-key arrays: shape (times, taxis)
                 da = ds["MWCS"]  # dims: (times, taxis, keys)
                 M    = da.sel(keys="M").values.copy()     # (times, taxis)
                 EM   = da.sel(keys="EM").values.copy()
@@ -393,7 +393,7 @@ def main(loglevel="INFO"):
                 phase = mwcs_phase_from_dataset(ds)
                 ds.close()  # release lazy file handle — all needed data is now in numpy
 
-                # ── Lag window + weighted regressions (core kernel) ──────
+                # Lag window + weighted regressions (core kernel)
                 # flow: Lag window: dtt_minlag (after the direct wave if dtt_lag = dynamic), width dtt_width
                 start = coda_lag_start(params.mwcs_dtt.dtt_lag,
                                        params.mwcs_dtt.dtt_minlag,
@@ -439,7 +439,7 @@ def main(loglevel="INFO"):
                     continue
                 del M, EM, MCOH, fit
 
-                # ── Build output Dataset ─────────────────────────────────
+                # Build output Dataset
                 out_times = np.array(out_times)
                 ds_out = xr.Dataset(
                     {

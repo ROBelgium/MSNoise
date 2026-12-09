@@ -170,7 +170,7 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
         return _filter_allows_pair(session, _filter_allowed_cache,
                                    lineage_step_names, is_auto)
 
-    # --- Pre-resolve all stack lineage strings and lineage_ids ----------------
+    # Pre-resolve all stack lineage strings and lineage_ids
     # Build: cc_lineage_prefix -> list of (lineage_to_stack, stack_step, lineage_id)
     # This is O(stack_steps * stack_paths) — tiny, done once.
     _cc_prefix_to_targets: dict = {}  # cc_lineage_str -> list[(lin_to_stack, stack_step, lid, priority)]
@@ -203,7 +203,7 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
 
     logger.debug(f"[--after cc] resolved {len(_cc_prefix_to_targets)} distinct CC→STACK lineage mappings")
 
-    # --- Build the full desired set of (step_id, day, pair, lineage_id) -------
+    # Build the full desired set of (step_id, day, pair, lineage_id)
     # desired: dict keyed by (step_id, day, pair, lineage_id) ->
     #          (lineage_to_stack, stack_step, priority)
     desired: dict = {}
@@ -281,7 +281,7 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
             if k2 in desired and t > cc_time.get(k2, t):
                 cc_time[k2] = t
 
-    # --- Find already-existing STACK jobs for these step_ids ------------------
+    # Find already-existing STACK jobs for these step_ids
     stack_step_ids = list({k[0] for k in desired})
 
     # Only load existing rows for the days we intend to insert — O(desired)
@@ -300,7 +300,7 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
         existing_map[(r.step_id, r.day, r.pair, r.lineage_id)] = (r.ref, r.flag,
                                                                    _naive(r.lastmod))
 
-    # --- Split desired into insert / bump / skip ------------------------------
+    # Split desired into insert / bump / skip
     to_insert = []
     to_bump_refs = []
 
@@ -1301,7 +1301,6 @@ def create_cc_jobs_from_preprocess(session, days=None):
     Job = _Job
     WorkflowStep = _WorkflowStep
 
-    logger.debug('Creating CC jobs from completed preprocess jobs')
 
     # Get all preprocess steps
     preprocess_steps = session.query(WorkflowStep) \
@@ -1315,7 +1314,6 @@ def create_cc_jobs_from_preprocess(session, days=None):
     now = datetime.datetime.now(datetime.timezone.utc)
 
     for preprocess_step in preprocess_steps:
-        logger.debug(f'Processing preprocess step: {preprocess_step.step_name}')
 
         # Get CC steps that follow this preprocess step
         cc_successor_steps = get_step_successors(session, preprocess_step.step_id)
@@ -1348,7 +1346,6 @@ def create_cc_jobs_from_preprocess(session, days=None):
 
         # Create CC jobs for each CC step
         for cc_step in cc_steps:
-            logger.debug(f'Creating jobs for CC step: {cc_step.step_name}')
 
             # Get CC step configuration
             cc_config = get_config_set_details(session, cc_step.category,
@@ -1598,7 +1595,6 @@ def main(init=False, nocc=False, after=False):
         logger.info(f"HPC propagation from category \"{source_category}\" created {created} job(s)")
         return
 
-    logger.debug("Checking plugins' entry points")
     plugins = get_config(db, "plugins", category='global', set_number=1)
     extra_jobtypes_scan_archive = []
     extra_jobtypes_new_files = ["PSD"]
@@ -1622,9 +1618,6 @@ def main(init=False, nocc=False, after=False):
 
     logger.info('Entry steps (jobs from the data): '
                 + (', '.join(s.step_name for s in preprocess_steps) or 'none'))
-    for step in preprocess_steps:
-        logger.debug(f'  - {step.step_name} (ID: {step.step_id})')
-
     logger.info('Scanning New/Modified files')
     stations_to_analyse = []
     error = False
@@ -1723,7 +1716,6 @@ def main(init=False, nocc=False, after=False):
     if not nocc:
         _params = get_params(db)
         if _params.global_.hpc:
-            logger.debug('Creating CC jobs from completed preprocess jobs')
             # flow: Create the cc jobs from the Done preprocess jobs
             cc_jobs, cc_count = create_cc_jobs_from_preprocess(db)
             if cc_jobs:
@@ -1740,7 +1732,5 @@ def main(init=False, nocc=False, after=False):
                                             commit=False)
                 db.commit()
                 logger.info(f"Created {cc_count} CC jobs")
-        else:
-            logger.debug('hpc=False: preprocess→cc propagation handled by propagate_downstream()')
 
     return count

@@ -123,7 +123,7 @@ WorkflowLink = _schema.WorkflowLink
 WorkflowLinkScope = _schema.WorkflowLinkScope
 Config       = _schema.Config
 
-# ── Built-in workflow topology ────────────────────────────────────────────────
+# Built-in workflow topology
 # Defines the directed adjacency of workflow categories. Plugin packages can
 # extend this via the ``msnoise.plugins.workflow_chains`` entry point group.
 # Each callable registered there must return a dict with the same schema:
@@ -232,7 +232,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
         "abbrev": "wdvv", "display_name": "WCT dv/v Aggregate", "level": 7,
         "cli": ["cc", "dtt", "dvv", "compute-wavelet-dtt-dvv"],
     },
-    # ── PSD branch (also level=1: child of global, sibling of preprocess) ──
+    # PSD branch (also level=1: child of global, sibling of preprocess)
     "psd": {
         "next_steps": ["psd_rms"],
         "is_entry_point": False, "is_terminal": False,
@@ -375,19 +375,19 @@ def run_workflow_plan(
     """
     from sqlalchemy import func as _func
 
-    # -- Resolve HPC flag -----------------------------------------------------
+    # Resolve HPC flag
     if hpc is None:
         params = get_params(session)
         hpc = bool(getattr(getattr(params, "global_", None), "hpc", False))
 
-    # -- Load active steps and links ------------------------------------------
+    # Load active steps and links
     all_steps = get_workflow_steps(session)
     all_links = get_workflow_links(session)
 
     if not all_steps:
         return []
 
-    # -- Topological sort at CATEGORY level -----------------------------------
+    # Topological sort at CATEGORY level
     # Build category adjacency from active links.
     step_to_cat = {s.step_id: s.category for s in all_steps}
     cat_deps: dict = {}   # category -> set of predecessor categories
@@ -424,7 +424,7 @@ def run_workflow_plan(
                     queue.append(other)
                     queue.sort(key=_order_key)
 
-    # -- Filter: skip pass-throughs and no-command categories -----------------
+    # Filter: skip pass-throughs and no-command categories
     PASSTHROUGH = frozenset({"filter", "global"})
     runnable_order = [
         cat for cat in topo_order
@@ -432,7 +432,7 @@ def run_workflow_plan(
         and get_category_cli_command(cat) is not None
     ]
 
-    # -- Apply --from / --until ------------------------------------------------
+    # Apply --from / --until
     def _check(cat, opt):
         if cat is None:
             return None
@@ -472,7 +472,7 @@ def run_workflow_plan(
                          f"come after {from_category} in the workflow.")
     runnable_order = [c for c in runnable_order if c in keep]
 
-    # -- Build per-category step lists and job counts -------------------------
+    # Build per-category step lists and job counts
     schema = _declare_tables()
     Job = schema.Job
 
@@ -1069,7 +1069,7 @@ def add_step_like(session, category, set_number, like=None):
     return name, n
 
 
-# ── lineage-scoped links ─────────────────────────────────────────────────
+# lineage-scoped links
 
 def get_link_scopes(session):
     """``{(from_step_name, to_step_name): {scope step names}}`` for every
@@ -1403,7 +1403,7 @@ def propagate_downstream(session, batch: dict) -> int:
     category        = completed_step.category
     total           = 0
 
-    # ── Special transitions: delegate to existing propagate_* functions ──────
+    # Special transitions: delegate to existing propagate_* functions
     # These functions are already correct, tested, and handle all the edge cases
     # (sentinel jobs, fan-outs, day="REF" semantics, etc.).
 
@@ -1470,7 +1470,7 @@ def propagate_downstream(session, batch: dict) -> int:
         return propagate_psd_rms_jobs_from_psd_done(
             session, days=sorted(set(batch.get("days") or [])) or None)
 
-    # ── Generic pair-preserving transition ────────────────────────────────────
+    # Generic pair-preserving transition
     # For cc→filter(→stack), mwcs→dtt, wavelet→wct_dtt, etc.
     # The completed batch's (pair, day) tuples are used directly.
 
@@ -1842,7 +1842,7 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
     """
     from sqlalchemy import update as sa_update
 
-    # -- Resolve jobtype to a list of step objects ----------------------------
+    # Resolve jobtype to a list of step objects
     all_steps = get_workflow_steps(session)
     step_by_name = {s.step_name: s for s in all_steps}
     steps_by_cat = {}
@@ -1859,7 +1859,7 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
             f"Expected e.g. 'cc_1' (step) or 'cc' (category)."
         )
 
-    # -- Optionally expand to all downstream steps ----------------------------
+    # Optionally expand to all downstream steps
     if downstream:
         all_links = get_workflow_links(session)
         link_map: dict = {}
@@ -1883,7 +1883,7 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
     else:
         target_steps = seed_steps
 
-    # -- Reset flags ----------------------------------------------------------
+    # Reset flags
     flags = []
     if not alljobs:
         if reset_i:
@@ -1929,7 +1929,7 @@ def get_job_types(session, jobtype):
     return rows
 
 
-# ── Workflow-aware job API ──────────────────────────────────
+# Workflow-aware job API
 
 
 def get_next_job_for_step(
@@ -2083,7 +2083,6 @@ def get_workflow_job_counts(db, by_step=False):
 
     return result
 
-# ============================================================
 
 
 def get_filter_steps_for_cc_step(session, cc_step_id):
@@ -2292,7 +2291,6 @@ def resolve_lineage_params(session, lineage_names):
     steps = lineage_str_to_steps(session, lineage_str, sep="/", strict=False)
     return get_merged_params_for_lineage(session, orig_params, {}, steps)
 
-# ============================================================
 
 
 def get_next_lineage_batch(
@@ -2475,7 +2473,6 @@ def _walk_upstream_from_filter(session, filterid):
 
 
 
-# ============================================================
 
 
 def extend_days(days):
@@ -2860,6 +2857,6 @@ def filter_within_daterange(date, start_date, end_date):
     return start_date <= date <= end_date
 
 
-# ── CCF ─────────────────────────────────────────────────────
+# CCF
 
 

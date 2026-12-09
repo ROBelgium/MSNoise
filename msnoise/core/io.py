@@ -65,7 +65,7 @@ import xarray as xr
 
 logger = logging.getLogger("msnoise")
 
-# ── NetCDF encoding presets ───────────────────────────────────────────────────
+# NetCDF encoding presets
 #
 # All float data variables are stored as float32 with zlib level-4 compression.
 # float32 provides ~7 significant decimal digits — far exceeding measurement
@@ -91,8 +91,7 @@ def _f32_encoding(ds):
 
 
 
-# ============================================================
-# ── Core helpers ───────────────────────────────────────────
+# Core helpers
 
 
 def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
@@ -140,7 +139,7 @@ def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
                 pass
             # Fall through to the empty-template branch below
 
-    # ── Empty-template branch (file does not exist yet) ────────────────────
+    # Empty-template branch (file does not exist yet)
     # times is always empty (0 rows) — the template only carries coordinate
     # metadata.  np.zeros is used explicitly (not random) to make clear that
     # these values are never written to disk.
@@ -585,7 +584,7 @@ def ccf_common_times(root, lineage_names, station1, station2, components_list, d
 
 
 
-# ── MWCS ────────────────────────────────────────────────────
+# MWCS
 
 
 _MWCS_SCALARS = ("wl", "padd", "st", "df", "cfac")
@@ -661,7 +660,7 @@ def xr_get_mwcs(root, lineage, station1, station2, components, mov_stack):
     return _xr_create_or_open(fn, name="MWCS", lazy=True)
 
 
-# ── DTT ─────────────────────────────────────────────────────
+# DTT
 
 
 def xr_save_dtt(root, lineage, step_name, station1, station2, components, mov_stack, dataset):
@@ -690,7 +689,7 @@ def xr_get_dtt(root, lineage, station1, station2, components, mov_stack):
     return _xr_create_or_open(fn, taxis=[], name="DTT", lazy=True)
 
 
-# ── Stretching ──────────────────────────────────────────────
+# Stretching
 
 
 def xr_save_stretching(root, lineage, step_name, station1, station2,
@@ -725,7 +724,7 @@ def _xr_get_stretching(root, lineage, station1, station2, components, mov_stack)
     return _xr_create_or_open(fn, taxis=[], name="STR", lazy=True)
 
 
-# ── WCT ─────────────────────────────────────────────────────
+# WCT
 
 
 def xr_save_wct(root, lineage, step_name, station1, station2, components,
@@ -1147,7 +1146,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             wct_freqmax = float(_wd.wct_dtt_freqmax)
         wct_freq_agg = str(params.category_layer.dvv_freq_agg)
 
-    # ── 1. Collect per-pair 1-D time series ─────────────────────────────
+    # 1. Collect per-pair 1-D time series
     pair_dvv    = []   # list of (times_array, dv_array, err_array)
     pair_labels = []   # list of "sta1:sta2" strings
 
@@ -1243,7 +1242,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             f"in folder={dtt_lineage}"
         )
 
-    # ── 1b. Rolling reference: relative measurements → dv/v series ─────
+    # 1b. Rolling reference: relative measurements → dv/v series
     recon_mode, recon_desc = _reconstruct_mode(params)
     pair_rel = None
     # flow: ? rolling reference and dvv_reconstruct?
@@ -1286,7 +1285,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             rec.append((times, x, xe))
         pair_dvv = rec
 
-    # ── 2. Build (pairs × times) arrays on a common time axis ───────────
+    # 2. Build (pairs × times) arrays on a common time axis
     all_times_sorted = np.array(sorted({t for times, _, _ in pair_dvv
                                          for t in times}),
                                 dtype="datetime64[ns]")
@@ -1308,7 +1307,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
 
     dv_mat, err_mat = _to_mat(pair_dvv)
 
-    # ── 3. Compute statistics across pairs at each time step ─────────────
+    # 3. Compute statistics across pairs at each time step
     # n_pairs: count of non-NaN pairs per time step
     n_pairs = np.sum(~np.isnan(dv_mat), axis=0).astype(float)
 
@@ -1404,7 +1403,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
         data_vars["trimmed_mean"] = ("times", tmean)
         data_vars["trimmed_std"]  = ("times", tstd)
 
-    # ── 4. Build output Dataset ──────────────────────────────────────────
+    # 4. Build output Dataset
     ds_out = xr.Dataset(
         {k: xr.DataArray(v[1], dims=["times"],
                           coords={"times": all_times_sorted})
@@ -1420,7 +1419,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             "created":         str(np.datetime64("now")),
         }
     )
-    # ── 5. Build per-pair Dataset ───────────────────────────────────────
+    # 5. Build per-pair Dataset
     pair_coords = np.array(pair_labels, dtype=str)
     ds_pairs = xr.Dataset(
         {
@@ -1459,7 +1458,6 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             coords={"pair": pair_coords, "times": all_times_sorted})
     return ds_out, ds_pairs
 
-# ============================================================
 
 
 

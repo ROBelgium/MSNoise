@@ -79,7 +79,7 @@ def myCorr2(data, maxlag, energy, index, plot=False, nfft=None,
 
     folded_all = np.empty((n_pairs, out_len), dtype=np.float64)
 
-    # ── Tiled batch: chunk pairs to stay cache-friendly ─────────────────
+    # Tiled batch: chunk pairs to stay cache-friendly
     for start in range(0, n_pairs, _MYCORR2_CHUNK):
         end = min(start + _MYCORR2_CHUNK, n_pairs)
         s1  = sta1s[start:end]

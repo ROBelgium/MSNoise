@@ -502,7 +502,7 @@ def datasource_remove(name_or_id):
         db.close()
 
 
-# ── station ──────────────────────────────────────────────────────────────────
+# station
 # NET.STA patterns accept wildcards ('BE.*', '*.UCC'); matching is
 # case-insensitive. Only stations with used=Y are scanned and processed.
 
@@ -3593,7 +3593,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         finally:
             db_.close()
 
-    # ── Build the command list for each step ──────────────────────────────
+    # Build the command list for each step
     # Each entry: (display_label, [full argv list], hpc_after bool)
     import shutil
     _msnoise_bin = shutil.which("msnoise")
@@ -3617,7 +3617,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     def _hpc_argv(category):
         return msnoise_exe + ["new-jobs", "--after", category]
 
-    # ── Dry-run / export-script mode ─────────────────────────────────────
+    # Dry-run / export-script mode
     def _fmt_cmd(argv):
         """Human-readable command: replace the full msnoise path with 'msnoise'."""
         tokens = argv[1:]   # strip the msnoise binary path
@@ -3672,7 +3672,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                    "reset <step>.")
         return
 
-    # ── Execute ──────────────────────────────────────────────────────────
+    # Execute
     from ..core.workflow import get_workflow_chains
     _entry = {c for c, m in get_workflow_chains().items()
               if m.get("is_entry_point")} | {"psd"}
@@ -3780,7 +3780,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         _logfh.close()
         click.echo(f"log: {_logfile}")
 
-    # ── Summary ──────────────────────────────────────────────────────────
+    # Summary
     total_elapsed = time.time() - t_total_start
     n_ok   = sum(1 for _, s, _, _ in results if s == "ok")
     n_fail = sum(1 for _, s, _, _ in results if s == "fail")
@@ -3859,9 +3859,7 @@ def utils_download(ctx, sds_path, startdate, enddate):
                   enddate_override=enddate)
 
 
-# ---------------------------------------------------------------------------
 # msnoise project  — project archive commands (no DB required)
-# ---------------------------------------------------------------------------
 
 @cli.group(cls=OrderedGroup)
 def project():
