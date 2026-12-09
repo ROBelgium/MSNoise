@@ -347,44 +347,8 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">FDSNNoServiceException</span>                    Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[4]</span><span class="ansi-green-fg">, line 7</span>
-<span class="ansi-green-fg">      3</span>
-<span class="ansi-green-fg">      4</span> work = os.environ.get(<span class="ansi-yellow-fg">&#34;MSNOISE_NB_WORK&#34;</span>, os.path.join(tempfile.gettempdir(), <span class="ansi-yellow-fg">&#34;msnoise_nb_ridgecrest&#34;</span>))
-<span class="ansi-green-fg">      5</span> STATIONS = RIDGECREST
-<span class="ansi-green-fg">      6</span> DAYS = list(pd.date_range(<span class="ansi-yellow-fg">&#34;2019-06-27&#34;</span>, <span class="ansi-yellow-fg">&#34;2019-07-09&#34;</span>))
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">7</span> sds = fetch_ridgecrest(DAYS[<span class="ansi-green-fg">0</span>], DAYS[-<span class="ansi-green-fg">1</span>])   <span style="color: rgb(95,135,135)"># SCEDC, cached after the first run</span>
-<span class="ansi-green-fg">      8</span>
-<span class="ansi-green-fg">      9</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> obspy <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> read
-<span class="ansi-green-fg">     10</span> day_pre, day_post = DAYS[<span class="ansi-green-fg">3</span>], DAYS[-<span class="ansi-green-fg">2</span>]
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/demo/data.py:230</span>, in <span class="ansi-cyan-fg">fetch_ridgecrest</span><span class="ansi-blue-fg">(start, end, stations, channel, sds, client)</span>
-<span class="ansi-green-fg">    228</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> cl <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(0,135,0)">None</span>:
-<span class="ansi-green-fg">    229</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">from</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-blue-intense-fg ansi-bold">obspy</span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">clients</span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">fdsn</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-bold" style="color: rgb(0,135,0)">import</span> Client
-<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">230</span>     cl = <span class="ansi-black-fg ansi-yellow-bg">Client</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">client</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">120</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">    231</span> st = cl.get_waveforms(net, sta, <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">*</span><span class="ansi-yellow-fg">&#34;</span>, channel, u, u + <span class="ansi-green-fg">86400</span>)
-<span class="ansi-green-fg">    232</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> c <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> <span style="color: rgb(0,135,0)">sorted</span>({tr.stats.channel <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> tr <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> st}):
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/obspy/clients/fdsn/client.py:321</span>, in <span class="ansi-cyan-fg">Client.__init__</span><span class="ansi-blue-fg">(self, base_url, major_versions, user, password, user_agent, debug, timeout, service_mappings, force_redirect, eida_token, _discover_services, use_gzip)</span>
-<span class="ansi-green-fg">    318</span>     <span style="color: rgb(0,135,0)">print</span>(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">Request Headers: </span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span class="ansi-yellow-fg">&#34;</span> % <span style="color: rgb(0,135,0)">str</span>(<span style="color: rgb(0,135,0)">self</span>.request_headers))
-<span class="ansi-green-fg">    320</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> _discover_services:
-<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">321</span>     <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_discover_services</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">    322</span> <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
-<span class="ansi-green-fg">    323</span>     <span style="color: rgb(0,135,0)">self</span>.services = DEFAULT_SERVICES.copy()
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/obspy/clients/fdsn/client.py:1662</span>, in <span class="ansi-cyan-fg">Client._discover_services</span><span class="ansi-blue-fg">(self)</span>
-<span class="ansi-green-fg">   1657</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> FDSNRedirectException(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">, </span><span class="ansi-yellow-fg">&#34;</span>.join(redirect_messages))
-<span class="ansi-green-fg">   1659</span>     msg = (<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">No FDSN services could be discovered at </span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg">. This could </span><span class="ansi-yellow-fg">&#34;</span>
-<span class="ansi-green-fg">   1660</span>            <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">be due to a temporary service outage or an invalid FDSN </span><span class="ansi-yellow-fg">&#34;</span>
-<span class="ansi-green-fg">   1661</span>            <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">service address.</span><span class="ansi-yellow-fg">&#34;</span> % <span style="color: rgb(0,135,0)">self</span>.base_url)
-<span class="ansi-green-fg">-&gt; </span><span class="ansi-green-fg">1662</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> FDSNNoServiceException(msg)
-<span class="ansi-green-fg">   1663</span> <span style="color: rgb(95,135,135)"># Cache.</span>
-<span class="ansi-green-fg">   1664</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">self</span>.debug <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(0,135,0)">True</span>:
-
-<span class="ansi-red-fg">FDSNNoServiceException</span>: No FDSN services could be discovered at &#39;https://service.scedc.caltech.edu&#39;. This could be due to a temporary service outage or an invalid FDSN service address.
-</pre></div></div>
+<img alt="../_images/notebooks_nb_tutorial_preprocessing_7_0.png" src="../_images/notebooks_nb_tutorial_preprocessing_7_0.png" />
+</div>
 </div>
 </section>
 <section id="4-·-The-same-choices,-run-by-MSNoise">
@@ -459,20 +423,10 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[5]</span><span class="ansi-green-fg">, line 3</span>
-<span class="ansi-green-fg">      1</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.demo <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> project
-<span class="ansi-green-fg">      2</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">3</span> p = project.create(os.path.join(work, &#34;tutorial1&#34;), sds, stations=STATIONS,
-<span class="ansi-green-fg">      4</span>                    startdate=str(DAYS[<span class="ansi-green-fg">0</span>].date()), enddate=str(DAYS[-<span class="ansi-green-fg">1</span>].date()),
-<span class="ansi-green-fg">      5</span>                    config={&#34;preprocess.preprocess_components&#34;: &#34;Z&#34;,
-<span class="ansi-green-fg">      6</span>                            <span class="ansi-yellow-fg">&#34;preprocess.remove_response&#34;</span>: <span class="ansi-yellow-fg">&#34;N&#34;</span>,
-
-<span class="ansi-red-fg">NameError</span>: name &#39;sds&#39; is not defined
+ Run complete in 46.7s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
-<div class="nbinput docutils container">
+<div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
 </div>
@@ -494,25 +448,6 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <span class="n">post</span> <span class="o">=</span> <span class="n">times</span> <span class="o">&gt;=</span> <span class="s2">"2019-07-07"</span>
 </pre></div>
 </div>
-</div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[6]</span><span class="ansi-green-fg">, line 4</span>
-<span class="ansi-green-fg">      1</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.core.db <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> connect
-<span class="ansi-green-fg">      2</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.results <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> MSNoiseResult
-<span class="ansi-green-fg">      3</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">4</span> os.chdir(p)
-<span class="ansi-green-fg">      5</span> db = connect()
-<span class="ansi-green-fg">      6</span> labels = {1: &#34;defaults (clip 3×RMS)&#34;, 2: &#34;raw&#34;, 3: &#34;one-bit broadband&#34;,
-<span class="ansi-green-fg">      7</span>           <span class="ansi-green-fg">4</span>: <span class="ansi-yellow-fg">&#34;one-bit in the band&#34;</span>, <span class="ansi-green-fg">5</span>: <span class="ansi-yellow-fg">&#34;RAMN&#34;</span>}
-
-<span class="ansi-red-fg">NameError</span>: name &#39;p&#39; is not defined
-</pre></div></div>
 </div>
 </section>
 <section id="5-·-Daily-CCFs,-in-time-and-frequency">
@@ -543,17 +478,8 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[7]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> fig, ax = plt.subplots(len(labels), <span class="ansi-green-fg">2</span>, figsize=(<span class="ansi-green-fg">12</span>, <span class="ansi-green-fg">13</span>), gridspec_kw=dict(width_ratios=[<span class="ansi-green-fg">1.6</span>, <span class="ansi-green-fg">1</span>]))
-<span class="ansi-green-fg">      2</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> i, (n_, name) <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> enumerate(labels.items()):
-<span class="ansi-green-fg">      3</span>     X = ccf[n_].values
-<span class="ansi-green-fg">      4</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> j, (d, x) <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> enumerate(zip(times, X)):
-
-<span class="ansi-red-fg">NameError</span>: name &#39;labels&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_tutorial_preprocessing_12_0.png" src="../_images/notebooks_nb_tutorial_preprocessing_12_0.png" />
+</div>
 </div>
 </section>
 <section id="6-·-An-honest-comparison">
@@ -595,24 +521,73 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 </div>
 </div>
 <div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
 </div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[8]</span><span class="ansi-green-fg">, line 18</span>
-<span class="ansi-green-fg">     14</span>             snr=np.abs(x[sig]).max() / np.sqrt(np.mean(x[noi] ** <span class="ansi-green-fg">2</span>))))
-<span class="ansi-green-fg">     15</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> pd.DataFrame(rows)
-<span class="ansi-green-fg">     16</span>
-<span class="ansi-green-fg">     17</span> tab = {}
-<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">18</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> n_, name <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> labels.items():
-<span class="ansi-green-fg">     19</span>     m = metrics(ccf[n_].values)
-<span class="ansi-green-fg">     20</span>     tab[name] = {&#34;match, before&#34;: m[m.pre].match.median(),
-<span class="ansi-green-fg">     21</span>                  <span class="ansi-yellow-fg">&#34;match, aftershocks&#34;</span>: m[m.post].match.median(),
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-<span class="ansi-red-fg">NameError</span>: name &#39;labels&#39; is not defined
-</pre></div></div>
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>match, before</th>
+      <th>match, aftershocks</th>
+      <th>SNR, before</th>
+      <th>SNR, aftershocks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>defaults (clip 3×RMS)</th>
+      <td>0.77</td>
+      <td>-0.02</td>
+      <td>4.79</td>
+      <td>12.37</td>
+    </tr>
+    <tr>
+      <th>raw</th>
+      <td>-0.03</td>
+      <td>0.00</td>
+      <td>7.19</td>
+      <td>44.91</td>
+    </tr>
+    <tr>
+      <th>one-bit broadband</th>
+      <td>0.05</td>
+      <td>0.00</td>
+      <td>3.00</td>
+      <td>4.80</td>
+    </tr>
+    <tr>
+      <th>one-bit in the band</th>
+      <td>0.79</td>
+      <td>0.02</td>
+      <td>4.34</td>
+      <td>3.57</td>
+    </tr>
+    <tr>
+      <th>RAMN</th>
+      <td>0.77</td>
+      <td>0.03</td>
+      <td>4.35</td>
+      <td>5.67</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
 </div>
 </section>
 <section id="Reading-the-result">
@@ -639,7 +614,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 11:48.
+      <span class="lastupdated">Last updated on 2026-12-09 12:44.
       </span></p>
   </div>
 

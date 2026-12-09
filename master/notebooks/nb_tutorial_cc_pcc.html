@@ -405,42 +405,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">FDSNNoServiceException</span>                    Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[5]</span><span class="ansi-green-fg">, line 7</span>
-<span class="ansi-green-fg">      3</span>
-<span class="ansi-green-fg">      4</span> work = os.environ.get(<span class="ansi-yellow-fg">&#34;MSNOISE_NB_WORK&#34;</span>, os.path.join(tempfile.gettempdir(), <span class="ansi-yellow-fg">&#34;msnoise_nb_ridgecrest&#34;</span>))
-<span class="ansi-green-fg">      5</span> STATIONS = RIDGECREST
-<span class="ansi-green-fg">      6</span> DAYS = list(pd.date_range(<span class="ansi-yellow-fg">&#34;2019-06-27&#34;</span>, <span class="ansi-yellow-fg">&#34;2019-07-09&#34;</span>))
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">7</span> sds = fetch_ridgecrest(DAYS[<span class="ansi-green-fg">0</span>], DAYS[-<span class="ansi-green-fg">1</span>])   <span style="color: rgb(95,135,135)"># SCEDC, cached after the first run</span>
-<span class="ansi-green-fg">      8</span>
-<span class="ansi-green-fg">      9</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.demo <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> project
-<span class="ansi-green-fg">     10</span>
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/demo/data.py:230</span>, in <span class="ansi-cyan-fg">fetch_ridgecrest</span><span class="ansi-blue-fg">(start, end, stations, channel, sds, client)</span>
-<span class="ansi-green-fg">    228</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> cl <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(0,135,0)">None</span>:
-<span class="ansi-green-fg">    229</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">from</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-blue-intense-fg ansi-bold">obspy</span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">clients</span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">fdsn</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-bold" style="color: rgb(0,135,0)">import</span> Client
-<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">230</span>     cl = <span class="ansi-black-fg ansi-yellow-bg">Client</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">client</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">120</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">    231</span> st = cl.get_waveforms(net, sta, <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">*</span><span class="ansi-yellow-fg">&#34;</span>, channel, u, u + <span class="ansi-green-fg">86400</span>)
-<span class="ansi-green-fg">    232</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> c <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> <span style="color: rgb(0,135,0)">sorted</span>({tr.stats.channel <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> tr <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> st}):
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/obspy/clients/fdsn/client.py:321</span>, in <span class="ansi-cyan-fg">Client.__init__</span><span class="ansi-blue-fg">(self, base_url, major_versions, user, password, user_agent, debug, timeout, service_mappings, force_redirect, eida_token, _discover_services, use_gzip)</span>
-<span class="ansi-green-fg">    318</span>     <span style="color: rgb(0,135,0)">print</span>(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">Request Headers: </span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span class="ansi-yellow-fg">&#34;</span> % <span style="color: rgb(0,135,0)">str</span>(<span style="color: rgb(0,135,0)">self</span>.request_headers))
-<span class="ansi-green-fg">    320</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> _discover_services:
-<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">321</span>     <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_discover_services</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">    322</span> <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
-<span class="ansi-green-fg">    323</span>     <span style="color: rgb(0,135,0)">self</span>.services = DEFAULT_SERVICES.copy()
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/obspy/clients/fdsn/client.py:1662</span>, in <span class="ansi-cyan-fg">Client._discover_services</span><span class="ansi-blue-fg">(self)</span>
-<span class="ansi-green-fg">   1657</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> FDSNRedirectException(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">, </span><span class="ansi-yellow-fg">&#34;</span>.join(redirect_messages))
-<span class="ansi-green-fg">   1659</span>     msg = (<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">No FDSN services could be discovered at </span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg">. This could </span><span class="ansi-yellow-fg">&#34;</span>
-<span class="ansi-green-fg">   1660</span>            <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">be due to a temporary service outage or an invalid FDSN </span><span class="ansi-yellow-fg">&#34;</span>
-<span class="ansi-green-fg">   1661</span>            <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">service address.</span><span class="ansi-yellow-fg">&#34;</span> % <span style="color: rgb(0,135,0)">self</span>.base_url)
-<span class="ansi-green-fg">-&gt; </span><span class="ansi-green-fg">1662</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> FDSNNoServiceException(msg)
-<span class="ansi-green-fg">   1663</span> <span style="color: rgb(95,135,135)"># Cache.</span>
-<span class="ansi-green-fg">   1664</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">self</span>.debug <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(0,135,0)">True</span>:
-
-<span class="ansi-red-fg">FDSNNoServiceException</span>: No FDSN services could be discovered at &#39;https://service.scedc.caltech.edu&#39;. This could be due to a temporary service outage or an invalid FDSN service address.
+ Run complete in 39.4s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
@@ -475,20 +440,8 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[6]</span><span class="ansi-green-fg">, line 4</span>
-<span class="ansi-green-fg">      1</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.core.db <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> connect
-<span class="ansi-green-fg">      2</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.results <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> MSNoiseResult
-<span class="ansi-green-fg">      3</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">4</span> os.chdir(p)
-<span class="ansi-green-fg">      5</span> db = connect()
-<span class="ansi-green-fg">      6</span> labels = {<span class="ansi-green-fg">1</span>: <span class="ansi-yellow-fg">&#34;CC (defaults)&#34;</span>, <span class="ansi-green-fg">2</span>: <span class="ansi-yellow-fg">&#34;PCC, clip + whitening&#34;</span>, <span class="ansi-green-fg">3</span>: <span class="ansi-yellow-fg">&#34;PCC alone&#34;</span>}
-<span class="ansi-green-fg">      7</span> ccf = {n_: MSNoiseResult.from_ids(db, preprocess=1, cc=n_, filter=1, stack=1)
-
-<span class="ansi-red-fg">NameError</span>: name &#39;p&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_tutorial_cc_pcc_10_0.png" src="../_images/notebooks_nb_tutorial_cc_pcc_10_0.png" />
+</div>
 </div>
 <p>Grey: before the M6.4; orange: July 4–6; red: aftershocks, from July 7. The same measures as in Tutorial 1: <strong>match</strong> (correlation with the mean of the other pre-event days, ±60 s) and <strong>SNR</strong> (direct-wave window over long lags).</p>
 <div class="nbinput docutils container">
@@ -521,24 +474,59 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 </div>
 </div>
 <div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
 </div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[7]</span><span class="ansi-green-fg">, line 16</span>
-<span class="ansi-green-fg">     12</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> pd.DataFrame(rows)
-<span class="ansi-green-fg">     13</span>
-<span class="ansi-green-fg">     14</span>
-<span class="ansi-green-fg">     15</span> tab = {}
-<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">16</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> n_, name <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> labels.items():
-<span class="ansi-green-fg">     17</span>     m = metrics(ccf[n_].values)
-<span class="ansi-green-fg">     18</span>     tab[name] = {&#34;match, before&#34;: m[m.pre].match.median(),
-<span class="ansi-green-fg">     19</span>                  <span class="ansi-yellow-fg">&#34;match, aftershocks&#34;</span>: m[m.post].match.median(),
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-<span class="ansi-red-fg">NameError</span>: name &#39;labels&#39; is not defined
-</pre></div></div>
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>match, before</th>
+      <th>match, aftershocks</th>
+      <th>SNR, before</th>
+      <th>SNR, aftershocks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CC (defaults)</th>
+      <td>0.77</td>
+      <td>-0.02</td>
+      <td>4.79</td>
+      <td>12.37</td>
+    </tr>
+    <tr>
+      <th>PCC, clip + whitening</th>
+      <td>0.80</td>
+      <td>-0.02</td>
+      <td>4.12</td>
+      <td>3.53</td>
+    </tr>
+    <tr>
+      <th>PCC alone</th>
+      <td>0.82</td>
+      <td>0.14</td>
+      <td>7.32</td>
+      <td>5.46</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
 </div>
 </section>
 <section id="Reading-the-result">
@@ -567,7 +555,7 @@ PCC                peak at +7 s / peak at −3 s:  73.7
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 11:48.
+      <span class="lastupdated">Last updated on 2026-12-09 12:44.
       </span></p>
   </div>
 
