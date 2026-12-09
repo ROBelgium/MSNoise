@@ -186,18 +186,15 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>import-stationxml<sp
 <span class="c1"># only some stations: add -s "BE.UCC,BE.M*" -c "HH?"</span>
 <span class="c1"># enable/disable later: msnoise station set "BE.*" used=Y</span>
 
-<span class="c1"># 3. Download all raw waveforms into the local SDS archive</span>
+<span class="c1"># 3. Download all raw waveforms into the local SDS archive; the stations</span>
+<span class="c1">#    are then read from it (a "local" data source is added if needed)</span>
 msnoise<span class="w"> </span>utils<span class="w"> </span>download
 
-<span class="c1"># 4. Read the stations from that archive (download prints these lines)</span>
-msnoise<span class="w"> </span>datasource<span class="w"> </span>add<span class="w"> </span><span class="nb">local</span><span class="w"> </span>--uri<span class="w"> </span>/path/to/SDS
-msnoise<span class="w"> </span>station<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="s2">"BE.UCC,BE.MEM"</span><span class="w"> </span><span class="nv">source</span><span class="o">=</span><span class="nb">local</span>
-
-<span class="c1"># 5. Scan the archive to populate data availability, create the jobs</span>
+<span class="c1"># 4. Scan the archive to populate data availability, create the jobs</span>
 msnoise<span class="w"> </span>scan-archive<span class="w"> </span>--init
 msnoise<span class="w"> </span>new-jobs<span class="w"> </span>--init
 
-<span class="c1"># 6. Run the whole workflow</span>
+<span class="c1"># 5. Run the whole workflow</span>
 msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow
 </pre></div>
 </div>
@@ -256,7 +253,7 @@ project sets <code class="docutils literal notranslate"><span class="pre">startd
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 03:46.
+      <span class="lastupdated">Last updated on 2026-12-09 09:21.
       </span></p>
   </div>
 
