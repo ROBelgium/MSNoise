@@ -26,6 +26,20 @@ Notebook usage::
     data = load_rms(r, ["BE.UCC..HHZ"])
     plot_timeseries(data, band="1.0-10.0")
 
+Arguments shared by the plot functions:
+
+- *data*: ``{seed_id: DataFrame}`` from :func:`load_rms`;
+- *band*: band column, e.g. ``"1.0-10.0"`` (default: the first);
+- *scale*, *unit*: amplitude factor and label (``1e9``, ``"nm"``);
+- *time_zone*: local time for the hours (default ``"UTC"``);
+- *resample_freq*, *agg_func*: binning (``"30min"`` or ``"auto"``: the
+  data spacing) and aggregation (``"mean"``, ``"median"``… or a callable);
+- *day_night*: :class:`DayNightWindow` (default 07:00–19:00;
+  ``DayNightWindow(0, 24)``: no shading);
+- *annotations*: ``{date: label}`` event markers;
+- *split_date*: ``"YYYY-MM-DD"``, before/after comparison;
+- *show*, *outfile*: display, save. Each returns the figure.
+
 """
 
 from __future__ import annotations
@@ -78,44 +92,9 @@ _WRAPPER = textwrap.TextWrapper(width=15, break_long_words=False)
 
 @dataclass
 class DayNightWindow:
-    """Define the local "daytime" and "nighttime" hour windows.
-
-    Used by all plot functions to:
-
-    * draw the daytime median overlay on time-series plots,
-    * shade night hours on clockplots, gridmaps, and dailyplots,
-    * shade night sectors on hourmaps.
-
-    Hours are expressed as floats in 0..24 in **local** time (after timezone
-    conversion).  The window wraps midnight correctly, so day_start=22 with
-    day_end=6 defines a "daytime" from 22:00 to 06:00 (e.g. a city station
-    where the quiet hours are at night).
-
-    Parameters
-    ----------
-    day_start:
-        Start of daytime in decimal hours (default ``7.0`` = 07:00 local).
-    day_end:
-        End of daytime in decimal hours (default ``19.0`` = 19:00 local).
-    day_color:
-        Matplotlib colour for daytime shading (default light yellow).
-    night_color:
-        Matplotlib colour for nighttime shading (default light blue).
-    day_alpha:
-        Alpha for daytime shading (default ``0.15``).
-    night_alpha:
-        Alpha for nighttime shading (default ``0.12``).
-
-    Examples
-    --------
-    >>> # Standard business-hours window
-    >>> dnw = DayNightWindow(day_start=8, day_end=18)
-
-    >>> # Seismological quiet window: anthropogenic noise lowest 22:00-05:00
-    >>> dnw = DayNightWindow(day_start=5, day_end=22)
-
-    >>> # Marine station: no meaningful day/night -- disable shading
-    >>> dnw = DayNightWindow(day_start=0, day_end=24)
+    """Local daytime hours (*day_start*–*day_end*, decimal hours, may wrap
+    midnight: 22–6) and the colours and alphas of the day/night shading
+    used by every plot. ``DayNightWindow(0, 24)``: no shading.
     """
 
     day_start: float = 7.0
@@ -250,32 +229,9 @@ def localize_tz_and_reindex(
     time_zone: str = "UTC",
     agg_func: Union[str, Callable] = "mean",
 ) -> pd.DataFrame:
-    """Convert a UTC-indexed DataFrame to *time_zone*, resample to *freq*,
-    and aggregate with *agg_func*.
-
-    Parameters
-    ----------
-    df:
-        DataFrame with a timezone-naive UTC :class:`~pandas.DatetimeIndex`.
-    freq:
-        Pandas offset string for resampling. ``"auto"`` (default) uses the
-        spacing of the data (the PSD segment step); a finer bin than the
-        data would leave every other bin empty, so it is widened to it.
-    time_zone:
-        Target timezone string (default ``"UTC"``).
-    agg_func:
-        Aggregation function applied after resampling.  Can be:
-
-        * a string supported by :meth:`~pandas.core.resample.Resample.agg`
-          (``"mean"``, ``"median"``, ``"max"``, ``"min"``, ``"std"``, …)
-        * any callable that accepts a :class:`~pandas.Series` and returns a
-          scalar (e.g. ``np.nanmedian``, ``lambda s: s.quantile(0.1)``).
-
-        Default ``"mean"`` preserves the original behaviour.
-
-    Returns
-    -------
-    :class:`~pandas.DataFrame`
+    """Convert a UTC-indexed DataFrame to *time_zone* and resample to *freq*
+    with *agg_func* (string or callable). ``freq="auto"``: the data spacing
+    (a finer bin would leave every other one empty).
     """
     step = df.index.to_series().diff().median() if len(df) > 1 else None
     if freq in (None, "", "auto"):
@@ -298,23 +254,9 @@ def pivot_for_hourmap(
     data: pd.DataFrame,
     columns: str = "angles",
 ) -> pd.DataFrame:
-    """Pivot a single-column RMS DataFrame into a (days x time) matrix.
-
-    Parameters
-    ----------
-    data:
-        DataFrame with a :class:`~pandas.DatetimeIndex` and a **single** RMS
-        column (already scaled to the desired display unit).
-    columns:
-        ``"angles"`` (default) converts the time axis to radians 0-2pi for
-        polar pcolormesh; ``"hours"`` leaves them as float hours 0-24 for the
-        Cartesian grid-map.
-
-    Returns
-    -------
-    :class:`~pandas.DataFrame`
-        Rows = elapsed integer days since the first sample; columns = hour or
-        angle values.
+    """(days × time of day) matrix from a one-column RMS DataFrame: rows are
+    days since the first sample, columns hours (``"hours"``) or angles in
+    radians (``"angles"``, polar plots).
     """
     band = data.columns[0]
     df = data[[band]].copy()
@@ -331,21 +273,8 @@ def stack_wday_time(
     df: pd.DataFrame,
     scale: float = 1.0,
 ) -> pd.DataFrame:
-    """Median-stack a single-column RMS DataFrame into a (hour x weekday) table.
-
-    Parameters
-    ----------
-    df:
-        DataFrame with a :class:`~pandas.DatetimeIndex` and a single column.
-        The column name is ignored — only the first column is used.
-    scale:
-        Multiply all values by this factor (default ``1.0``).
-
-    Returns
-    -------
-    :class:`~pandas.DataFrame`
-        Index = float hour-of-day; columns = weekday names ordered
-        Monday to Sunday.
+    """Median of the first column per (hour of day × weekday, Monday first),
+    times *scale*.
     """
     tmp = df.iloc[:, :1].copy()
     tmp.columns = ["rms"]
@@ -481,46 +410,11 @@ def load_rms(
     psd_id: int = 1,
     psd_rms_id: int = 1,
 ) -> dict[str, pd.DataFrame]:
-    """Load PSD-RMS results via an :class:`~msnoise.results.MSNoiseResult`.
-
-    This is the preferred entry point for notebooks and scripts.  It delegates
-    all path resolution to ``MSNoiseResult.get_psd_rms()``, which correctly
-    handles the ``psd_N/psd_rms_N/_output/`` lineage without hard-coding step
-    names or output folders.
-
-    Parameters
-    ----------
-    result:
-        An :class:`~msnoise.results.MSNoiseResult` that contains ``psd_rms``
-        in its lineage, obtained via::
-
-            from msnoise.results import MSNoiseResult
-            r = MSNoiseResult.from_ids(db, psd=1, psd_rms=1)
-
-    seed_ids:
-        Optional list of SEED IDs to load (e.g. ``["BE.UCC..HHZ"]``).
-        When ``None`` (default) every station found on disk is returned.
-
-    Returns
-    -------
-    dict
-        Mapping *seed_id* -> :class:`~pandas.DataFrame` (columns = band labels,
-        index = :class:`~pandas.DatetimeIndex` in UTC).  Stations with no
-        data on disk are silently omitted.
-
-    Examples
-    --------
-    **Preferred -- MSNoiseResult:**
-
-    >>> from msnoise.core.db import connect
-    >>> from msnoise.results import MSNoiseResult
-    >>> from msnoise.plots.psd_rms import load_rms
-    >>> db = connect()
-    >>> r = MSNoiseResult.from_ids(db, psd=1, psd_rms=1)
-    >>> data = load_rms(r)                   # all stations auto-discovered
-    >>> data = load_rms(r, ["BE.UCC..HHZ"])  # single station
-
-"""
+    """``{seed_id: DataFrame}`` of PSD-RMS (columns: bands, UTC index) read
+    through *result* (``MSNoiseResult.from_ids(db, psd=1, psd_rms=1)``);
+    *seed_ids* ``None``: every station found; stations without files are
+    skipped.
+    """
 
     if seed_ids is not None:
         out: dict[str, pd.DataFrame] = {}
@@ -554,46 +448,8 @@ def plot_timeseries(
     show: bool = True,
     outfile: Optional[str] = None,
 ) -> plt.Figure:
-    """Time-series plot of RMS amplitudes for one or multiple stations.
-
-    Parameters
-    ----------
-    data:
-        dict ``{seed_id: DataFrame}`` as returned by :func:`load_rms`.
-    band:
-        Frequency band label (column name in the DataFrame, e.g. ``"1.0-10.0"``).
-        Defaults to the first available band.
-    scale:
-        Multiply amplitudes before display (default ``1e9`` -> nm for DISP).
-    unit:
-        Y-axis unit label (default ``"nm"``).
-    annotations:
-        Optional dict ``{date_string: label}`` for vertical event lines.
-    time_zone:
-        Time zone for x-axis localisation (default ``"UTC"``).
-    resample_freq:
-        Resampling frequency string (default ``"30min"``).
-    agg_func:
-        Aggregation function applied to each resampled bin.  Accepts a string
-        (``"mean"``, ``"median"``, ``"max"``, …) or any callable (e.g.
-        ``np.nanmedian``, ``lambda s: s.quantile(0.1)``).
-        Default ``"mean"``.
-    day_night:
-        :class:`DayNightWindow` defining local daytime/nighttime hours.
-        Controls: (1) the daytime median overlay time window and label,
-        and (2) night shading applied as vertical spans.
-        Defaults to :data:`DEFAULT_DAY_NIGHT` (07:00-19:00).
-        Pass ``DayNightWindow(day_start=0, day_end=24)`` to disable shading.
-    logo:
-        URL or path to a logo image to embed bottom-left (optional).
-    show:
-        Call ``plt.show()`` when done.
-    outfile:
-        Save figure to this path.
-
-    Returns
-    -------
-    :class:`matplotlib.figure.Figure`
+    """RMS against time, one curve per station, with the daytime median and
+    night shading (shared arguments: module doc).
     """
     if not data:
         raise ValueError("data dict is empty")
@@ -671,45 +527,8 @@ def plot_clockplot(
     show: bool = True,
     outfile: Optional[str] = None,
 ) -> plt.Figure:
-    """Polar 24-hour clock plot of median RMS per weekday / hour.
-
-    When *split_date* is provided two panels are drawn (before / after),
-    useful for comparing noise regimes across an event or intervention.
-
-    Parameters
-    ----------
-    data:
-        dict ``{seed_id: DataFrame}`` as returned by :func:`load_rms`.
-        Only the first station is used; for multi-station comparisons build
-        a side-by-side figure using :func:`stack_wday_time` directly (see the
-        multi-station notebook example).
-    band:
-        Frequency band label.
-    scale:
-        Amplitude scale factor (default ``1e9`` -> nm).
-    unit:
-        Unit label for radial tick labels.
-    split_date:
-        ISO date string (``"YYYY-MM-DD"``) to split the data.  When ``None``
-        a single panel is drawn covering the full time range.
-    time_zone:
-        Local time zone for hour-of-day grouping (default ``"UTC"``).
-    resample_freq:
-        Resampling frequency string (default ``"30min"``).
-    agg_func:
-        Aggregation function for resampled bins (``"mean"``, ``"median"``,
-        callable, …).  Default ``"mean"``.
-    day_night:
-        :class:`DayNightWindow` for shading night sectors on the polar axes.
-        Defaults to :data:`DEFAULT_DAY_NIGHT` (07:00-19:00).
-    show:
-        Call ``plt.show()``.
-    outfile:
-        Save figure to this path.
-
-    Returns
-    -------
-    :class:`matplotlib.figure.Figure`
+    """Polar 24-hour plot of the median RMS per weekday and hour (first
+    station); two panels with *split_date*.
     """
     if not data:
         raise ValueError("data dict is empty")
@@ -770,38 +589,8 @@ def plot_hourmap(
     show: bool = True,
     outfile: Optional[str] = None,
 ) -> plt.Figure:
-    """Polar hour-map: radial axis = elapsed days, angular axis = hour of day.
-
-    Equivalent to SeismoRMS ``clockmap`` / ``hourmap``.  Best for datasets
-    up to ~1-2 years; beyond that the polar readability degrades and
-    :func:`plot_gridmap` is preferable.
-
-    Parameters
-    ----------
-    data:
-        dict ``{seed_id: DataFrame}`` as returned by :func:`load_rms`.
-    band:
-        Frequency band label.
-    scale / unit:
-        Amplitude scale and unit label.
-    annotations:
-        Optional dict ``{date_str: label}`` to mark events as radial markers.
-    time_zone:
-        Local time zone.
-    resample_freq:
-        Resampling frequency.
-    agg_func:
-        Aggregation function for resampled bins (``"mean"``, ``"median"``,
-        callable, …).  Default ``"mean"``.
-    day_night:
-        :class:`DayNightWindow` for shading night sectors on the polar axes.
-        Defaults to :data:`DEFAULT_DAY_NIGHT` (07:00-19:00).
-    show / outfile:
-        Display / save options.
-
-    Returns
-    -------
-    :class:`matplotlib.figure.Figure`
+    """Polar map: radius = days, angle = hour of day (SeismoRMS ``hourmap``;
+    up to 1–2 years, else :func:`plot_gridmap`).
     """
     if not data:
         raise ValueError("data dict is empty")
@@ -868,38 +657,7 @@ def plot_gridmap(
     show: bool = True,
     outfile: Optional[str] = None,
 ) -> plt.Figure:
-    """Cartesian grid-map: x = calendar date, y = hour of day.
-
-    Equivalent to SeismoRMS ``gridmap``.  Handles long time series (years)
-    better than :func:`plot_hourmap`.
-
-    Parameters
-    ----------
-    data:
-        dict ``{seed_id: DataFrame}`` as returned by :func:`load_rms`.
-    band:
-        Frequency band label.
-    scale / unit:
-        Amplitude scale and unit label.
-    annotations:
-        Optional dict ``{date_str: label}`` for event markers.
-    time_zone:
-        Local time zone.
-    resample_freq:
-        Resampling frequency.
-    agg_func:
-        Aggregation function for resampled bins (``"mean"``, ``"median"``,
-        callable, …).  Default ``"mean"``.
-    day_night:
-        :class:`DayNightWindow` for shading night bands on the hour-of-day
-        y-axis.  Defaults to :data:`DEFAULT_DAY_NIGHT` (07:00-19:00).
-    show / outfile:
-        Display / save options.
-
-    Returns
-    -------
-    :class:`matplotlib.figure.Figure`
-    """
+    """Grid map: x = date, y = hour of day (SeismoRMS ``gridmap``; long series)."""
     if not data:
         raise ValueError("data dict is empty")
 
@@ -968,38 +726,7 @@ def plot_dailyplot(
     show: bool = True,
     outfile: Optional[str] = None,
 ) -> plt.Figure:
-    """Hour-of-day stacked plot, one curve per weekday.
-
-    Solid curves cover the full dataset (or the period before *split_date*
-    when provided); dashed curves represent the period after *split_date*.
-
-    Parameters
-    ----------
-    data:
-        dict ``{seed_id: DataFrame}`` as returned by :func:`load_rms`.
-    band:
-        Frequency band label.
-    scale / unit:
-        Amplitude scale and unit label.
-    split_date:
-        Optional date string to draw a pre/post comparison (solid vs dashed).
-    time_zone:
-        Local time zone for hour-of-day grouping.
-    resample_freq:
-        Resampling frequency.
-    agg_func:
-        Aggregation function for resampled bins (``"mean"``, ``"median"``,
-        callable, …).  Default ``"mean"``.
-    day_night:
-        :class:`DayNightWindow` for shading night bands on the hour-of-day
-        x-axis.  Defaults to :data:`DEFAULT_DAY_NIGHT` (07:00-19:00).
-    show / outfile:
-        Display / save options.
-
-    Returns
-    -------
-    :class:`matplotlib.figure.Figure`
-    """
+    """RMS against hour of day, one curve per weekday; dashed after *split_date*."""
     if not data:
         raise ValueError("data dict is empty")
 
@@ -1086,46 +813,11 @@ def main(
     resample_freq: str = "auto",
     agg_func: str = "mean",
 ) -> None:
-    """CLI/script entry point: load RMS data and dispatch to plot function(s).
-
-    Constructs an :class:`~msnoise.results.MSNoiseResult` from the database,
-    loads data via :func:`load_rms`, then dispatches to the requested plot
-    function(s).
-
-    Parameters
-    ----------
-    seed_ids:
-        List of SEED IDs (e.g. ``["BE.UCC..HHZ"]``).  Empty list -> all
-        stations found on disk for this lineage.
-    psd_id:
-        Config-set number for the ``psd`` step (default ``1``).
-    psd_rms_id:
-        Config-set number for the ``psd_rms`` step (default ``1``).
-    plot_type:
-        One of ``"timeseries"``, ``"clockplot"``, ``"hourmap"``,
-        ``"gridmap"``, ``"dailyplot"``, or ``"all"``.
-    band:
-        Frequency band column label (e.g. ``"1.0-10.0"``).
-    scale / unit:
-        Amplitude scale and label.
-    time_zone:
-        Time zone string for local-time plots.
-    day_start:
-        Start of daytime in decimal hours (default ``7.0``).
-    day_end:
-        End of daytime in decimal hours (default ``19.0``).
-    split_date:
-        Date string for before/after split (clockplot, dailyplot).
-    annotations:
-        Dict ``{date_str: label}`` for event markers (timeseries, hourmap,
-        gridmap).
-    outfile:
-        Base filename for saved figures; a ``_<type>`` suffix is inserted
-        before the extension for each type when ``plot_type="all"``.
-    show:
-        Call ``plt.show()``.
-    loglevel:
-        Logging level string.
+    """``msnoise qc plot_psd_rms``: load the RMS of ``psd_<psd_id>/psd_rms_<psd_rms_id>``
+    (*seed_ids* empty: all stations) and draw *plot_type* (``timeseries``,
+    ``clockplot``, ``hourmap``, ``gridmap``, ``dailyplot`` or ``all``: one
+    file per type, ``_<type>`` added to *outfile*). *day_start*/*day_end*
+    build the :class:`DayNightWindow`; other arguments as the plot functions.
     """
     from ..core.db import connect, get_logger
 
