@@ -172,7 +172,7 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
         out_comps = list(ROTATED_COMPS)
     # ZZ is unchanged by rotation: never overwrite the base ZZ file
     out_comps = [c for c in out_comps if c != "ZZ"]
-    single_az = float(getattr(params.cc, "rotation_azimuth_single_station", 0.0) or 0.0)
+    single_az = params.cc.rotation_azimuth_single_station
 
     mov_stacks = params.stack.mov_stack
     # (Station, Station) -> "NET.STA.LOC" names, one per location combo

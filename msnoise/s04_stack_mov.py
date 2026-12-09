@@ -337,7 +337,7 @@ def main(stype, loglevel="INFO"):
         wiener_mlen = params.stack.wiener_mlen
         wiener_nlen = params.stack.wiener_nlen
         wienerfilt = params.stack.wienerfilt
-        wiener_mode = getattr(params.stack, "wiener_mode", "adaptive")
+        wiener_mode = params.stack.wiener_mode
         wiener_N = int(pd.to_timedelta(wiener_nlen).total_seconds() * params.cc.cc_sampling_rate)
 
         if wienerfilt:
@@ -508,7 +508,7 @@ def main(stype, loglevel="INFO"):
 
             excess_dates = pd.to_datetime(excess_days).values
             del excess_days  # numpy excess_dates is all we need from here
-            min_cov = float(getattr(params.stack, "mov_min_coverage", 0.0) or 0.0)
+            min_cov = params.stack.mov_min_coverage
             # flow: ? each moving stack (window, step)
             for mov_stack in mov_stacks:
                 mov_rolling, mov_sample = mov_stack

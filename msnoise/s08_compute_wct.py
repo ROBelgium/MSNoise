@@ -281,7 +281,7 @@ def main(loglevel="INFO"):
                     f"ns={ns} octave nt={nt} vpo={vpo}")
 
         # Fused mode: resolve all downstream wavelet_dtt configs
-        compute_dtt_inline = bool(getattr(params.wavelet, "wct_compute_dtt", True))
+        compute_dtt_inline = params.wavelet.wct_compute_dtt
         dtt_configs = []  # list of (dtt_step, dtt_params) for all wavelet_dtt_N
         # flow: Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets
         if compute_dtt_inline:
