@@ -302,6 +302,38 @@ def _pair_output_path(root, lineage, step_name, mov_stack, components,
     parts += ["_output", ms, components, f"{station1}_{station2}.nc"]
     return os.path.join(*parts)
 
+def _save_pair(root, lineage, step_name, station1, station2, components,
+               mov_stack, new, name, taxis=()):
+    """Merge *new* into the per-pair file: new times replace stored ones
+    (NaN included), stored times not in *new* are kept. A file of another
+    grid is replaced. *name* picks the empty template (``None``: no
+    template, *new* is written as is when the file does not exist)."""
+    fn = _pair_output_path(root, lineage, step_name, mov_stack, components,
+                           station1, station2)
+    if name is None and not os.path.isfile(fn):
+        _xr_save_and_close(new, fn)
+        return new
+    stored = _xr_create_or_open(fn, taxis=np.asarray(taxis), name=name or "WCT")
+    merged = _xr_insert_or_update(stored, new)
+    _xr_save_and_close(merged, fn)
+    return merged
+
+
+def _open_pair(root, lineage, station1, station2, components, mov_stack,
+               name="CCF", taxis=()):
+    """Open a per-pair file written by :func:`_save_pair` (lazy).
+
+    *lineage* excludes the step that wrote it (the file sits in its folder).
+
+    :raises FileNotFoundError: if the file does not exist.
+    """
+    fn = _pair_output_path(root, lineage, None, mov_stack, components,
+                           station1, station2)
+    if not os.path.isfile(fn):
+        raise FileNotFoundError(fn)
+    return _xr_create_or_open(fn, taxis=np.asarray(taxis), name=name, lazy=True)
+
+
 def xr_save_ccf(root, lineage, step_name, station1, station2, components, mov_stack, taxis, new, overwrite=False):
     """Write (or merge into) the moving-stack CCFs of one pair and component.
 
@@ -310,45 +342,25 @@ def xr_save_ccf(root, lineage, step_name, station1, station2, components, mov_st
     replaced).
 
     :param new: :class:`xarray.DataArray` ``(times, taxis)`` named ``CCF``.
-    :returns: the merged DataArray (``None`` with ``overwrite``).
+    :returns: the merged data (``None`` with ``overwrite``).
     """
-    path = os.path.join(root, *lineage, step_name, "_output",
-                        "%s_%s" % (mov_stack[0], mov_stack[1]), "%s" % components)
-    fn = "%s_%s.nc" % (station1, station2)
-    fullpath = os.path.join(path, fn)
     if overwrite:
-        _xr_save_and_close(new, fullpath)
-    else:
-        dr = _xr_create_or_open(fullpath, taxis, name="CCF")
-        dr = _xr_insert_or_update(dr, new)
-        dr = dr.sortby("times")
-        _xr_save_and_close(dr, fullpath)
-        return dr
-
+        _xr_save_and_close(new, _pair_output_path(root, lineage, step_name, mov_stack,
+                                                  components, station1, station2))
+        return None
+    return _save_pair(root, lineage, step_name, station1, station2, components,
+                      mov_stack, new, "CCF", taxis)
 
 
 def xr_get_ccf(root, lineage, station1, station2, components, mov_stack, taxis):
-    """Load CCF results from a NetCDF file.
+    """Moving-stack CCFs of one pair: :class:`xarray.DataArray`
+    ``(times, taxis)``, lazily memory-mapped (the writer, s04, is another
+    step, so the lazy handle is safe).
 
-    :returns: :class:`xarray.DataArray` with dims ``(times, taxis)``, lazily
-        memory-mapped.  Call ``.load()`` or ``.values`` when you need numpy.
     :raises FileNotFoundError: if the NetCDF file does not exist.
-
-    .. note::
-        ``xr_get_ccf`` (readers: s05/s08/s10) and ``xr_save_ccf`` (writer: s04)
-        operate on strictly disjoint workflow steps — the file is never read and
-        written concurrently, so keeping the handle lazy is safe.
     """
-    path = os.path.join(root, *lineage, "_output",
-                        "%s_%s" % (mov_stack[0], mov_stack[1]), "%s" % components)
-    fn = "%s_%s.nc" % (station1, station2)
-    fullpath = os.path.join(path, fn)
-    if not os.path.isfile(fullpath):
-        raise FileNotFoundError(fullpath)
-    ds = _xr_create_or_open(fullpath, taxis, name="CCF", lazy=True)
-    return ds.CCF
-
-
+    return _open_pair(root, lineage, station1, station2, components, mov_stack,
+                      "CCF", taxis).CCF
 
 
 def xr_save_ccf_daily(root, lineage, step_name, station1, station2, components, date, taxis, corr):
@@ -642,157 +654,83 @@ def mwcs_phase_from_dataset(ds):
 
 
 def xr_save_mwcs(root, lineage, step_name, station1, station2, components, mov_stack, taxis, dataset):
-    """Save MWCS results to a NetCDF file.
-
-    :param dataset: :class:`xarray.Dataset` with a ``MWCS`` variable and
-        dims ``(times, taxis, keys)``, as built by
-        :mod:`~msnoise.s05_compute_mwcs`.
-    """
-    fn = _pair_output_path(root, lineage, step_name, mov_stack, components, station1, station2)
-    dr = _xr_create_or_open(fn, taxis=dataset.coords.get("taxis", taxis), name="MWCS")
-    rr = _xr_insert_or_update(dr, dataset)
-    _xr_save_and_close(rr, fn)
-
+    """Merge MWCS results (``MWCS`` ``(times, taxis, keys)``, from
+    :mod:`~msnoise.s05_compute_mwcs`) into the pair's file."""
+    _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
+               dataset, "MWCS", dataset.coords.get("taxis", taxis))
 
 
 def xr_get_mwcs(root, lineage, station1, station2, components, mov_stack):
-    """Load MWCS results from a NetCDF file.
+    """MWCS results of one pair (``MWCS`` ``(times, taxis, keys)``).
 
-    :returns: :class:`xarray.Dataset` with a ``MWCS`` variable and
-        dims ``(times, taxis, keys)``.
     :raises FileNotFoundError: if the NetCDF file does not exist.
     """
-    fn = _pair_output_path(root, lineage, None, mov_stack, components, station1, station2)
-    if not os.path.isfile(fn):
-        raise FileNotFoundError(fn)
-    return _xr_create_or_open(fn, name="MWCS", lazy=True)
-
-
-# DTT
+    return _open_pair(root, lineage, station1, station2, components, mov_stack, "MWCS")
 
 
 def xr_save_dtt(root, lineage, step_name, station1, station2, components, mov_stack, dataset):
-    """Save DTT results to a NetCDF file.
-
-    :param dataset: :class:`xarray.Dataset` with a ``DTT`` variable and
-        dims ``(times, keys)``, as built by :mod:`~msnoise.s06_compute_mwcs_dtt`.
-    """
-    fn = _pair_output_path(root, lineage, step_name, mov_stack, components, station1, station2)
-    dr = _xr_create_or_open(fn, taxis=[], name="DTT")
-    rr = _xr_insert_or_update(dr, dataset)
-    _xr_save_and_close(rr, fn)
-
+    """Merge MWCS dt/t results (``DTT`` ``(times, keys)``, from
+    :mod:`~msnoise.s06_compute_mwcs_dtt`) into the pair's file."""
+    _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
+               dataset, "DTT")
 
 
 def xr_get_dtt(root, lineage, station1, station2, components, mov_stack):
-    """Load DTT results from a NetCDF file.
+    """MWCS dt/t results of one pair (``DTT`` ``(times, keys)``).
 
-    :returns: :class:`xarray.Dataset` with a ``DTT`` variable and
-        dims ``(times, keys)``.
     :raises FileNotFoundError: if the NetCDF file does not exist.
     """
-    fn = _pair_output_path(root, lineage, None, mov_stack, components, station1, station2)
-    if not os.path.isfile(fn):
-        raise FileNotFoundError(fn)
-    return _xr_create_or_open(fn, taxis=[], name="DTT", lazy=True)
-
-
-# Stretching
+    return _open_pair(root, lineage, station1, station2, components, mov_stack, "DTT")
 
 
 def xr_save_stretching(root, lineage, step_name, station1, station2,
                         components, mov_stack, dataset):
-    """Save per-pair stretching results to a NetCDF file.
-
-    Path layout::
-
-        <root>/<lineage>/<step_name>/_output/<mov_stack[0]>_<mov_stack[1]>/<components>/<sta1>_<sta2>.nc
-
-    :param dataset: :class:`xarray.Dataset` with a ``STR`` variable and
-        dims ``(times, keys)`` where keys = ``['Delta', 'Coeff', 'Error']``,
-        as built by :mod:`~msnoise.s10_stretching`.
-    """
-    fn = _pair_output_path(root, lineage, step_name, mov_stack, components, station1, station2)
-    dr = _xr_create_or_open(fn, taxis=[], name="STR")
-    rr = _xr_insert_or_update(dr, dataset)
-    _xr_save_and_close(rr, fn)
-
+    """Merge stretching results (``STR`` ``(times, keys)``, keys ``Delta``,
+    ``Coeff``, ``Error``, from :mod:`~msnoise.s10_stretching`) into the
+    pair's file."""
+    _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
+               dataset, "STR")
 
 
 def _xr_get_stretching(root, lineage, station1, station2, components, mov_stack):
-    """Load per-pair stretching results from a NetCDF file.
+    """Stretching results of one pair (``STR`` ``(times, keys)``).
 
-    :returns: :class:`xarray.Dataset` with a ``STR`` variable and
-        dims ``(times, keys)`` where keys = ``['Delta', 'Coeff', 'Error']``.
     :raises FileNotFoundError: if the NetCDF file does not exist.
     """
-    fn = _pair_output_path(root, lineage, None, mov_stack, components, station1, station2)
-    if not os.path.isfile(fn):
-        raise FileNotFoundError(fn)
-    return _xr_create_or_open(fn, taxis=[], name="STR", lazy=True)
-
-
-# WCT
+    return _open_pair(root, lineage, station1, station2, components, mov_stack, "STR")
 
 
 def xr_save_wct(root, lineage, step_name, station1, station2, components,
                 mov_stack, dataset):
-    """Save WCT results to a NetCDF file.
-
-    :param dataset: :class:`xarray.Dataset` with variables ``WXamp``,
-        ``Wcoh``, ``WXdt`` and dims ``(times, freqs, taxis)``, as built by
-        :mod:`~msnoise.s08_compute_wct`.
-    """
-    fn = _pair_output_path(root, lineage, step_name, mov_stack, components, station1, station2)
-    _xr_save_and_close(dataset, fn)
-
+    """Merge WCT results (``WXamp``, ``Wcoh``, ``WXdt`` ``(times, freqs,
+    taxis)``, from :mod:`~msnoise.s08_compute_wct`) into the pair's file.
+    (It was overwritten: a batch of new days dropped the earlier ones.)"""
+    _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
+               dataset, None)
 
 
 def xr_load_wct(root, lineage, station1, station2, components, mov_stack):
-    """Load WCT results from a NetCDF file.
+    """WCT results of one pair (``WXamp``, ``Wcoh``, ``WXdt``).
 
-    :returns: :class:`xarray.Dataset` with variables ``WXamp``, ``Wcoh``,
-        ``WXdt`` and dims ``(times, freqs, taxis)``.
     :raises FileNotFoundError: if the NetCDF file does not exist.
-
-    Pure read — :func:`xr_save_wct_dtt` writes to a different path, so
-    keeping this handle lazy is safe.
     """
-    fn = _pair_output_path(root, lineage, None, mov_stack, components, station1, station2)
-    if not os.path.exists(fn):
-        raise FileNotFoundError(fn)
-    return xr.open_dataset(fn)
-
+    return _open_pair(root, lineage, station1, station2, components, mov_stack, "WCT")
 
 
 def xr_save_wct_dtt(root, lineage, step_name, station1, station2, components, mov_stack, taxis, dataset):
-    """Save WCT-DTT results to a NetCDF file.
-
-    :param dataset: :class:`xarray.Dataset` with variables ``DTT``, ``ERR``,
-        ``COH`` and dims ``(times, frequency)``, as built by
-        :mod:`~msnoise.s09_compute_wct_dtt`.
-    """
-    fn = _pair_output_path(root, lineage, step_name, mov_stack, components, station1, station2)
-    existing_ds = _xr_create_or_open(fn, name="WCT")
-    updated_ds = _xr_insert_or_update(existing_ds, dataset)
-    _xr_save_and_close(updated_ds, fn)
-
+    """Merge WCT dt/t results (``DTT``, ``ERR``, ``COH`` ``(times,
+    frequency)``, from :mod:`~msnoise.s09_compute_wct_dtt`) into the pair's
+    file."""
+    _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
+               dataset, "WCT")
 
 
 def xr_get_wct_dtt(root, lineage, station1, station2, components, mov_stack):
-    """Load per-pair WCT dt/t results from a NetCDF file.
-
-    Returns an :class:`xarray.Dataset` with variables ``DTT``, ``ERR``,
-    ``COH`` each of shape ``(times, frequency)``, as written by
-    :func:`xr_save_wct_dtt`.
+    """WCT dt/t results of one pair (``DTT``, ``ERR``, ``COH``).
 
     :raises FileNotFoundError: if the NetCDF file does not exist.
     """
-    fn = _pair_output_path(root, lineage, None, mov_stack, components, station1, station2)
-    if not os.path.isfile(fn):
-        raise FileNotFoundError(fn)
-    return xr.open_dataset(fn)
-
+    return _open_pair(root, lineage, station1, station2, components, mov_stack, "WCT")
 
 
 def xr_save_ccf_all(root, lineage, step_name, station1, station2,
@@ -1172,58 +1110,33 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             parent_category, pt, params)
 
         try:
-            if parent_category == "mwcs_dtt":
-                ds = xr_get_dtt(root, dtt_lineage, sta1, sta2,
-                                 comp, mov_stack)
-                # dv/v = -1 * dt/t estimated by compute_mwcs_dtt
-                da_dv  = -1 * ds["DTT"].sel(keys=dv_col)
-                da_err = ds["DTT"].sel(keys=err_col)
-                if quality_col in ds["DTT"].coords["keys"].values:
-                    da_q = ds["DTT"].sel(keys=quality_col)
-                    bad = (da_q < quality_min).values  # numpy bool; scalar 'keys' coord on da_dv/da_q
-                    da_dv  = da_dv.copy(data=np.where(bad, np.nan, da_dv.values))
-                    da_err = da_err.copy(data=np.where(bad, np.nan, da_err.values))
-                # Materialise before closing the file handle
-                da_dv, da_err = da_dv.load(), da_err.load()
-                ds.close()
-
-            elif parent_category == "stretching":
-                ds = _xr_get_stretching(root, dtt_lineage, sta1, sta2,
-                                         comp, mov_stack)
-                # dv/v is "stretching factor - 1" because in msnoise the REF is stretched, not the current CCF.
-                da_dv  = ds["STR"].sel(keys=dv_col) - 1
-                da_err = ds["STR"].sel(keys=err_col)
-                if quality_col:
-                    da_q = ds["STR"].sel(keys=quality_col)
-                    bad = (da_q < quality_min).values  # numpy bool; scalar 'keys' coord on da_dv/da_q
-                    da_dv  = da_dv.copy(data=np.where(bad, np.nan, da_dv.values))
-                    da_err = da_err.copy(data=np.where(bad, np.nan, da_err.values))
-                # Materialise before closing the file handle
-                da_dv, da_err = da_dv.load(), da_err.load()
-                ds.close()
-
+            if parent_category in ("mwcs_dtt", "stretching"):
+                # MWCS: dv/v = -dt/t; stretching: dv/v = Delta - 1 (the
+                # reference is stretched, not the current CCF)
+                get, var, sign, off = ((xr_get_dtt, "DTT", -1, 0)
+                                       if parent_category == "mwcs_dtt"
+                                       else (_xr_get_stretching, "STR", 1, -1))
+                with get(root, dtt_lineage, sta1, sta2, comp, mov_stack) as ds:
+                    da = ds[var]
+                    da_dv = sign * da.sel(keys=dv_col) + off
+                    da_err = da.sel(keys=err_col)
+                    if quality_col in da.coords["keys"].values:
+                        bad = (da.sel(keys=quality_col) < quality_min).values
+                        da_dv = da_dv.copy(data=np.where(bad, np.nan, da_dv.values))
+                        da_err = da_err.copy(data=np.where(bad, np.nan, da_err.values))
+                    da_dv, da_err = da_dv.load(), da_err.load()
             elif parent_category == "wavelet_dtt":
-                ds = xr_get_wct_dtt(root, dtt_lineage, sta1, sta2,
-                                     comp, mov_stack)
-                # _freq_average_wct already returns dv/v (= -dt/t)
-                da_dv, da_err = _freq_average_wct(
-                    ds, wct_freqmin, wct_freqmax, quality_min, wct_freq_agg,
-                    ns=_wct_ns(params))
-                # Materialise before closing the file handle
-                da_dv, da_err = da_dv.load(), da_err.load()
-                ds.close()
-
+                with xr_get_wct_dtt(root, dtt_lineage, sta1, sta2, comp, mov_stack) as ds:
+                    # _freq_average_wct already returns dv/v (= -dt/t)
+                    da_dv, da_err = _freq_average_wct(
+                        ds, wct_freqmin, wct_freqmax, quality_min, wct_freq_agg,
+                        ns=_wct_ns(params))
+                    da_dv, da_err = da_dv.load(), da_err.load()
         except FileNotFoundError as e:
             logging.getLogger("msnoise").debug(f"DTT file not found: {e}")
             _missing.append(f"{sta1}:{sta2}/{comp}")
             continue
-        except Exception as e:
-            import traceback
-            logging.getLogger("msnoise").warning(
-                f"Error reading {sta1}:{sta2}/{comp}: {e}\n"
-                + traceback.format_exc()
-            )
-            continue
+        # any other error raises: a pair silently left out biases the mean
 
         if out_percent:
             da_dv = da_dv * 100.0

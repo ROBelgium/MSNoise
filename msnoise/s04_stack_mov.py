@@ -298,6 +298,78 @@ def sample_rolled_stack(xx, mov_sample):
               .last(skipna=False)
               .dropna("times", how="all"))
 
+def _padded_days(days, mov_stacks, wienerfilt, wiener_mlen):
+    """Days to read for a batch: *days* plus, before each run of
+    consecutive days, the days the longest moving window needs (and, with
+    the Wiener filter, margins on both sides).
+
+    :returns: ``(days, all_days, excess_days)``: the batch days as datetimes,
+        every day to read, and the padding days dropped before saving.
+    """
+    # Calculate the maximum mov_rolling value (in days)
+    max_mov_rolling = max(pd.to_timedelta(mov_stack[0]).total_seconds() for mov_stack in mov_stacks)
+
+    if wienerfilt:
+        wiener_mlen_days = math.ceil(pd.to_timedelta(wiener_mlen).total_seconds() / 86400)
+        max_mov_rolling_days = max(1, math.ceil(max_mov_rolling / 86400), 2*wiener_mlen_days) #2*wiener to minimise edge effect
+    else:
+        max_mov_rolling_days = int(max(1, math.ceil(max_mov_rolling / 86400)))
+
+    days = list(days)
+    days.sort()
+    days = [day if isinstance(day, datetime.datetime) else datetime.datetime.strptime(day, '%Y-%m-%d') for day in days]
+    day_diffs = np.diff(days)
+    gaps = [i+1 for i, diff in enumerate(day_diffs) if diff.days > 1] #get index of days with gaps
+    del day_diffs  # no longer needed; free timedelta array
+    gaps.insert(0,0) #zero index also 'gap' (need previous data for stacking)
+
+    all_days = list(days)
+    wiener_extra_days = []
+    excess_days = [] #excess days added for padding, for later removal
+
+    for gap_idx in gaps:
+        #Add days before start beginning of new segment
+        start = days[gap_idx]
+        for j in range(1, max_mov_rolling_days+1):
+            preceding_day = start - datetime.timedelta(days=j)
+            if preceding_day not in days: #if not already present
+                all_days.append(preceding_day)
+                # Handle excess days
+                if not wienerfilt:  # If Wiener filter is not true, add all new days to excess
+                    excess_days.append(preceding_day)
+                elif j <= wiener_mlen_days:
+                    #keep first half of padding window
+                    wiener_extra_days.append(preceding_day)
+                    if preceding_day in excess_days:
+                        #if day previously marked excess, remove
+                        excess_days.remove(preceding_day)
+                elif (j > wiener_mlen_days) and (preceding_day not in wiener_extra_days):
+                    #mark second half of padding window as excess data to be removed pre-save
+                    excess_days.append(preceding_day)
+
+        if wienerfilt:
+            #add days at end of previous segment (only necessary if wiener filt applied)
+            end = days[gap_idx-1]
+            for j in range(1, 2*wiener_mlen_days+1): #2*wiener to minimise edge effect
+                future_day = end + datetime.timedelta(days=j)
+                if future_day not in days: #if not already present
+                    all_days.append(future_day)
+                    if j <= wiener_mlen_days:
+                        #keep first half of padding window
+                        wiener_extra_days.append(future_day)
+                        if future_day in excess_days:
+                            #if day previously marked excess, remove
+                            excess_days.remove(future_day)
+                    elif (j > wiener_mlen_days) and (future_day not in wiener_extra_days):
+                        #mark second half of padding window as excess data to be removed pre-save
+                        excess_days.append(future_day)
+
+    all_days = sorted(set(all_days))
+    excess_days = sorted(set(excess_days))
+
+    return days, all_days, excess_days
+
+
 @resilient_worker
 def main(stype, loglevel="INFO"):
     """Computes the REF/MOV stacks.
@@ -352,75 +424,12 @@ def main(stype, loglevel="INFO"):
         else:
             components_to_compute = params.cc.components_to_compute
 
+        # flow: Add the earlier days the longest window needs (and margins for the Wiener filter)
+        days, all_days, excess_days = _padded_days(days, mov_stacks, wienerfilt, wiener_mlen)
         _common_cache = {}
         # flow: ? each component
         for components in components_to_compute:
             logger.debug(f'Processing {pair} {components} moving stacks')
-
-            # Calculate the maximum mov_rolling value (in days)
-            max_mov_rolling = max(pd.to_timedelta(mov_stack[0]).total_seconds() for mov_stack in mov_stacks)
-
-            if wienerfilt:
-                wiener_mlen_days = math.ceil(pd.to_timedelta(wiener_mlen).total_seconds() / 86400)
-                max_mov_rolling_days = max(1, math.ceil(max_mov_rolling / 86400), 2*wiener_mlen_days) #2*wiener to minimise edge effect
-            else:
-                max_mov_rolling_days = int(max(1, math.ceil(max_mov_rolling / 86400)))
-
-            days = list(days)
-            days.sort()
-            days = [day if isinstance(day, datetime.datetime) else datetime.datetime.strptime(day, '%Y-%m-%d') for day in days]
-            day_diffs = np.diff(days)
-            gaps = [i+1 for i, diff in enumerate(day_diffs) if diff.days > 1] #get index of days with gaps
-            del day_diffs  # no longer needed; free timedelta array
-            gaps.insert(0,0) #zero index also 'gap' (need previous data for stacking)
-
-            all_days = list(days)
-            wiener_extra_days = []
-            excess_days = [] #excess days added for padding, for later removal
-
-            # flow: Add the earlier days the longest window needs (and margins for the Wiener filter)
-            for gap_idx in gaps:
-                #Add days before start beginning of new segment
-                start = days[gap_idx]
-                for j in range(1, max_mov_rolling_days+1):
-                    preceding_day = start - datetime.timedelta(days=j)
-                    if preceding_day not in days: #if not already present
-                        all_days.append(preceding_day)
-                        # Handle excess days
-                        if not wienerfilt:  # If Wiener filter is not true, add all new days to excess
-                            excess_days.append(preceding_day)
-                        elif j <= wiener_mlen_days:
-                            #keep first half of padding window
-                            wiener_extra_days.append(preceding_day)
-                            if preceding_day in excess_days:
-                                #if day previously marked excess, remove
-                                excess_days.remove(preceding_day)
-                        elif (j > wiener_mlen_days) and (preceding_day not in wiener_extra_days):
-                            #mark second half of padding window as excess data to be removed pre-save
-                            excess_days.append(preceding_day)
-
-                if wienerfilt:
-                    #add days at end of previous segment (only necessary if wiener filt applied)
-                    end = days[gap_idx-1]
-                    for j in range(1, 2*wiener_mlen_days+1): #2*wiener to minimise edge effect
-                        future_day = end + datetime.timedelta(days=j)
-                        if future_day not in days: #if not already present
-                            all_days.append(future_day)
-                            if j <= wiener_mlen_days:
-                                #keep first half of padding window
-                                wiener_extra_days.append(future_day)
-                                if future_day in excess_days:
-                                    #if day previously marked excess, remove
-                                    excess_days.remove(future_day)
-                            elif (j > wiener_mlen_days) and (future_day not in wiener_extra_days):
-                                #mark second half of padding window as excess data to be removed pre-save
-                                excess_days.append(future_day)
-
-            all_days = sorted(set(all_days))
-            excess_days = sorted(set(excess_days))
-
-            del gaps   # gap index only needed during build above
-            del wiener_extra_days  # only needed during gap-padding build above
 
             # rotation on: only the windows present on all nine Z/E/N pairs,
             # so that the rotated tensor combines the same time spans

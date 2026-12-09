@@ -4,6 +4,7 @@ A positive dv/v (faster medium) makes arrivals earlier:
 current(t) = reference(t * (1 + dv/v)), dt = -dv/v * t.
 """
 import numpy as np
+import pandas as pd
 import pytest
 import xarray as xr
 
@@ -191,3 +192,20 @@ def test_whiten_mute_zeroes_early_lags(coda):
     sel = np.abs(T) > 20
     # the spike no longer leaks into the coda
     assert np.corrcoef(w[sel], ref[sel])[0, 1] > 0.999
+
+
+def test_wct_save_merges_batches(tmp_path):
+    from msnoise.core.io import xr_load_wct, xr_save_wct
+
+    def batch(days, v):
+        t = pd.to_datetime(days)
+        f, tau = np.array([1.0, 2.0]), np.linspace(-1, 1, 5)
+        a = np.full((len(t), 2, 5), v, dtype="float32")
+        return xr.Dataset({k: (("times", "freqs", "taxis"), a) for k in ("WXamp", "Wcoh", "WXdt")},
+                          coords={"times": t, "freqs": f, "taxis": tau})
+    args = (str(tmp_path), ["p_1", "cc_1"], "wavelet_1", "XX.A", "XX.B", "ZZ", ("1D", "1D"))
+    xr_save_wct(*args, batch(["2020-01-01", "2020-01-02"], 1.0))
+    xr_save_wct(*args, batch(["2020-01-03"], 2.0))          # next batch: new day only
+    ds = xr_load_wct(str(tmp_path), ["p_1", "cc_1", "wavelet_1"], "XX.A", "XX.B", "ZZ", ("1D", "1D"))
+    assert ds.sizes["times"] == 3                           # was 1: overwritten
+    assert float(ds.WXamp.isel(times=0).mean()) == 1.0 and float(ds.WXamp.isel(times=2).mean()) == 2.0
