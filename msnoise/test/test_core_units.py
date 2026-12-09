@@ -1901,20 +1901,24 @@ class TestMwcsWctTuning:
                                            _smooth_spectrum(a, win)[:, i0:i1 + 1],
                                            atol=1e-12)
 
-    def test_dtt_needs_three_dof(self):
+    def test_dtt_needs_one_dof(self):
         from ..core.compute import mwcs_dtt_fit
         t = np.arange(10.0, 41.0, 2.0)
         n = t.size
-        M = np.tile(0.001 * t, (2, 1))
-        EM = np.full((2, n), 0.01)
-        C = np.full((2, n), 0.9)
-        C[0, 3:] = 0.0                           # row 0: 3 valid windows
+        M = np.tile(0.001 * t, (4, 1))
+        EM = np.full((4, n), 0.01)
+        C = np.full((4, n), 0.9)
+        C[0, 1:] = 0.0                           # 1 valid window: nothing
+        C[1, 2:] = 0.0                           # 2: m0 only
+        C[2, 3:] = 0.0                           # 3: m0 and m
         f = mwcs_dtt_fit(M, EM, C, t, start=5.0, width=40.0, wlen=2.0,
                          sides="right", mincoh=0.5, maxerr=0, maxdtt=0.1)
-        assert np.isnan(f["m0"][0]) and np.isnan(f["m"][0])
-        assert not f["good"][0]
-        np.testing.assert_allclose(f["m0"][1], 0.001, rtol=1e-6)
-        np.testing.assert_allclose(f["m"][1], 0.001, rtol=1e-6)
+        assert np.isnan(f["m0"][0]) and np.isnan(f["m"][0]) and not f["good"][0]
+        assert np.isfinite(f["m0"][1]) and np.isnan(f["m"][1])
+        assert np.isfinite(f["m0"][2]) and np.isfinite(f["m"][2])
+        assert np.isfinite(f["em"][2]) and f["em"][2] > 0   # error floor kept
+        np.testing.assert_allclose(f["m0"][3], 0.001, rtol=1e-6)
+        np.testing.assert_allclose(f["m"][3], 0.001, rtol=1e-6)
 
     def test_wct_width_extends_window(self):
         from ..core.signal import compute_wct_dtt

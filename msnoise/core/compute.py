@@ -1115,12 +1115,13 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
         F = mwcs_window_overlap(float(wlen), float(np.median(np.diff(np.sort(tArray)))))
         em0, em, ea = em0 * np.sqrt(F), em * np.sqrt(F), ea * np.sqrt(F)
 
-    # At least 3 degrees of freedom: with fewer windows the residuals say
-    # nothing about the noise and one window decides the slope (1-day
-    # stacks with 1-3 coherent windows gave 4-5x too small errors and,
-    # with the intercept, slopes far off; red team, 2026-12-07).
-    few0 = n_valid < 4
-    few1 = n_valid < 5
+    # At least one degree of freedom (m0: 2 windows, m and a: 3). The
+    # errors keep the floor propagated from the per-window errors above:
+    # with few windows the residuals alone gave 4-5x too small errors
+    # (red team, 2026-12-07). The 5/4 minimum of then left most days NaN
+    # with published settings (Axial Seamount, Lee et al. 2024).
+    few0 = n_valid < 2
+    few1 = n_valid < 3
     m0, em0 = np.where(few0, np.nan, m0), np.where(few0, np.nan, em0)
     m, em = np.where(few1, np.nan, m), np.where(few1, np.nan, em)
     a, ea = np.where(few1, np.nan, a), np.where(few1, np.nan, ea)

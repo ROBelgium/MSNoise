@@ -40,18 +40,15 @@ Bulk download
     # only some stations: add -s "BE.UCC,BE.M*" -c "HH?"
     # enable/disable later: msnoise station set "BE.*" used=Y
 
-    # 3. Download all raw waveforms into the local SDS archive
+    # 3. Download all raw waveforms into the local SDS archive; the stations
+    #    are then read from it (a "local" data source is added if needed)
     msnoise utils download
 
-    # 4. Read the stations from that archive (download prints these lines)
-    msnoise datasource add local --uri /path/to/SDS
-    msnoise station set "BE.UCC,BE.MEM" source=local
-
-    # 5. Scan the archive to populate data availability, create the jobs
+    # 4. Scan the archive to populate data availability, create the jobs
     msnoise scan-archive --init
     msnoise new-jobs --init
 
-    # 6. Run the whole workflow
+    # 5. Run the whole workflow
     msnoise utils run-workflow
 
 The SDS folder to write to is chosen in this order:
