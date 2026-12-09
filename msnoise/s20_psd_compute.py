@@ -98,6 +98,8 @@ from .core import log as _log
 import os
 import traceback
 
+import numpy as np
+
 import matplotlib
 matplotlib.use("Agg")
 from obspy.core import UTCDateTime
@@ -110,6 +112,36 @@ from .core.workflow import (resilient_worker, massive_update_job, propagate_down
 from .core.signal import ppsd_max_period, preload_instrument_responses
 from .core.stations import to_sds
 from .core.io import psd_ppsd_to_dataset, xr_save_psd
+from .core.signal import welch_psd_linear
+
+
+class _FastMlab:
+    """``matplotlib.mlab`` for ObsPy's PPSD, with its ``psd`` call (a
+    detrend and an FFT per segment: most of the time of this step) replaced
+    by :func:`~msnoise.core.signal.welch_psd_linear` for the arguments PPSD
+    uses; anything else goes to matplotlib."""
+
+    def __init__(self, mlab):
+        self._mlab = mlab
+
+    def __getattr__(self, name):
+        return getattr(self._mlab, name)
+
+    def psd(self, x, NFFT=None, Fs=None, detrend=None, window=None,
+            noverlap=None, pad_to=None, sides=None, scale_by_freq=None):
+        if (detrend is self._mlab.detrend_linear and sides == "onesided"
+                and scale_by_freq and pad_to in (None, NFFT) and NFFT
+                and Fs and noverlap is not None and 0 <= noverlap < NFFT
+                and np.isrealobj(x)):
+            return welch_psd_linear(x, NFFT, Fs, window, noverlap)
+        return self._mlab.psd(x, NFFT, Fs, detrend, window, noverlap,
+                              pad_to, sides, scale_by_freq)
+
+
+def _use_fast_psd():
+    from obspy.signal import spectral_estimation as _se
+    if not isinstance(_se.mlab, _FastMlab):
+        _se.mlab = _FastMlab(_se.mlab)
 
 CATEGORY = "psd"
 
@@ -124,6 +156,7 @@ def main(loglevel="INFO", chunk_size=0):
     :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is
     marked Failed and the worker continues.
     """
+    _use_fast_psd()
     logger = get_logger(f"msnoise.{CATEGORY}", loglevel, with_pid=True)
     _log.start(logger, 'psd')
 

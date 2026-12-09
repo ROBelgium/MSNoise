@@ -164,6 +164,37 @@ def detrend_linear(data):
     return x
 
 
+def welch_psd_linear(x, NFFT, Fs, window, noverlap):
+    """One-sided Welch PSD with a linear detrend of each segment, scaled by
+    frequency: ``matplotlib.mlab.psd(x, NFFT, Fs, detrend_linear, window,
+    noverlap, sides="onesided", scale_by_freq=True)`` (what ObsPy's PPSD
+    calls), with all the segments at once (closed-form detrend, one rfft)
+    instead of a detrend per segment and a full complex FFT. Same values
+    to rounding.
+
+    :returns: ``(Pxx, freqs)``.
+    """
+    x = np.asarray(x, dtype=float)
+    if len(x) < NFFT:
+        x = np.concatenate([x, np.zeros(NFFT - len(x))])
+    w = window(np.ones(NFFT, x.dtype)) if callable(window) else np.asarray(window, float)
+    seg = np.lib.stride_tricks.sliding_window_view(x, NFFT)[::NFFT - noverlap]
+    tc = np.arange(NFFT) - (NFFT - 1) / 2.0
+    slope = (seg @ tc) / np.dot(tc, tc)
+    seg = seg - seg.mean(axis=1, keepdims=True)            # new array
+    seg -= slope[:, None] * tc[None, :]
+    seg *= w
+    X = np.fft.rfft(seg, axis=1)
+    del seg
+    P = X.real ** 2 + X.imag ** 2
+    del X
+    P = P.mean(axis=0)
+    P[1:-1 if NFFT % 2 == 0 else None] *= 2.0
+    P /= Fs
+    P /= (w ** 2).sum()
+    return P, np.fft.rfftfreq(NFFT, 1.0 / Fs)
+
+
 def check_and_phase_shift(trace, pad_seconds=10.0):
     """Shift a trace by a fraction of a sample so its samples fall on whole
     multiples of ``delta`` (before merging and decimating), in place.
