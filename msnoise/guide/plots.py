@@ -90,7 +90,7 @@ time instead.
     msnoise cc dtt dvv plot mwcs_dvv -o mydvv.jpg   # explicit name
 
 To save without opening a window (on a server or in a script), add
-``--no-show`` (or ``-s False``). For ``qc plot_psd_rms``, ``-o`` is a base
+``--no-show``. For ``qc plot_psd_rms``, ``-o`` is a base
 name: the plot type is added to it, one file per type.
 
 Choosing what to plot

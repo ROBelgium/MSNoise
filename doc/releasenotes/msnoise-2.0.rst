@@ -757,6 +757,10 @@ Running
   they are now marked Done.
 - ``dvv_cc_error``, ``dvv_sc_error``, ``dvv_ac_error``: removed. The error
   column follows the dv/v column (``em`` for ``m``, ``em0`` for ``m0``).
+- Plots: ``--show/--no-show`` only (``-s BOOL`` removed). ``utils
+  export-dvv`` and ``export-params`` take the lineage (``-l``) only; the
+  per-step ID options are removed (their short names differed between the
+  two commands).
 
 New CLI commands
 ~~~~~~~~~~~~~~~~

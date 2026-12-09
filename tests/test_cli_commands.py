@@ -284,9 +284,18 @@ def test_cc_rotate_branch_selection(proj):
 
 def test_export_dvv_needs_dvv_step(proj):
     # stops at mwcs_dtt: clear error instead of a traceback
-    res = run("utils", "export-dvv", "-m", "1", "-md", "1", ok=False)
+    res = run("utils", "export-dvv", "-l",
+              "preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1",
+              ok=False)
     assert "does not end at a dv/v step" in res.output
     assert "Traceback" not in res.output
+
+
+def test_plot_show_flag():
+    from click.testing import CliRunner
+    from msnoise.scripts.msnoise import cli
+    out = CliRunner().invoke(cli, ["cc", "plot", "distance", "--help"], obj={}).output
+    assert "--show / --no-show" in out
 
 
 def test_station_commands(proj):
