@@ -756,6 +756,17 @@ Running
 - MWCS, MWCS dt/t, WCT, WCT dt/t and stretching: jobs of a pair type
   switched off in the filter (``CC``/``SC``/``AC`` = N) stayed In progress;
   they are now marked Done.
+- Recomputing a day that now gives NaN (stricter cut, decorrelated stack)
+  kept the old stored value: the update refilled NaN from the file. The
+  recomputed values now replace the stored ones, NaN included (every
+  output: stacks, MWCS, dt/t, stretching, WCT).
+- Stretching: a pair whose best stretch hits the edge of
+  ``±stretching_max`` on more than 10 % of the days now logs a warning (the
+  values are NaN; a dv/v beyond the range was silent). Axial Seamount,
+  2015 eruption: +4 to +8 % at 1–2 Hz, all NaN with the default 2 %.
+- ``config check``: warns when the MWCS dt/t lag window holds fewer than 10
+  MWCS windows (``dtt_width``, ``mwcs_wlen``, ``mwcs_step``, sides): the fit
+  needs 5 that pass the coherence cut, so many days are NaN.
 - WCT dt/t (``wavelet_dtt``) skipped the rotated components (RR, TT…)
   that the WCT step writes; it now processes them like the other steps.
 - ``dvv_cc_error``, ``dvv_sc_error``, ``dvv_ac_error``: removed. The error

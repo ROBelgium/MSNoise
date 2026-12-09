@@ -244,8 +244,16 @@ def _xr_insert_or_update(dataset, new):
             and not np.array_equal(new[d].values, dataset[d].values)}
     if snap:
         new = new.assign_coords(snap)
-    tt = new.merge(dataset, compat='override', combine_attrs="drop_conflicts", join='outer')
-    return tt.combine_first(dataset)
+    # recomputed times take the new values, NaN included (combine_first
+    # refilled a NaN with the old value); the stored values fill only the
+    # times not recomputed
+    t_new = new["times"].values
+    out = new.reindex(times=np.union1d(dataset["times"].values, t_new))
+    old = ~out["times"].isin(t_new)
+    for v in out.data_vars:
+        if "times" in out[v].dims and v in dataset.data_vars:
+            out[v] = out[v].where(~old, dataset[v].reindex(times=out["times"]))
+    return out
 
 
 

@@ -80,6 +80,14 @@ def test_insert_same_grid_merges_times():
     assert out.sizes == {"times": 2, "frequency": 2}
 
 
+def test_insert_recomputed_nan_replaces_old_value():
+    old = _ds(["2020-01-01", "2020-01-02"], [0.1, 0.2], 1.0)
+    new = _ds(["2020-01-02", "2020-01-03"], [0.1, 0.2], np.nan)
+    new["DTT"][1] = 3.0
+    out = _xr_insert_or_update(old, new).DTT.values[:, 0]
+    assert out[0] == 1.0 and np.isnan(out[1]) and out[2] == 3.0
+
+
 def test_insert_new_grid_replaces():
     old = _ds(["2020-01-01", "2020-01-02"], [0.1, 0.15, 0.2], 1.0)
     new = _ds(["2020-01-02"], [0.1, 0.2], 2.0)
