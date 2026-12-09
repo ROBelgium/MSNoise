@@ -1150,6 +1150,25 @@ def test_105_db_dump(setup_environment):
     # os.system("msnoise db import config --force")
 
 #@pytest.mark.order(106)
+@pytest.mark.order(106)
+def test_105b_plot_mwcs_dtt_timing():
+    """MWCS, dt/t and timing plots of the first pair write their files."""
+    import xarray as xr
+    from ..plots import dtt as dtt_plot, mwcs as mwcs_plot, timing as timing_plot
+    db = connect()
+    sta1, sta2 = next(iter(get_station_pairs(db)))
+    s1 = f"{sta1.net}.{sta1.sta}.{sta1.locs()[0]}"
+    s2 = f"{sta2.net}.{sta2.sta}.{sta2.locs()[0]}"
+    mwcs_plot.main(s1, s2, components="ZZ", show=False, outfile="?.png")
+    assert glob.glob("mwcs__*ZZ*.png")
+    fn = glob.glob(f"OUTPUT/**/mwcs_1/_output/*/ZZ/{s1}_{s2}.nc", recursive=True)
+    day = str(xr.open_dataset(fn[0]).times.values[-1])[:10]
+    dtt_plot.main(s1, s2, components="ZZ", day=day, show=False, outfile="?.png")
+    assert glob.glob(f"dtt__*{day}*.png")
+    timing_plot.main(components="ZZ", show=False, outfile="?.png")
+    assert glob.glob("timing__*ZZ*.png")
+
+
 #def test_106_plot_wct():
 #    wavelet_dtt_dvv_main(filterid=1, wctid=1, dttid=1, components="ZZ", show=False, outfile="?.png")
 #    fn = "wct ZZ-f1-dvv.png"

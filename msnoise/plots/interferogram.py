@@ -30,10 +30,7 @@ from obspy.signal.filter import bandpass
 
 from ..core.db import connect, get_logger
 from ..core.config import get_config_set_details
-from ..core.stations import check_stations_uniqueness
-from ..core.workflow import build_movstack_datelist
-from ..results import MSNoiseResult
-from . import finish
+from . import finish, load_pair_ccf
 
 
 def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item=1,
@@ -46,38 +43,17 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     logger = get_logger('msnoise.cc_plot_interferogram', loglevel,
                         with_pid=True)
     db = connect()
-    result = MSNoiseResult.from_ids(db, preprocess=preprocessid, cc=ccid,
-                                    filter=filterid, stack=stackid)
+    got = load_pair_ccf(db, logger, sta1, sta2, components, stackid_item,
+                        refilter, preprocess=preprocessid, cc=ccid,
+                        filter=filterid, stack=stackid)
+    if got is None:
+        return
+    result, mov_stack, sta1, sta2, data, band = got
     params = result.params
-    if stackid_item is None:  # -mi not given: first mov_stack
-        stackid_item = 1
-    mov_stack = params.stack.mov_stack[stackid_item - 1]
-    start, end, datelist = build_movstack_datelist(db)
-
-    if refilter:
-        freqmin, freqmax = refilter.split(':')
-        freqmin = float(freqmin)
-        freqmax = float(freqmax)
+    if band:
+        freqmin, freqmax = band
     fig = plt.figure(figsize=(12, 9))
-
-    if sta2 < sta1:
-        logger.error("Stations STA1 STA2 should be sorted alphabetically")
-        return
-
-    sta1 = check_stations_uniqueness(db, sta1)
-    sta2 = check_stations_uniqueness(db, sta2)
-
     pair = "%s:%s" % (sta1, sta2)
-
-    logger.info("Fetching CCF data for %s-%s-%i-%s" % (pair, components, filterid,
-                                        mov_stack))
-
-
-    try:
-        data = result.get_ccf(f"{sta1}:{sta2}", components, mov_stack)
-    except FileNotFoundError as fullpath:
-        logger.error("FILE DOES NOT EXIST: %s, exiting" % fullpath)
-        return
     _times = data.coords["times"].values.astype("datetime64[ms]").astype(object)
     xextent = (date2num(_times[0]), date2num(_times[-1]), -params.cc.maxlag, params.cc.maxlag)
     ax = plt.subplot(111)

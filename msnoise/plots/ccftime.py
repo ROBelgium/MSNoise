@@ -35,11 +35,10 @@ from obspy.signal.filter import bandpass
 from pandas.plotting import register_matplotlib_converters
 
 from ..core.db import connect, get_logger
-from ..core.stations import (check_stations_uniqueness, get_station,
+from ..core.stations import (get_station,
                              get_interstation_distance)
 from ..core.workflow import build_movstack_datelist
-from ..results import MSNoiseResult
-from . import finish
+from . import finish, load_pair_ccf
 
 register_matplotlib_converters()
 
@@ -64,33 +63,19 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
     logger = get_logger('msnoise.cc_plot_ccftime', loglevel,
                         with_pid=True)
     db = connect()
-    result = MSNoiseResult.from_ids(db, preprocess=preprocessid, cc=ccid,
-                                    filter=filterid, stack=stackid)
+    got = load_pair_ccf(db, logger, sta1, sta2, components, stackid_item,
+                        refilter, preprocess=preprocessid, cc=ccid,
+                        filter=filterid, stack=stackid)
+    if got is None:
+        return
+    result, mov_stack, sta1, sta2, stack_total, band = got
     params = result.params
-    if stackid_item is None:  # -mi not given: first mov_stack
-        stackid_item = 1
-    mov_stack = params.stack.mov_stack[stackid_item-1]
+    if band:
+        freqmin, freqmax = band
     start, end, datelist = build_movstack_datelist(db)
 
-    if refilter:
-        freqmin, freqmax = refilter.split(':')
-        freqmin = float(freqmin)
-        freqmax = float(freqmax)
-
-    if sta2 < sta1:
-        logger.error("Stations STA1 STA2 should be sorted alphabetically")
-        return
-
-    sta1 = check_stations_uniqueness(db, sta1)
-    sta2 = check_stations_uniqueness(db, sta2)
-
     pair = "_".join([sta1, sta2])
-    try:
-        stack_total = result.get_ccf(f"{sta1}:{sta2}", components, mov_stack)
-        t = stack_total.coords["taxis"].values
-    except FileNotFoundError as fullpath:
-        logger.error("FILE DOES NOT EXIST: %s, exiting" % fullpath)
-        return
+    t = stack_total.coords["taxis"].values
 
     # convert index to mdates
     # Convert times coord to matplotlib date numbers for y-axis
