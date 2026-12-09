@@ -1850,7 +1850,8 @@ def resample_stack(dr, step, min_coverage=0.0, period=86400.0):
     return xx.dropna("times", how="all")
 
 
-def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1) -> "np.ndarray":
+def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1,
+                     rows=None) -> "np.ndarray":
     """O(N) NaN-aware rolling mean along axis 0 using cumulative sums.
 
     Drop-in replacement for xarray's ``rolling(times=W).mean()`` on a 2-D
@@ -1862,6 +1863,7 @@ def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1) -> "n
     :param window:      Rolling window size (number of time steps).
     :param min_periods: Minimum number of non-NaN values required to produce
                         a result; positions with fewer valid values yield NaN.
+    :param rows:        compute only these rows (the others NaN).
     :returns:           Array of same shape and dtype as *arr*.
     """
     import numpy as np
@@ -1875,15 +1877,19 @@ def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1) -> "n
     # float32 cumulative sums lose precision linearly with T (relative error
     # ~5e-4 after 35 000 rows); float64 is exact enough, and processing the
     # lag axis in blocks keeps the extra memory bounded.
-    i1 = np.arange(1, T + 1)
+    r = np.arange(T) if rows is None else np.asarray(rows, dtype=int)
+    i1 = r + 1
     i0 = np.maximum(0, i1 - window)
-    result = np.empty((T, F), dtype=np.result_type(arr.dtype, np.float32))
+    rdt = np.result_type(arr.dtype, np.float32)
+    result = (np.empty((T, F), dtype=rdt) if rows is None
+              else np.full((T, F), np.nan, dtype=rdt))
     block = max(1, int(64 * 2**20 // (8 * (T + 1))))   # ~64 MB per block
     for c0 in range(0, F, block):
         c1 = min(F, c0 + block)
         v = valid[:, c0:c1]
         cv = np.zeros((T + 1, c1 - c0), dtype=np.float64)
-        np.cumsum(np.where(v, arr[:, c0:c1], 0.0), axis=0, out=cv[1:])
+        np.copyto(cv[1:], arr[:, c0:c1], where=v)      # NaN -> 0, in place
+        np.cumsum(cv[1:], axis=0, out=cv[1:])
         cc = np.zeros((T + 1, c1 - c0), dtype=np.int32)
         np.cumsum(v, axis=0, out=cc[1:])
         win_val = cv[i1] - cv[i0]
@@ -1892,10 +1898,10 @@ def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1) -> "n
         with np.errstate(invalid="ignore", divide="ignore"):
             blk = np.where(win_cnt >= min_periods,
                            win_val / np.where(win_cnt > 0, win_cnt, 1), np.nan)
-        result[:, c0:c1] = blk
+        result[r, c0:c1] = blk
         del win_val, win_cnt, blk
     del valid
-    return result.astype(arr.dtype)
+    return result.astype(arr.dtype, copy=False)
 
 
 def rolling_stack(arr: "np.ndarray", window: int,
@@ -1908,14 +1914,14 @@ def rolling_stack(arr: "np.ndarray", window: int,
 
     :param window: rows per stack.
     :param min_periods: fewer valid rows give NaN.
-    :param rows: ``pws``/``tfpws``: compute only these rows (the ones the
+    :param rows: compute only these rows (the ones the
         ``mov_sample`` keeps), the others are NaN.
     :param stack_kwargs: passed to :func:`stack`.
     """
     import numpy as np
 
     if stack_method == "linear":
-        return rolling_mean_nan(arr, window, min_periods)
+        return rolling_mean_nan(arr, window, min_periods, rows=rows)
 
     T, F = arr.shape
     result = np.full_like(arr, np.nan)

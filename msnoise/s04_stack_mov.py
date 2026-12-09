@@ -279,6 +279,36 @@ from .core.signal import wiener_filt
 
 
 
+def resample_mean(ds, seconds, right=True, var="CCF"):
+    """NaN-mean of *ds[var]* (times × taxis) in bins of *seconds* from the
+    epoch, every bin from the first to the last (empty ones NaN): the same as
+    ``ds.resample(times=..., origin="epoch").mean()`` with ``label`` and
+    ``closed`` both ``"right"`` (*right*) or ``"left"``, without xarray's
+    one isel + reduce per bin (22 000 calls on a month of 30-min windows).
+    """
+    t = ds["times"].values.astype("datetime64[ns]").astype(np.int64)
+    step = int(round(float(seconds) * 1e9))
+    b = -((-t) // step) if right else t // step       # bin index
+    x = ds[var].values
+    order = None if np.all(b[1:] >= b[:-1]) else np.argsort(b, kind="stable")
+    if order is not None:
+        b, x = b[order], x[order]
+    starts = np.flatnonzero(np.r_[True, b[1:] != b[:-1]])
+    out = np.full((int(b[-1] - b[0]) + 1, x.shape[1]), np.nan, dtype=x.dtype)
+    if starts.size == b.size:               # one row per bin: the row itself
+        out[b - b[0]] = x
+    else:
+        ok = ~np.isnan(x)
+        sums = np.add.reduceat(np.where(ok, x, 0), starts, axis=0)
+        cnt = np.add.reduceat(ok, starts, axis=0, dtype=np.int64)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out[b[starts] - b[0]] = np.where(cnt > 0, sums / cnt, np.nan)
+    times = ((np.arange(b[0], b[-1] + 1)) * step).astype("datetime64[ns]")
+    return xr.Dataset({var: (["times", "taxis"], out)},
+                      coords={"times": times, "taxis": ds["taxis"].values},
+                      attrs=ds.attrs)
+
+
 def sample_rolled_stack(xx, mov_sample):
     """Sample a rolled (moving-window) stack every *mov_sample*.
 
@@ -459,9 +489,7 @@ def main(stype, loglevel="INFO"):
                     continue
                 _t0 = time.time()
                 # rows labelled by window END (s03): bins (b - cd, b]
-                dr = c.resample(times="%is" % params.cc.corr_duration,
-                                label="right", closed="right",
-                                origin="epoch").mean()
+                dr = resample_mean(c, params.cc.corr_duration, right=True)
                 c.close()
                 del c  # free raw CCF data — dr is all we need from here
                 dr = dr.compute()
@@ -479,7 +507,7 @@ def main(stype, loglevel="INFO"):
                     continue
                 logger.debug(f"  [timing] load CCF keep_days ({len(all_days)} days): {time.time()-_t0:.2f}s")
                 _t0 = time.time()
-                dr = c.resample(times="1D", origin="epoch").mean()
+                dr = resample_mean(c, 86400, right=False)
                 # daily files are labelled by their day (start): relabel by
                 # the day's END, like the windows of the keep_all path
                 dr = dr.assign_coords(times=dr.times + np.timedelta64(1, "D"))
@@ -545,14 +573,12 @@ def main(stype, loglevel="INFO"):
                     # rolling_stack: O(N) for linear, O(N×W) for pws/tfpws.
                     # xarray rolling is O(N×W) when NaN handling disables
                     # its cumsum fast-path; rolling_mean_nan avoids that.
-                    # pws/tfpws: only the rows the sampling keeps (the
-                    # last of each step), not every window
-                    _rows = None
-                    if stack_method != "linear":
-                        _ix = xr.Dataset({"i": ("times", np.arange(dr.sizes["times"], dtype=float))},
-                                         coords={"times": dr["times"]})
-                        _rows = sample_rolled_stack(_ix, mov_sample)["i"].values
-                        _rows = _rows[np.isfinite(_rows)].astype(int)
+                    # only the rows the sampling keeps (the last of each
+                    # step) are computed, for every stack method
+                    _ix = xr.Dataset({"i": ("times", np.arange(dr.sizes["times"], dtype=float))},
+                                     coords={"times": dr["times"]})
+                    _rows = sample_rolled_stack(_ix, mov_sample)["i"].values
+                    _rows = _rows[np.isfinite(_rows)].astype(int)
                     rolled = rolling_stack(
                         dr["CCF"].values, duration_to_windows,
                         stack_method=stack_method,
