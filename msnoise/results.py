@@ -314,27 +314,15 @@ def _category_present(required, present: frozenset) -> bool:
 # ── MSNoiseResult ──────────────────────────────────────────────────────────────
 
 class MSNoiseResult:
-    """A resolved pipeline branch with dynamically gated data-loading methods.
+    """A resolved branch of the workflow (:attr:`lineage_names`, e.g.
+    ``['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'refstack_1']``) and
+    its data. Only the ``get_*`` methods of the steps in the lineage exist
+    (others raise ``AttributeError`` and are hidden from ``dir()``).
 
-    Only ``get_*`` methods whose required step category appears in
-    ``lineage_names`` are accessible.  Accessing a gated method raises
-    ``AttributeError`` with a helpful message and the method does not appear
-    in ``dir()`` or tab-completion.
-
-    Do not instantiate directly — use :meth:`from_ids`, :meth:`from_names`,
-    or :meth:`list`.
-
-    Attributes
-    ----------
-    lineage_names : list[str]
-        Ordered step-name strings, e.g.
-        ``['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'refstack_1']``.
-    category : str
-        Category of the terminal step, e.g. ``'refstack'``.
-    params : MSNoiseParams
-        Merged configuration parameters for this lineage.
-    output_folder : str
-        Root output folder.
+    Build with :meth:`from_ids`, :meth:`from_names`, :meth:`list` or
+    :meth:`from_bundle`. Attributes: ``lineage_names``, ``category`` (last
+    step), ``params`` (merged :class:`~msnoise.params.MSNoiseParams`),
+    ``output_folder``.
     """
 
     def __init__(self, db, lineage_names: list, _params=None):
@@ -416,27 +404,14 @@ class MSNoiseResult:
 
     @classmethod
     def from_bundle(cls, path: str) -> "MSNoiseResult":
-        """Load a read-only :class:`MSNoiseResult` from a bundle directory or
-        ``.zip`` file produced by :meth:`export_bundle`.
+        """Read-only :class:`MSNoiseResult` from a bundle folder or ``.zip`` of
+        :meth:`export_bundle`; no database needed (:meth:`branches` scans the
+        folders)::
 
-        No database connection is required.  All ``get_*`` methods work
-        immediately after construction.  :meth:`branches` uses a folder scan
-        rather than the DB.
-
-        :param path: Path to a bundle directory **or** a ``.zip`` file.
-        :returns: :class:`MSNoiseResult` with ``_db=None``.
-        :raises FileNotFoundError: if ``params.yaml`` is absent from the bundle.
-
-        Example — directory bundle::
-
-            r = MSNoiseResult.from_bundle("/data/msnoise_bundle/")
+            r = MSNoiseResult.from_bundle("bundle.zip")
             ds = r.get_dvv("CC", "ZZ", ("1D", "1D"))
 
-        Example — zip bundle::
-
-            r = MSNoiseResult.from_bundle("/data/bundle.zip")
-            da = r.get_ccf("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ", ("1D", "1D"))
-            r.verify()
+        :raises FileNotFoundError: no ``params.yaml`` in the bundle.
         """
         import os
         import zipfile as _zf
@@ -1015,61 +990,17 @@ class MSNoiseResult:
 
     @_lineage_method("cc")
     def get_ccf_raw(self, pair=None, components=None, date=None, kind="all"):
-        """Load raw CC step outputs (per-window or daily-stacked CCFs).
+        """CCFs of the CC step before stacking (needs ``cc`` in the lineage, e.g.
+        ``from_ids(db, preprocess=1, cc=1, filter=1)``).
 
-        Reads the files written by ``s03_compute_no_rotation`` **before**
-        stacking.  Requires only ``'cc'`` in the lineage, so a result
-        initialised down to ``filter_N`` (e.g.
-        ``MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)``) exposes
-        this method.
-
-        Path layout on disk::
-
-            <o> / preprocess_1 / cc_1 / filter_1 / _output / all|daily
-                         / <comp> / <sta1>_<sta2> / <YYYY-MM-DD>.nc
-
-        Parameters
-        ----------
-        pair : str or None
-            Station pair in ``"NET.STA.LOC:NET.STA.LOC"`` format.
-            When *None* all available pairs are returned.
-        components : str or None
-            Component string, e.g. ``"ZZ"``.  *None* = all.
-        date : str or None
-            ISO date ``"YYYY-MM-DD"``.  *None* = all available dates.
-        kind : {"all", "daily"}
-            ``"all"``   — per-window CCFs (``_output/all/``), dims
-            ``(times, taxis)`` per file.
-            ``"daily"`` — daily-stacked CCFs (``_output/daily/``), dim
-            ``(taxis,)`` per file, expanded with a ``times`` coordinate so
-            results can be concatenated by the caller.
-
-        Returns
-        -------
-        xarray.DataArray
-            When *pair*, *components* **and** *date* are all specified.
-        dict
-            Otherwise: keys are ``(pair_key, comp, date_str)`` tuples,
-            collapsed to 1-tuples for any dimension fixed by the caller.
-
-        Raises
-        ------
-        ValueError
-            If no ``cc_*`` or filter step is found in the lineage.
-
-        Examples
-        --------
-        ::
-
-            r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)
-
-            # Single file — per-window DataArray (times, taxis)
-            da = r.get_ccf_raw("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ",
-                                date="2023-01-01", kind="all")
-
-            # All dates for one pair/comp — daily stacks
-            d = r.get_ccf_raw("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ", kind="daily")
-            # d is {date_str: DataArray(times=[T], taxis=...)}
+        :param pair: ``"NET.STA.LOC:NET.STA.LOC"``; ``None``: all.
+        :param components: e.g. ``"ZZ"``; ``None``: all.
+        :param date: ``"YYYY-MM-DD"``; ``None``: all.
+        :param kind: ``"all"``: per-window CCFs ``(times, taxis)``;
+            ``"daily"``: daily stacks (with a ``times`` coordinate).
+        :returns: a DataArray when *pair*, *components* and *date* are given,
+            else a dict keyed by the unspecified ones.
+        :raises ValueError: no ``cc`` or filter step in the lineage.
         """
         import os
         import glob as _glob
@@ -1307,29 +1238,15 @@ class MSNoiseResult:
 
     @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
     def get_dvv_pairs(self, pair_type=None, components=None, mov_stack=None):
-        """Load per-pair dv/v time series. Requires a DVV step in lineage.
-
-        Returns a Dataset with dims ``(pair, times)`` and variables ``dvv``
-        and ``err``, containing the standardised dv/v for every pair that was
-        included in the aggregate — useful for per-pair QC, selection, and
-        rejection.
-
-        Same signature as :meth:`get_dvv`.  Returns ``None`` for any
-        combination where the pairs file was not yet produced (e.g. results
-        computed before this feature was added).
-
-        :returns: :class:`xarray.Dataset` or dict of Datasets keyed by
-            ``(pair_type, comp, mov_stack)``.
+        """dv/v of every pair in the aggregate, Dataset ``(pair, times)`` with
+        ``dvv`` and ``err``: per-pair checks and selection. Same arguments as
+        :meth:`get_dvv`; ``None`` where the pairs file does not exist.
 
         Example::
 
-            r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,
-                                       stack=1, refstack=1, mwcs=1,
-                                       mwcs_dtt=1, mwcs_dtt_dvv=1)
             ds = r.get_dvv_pairs("CC", "ZZ", ("1D", "1D"))
-            # ds["dvv"].sel(pair="PF.FOR.00:PF.CSS.00").plot()
-            # mask bad pairs and re-aggregate:
             good = ds["dvv"].where(ds["err"] < 0.01).mean("pair")
+
         """
         from .core.io import xr_get_dvv_pairs
         dvv_cat   = self.category
@@ -1491,85 +1408,24 @@ class MSNoiseResult:
         compress: bool = False,
         overwrite: bool = False,
     ) -> str:
-        """Export a portable, self-describing bundle of computed results.
+        """Copy the outputs from *from_step* down, with ``params.yaml`` and
+        ``MANIFEST.json`` (sha256 of each file), into *dest*: a bundle that
+        :meth:`from_bundle` reads anywhere without a database. The lineage
+        folders are kept as they are.
 
-        Copies the selected portion of the ``_output/`` tree together with
-        ``params.yaml`` and ``MANIFEST.json`` (sha256 per file) into *dest*.
-        The result can be read on any machine with MSNoise installed using
-        :meth:`from_bundle` — no database connection required.
+        :param from_step: first step included (``"stack"``, ``"refstack"``,
+            ``"mwcs_dtt_dvv"``, ``"psd"``…; ``"cc"`` means its filter folder).
+            ``None``: the earliest step with outputs.
+        :param compress: write ``<dest>.zip`` instead of a folder.
+        :param overwrite: replace an existing *dest*.
+        :returns: path of the bundle folder or zip.
+        :raises ValueError: *from_step* not in the lineage.
+        :raises FileExistsError: *dest* exists and not *overwrite*.
+        :raises FileNotFoundError: no outputs for *from_step*.
 
-        The full lineage directory nesting is preserved verbatim, so that
-        :meth:`from_bundle` can set ``output_folder = bundle_root`` and all
-        existing :func:`~msnoise.core.io.xr_get_*` calls resolve paths
-        identically.
+        ::
 
-        Parameters
-        ----------
-        dest:
-            Output directory path.  Created if absent.  If *compress* is
-            ``True``, a ``<dest>.zip`` file is written instead and the
-            temporary directory is removed on success.
-        from_step:
-            Category name of the first step whose ``_output/`` to include.
-            Must be present in the lineage.  All downstream steps are
-            included automatically; ancestor directory names are created as
-            empty path components to preserve the full nesting.
-
-            Accepted values (examples): ``"stack"``, ``"refstack"``,
-            ``"mwcs_dtt_dvv"``, ``"psd"``.  ``"cc"`` advances
-            automatically to ``"filter"`` because raw CCFs are physically
-            stored under the filter-step directory.
-
-            ``None`` (default) picks the earliest step in the lineage that
-            has an ``_output`` directory (``"stack"`` for CC workflows,
-            ``"psd"`` for PSD-only workflows).
-        compress:
-            If ``True``, zip the bundle directory after writing and return
-            the ``.zip`` path.  The directory is removed on success.
-        overwrite:
-            If ``True``, overwrite an existing *dest* directory or ``.zip``.
-
-        Returns
-        -------
-        str
-            Absolute path to the bundle directory or ``.zip`` file written.
-
-        Raises
-        ------
-        ValueError
-            If *from_step* is not found in the lineage.
-        FileExistsError
-            If *dest* (or ``<dest>.zip``) already exists and *overwrite*
-            is ``False``.
-        FileNotFoundError
-            If the source directory for *from_step* does not exist on disk.
-
-        Examples
-        --------
-        Export from refstack downwards, compressed::
-
-            db = connect()
-            r = MSNoiseResult.list(db, "mwcs_dtt_dvv")[0]
-            path = r.export_bundle(
-                "belgium_2023/",
-                from_step="refstack",
-                compress=True,
-            )
-            # → belgium_2023.zip
-
-        Read on another machine::
-
-            r2 = MSNoiseResult.from_bundle("belgium_2023.zip")
-            r2.verify()
-            ds = r2.get_dvv("CC", "ZZ", ("1D", "1D"))
-
-        Journal supplementary data (dvv only)::
-
-            r.export_bundle(
-                "paper_SI/",
-                from_step="mwcs_dtt_dvv",
-                compress=True,
-            )
+            path = r.export_bundle("paper_SI/", from_step="mwcs_dtt_dvv", compress=True)
         """
         import datetime
         import hashlib
@@ -1731,34 +1587,10 @@ class MSNoiseResult:
 
     @staticmethod
     def to_dataframe(ds):
-        """Convert an xarray Dataset or DataArray returned by any ``get_*``
-        method to a :class:`~pandas.DataFrame`.
-
-        This is the recommended escape hatch for users who need pandas
-        for custom analysis, plotting, or export.  All ``get_*`` methods
-        return xarray objects; call this helper when you need a DataFrame::
-
-            r = MSNoiseResult.from_ids(db, mwcs=1, mwcs_dtt=1)
-            ds = r.get_mwcs_dtt("BE.UCC:BE.MEM", "ZZ", ("1D", "1D"))
-            df = MSNoiseResult.to_dataframe(ds)
-
-        Shapes returned:
-
-        * 2-D :class:`~xarray.DataArray` with a ``times`` dimension (CCFs:
-          ``(times, taxis)``) → wide DataFrame, index ``times``, one column
-          per lag.
-        * 1-D DataArray (e.g. a REF stack over ``taxis``) → one-column
-          DataFrame indexed by that dimension.
-        * :class:`~xarray.Dataset` with ``times`` plus other dimensions
-          (e.g. MWCS ``(times, taxis)``) → index ``times``, columns a
-          :class:`~pandas.MultiIndex` ``(variable, coordinate)``.
-        * Dataset with ``times`` only → index ``times``, one column per
-          variable.
-
+        """A :class:`~pandas.DataFrame` from any ``get_*`` result: index ``times``
+        (or the only dimension), one column per lag / variable, or a
+        ``(variable, coordinate)`` MultiIndex for Datasets with more dimensions.
         Non-dimension coordinates are dropped.
-
-        :param ds: :class:`xarray.Dataset` or :class:`xarray.DataArray`.
-        :returns: :class:`~pandas.DataFrame`.
         """
         import xarray as xr
         ds = ds.reset_coords(drop=True)
@@ -1785,61 +1617,16 @@ class MSNoiseResult:
         components: str = None,
         mov_stack: tuple = None,
     ) -> list:
-        """Export dv/v time series bundled with full parameter provenance.
+        """Write the dv/v of this lineage with its provenance: one NetCDF per
+        ``(components, mov_stack)``, with the statistics and the attributes
+        ``lineage``, ``msnoise_params`` (YAML of :attr:`params`:
+        ``yaml.safe_load(ds.attrs["msnoise_params"])``), ``msnoise_version``,
+        ``generated``, ``pair_type``, ``components``, ``mov_stack``.
 
-        Writes one NetCDF file per ``(components, mov_stack)`` combination.
-        Each file embeds the dv/v statistics (``mean``, ``std``, ``median``,
-        ``n_pairs``, and any weighted / trimmed variants) plus global
-        attributes for full reproducibility:
-
-        ``lineage``
-            Slash-separated step-name path.
-        ``msnoise_params``
-            Full YAML dump of :attr:`params` — one block per config category.
-            Load offline with ``yaml.safe_load(ds.attrs["msnoise_params"])``.
-        ``msnoise_version``
-            Package version string.
-        ``generated``
-            ISO-8601 UTC timestamp.
-        ``pair_type``, ``components``, ``mov_stack``
-            Provenance of the specific slice exported.
-
-        Parameters
-        ----------
-        path:
-            Output directory (created if absent) **or** a full ``.nc`` path.
-            When a directory is given, files are named
-            ``dvv_<pair_type>_<comp>__<lineage_tag>__m<ms>.nc``.
-            A full path requires exactly one ``(components, mov_stack)`` to be
-            specified.
-        pair_type:
-            Pair-type filter (default ``"CC"``).
-        components:
-            Component string, e.g. ``"ZZ"``.  ``None`` exports all found.
-        mov_stack:
-            Tuple ``(window, step)``.  ``None`` exports all found.
-
-        Returns
-        -------
-        list of str
-            Paths of files written.
-
-        Examples
-        --------
-        ::
-
-            db = connect()
-            r = MSNoiseResult.list(db, "mwcs_dtt_dvv")[0]
-            written = r.export_dvv("exports/", pair_type="CC")
-            for f in written:
-                print(f)
-                # dvv_CC_ZZ__pre1-cc1-f1-stk1-ref1-mwcs1-dtt1-dvv1__m1D-1D.nc
-
-            # Reload and inspect provenance
-            import xarray as xr, yaml
-            ds = xr.open_dataset(written[0])
-            params = yaml.safe_load(ds.attrs["msnoise_params"])
-            print(params["mwcs"]["mwcs_wlen"])
+        :param path: folder (files ``dvv_<pair_type>_<comp>__<lineage>__m<ms>.nc``)
+            or one ``.nc`` path (then exactly one combination).
+        :param components, mov_stack: ``None``: all found.
+        :returns: paths written.
         """
         import datetime
         try:
