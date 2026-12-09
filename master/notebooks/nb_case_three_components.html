@@ -333,175 +333,175 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 
 [01/06] preprocess (9 jobs to do)
       → msnoise cc preprocess
-2026-12-09 10:35:01 INFO    [preprocess 2795] start preprocess
-2026-12-09 10:35:01 INFO    [preprocess 2795] job preprocess_1: 2014-06-20, 3 jobs
-2026-12-09 10:35:01 WARNING [preprocess 2795] ObsPyDeprecationWarning: Stream.attach_response() is deprecated and will be removed in a future release. Pass metadata via the `inventory` argument of remove_response() instead. (decorator.py:298)
-2026-12-09 10:35:55 INFO    [preprocess 2795] job preprocess_1: 2014-06-21, 3 jobs
-2026-12-09 10:35:55 WARNING [preprocess 2795] ObsPyDeprecationWarning: Stream.attach_response() is deprecated and will be removed in a future release. Pass metadata via the `inventory` argument of remove_response() instead. (decorator.py:298)
-2026-12-09 10:36:49 INFO    [preprocess 2795] job preprocess_1: 2014-06-22, 3 jobs
-2026-12-09 10:36:49 WARNING [preprocess 2795] ObsPyDeprecationWarning: Stream.attach_response() is deprecated and will be removed in a future release. Pass metadata via the `inventory` argument of remove_response() instead. (decorator.py:298)
-2026-12-09 10:37:43 INFO    [preprocess 2795] end preprocess: 9 jobs in 161.7 s
-      ✓ done in 163.3s
+2026-12-09 11:16:30 INFO    [preprocess 2839] start preprocess
+2026-12-09 11:16:30 INFO    [preprocess 2839] job preprocess_1: 2014-06-20, 3 jobs
+2026-12-09 11:16:30 WARNING [preprocess 2839] ObsPyDeprecationWarning: Stream.attach_response() is deprecated and will be removed in a future release. Pass metadata via the `inventory` argument of remove_response() instead. (decorator.py:298)
+2026-12-09 11:17:24 INFO    [preprocess 2839] job preprocess_1: 2014-06-21, 3 jobs
+2026-12-09 11:17:24 WARNING [preprocess 2839] ObsPyDeprecationWarning: Stream.attach_response() is deprecated and will be removed in a future release. Pass metadata via the `inventory` argument of remove_response() instead. (decorator.py:298)
+2026-12-09 11:18:18 INFO    [preprocess 2839] job preprocess_1: 2014-06-22, 3 jobs
+2026-12-09 11:18:18 WARNING [preprocess 2839] ObsPyDeprecationWarning: Stream.attach_response() is deprecated and will be removed in a future release. Pass metadata via the `inventory` argument of remove_response() instead. (decorator.py:298)
+2026-12-09 11:19:12 INFO    [preprocess 2839] end preprocess: 9 jobs in 162.0 s
+      ✓ done in 163.7s
 
 [02/06] cc (jobs come from the previous steps)
       → msnoise cc compute-cc
-2026-12-09 10:37:44 INFO    [cc 2868] start cc
-2026-12-09 10:37:45 INFO    [cc 2868] job cc_1: 2014-06-20, 6 jobs
-2026-12-09 10:37:47 INFO    [cc 2868] job cc_1: 2014-06-21, 6 jobs
-2026-12-09 10:37:50 INFO    [cc 2868] job cc_1: 2014-06-22, 6 jobs
-2026-12-09 10:37:53 INFO    [cc 2868] end cc: 18 jobs in 8.7 s
-      ✓ done in 10.5s
+2026-12-09 11:19:14 INFO    [cc 2914] start cc
+2026-12-09 11:19:14 INFO    [cc 2914] job cc_1: 2014-06-20, 6 jobs
+2026-12-09 11:19:17 INFO    [cc 2914] job cc_1: 2014-06-21, 6 jobs
+2026-12-09 11:19:20 INFO    [cc 2914] job cc_1: 2014-06-22, 6 jobs
+2026-12-09 11:19:23 INFO    [cc 2914] end cc: 18 jobs in 8.9 s
+      ✓ done in 10.6s
 
 [03/06] psd (9 jobs to do)
       → msnoise qc compute-psd
-2026-12-09 10:37:55 INFO    [psd 2880] start psd
-2026-12-09 10:37:55 INFO    [psd 2880] job psd_1: 2014-06-20, 3 jobs
-2026-12-09 10:37:55 INFO    [psd 2880] PF.CSS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:37:56 INFO    [psd 2880] PF.CSS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:37:57 INFO    [psd 2880] PF.CSS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:37:57 INFO    [psd 2880] PF.FJS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:37:58 INFO    [psd 2880] PF.FJS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:37:59 INFO    [psd 2880] PF.FJS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:37:59 INFO    [psd 2880] PF.FOR.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:00 INFO    [psd 2880] PF.FOR.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:00 INFO    [psd 2880] PF.FOR.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:01 INFO    [psd 2880] job psd_1: 2014-06-21, 3 jobs
-2026-12-09 10:38:01 INFO    [psd 2880] PF.CSS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:02 INFO    [psd 2880] PF.CSS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:02 INFO    [psd 2880] PF.CSS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:03 INFO    [psd 2880] PF.FJS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:03 INFO    [psd 2880] PF.FJS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:04 INFO    [psd 2880] PF.FJS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:05 INFO    [psd 2880] PF.FOR.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:05 INFO    [psd 2880] PF.FOR.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:06 INFO    [psd 2880] PF.FOR.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:06 INFO    [psd 2880] job psd_1: 2014-06-22, 3 jobs
-2026-12-09 10:38:06 INFO    [psd 2880] PF.CSS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:07 INFO    [psd 2880] PF.CSS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:08 INFO    [psd 2880] PF.CSS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:09 INFO    [psd 2880] PF.FJS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:09 INFO    [psd 2880] PF.FJS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:10 INFO    [psd 2880] PF.FJS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:10 INFO    [psd 2880] PF.FOR.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:11 INFO    [psd 2880] PF.FOR.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:11 INFO    [psd 2880] PF.FOR.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
-2026-12-09 10:38:12 INFO    [psd 2880] end psd: 9 jobs in 16.9 s
-      ✓ done in 18.7s
+2026-12-09 11:19:24 INFO    [psd 2929] start psd
+2026-12-09 11:19:24 INFO    [psd 2929] job psd_1: 2014-06-20, 3 jobs
+2026-12-09 11:19:25 INFO    [psd 2929] PF.CSS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:25 INFO    [psd 2929] PF.CSS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:26 INFO    [psd 2929] PF.CSS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:27 INFO    [psd 2929] PF.FJS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:27 INFO    [psd 2929] PF.FJS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:28 INFO    [psd 2929] PF.FJS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:28 INFO    [psd 2929] PF.FOR.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:29 INFO    [psd 2929] PF.FOR.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:29 INFO    [psd 2929] PF.FOR.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:30 INFO    [psd 2929] job psd_1: 2014-06-21, 3 jobs
+2026-12-09 11:19:30 INFO    [psd 2929] PF.CSS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:31 INFO    [psd 2929] PF.CSS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:31 INFO    [psd 2929] PF.CSS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:32 INFO    [psd 2929] PF.FJS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:33 INFO    [psd 2929] PF.FJS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:33 INFO    [psd 2929] PF.FJS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:34 INFO    [psd 2929] PF.FOR.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:34 INFO    [psd 2929] PF.FOR.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:35 INFO    [psd 2929] PF.FOR.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:35 INFO    [psd 2929] job psd_1: 2014-06-22, 3 jobs
+2026-12-09 11:19:35 INFO    [psd 2929] PF.CSS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:36 INFO    [psd 2929] PF.CSS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:37 INFO    [psd 2929] PF.CSS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:38 INFO    [psd 2929] PF.FJS.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:38 INFO    [psd 2929] PF.FJS.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:39 INFO    [psd 2929] PF.FJS.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:39 INFO    [psd 2929] PF.FOR.00.HHE: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:40 INFO    [psd 2929] PF.FOR.00.HHN: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:40 INFO    [psd 2929] PF.FOR.00.HHZ: psd_ppsd_period_limits upper end 100 s &gt; 71.0 s, the longest period psd_ppsd_length=3600 s resolves with 0.125-octave smoothing; using 71.0 s.
+2026-12-09 11:19:41 INFO    [psd 2929] end psd: 9 jobs in 16.8 s
+      ✓ done in 18.5s
 
 [04/06] psd_rms (jobs come from the previous steps)
       → msnoise qc compute-psd-rms
-2026-12-09 10:38:14 INFO    [psd_rms 2893] start psd_rms
-2026-12-09 10:38:14 INFO    [psd_rms 2893] job psd_rms_1: PF.FJS.00, 3 days
-2026-12-09 10:38:14 INFO    [psd_rms 2893] New PSD_RMS batch: PF.FJS.00 n_days=3 lineage=psd_1/psd_rms_1
-2026-12-09 10:38:14 INFO    [psd_rms 2893] Saved RMS NC for PF.FJS.00.HHE under psd_1/psd_rms_1/
-2026-12-09 10:38:14 INFO    [psd_rms 2893] Saved RMS NC for PF.FJS.00.HHN under psd_1/psd_rms_1/
-2026-12-09 10:38:14 INFO    [psd_rms 2893] Saved RMS NC for PF.FJS.00.HHZ under psd_1/psd_rms_1/
-2026-12-09 10:38:14 INFO    [psd_rms 2893] job psd_rms_1: PF.FOR.00, 3 days
-2026-12-09 10:38:14 INFO    [psd_rms 2893] New PSD_RMS batch: PF.FOR.00 n_days=3 lineage=psd_1/psd_rms_1
-2026-12-09 10:38:14 INFO    [psd_rms 2893] Saved RMS NC for PF.FOR.00.HHE under psd_1/psd_rms_1/
-2026-12-09 10:38:14 INFO    [psd_rms 2893] Saved RMS NC for PF.FOR.00.HHN under psd_1/psd_rms_1/
-2026-12-09 10:38:14 INFO    [psd_rms 2893] Saved RMS NC for PF.FOR.00.HHZ under psd_1/psd_rms_1/
-2026-12-09 10:38:14 INFO    [psd_rms 2893] job psd_rms_1: PF.CSS.00, 3 days
-2026-12-09 10:38:14 INFO    [psd_rms 2893] New PSD_RMS batch: PF.CSS.00 n_days=3 lineage=psd_1/psd_rms_1
-2026-12-09 10:38:14 INFO    [psd_rms 2893] Saved RMS NC for PF.CSS.00.HHE under psd_1/psd_rms_1/
-2026-12-09 10:38:14 INFO    [psd_rms 2893] Saved RMS NC for PF.CSS.00.HHN under psd_1/psd_rms_1/
-2026-12-09 10:38:14 INFO    [psd_rms 2893] Saved RMS NC for PF.CSS.00.HHZ under psd_1/psd_rms_1/
-2026-12-09 10:38:14 INFO    [psd_rms 2893] end psd_rms: 9 jobs in 0.2 s
-      ✓ done in 1.9s
+2026-12-09 11:19:43 INFO    [psd_rms 2937] start psd_rms
+2026-12-09 11:19:43 INFO    [psd_rms 2937] job psd_rms_1: PF.FJS.00, 3 days
+2026-12-09 11:19:43 INFO    [psd_rms 2937] New PSD_RMS batch: PF.FJS.00 n_days=3 lineage=psd_1/psd_rms_1
+2026-12-09 11:19:43 INFO    [psd_rms 2937] Saved RMS NC for PF.FJS.00.HHE under psd_1/psd_rms_1/
+2026-12-09 11:19:43 INFO    [psd_rms 2937] Saved RMS NC for PF.FJS.00.HHN under psd_1/psd_rms_1/
+2026-12-09 11:19:43 INFO    [psd_rms 2937] Saved RMS NC for PF.FJS.00.HHZ under psd_1/psd_rms_1/
+2026-12-09 11:19:43 INFO    [psd_rms 2937] job psd_rms_1: PF.FOR.00, 3 days
+2026-12-09 11:19:43 INFO    [psd_rms 2937] New PSD_RMS batch: PF.FOR.00 n_days=3 lineage=psd_1/psd_rms_1
+2026-12-09 11:19:43 INFO    [psd_rms 2937] Saved RMS NC for PF.FOR.00.HHE under psd_1/psd_rms_1/
+2026-12-09 11:19:43 INFO    [psd_rms 2937] Saved RMS NC for PF.FOR.00.HHN under psd_1/psd_rms_1/
+2026-12-09 11:19:43 INFO    [psd_rms 2937] Saved RMS NC for PF.FOR.00.HHZ under psd_1/psd_rms_1/
+2026-12-09 11:19:43 INFO    [psd_rms 2937] job psd_rms_1: PF.CSS.00, 3 days
+2026-12-09 11:19:43 INFO    [psd_rms 2937] New PSD_RMS batch: PF.CSS.00 n_days=3 lineage=psd_1/psd_rms_1
+2026-12-09 11:19:43 INFO    [psd_rms 2937] Saved RMS NC for PF.CSS.00.HHE under psd_1/psd_rms_1/
+2026-12-09 11:19:43 INFO    [psd_rms 2937] Saved RMS NC for PF.CSS.00.HHN under psd_1/psd_rms_1/
+2026-12-09 11:19:43 INFO    [psd_rms 2937] Saved RMS NC for PF.CSS.00.HHZ under psd_1/psd_rms_1/
+2026-12-09 11:19:43 INFO    [psd_rms 2937] end psd_rms: 9 jobs in 0.3 s
+      ✓ done in 2.0s
 
 [05/06] stack (jobs come from the previous steps)
       → msnoise cc stack
-2026-12-09 10:38:16 INFO    [stack 2901] start stack
-2026-12-09 10:38:16 INFO    [stack 2901] job stack_1: PF.CSS.00:PF.FJS.00, 3 days
-2026-12-09 10:38:16 ERROR   [stack 2901] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
+2026-12-09 11:19:45 INFO    [stack 2946] start stack
+2026-12-09 11:19:45 INFO    [stack 2946] job stack_1: PF.CSS.00:PF.FJS.00, 3 days
+2026-12-09 11:19:45 ERROR   [stack 2946] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
 Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1643, in wrapper
+  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
     out = fn(*args, **kwargs)
           ^^^^^^^^^^^^^^^^^^^
   File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 439, in main
     _key = (tuple(str(d) for d in all_days),)
                                   ^^^^^^^^
 UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 10:38:16 INFO    [stack 2901] start stack
-2026-12-09 10:38:16 INFO    [stack 2901] job stack_1: PF.CSS.00:PF.FOR.00, 3 days
-2026-12-09 10:38:16 ERROR   [stack 2901] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
+2026-12-09 11:19:45 INFO    [stack 2946] start stack
+2026-12-09 11:19:45 INFO    [stack 2946] job stack_1: PF.CSS.00:PF.FOR.00, 3 days
+2026-12-09 11:19:45 ERROR   [stack 2946] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
 Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1643, in wrapper
+  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
     out = fn(*args, **kwargs)
           ^^^^^^^^^^^^^^^^^^^
   File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 439, in main
     _key = (tuple(str(d) for d in all_days),)
                                   ^^^^^^^^
 UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 10:38:16 INFO    [stack 2901] start stack
-2026-12-09 10:38:16 INFO    [stack 2901] job stack_1: PF.FJS.00:PF.FOR.00, 3 days
-2026-12-09 10:38:16 ERROR   [stack 2901] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
+2026-12-09 11:19:45 INFO    [stack 2946] start stack
+2026-12-09 11:19:45 INFO    [stack 2946] job stack_1: PF.FJS.00:PF.FOR.00, 3 days
+2026-12-09 11:19:45 ERROR   [stack 2946] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
 Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1643, in wrapper
+  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
     out = fn(*args, **kwargs)
           ^^^^^^^^^^^^^^^^^^^
   File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 439, in main
     _key = (tuple(str(d) for d in all_days),)
                                   ^^^^^^^^
 UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 10:38:16 INFO    [stack 2901] start stack
-2026-12-09 10:38:16 INFO    [stack 2901] job stack_1: PF.FJS.00:PF.FJS.00, 3 days
-2026-12-09 10:38:16 ERROR   [stack 2901] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
+2026-12-09 11:19:45 INFO    [stack 2946] start stack
+2026-12-09 11:19:45 INFO    [stack 2946] job stack_1: PF.FJS.00:PF.FJS.00, 3 days
+2026-12-09 11:19:46 ERROR   [stack 2946] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
 Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1643, in wrapper
+  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
     out = fn(*args, **kwargs)
           ^^^^^^^^^^^^^^^^^^^
   File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 454, in main
     sta1, sta2, components, all_days,
                             ^^^^^^^^
 UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 10:38:16 INFO    [stack 2901] start stack
-2026-12-09 10:38:16 INFO    [stack 2901] job stack_1: PF.FOR.00:PF.FOR.00, 3 days
-2026-12-09 10:38:17 ERROR   [stack 2901] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
+2026-12-09 11:19:46 INFO    [stack 2946] start stack
+2026-12-09 11:19:46 INFO    [stack 2946] job stack_1: PF.FOR.00:PF.FOR.00, 3 days
+2026-12-09 11:19:46 ERROR   [stack 2946] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
 Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1643, in wrapper
+  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
     out = fn(*args, **kwargs)
           ^^^^^^^^^^^^^^^^^^^
   File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 454, in main
     sta1, sta2, components, all_days,
                             ^^^^^^^^
 UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 10:38:17 INFO    [stack 2901] start stack
-2026-12-09 10:38:17 INFO    [stack 2901] job stack_1: PF.CSS.00:PF.CSS.00, 3 days
-2026-12-09 10:38:17 ERROR   [stack 2901] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
+2026-12-09 11:19:46 INFO    [stack 2946] start stack
+2026-12-09 11:19:46 INFO    [stack 2946] job stack_1: PF.CSS.00:PF.CSS.00, 3 days
+2026-12-09 11:19:46 ERROR   [stack 2946] Batch of 3 job(s) failed; they are marked Failed (&#39;msnoise info -j&#39; to list them, &#39;msnoise reset &lt;step&gt;&#39; to retry). Continuing with the next jobs.
 Traceback (most recent call last):
-  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1643, in wrapper
+  File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/core/workflow.py&#34;, line 1623, in wrapper
     out = fn(*args, **kwargs)
           ^^^^^^^^^^^^^^^^^^^
   File &#34;/home/runner/work/MSNoise/MSNoise/msnoise/s04_stack_mov.py&#34;, line 454, in main
     sta1, sta2, components, all_days,
                             ^^^^^^^^
 UnboundLocalError: cannot access local variable &#39;all_days&#39; where it is not associated with a value
-2026-12-09 10:38:17 INFO    [stack 2901] start stack
-2026-12-09 10:38:17 INFO    [stack 2901] end stack in 0.0 s
-2026-12-09 10:38:17 ERROR   [stack 2901] 6 batch(es) failed in this run (jobs marked Failed).
+2026-12-09 11:19:46 INFO    [stack 2946] start stack
+2026-12-09 11:19:46 INFO    [stack 2946] end stack in 0.0 s
+2026-12-09 11:19:46 ERROR   [stack 2946] 6 batch(es) failed in this run (jobs marked Failed).
 
 [06/06] refstack (jobs come from the previous steps)
       → msnoise cc stack-refstack
-2026-12-09 10:38:18 INFO    [refstack 2909] start refstack
-2026-12-09 10:38:18 INFO    [refstack 2909] job refstack_1: PF.CSS.00:PF.FJS.00, 1 day
-2026-12-09 10:38:18 ERROR   [refstack 2909] No REF for PF.CSS.00:PF.FJS.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 10:38:18 INFO    [refstack 2909] job refstack_1: PF.CSS.00:PF.FOR.00, 1 day
-2026-12-09 10:38:18 ERROR   [refstack 2909] No REF for PF.CSS.00:PF.FOR.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 10:38:18 INFO    [refstack 2909] job refstack_1: PF.FJS.00:PF.FOR.00, 1 day
-2026-12-09 10:38:18 ERROR   [refstack 2909] No REF for PF.FJS.00:PF.FOR.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 10:38:18 INFO    [refstack 2909] job refstack_1: PF.FJS.00:PF.FJS.00, 1 day
-2026-12-09 10:38:18 ERROR   [refstack 2909] No REF for PF.FJS.00:PF.FJS.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 10:38:18 INFO    [refstack 2909] job refstack_1: PF.FOR.00:PF.FOR.00, 1 day
-2026-12-09 10:38:18 ERROR   [refstack 2909] No REF for PF.FOR.00:PF.FOR.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 10:38:19 INFO    [refstack 2909] job refstack_1: PF.CSS.00:PF.CSS.00, 1 day
-2026-12-09 10:38:19 ERROR   [refstack 2909] No REF for PF.CSS.00:PF.CSS.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
-2026-12-09 10:38:19 INFO    [refstack 2909] end refstack: 6 jobs in 0.1 s, 6 failed
+2026-12-09 11:19:47 INFO    [refstack 2955] start refstack
+2026-12-09 11:19:47 INFO    [refstack 2955] job refstack_1: PF.CSS.00:PF.FJS.00, 1 day
+2026-12-09 11:19:47 ERROR   [refstack 2955] No REF for PF.CSS.00:PF.FJS.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
+2026-12-09 11:19:47 INFO    [refstack 2955] job refstack_1: PF.CSS.00:PF.FOR.00, 1 day
+2026-12-09 11:19:47 ERROR   [refstack 2955] No REF for PF.CSS.00:PF.FOR.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
+2026-12-09 11:19:47 INFO    [refstack 2955] job refstack_1: PF.FJS.00:PF.FOR.00, 1 day
+2026-12-09 11:19:47 ERROR   [refstack 2955] No REF for PF.FJS.00:PF.FOR.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
+2026-12-09 11:19:47 INFO    [refstack 2955] job refstack_1: PF.FJS.00:PF.FJS.00, 1 day
+2026-12-09 11:19:47 ERROR   [refstack 2955] No REF for PF.FJS.00:PF.FJS.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
+2026-12-09 11:19:47 INFO    [refstack 2955] job refstack_1: PF.FOR.00:PF.FOR.00, 1 day
+2026-12-09 11:19:47 ERROR   [refstack 2955] No REF for PF.FOR.00:PF.FOR.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
+2026-12-09 11:19:48 INFO    [refstack 2955] job refstack_1: PF.CSS.00:PF.CSS.00, 1 day
+2026-12-09 11:19:48 ERROR   [refstack 2955] No REF for PF.CSS.00:PF.CSS.00: no Done stack days inside ref_begin=1970-01-01 .. ref_end=2100-01-01 and no existing REF file. Run &#39;msnoise cc stack&#39; first (refstack reads the stack outputs), then &#39;msnoise reset refstack_1&#39;.
+2026-12-09 11:19:48 INFO    [refstack 2955] end refstack: 6 jobs in 0.1 s, 6 failed
 
 ══════════════════════════════════════════════════════
- Run complete in 199.1s: 4 ✓  2 ✗  0 skipped
+ Run complete in 199.3s: 4 ✓  2 ✗  0 skipped
       ⚠ done in 2.8s — 18 job(s) Failed (inspect with &#39;msnoise info -j&#39;, retry with &#39;msnoise reset stack&#39;)
-      ⚠ done in 1.8s — 6 job(s) Failed (inspect with &#39;msnoise info -j&#39;, retry with &#39;msnoise reset refstack&#39;)
+      ⚠ done in 1.7s — 6 job(s) Failed (inspect with &#39;msnoise info -j&#39;, retry with &#39;msnoise reset refstack&#39;)
  Failed: stack, refstack
 
 </pre></div></div>
@@ -1045,7 +1045,7 @@ During handling of the above exception, another exception occurred:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 11:06.
+      <span class="lastupdated">Last updated on 2026-12-09 11:48.
       </span></p>
   </div>
 

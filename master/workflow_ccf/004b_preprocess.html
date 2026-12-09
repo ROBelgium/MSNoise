@@ -307,8 +307,8 @@ output is ground velocity (m/s, ObsPy’s default), whatever the sensor.</p>
 </figcaption>
 </figure>
 <figure class="align-center" id="id6">
-<div class="graphviz"><object data="../_images/graphviz-2e8a24f8310a4071890d0e1bf5e6ca89aa2af5e0.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.core.preprocessing.apply_preprocessing_to_stream: Shift each trace onto the sample grid (fraction of a sample, in the frequency domain); gaps?; Interpolate gaps up to preprocess_max_gap, keep longer ones; Drop traces below cc_sampling_rate or shorter than 4 tapers; detrend and taper the others; High-pass (preprocess_highpass); sampling rate != cc_sampling_rate?; Low-pass (preprocess_lowpass), then Resample, Decimate or Lanczos (resampling_method); Shift again onto the cc_sampling_rate grid; remove_response?; Remove the instrument response (response_prefilt)</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-f24bb50ffed74b4235bc5f6dfea081e185be7737.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.core.preprocessing.apply_preprocessing_to_stream: Shift each trace onto the sample grid (sub-sample, frequency domain); gaps?; Interpolate gaps up to preprocess_max_gap, keep longer ones; Drop traces below cc_sampling_rate or too short; detrend and taper the others; High-pass (preprocess_highpass); sampling rate != cc_sampling_rate?; Low-pass (preprocess_lowpass), then resample (resampling_method); Shift again onto the cc_sampling_rate grid; remove_response?; Remove the instrument response (response_prefilt)</p></object></div>
 <figcaption>
 <p><span class="caption-text">What is done to the traces of each station (local and FDSN).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
 </figcaption>
@@ -339,7 +339,7 @@ traces of the day.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 11:06.
+      <span class="lastupdated">Last updated on 2026-12-09 11:48.
       </span></p>
   </div>
 

@@ -281,8 +281,8 @@ Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notransl
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-1a7d93881b67438ab6600d94487218ae5d8b53d1.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width; fixed reference?; Read the REF; Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window; each moving stack; Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure); Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-d88268df675601de56091a1260098b66823889f2.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (or after the direct wave), stretching_width; fixed reference?; Read the REF; Whiten it (stretching_whiten); stretch it within ±stretching_max; lag window; each moving stack; Read the batch's stacks; keep the lag window (stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error; Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
@@ -431,7 +431,7 @@ the search gives NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 11:06.
+      <span class="lastupdated">Last updated on 2026-12-09 11:48.
       </span></p>
   </div>
 

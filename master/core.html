@@ -454,25 +454,15 @@ Does <strong>not</strong> depend on <code class="docutils literal notranslate"><
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.config.lineage_to_plot_tag">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">lineage_to_plot_tag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lineage_names</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.lineage_to_plot_tag" title="Link to this definition"></a></dt>
-<dd><p>Convert a list of step names to a compact plot filename tag.</p>
-<p>Each step is abbreviated using <code class="xref py py-data docutils literal notranslate"><span class="pre">_STEP_ABBREVS</span></code> and the set number is
-appended.  Steps are joined with <code class="docutils literal notranslate"><span class="pre">-</span></code>.</p>
-<p>Examples:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lineage_to_plot_tag</span><span class="p">([</span><span class="s2">"preprocess_1"</span><span class="p">,</span><span class="s2">"cc_1"</span><span class="p">,</span><span class="s2">"filter_1"</span><span class="p">,</span><span class="s2">"stack_1"</span><span class="p">])</span>
+<dd><p>Compact plot filename tag of a lineage: each step abbreviated
+(<code class="xref py py-data docutils literal notranslate"><span class="pre">_STEP_ABBREVS</span></code>) with its set number, joined with <code class="docutils literal notranslate"><span class="pre">-</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lineage_to_plot_tag</span><span class="p">([</span><span class="s2">"preprocess_1"</span><span class="p">,</span> <span class="s2">"cc_1"</span><span class="p">,</span> <span class="s2">"filter_1"</span><span class="p">,</span> <span class="s2">"stack_1"</span><span class="p">])</span>
 <span class="c1"># → "pre1-cc1-f1-stk1"</span>
-
-<span class="n">lineage_to_plot_tag</span><span class="p">([</span><span class="s2">"preprocess_1"</span><span class="p">,</span><span class="s2">"cc_1"</span><span class="p">,</span><span class="s2">"filter_1"</span><span class="p">,</span><span class="s2">"stack_1"</span><span class="p">,</span>
-                      <span class="s2">"refstack_1"</span><span class="p">,</span><span class="s2">"mwcs_1"</span><span class="p">,</span><span class="s2">"mwcs_dtt_1"</span><span class="p">,</span><span class="s2">"mwcs_dtt_dvv_1"</span><span class="p">])</span>
-<span class="c1"># → "pre1-cc1-f1-stk1-ref1-mwcs1-dtt1-dvv1"</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>lineage_names</strong> – List of step name strings from
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">MSNoiseResult.lineage_names</span></code>.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Hyphen-joined abbreviated tag string.</p>
+<dd class="field-odd"><p><strong>lineage_names</strong> – step names (<code class="xref py py-attr docutils literal notranslate"><span class="pre">MSNoiseResult.lineage_names</span></code>).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -764,18 +754,17 @@ keeps them out.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.create_workflow_links_from_steps">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">create_workflow_links_from_steps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.create_workflow_links_from_steps" title="Link to this definition"></a></dt>
-<dd><p>Create workflow links automatically between existing workflow steps,
-following the DAG defined by <a class="reference internal" href="#msnoise.core.workflow.get_workflow_chains" title="msnoise.core.workflow.get_workflow_chains"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_workflow_chains()</span></code></a>.</p>
-<p><strong>Linking rule</strong>: every step in a source category is linked to every step
-in each of its successor categories (ALL×ALL).  Set numbers carry no
-topological meaning — all combinations are created and the user removes
-unwanted links via the admin UI.  The DAG is determined entirely by
-<code class="docutils literal notranslate"><span class="pre">WorkflowLink</span></code> rows.</p>
-<p>If <em>step_ids</em> is given, only links that start or end at one of these
-steps are created, so links the user removed between existing steps are
-not re-added (see <a class="reference internal" href="#msnoise.core.workflow.wire_new_config_sets" title="msnoise.core.workflow.wire_new_config_sets"><code class="xref py py-func docutils literal notranslate"><span class="pre">wire_new_config_sets()</span></code></a>).</p>
-<dl class="simple">
-<dt>Returns:</dt><dd><p>tuple: (created_count, existing_count); errors raise</p>
+<dd><p>Link every step of a category to every step of its successor categories
+(<a class="reference internal" href="#msnoise.core.workflow.get_workflow_chains" title="msnoise.core.workflow.get_workflow_chains"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_workflow_chains()</span></code></a>; set numbers carry no topology, the user
+removes unwanted links).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>step_ids</strong> – only links starting or ending at these steps, so removed
+links between existing steps are not re-added
+(<a class="reference internal" href="#msnoise.core.workflow.wire_new_config_sets" title="msnoise.core.workflow.wire_new_config_sets"><code class="xref py py-func docutils literal notranslate"><span class="pre">wire_new_config_sets()</span></code></a>).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(created,</span> <span class="pre">existing)</span></code>; errors raise.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -992,21 +981,15 @@ stacks), <code class="docutils literal notranslate"><span class="pre">days</span
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.get_refstack_lineage_for_filter">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_refstack_lineage_for_filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filterid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refstack_set_number</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_refstack_lineage_for_filter" title="Link to this definition"></a></dt>
-<dd><p>Get the full lineage path from root through a filter step to its refstack.</p>
-<p>Refstack is now a sibling of stack (both children of the filter pass-through).
-Returns the path ending at <code class="docutils literal notranslate"><span class="pre">refstack_M</span></code> directly downstream of
-<code class="docutils literal notranslate"><span class="pre">filter_{filterid}</span></code> — suitable for <code class="xref py py-func docutils literal notranslate"><span class="pre">xr_get_ref()</span></code>.</p>
-<p>Example for the default single-pipeline:</p>
+<dd><p>Lineage from the root to <code class="docutils literal notranslate"><span class="pre">refstack_M</span></code> after <code class="docutils literal notranslate"><span class="pre">filter_{filterid}</span></code>
+(refstack is a sibling of stack), for <code class="xref py py-func docutils literal notranslate"><span class="pre">xr_get_ref()</span></code>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">get_refstack_lineage_for_filter</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="c1"># → ['preprocess_1', 'cc_1', 'filter_1', 'refstack_1']</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>filterid</strong> – The filter set_number (e.g. 1 for filter_1).</p></li>
-<li><p><strong>refstack_set_number</strong> – Which refstack set to use (default 1).</p></li>
-</ul>
+<dd class="field-odd"><p><strong>refstack_set_number</strong> – refstack set (default 1).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1080,24 +1063,11 @@ step_name strings, preserving order.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.lineage_str_to_steps">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">lineage_str_to_steps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage_str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.lineage_str_to_steps" title="Link to this definition"></a></dt>
-<dd><p>Resolve a lineage string to a list of WorkflowStep ORM objects (ordered).</p>
+<dd><p>Ordered <code class="docutils literal notranslate"><span class="pre">WorkflowStep</span></code> objects of a lineage string
+(<code class="docutils literal notranslate"><span class="pre">&quot;preprocess_1/cc_1/filter_1&quot;</span></code>, steps separated by <em>sep</em>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt><strong>session</strong><span class="classifier">sqlalchemy.orm.session.Session</span></dt><dd></dd>
-<dt><strong>lineage_str</strong><span class="classifier">str</span></dt><dd><p>e.g. “preprocess_1/cc_1/filter_1”</p>
-</dd>
-<dt><strong>sep</strong><span class="classifier">str</span></dt><dd><p>Separator used in lineage strings.</p>
-</dd>
-<dt><strong>strict</strong><span class="classifier">bool</span></dt><dd><p>If True, raises if any step_name can’t be resolved.
-If False, silently skips missing steps.</p>
-</dd>
-</dl>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><dl class="simple">
-<dt>list[WorkflowStep]</dt><dd></dd>
-</dl>
+<dd class="field-odd"><p><strong>strict</strong> – raise on an unknown step name (<code class="docutils literal notranslate"><span class="pre">False</span></code>: skip it).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1243,21 +1213,11 @@ skipping steps in skip_categories (default: {“filter”}).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.get_workflow_chains">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_workflow_chains</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_workflow_chains" title="Link to this definition"></a></dt>
-<dd><p>Return the full workflow adjacency map, including any plugin extensions.</p>
-<p>Merges the built-in topology with addenda registered via the
-<code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_chains</span></code> entry point group.  Each registered
-callable must return a dict of the same schema as the built-in chains:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
-    <span class="s2">"my_step"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"next_steps"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"other_step"</span><span class="p">],</span>
-        <span class="s2">"is_entry_point"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="s2">"is_terminal"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</pre></div>
-</div>
-<p>Plugin entries are merged in load order; later plugins can override
-earlier ones for the same category key.</p>
+<dd><p>Workflow adjacency map: the built-in topology updated by the callables
+of the <code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_chains</span></code> entry points (in load order,
+later ones override), each returning the same schema:
+<code class="docutils literal notranslate"><span class="pre">{&quot;my_step&quot;:</span> <span class="pre">{&quot;next_steps&quot;:</span> <span class="pre">[...],</span> <span class="pre">&quot;is_entry_point&quot;:</span> <span class="pre">False,</span>
+<span class="pre">&quot;is_terminal&quot;:</span> <span class="pre">False}}</span></code>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -4349,7 +4309,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 11:06.
+      <span class="lastupdated">Last updated on 2026-12-09 11:48.
       </span></p>
   </div>
 

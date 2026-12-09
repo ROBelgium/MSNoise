@@ -204,8 +204,8 @@ hour maps (<a class="reference internal" href="010b_plot_psd_rms.html#module-msn
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id3">
-<div class="graphviz"><object data="../_images/graphviz-e81286d505dda1cf5f1abf8930bfe61aab3b844c.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s21_psd_compute_rms.main: next batch To do (one station, some days); Claim the batch, mark it In progress; each channel; Read the daily PSDs of all the station's days; Note the bands cut at the Nyquist frequency; RMS in each band of psd_rms_frequency_ranges (psd_rms_type: displacement, velocity, acceleration); Write RMS (times × bands); Mark Done (Failed after an error)</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-544ef72703961268afd824ecbbc6b7d75f96536e.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s21_psd_compute_rms.main: next batch To do (one station, some days); Claim the batch, mark it In progress; each channel; Read the daily PSDs of all the station's days; Note the bands cut at the Nyquist frequency; RMS in each band of psd_rms_frequency_ranges (psd_rms_type); Write RMS (times × bands); Mark Done (Failed after an error)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
@@ -253,7 +253,7 @@ log say so.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 11:06.
+      <span class="lastupdated">Last updated on 2026-12-09 11:48.
       </span></p>
   </div>
 

@@ -67,8 +67,8 @@
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M237.98,-706.83C237.98,-706.83 127.7,-706.83 127.7,-706.83 121.7,-706.83 115.7,-700.83 115.7,-694.83 115.7,-694.83 115.7,-662.07 115.7,-662.07 115.7,-656.07 121.7,-650.07 127.7,-650.07 127.7,-650.07 237.98,-650.07 237.98,-650.07 243.98,-650.07 249.98,-656.07 249.98,-662.07 249.98,-662.07 249.98,-694.83 249.98,-694.83 249.98,-700.83 243.98,-706.83 237.98,-706.83"/>
 <text xml:space="preserve" text-anchor="middle" x="182.84" y="-694.45" font-family="Helvetica,sans-Serif" font-size="10.00">Add the earlier days the</text>
 <text xml:space="preserve" text-anchor="middle" x="182.84" y="-681.7" font-family="Helvetica,sans-Serif" font-size="10.00">longest window needs</text>
-<text xml:space="preserve" text-anchor="middle" x="182.84" y="-668.95" font-family="Helvetica,sans-Serif" font-size="10.00">(and margins for the</text>
-<text xml:space="preserve" text-anchor="middle" x="182.84" y="-656.2" font-family="Helvetica,sans-Serif" font-size="10.00">Wiener filter)</text>
+<text xml:space="preserve" text-anchor="middle" x="182.84" y="-668.95" font-family="Helvetica,sans-Serif" font-size="10.00">(and Wiener filter</text>
+<text xml:space="preserve" text-anchor="middle" x="182.84" y="-656.2" font-family="Helvetica,sans-Serif" font-size="10.00">margins)</text>
 </a>
 </g>
 </g>

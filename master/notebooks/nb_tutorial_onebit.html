@@ -705,33 +705,47 @@ one-bit, after band-pass       corr with classical 1.00;  arrival at −4 s / ma
 </pre></div>
 </div>
 </div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-672 windows
-</pre></div></div>
-</div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_tutorial_onebit_17_1.png" src="../_images/notebooks_nb_tutorial_onebit_17_1.png" />
-</div>
-</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-median a: 0.142  90th pct: 0.194
-non-linear / linear RMS in 0.5-2 Hz: 0.0632
-corr(measured, arcsine prediction): 0.531
-corr(one-bit broadband stack, classical in-band stack): 0.497
-corr(inverse of one-bit broadband, classical in-band): 0.494
-corr(raw broadband CCF band-passed, classical in-band): 0.639
-one-bit/arcsine residual RMS per window (median): 0.01215  vs sampling std 1/sqrt(N): 0.00527
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">FDSNNoServiceException</span>                    Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[9]</span><span class="ansi-green-fg">, line 6</span>
+<span class="ansi-green-fg">      2</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> obspy <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> read, UTCDateTime
+<span class="ansi-green-fg">      3</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.demo.data <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> fetch_ridgecrest
+<span class="ansi-green-fg">      4</span>
+<span class="ansi-green-fg">      5</span> DAYS = pd.date_range(<span class="ansi-yellow-fg">&#34;2019-06-20&#34;</span>, <span class="ansi-yellow-fg">&#34;2019-07-03&#34;</span>)
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">6</span> sds = fetch_ridgecrest(DAYS[<span class="ansi-green-fg">0</span>], DAYS[-<span class="ansi-green-fg">1</span>])   <span style="color: rgb(95,135,135)"># SCEDC, cached after the first run</span>
+<span class="ansi-green-fg">      7</span> ml = int(<span class="ansi-green-fg">60</span> * FS)
+<span class="ansi-green-fg">      8</span> lags = np.arange(-ml, ml + <span class="ansi-green-fg">1</span>) / FS
+<span class="ansi-green-fg">      9</span> W = int(<span class="ansi-green-fg">1800</span> * FS)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/demo/data.py:230</span>, in <span class="ansi-cyan-fg">fetch_ridgecrest</span><span class="ansi-blue-fg">(start, end, stations, channel, sds, client)</span>
+<span class="ansi-green-fg">    228</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> cl <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(0,135,0)">None</span>:
+<span class="ansi-green-fg">    229</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">from</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-blue-intense-fg ansi-bold">obspy</span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">clients</span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">fdsn</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-bold" style="color: rgb(0,135,0)">import</span> Client
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">230</span>     cl = <span class="ansi-black-fg ansi-yellow-bg">Client</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">client</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">120</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    231</span> st = cl.get_waveforms(net, sta, <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">*</span><span class="ansi-yellow-fg">&#34;</span>, channel, u, u + <span class="ansi-green-fg">86400</span>)
+<span class="ansi-green-fg">    232</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> c <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> <span style="color: rgb(0,135,0)">sorted</span>({tr.stats.channel <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> tr <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> st}):
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/obspy/clients/fdsn/client.py:321</span>, in <span class="ansi-cyan-fg">Client.__init__</span><span class="ansi-blue-fg">(self, base_url, major_versions, user, password, user_agent, debug, timeout, service_mappings, force_redirect, eida_token, _discover_services, use_gzip)</span>
+<span class="ansi-green-fg">    318</span>     <span style="color: rgb(0,135,0)">print</span>(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">Request Headers: </span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span class="ansi-yellow-fg">&#34;</span> % <span style="color: rgb(0,135,0)">str</span>(<span style="color: rgb(0,135,0)">self</span>.request_headers))
+<span class="ansi-green-fg">    320</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> _discover_services:
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">321</span>     <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_discover_services</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    322</span> <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
+<span class="ansi-green-fg">    323</span>     <span style="color: rgb(0,135,0)">self</span>.services = DEFAULT_SERVICES.copy()
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/obspy/clients/fdsn/client.py:1662</span>, in <span class="ansi-cyan-fg">Client._discover_services</span><span class="ansi-blue-fg">(self)</span>
+<span class="ansi-green-fg">   1657</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> FDSNRedirectException(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">, </span><span class="ansi-yellow-fg">&#34;</span>.join(redirect_messages))
+<span class="ansi-green-fg">   1659</span>     msg = (<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">No FDSN services could be discovered at </span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg">. This could </span><span class="ansi-yellow-fg">&#34;</span>
+<span class="ansi-green-fg">   1660</span>            <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">be due to a temporary service outage or an invalid FDSN </span><span class="ansi-yellow-fg">&#34;</span>
+<span class="ansi-green-fg">   1661</span>            <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">service address.</span><span class="ansi-yellow-fg">&#34;</span> % <span style="color: rgb(0,135,0)">self</span>.base_url)
+<span class="ansi-green-fg">-&gt; </span><span class="ansi-green-fg">1662</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> FDSNNoServiceException(msg)
+<span class="ansi-green-fg">   1663</span> <span style="color: rgb(95,135,135)"># Cache.</span>
+<span class="ansi-green-fg">   1664</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">self</span>.debug <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(0,135,0)">True</span>:
+
+<span class="ansi-red-fg">FDSNNoServiceException</span>: No FDSN services could be discovered at &#39;https://service.scedc.caltech.edu&#39;. This could be due to a temporary service outage or an invalid FDSN service address.
 </pre></div></div>
 </div>
 </section>
@@ -771,21 +785,20 @@ one-bit/arcsine residual RMS per window (median): 0.01215  vs sampling std 1/sqr
 </pre></div>
 </div>
 </div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_tutorial_onebit_19_0.png" src="../_images/notebooks_nb_tutorial_onebit_19_0.png" />
-</div>
-</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-AC: a(τ) median at 5/10/20 s: [0.3, 0.13, 0.07]
-AC 5-10 s: non-linear/linear RMS 4.70; corr(one-bit, classical in band) -0.09; corr(one-bit, its non-linear part) 0.98; corr(inverse, classical in band) 0.67
-AC 10-40 s: non-linear/linear RMS 0.13; corr(one-bit, classical in band) 0.19; corr(one-bit, its non-linear part) 0.11; corr(inverse, classical in band) 0.15
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[10]</span><span class="ansi-green-fg">, line 1</span>
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> a_ac = np.abs(hilbert(bp(RAA, (<span class="ansi-green-fg">0.1</span>, <span class="ansi-green-fg">0.35</span>), axis=<span class="ansi-green-fg">1</span>), axis=<span class="ansi-green-fg">1</span>))
+<span class="ansi-green-fg">      2</span> lin_a = bp((<span class="ansi-green-fg">2</span> / np.pi * RAA).mean(<span class="ansi-green-fg">0</span>), BAND)
+<span class="ansi-green-fg">      3</span> non_a = bp((<span class="ansi-green-fg">2</span> / np.pi * (np.arcsin(np.clip(RAA, -<span class="ansi-green-fg">1</span>, <span class="ansi-green-fg">1</span>)) - RAA)).mean(<span class="ansi-green-fg">0</span>), BAND)
+<span class="ansi-green-fg">      4</span> meas_a = bp(OBA.mean(<span class="ansi-green-fg">0</span>), BAND)
+
+<span class="ansi-red-fg">NameError</span>: name &#39;RAA&#39; is not defined
 </pre></div></div>
 </div>
 </section>
@@ -858,34 +871,25 @@ AC 10-40 s: non-linear/linear RMS 0.13; corr(one-bit, classical in band) 0.19; c
 </pre></div>
 </div>
 </div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-                                    corr_with_classical                 ringing_over_linear
-window                                       AC 10–40 s AC 5–10 s    CC          AC 10–40 s AC 5–10 s    CC
-one_bit_on                 analysis
-0.05–8 Hz (broadband)      0.5–1 Hz                0.63      0.96  0.49                1.54     10.51  0.08
-                           0.5–2 Hz                0.19     -0.09  0.50                0.13      4.70  0.06
-                           1–2 Hz                  0.17      0.41  0.38                0.01      1.04  0.01
-0.1–2 Hz                   0.5–1 Hz                0.64      0.94  0.51                1.51     10.51  0.08
-                           0.5–2 Hz                0.11     -0.20  0.51                0.07      4.40  0.06
-                           1–2 Hz                  0.17      0.29  0.30                0.01      0.65  0.01
-0.3–2 Hz                   0.5–1 Hz                0.63      0.64  0.91                0.20      0.53  0.01
-                           0.5–2 Hz                0.66      0.55  0.85                0.01      0.13  0.01
-                           1–2 Hz                  0.28      0.23  0.83                0.02      0.78  0.02
-0.5–2 Hz (= analysis band) 0.5–1 Hz                0.84      0.85  0.93                0.03      0.08  0.00
-                           0.5–2 Hz                0.90      0.12  0.92                0.00      0.04  0.00
-                           1–2 Hz                  0.85      0.82  0.96                0.00      0.10  0.00
-</pre></div></div>
-</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_tutorial_onebit_21_1.png" src="../_images/notebooks_nb_tutorial_onebit_21_1.png" />
-</div>
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[11]</span><span class="ansi-green-fg">, line 9</span>
+<span class="ansi-green-fg">      5</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> day <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> DAYS:
+<span class="ansi-green-fg">      6</span>     u = UTCDateTime(day.strftime(<span class="ansi-yellow-fg">&#34;%Y-%m-%d&#34;</span>))
+<span class="ansi-green-fg">      7</span>     tr = []
+<span class="ansi-green-fg">      8</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> sta <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> (<span class="ansi-yellow-fg">&#34;JRC2&#34;</span>, <span class="ansi-yellow-fg">&#34;TOW2&#34;</span>):
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">9</span>         st = read(f&#34;{sds}/{u.year}/CI/{sta}/BHZ.D/CI.{sta}..BHZ.D.{u.year}.{u.julday:03d}&#34;)
+<span class="ansi-green-fg">     10</span>         st.merge(fill_value=<span class="ansi-green-fg">0</span>).detrend(<span class="ansi-yellow-fg">&#34;demean&#34;</span>).filter(<span class="ansi-yellow-fg">&#34;lowpass&#34;</span>, freq=<span class="ansi-green-fg">8.0</span>, corners=<span class="ansi-green-fg">8</span>, zerophase=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>)
+<span class="ansi-green-fg">     11</span>         st.decimate(<span class="ansi-green-fg">2</span>, no_filter=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>).trim(u, u + <span class="ansi-green-fg">86400</span> - <span class="ansi-green-fg">1</span> / FS, pad=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>, fill_value=<span class="ansi-green-fg">0</span>)
+<span class="ansi-green-fg">     12</span>         tr.append(st[<span class="ansi-green-fg">0</span>].data.astype(float)[:int(<span class="ansi-green-fg">86400</span> * FS)])
+
+<span class="ansi-red-fg">NameError</span>: name &#39;sds&#39; is not defined
+</pre></div></div>
 </div>
 <p>Caveat on “corr with classical” for AC at 5–10 s: the classical in-band ACF there is weak (about 4 % of its zero-lag peak), close to its noise level, so the correlation is not a reliable score (even one-bit in the band gets only 0.12 in 0.5–2 Hz; in 0.5–1 Hz any oscillation at the lower band edge scores high). Use the ringing ratio there: what one-bit on a wide band <em>adds</em> is 4–10 times what the 0.5–2 Hz ACF holds.</p>
 </section>
@@ -958,7 +962,7 @@ one_bit_on                 analysis
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 11:06.
+      <span class="lastupdated">Last updated on 2026-12-09 11:48.
       </span></p>
   </div>
 
