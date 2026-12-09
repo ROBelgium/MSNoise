@@ -253,7 +253,7 @@ def pivot_for_hourmap(
     """
     band = data.columns[0]
     df = data[[band]].copy()
-    df["day"] = [d.year * 365 + d.dayofyear for d in df.index]
+    df["day"] = df.index.year * 365 + df.index.day_of_year
     df["time"] = [d.hour + d.minute / 60.0 for d in df.index]
     pivot = df.pivot(index="day", columns="time", values=band)
     pivot.index = (pivot.index - pivot.index[0]).astype(float)
