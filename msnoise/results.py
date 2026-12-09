@@ -261,6 +261,7 @@ in ``core/io.py`` needed to change.
 
 from __future__ import annotations
 
+import logging
 import glob
 import os
 
@@ -273,6 +274,8 @@ def _get_step_prefixes():
     return get_workflow_order()
 
 _PREFIX_TO_KWARG = {p: p for p in _get_step_prefixes()}
+
+logger = logging.getLogger(__name__)
 
 
 def _step_prefix(step_name: str) -> str:
@@ -888,6 +891,28 @@ class MSNoiseResult:
                 return name
         raise ValueError(f"No '{category}' step in lineage.")
 
+    def _skip_unreadable(self, fpath, exc, lineage, pair=None, day=None):
+        """Warn that *fpath* cannot be read and flag Failed the jobs of step
+        ``lineage[-1]`` that wrote it, so ``msnoise reset`` re-runs them."""
+        n = 0
+        if self._db is not None:
+            from .msnoise_table_def import Job, Lineage
+            q = (self._db.query(Job.ref)
+                 .join(Lineage, Job.lineage_id == Lineage.lineage_id)
+                 .filter(Job.jobtype == lineage[-1],
+                         Lineage.lineage_str == "/".join(lineage)))
+            if pair is not None:
+                q = q.filter(Job.pair == pair)
+            if day is not None:
+                q = q.filter(Job.day == day)
+            refs = [r for (r,) in q]
+            if refs:
+                n = (self._db.query(Job).filter(Job.ref.in_(refs))
+                     .update({Job.flag: "F"}, synchronize_session=False))
+                self._db.commit()
+        logger.warning("Skipped unreadable %s (%s: %s); %d job(s) flagged "
+                       "Failed", fpath, type(exc).__name__, exc, n)
+
     def _discover(self, path_pattern: str) -> list:
         return sorted(set(glob.glob(path_pattern)))
 
@@ -924,8 +949,8 @@ class MSNoiseResult:
                     try:
                         data = loader_fn(root, lineage, sta1, sta2, comp, ms_tuple)
                         results[(pair_key, comp, ms_tuple)] = data
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        self._skip_unreadable(fpath, e, lineage, pair_key)
         if pair is not None and components is not None:
             return {k[2]: v for k, v in results.items()}
         if pair is not None and mov_stack is not None:
@@ -982,8 +1007,8 @@ class MSNoiseResult:
                     try:
                         results[(pair_key, comp, ms_tuple)] = xr_get_ccf(
                             root, lineage, sta1, sta2, comp, ms_tuple, taxis)
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        self._skip_unreadable(fpath, e, lineage, pair_key)
         if pair is not None and components is not None and mov_stack is None:
             return {k[2]: v for k, v in results.items()}
         return results
@@ -1078,8 +1103,9 @@ class MSNoiseResult:
                                 {"times": [_pd.Timestamp(date_str)]}
                             )
                         results[(pair_key, comp, date_str)] = da
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        self._skip_unreadable(fpath, e, cc_lineage, pair_key,
+                                              date_str)
 
         # ── collapse fixed dimensions ─────────────────────────────────────────
         if pair is not None and components is not None:
@@ -1134,8 +1160,8 @@ class MSNoiseResult:
                 try:
                     results[(f"{sta1}:{sta2}", comp)] = xr_get_ref(
                         root, lineage, sta1, sta2, comp, taxis)
-                except Exception:
-                    pass
+                except Exception as e:
+                    self._skip_unreadable(fpath, e, lineage, f"{sta1}:{sta2}")
         if pair is not None:
             return {k[1]: v for k, v in results.items()}
         return results
@@ -1226,8 +1252,8 @@ class MSNoiseResult:
                 try:
                     results[(pt, comp, ms_tuple)] = xr_get_dvv_agg(
                         root, lineage, step_name, ms_tuple, pt, comp)
-                except Exception:
-                    pass
+                except Exception as e:
+                    self._skip_unreadable(nc_file, e, lineage + [step_name])
         if components is not None and mov_stack is not None:
             return {k[0]: v for k, v in results.items()}
         if components is not None:
@@ -1280,8 +1306,8 @@ class MSNoiseResult:
                 try:
                     results[(pt, comp, ms_tuple)] = xr_get_dvv_pairs(
                         root, lineage, step_name, ms_tuple, pt, comp)
-                except Exception:
-                    pass
+                except Exception as e:
+                    self._skip_unreadable(nc_file, e, lineage + [step_name])
         if components is not None and mov_stack is not None:
             return {k[0]: v for k, v in results.items()}
         if components is not None:
@@ -1433,11 +1459,7 @@ class MSNoiseResult:
         import shutil
         import zipfile
 
-        try:
-            import msnoise as _ms
-            _version = _ms.__version__
-        except Exception:
-            _version = "unknown"
+        from . import __version__ as _version
 
         dest = os.path.abspath(dest)
         zip_path = dest + ".zip" if compress else None
@@ -1516,17 +1538,8 @@ class MSNoiseResult:
         self.params.to_yaml(os.path.join(dest, "params.yaml"))
 
         # ── provenance: stations + data_sources ───────────────────────────
-        from .core.stations import get_station_pairs
-        _station_ids: set = set()
-        if self._db is not None:
-            try:
-                for _sta1, _sta2 in get_station_pairs(self._db):
-                    _station_ids.add(f"{_sta1.net}.{_sta1.sta}")
-                    _station_ids.add(f"{_sta2.net}.{_sta2.sta}")
-            except Exception:
-                pass
         data_sources_yaml, stations_yaml = _build_datasource_provenance(
-            self._db, sorted(_station_ids)
+            self._db, _used_station_ids(self._db)
         )
 
         import yaml as _yaml
@@ -1629,11 +1642,7 @@ class MSNoiseResult:
         :returns: paths written.
         """
         import datetime
-        try:
-            import msnoise as _ms
-            _version = _ms.__version__
-        except Exception:
-            _version = "unknown"
+        from . import __version__ as _version
 
         from .core.config import lineage_to_plot_tag
 
@@ -1676,16 +1685,8 @@ class MSNoiseResult:
         # We use all station pairs rather than trying to parse pair names
         # from DVV output coordinates — this is more robust and captures
         # the full set of stations that contributed to the result.
-        from .core.stations import get_station_pairs
-        _station_ids = set()
-        try:
-            for _sta1, _sta2 in get_station_pairs(self._db):
-                _station_ids.add(f"{_sta1.net}.{_sta1.sta}")
-                _station_ids.add(f"{_sta2.net}.{_sta2.sta}")
-        except Exception:
-            pass  # non-fatal — provenance blocks will be empty if this fails
         data_sources_yaml, stations_yaml = _build_datasource_provenance(
-            self._db, sorted(_station_ids)
+            self._db, _used_station_ids(self._db)
         )
 
         is_dir = os.path.isdir(path) or not path.endswith(".nc")
@@ -1728,6 +1729,15 @@ class MSNoiseResult:
 
 
 # ── module-level helper ────────────────────────────────────────────────────────
+
+
+def _used_station_ids(db):
+    """Sorted ``NET.STA`` of the station pairs (empty without a DB)."""
+    if db is None:
+        return []
+    from .core.stations import get_station_pairs
+    return sorted({f"{s.net}.{s.sta}" for pair in get_station_pairs(db)
+                   for s in pair})
 
 
 def _build_datasource_provenance(db, station_ids: list) -> tuple:
