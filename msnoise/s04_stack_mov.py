@@ -270,7 +270,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from .core.db import connect, get_logger
-from .core.workflow import (resilient_worker, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, get_t_axis, claimed_batches, finish_batch)
 from .core.signal import validate_stack_data, rolling_stack, resample_stack
 from .core.io import ccf_common_times, xr_load_ccf_for_stack, xr_save_ccf
 from .core.rotation import rotation_base_comps
@@ -314,15 +314,9 @@ def main(stype, loglevel="INFO"):
 
 
     # flow: ? next batch To do (one pair, a set of days)
-    while is_next_job_for_step(db, step_category="stack"):
-        logger.debug("Getting the next batch")
+    for batch in claimed_batches(db, "stack",
+                                 group_by="pair_lineage", loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
-        batch = get_next_lineage_batch(db, step_category="stack", group_by="pair_lineage", loglevel=loglevel)
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
-        jobs = batch["jobs"]
         pair = batch["pair"]
         days = batch["days"]
         params = batch["params"]
@@ -586,8 +580,6 @@ def main(stype, loglevel="INFO"):
             del excess_dates, all_days
 
         # flow: Mark Done, create the reference and dv/v jobs
-        massive_update_job(db, jobs, "D")
-        if not batch["params"].global_.hpc:
-            propagate_downstream(db, batch)
+        finish_batch(db, batch)
 
     _log.end(logger, 'stack')

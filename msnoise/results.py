@@ -1478,13 +1478,8 @@ class MSNoiseResult:
         # Steps that write _output directly under their own step folder.
         # "cc" is special: its raw CCFs land under the filter-step folder,
         # so we advance from_step to "filter" to include that _output.
-        _steps_with_output = frozenset({
-            "filter", "stack", "refstack",
-            "mwcs", "mwcs_dtt", "mwcs_dtt_dvv",
-            "stretching", "stretching_dvv",
-            "wavelet", "wavelet_dtt", "wavelet_dtt_dvv",
-            "psd", "psd_rms",
-        })
+        from .core.workflow import get_workflow_chains
+        _steps_with_output = set(get_workflow_chains()) - {"global", "preprocess", "cc"}
 
         if from_step is None:
             for name in self.lineage_names:

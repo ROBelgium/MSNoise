@@ -37,3 +37,19 @@ def test_disabled_pair_type_jobs_done(project, module):
     db.expire_all()
     flags = {f for (f,) in db.query(Job.flag).filter_by(step_id=step.step_id)}
     assert flags == {"D"}
+
+
+def test_pair_components():
+    from types import SimpleNamespace as NS
+    from msnoise.core.rotation import pair_components
+
+    def params(CC, SC, AC):
+        return NS(filter=NS(CC=CC, SC=SC, AC=AC),
+                  cc=NS(components_to_compute=["ZZ", "ZE"],
+                        components_to_compute_single_station=["ZZ", "EE", "ZE"],
+                        rotation_components="RR,TT"))
+    assert pair_components(params(True, True, True), "A", "B") == ["ZZ", "ZE", "RR", "TT"]
+    assert pair_components(params(False, True, True), "A", "B") == []
+    assert pair_components(params(True, False, True), "A", "A") == ["ZZ", "EE", "RR", "TT"]
+    assert pair_components(params(True, True, False), "A", "A") == ["ZE"]
+    assert pair_components(params(True, False, False), "A", "A") == []

@@ -340,7 +340,7 @@ import numpy as np
 
 from .core.db import connect, get_logger
 from .core.config import get_config_set_details
-from .core.workflow import (resilient_worker, get_filter_steps_for_cc_step, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, get_filter_steps_for_cc_step, get_t_axis, massive_update_job, claimed_batches, finish_batch)
 from .core.signal import stack, winsorizing, get_preprocessed_stream
 from .core.io import save_daily_ccf, xr_save_ccf_all
 from .core.compute import myCorr2
@@ -413,14 +413,9 @@ def main(loglevel="INFO", chunk_size=0):
         logger.info(f"CC chunk_size={chunk_size}: each worker claims up to {chunk_size} pairs per day")
 
     # flow: ? next day with jobs To do
-    while is_next_job_for_step(db, step_category="cc"):
+    for batch in claimed_batches(db, "cc",
+                                 group_by="day_lineage", chunk_size=chunk_size, loglevel=loglevel):
         # flow: Claim the day's jobs (all pairs), mark them In progress
-        batch = get_next_lineage_batch(db, step_category="cc", group_by="day_lineage",
-                                       chunk_size=chunk_size, loglevel=loglevel)
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
         jobs = batch["jobs"]
         pair = batch["pair"]
         params = batch["params"]
@@ -817,9 +812,7 @@ def main(loglevel="INFO", chunk_size=0):
 
         # THIS SHOULD BE IN THE API
         # flow: Mark Done, create the stack jobs
-        massive_update_job(db, jobs, "D")
-        if not batch["params"].global_.hpc:
-            propagate_downstream(db, batch)
+        finish_batch(db, batch)
 
         logger.debug("Job Finished. It took %.2f seconds (preprocess: %.2f s & "
                      "process %.2f s)" % ((time.time() - jt),

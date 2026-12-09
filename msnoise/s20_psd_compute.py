@@ -96,19 +96,17 @@ octave) :math:`P_{max}` is about 70 s at 20 Hz and 57 s at 100 Hz
 
 from .core import log as _log
 import os
-import time
 import traceback
 
 import matplotlib
 matplotlib.use("Agg")
-import numpy as np
 from obspy.core import UTCDateTime
 from obspy.signal import PPSD
 
 from .core.db import connect, get_logger
 from .core.stations import get_data_availability, get_station, resolve_data_source, read_waveforms_from_availability
 from .core.fdsn import is_remote_source, fetch_raw_waveforms
-from .core.workflow import resilient_worker, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream
+from .core.workflow import (resilient_worker, massive_update_job, propagate_downstream, claimed_batches)
 from .core.signal import ppsd_max_period, preload_instrument_responses
 from .core.stations import to_sds
 from .core.io import psd_ppsd_to_dataset, xr_save_psd
@@ -136,16 +134,9 @@ def main(loglevel="INFO", chunk_size=0):
         logger.info(f"PSD chunk_size={chunk_size}: each worker claims up to {chunk_size} stations per day")
 
     # flow: ? next batch To do (one station, some days)
-    while is_next_job_for_step(db, step_category=CATEGORY):
+    for batch in claimed_batches(db, CATEGORY,
+                                 group_by="day_lineage", chunk_size=chunk_size, loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
-        batch = get_next_lineage_batch(db, step_category=CATEGORY,
-                                       group_by="day_lineage",
-                                       chunk_size=chunk_size,
-                                       loglevel=loglevel)
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
         jobs          = batch["jobs"]
         step          = batch["step"]
         params        = batch["params"]

@@ -80,15 +80,13 @@ log say so.
 """
 
 from .core import log as _log
-import time
 import traceback
 
-import numpy as np
 import xarray as xr
 
 from .core.db import connect, get_logger
 from .core.stations import get_station
-from .core.workflow import resilient_worker, get_next_lineage_batch, is_next_job_for_step, massive_update_job
+from .core.workflow import (resilient_worker, massive_update_job, claimed_batches)
 from .core.signal import psd_df_rms
 from .core.io import xr_load_psd, xr_save_rms
 
@@ -110,17 +108,9 @@ def main(loglevel="INFO"):
     db = connect()
 
     # flow: ? next batch To do (one station, some days)
-    while is_next_job_for_step(db, step_category=CATEGORY):
-        logger.debug("Getting the next batch")
+    for batch in claimed_batches(db, CATEGORY,
+                                 group_by="pair_lineage", loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
-        batch = get_next_lineage_batch(
-            db, step_category=CATEGORY, group_by="pair_lineage",
-            loglevel=loglevel,
-        )
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
         jobs   = batch["jobs"]
         failed = False   # an error in the batch: mark it Failed
         step   = batch["step"]

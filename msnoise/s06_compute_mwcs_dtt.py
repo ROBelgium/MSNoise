@@ -272,16 +272,15 @@ Kernel: :func:`msnoise.core.compute.mwcs_dtt_fit`.
 """
 
 from .core import log as _log
-import time
 
 import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station_pairs
-from .core.workflow import (resilient_worker, labels_for_days, get_next_lineage_batch, is_next_job_for_step, massive_update_job, propagate_downstream)
+from .core.workflow import (resilient_worker, labels_for_days, massive_update_job, claimed_batches, finish_batch)
 from .core.io import xr_get_mwcs, xr_save_dtt, mwcs_phase_from_dataset
 from .core.compute import coda_lag_start, mwcs_dtt_fit, lag_sides
-from .core.rotation import components_with_rotated, is_rotated_only
+from .core.rotation import pair_components, is_rotated_only
 
 
 @resilient_worker
@@ -309,14 +308,9 @@ def main(loglevel="INFO"):
                                                                           sta1.coordinates)
 
     # flow: ? next batch To do (one pair, a set of days)
-    while is_next_job_for_step(db, step_category="mwcs_dtt"):
-        logger.debug("Getting the next batch")
+    for batch in claimed_batches(db, "mwcs_dtt",
+                                 group_by="pair_lineage", loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
-        batch = get_next_lineage_batch(db, step_category="mwcs_dtt", group_by="pair_lineage", loglevel=loglevel)
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
         jobs = batch["jobs"]
         pair = batch["pair"]
         days = batch["days"]
@@ -332,18 +326,10 @@ def main(loglevel="INFO"):
 
         netsta1, netsta2 = pair.split(':')
         station1, station2 = pair.split(":")
-        # Respect filter CC/SC/AC flags — skip pair types never computed
-        if station1 == station2:
-            if not (params.filter.SC or params.filter.AC):
-                massive_update_job(db, jobs, "D")  # pair type off: nothing to do
-                continue
-            components_to_compute = components_with_rotated(params, params.cc.components_to_compute_single_station)
-        else:
-            if not params.filter.CC:
-                massive_update_job(db, jobs, "D")  # pair type off: nothing to do
-                continue
-            components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
-            
+        components_to_compute = pair_components(params, station1, station2)
+        if not components_to_compute:  # pair type off in the filter
+            massive_update_job(db, jobs, "D")
+            continue
         n1, s1, l1 = netsta1.split(".")
         n2, s2, l2 = netsta2.split(".")
         # todo, include location code for computing distances?
@@ -353,13 +339,6 @@ def main(loglevel="INFO"):
             "There are DTT jobs for some days to recompute for %s" % pair)
         # flow: ? each component
         for components in components_to_compute:
-            # Skip component types not enabled in filter config
-            if station1 == station2:
-                _is_ac = len(components) >= 2 and components[0] == components[-1]
-                if _is_ac and not params.filter.AC:
-                    continue
-                if not _is_ac and not params.filter.SC:
-                    continue
             # flow: ? each moving stack
             for mov_stack in mov_stacks:
                 # flow: Read the MWCS delays (M, EM, MCOH)
@@ -463,8 +442,6 @@ def main(loglevel="INFO"):
                 del out_times, ds_out
 
         # flow: Mark Done, create the dv/v aggregate jobs
-        massive_update_job(db, jobs, "D")
-        if not batch["params"].global_.hpc:
-            propagate_downstream(db, batch)
+        finish_batch(db, batch)
 
     _log.end(logger, 'mwcs_dtt')

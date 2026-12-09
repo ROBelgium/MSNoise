@@ -229,7 +229,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
     "wavelet_dtt_dvv": {
         "next_steps": [],
         "is_entry_point": False, "is_terminal": True,
-        "abbrev": "wdvv", "display_name": "WCT dv/v Aggregate", "level": 7,
+        "abbrev": "wdvv", "display_name": "Wavelet dv/v Aggregate", "level": 7,
         "cli": ["cc", "dtt", "dvv", "compute-wavelet-dtt-dvv"],
     },
     # PSD branch (also level=1: child of global, sibling of preprocess)
@@ -1651,6 +1651,27 @@ def massive_insert_job(session, jobs):
 # Refs of the jobs this process claimed (flag I) and has not finished yet;
 # used by resilient_worker to mark them Failed when the batch crashes.
 _CLAIMED_REFS: set = set()
+
+
+def claimed_batches(db, category, **kwargs):
+    """Claim (mark In progress) and yield the batches of *category* until no
+    job is left To do; *kwargs* go to :func:`get_next_lineage_batch`."""
+    import random
+    import time
+    while is_next_job_for_step(db, step_category=category):
+        batch = get_next_lineage_batch(db, step_category=category, **kwargs)
+        if batch is None:  # another worker claimed them first
+            time.sleep(random.random())
+            continue
+        yield batch
+
+
+def finish_batch(db, batch):
+    """Mark the batch Done and, unless ``global.hpc``, create the jobs of
+    the next steps."""
+    massive_update_job(db, batch["jobs"], "D")
+    if not batch["params"].global_.hpc:
+        propagate_downstream(db, batch)
 
 
 def resilient_worker(fn):
