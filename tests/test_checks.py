@@ -361,3 +361,22 @@ def test_dtt_window_count(project):
     _set(project, "mwcs_dtt.dtt_width", "18")
     _set(project, "mwcs.mwcs_step", "4")                     # 2 per side, 4 in all
     assert "mwcs_dtt.width" in _codes(project, "warning")
+
+
+def test_failed_check_is_reported(project, monkeypatch):
+    import msnoise.core.workflow as wf
+
+    def boom(*a, **k):
+        raise RuntimeError("broken lineage table")
+    monkeypatch.setattr(wf, "get_lineages_to_step_id", boom)
+    from msnoise.core.checks import check_project
+    msgs = [i.message for i in check_project(project) if i.code == "check.skipped"]
+    assert msgs and all("broken lineage table" in m for m in msgs)
+
+
+def test_unreadable_mov_stack(project):
+    from msnoise.msnoise_table_def import Config
+    row = project.query(Config).filter_by(category="stack", name="mov_stack").first()
+    row.value = "(('1D',),)"          # edited in the database, bypassing set
+    project.commit()
+    assert "stack.mov_stack" in _codes(project, "error")
