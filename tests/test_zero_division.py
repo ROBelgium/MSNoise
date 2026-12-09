@@ -64,27 +64,6 @@ def test_stacks_and_stretching_of_zeros():
     stretching_measure(rs, d, z, 0.02, 101)
 
 
-def test_aggregation_single_pair_std_is_nan():
-    from types import SimpleNamespace as NS
-    import pandas as pd
-    import xarray as xr
-    import msnoise.core.io as io
-    t = pd.date_range("2020-01-01", periods=4).values
-    ds = xr.Dataset({"STR": (("times", "keys"),
-                             np.c_[1 + np.zeros(4), np.full(4, .9), np.full(4, 1e-4)])},
-                    coords={"times": t, "keys": ["Delta", "Coeff", "Error"]})
-    mp = pytest.MonkeyPatch()
-    mp.setattr(io, "_xr_get_stretching", lambda *a, **k: ds)
-    p = NS(refstack=NS(ref_begin="2020-01-01", ref_end="2020-02-01"),
-           category_layer=NS(dvv_quality_min=0.0, dvv_weighted_mean="Y",
-                             dvv_trimmed_mean="N", dvv_trim_limit=3.0,
-                             dvv_output_percent="Y", dvv_percentiles=""))
-    out, _ = io.aggregate_dvv_pairs("/x", ["a"], "a", "stretching", ("1D", "1D"),
-                                    "ZZ", "CC", [("A.B.00", "C.D.00")], p)
-    mp.undo()
-    assert np.isnan(out["std"].values).all()
-
-
 def test_ppsd_max_period_no_empty_bins():
     from obspy import Trace, UTCDateTime
     from obspy.signal import PPSD

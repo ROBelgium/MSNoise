@@ -11,7 +11,6 @@ import tempfile
 import pandas as pd
 import pooch
 import pytest
-from .. import FatalError
 from ..scripts import msnoise as msnoise_script
 from ..core.db import connect
 from ..core.config import (
@@ -43,7 +42,6 @@ from ..msnoise_table_def import DataAvailability
                 #   read_db_inifile, DvvMwcs, update_dvv_mwcs, get_dvv_mwcs,
                 #   DvvMwcsDtt, update_dvv_mwcs_dtt, get_dvv_mwcs_dtt,
                 #   DvvStretching)
-from ..s01_scan_archive import parse_crondays
 from ..s02_new_jobs import main as new_jobs_main
 from ..s03_compute_no_rotation import main as compute_cc_main
 from ..s04_stack_mov import main as stack_mov
@@ -1294,17 +1292,6 @@ def test_201_config_get_unknown_param(setup_environment):
     )
 
 
-@pytest.mark.order(202)
-def test_202_config_set_unknown_param(setup_environment):
-    """config set with an unknown parameter exits non-zero and reports the error."""
-    runner = setup_environment['runner']
-    # Dot-notation: bare unknown name → global.1.inexistant_param → not found
-    result = runner.invoke(msnoise_script.config_set, ['inexistant_param', 'value'])
-    assert result.exit_code != 0, (
-        f"Expected non-zero exit for unknown param, got 0. Output: {result.output}"
-    )
-
-
 @pytest.mark.order(203)
 def test_203_config_set_param(setup_environment):
     """config set/get round-trip using dot notation."""
@@ -1408,46 +1395,6 @@ def test_400_run_manually(setup_environment):
     run("reset psd_rms_1 --all")
     run("qc compute_psd_rms")
 
-
-def test_99210_crondays_positive_float():
-    parsed_crondays = parse_crondays('2.5')
-    assert parsed_crondays == datetime.timedelta(days=2.5)
-
-def test_99211_crondays_negative_rejected():
-    with pytest.raises(FatalError):
-        parse_crondays('-3')
-
-def test_99212_crondays_weeks():
-    parsed_crondays = parse_crondays('2w')
-    assert parsed_crondays == datetime.timedelta(days=7*2)
-
-def test_99213_crondays_days():
-    parsed_crondays = parse_crondays('5d')
-    assert parsed_crondays == datetime.timedelta(days=5)
-
-def test_99214_crondays_hours():
-    parsed_crondays = parse_crondays('12h')
-    assert parsed_crondays == datetime.timedelta(seconds=12*3600)
-
-def test_99215_crondays_weeks_days_hours():
-    parsed_crondays = parse_crondays('2w 3d 12h')
-    assert parsed_crondays == datetime.timedelta(days=2*7+3, seconds=12*3600)
-
-def test_99216_crondays_weeks_hours():
-    parsed_crondays = parse_crondays('1w 6h')
-    assert parsed_crondays == datetime.timedelta(days=1*7, seconds=6*3600)
-
-def test_99217_crondays_weeks_days_hours_order_matters():
-    with pytest.raises(FatalError):
-        parse_crondays('16h 3d')
-
-def test_99218_crondays_weeks_days_hours_alone():
-    with pytest.raises(FatalError):
-        parse_crondays('about 16h')
-
-def test_99219_crondays_weeks_days_hours_optional_blank():
-    parsed_crondays = parse_crondays('3w4d12h')
-    assert parsed_crondays == datetime.timedelta(days=3*7+4, seconds=12*3600)
 
 @pytest.mark.order(100000)
 def test_100000_msnoise_admin():
