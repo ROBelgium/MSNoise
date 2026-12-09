@@ -53,9 +53,9 @@ def main(mov_stackid=None, dttname="m", components="ZZ",
     logger = get_logger("msnoise.cc_dtt_plot_timing", loglevel, with_pid=True)
     db = connect()
 
-    # ------------------------------------------------------------------ #
-    # Resolve lineage via MSNoiseResult                                    #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Resolve lineage via MSNoiseResult
+    # ------------------------------------------------------------------
     filter_step = f"filter_{filterid}"
     mwcs_step   = f"mwcs_{mwcsid}"
     dtt_step    = f"mwcs_dtt_{dttid}"
@@ -83,9 +83,9 @@ def main(mov_stackid=None, dttname="m", components="ZZ",
     logger.info(f"Using lineage: {'/'.join(result.lineage_names)}")
     params = result.params
 
-    # ------------------------------------------------------------------ #
-    # Moving stacks                                                        #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Moving stacks
+    # ------------------------------------------------------------------
     build_movstack_datelist(db)
 
     if mov_stackid and mov_stackid != 0:
@@ -93,9 +93,9 @@ def main(mov_stackid=None, dttname="m", components="ZZ",
     else:
         mov_stacks = params.stack.mov_stack
 
-    # ------------------------------------------------------------------ #
-    # Filter frequency bounds for title                                    #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Filter frequency bounds for title
+    # ------------------------------------------------------------------
     low = high = 0.0
     filter_params = get_config_set_details(db, "filter", filterid,
                                            format="AttribDict")
@@ -103,9 +103,9 @@ def main(mov_stackid=None, dttname="m", components="ZZ",
         low  = float(filter_params.freqmin)
         high = float(filter_params.freqmax)
 
-    # ------------------------------------------------------------------ #
-    # Build pair list                                                      #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Build pair list
+    # ------------------------------------------------------------------
     all_pairs = []
     for sta1, sta2 in get_station_pairs(db):
         for loc1 in sta1.locs():
@@ -116,9 +116,9 @@ def main(mov_stackid=None, dttname="m", components="ZZ",
 
     highlight = set(pairs) if pairs else set()
 
-    # ------------------------------------------------------------------ #
-    # Plot                                                                 #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Plot
+    # ------------------------------------------------------------------
     fig, axes = plt.subplots(len(mov_stacks), 1, sharex=True, figsize=(12, 9))
     plt.subplots_adjust(bottom=0.06, hspace=0.3)
     left = right = None

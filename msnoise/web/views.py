@@ -19,7 +19,7 @@ bp = Blueprint("web", __name__, template_folder="templates",
                static_folder="static", static_url_path="/ui-static")
 
 
-# ── per-request database session ─────────────────────────────────────────
+# per-request database session
 
 def db():
     """Request-scoped database session (closed after the request)."""
@@ -39,7 +39,7 @@ def _close_db(exc=None):
             s.close()
 
 
-# ── helpers ──────────────────────────────────────────────────────────────
+# helpers
 
 def _steps():
     from ..msnoise_table_def import WorkflowStep
@@ -297,7 +297,7 @@ def _issues_for(step, issues, param_names=None):
     return out
 
 
-# ── pages ────────────────────────────────────────────────────────────────
+# pages
 
 @bp.route("/")
 def overview():
@@ -458,7 +458,7 @@ def step_save(step_name):
 
 
 
-# ── parameters: every config set, indented like the workflow ─────────────
+# parameters: every config set, indented like the workflow
 
 @bp.route("/parameters")
 def parameters():

@@ -252,7 +252,7 @@ def ccf_series(reference, taxis, times, dvv, snr=None, band=(0.1, 1.0),
         name="CCF", attrs={"units_dvv": "percent", "band": list(band)})
 
 
-# ── raw ambient-noise records ────────────────────────────────────────────
+# raw ambient-noise records
 
 def ambient_records(stations, days, fs=20.0, band=(0.1, 1.0), dvv=0.0,
                     velocity=2.0, decay=20.0, maxlag=60.0, local_snr=None,

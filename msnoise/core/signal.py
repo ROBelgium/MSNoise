@@ -95,7 +95,6 @@ def validate_stack_data(dataset, stack_type="reference"):
 
     return True, "OK"
 
-# ============================================================
 
 
 def nextpow2(x):
@@ -407,7 +406,6 @@ def prepare_abs_positive_fft(line, sampling_rate):
     idx = np.where(freq >= 0)
     return freq[idx], val[idx]
 
-# ============================================================
 
 
 def smoothCFS(cfs, scales, dt, ns, nt):
@@ -458,7 +456,7 @@ def smoothCFS(cfs, scales, dt, ns, nt):
 
 
 
-# ── Wavelet classes and CWT ──────────────────────────────────────────────────
+# Wavelet classes and CWT
 # Self-contained implementation of the mother wavelets and CWT used by the
 # WCT pipeline (s08_compute_wct).  Algorithm: :footcite:t:`TorrenceCompo1998`,
 # Tables 1–2.
@@ -1296,7 +1294,6 @@ def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=2
             coh[ii] = np.nan
     return coh
 
-# ============================================================
 
 
 def preload_instrument_responses(session, return_format="dataframe"):
@@ -1422,7 +1419,7 @@ def get_preprocessed_stream(output_dir, step_name, goal_day, stations):
     return merged
 
 
-# ── PSD computation helpers ──────────────────────────────────────────────────
+# PSD computation helpers
 
 def ppsd_max_period(ppsd_length, sampling_rate, smoothing_octaves):
     r"""Longest period at which ObsPy's PPSD smoothing interval holds an FFT
@@ -1517,7 +1514,6 @@ def psd_df_rms(d, freqs, output="VEL"):
     return da_rms.to_dataset()
 
 
-# ============================================================
 
 
 
@@ -1624,7 +1620,7 @@ def stack(data, stack_method="linear", pws_timegate=10.0, pws_power=2,
 
     return corr
 
-# ── Wiener filter helpers (moved from msnoise/wiener.py) ──────────────────
+# Wiener filter helpers (moved from msnoise/wiener.py)
 
 def find_segments(data, gap_threshold):
     """Identify continuous non-NaN segments in an xarray DataArray.
@@ -1817,10 +1813,10 @@ def rolling_mean_nan(arr: "np.ndarray", window: int, min_periods: int = 1) -> "n
 
     T, F = arr.shape
 
-    # ── validity mask and value fill ──────────────────────────────────────
+    # validity mask and value fill
     valid  = ~np.isnan(arr)                          # bool  (T, F)
 
-    # ── window sums via cumulative sums, float64, by column blocks ─────────
+    # window sums via cumulative sums, float64, by column blocks
     # float32 cumulative sums lose precision linearly with T (relative error
     # ~5e-4 after 35 000 rows); float64 is exact enough, and processing the
     # lag axis in blocks keeps the extra memory bounded.

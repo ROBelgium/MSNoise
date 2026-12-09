@@ -101,7 +101,7 @@ class ProgressView:
             "", total=1, completed=0, name=c, count="", info="[dim]waiting[/]")
             for c in self.categories}
 
-    # -- life cycle of a step --------------------------------------------
+    # life cycle of a step
     def begin(self, category):
         self.state[category] = "running"
         self.t_start[category] = time.time()
@@ -110,7 +110,7 @@ class ProgressView:
         self.state[category] = "done" if ok else "failed"
         self.t_end[category] = time.time()
 
-    # -- drawing ----------------------------------------------------------
+    # drawing
     def update(self, snap, now=None):
         now = now or time.time()
         for c in self.categories:
@@ -194,7 +194,7 @@ def follow(db_factory, categories=None, interval=2.0, console=None,
     return snap
 
 
-# ── running with a progress view ──────────────────────────────────────────
+# running with a progress view
 
 #: worker module → step category (``msnoise <step>`` commands)
 MODULE_CATEGORY = {

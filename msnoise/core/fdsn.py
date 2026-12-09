@@ -57,9 +57,7 @@ from pathlib import Path
 logger = logging.getLogger("msnoise.fdsn")
 
 
-# ---------------------------------------------------------------------------
 # Custom exceptions
-# ---------------------------------------------------------------------------
 
 class FDSNConnectionError(OSError):
     """Raised when an FDSN request fails due to a connection-level error.
@@ -89,9 +87,7 @@ def _is_connection_error(exc) -> bool:
     return False
 
 
-# ---------------------------------------------------------------------------
 # URI scheme detection
-# ---------------------------------------------------------------------------
 
 def parse_datasource_scheme(uri: str) -> str:
     """Return the scheme of a DataSource URI.
@@ -117,9 +113,7 @@ def is_remote_source(uri: str) -> bool:
     return parse_datasource_scheme(uri) in ("fdsn", "eida")
 
 
-# ---------------------------------------------------------------------------
 # Auth resolution
-# ---------------------------------------------------------------------------
 
 def get_auth(auth_env: str) -> dict:
     """Read credentials from environment variables for the given prefix.
@@ -140,9 +134,7 @@ def get_auth(auth_env: str) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
 # Client construction
-# ---------------------------------------------------------------------------
 
 def build_client(ds):
     """Build an ObsPy client for the given DataSource.
@@ -178,9 +170,7 @@ def build_client(ds):
     raise ValueError(f"build_client called for non-remote DataSource: {ds.uri!r}")
 
 
-# ---------------------------------------------------------------------------
 # Bulk fetch with retry + per-station error handling
-# ---------------------------------------------------------------------------
 
 def fetch_waveforms_bulk(client, bulk_request, retries=3):
     """Issue a bulk waveform request with retry logic.
@@ -223,9 +213,7 @@ def fetch_waveforms_bulk(client, bulk_request, retries=3):
     return Stream()
 
 
-# ---------------------------------------------------------------------------
 # High-level: fetch + optional raw cache + per-station result
-# ---------------------------------------------------------------------------
 
 def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
                         client=None):
@@ -401,9 +389,7 @@ def _write_raw_cache(stream, output_folder, step_name, goal_day):
         logger.debug(f"Raw cache written: {fpath}")
 
 
-# ---------------------------------------------------------------------------
 # MassDownloader — bulk SDS population
-# ---------------------------------------------------------------------------
 
 _DEFAULT_SDS = Path("SDS")
 
@@ -525,7 +511,7 @@ def mass_download(session, schema, sds_root=None,
     )
     from .config import get_config
 
-    # --- date range ---
+    # date range
     startdate = startdate_override or get_config(
         session, "startdate", category="global", set_number=1)
     enddate = enddate_override or get_config(
@@ -533,7 +519,7 @@ def mass_download(session, schema, sds_root=None,
     t_start = UTCDateTime(startdate)
     t_end   = UTCDateTime(enddate) + 86400
 
-    # --- remote providers ---
+    # remote providers
     all_sources    = session.query(schema.DataSource).all()
     remote_sources = [ds for ds in all_sources if is_remote_source(ds.uri)]
     if not remote_sources:
@@ -542,12 +528,12 @@ def mass_download(session, schema, sds_root=None,
             "`msnoise utils download` requires at least one fdsn:// or eida:// source."
         )
 
-    # --- SDS + StationXML paths ---
+    # SDS + StationXML paths
     sds_root = _resolve_sds_root(session, schema, sds_root)
     xml_root = sds_root.parent / "stationxml"
     logger.info("StationXML: %s", xml_root)
 
-    # --- inventory from station table ---
+    # inventory from station table
     stations = (
         session.query(schema.Station)
         .filter(schema.Station.used == True)  # noqa: E712
@@ -584,7 +570,7 @@ def mass_download(session, schema, sds_root=None,
     all_chans = ",".join(sorted({c for sta in stations for c in sta.chans()}))
     logger.info("Channel union: %s", all_chans)
 
-    # --- single MassDownloader call ---
+    # single MassDownloader call
     restr = Restrictions(
         starttime=t_start,
         endtime=t_end,

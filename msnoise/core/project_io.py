@@ -146,9 +146,7 @@ def file_sha256(path: str | Path) -> str:
     return h.hexdigest()
 
 
-# ---------------------------------------------------------------------------
 # Output tree helpers
-# ---------------------------------------------------------------------------
 
 #: Folder name of the outputs inside an archive (``global.output_folder`` of
 #: the archived ``project.yaml``).
@@ -320,9 +318,7 @@ def build_params_from_project_yaml(
     return _build_msnoise_params(glob, steps, names, cfgs)
 
 
-# ---------------------------------------------------------------------------
 # Project archive export
-# ---------------------------------------------------------------------------
 
 def _live_project_doc(project_dir: Path):
     """``(doc, output_root)`` of a project: fresh ``project.yaml`` content
@@ -449,9 +445,7 @@ def export_project(
     return file_sha256(output_path)
 
 
-# ---------------------------------------------------------------------------
 # Job reconstruction
-# ---------------------------------------------------------------------------
 
 def _pair_from_stem(stem: str) -> str:
     """``NET.STA.LOC_NET.STA.LOC`` → ``NET.STA.LOC:NET.STA.LOC``."""

@@ -91,7 +91,7 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
                             ac_minlag=params.mwcs_dtt.dtt_ac_minlag)
     maxlag2 = minlag + dtt_width
 
-    # --- Load MWCS for the requested day ---
+    # Load MWCS for the requested day
     logger.info(f"Loading MWCS for {sta1}-{sta2} comp={components} day={day} mov={mov_stack}")
     try:
         mwcs_all = mwcs_result.get_mwcs(f"{sta1}:{sta2}", components, mov_stack)
@@ -112,7 +112,7 @@ def main(sta1, sta2, filterid=1, components="ZZ", day=None,
     dt  = _mwcs_day.sel(keys="M").values.squeeze()
     err = _mwcs_day.sel(keys="EM").values.squeeze()
 
-    # --- Load DTT regression for the requested day ---
+    # Load DTT regression for the requested day
     try:
         dtt_all = dtt_result.get_mwcs_dtt(f"{sta1}:{sta2}", components, mov_stack)
     except FileNotFoundError as fp:

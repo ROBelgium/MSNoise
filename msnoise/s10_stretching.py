@@ -512,7 +512,7 @@ def main(loglevel="INFO"):
             station1, station2 = pair.split(":")
             rolling_mode = refstack_is_rolling(params)
 
-            # ── Lag window parameters (same for Mode A and Mode B) ───────────
+            # Lag window parameters (same for Mode A and Mode B)
             dist = 0.0
             # flow: Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width
             if (params.stretching.stretching_lag == "dynamic"
@@ -546,7 +546,7 @@ def main(loglevel="INFO"):
 
             # flow: ? fixed reference?
             if not rolling_mode:
-                # ── Mode A: load fixed REF from disk (skip if no refstack) ───
+                # Mode A: load fixed REF from disk (skip if no refstack)
                 # flow: Read the REF
                 if lineage_names_ref is None:
                     ref = None
@@ -628,7 +628,7 @@ def main(loglevel="INFO"):
                 # flow: ? rolling reference?
                 if rolling_mode:
                     # flow: Reference of each stack: mean of earlier stacks (stacks without one are dropped)
-                    # ── Mode B: per-row rolling reference ────────────────────
+                    # Mode B: per-row rolling reference
                     # compute_rolling_ref returns shape (n_times, n_samples)
                     ref_rolling = ref_rolling_full
 
@@ -666,7 +666,7 @@ def main(loglevel="INFO"):
                     allerrs   = np.array(allerrs_list)
 
                 else:
-                    # ── Mode A: one matrix product for all traces ─────────
+                    # Mode A: one matrix product for all traces
                     alldays = data.coords["times"].values
                     # flow: Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure)
                     alldeltas, allcoefs, allerrs, _ = stretching_measure(

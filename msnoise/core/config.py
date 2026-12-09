@@ -517,7 +517,7 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
     from ..core.workflow import get_workflow_steps, get_workflow_links, get_workflow_order
     from ..msnoise_table_def import DataSource, Station
 
-    # ── load CSV defaults once ────────────────────────────────────────────
+    # load CSV defaults once
     _config_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config")
 
     def _csv_defaults(category):
@@ -527,7 +527,7 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
         with open(path, newline="", encoding="utf-8") as fh:
             return {row["name"]: row["default"] for row in csv.DictReader(fh)}
 
-    # ── build step_name → parent step_names map from WorkflowLinks ───────
+    # build step_name → parent step_names map from WorkflowLinks
     steps = get_workflow_steps(session)
     links = get_workflow_links(session)
 
@@ -541,7 +541,7 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
         if child and parent:
             parents_of[child.step_name].append(parent.step_name)
 
-    # ── sort steps by canonical workflow order ────────────────────────────
+    # sort steps by canonical workflow order
     _order = get_workflow_order()
     def _sort_key(s):
         try:
@@ -551,7 +551,7 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
 
     steps_sorted = sorted(steps, key=_sort_key)
 
-    # ── build YAML document (ordered dict preserves insertion order) ──────
+    # build YAML document (ordered dict preserves insertion order)
     doc = {
         "msnoise_project_version": 1,
         "generated": datetime.datetime.now(datetime.timezone.utc).strftime(
@@ -584,7 +584,7 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
 
         doc[step.step_name] = entry
 
-    # ── data sources ──────────────────────────────────────────────────────
+    # data sources
     data_sources = session.query(DataSource).all()
     if data_sources:
         doc["data_sources"] = [
@@ -597,7 +597,7 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
             for ds in data_sources
         ]
 
-    # ── stations ──────────────────────────────────────────────────────────
+    # stations
     stations = session.query(Station).order_by(Station.net, Station.sta).all()
     if stations:
         doc["stations"] = [
@@ -1098,7 +1098,7 @@ def get_config_sets_organized(session):
     return ordered_categories
 
 
-# ── Parameters ─────────────────────────────────────────────
+# Parameters
 
 
 def get_params(session):

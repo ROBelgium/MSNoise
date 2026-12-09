@@ -184,7 +184,7 @@ def main(loglevel="INFO", chunk_size=0):
             t_end   = UTCDateTime(job.day) + 86400
             gd      = UTCDateTime(job.day).datetime
 
-            # ── Acquire raw waveforms ────────────────────────────────────────
+            # Acquire raw waveforms
             # flow: ? remote source (FDSN / EIDA)?
             if remote:
                 # flow: Fetch the day (plus margins)
@@ -228,7 +228,7 @@ def main(loglevel="INFO", chunk_size=0):
                     failed_jobs.append(job)
                     continue
 
-            # ── Normalise and merge ──────────────────────────────────────────
+            # Normalise and merge
             try:
                 st.merge()
             except Exception:
@@ -243,7 +243,7 @@ def main(loglevel="INFO", chunk_size=0):
                 tr.stats.station = tr.stats.station.upper()
                 tr.stats.channel = tr.stats.channel.upper()
 
-            # ── Per-component PPSD ───────────────────────────────────────────
+            # Per-component PPSD
             job_failed = False
             # flow: ? each component in psd_components
             for comp in psd_components:

@@ -152,9 +152,9 @@ class MSNoiseProject:
         self._imported_levels = _imported_levels  # set when created via from_archive / import
         self._live = False  # from_current: list() reads the database
 
-    # ------------------------------------------------------------------ #
-    # Constructors                                                         #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Constructors
+    # ------------------------------------------------------------------
 
     @classmethod
     def from_current(cls, project_dir: str | Path = ".") -> "MSNoiseProject":
@@ -234,9 +234,9 @@ class MSNoiseProject:
             )
         return cls(project_dir)
 
-    # ------------------------------------------------------------------ #
-    # DB access                                                            #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # DB access
+    # ------------------------------------------------------------------
 
     @property
     def db(self):
@@ -252,9 +252,9 @@ class MSNoiseProject:
             )
         return self._db
 
-    # ------------------------------------------------------------------ #
-    # DB initialisation                                                   #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # DB initialisation
+    # ------------------------------------------------------------------
 
     def init_db(self, with_jobs: bool = False) -> None:
         """Initialise the project database from ``project.yaml``.
@@ -296,9 +296,9 @@ class MSNoiseProject:
             print(f"Reconstructed {total} flag=D jobs from filesystem "
                   f"(levels={levels}).")
 
-    # ------------------------------------------------------------------ #
-    # Result access                                                       #
-    # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------
+    # Result access
+    # ------------------------------------------------------------------
 
     def list(self, category: str) -> list:
         """Return all computed :class:`~msnoise.results.MSNoiseResult` objects

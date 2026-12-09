@@ -598,7 +598,7 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
                    - datetime.datetime(1970, 1, 1, 0, 0, tzinfo=datetime.timezone.utc)).total_seconds()
     # flow: ? archives of the data sources (no --path)?
     if forced_path is None:
-        # ── Multi-DataSource scan ─────────────────────────────────────────
+        # Multi-DataSource scan
         # Iterate over ALL local (non-remote) DataSources, not just ref=1.
         # Workers inherit _data_source_root/_data_source_id at fork time, so
         # we run scan_archive() once per DataSource sequentially.

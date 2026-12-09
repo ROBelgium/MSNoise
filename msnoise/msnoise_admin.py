@@ -70,9 +70,7 @@ logger = get_logger('msnoise.admin', loglevel="INFO")
 
 
 
-# ============================================================================
 # Base Classes and Utilities
-# ============================================================================
 
 class BaseModelView(ModelView):
     """
@@ -111,9 +109,7 @@ def _badge(value, kind="info"):
 
 
 
-# ============================================================================
 # 1. Single ConfigView - Unified Configuration Management
-# ============================================================================
 
 class ConfigView(BaseModelView):
     """
@@ -162,9 +158,7 @@ class ConfigView(BaseModelView):
             return False
 
 
-# ============================================================================
 # 4. Simplified Base Classes - Standard Model Views
-# ============================================================================
 
 
 
@@ -520,9 +514,7 @@ class WorkflowLinkView(BaseModelView):
         return True
 
 
-# ============================================================================
 # Main Application Setup
-# ============================================================================
 
 def create_admin_app():
     """Create and configure the Flask-Admin application"""
@@ -550,9 +542,7 @@ def create_admin_app():
     return admin
 
 
-# ============================================================================
 # Main Entry Point
-# ============================================================================
 
 def main(port=5000, host="127.0.0.1", debug=False):
     """Start the MSNoise admin interface.

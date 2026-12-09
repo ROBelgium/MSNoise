@@ -203,7 +203,7 @@ def main(loglevel="INFO"):
 
         logger.debug(f"New REFSTACK Job: pair={pair} lineage={lineage_str}")
 
-        # ── Mode B: rolling — no file to write, just validate data exists ──
+        # Mode B: rolling — no file to write, just validate data exists
         # flow: ? rolling reference?
         if refstack_is_rolling(params):
             logger.info(
@@ -218,7 +218,7 @@ def main(loglevel="INFO"):
                 propagate_downstream(db, batch)
             continue
 
-        # ── Mode A: fixed-date REF ──
+        # Mode A: fixed-date REF
 
         # Check whether any Done stack days (sibling branch) for this pair
         # fall inside the configured ref_begin..ref_end window.  If none do,

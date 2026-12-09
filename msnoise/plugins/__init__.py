@@ -239,10 +239,10 @@ Minimal plugin structure
         └── workflow.py   ← get_chains(), get_order()
 '''
 
-# ── Database & session ────────────────────────────────────────────────────────
+# Database & session
 from ..core.db import connect, get_logger                          # noqa: F401
 
-# ── Config & params ───────────────────────────────────────────────────────────
+# Config & params
 from ..core.config import (                                        # noqa: F401
     get_config,
     update_config,
@@ -252,7 +252,7 @@ from ..core.config import (                                        # noqa: F401
     get_config_set_details,
 )
 
-# ── Workflow topology ─────────────────────────────────────────────────────────
+# Workflow topology
 from ..core.workflow import (                                       # noqa: F401
     get_workflow_chains,
     get_workflow_order,
@@ -263,7 +263,7 @@ from ..core.workflow import (                                       # noqa: F401
     is_entry_category,
 )
 
-# ── Jobs ──────────────────────────────────────────────────────────────────────
+# Jobs
 from ..core.workflow import (                                       # noqa: F401
     get_next_lineage_batch,
     is_next_job_for_step,
@@ -276,7 +276,7 @@ from ..core.workflow import (                                       # noqa: F401
     get_t_axis,
 )
 
-# ── I/O ───────────────────────────────────────────────────────────────────────
+# I/O
 from ..core.io import (                                            # noqa: F401
     xr_get_ccf,
     xr_save_ccf,
@@ -300,7 +300,7 @@ from ..core.io import (                                            # noqa: F401
     aggregate_dvv_pairs,
 )
 
-# ── Stations & data ───────────────────────────────────────────────────────────
+# Stations & data
 from ..core.stations import (                                      # noqa: F401
     get_stations,
     get_station_pairs,
@@ -309,7 +309,7 @@ from ..core.stations import (                                      # noqa: F401
     get_station,
 )
 
-# ── Signal / compute ──────────────────────────────────────────────────────────
+# Signal / compute
 from ..core.signal import validate_stack_data, psd_df_rms          # noqa: F401
 from ..core.compute import (                                       # noqa: F401
     compute_wct_dtt_batch,

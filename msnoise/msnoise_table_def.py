@@ -54,7 +54,6 @@ def _build_tables(prefix=None):
             return table_prefix + cls.__incomplete_tablename__
 
 
-    ########################################################################
 
     class Config(PrefixerBase):
         """
@@ -132,7 +131,6 @@ def _build_tables(prefix=None):
             return f"<Config(name='{self.name}', category='{self.category}', " \
                    f"set_number={self.set_number}, value='{self.value}')>"
 
-    ########################################################################
 
     class Lineage(PrefixerBase):
         """Normalised lineage-string table.
@@ -295,7 +293,6 @@ def _build_tables(prefix=None):
             return f"<Job(day='{self.day}', pair='{self.pair}', " \
                    f"step_id={self.step_id}, flag='{self.flag}')>"
 
-    ########################################################################
 
     class DataSource(PrefixerBase):
         """
@@ -359,7 +356,6 @@ def _build_tables(prefix=None):
                     f"auth_env={self.auth_env!r}, "
                     f"archive_format={self.archive_format!r})")
 
-    ########################################################################
 
     class Station(PrefixerBase):
         """
@@ -435,7 +431,6 @@ def _build_tables(prefix=None):
                 return []
             return sorted(self.used_channel_names.split(","))
 
-    ########################################################################
 
     class DataAvailability(PrefixerBase):
         """
@@ -515,7 +510,6 @@ def _build_tables(prefix=None):
         def __str__(self):
             return f"DataAvailability({self.net}.{self.sta}.{self.loc}.{self.chan})"
 
-    ########################################################################
 
     class WorkflowStep(Base):
         """

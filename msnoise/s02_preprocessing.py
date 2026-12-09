@@ -185,7 +185,7 @@ def main(loglevel="INFO"):
             else:
                 responses = None
 
-            # ── Resolve DataSource per station — group by (ds_ref, remote) ──
+            # Resolve DataSource per station — group by (ds_ref, remote)
             # A batch may contain stations from different DataSources (e.g.
             # some from a local SDS archive, others from an FDSN service).
             # Resolving only from the first job was wrong for mixed batches.
@@ -207,7 +207,7 @@ def main(loglevel="INFO"):
                 # flow: ? remote source (FDSN / EIDA)?
                 if _remote:
                     # flow: Fetch and preprocess with get_waveforms_bulk (one retry on connection loss)
-                    # ── FDSN / EIDA path ─────────────────────────────────────
+                    # FDSN / EIDA path
                     logger.info(
                         f"DataSource {_ds.name!r} is remote ({_ds.uri}) — "
                         f"fetching {len(_ds_jobs)} station(s) via FDSN/EIDA"
@@ -240,7 +240,7 @@ def main(loglevel="INFO"):
                     done_jobs   += _done
                     failed_jobs += _failed
                 else:
-                    # ── Local / SDS path ─────────────────────────────────────
+                    # Local / SDS path
                     _stations = [j.pair for j in _ds_jobs]
                     logger.debug(f"Processing stations (local, DataSource {_ds.name!r}): {_stations}")
                     # flow: > msnoise.core.preprocessing.preprocess
@@ -252,7 +252,7 @@ def main(loglevel="INFO"):
                     failed_jobs += [j for j in _ds_jobs if j.pair not in _ids]
                     stream += _st
 
-            # ── Write per-station output files ───────────────────────────────
+            # Write per-station output files
             # flow: Write one MiniSEED per station
             if stream:
                 saved_files = save_preprocessed_streams(

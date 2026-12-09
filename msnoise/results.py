@@ -265,7 +265,7 @@ import logging
 import glob
 import os
 
-# ── Step prefix registry ───────────────────────────────────────────────────────
+# Step prefix registry
 # Derived from the plugin-aware workflow order so plugin categories are
 # automatically included without editing this file.
 
@@ -286,7 +286,7 @@ def _step_prefix(step_name: str) -> str:
     raise ValueError(f"Cannot determine category prefix for step name {step_name!r}")
 
 
-# ── Dynamic method gating ──────────────────────────────────────────────────────
+# Dynamic method gating
 
 # Registry: method_name -> required category (str) or frozenset of alternatives
 _METHOD_CATEGORIES: dict = {}
@@ -314,7 +314,7 @@ def _category_present(required, present: frozenset) -> bool:
     return required in present
 
 
-# ── MSNoiseResult ──────────────────────────────────────────────────────────────
+# MSNoiseResult
 
 class MSNoiseResult:
     """A resolved branch of the workflow (:attr:`lineage_names`, e.g.
@@ -342,7 +342,7 @@ class MSNoiseResult:
             _step_prefix(n) for n in lineage_names
         )
 
-    # ── constructors ──────────────────────────────────────────────────────────
+    # constructors
 
     @classmethod
     def from_names(cls, db, names: list) -> "MSNoiseResult":
@@ -420,7 +420,7 @@ class MSNoiseResult:
         import zipfile as _zf
         import tempfile as _tmp
 
-        # ── normalise: zip → extract to temp dir ──────────────────────────
+        # normalise: zip → extract to temp dir
         _tmpdir = None  # TemporaryDirectory — kept alive on the instance
 
         if isinstance(path, str) and path.endswith(".zip") and os.path.isfile(path):
@@ -448,7 +448,7 @@ class MSNoiseResult:
         else:
             bundle_root = os.path.abspath(path)
 
-        # ── load params.yaml ──────────────────────────────────────────────
+        # load params.yaml
         yaml_path = os.path.join(bundle_root, "params.yaml")
         if not os.path.isfile(yaml_path):
             raise FileNotFoundError(
@@ -470,7 +470,7 @@ class MSNoiseResult:
             global_dict["output_folder"] = bundle_root
             layers["global"] = AttribDict(global_dict)
 
-        # ── construct without DB ──────────────────────────────────────────
+        # construct without DB
         inst = cls.__new__(cls)
         inst._db = None
         inst._bundle_root = bundle_root
@@ -486,7 +486,7 @@ class MSNoiseResult:
         )
         return inst
 
-    # ── dynamic gating ────────────────────────────────────────────────────────
+    # dynamic gating
 
     def __dir__(self) -> list:
         base = super().__dir__()
@@ -517,7 +517,7 @@ class MSNoiseResult:
                 )
         return object.__getattribute__(self, name)
 
-    # ── navigation ────────────────────────────────────────────────────────────
+    # navigation
 
     def _station_map(self) -> dict:
         """Return ``{'NET.STA': AttribDict}`` parsed from project.yaml.
@@ -867,7 +867,7 @@ class MSNoiseResult:
             f"available_methods={valid})"
         )
 
-    # ── internal helpers ──────────────────────────────────────────────────────
+    # internal helpers
 
     def _lineage_upstream_of(self, category: str) -> list:
         result = []
@@ -959,7 +959,7 @@ class MSNoiseResult:
             return {k[0]: v for k, v in results.items()}
         return results
 
-    # ── load methods (gated by @_lineage_method) ──────────────────────────────
+    # load methods (gated by @_lineage_method)
 
     @_lineage_method("stack")
     def get_ccf(self, pair=None, components=None, mov_stack=None):
@@ -1033,7 +1033,7 @@ class MSNoiseResult:
         import pandas as _pd
         from .core.io import xr_get_ccf_all, xr_get_ccf_daily
 
-        # ── derive cc_lineage and filter_step ────────────────────────────────
+        # derive cc_lineage and filter_step
         cc_idx = next(
             (i for i, n in enumerate(self.lineage_names) if n.startswith("cc_")),
             None,
@@ -1052,12 +1052,12 @@ class MSNoiseResult:
         root = self.output_folder
         loader = xr_get_ccf_all if kind == "all" else xr_get_ccf_daily
 
-        # ── fast path: fully specified ────────────────────────────────────────
+        # fast path: fully specified
         if pair is not None and components is not None and date is not None:
             sta1, sta2 = pair.split(":")
             return loader(root, cc_lineage, filter_step, sta1, sta2, components, date)
 
-        # ── discovery ────────────────────────────────────────────────────────
+        # discovery
         kind_dir = os.path.join(root, *cc_lineage, filter_step, "_output", kind)
         comp_list = (
             [components] if components is not None
@@ -1107,7 +1107,7 @@ class MSNoiseResult:
                         self._skip_unreadable(fpath, e, cc_lineage, pair_key,
                                               date_str)
 
-        # ── collapse fixed dimensions ─────────────────────────────────────────
+        # collapse fixed dimensions
         if pair is not None and components is not None:
             # Only date varies → {date_str: DataArray}
             return {k[2]: v for k, v in results.items()}
@@ -1405,7 +1405,7 @@ class MSNoiseResult:
                 results[sid] = r
         return results
 
-    # ── helpers ───────────────────────────────────────────────────────────────
+    # helpers
 
     @classmethod
     def _from_folder(cls, lineage_names, output_folder, params_factory):
@@ -1464,7 +1464,7 @@ class MSNoiseResult:
         dest = os.path.abspath(dest)
         zip_path = dest + ".zip" if compress else None
 
-        # ── guard existing output ─────────────────────────────────────────
+        # guard existing output
         if os.path.exists(dest) and not overwrite:
             raise FileExistsError(
                 f"{dest!r} already exists.  Pass overwrite=True to replace it."
@@ -1474,7 +1474,7 @@ class MSNoiseResult:
                 f"{zip_path!r} already exists.  Pass overwrite=True to replace it."
             )
 
-        # ── resolve from_step ─────────────────────────────────────────────
+        # resolve from_step
         # Steps that write _output directly under their own step folder.
         # "cc" is special: its raw CCFs land under the filter-step folder,
         # so we advance from_step to "filter" to include that _output.
@@ -1513,7 +1513,7 @@ class MSNoiseResult:
                 f"{'/'.join(self.lineage_names)!r}."
             )
 
-        # ── determine source directory ────────────────────────────────────
+        # determine source directory
         # lineage_through(effective_from) gives the path segment list up to
         # and including the from-step.  Everything at and below that directory
         # is the data we copy — child step folders live inside it.
@@ -1525,7 +1525,7 @@ class MSNoiseResult:
                 f"Has the pipeline been run up to '{from_step}'?"
             )
 
-        # ── copy _output tree ─────────────────────────────────────────────
+        # copy _output tree
         if os.path.exists(dest) and overwrite:
             shutil.rmtree(dest)
         os.makedirs(dest)
@@ -1534,17 +1534,17 @@ class MSNoiseResult:
         dest_step_dir = os.path.join(dest, *lineage_to_copy)
         shutil.copytree(src_dir, dest_step_dir)
 
-        # ── params.yaml ───────────────────────────────────────────────────
+        # params.yaml
         self.params.to_yaml(os.path.join(dest, "params.yaml"))
 
-        # ── provenance: stations + data_sources ───────────────────────────
+        # provenance: stations + data_sources
         data_sources_yaml, stations_yaml = _build_datasource_provenance(
             self._db, _used_station_ids(self._db)
         )
 
         import yaml as _yaml
 
-        # ── MANIFEST.json ─────────────────────────────────────────────────
+        # MANIFEST.json
         generated = (
             datetime.datetime.now(datetime.timezone.utc)
             .isoformat(timespec="seconds") + "Z"
@@ -1584,7 +1584,7 @@ class MSNoiseResult:
         with open(os.path.join(dest, "MANIFEST.json"), "w", encoding="utf-8") as fh:
             json.dump(manifest, fh, indent=2)
 
-        # ── optional zip ──────────────────────────────────────────────────
+        # optional zip
         if compress:
             with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
                 for dirpath, _dirs, filenames in os.walk(dest):
@@ -1620,7 +1620,7 @@ class MSNoiseResult:
             df = df.unstack(others)
         return df
 
-    # ── export ────────────────────────────────────────────────────────────────
+    # export
 
     @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
     def export_dvv(
@@ -1728,7 +1728,7 @@ class MSNoiseResult:
 
 
 
-# ── module-level helper ────────────────────────────────────────────────────────
+# module-level helper
 
 
 def _used_station_ids(db):

@@ -84,7 +84,7 @@ def _logx(x):
             "range": [np.log10(x[0]), np.log10(x[-1])]}
 
 
-# ── filter responses ─────────────────────────────────────────────────────
+# filter responses
 
 def _response(order, wn_hz, btype, fs, freqs, zerophase):
     from scipy.signal import iirfilter, sosfreqz
@@ -193,7 +193,7 @@ def preview_filter(p, ctx):
                  annotations=ann)]
 
 
-# ── cross-correlation normalisation ──────────────────────────────────────
+# cross-correlation normalisation
 
 def _synthetic_day(fs, seconds=3600, seed=1):
     rng = np.random.default_rng(seed)
@@ -289,7 +289,7 @@ def preview_cc(p, ctx):
     return [f1, f2, f3]
 
 
-# ── stacking & reference timelines ───────────────────────────────────────
+# stacking & reference timelines
 
 def _project_start(p):
     """global.startdate, or the data start, or a fixed day for the drawings."""
@@ -412,7 +412,7 @@ def preview_refstack_like_global(p, ctx):
                  "(from scan_archive).", shapes, height=260)]
 
 
-# ── lag windows on a correlation ─────────────────────────────────────────
+# lag windows on a correlation
 
 def _ccf(ctx, p):
     ref = ctx.get("ref")
@@ -704,7 +704,7 @@ def previews_for(category, p, ctx):
                      f"Could not build the preview: {e}", height=120)]
 
 
-# ── data for the context ─────────────────────────────────────────────────
+# data for the context
 
 def find_reference(root, names):
     """Return a real REF correlation for lineage *names* (or None)."""

@@ -268,7 +268,6 @@ def get_interstation_distance(station1, station2, coordinates="DEG"):
         station1.X, station1.Y, station2.X, station2.Y, coordinates
     )
 
-# ============================================================
 
 
 def update_data_availability(session, net, sta, loc, chan, path, file, starttime,
@@ -414,9 +413,7 @@ def mark_data_availability(session, net, sta, flag):
     session.commit()
 
 
-# ============================================================
 # DataSource management
-# ============================================================
 
 def add_data_source(session, name, uri="", data_structure="SDS",
                     auth_env="MSNOISE"):
@@ -550,15 +547,11 @@ def resolve_data_source(session, station):
     return get_default_data_source(session)
 
 
-# ============================================================
 # Station ↔ DataSource assignment
-# ============================================================
 
 
 
-# ============================================================
 # StationXML import
-# ============================================================
 
 def _filter_inventory(inv, stations=None, channels=None, existing=None):
     """Copy of *inv* keeping stations whose NET.STA matches one of the
@@ -678,7 +671,7 @@ def import_stationxml(session, path_or_url, data_source_id=None,
     session.commit()
     logger.info(f"StationXML import done: {created} created, {updated} updated")
 
-    # ── Optionally save inventory to response_path ────────────────────────────
+    # Optionally save inventory to response_path
     saved_path = None
     if save_to_response_path:
         try:
