@@ -32,12 +32,11 @@ def test_help(path):
     assert "Usage:" in res.output
 
 
-def test_snake_and_kebab_names():
+def test_kebab_names_only():
     runner = CliRunner()
-    for args in (["config", "create_set", "--help"], ["config", "create-set", "--help"],
-                 ["config", "list_sets", "--help"]):
-        res = runner.invoke(cli, args, obj={})
-        assert res.exit_code == 0, (args, res.output)
+    assert runner.invoke(cli, ["config", "create-set", "--help"], obj={}).exit_code == 0
+    res = runner.invoke(cli, ["scan_archive"], obj={})
+    assert res.exit_code != 0 and "Did you mean: scan-archive?" in res.output
 
 
 def test_no_project_exits_nonzero(tmp_path, monkeypatch):

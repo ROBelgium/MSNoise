@@ -12,8 +12,8 @@ machines, is a count of these flags. :func:`snapshot` makes that count;
     cc          ━━━━━━━━━━━╸━━━━━━━━━━━━   912/1825 jobs  3.1/s  ETA 4:55  2 failed
     stack       ━━━━━━━━━━━━━━━━━━━━━━━━     0/45   jobs  waiting
 
-Shown, when the output is a terminal, by ``msnoise utils run_workflow`` and
-by every step command (``msnoise cc compute_cc``…): the log lines then go to
+Shown, when the output is a terminal, by ``msnoise utils run-workflow`` and
+by every step command (``msnoise cc compute-cc``…): the log lines then go to
 ``logs/<step>_<time>.log`` in the project folder, the warnings and errors
 are printed above the bars. ``msnoise utils watch`` follows the workers of a
 project from another terminal. ``--no-progress``, ``-v`` or
@@ -156,7 +156,7 @@ def follow(db_factory, categories=None, interval=2.0, console=None,
     """Draw the progress of a project until no job is to do or in progress.
 
     For ``msnoise utils watch``: works for any workers, started by
-    ``run_workflow``, by hand or on other machines.
+    ``run-workflow``, by hand or on other machines.
 
     :param db_factory: returns a new database session (e.g.
         :func:`msnoise.core.db.connect`).

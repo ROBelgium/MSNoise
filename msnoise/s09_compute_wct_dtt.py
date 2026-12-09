@@ -19,7 +19,7 @@ Run
 
 .. code-block:: sh
 
-    msnoise cc dtt compute_wct_dtt
+    msnoise cc dtt compute-wct-dtt
 
 Parameters
 ----------
@@ -50,7 +50,7 @@ In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 Check
 -----
 
-- ``msnoise cc dtt dvv plot wavelet_dvv``
+- ``msnoise cc dtt dvv plot wavelet-dvv``
   (:mod:`msnoise.plots.wavelet_dtt_dvv`).
 - Benchmark: :doc:`/notebooks/nb_unit_07_wct`.
 

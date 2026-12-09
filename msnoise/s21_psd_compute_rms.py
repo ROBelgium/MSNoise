@@ -13,7 +13,7 @@ Run
 
 .. code-block:: sh
 
-    msnoise qc compute_psd_rms           # msnoise -t 4 ...: 4 workers
+    msnoise qc compute-psd-rms           # msnoise -t 4 ...: 4 workers
 
 Parameters
 ----------
@@ -39,7 +39,7 @@ In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 Check
 -----
 
-- ``msnoise qc plot_psd_rms BE.UCC..HHZ``: time series, clock plots,
+- ``msnoise qc plot-psd-rms BE.UCC..HHZ``: time series, clock plots,
   hour maps (:mod:`msnoise.plots.psd_rms`).
 - Benchmark: :doc:`/notebooks/nb_unit_10_psd`.
 
@@ -97,7 +97,7 @@ CATEGORY = "psd_rms"
 
 @resilient_worker
 def main(loglevel="INFO"):
-    """Worker of ``msnoise qc compute_psd_rms``: RMS ground motion in the frequency bands of ``psd_rms_frequency_ranges`` from the PSDs, per station.
+    """Worker of ``msnoise qc compute-psd-rms``: RMS ground motion in the frequency bands of ``psd_rms_frequency_ranges`` from the PSDs, per station.
 
     Runs until no job of the category is To do. Wrapped by
     :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is

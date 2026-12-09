@@ -152,7 +152,7 @@ p = project.create(os.path.join(work, "tutorial2"), sds, stations=STATIONS,
                            "cc.keep_all": "Y",
                            "filter.freqmin": 0.5, "filter.freqmax": 2.0,
                            "filter.AC": "N"})
-log = project.msnoise(p, "utils", "run_workflow", "--until", "cc")
+log = project.msnoise(p, "utils", "run-workflow", "--until", "cc")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 from msnoise.core.db import connect

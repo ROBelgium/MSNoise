@@ -16,7 +16,7 @@ Concepts
 
 Life of a job
 -------------
-``new_jobs`` creates the entry jobs from new or modified data. A worker
+``new-jobs`` creates the entry jobs from new or modified data. A worker
 claims a **batch** (:func:`get_next_lineage_batch`: jobs of one day or one
 pair, with the merged parameters of their lineage), processes it, marks it
 ``D`` and calls :func:`propagate_downstream`, which creates or re-queues the
@@ -156,7 +156,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
         "next_steps": ["filter"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "cc", "display_name": "Cross-Correlation", "level": 2,
-        "cli": ["cc", "compute_cc"],
+        "cli": ["cc", "compute-cc"],
     },
     "filter": {
         "next_steps": ["stack", "refstack"],
@@ -182,68 +182,68 @@ _BUILTIN_WORKFLOW_CHAINS = {
         "next_steps": ["mwcs", "stretching", "wavelet"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "ref", "display_name": "Reference Stacks", "level": 4,
-        "cli": ["cc", "stack_refstack"],
+        "cli": ["cc", "stack-refstack"],
     },
     "mwcs": {
         "next_steps": ["mwcs_dtt"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "mwcs", "display_name": "MWCS", "level": 5,
-        "cli": ["cc", "dtt", "compute_mwcs"],
+        "cli": ["cc", "dtt", "compute-mwcs"],
     },
     "mwcs_dtt": {
         "next_steps": ["mwcs_dtt_dvv"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "dtt", "display_name": "MWCS dt/t", "level": 6,
-        "cli": ["cc", "dtt", "compute_mwcs_dtt"],
+        "cli": ["cc", "dtt", "compute-mwcs-dtt"],
     },
     "mwcs_dtt_dvv": {
         "next_steps": [],
         "is_entry_point": False, "is_terminal": True,
         "abbrev": "dvv", "display_name": "MWCS dv/v Aggregate", "level": 7,
-        "cli": ["cc", "dtt", "dvv", "compute_mwcs_dtt_dvv"],
+        "cli": ["cc", "dtt", "dvv", "compute-mwcs-dtt-dvv"],
     },
     "stretching": {
         "next_steps": ["stretching_dvv"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "str", "display_name": "Stretching", "level": 5,
-        "cli": ["cc", "dtt", "compute_stretching"],
+        "cli": ["cc", "dtt", "compute-stretching"],
     },
     "stretching_dvv": {
         "next_steps": [],
         "is_entry_point": False, "is_terminal": True,
         "abbrev": "sdvv", "display_name": "Stretching dv/v Aggregate", "level": 6,
-        "cli": ["cc", "dtt", "dvv", "compute_stretching_dvv"],
+        "cli": ["cc", "dtt", "dvv", "compute-stretching-dvv"],
     },
     "wavelet": {
         "next_steps": ["wavelet_dtt"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "wct", "display_name": "Wavelet", "level": 5,
-        "cli": ["cc", "dtt", "compute_wct"],
+        "cli": ["cc", "dtt", "compute-wct"],
     },
     "wavelet_dtt": {
         "next_steps": ["wavelet_dtt_dvv"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "wdtt", "display_name": "Wavelet dt/t", "level": 6,
-        "cli": ["cc", "dtt", "compute_wct_dtt"],
+        "cli": ["cc", "dtt", "compute-wct-dtt"],
     },
     "wavelet_dtt_dvv": {
         "next_steps": [],
         "is_entry_point": False, "is_terminal": True,
         "abbrev": "wdvv", "display_name": "WCT dv/v Aggregate", "level": 7,
-        "cli": ["cc", "dtt", "dvv", "compute_wavelet_dtt_dvv"],
+        "cli": ["cc", "dtt", "dvv", "compute-wavelet-dtt-dvv"],
     },
     # ── PSD branch (also level=1: child of global, sibling of preprocess) ──
     "psd": {
         "next_steps": ["psd_rms"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "psd", "display_name": "PSD", "level": 1,
-        "cli": ["qc", "compute_psd"],
+        "cli": ["qc", "compute-psd"],
     },
     "psd_rms": {
         "next_steps": [],
         "is_entry_point": False, "is_terminal": True,
         "abbrev": "rms", "display_name": "PSD RMS", "level": 2,
-        "cli": ["qc", "compute_psd_rms"],
+        "cli": ["qc", "compute-psd-rms"],
     },
 }
 
@@ -350,7 +350,7 @@ A single entry in the workflow execution plan.
 :param cmd_tokens: ``msnoise`` sub-command tokens (e.g. ``["cc", "compute"]``),
                    or ``None`` if pass-through.
 :param job_count:  Number of ``T`` jobs waiting at plan-generation time.
-:param hpc_after:  ``True`` if a ``msnoise new_jobs --after <category>`` call
+:param hpc_after:  ``True`` if a ``msnoise new-jobs --after <category>`` call
                    should be inserted after this step (HPC mode).
 """
 
@@ -367,11 +367,11 @@ def run_workflow_plan(
     """Ordered plan (:class:`RunStep` list) of the active steps, by topological
     order of the links; pass-through categories (``filter``, ``global``) and
     steps without a command are left out. Nothing is run here
-    (``msnoise utils run_workflow`` does).
+    (``msnoise utils run-workflow`` does).
 
     :param from_category, until_category: first and last category (inclusive).
     :param hpc: override ``global.hpc``.
-    :param chunk_size: ``--chunk-size`` of ``cc compute_cc`` and ``qc compute_psd``.
+    :param chunk_size: ``--chunk-size`` of ``cc compute-cc`` and ``qc compute-psd``.
     """
     from sqlalchemy import func as _func
 
@@ -480,7 +480,7 @@ def run_workflow_plan(
     for s in all_steps:
         steps_by_cat.setdefault(s.category, []).append(s.step_name)
 
-    # Categories that feed into the next step in HPC mode (need new_jobs --after)
+    # Categories that feed into the next step in HPC mode (need new-jobs --after)
     # = all non-terminal runnable categories
     chains = get_workflow_chains()
 
@@ -511,7 +511,7 @@ def run_workflow_plan(
         else:
             job_count = 0
 
-        # HPC: insert new_jobs --after unless this is the last runnable step.
+        # HPC: insert new-jobs --after unless this is the last runnable step.
         # Walk transitively through PASSTHROUGH categories (e.g. filter → stack)
         # so that cc correctly gets hpc_after=True even though its immediate
         # successor is the passthrough "filter" step.
@@ -1396,7 +1396,7 @@ def bulk_upsert_jobs(session, to_insert, to_bump_refs, now, *, bump_flag_filter=
 def propagate_downstream(session, batch: dict) -> int:
     """Create or re-queue the jobs of the steps directly after a batch just
     marked Done (*batch*: :func:`get_next_lineage_batch`). Not called in
-    HPC mode (``msnoise new_jobs --after``). Returns the number of jobs
+    HPC mode (``msnoise new-jobs --after``). Returns the number of jobs
     created or set to Todo.
     """
     completed_step  = batch["step"]

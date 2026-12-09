@@ -73,7 +73,7 @@ msnoise`` installs 1.6, which does not match this documentation. Until the
     pip install git+https://github.com/ROBelgium/MSNoise.git
 
 ``msnoise --version`` shows a ``1.6.2.devN`` number until 2.0 is tagged;
-``msnoise utils run_workflow --help`` working means you have 2.x.
+``msnoise utils run-workflow --help`` working means you have 2.x.
 
 Verify the installation:
 
@@ -189,7 +189,7 @@ suite without MSNoiseDB:
 .. warning::
 
    SQLite does not support concurrent writes. More than one worker
-   (``msnoise -t 2 cc compute_cc``) on an SQLite project gives database
+   (``msnoise -t 2 cc compute-cc``) on an SQLite project gives database
    lock errors. Use PostgreSQL with MSNoiseDB for real processing.
 
 

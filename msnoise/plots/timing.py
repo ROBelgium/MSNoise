@@ -7,8 +7,8 @@ one with ``--pair``.
 
 .. code-block:: sh
 
-    msnoise cc dtt plot mwcs_dtt_timing
-    msnoise cc dtt plot mwcs_dtt_timing -M m0 -p BE.UCC.--:BE.MEM.--
+    msnoise cc dtt plot mwcs-dtt-timing
+    msnoise cc dtt plot mwcs-dtt-timing -M m0 -p BE.UCC.--:BE.MEM.--
 
 .. image:: /.static/timing.png
     :alt: Example dt/t timing plot: network mean and median dv/v from the MWCS dt/t of every pair
@@ -18,7 +18,7 @@ Data from :ref:`step_mwcs_dtt`.
 Options
 ~~~~~~~
 
-.. include:: /clickhelp/msnoise-cc-dtt-plot-mwcs_dtt_timing.rst
+.. include:: /clickhelp/msnoise-cc-dtt-plot-mwcs-dtt-timing.rst
 """
 
 import matplotlib.pyplot as plt

@@ -37,9 +37,9 @@ What changed, in five points
 3. **Preprocessing is its own step** (``msnoise cc preprocess``), before
    the cross-correlation.
 4. **Reference stacks are a separate step, run after the moving stacks**:
-   ``msnoise cc stack`` then ``msnoise cc stack_refstack`` (the REF is built
+   ``msnoise cc stack`` then ``msnoise cc stack-refstack`` (the REF is built
    from the Done stack days).
-5. **One command runs everything in order**: ``msnoise utils run_workflow``
+5. **One command runs everything in order**: ``msnoise utils run-workflow``
    (``--dry-run`` to preview, ``--from``/``--until`` to run a part).
 
 Command map
@@ -70,38 +70,38 @@ Command map
    * - ``msnoise populate``
      - ``msnoise utils import-stationxml FILES…``
      - or ``msnoise populate``
-   * - ``msnoise scan_archive --init``
+   * - ``msnoise scan-archive --init``
      - same
      -
-   * - ``msnoise new_jobs --init``
+   * - ``msnoise new-jobs --init``
      - same
      - creates preprocess (+ PSD) jobs
    * - —
      - ``msnoise cc preprocess``
      - new step
    * - ``msnoise compute_cc``
-     - ``msnoise cc compute_cc``
+     - ``msnoise cc compute-cc``
      -
    * - ``msnoise stack -m``
      - ``msnoise cc stack``
      -
    * - ``msnoise stack -r``
-     - ``msnoise cc stack_refstack``
+     - ``msnoise cc stack-refstack``
      - after ``cc stack``
    * - ``msnoise compute_mwcs``
-     - ``msnoise cc dtt compute_mwcs``
+     - ``msnoise cc dtt compute-mwcs``
      -
    * - ``msnoise compute_dtt``
-     - ``msnoise cc dtt compute_mwcs_dtt``
-     - then ``cc dtt dvv compute_mwcs_dtt_dvv``
+     - ``msnoise cc dtt compute-mwcs-dtt``
+     - then ``cc dtt dvv compute-mwcs-dtt-dvv``
    * - ``msnoise compute_stretching``
-     - ``msnoise cc dtt compute_stretching``
-     - then ``cc dtt dvv compute_stretching_dvv``
+     - ``msnoise cc dtt compute-stretching``
+     - then ``cc dtt dvv compute-stretching-dvv``
    * - —
-     - ``msnoise cc dtt compute_wct``
+     - ``msnoise cc dtt compute-wct``
      - wavelet method
    * - all of the above
-     - ``msnoise utils run_workflow``
+     - ``msnoise utils run-workflow``
      - recommended
    * - ``insert into filters …``
      - ``msnoise config add-band FMIN FMAX``
@@ -113,8 +113,8 @@ Command map
      - ``msnoise reset cc -a`` (``-d`` = also downstream)
      -
    * - ``msnoise plot dvv``
-     - ``msnoise cc dtt dvv plot mwcs_dvv``
-     - also ``stretching_dvv``, ``wavelet_dvv``
+     - ``msnoise cc dtt dvv plot mwcs-dvv``
+     - also ``stretching-dvv``, ``wavelet-dvv``
    * - ``msnoise plot ccftime A B``
      - ``msnoise cc plot ccftime NET.STA.LOC NET.STA.LOC``
      -
@@ -128,10 +128,10 @@ Command map
      - ``msnoise cc dtt plot mwcs``
      -
    * - ``msnoise plot dtt``
-     - ``msnoise cc dtt plot mwcs_dtt_day``
+     - ``msnoise cc dtt plot mwcs-dtt-day``
      -
    * - ``msnoise plot timing``
-     - ``msnoise cc dtt plot mwcs_dtt_timing``
+     - ``msnoise cc dtt plot mwcs-dtt-timing``
      -
    * - ``msnoise compute_cc_rot``
      - ``msnoise cc rotate`` (on stacked CCFs)
@@ -140,7 +140,7 @@ Command map
      - ``msnoise utils bugreport``
      -
    * - ``msnoise -t N compute_cc``
-     - ``msnoise -t N cc compute_cc``
+     - ``msnoise -t N cc compute-cc``
      - parallel workers need PostgreSQL/MySQL
 
 The 1.x command names are gone: use the table above (an unknown command

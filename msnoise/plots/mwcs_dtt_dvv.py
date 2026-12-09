@@ -7,8 +7,8 @@ stretching and wavelet methods.
 
 .. code-block:: sh
 
-    msnoise cc dtt dvv plot mwcs_dvv
-    msnoise cc dtt dvv plot mwcs_dvv -f 2 -mi 1 -c ZZ -P CC
+    msnoise cc dtt dvv plot mwcs-dvv
+    msnoise cc dtt dvv plot mwcs-dvv -f 2 -mi 1 -c ZZ -P CC
 
 .. image:: /.static/dvv.png
     :alt: Example dv/v plot: dv/v of the network against time, with the spread across pairs
@@ -18,7 +18,7 @@ Data from :ref:`step_dvv`.
 Options
 ~~~~~~~
 
-.. include:: /clickhelp/msnoise-cc-dtt-dvv-plot-mwcs_dvv.rst
+.. include:: /clickhelp/msnoise-cc-dtt-dvv-plot-mwcs-dvv.rst
 """
 from ..core.db import connect, get_logger
 from ..results import MSNoiseResult

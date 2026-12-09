@@ -9,11 +9,11 @@ SeismoRMS / SeismoSocialDistancing project
 
 CLI usage::
 
-    msnoise qc plot_psd_rms BE.UCC..HHZ --type timeseries --band 1.0-10.0
-    msnoise qc plot_psd_rms BE.UCC..HHZ --type clockplot  --timezone Europe/Brussels
-    msnoise qc plot_psd_rms BE.UCC..HHZ --type hourmap
-    msnoise qc plot_psd_rms BE.UCC..HHZ --type gridmap
-    msnoise qc plot_psd_rms BE.UCC..HHZ --type dailyplot
+    msnoise qc plot-psd-rms BE.UCC..HHZ --type timeseries --band 1.0-10.0
+    msnoise qc plot-psd-rms BE.UCC..HHZ --type clockplot  --timezone Europe/Brussels
+    msnoise qc plot-psd-rms BE.UCC..HHZ --type hourmap
+    msnoise qc plot-psd-rms BE.UCC..HHZ --type gridmap
+    msnoise qc plot-psd-rms BE.UCC..HHZ --type dailyplot
 
 Notebook usage::
 
@@ -813,7 +813,7 @@ def main(
     resample_freq: str = "auto",
     agg_func: str = "mean",
 ) -> None:
-    """``msnoise qc plot_psd_rms``: load the RMS of ``psd_<psd_id>/psd_rms_<psd_rms_id>``
+    """``msnoise qc plot-psd-rms``: load the RMS of ``psd_<psd_id>/psd_rms_<psd_rms_id>``
     (*seed_ids* empty: all stations) and draw *plot_type* (``timeseries``,
     ``clockplot``, ``hourmap``, ``gridmap``, ``dailyplot`` or ``all``: one
     file per type, ``_<type>`` added to *outfile*). *day_start*/*day_end*
@@ -832,7 +832,7 @@ def main(
     if not data:
         logger.error(
             "No RMS data found for psd=%d psd_rms=%d %s -- "
-            "have you run `msnoise qc compute_psd_rms`?",
+            "have you run `msnoise qc compute-psd-rms`?",
             psd_id, psd_rms_id, seed_ids or "(all stations)",
         )
         return

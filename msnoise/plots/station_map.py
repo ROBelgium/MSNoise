@@ -6,15 +6,15 @@ Needs the station coordinates (:ref:`populate`).
 
 .. code-block:: sh
 
-    msnoise plot station_map
+    msnoise plot station-map
 
 .. image:: /.static/station_map.png
-    :alt: Example of msnoise plot station_map: stations on a map
+    :alt: Example of msnoise plot station-map: stations on a map
 
 Options
 ~~~~~~~
 
-.. include:: /clickhelp/msnoise-plot-station_map.rst
+.. include:: /clickhelp/msnoise-plot-station-map.rst
 """
 
 import datetime
@@ -68,7 +68,7 @@ def _plot_pygmt(stations, coords, show=True, outfile=None):
     except ImportError:
         raise ImportError(
             "PyGMT is required to plot station maps. "
-            "Please install pygmt to use `msnoise plot station_map`."
+            "Please install pygmt to use `msnoise plot station-map`."
         )
 
     lats = coords[:, 0]

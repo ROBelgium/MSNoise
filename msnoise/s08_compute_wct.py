@@ -18,11 +18,11 @@ Run
 
 .. code-block:: sh
 
-    msnoise cc dtt compute_wct           # msnoise -t 4 cc dtt compute_wct: 4 workers
+    msnoise cc dtt compute-wct           # msnoise -t 4 cc dtt compute-wct: 4 workers
 
 With :confval:`wavelet.wct_compute_dtt` ``Y`` (default) this step also does
 the dt/t of every downstream ``wavelet_dtt`` config set in the same pass
-("fused mode", below); ``compute_wct_dtt`` then has nothing left to do.
+("fused mode", below); ``compute-wct-dtt`` then has nothing left to do.
 
 Parameters
 ----------
@@ -59,7 +59,7 @@ In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 Check
 -----
 
-- ``msnoise cc dtt dvv plot wavelet_dvv``: dv/v per frequency and time
+- ``msnoise cc dtt dvv plot wavelet-dvv``: dv/v per frequency and time
   (:mod:`msnoise.plots.wavelet_dtt_dvv`).
 - Benchmark on a known dv/v: :doc:`/notebooks/nb_unit_07_wct`.
 
@@ -221,7 +221,7 @@ from .core.io import xr_get_ccf, xr_get_ref, xr_save_wct, xr_save_wct_dtt
 
 @resilient_worker
 def main(loglevel="INFO"):
-    """Worker of ``msnoise cc dtt compute_wct``: claims WCT batches (one pair, a set of days) and computes the WCT, and in fused mode the dt/t, of each moving stack against the reference.
+    """Worker of ``msnoise cc dtt compute-wct``: claims WCT batches (one pair, a set of days) and computes the WCT, and in fused mode the dt/t, of each moving stack against the reference.
 
     See :mod:`msnoise.s08_compute_wct` for the fused and standard modes.
     """

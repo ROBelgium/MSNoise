@@ -250,7 +250,7 @@ for n_, values in setups.items():
     project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n_)
     for k_, v in values.items():
         project.msnoise(p, "config", "set", f"cc.{n_}.{k_}", v)
-log = project.msnoise(p, "utils", "run_workflow", "--until", "stack")
+log = project.msnoise(p, "utils", "run-workflow", "--until", "stack")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %%

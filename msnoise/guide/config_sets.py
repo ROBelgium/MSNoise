@@ -42,7 +42,7 @@ Adding a second filter band
    .. code-block:: sh
 
        msnoise reset cc -a -d
-       msnoise utils run_workflow
+       msnoise utils run-workflow
 
    Output files for ``filter_1`` land under::
 
@@ -60,7 +60,7 @@ Adding a second MWCS config set
 
     msnoise config copy-set mwcs 1 mwcs 3    # mwcs_3 next to mwcs_1, same values
     msnoise config set mwcs.3.mwcs_wlen 20
-    msnoise reset refstack -a -d && msnoise utils run_workflow
+    msnoise reset refstack -a -d && msnoise utils run-workflow
 
 ``mwcs_3`` runs on every stack/refstack pair that ``mwcs_1`` runs on. To use
 a set only after some steps (e.g. ``mwcs_dtt_2`` only after ``stack_2``), see
@@ -94,7 +94,7 @@ depends on, so that the new branch is processed:
 .. code-block:: sh
 
     msnoise reset stack_1 --all      # set all stack jobs back to Todo
-    msnoise new_jobs --after cc      # create the jobs again from cc downwards
+    msnoise new-jobs --after cc      # create the jobs again from cc downwards
 
 .. _workflow_project_yaml:
 

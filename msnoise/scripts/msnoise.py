@@ -25,27 +25,10 @@ from ..msnoise_table_def import DataAvailability
 from ..msnoise_table_def import Config
 
 
-class TolerantGroup(click.Group):
-    """Accept ``snake_case`` and ``kebab-case`` spellings of subcommands.
-
-    Click derives ``create-set`` from a function named ``create_set`` while
-    most MSNoise commands are registered with underscores (``scan_archive``),
-    so either spelling is resolved here.
-    """
-    def get_command(self, ctx, cmd_name):
-        cmd = super().get_command(ctx, cmd_name)
-        if cmd is None:
-            for alt in (cmd_name.replace("_", "-"), cmd_name.replace("-", "_")):
-                if alt != cmd_name:
-                    cmd = super().get_command(ctx, alt)
-                    if cmd is not None:
-                        break
-        return cmd
-
-
+class SuggestGroup(click.Group):
+    """Unknown command: suggest the closest ones (``scan_archive`` →
+    ``scan-archive``) and a few shortcuts at the top level."""
     def resolve_command(self, ctx, args):
-        # Unknown command: suggest visible commands only (not the hidden 1.x
-        # stubs) and a few common 2.x shortcuts at the top level.
         name = args[0] if args else ""
         if name and not name.startswith("-") and self.get_command(ctx, name) is None:
             import difflib
@@ -66,19 +49,17 @@ class TolerantGroup(click.Group):
 _TOP_ALIASES = {
     "upgrade": "msnoise db upgrade",
     "init": "msnoise db init",
-    "run": "msnoise utils run_workflow",
-    "run_workflow": "msnoise utils run_workflow",
-    "run-workflow": "msnoise utils run_workflow",
+    "run": "msnoise utils run-workflow",
+    "run-workflow": "msnoise utils run-workflow",
     "check": "msnoise config check",
     "status": "msnoise info",
     "add-band": "msnoise config add-band",
-    "add_band": "msnoise config add-band",
     "download": "msnoise utils download",
     "rotate": "msnoise cc rotate",
 }
 
 
-class OrderedGroup(TolerantGroup):
+class OrderedGroup(SuggestGroup):
     """Click group listing sub-commands in definition order."""
     def list_commands(self, ctx):
         return self.commands.keys()
@@ -350,7 +331,7 @@ def cli(ctx, threads, delay, no_progress, verbose, quiet):
     \b
       msnoise db init              new project
       msnoise info                 status, jobs, next step
-      msnoise utils run_workflow   process everything to do
+      msnoise utils run-workflow   process everything to do
       msnoise admin                web interface
     """
     ctx.obj['MSNOISE_threads'] = threads
@@ -591,7 +572,7 @@ def station():
     \b
     Scan only a few stations of a large archive:
       msnoise station add BE.UCC BE.MEM BE.RCHB --chan HHZ,HHE,HHN
-      msnoise scan_archive --init
+      msnoise scan-archive --init
     """
     pass
 
@@ -657,7 +638,7 @@ def station_add(stations, loc, chan, x, y, altitude, coordinates, source,
                 unused):
     """Add stations NET.STA by hand, before or instead of scanning.
 
-    Only these stations' folders are scanned by 'msnoise scan_archive', so
+    Only these stations' folders are scanned by 'msnoise scan-archive', so
     a few stations of a large SDS archive are quick to scan. Coordinates
     can come later from StationXML ('msnoise utils import-stationxml') or
     'msnoise station set NET.STA x=… y=…'.
@@ -689,7 +670,7 @@ def station_add(stations, loc, chan, x, y, altitude, coordinates, source,
             click.echo("  No coordinates: needed for distances and rotation. "
                        "Import StationXML or use 'msnoise station set "
                        "NET.STA x=… y=…'.")
-        click.echo("  Next: msnoise scan_archive --init")
+        click.echo("  Next: msnoise scan-archive --init")
     finally:
         db.close()
 
@@ -734,7 +715,7 @@ def station_set(pattern, assignments):
         click.echo(f"✓ {len(stas)} station(s) updated: "
                    + ", ".join(f"{k}={v}" for k, v in shown.items()))
         if {"loc", "chan", "source"} & set(changes) or changes.get("used"):
-            click.echo("  Next: msnoise scan_archive --init, then msnoise new_jobs")
+            click.echo("  Next: msnoise scan-archive --init, then msnoise new-jobs")
         elif "used" in changes:
             click.echo("  Unused stations get no new jobs; their existing "
                        "results are kept.")
@@ -880,8 +861,8 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
                 if choice == "1":
                     click.echo("\n  Next steps:")
                     click.echo(f"    msnoise utils download          # fetch raw waveforms into SDS")
-                    click.echo(f"    msnoise scan_archive            # populate data availability")
-                    click.echo(f"    msnoise utils run_workflow      # run full pipeline")
+                    click.echo(f"    msnoise scan-archive            # populate data availability")
+                    click.echo(f"    msnoise utils run-workflow      # run full pipeline")
 
                 elif choice == "2":
                     pre_steps = [s for s in get_workflow_steps(db)
@@ -911,7 +892,7 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
                         n = len(jobs)
                         click.echo(f"  Created {n} preprocess job(s) over {len(dates)} day(s).")
                         click.echo(f"\n  Next step:")
-                        click.echo(f"    msnoise utils run_workflow")
+                        click.echo(f"    msnoise utils run-workflow")
 
         db.close()
         return
@@ -926,8 +907,8 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
                "  msnoise datasource set local --uri /path/to/your/SDS   # where the waveforms are\n"
                "  msnoise utils import-stationxml /path/to/*.xml          # stations + responses\n"
                "  msnoise config set global.startdate YYYY-MM-DD          # and enddate\n"
-               "  msnoise scan_archive --init && msnoise new_jobs --init\n"
-               "  msnoise utils run_workflow --dry-run                    # then without --dry-run")
+               "  msnoise scan-archive --init && msnoise new-jobs --init\n"
+               "  msnoise utils run-workflow --dry-run                    # then without --dry-run")
 
 
 def _create_default_workflow():
@@ -981,7 +962,7 @@ def _create_default_workflow():
     click.echo('\nSetup complete! Your workflow is ready to use.')
 
 
-@db.command(name="update_loc_chan")
+@db.command(name="update-loc-chan")
 @click.pass_context
 def db_da_stations_update_loc_chan(ctx):
     """Fill station location & channel codes from the data availability
@@ -1305,7 +1286,7 @@ def info(jobs):
     db.close()
 
 
-@cli.group(cls=TolerantGroup)
+@cli.group(cls=SuggestGroup)
 def config():
     """
     This command allows to set a parameter value in the database, show
@@ -1340,7 +1321,7 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
     Copies filter_N and everything downstream of it (stack, reference,
     MWCS, stretching, wavelet, dv/v) with the band set to FREQMIN–FREQMAX,
     so each band has its own dv/v parameters. Then recompute the
-    cross-correlations: msnoise reset cc -a -d && msnoise utils run_workflow
+    cross-correlations: msnoise reset cc -a -d && msnoise utils run-workflow
     """
     from ..core.actions import add_frequency_band
     from ..core.db import connect
@@ -1354,7 +1335,7 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
     for old, new in names.items():
         click.echo(f"    {old:>20s} → {new}")
     click.echo("  Check it: msnoise config check")
-    click.echo("  Compute it: msnoise reset cc -a -d && msnoise utils run_workflow")
+    click.echo("  Compute it: msnoise reset cc -a -d && msnoise utils run-workflow")
     try:
         from ..core.actions import outdated_after_change
         from ..msnoise_table_def import WorkflowStep
@@ -1904,7 +1885,7 @@ def create_set(ctx, set_name, wire):
                            f"Check with 'msnoise config show-workflow-graph'.")
             click.echo("  Existing results are not recomputed: create jobs for "
                        "the new branch with 'msnoise reset <upstream step> -a -d' "
-                       "or 'msnoise new_jobs'.")
+                       "or 'msnoise new-jobs'.")
     finally:
         db.close()
 
@@ -2249,7 +2230,7 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes):
         session.commit()
         session.close()
         click.echo(f"{n} data availability row(s) marked Modified: "
-                   f"'msnoise new_jobs' re-queues their days.")
+                   f"'msnoise new-jobs' re-queues their days.")
         return
     if clear and (not alljobs or rule):
         session.close()
@@ -2297,7 +2278,7 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes):
                 if not n and not alljobs and done else "")
         click.echo(f"  {name}: {n} job(s) back to To do{hint}")
     click.echo(f"Reset {total} job(s) in {len(reset_steps)} step(s)."
-               + (" Run 'msnoise utils run_workflow'." if total else ""))
+               + (" Run 'msnoise utils run-workflow'." if total else ""))
 
 
 
@@ -2334,7 +2315,7 @@ def populate(ctx, fromda):
         populate_stations(db, loglevel=loglevel)
 
 
-@cli.command(name='scan_archive')
+@cli.command(name='scan-archive')
 @click.option('-i', '--init', is_flag=True, help='First run ?')
 @click.option('--path',  help='Scan all files in specific folder, overrides the'
                               ' default workflow step.')
@@ -2362,7 +2343,7 @@ def scan_archive(ctx, init, crondays, path, recursively):
         s01scan_archive.main(init, nthreads, crondays)
 
 
-@cli.group(name="plot", cls=TolerantGroup)
+@cli.group(name="plot", cls=SuggestGroup)
 def plot():
     """Commands to trigger plots (data availability, station map)"""
     pass
@@ -2374,7 +2355,7 @@ show_option = click.option('--show/--no-show', default=True, show_default=True,
 outfile_option = click.option('-o', '--outfile', default=None, type=str,
                                help='Output filename (?=auto). Supports any matplotlib format, '
                                     'e.g. ?.pdf for PDF with automatic naming.')
-pair_type_option = click.option('-P', '--pair_type', '--pair-type', default="CC",
+pair_type_option = click.option('-P', '--pair-type', default="CC",
                                  type=click.Choice(["CC", "SC", "AC"]),
                                  help='Pair type to plot (CC/SC/AC). Default: CC')
 dvvid_option   = click.option('-D', '--dvvid', default=1,
@@ -2382,7 +2363,7 @@ dvvid_option   = click.option('-D', '--dvvid', default=1,
 
 
 
-@plot.command(name='data_availability')
+@plot.command(name='data-availability')
 @click.option('-c', '--chan', default="?HZ", help="Channel, you can use the ? wildcard, e.g. '?HZ' (default) or "
                                                   "'HH?', etc.")
 @show_option
@@ -2396,7 +2377,7 @@ def plot_data_availability(ctx, chan, show, outfile):
 
 
 
-@plot.command(name='station_map')
+@plot.command(name='station-map')
 @show_option
 @outfile_option
 @click.pass_context
@@ -2410,7 +2391,7 @@ def plot_station_map(ctx, show, outfile):
                                    f"-c conda-forge pygmt)")
 
 
-@cli.command(name='new_jobs')
+@cli.command(name='new-jobs')
 @click.option('-i', '--init', is_flag=True, help='First run ? This disables '
                                                  'the check for existing jobs.')
 @click.option('--nocc', is_flag=True, default=False, help='Disable the creation'
@@ -2421,7 +2402,7 @@ def plot_station_map(ctx, show, outfile):
     help=(
         "Create the next runnable jobs in the workflow based on DONE jobs of the given "
         "config-set type/category (e.g. 'cc', 'stack', 'mwcs'), skipping filter steps in between. "
-        "Example: 'msnoise new_jobs --after cc' will create STACK jobs from CC jobs marked D "
+        "Example: 'msnoise new-jobs --after cc' will create STACK jobs from CC jobs marked D "
         "(via CC -> filter -> stack)."
     ),
 )
@@ -2454,7 +2435,7 @@ def preprocess(ctx):
     run_threaded(main, ctx)
 
 
-@cc.command(name='compute_cc')
+@cc.command(name='compute-cc')
 @click.option('--chunk-size', default=0, type=int,
               help='Max pairs to process per worker per day (0 = all, default). '
                    'Set >0 to share a day across multiple parallel workers '
@@ -2477,7 +2458,7 @@ def cc_compute_cc(ctx, chunk_size):
 def cc_stack(ctx):
     """Compute the moving stacks (stack_N jobs).
 
-    Reference stacks are computed by 'msnoise cc stack_refstack', which
+    Reference stacks are computed by 'msnoise cc stack-refstack', which
     must run AFTER this command (it reads the Done stack days).
     Documentation: https://docs.msnoise.org/latest/workflow_ccf/006_stack.html
     """
@@ -2485,7 +2466,7 @@ def cc_stack(ctx):
     run_threaded(main, ctx, 'mov')
 
 
-@cc.command(name="stack_refstack")
+@cc.command(name="stack-refstack")
 @click.pass_context
 def cc_stack_refstack(ctx):
     """Compute REF stacks for all pending refstack configset jobs.
@@ -2503,7 +2484,7 @@ def cc_stack_refstack(ctx):
     run_threaded(main, ctx)
 
 
-@cc.group(name="plot", cls=TolerantGroup)
+@cc.group(name="plot", cls=SuggestGroup)
 def cc_plot():
     """Commands to trigger different plots"""
     pass
@@ -2523,7 +2504,7 @@ preprocessid_option = click.option('-p', '--preprocessid', default=1, help='Prep
 ccid_option = click.option('-cc', '--ccid', default=1, help='CC step ID')
 filterid_option = click.option('-f', '--filterid', default=1, help='Filter ID')
 stackid_option = click.option('-m', '--stackid', default=1, help='Stack step ID')
-stackid_item_option = click.option('-mi', '--stackid_item', default=None, type=int, help='Mov Stack item within that Stack step ID')
+stackid_item_option = click.option('-mi', '--stackid-item', default=None, type=int, help='Mov Stack item within that Stack step ID')
 refstackid_option = click.option('-rs', '--refstackid', default=1, help='REF Stack step ID')
 comp_option = click.option('-c', '--comp', default="ZZ", help='Components (ZZ, ZE, NZ, 1E,...). Defaults to ZZ')
 
@@ -2722,49 +2703,49 @@ def dtt():
     pass
 
 
-@dtt.command(name='compute_mwcs')
+@dtt.command(name='compute-mwcs')
 @click.pass_context
 def dtt_compute_mwcs(ctx):
     """Compute the MWCS jobs (mwcs_N).
 
     Delay, error and coherence between each moving stack and the reference,
     in sliding lag windows (mwcs_wlen, mwcs_step) between mwcs freqmin and
-    freqmax. Next: 'msnoise cc dtt compute_mwcs_dtt'.
+    freqmax. Next: 'msnoise cc dtt compute-mwcs-dtt'.
     Documentation: https://docs.msnoise.org/latest/workflow_dvv/007_compute_mwcs.html
     """
     from ..s05_compute_mwcs import main
     run_threaded(main, ctx)
 
 
-@dtt.command(name='compute_mwcs_dtt')
+@dtt.command(name='compute-mwcs-dtt')
 @click.pass_context
 def dtt_compute_dtt(ctx):
     """Compute dt/t from the MWCS results (mwcs_dtt_N).
 
     Weighted fits of the MWCS delays against lag in the coda window
     (dtt_minlag, dtt_width; limits dtt_mincoh, dtt_maxerr_cycles, dtt_maxdtt), with
-    and without intercept. Next: 'msnoise cc dtt dvv compute_mwcs_dtt_dvv'.
+    and without intercept. Next: 'msnoise cc dtt dvv compute-mwcs-dtt-dvv'.
     Documentation: https://docs.msnoise.org/latest/workflow_dvv/008_compute_dtt.html
     """
     from ..s06_compute_mwcs_dtt import main
     run_threaded(main, ctx)
 
 
-@dtt.command(name='compute_stretching')
+@dtt.command(name='compute-stretching')
 @click.pass_context
 def dtt_compute_stretching2(ctx):
     """Compute the stretching jobs (stretching_N).
 
     dv/v of each moving stack from the stretch of the reference coda that
     best matches it (stretching_max, stretching_nsteps, lag window).
-    Next: 'msnoise cc dtt dvv compute_stretching_dvv'.
+    Next: 'msnoise cc dtt dvv compute-stretching-dvv'.
     Documentation: https://docs.msnoise.org/latest/workflow_dvv/011_compute_stretching.html
     """
     from ..s10_stretching import main
     run_threaded(main, ctx)
 
 
-@dtt.command(name='compute_wct')
+@dtt.command(name='compute-wct')
 @click.pass_context
 def dtt_compute_wct(ctx):
     """Compute the wavelet coherence jobs (wavelet_N).
@@ -2772,13 +2753,13 @@ def dtt_compute_wct(ctx):
     Wavelet coherence between each moving stack and the reference: delay per
     frequency and lag. With wct_compute_dtt = Y (default) also the dt/t of
     every wavelet_dtt set, in the same pass.
-    Next: 'msnoise cc dtt dvv compute_wavelet_dtt_dvv'.
+    Next: 'msnoise cc dtt dvv compute-wavelet-dtt-dvv'.
     Documentation: https://docs.msnoise.org/latest/workflow_dvv/010_compute_wct.html
     """
     from ..s08_compute_wct import main
     run_threaded(main, ctx)
 
-@dtt.command(name='compute_wct_dtt')
+@dtt.command(name='compute-wct-dtt')
 @click.pass_context
 def dtt_compute_wct_dtt(ctx):
     """Compute dt/t from the wavelet results (wavelet_dtt_N).
@@ -2790,19 +2771,19 @@ def dtt_compute_wct_dtt(ctx):
     from ..s09_compute_wct_dtt import main
     run_threaded(main, ctx)
 
-@dtt.group(name="plot", cls=TolerantGroup)
+@dtt.group(name="plot", cls=SuggestGroup)
 def dtt_plot():
     """Commands to trigger different plots"""
     pass
 
 
-@dtt.group(name="dvv", cls=TolerantGroup)
+@dtt.group(name="dvv", cls=SuggestGroup)
 def dtt_dvv():
     """Commands for dv/v aggregation across station pairs."""
     pass
 
 
-@dtt_dvv.command(name='compute_mwcs_dtt_dvv')
+@dtt_dvv.command(name='compute-mwcs-dtt-dvv')
 @click.pass_context
 def dtt_dvv_compute_mwcs(ctx):
     """Aggregate MWCS dv/v across station pairs (mwcs_dtt_dvv step).
@@ -2813,7 +2794,7 @@ def dtt_dvv_compute_mwcs(ctx):
     run_threaded(main, ctx, "mwcs_dtt_dvv")
 
 
-@dtt_dvv.command(name='compute_stretching_dvv')
+@dtt_dvv.command(name='compute-stretching-dvv')
 @click.pass_context
 def dtt_dvv_compute_stretching(ctx):
     """Aggregate Stretching dv/v across station pairs (stretching_dvv step).
@@ -2824,7 +2805,7 @@ def dtt_dvv_compute_stretching(ctx):
     run_threaded(main, ctx, "stretching_dvv")
 
 
-@dtt_dvv.command(name='compute_wavelet_dtt_dvv')
+@dtt_dvv.command(name='compute-wavelet-dtt-dvv')
 @click.pass_context
 def dtt_dvv_compute_wct(ctx):
     """Aggregate WCT dv/v across station pairs (wavelet_dtt_dvv step).
@@ -2836,13 +2817,13 @@ def dtt_dvv_compute_wct(ctx):
     run_threaded(main, ctx, "wavelet_dtt_dvv")
 
 
-@dtt_dvv.group(name="plot", cls=TolerantGroup)
+@dtt_dvv.group(name="plot", cls=SuggestGroup)
 def dtt_dvv_plot():
     """Commands to plot aggregated dv/v results."""
     pass
 
 
-@dtt_dvv_plot.command(name="mwcs_dvv")
+@dtt_dvv_plot.command(name="mwcs-dvv")
 @mwcsdtt_options
 @dvvid_option
 @pair_type_option
@@ -2863,14 +2844,14 @@ def dtt_dvv_plot_mwcs(ctx, preprocessid, ccid, filterid, stackid, stackid_item,
         raise click.ClickException(str(e))
 
 
-@dtt_dvv_plot.command(name="stretching_dvv")
+@dtt_dvv_plot.command(name="stretching-dvv")
 @filterid_option
 @click.option('-rs', '--refstackid', default=None, type=int,
               help='REF stack config set number (default: the first lineage found)')
 @stretchingid_option
 @dvvid_option
 @comp_option
-@click.option('-m', '--mov_stack', default=0, help='Plot specific mov stack (1-based index, 0=all)')
+@click.option('-m', '--mov-stack', default=0, help='Plot specific mov stack (1-based index, 0=all)')
 @pair_type_option
 @show_option
 @outfile_option
@@ -2890,12 +2871,12 @@ def dtt_dvv_plot_stretching(ctx, mov_stack, comp, filterid, refstackid, stretchi
         raise click.ClickException(str(e))
 
 
-@dtt_dvv_plot.command(name="wavelet_dvv")
+@dtt_dvv_plot.command(name="wavelet-dvv")
 @filterid_option
 @click.option('-rs', '--refstackid', default=None, type=int,
               help='REF stack config set number (default: the first lineage found)')
 @comp_option
-@click.option('-m', '--mov_stack', default=0, help='Plot specific mov stack (1-based index, 0=all)')
+@click.option('-m', '--mov-stack', default=0, help='Plot specific mov stack (1-based index, 0=all)')
 @wctid_option
 @wctdttid_option
 @dvvid_option
@@ -2943,7 +2924,7 @@ def dtt_plot_mwcs(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid,
          components=comp, show=show, outfile=outfile, loglevel=loglevel)
 
 
-@dtt_plot.command(name="mwcs_dtt_day")
+@dtt_plot.command(name="mwcs-dtt-day")
 @click.argument('sta1')
 @click.argument('sta2')
 @click.argument('day')
@@ -2966,14 +2947,14 @@ def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
          show=show, outfile=outfile, loglevel=loglevel)
 
 
-@dtt_plot.command(name='mwcs_dtt_timing')
+@dtt_plot.command(name='mwcs-dtt-timing')
 @click.option('-f', '--filterid', default=1, help='Filter ID')
 @click.option('-rs', '--refstackid', default=None, type=int,
               help='REF stack config set number (default: the first lineage found)')
 @click.option('-w', '--mwcsid', default=1, help='MWCS step set number')
 @click.option('-d', '--dttid', default=1, help='MWCS-DTT step set number')
 @click.option('-c', '--comp', default="ZZ", help='Components (ZZ, ZR,...). Defaults to ZZ')
-@click.option('-m', '--mov_stack', default=0, help='Plot specific mov stack (1-based index, 0=all)')
+@click.option('-m', '--mov-stack', default=0, help='Plot specific mov stack (1-based index, 0=all)')
 @click.option('-p', '--pair', default=None,
               help='Highlight a specific pair (NET.STA.LOC:NET.STA.LOC)', multiple=True)
 @click.option('-M', '--dttname', default="m",
@@ -3002,7 +2983,7 @@ def qc():
     pass
 
 
-@qc.command(name='compute_psd')
+@qc.command(name='compute-psd')
 @click.option('--chunk-size', default=0, type=int,
               help='Max stations to process per worker per day (0 = all, default). '
                    'Set >0 to share a day across multiple parallel workers '
@@ -3021,7 +3002,7 @@ def qc_compute_psd(ctx, chunk_size):
 
 
 
-@qc.command(name='plot_psd')
+@qc.command(name='plot-psd')
 @click.argument('seed_id')
 @click.option('--psd-id', default=1, show_default=True, type=int,
               help='psd config set number')
@@ -3044,7 +3025,7 @@ def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
          outfile=outfile, loglevel=ctx.obj.get('MSNOISE_verbosity', 'INFO'))
 
 
-@qc.command(name='compute_psd_rms')
+@qc.command(name='compute-psd-rms')
 @click.pass_context
 def qc_compute_rms(ctx):
     """Compute the RMS in frequency bands from the PSDs (psd_rms_N).
@@ -3055,7 +3036,7 @@ def qc_compute_rms(ctx):
     run_threaded(main, ctx)
 
 
-@qc.command(name='plot_psd_rms')
+@qc.command(name='plot-psd-rms')
 @click.argument('seed_ids', nargs=-1, required=False, metavar='[SEED_ID...]')
 @click.option('--psd-id', default=1, show_default=True, type=int,
               help='Config-set number for the psd step (matches psd_N in workflow)')
@@ -3103,16 +3084,16 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
     plotted.  Uses MSNoiseResult for lineage-correct path resolution.
 
     \b
-        msnoise qc plot_psd_rms BE.UCC..HHZ
-        msnoise qc plot_psd_rms                           # all stations
-        msnoise qc plot_psd_rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
-        msnoise qc plot_psd_rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
-        msnoise qc plot_psd_rms BE.UCC..HHZ --type all --outfile noise.pdf
-        msnoise qc plot_psd_rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
-        msnoise qc plot_psd_rms BE.UCC..HHZ --day-start 8 --day-end 20
-        msnoise qc plot_psd_rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
-        msnoise qc plot_psd_rms BE.UCC..HHZ --resample-freq 1h --agg-func median
-        msnoise qc plot_psd_rms BE.UCC..HHZ -R 15min -A max
+        msnoise qc plot-psd-rms BE.UCC..HHZ
+        msnoise qc plot-psd-rms                           # all stations
+        msnoise qc plot-psd-rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
+        msnoise qc plot-psd-rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
+        msnoise qc plot-psd-rms BE.UCC..HHZ --type all --outfile noise.pdf
+        msnoise qc plot-psd-rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
+        msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 8 --day-end 20
+        msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
+        msnoise qc plot-psd-rms BE.UCC..HHZ --resample-freq 1h --agg-func median
+        msnoise qc plot-psd-rms BE.UCC..HHZ -R 15min -A max
     """
     import matplotlib
     if not show:
@@ -3149,7 +3130,7 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
 
 
 
-@cli.group(cls=TolerantGroup)
+@cli.group(cls=SuggestGroup)
 def plugin():
     """Commands added by the plugins listed in global.plugins."""
     pass
@@ -3351,7 +3332,7 @@ def utils_export_dvv(ctx, lineage, pair_type, components, mov_stack, output):
 
 
 
-@utils.command(name="create_jobs")
+@utils.command(name="create-jobs")
 @click.argument("category", type=click.Choice(["preprocess", "psd"]))
 @click.option("--date", default=None, type=str,
               help="Single date to create jobs for (YYYY-MM-DD).")
@@ -3368,8 +3349,8 @@ def utils_create_jobs(category, date, date_range, set_number):
 
     Examples::
 
-        msnoise utils create_jobs preprocess --date 2026-03-28
-        msnoise utils create_jobs psd --date-range 2026-01-01 2026-03-28
+        msnoise utils create-jobs preprocess --date 2026-03-28
+        msnoise utils create-jobs psd --date-range 2026-01-01 2026-03-28
     """
     import datetime
     from ..core.db import connect
@@ -3485,12 +3466,12 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
 
 
 
-@utils.command(name="run_workflow")
+@utils.command(name="run-workflow")
 @click.option("-t", "--threads", default=None, type=int,
               help="Number of parallel workers per step (default: the "
                    "top-level 'msnoise -t N', else 1).")
 @click.option("--hpc", is_flag=True, default=None,
-              help="Force HPC mode: insert 'new_jobs --after' between steps "
+              help="Force HPC mode: insert 'new-jobs --after' between steps "
                    "(overrides db config).")
 @click.option("--from", "from_category", default=None, metavar="CATEGORY",
               help="Run this category and the steps that come after it in "
@@ -3503,7 +3484,7 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
               show_default=True,
               help="What to do when a step exits non-zero.")
 @click.option("--chunk-size", "chunk_size", default=0, show_default=True,
-              help="--chunk-size passed to 'cc compute' and 'qc compute_psd'.")
+              help="--chunk-size passed to 'cc compute' and 'qc compute-psd'.")
 @click.option("--dry-run", is_flag=True,
               help="Print the execution plan without running anything.")
 @click.option("--export-script", "export_script", default=None,
@@ -3523,12 +3504,12 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     Examples:
 
     \b
-      msnoise utils run_workflow                    # run everything, 1 worker
-      msnoise utils run_workflow -t 8               # 8 parallel workers
-      msnoise utils run_workflow --from stack        # resume from stack
-      msnoise utils run_workflow --until mwcs_dtt    # stop after mwcs_dtt
-      msnoise utils run_workflow --dry-run           # preview plan
-      msnoise utils run_workflow --export-script run.sh  # write shell script
+      msnoise utils run-workflow                    # run everything, 1 worker
+      msnoise utils run-workflow -t 8               # 8 parallel workers
+      msnoise utils run-workflow --from stack        # resume from stack
+      msnoise utils run-workflow --until mwcs_dtt    # stop after mwcs_dtt
+      msnoise utils run-workflow --dry-run           # preview plan
+      msnoise utils run-workflow --export-script run.sh  # write shell script
     """
     if threads is None:
         threads = (ctx.obj or {}).get("MSNOISE_threads", 1) or 1
@@ -3634,7 +3615,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         return base + step.cmd_tokens
 
     def _hpc_argv(category):
-        return msnoise_exe + ["new_jobs", "--after", category]
+        return msnoise_exe + ["new-jobs", "--after", category]
 
     # ── Dry-run / export-script mode ─────────────────────────────────────
     def _fmt_cmd(argv):
@@ -3665,7 +3646,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                 lines.append(cmd_str + jobs_hint)
                 if step.hpc_after:
                     hpc_str = _fmt_cmd(_hpc_argv(step.category))
-                    lines.append(f"echo '    [HPC] new_jobs --after {step.category}'")
+                    lines.append(f"echo '    [HPC] new-jobs --after {step.category}'")
                     lines.append(hpc_str)
                 lines.append("")
             else:
@@ -3686,7 +3667,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         # workers only create jobs from the batches they process: with no
         # job To do anywhere, every step would start and stop
         click.echo("Nothing to do: no job is To do. New data: msnoise "
-                   "scan_archive && msnoise new_jobs; after a parameter change: "
+                   "scan_archive && msnoise new-jobs; after a parameter change: "
                    "msnoise reset <step> -a -d; failed or stuck jobs: msnoise "
                    "reset <step>.")
         return
@@ -3790,8 +3771,8 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
             _say(f"      → {_fmt_cmd(hpc_argv)}  [HPC propagation]")
             hpc_result = _run(hpc_argv)
             if hpc_result.returncode != 0:
-                _say(f"      ✗ new_jobs --after {step.category} failed", err=True)
-                failed_cats.append(f"new_jobs --after {step.category}")
+                _say(f"      ✗ new-jobs --after {step.category} failed", err=True)
+                failed_cats.append(f"new-jobs --after {step.category}")
 
     if _bars:
         _progress._refresh(_view, _tail)
@@ -4043,7 +4024,7 @@ def project_import(pointer, levels, project_dir, with_jobs):
         nxt = [LEVEL_NEXT[lv] for lv in imported_levels(root) if LEVEL_NEXT[lv]]
         if nxt:
             click.echo("\nReady.  Resume the pipeline with:\n"
-                       + "\n".join(f"  msnoise new_jobs --after {c}"
+                       + "\n".join(f"  msnoise new-jobs --after {c}"
                                     for c in nxt))
 
 

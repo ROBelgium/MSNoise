@@ -15,7 +15,7 @@ Run
 
 .. code-block:: sh
 
-    msnoise cc compute_cc               # msnoise -t 4 cc compute_cc: 4 workers
+    msnoise cc compute-cc               # msnoise -t 4 cc compute-cc: 4 workers
 
 One job per day (all pairs of that day). Done jobs create the ``stack``
 jobs.
@@ -393,7 +393,7 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
 
 
 def main(loglevel="INFO", chunk_size=0):
-    """Worker of ``msnoise cc compute_cc``: claims CC batches (one day, all pairs), correlates every window for every filter of the CC step, writes daily (and, with ``keep_all``, per-window) CCFs, then creates the stack and reference jobs of that day.
+    """Worker of ``msnoise cc compute-cc``: claims CC batches (one day, all pairs), correlates every window for every filter of the CC step, writes daily (and, with ``keep_all``, per-window) CCFs, then creates the stack and reference jobs of that day.
 
     :param chunk_size: split a day's pairs into batches of this size (0: no split).
 

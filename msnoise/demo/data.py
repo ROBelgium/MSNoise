@@ -162,7 +162,7 @@ def build_reference_ccf(workdir, out=None, freqmin=0.1, freqmax=1.0,
                 "filter.AC": "Y",
                 "cc.components_to_compute": "ZZ",
                 "cc.components_to_compute_single_station": "ZZ"})
-    project.msnoise(p, "utils", "run_workflow", "--until", "refstack")
+    project.msnoise(p, "utils", "run-workflow", "--until", "refstack")
     out = out or REFERENCE_FILE
     ds = xr.Dataset()
     for name, (a, b, comp) in REFERENCE_PAIRS.items():

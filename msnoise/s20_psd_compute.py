@@ -14,7 +14,7 @@ Run
 
 .. code-block:: sh
 
-    msnoise qc compute_psd               # msnoise -t 4 qc compute_psd: 4 workers
+    msnoise qc compute-psd               # msnoise -t 4 qc compute-psd: 4 workers
 
 One job per station and day.
 
@@ -42,7 +42,7 @@ In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 Check
 -----
 
-- ``msnoise qc plot_psd BE.UCC..HHZ``: percentiles against the noise models
+- ``msnoise qc plot-psd BE.UCC..HHZ``: percentiles against the noise models
   and the spectrogram (:mod:`msnoise.plots.ppsd`).
 - Benchmark on a known spectrum: :doc:`/notebooks/nb_unit_10_psd`.
 
@@ -118,7 +118,7 @@ CATEGORY = "psd"
 
 @resilient_worker
 def main(loglevel="INFO", chunk_size=0):
-    """Worker of ``msnoise qc compute_psd``: probabilistic PSDs (ObsPy PPSD) per station, channel and day, written as NetCDF.
+    """Worker of ``msnoise qc compute-psd``: probabilistic PSDs (ObsPy PPSD) per station, channel and day, written as NetCDF.
 
     :param chunk_size: split a day's stations into batches of this size (0: no split).
 

@@ -63,7 +63,7 @@ p = project.create(os.path.join(work, "project"), os.path.join(work, "SDS"),
                    startdate=str(days[0].date()), enddate=str(days[-1].date()),
                    config={"cc.components_to_compute": "ZZ",
                            "stack.mov_stack": "(('1D','1D'),('5D','1D'))"})
-project.msnoise(p, "utils", "run_workflow")
+project.msnoise(p, "utils", "run-workflow")
 jobs = project.msnoise(p, "info", "-j")
 assert "Failed: 0" in jobs, jobs
 os.chdir(p)
@@ -211,7 +211,7 @@ panel per moving stack.
 """
 
 # %%
-run_plot("cc", "dtt", "dvv", "plot", "stretching_dvv", png="stretching_dvv.png")
+run_plot("cc", "dtt", "dvv", "plot", "stretching-dvv", png="stretching_dvv.png")
 
 # %% [markdown]
 r"""

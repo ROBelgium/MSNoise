@@ -6,7 +6,7 @@ a project folder, and return its output:
 >>> from msnoise.demo import project                    # doctest: +SKIP
 >>> p = project.create("/tmp/demo", data="/path/to/SDS")  # doctest: +SKIP
 >>> project.msnoise(p, "config", "set", "filter.freqmin", "0.5")  # doctest: +SKIP
->>> project.msnoise(p, "utils", "run_workflow")         # doctest: +SKIP
+>>> project.msnoise(p, "utils", "run-workflow")         # doctest: +SKIP
 """
 import os
 import pathlib
@@ -71,9 +71,9 @@ def create(folder, data, structure="SDS", stations=None, config=None,
         msnoise(folder, "config", "set", "global.enddate", enddate)
     for k, v in (config or {}).items():
         msnoise(folder, "config", "set", k, v)
-    msnoise(folder, "scan_archive", "--init")
-    msnoise(folder, "db", "update_loc_chan")   # location codes / channels found
-    out = msnoise(folder, "new_jobs", "--init")
+    msnoise(folder, "scan-archive", "--init")
+    msnoise(folder, "db", "update-loc-chan")   # location codes / channels found
+    out = msnoise(folder, "new-jobs", "--init")
     if "[ERROR]" in out:
-        raise RuntimeError(f"msnoise new_jobs:\n{out}")
+        raise RuntimeError(f"msnoise new-jobs:\n{out}")
     return folder

@@ -88,7 +88,7 @@ Download, verify, extract, and initialise the database in one step::
 ``--with-jobs`` reconstructs ``flag=D`` jobs from the ``_output/`` tree so
 the pipeline can be resumed immediately afterwards::
 
-    msnoise new_jobs --after refstack   # printed by the import
+    msnoise new-jobs --after refstack   # printed by the import
 
 Reading results without a database
 ------------------------------------

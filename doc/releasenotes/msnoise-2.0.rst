@@ -41,7 +41,7 @@ Highlights
 - **Stations and data.** Location codes everywhere. Data sources per
   station: local archives or FDSN/EIDA. Databases: SQLite, MySQL/MariaDB,
   PostgreSQL, MSNoiseDB.
-- **One command for the whole workflow.** ``msnoise utils run_workflow``:
+- **One command for the whole workflow.** ``msnoise utils run-workflow``:
   dry run, partial runs, HPC mode, shell-script export. Failed batches are
   marked Failed and the run goes on. New or modified data re-queue exactly
   the results that depend on them (cron).
@@ -109,7 +109,7 @@ Outputs
   :class:`~msnoise.results.MSNoiseResult`.
 - **Location codes** everywhere; **data sources** (local archives,
   FDSN/EIDA) per station; SQLite, MySQL/MariaDB, PostgreSQL and MSNoiseDB.
-- **One command for the whole workflow**: ``msnoise utils run_workflow``
+- **One command for the whole workflow**: ``msnoise utils run-workflow``
   (dry run, partial runs, HPC mode, shell-script export). Failed batches
   are marked Failed and the run goes on; new or modified data re-queue
   exactly the results that depend on them (cron).
@@ -310,8 +310,8 @@ Workflow
 - Preprocessing is its own step (``msnoise cc preprocess``), before the
   cross-correlation.
 - The reference stack is a separate step, run **after** the moving stacks
-  (``msnoise cc stack``, then ``msnoise cc stack_refstack``).
-- ``msnoise utils run_workflow`` runs every step in order. It is the
+  (``msnoise cc stack``, then ``msnoise cc stack-refstack``).
+- ``msnoise utils run-workflow`` runs every step in order. It is the
   recommended way to process a project (:ref:`run_workflow`).
 - Changing which pairs exist (autocorrelations, new components) needs the
   CC jobs recreated from the preprocessing: ``msnoise reset preprocess -a
@@ -320,11 +320,12 @@ Workflow
 CLI
 ~~~
 
-- Commands are grouped by step: ``msnoise cc compute_cc``, ``msnoise cc
-  dtt compute_mwcs``, ``msnoise cc dtt dvv plot mwcs_dvv``… The full map is
+- Commands are grouped by step: ``msnoise cc compute-cc``, ``msnoise cc
+  dtt compute-mwcs``, ``msnoise cc dtt dvv plot mwcs-dvv``… The full map is
   in :doc:`../migration_1x`.
-- An old command name (``compute_cc``, ``plot dvv``, ``config gui``…)
-  prints its 2.x equivalent and exits with code 2.
+- Commands and options are kebab-case only (``scan-archive``,
+  ``compute-cc``, ``--pair-type``; Click's default). A snake_case name
+  suggests the kebab-case one.
 
 Results that differ from 1.x
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -652,7 +653,7 @@ written as ``/``-separated step names, and is also the output folder:
 Checks and parameter documentation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- ``msnoise config check`` runs before ``run_workflow`` and from the
+- ``msnoise config check`` runs before ``run-workflow`` and from the
   command line; ``msnoise config explain NAME`` documents one parameter.
 - Each parameter has a description, unit, level and "used when" condition
   in the config CSVs. Parameters without effect for the current values are
@@ -673,7 +674,7 @@ interactive plots. It also shows the workflow, jobs and results.
 Running
 ~~~~~~~
 
-- ``msnoise utils run_workflow`` (:ref:`run_workflow`): ``--dry-run``,
+- ``msnoise utils run-workflow`` (:ref:`run_workflow`): ``--dry-run``,
   ``--from`` / ``--until``, HPC mode, export as a shell script. Failed
   jobs are reported and the run carries on with the other pairs; it exits
   1 at the end.
@@ -693,8 +694,8 @@ Running
   bookkeeping is at DEBUG, per-window lines at TRACE (below DEBUG). Standard
   ``logging`` replaces logbook (10–17 times cheaper per filtered call); the
   messages of the core modules are no longer dropped.
-- Progress bars: in a terminal, ``msnoise utils run_workflow`` and every step
-  command (``msnoise cc compute_cc``…) draw one bar per step (jobs done,
+- Progress bars: in a terminal, ``msnoise utils run-workflow`` and every step
+  command (``msnoise cc compute-cc``…) draw one bar per step (jobs done,
   rate, ETA, failed) from the job counts of the database. The log lines go
   to ``logs/<step>_<time>.log``, the warnings (5 per step) and errors are
   printed above the bars. ``msnoise utils watch`` shows the same bars from
@@ -740,14 +741,14 @@ Running
   removed first; rows inserted meanwhile by another worker are skipped one
   by one.
 - ``msnoise populate --fromDA`` keeps the coordinates of known stations
-  (#463). ``utils test`` exits non-zero when tests fail. ``qc plot_psd_rms``
+  (#463). ``utils test`` exits non-zero when tests fail. ``qc plot-psd-rms``
   follows ``-v``/``-q``. ``utils jupyter`` listens on localhost only.
 - Removed: ``msnoise db clean_duplicates`` (it deleted valid jobs of other
   lineages; the unique index already prevents duplicates), the no-op
-  ``--dttname`` of ``plot mwcs_dvv``, the ``used`` argument of
+  ``--dttname`` of ``plot mwcs-dvv``, the ``used`` argument of
   ``get_station_pairs`` (ignored), and the 1.x index creation in ``db init``
   and ``db upgrade`` (always failed silently).
-- ``msnoise utils create_jobs preprocess|psd`` (``--date``,
+- ``msnoise utils create-jobs preprocess|psd`` (``--date``,
   ``--date-range``, ``--set-number``) replaces ``create_preprocess_jobs``
   and ``create_psd_jobs``. Removed: ``config show-set`` (use ``config list
   mwcs.1``), ``config sync`` and ``config create-workflow-step(s)``
@@ -798,8 +799,8 @@ Job utilities:
 
 .. code-block:: sh
 
-    msnoise utils create_jobs preprocess --date 2024-01-01
-    msnoise utils create_jobs psd --date-range 2024-01-01 2024-01-31
+    msnoise utils create-jobs preprocess --date 2024-01-01
+    msnoise utils create-jobs psd --date-range 2024-01-01 2024-01-31
 
 PSD quality control
 ~~~~~~~~~~~~~~~~~~~
@@ -817,7 +818,7 @@ can:
 
 - register new workflow categories with the ``msnoise.plugins.workflow_chains``
   and ``msnoise.plugins.workflow_order`` entry points. New categories work
-  with ``msnoise new_jobs --after``, job propagation and ``MSNoiseResult``;
+  with ``msnoise new-jobs --after``, job propagation and ``MSNoiseResult``;
 - import from the stable :mod:`msnoise.plugins` module instead of
   ``msnoise.core.*``.
 

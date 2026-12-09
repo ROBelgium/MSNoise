@@ -58,6 +58,6 @@
   </table>
   {% if rows|length == 200 %}<p class="muted small">First 200 shown.</p>{% endif %}
   {% else %}<p class="muted mt-2 mb-0">No job here.</p>{% endif %}
-  {% if flag == 'F' and rows %}<p class="muted small mt-2 mb-0">Why a job failed is written in the log of the command that ran it (e.g. <code>msnoise utils run_workflow</code> output).</p>{% endif %}
+  {% if flag == 'F' and rows %}<p class="muted small mt-2 mb-0">Why a job failed is written in the log of the command that ran it (e.g. <code>msnoise utils run-workflow</code> output).</p>{% endif %}
 </div>
 {% endblock %}

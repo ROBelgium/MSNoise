@@ -80,7 +80,7 @@ p = project.create(os.path.join(work, "project"), sds, stations=STATIONS,
                            "filter.freqmin": 0.5, "filter.freqmax": 2.0,
                            "filter.CC": "Y", "filter.AC": "N"})
 project.msnoise(p, "cc", "preprocess")
-project.msnoise(p, "cc", "compute_cc")
+project.msnoise(p, "cc", "compute-cc")
 
 # %%
 from msnoise.core.db import connect

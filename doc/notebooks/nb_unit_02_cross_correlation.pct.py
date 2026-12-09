@@ -17,7 +17,7 @@ r"""
 # Benchmark 02: cross-correlation of known records
 
 **Steps:** `preprocess` → `cc` → `stack`, run by MSNoise itself on a
-synthetic archive (`msnoise utils run_workflow`). Four `cc` config sets
+synthetic archive (`msnoise utils run-workflow`). Four `cc` config sets
 are compared in **one** project (one lineage each).
 
 ## What the step does
@@ -95,7 +95,7 @@ for n, values in setups.items():
     project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n)
     for k, v in values.items():
         project.msnoise(p, "config", "set", f"cc.{n}.{k}", v)
-log = project.msnoise(p, "utils", "run_workflow", "--until", "stack")
+log = project.msnoise(p, "utils", "run-workflow", "--until", "stack")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %% [markdown]

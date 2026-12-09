@@ -4,7 +4,7 @@ New jobs
 ========
 
 Turns new or modified data into :term:`jobs <job>`: one preprocess (and PSD)
-job per station and day covered by the files that ``scan_archive`` flagged.
+job per station and day covered by the files that ``scan-archive`` flagged.
 The later steps create their own jobs as they finish, except in :term:`hpc`
 mode, where this command does it between steps (``--after``).
 
@@ -13,15 +13,15 @@ Run
 
 .. code-block:: sh
 
-    msnoise new_jobs --init              # first time: bulk insert
-    msnoise new_jobs                     # then, after each scan_archive
-    msnoise new_jobs --after cc          # hpc mode: stack and refstack jobs
+    msnoise new-jobs --init              # first time: bulk insert
+    msnoise new-jobs                     # then, after each scan_archive
+    msnoise new-jobs --after cc          # hpc mode: stack and refstack jobs
                                          # from the Done cc jobs
 
 ``--init`` only once: it inserts without checking for existing jobs.
 ``--after`` takes a step category (``cc``, ``stack``, ``refstack``, ``mwcs``,
-``psd``…). ``msnoise utils run_workflow`` runs every step in order, and with
-``--hpc`` inserts the ``new_jobs --after`` calls between them (options:
+``psd``…). ``msnoise utils run-workflow`` runs every step in order, and with
+``--hpc`` inserts the ``new-jobs --after`` calls between them (options:
 ``--from``, ``--until``, ``--dry-run``, ``--export-script``,
 ``--on-failure``).
 
@@ -141,7 +141,7 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
     :param days: limit to the CC jobs of these days (and of the following
         days covered by the longest moving stack). Workers pass the days of
         the batch they just finished, so each batch costs O(batch) instead of
-        O(project); ``None`` (``new_jobs --after cc``) scans everything.
+        O(project); ``None`` (``new-jobs --after cc``) scans everything.
     """
     Job = _Job
     WorkflowStep = _WorkflowStep
@@ -465,7 +465,7 @@ def propagate_refstack_jobs_from_cc_done(session, days=None):
     Lineage for refstack jobs: ``cc_lineage/filter_N/refstack_M``
     (same cc-prefix as stack jobs, diverging at the filter level).
 
-    Called via msnoise new_jobs --after cc (and propagate_downstream on cc).
+    Called via msnoise new-jobs --after cc (and propagate_downstream on cc).
 
     :param days: limit to the CC jobs of these days (the batch a worker just
         finished); ``None`` scans every Done CC job.
@@ -768,7 +768,7 @@ def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
     CCF reads; the full lineage resolves to the refstack folder for REF reads.
 
     Called by propagate_downstream for both stack and refstack completion, and
-    via msnoise new_jobs --after refstack (or --after stack).
+    via msnoise new-jobs --after refstack (or --after stack).
 
     Performance: fully batched — no per-job DB round-trips. *pairs* limits
     the work to the station pairs of the batch a worker just finished.
@@ -1154,7 +1154,7 @@ def propagate_psd_rms_jobs_from_psd_done(session, days=None):
     (e.g. ``"psd_1"``), so that :func:`~msnoise.s21_psd_compute_rms.main`
     knows where to look for NC files.
 
-    Called via ``msnoise new_jobs --after psd``.
+    Called via ``msnoise new-jobs --after psd``.
 
     Performance: fully batched — no per-job DB round-trips.
 
@@ -1439,7 +1439,7 @@ def create_station_pairs(stations):
 
 
 def main(init=False, nocc=False, after=False):
-    """Create jobs from the DataAvailability table (``msnoise new_jobs``).
+    """Create jobs from the DataAvailability table (``msnoise new-jobs``).
 
     New or modified data files make preprocess/CC jobs (or PSD jobs) for
     their days; ``init`` treats every file as new. Downstream jobs are
@@ -1457,7 +1457,7 @@ def main(init=False, nocc=False, after=False):
         # flow: Create the next step's jobs from the Done jobs of that category, then stop
         if not params.global_.hpc:
             logger.debug(
-                f"new_jobs --after {source_category}: hpc=False, propagation is "
+                f"new-jobs --after {source_category}: hpc=False, propagation is "
                 "normally handled inline by worker scripts via propagate_downstream(). "
                 "Running anyway for compatibility (e.g. manual re-runs, tests)."
             )
@@ -1632,7 +1632,7 @@ def main(init=False, nocc=False, after=False):
 
         if not len(sta.locs()):
             logger.error("You haven't defined location codes to use for %s.%s, "
-                         "you should run 'msnoise db update_loc_chan'; exiting." %
+                         "you should run 'msnoise db update-loc-chan'; exiting." %
                          (sta.net, sta.sta))
             error = True
         for loc in sta.locs():

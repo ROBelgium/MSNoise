@@ -161,7 +161,7 @@ Choosing the reference
 - Data added or recomputed later (a late station day, a re-run of the
   preprocessing) change the reference of the rows after it. When the stack
   of that day is done, the dv/v rows that use it in their reference are
-  queued again (``new_jobs``, or inline with ``hpc=N``): the next
+  queued again (``new-jobs``, or inline with ``hpc=N``): the next
   ``|ref_begin|`` windows of stacks (window offsets count rows, so across
   gaps), or the next ``|ref_begin|`` days (time spans), with one day of
   margin. Their dt/t and dv/v follow. To redo a longer range by hand:

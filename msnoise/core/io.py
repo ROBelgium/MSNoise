@@ -411,7 +411,7 @@ def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_netw
         code).
     :returns: :class:`xarray.DataArray` ``(taxis,)``.
     :raises FileNotFoundError: no reference file (run ``msnoise cc
-        stack_refstack`` first, or ``cc rotate`` for R/T components).
+        stack-refstack`` first, or ``cc rotate`` for R/T components).
     """
     path = os.path.join(root, *lineage, "_output",
                         "REF", "%s" % components)

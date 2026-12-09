@@ -23,10 +23,10 @@ The plot commands
    * - Command
      - What it shows
      - Page
-   * - ``msnoise plot data_availability``
+   * - ``msnoise plot data-availability``
      - The days with data, per station and channel.
      - :doc:`workflow_000/003b_plot_data_availability`
-   * - ``msnoise plot station_map``
+   * - ``msnoise plot station-map``
      - The stations on a map (PyGMT) and an HTML map.
      - :doc:`workflow_000/002b_plot_station_map`
    * - ``msnoise cc plot ccftime STA1 STA2``
@@ -44,27 +44,27 @@ The plot commands
    * - ``msnoise cc dtt plot mwcs STA1 STA2``
      - The MWCS delays and coherence of one pair (lag against time).
      - :doc:`workflow_dvv/007b_plot_mwcs`
-   * - ``msnoise cc dtt plot mwcs_dtt_day STA1 STA2 DAY``
+   * - ``msnoise cc dtt plot mwcs-dtt-day STA1 STA2 DAY``
      - The delays against lag on one day, with the fitted dt/t line.
      - :doc:`workflow_dvv/008b_plot_mwcs_dtt_timing`
-   * - ``msnoise cc dtt plot mwcs_dtt_timing``
+   * - ``msnoise cc dtt plot mwcs-dtt-timing``
      - The network mean dt/t against time, with some pairs highlighted.
      - :doc:`workflow_dvv/008b_plot_mwcs_dtt_timing`
-   * - ``msnoise cc dtt dvv plot mwcs_dvv``
+   * - ``msnoise cc dtt dvv plot mwcs-dvv``
      - The network dv/v from MWCS.
      - :doc:`workflow_dvv/009b_plot_dvv`
-   * - ``msnoise cc dtt dvv plot stretching_dvv``
+   * - ``msnoise cc dtt dvv plot stretching-dvv``
      - The network dv/v from stretching.
      - :doc:`workflow_dvv/011b_plot_stretching`
-   * - ``msnoise cc dtt dvv plot wavelet_dvv``
+   * - ``msnoise cc dtt dvv plot wavelet-dvv``
      - The network dv/v from the wavelet method, or dv/v against frequency
        and time per pair (``-v heatmap``).
      - :doc:`workflow_dvv/010c_plot_wct`
-   * - ``msnoise qc plot_psd SEED_ID``
+   * - ``msnoise qc plot-psd SEED_ID``
      - The PSD percentiles of one channel against the noise models, and its
        spectrogram.
      - :doc:`workflow_psd/010_plot_psd`
-   * - ``msnoise qc plot_psd_rms``
+   * - ``msnoise qc plot-psd-rms``
      - The noise level in frequency bands: time series, clock plots, hour
        maps, grid maps, daily plots.
      - :doc:`workflow_psd/010b_plot_psd_rms`
@@ -85,12 +85,12 @@ time instead.
 
 .. code-block:: sh
 
-    msnoise cc dtt dvv plot mwcs_dvv -o ?.png       # automatic name, PNG
-    msnoise cc dtt dvv plot mwcs_dvv -o ?.pdf       # automatic name, PDF
-    msnoise cc dtt dvv plot mwcs_dvv -o mydvv.jpg   # explicit name
+    msnoise cc dtt dvv plot mwcs-dvv -o ?.png       # automatic name, PNG
+    msnoise cc dtt dvv plot mwcs-dvv -o ?.pdf       # automatic name, PDF
+    msnoise cc dtt dvv plot mwcs-dvv -o mydvv.jpg   # explicit name
 
 To save without opening a window (on a server or in a script), add
-``--no-show``. For ``qc plot_psd_rms``, ``-o`` is a base
+``--no-show``. For ``qc plot-psd-rms``, ``-o`` is a base
 name: the plot type is added to it, one file per type.
 
 Choosing what to plot
@@ -117,15 +117,15 @@ step in it; all default to 1, so a project with one branch needs none:
    * - ``-rs``
      - refstack
    * - ``-w``
-     - MWCS (``-w`` is the WCT set for ``wavelet_dvv``)
+     - MWCS (``-w`` is the WCT set for ``wavelet-dvv``)
    * - ``-d``, ``-wi``
      - the dt/t step (MWCS or WCT)
    * - ``-S``
-     - stretching (in ``stretching_dvv``)
+     - stretching (in ``stretching-dvv``)
    * - ``-D``
      - the dv/v aggregate step
 
-In ``mwcs_dtt_timing``, ``stretching_dvv`` and ``wavelet_dvv``, ``-m`` is
+In ``mwcs-dtt-timing``, ``stretching-dvv`` and ``wavelet-dvv``, ``-m`` is
 the moving stack instead (1-based index, 0 for all). Other shared options:
 
 - ``-c``: the components, ``ZZ`` by default (``ZE``, ``RR``, …).
@@ -152,13 +152,13 @@ Examples
     msnoise cc plot distance --virtual-source BE.UCC
 
     # dt/t fit of one pair on one day
-    msnoise cc dtt plot mwcs_dtt_day BE.UCC.00 BE.MEM.00 2023-06-15
+    msnoise cc dtt plot mwcs-dtt-day BE.UCC.00 BE.MEM.00 2023-06-15
 
     # dv/v from the wavelet method, per frequency band of one pair
-    msnoise cc dtt dvv plot wavelet_dvv -v heatmap
+    msnoise cc dtt dvv plot wavelet-dvv -v heatmap
 
     # noise level per hour of the day, local time
-    msnoise qc plot_psd_rms BE.UCC..HHZ -t clockplot -z Europe/Brussels
+    msnoise qc plot-psd-rms BE.UCC..HHZ -t clockplot -z Europe/Brussels
 
 The CCF plots also take ``xlim=`` or ``ylim=`` as a last argument to set an
 axis range, e.g. ``msnoise cc plot ccftime BE.UCC.00 BE.MEM.00 xlim=[-50,50]``
