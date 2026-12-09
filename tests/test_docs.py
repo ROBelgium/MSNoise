@@ -3,14 +3,13 @@
 Scans ``doc/**/*.rst`` (except release notes) and the package's ``.py``
 files, resolves the leading command words against the click tree and
 reports any path that is not a real command.
-"""
+
+Links to the documentation printed by ``--help`` point to existing pages."""
 import pathlib
 import re
-
 import click
-import pytest
-
 from msnoise.scripts.msnoise import cli
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 _CMD_RE = re.compile(r"(?<![\w/.-])msnoise((?:\s+[a-z][a-z0-9_-]*)+)")
@@ -126,3 +125,11 @@ def test_doc_commands_exist():
 
 if __name__ == "__main__":  # pragma: no cover
     print("\n".join(_find_bad()))
+
+
+def test_cli_doc_links():
+    src = (ROOT / "msnoise" / "scripts" / "msnoise.py").read_text(encoding="utf-8")
+    pages = re.findall(r"https://docs\.msnoise\.org/latest/([\w/]+)\.html", src)
+    assert pages
+    missing = [p for p in pages if not (ROOT / "doc" / f"{p}.rst").is_file()]
+    assert not missing, missing

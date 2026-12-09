@@ -642,8 +642,8 @@ msnoise utils test --fast                      # same smoke suite from a project
 MSNOISE_TEST_NOTEBOOKS=1 pytest tests/test_notebooks.py   # executes the benchmark notebooks
 ```
 
-Doc tests: `tests/test_doc_commands.py` (every `msnoise …` command shown in docs exists),
-`tests/test_doc_links.py` (`--help` links point to pages), `tests/test_flowchart.py` (flow charts).
+Doc tests: `tests/test_docs.py` (every `msnoise …` command shown in docs exists,
+`--help` links point to pages), `tests/test_flowchart.py` (flow charts).
 Docs: `cd doc && sphinx-build -b html -D nbsphinx_execute=never . .build/html` (fast).
 
 CI: full tests on Linux/macOS/Windows × Python 3.13/3.14; docs built and published to
