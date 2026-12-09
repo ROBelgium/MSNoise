@@ -151,13 +151,12 @@ aggregate step reconstructs dv/v.
 from .core import log as _log
 import glob
 import os
-import time
 
 import numpy as np
 import pandas as pd
 
 from .core.db import connect, get_logger
-from .core.workflow import (resilient_worker, build_ref_datelist, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling, refstack_needs_recompute)
+from .core.workflow import (resilient_worker, build_ref_datelist, get_t_axis, massive_update_job, refstack_is_rolling, refstack_needs_recompute, claimed_batches, finish_batch)
 import xarray as xr
 from .core.signal import validate_stack_data, stack as _stack
 from .core.io import ccf_common_times, xr_load_ccf_for_stack, xr_save_ref
@@ -174,20 +173,9 @@ def main(loglevel="INFO"):
 
     db = connect()
     # flow: ? next batch To do (one pair, a set of days)
-    while is_next_job_for_step(db, step_category="refstack"):
-        logger.debug("Getting the next refstack job")
-
+    for batch in claimed_batches(db, "refstack",
+                                 group_by="pair_lineage", loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
-        batch = get_next_lineage_batch(
-            db,
-            step_category="refstack",
-            group_by="pair_lineage",
-            loglevel=loglevel,
-        )
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
         jobs        = batch["jobs"]
         pair        = batch["pair"]
         params      = batch["params"]
@@ -213,9 +201,7 @@ def main(loglevel="INFO"):
                 "at MWCS/stretching/WCT time."
             )
             # flow: Nothing to write: mark Done, create the dv/v jobs
-            massive_update_job(db, jobs, "D")
-            if not batch["params"].global_.hpc:
-                propagate_downstream(db, batch)
+            finish_batch(db, batch)
             continue
 
         # Mode A: fixed-date REF
@@ -251,9 +237,7 @@ def main(loglevel="INFO"):
                     "Reference unchanged — marking Done without recomputation."
                 )
                 # flow: Mark Done (REF unchanged)
-                massive_update_job(db, jobs, "D")
-                if not batch["params"].global_.hpc:
-                    propagate_downstream(db, batch)
+                finish_batch(db, batch)
                 continue
 
         taxis = get_t_axis(params)
@@ -435,9 +419,7 @@ def main(loglevel="INFO"):
             massive_update_job(db, jobs, "F")
             continue
         # flow: Mark Done, create the dv/v jobs
-        massive_update_job(db, jobs, "D")
-        if not batch["params"].global_.hpc:
-            propagate_downstream(db, batch)
+        finish_batch(db, batch)
         logger.debug(
             f"Marked {len(jobs)} refstack job(s) as Done for pair={pair}"
         )

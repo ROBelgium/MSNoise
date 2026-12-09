@@ -146,11 +146,11 @@ divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 from .core import log as _log
 from .core.db import connect, get_logger
 from .core.stations import get_interstation_distance, get_station
-from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, labels_for_days, get_next_lineage_batch, get_t_axis, is_next_job_for_step, massive_update_job, propagate_downstream, refstack_is_rolling)
+from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, labels_for_days, get_t_axis, massive_update_job, refstack_is_rolling, claimed_batches, finish_batch)
 from .core.io import xr_get_ccf, xr_get_ref, xr_save_stretching
 from .core.compute import coda_lag_start, lag_sides
 from .core.signal import whiten_ccf
-from .core.rotation import components_with_rotated, is_rotated_only
+from .core.rotation import pair_components, is_rotated_only
 
 import sys
 import time
@@ -459,14 +459,9 @@ def main(loglevel="INFO"):
     time.sleep(np.random.random() * 5)
 
     # flow: ? next batch To do (one pair, a set of days)
-    while is_next_job_for_step(db, step_category="stretching"):
-        logger.debug("Getting the next batch")
+    for batch in claimed_batches(db, "stretching",
+                                 group_by="pair_lineage", loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
-        batch = get_next_lineage_batch(db, step_category="stretching", group_by="pair_lineage", loglevel=loglevel)
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
         jobs = batch["jobs"]
         pair = batch["pair"]
         days = batch["days"]
@@ -488,27 +483,12 @@ def main(loglevel="INFO"):
 
         netsta1, netsta2 = pair.split(':')
         station1, station2 = pair.split(":")
-        # Respect filter CC/SC/AC flags — skip pair types never computed
-        if station1 == station2:
-            if not (params.filter.SC or params.filter.AC):
-                massive_update_job(db, jobs, "D")  # pair type off: nothing to do
-                continue
-            components_to_compute = components_with_rotated(params, params.cc.components_to_compute_single_station)
-        else:
-            if not params.filter.CC:
-                massive_update_job(db, jobs, "D")  # pair type off: nothing to do
-                continue
-            components_to_compute = components_with_rotated(params, params.cc.components_to_compute)
-        
+        components_to_compute = pair_components(params, station1, station2)
+        if not components_to_compute:  # pair type off in the filter
+            massive_update_job(db, jobs, "D")
+            continue
         # flow: ? each component
         for components in components_to_compute:
-            # Skip component types not enabled in filter config
-            if station1 == station2:
-                _is_ac = len(components) >= 2 and components[0] == components[-1]
-                if _is_ac and not params.filter.AC:
-                    continue
-                if not _is_ac and not params.filter.SC:
-                    continue
             station1, station2 = pair.split(":")
             rolling_mode = refstack_is_rolling(params)
 
@@ -702,7 +682,5 @@ def main(loglevel="INFO"):
             massive_update_job(db, jobs, "F")
             continue
         # flow: Mark Done, create the dv/v aggregate jobs
-        massive_update_job(db, jobs, "D")
-        if not batch["params"].global_.hpc:
-            propagate_downstream(db, batch)
+        finish_batch(db, batch)
     _log.end(logger, 'stretching')

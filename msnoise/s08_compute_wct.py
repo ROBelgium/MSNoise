@@ -205,13 +205,13 @@ by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 
 from .core import log as _log
 import ast
-import time
 import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
-from .core.rotation import components_with_rotated, is_rotated_only
-from .core.workflow import (resilient_worker, compute_rolling_ref, drop_rows_without_ref, labels_for_days, get_next_lineage_batch,
-                             get_step_successors, get_t_axis, is_next_job_for_step,
+from .core.rotation import pair_components, is_rotated_only
+from .core.workflow import (resilient_worker, claimed_batches, compute_rolling_ref,
+                             drop_rows_without_ref, labels_for_days,
+                             get_step_successors, get_t_axis,
                              massive_update_job, propagate_downstream,
                              refstack_is_rolling, resolve_lineage_params)
 from .core.signal import (xwt, prepare_ref_wct, apply_wct, wct_kappa, wct_lagmap,
@@ -232,15 +232,9 @@ def main(loglevel="INFO"):
     db = connect()
 
     # flow: ? next batch To do (one pair, a set of days)
-    while is_next_job_for_step(db, step_category="wavelet"):
+    for batch in claimed_batches(db, "wavelet",
+                                 group_by="pair_lineage", loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
-        batch = get_next_lineage_batch(db, step_category="wavelet", group_by="pair_lineage",
-                                       loglevel=loglevel)
-
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
         jobs = batch["jobs"]
         pair = batch["pair"]
         days = batch["days"]
@@ -260,20 +254,10 @@ def main(loglevel="INFO"):
 
         station1, station2 = pair.split(":")
 
-        # Respect filter CC/SC/AC flags — skip pair types never computed
-        if station1 == station2:
-            if not (params.filter.SC or params.filter.AC):
-                massive_update_job(db, jobs, "D")  # pair type off: nothing to do
-                continue
-            components_to_compute = components_with_rotated(
-                params, params.cc.components_to_compute_single_station)
-        else:
-            if not params.filter.CC:
-                massive_update_job(db, jobs, "D")  # pair type off: nothing to do
-                continue
-            components_to_compute = components_with_rotated(
-                params, params.cc.components_to_compute)
-
+        components_to_compute = pair_components(params, station1, station2)
+        if not components_to_compute:  # pair type off in the filter
+            massive_update_job(db, jobs, "D")
+            continue
         mov_stacks = params.stack.mov_stack
         goal_sampling_rate = params.cc.cc_sampling_rate
 
@@ -363,13 +347,6 @@ def main(loglevel="INFO"):
 
         # flow: ? each component
         for component in components_to_compute:
-            # Skip component types not enabled in filter config
-            if station1 == station2:
-                _is_ac = len(component) >= 2 and component[0] == component[-1]
-                if _is_ac and not params.filter.AC:
-                    continue
-                if not _is_ac and not params.filter.SC:
-                    continue
             rolling_mode = refstack_is_rolling(params)
             ref_wct_data = None  # pre-computed ref CWT for Mode A (set below)
 

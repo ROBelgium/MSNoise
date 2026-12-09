@@ -120,11 +120,9 @@ traces of the day.
 """
 
 from .core import log as _log
-import time
 import traceback
-import numpy as np
 from .core.db import connect, get_logger
-from .core.workflow import resilient_worker, get_next_lineage_batch, is_next_job_for_step, massive_update_job
+from .core.workflow import (resilient_worker, massive_update_job, claimed_batches)
 from .core.signal import preload_instrument_responses, save_preprocessed_streams
 from .core.stations import resolve_data_source, get_station
 from .core.fdsn import is_remote_source, fetch_and_preprocess, build_client, FDSNConnectionError
@@ -152,14 +150,9 @@ def main(loglevel="INFO"):
     _client_cache = {}
 
     # flow: ? next day with jobs To do
-    while is_next_job_for_step(db, step_category=CATEGORY):
+    for batch in claimed_batches(db, CATEGORY,
+                                 group_by="day_lineage", loglevel=loglevel):
         # flow: Claim the day's jobs (one per station), mark them In progress
-        batch = get_next_lineage_batch(db, step_category=CATEGORY,
-                                       group_by="day_lineage", loglevel=loglevel)
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
         jobs       = batch["jobs"]
         step       = batch["step"]
         params     = batch["params"]

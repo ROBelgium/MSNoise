@@ -164,12 +164,10 @@ data there is anchored on its own series (warning). See
 """
 from .core import log as _log
 import warnings
-import time
-import numpy as np
 
 from .core.db import connect, get_logger
 from .core.stations import get_station_pairs
-from .core.workflow import resilient_worker, get_next_lineage_batch, is_next_job_for_step, massive_update_job
+from .core.workflow import (resilient_worker, massive_update_job, claimed_batches)
 from .core.io import aggregate_dvv_pairs, xr_save_dvv_agg, xr_save_dvv_pairs
 from .core.rotation import components_with_rotated
 
@@ -202,17 +200,9 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
     db = connect()
 
     # flow: ? next job To do (one per moving stack set)
-    while is_next_job_for_step(db, step_category=step_category):
-        logger.debug("Getting the next batch")
+    for batch in claimed_batches(db, step_category,
+                                 group_by="pair_lineage", loglevel=loglevel):
         # flow: Claim the job
-        batch = get_next_lineage_batch(
-            db, step_category=step_category,
-            group_by="pair_lineage", loglevel=loglevel,
-        )
-        if batch is None:
-            time.sleep(np.random.random())
-            continue
-
         jobs        = batch["jobs"]
         failed      = False   # a dv/v file could not be written: mark Failed
         params      = batch["params"]

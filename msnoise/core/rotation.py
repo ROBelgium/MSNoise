@@ -113,6 +113,19 @@ def components_with_rotated(params, base):
     return base + [c for c in extra if c not in base]
 
 
+def pair_components(params, station1, station2):
+    """Components to process for a pair, after ``filter.CC`` (between
+    stations), ``filter.AC`` (ZZ, EE…) and ``filter.SC`` (ZE…); ``[]`` when
+    its pair type is off."""
+    if station1 != station2:
+        return (components_with_rotated(params, params.cc.components_to_compute)
+                if params.filter.CC else [])
+    comps = components_with_rotated(
+        params, params.cc.components_to_compute_single_station)
+    return [c for c in comps
+            if (params.filter.AC if c[0] == c[-1] else params.filter.SC)]
+
+
 def rotation_base_comps(params, components_to_compute):
     """The nine Z/E/N component pairs when rotation is on
     (``cc.rotation_components`` set) and all nine are computed, else ``[]``.

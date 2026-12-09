@@ -1653,6 +1653,27 @@ def massive_insert_job(session, jobs):
 _CLAIMED_REFS: set = set()
 
 
+def claimed_batches(db, category, **kwargs):
+    """Claim (mark In progress) and yield the batches of *category* until no
+    job is left To do; *kwargs* go to :func:`get_next_lineage_batch`."""
+    import random
+    import time
+    while is_next_job_for_step(db, step_category=category):
+        batch = get_next_lineage_batch(db, step_category=category, **kwargs)
+        if batch is None:  # another worker claimed them first
+            time.sleep(random.random())
+            continue
+        yield batch
+
+
+def finish_batch(db, batch):
+    """Mark the batch Done and, unless ``global.hpc``, create the jobs of
+    the next steps."""
+    massive_update_job(db, batch["jobs"], "D")
+    if not batch["params"].global_.hpc:
+        propagate_downstream(db, batch)
+
+
 def resilient_worker(fn):
     """Decorator for a worker ``main()``: when processing a batch raises,
     mark that batch's jobs Failed (they would otherwise stay In progress)
