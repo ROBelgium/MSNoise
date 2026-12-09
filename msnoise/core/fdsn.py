@@ -469,15 +469,16 @@ def _sds_mseed_storage(sds_root: Path):
 
 
 def _stationxml_storage(xml_root: Path):
-    """``stationxml_storage`` callable: persist StationXML, never overwrite.
-
-    :param xml_root: Directory for StationXML files.
-    """
+    """``stationxml_storage`` callable of the MassDownloader: one
+    ``NET.STA.xml`` per station in *xml_root*, an existing file is kept."""
     xml_root.mkdir(parents=True, exist_ok=True)
 
-    def fn(network, station):
+    def fn(network, station, channels, starttime, endtime):
         dest = xml_root / f"{network}.{station}.xml"
-        return True if dest.exists() else str(dest)
+        if dest.exists():  # nothing missing: ObsPy downloads nothing
+            return {"available_channels": channels, "missing_channels": [],
+                    "filename": str(dest)}
+        return str(dest)
     return fn
 
 

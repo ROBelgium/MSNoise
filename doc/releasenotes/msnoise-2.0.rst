@@ -767,6 +767,9 @@ Running
 - ``config check``: warns when the MWCS dt/t lag window holds fewer than 10
   MWCS windows (``dtt_width``, ``mwcs_wlen``, ``mwcs_step``, sides): the fit
   needs 5 that pass the coherence cut, so many days are NaN.
+- ``msnoise utils download`` stopped with a TypeError after the waveforms,
+  when fetching the StationXML (callback signature of ObsPy's
+  MassDownloader).
 - ``--help``: the example commands of a command were reflowed into one
   paragraph; they are now shown line by line.
 - WCT dt/t (``wavelet_dtt``) skipped the rotated components (RR, TT…)
