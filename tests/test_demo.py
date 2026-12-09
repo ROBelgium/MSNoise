@@ -1,9 +1,11 @@
-"""msnoise.demo: synthetics with ground truth, metrics, step kernels."""
+"""msnoise.demo: synthetics with ground truth, metrics, step kernels.
+
+Demo dv/v wrappers place the lag window as the steps do (distance 0: single-station start)."""
 import numpy as np
 import pandas as pd
 import pytest
-
 from msnoise.demo import metrics, synth
+
 
 T = synth.lag_axis(60.0, 20.0)
 FS = 20.0
@@ -203,3 +205,25 @@ def test_mwcs_low_snr_defaults_beat_legacy():
         out[name] = np.nanmedian(-f["m0"] * 100) / dvv
     assert out["legacy"] < 0.8
     assert out["new"] > 0.88
+
+
+def test_distance_zero_uses_ac_minlag(monkeypatch):
+    from msnoise.core import compute
+    from msnoise.demo import dvv, synth
+    seen = []
+    orig = compute.coda_lag_start
+
+    def spy(*a, **k):
+        out = orig(*a, **k)
+        seen.append(out)
+        return out
+
+    monkeypatch.setattr(compute, "coda_lag_start", spy)
+    taxis = synth.lag_axis()
+    ref = synth.greens_function(taxis, distance=0.0, velocity=1.0, decay=30.0, seed=1)
+    cur = synth.stretch(ref, taxis, 0.2)
+    dvv.mwcs(ref, cur, taxis)
+    dvv.stretching(ref, cur, taxis, distance=0.0)
+    dvv.stretching(ref, cur, taxis, distance=20.0)
+    assert seen[:2] == [5.0, 5.0]           # *_ac_minlag default
+    assert np.isclose(seen[2], 20.0)        # 20 km / 1 km/s + 0

@@ -128,7 +128,7 @@ The readers are seismologists.
   function with ``:func:``.
 - Parameter definitions (config CSV): what it is, with the unit; what a
   larger or smaller value does; when it is used. Under 300 characters.
-- Each command shown must exist (``tests/test_doc_commands.py`` checks).
+- Each command shown must exist (``tests/test_docs.py`` checks).
   Every image has ``:alt:`` text that says what it shows.
 
 Before a pull request, look at each hit of:
