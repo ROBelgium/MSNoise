@@ -819,18 +819,18 @@ def test_smoke_173_get_waveform_path_datasource(smoke_db):
 
 
 @pytest.mark.order(174)
-def test_smoke_174_create_psd_jobs_cmd(smoke_db, tmp_path):
-    """msnoise utils create_psd_jobs creates T jobs for the correct date."""
+def test_smoke_174_create_jobs_cmd(smoke_db, tmp_path):
+    """msnoise utils create_jobs psd creates T jobs for the correct date."""
     db, _, _ = smoke_db
     from click.testing import CliRunner
     from ..scripts.msnoise import cli
 
     runner = CliRunner()
-    result = runner.invoke(cli, ["utils", "create_psd_jobs",
+    result = runner.invoke(cli, ["utils", "create_jobs", "psd",
                                  "--date", "2010-09-01",
                                  "--set-number", "1"], obj={})
     assert result.exit_code == 0, (
-        f"create_psd_jobs failed (exit {result.exit_code}):\n{result.output}"
+        f"create_jobs failed (exit {result.exit_code}):\n{result.output}"
     )
     assert "psd" in result.output.lower(), (
         f"Expected 'psd' in output, got: {result.output!r}"

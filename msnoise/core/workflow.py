@@ -1696,6 +1696,38 @@ def resilient_worker(fn):
     return wrapper
 
 
+def create_day_jobs(session, category, dates, set_number=1):
+    """Create ``T`` jobs of the *category* step (``preprocess`` or ``psd``)
+    for *dates*, for every used station: always for FDSN/EIDA sources, only
+    where the availability table has files for local archives.
+
+    :returns: ``(created, skipped)``. :raises ValueError: no such step.
+    """
+    from .stations import get_stations, resolve_data_source, get_data_availability
+    from .fdsn import is_remote_source
+    step = next((s for s in get_workflow_steps(session)
+                 if s.category == category and s.set_number == set_number), None)
+    if step is None:
+        raise ValueError(f"No {category} step with set_number={set_number}.")
+    created = skipped = 0
+    for day in dates:
+        gd = datetime.datetime.strptime(day, "%Y-%m-%d")
+        for station in get_stations(session, all=False):
+            remote = is_remote_source(resolve_data_source(session, station).uri)
+            for loc in station.locs() or [""]:
+                if not remote and not get_data_availability(
+                        session, net=station.net, sta=station.sta, loc=loc,
+                        starttime=gd, endtime=gd + datetime.timedelta(seconds=86401)):
+                    skipped += 1
+                    continue
+                update_job(session, day, f"{station.net}.{station.sta}.{loc}",
+                           step.step_name, "T", step_id=step.step_id,
+                           lineage=step.step_name, commit=False)
+                created += 1
+        session.commit()
+    return created, skipped
+
+
 def massive_update_job(session, jobs, flag="D"):
     """
     Routine to use a low level function to update much faster a list of

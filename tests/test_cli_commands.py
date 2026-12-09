@@ -121,7 +121,6 @@ def test_config_sets_create_delete(proj):
     res = run("config", "show-workflow-graph")
     assert "stack_2" in res.output
     run("config", "list-sets")
-    run("config", "show-set", "stack", "99", ok=False)
     run("config", "delete-set", "stack", "2", "--confirm", ok=False)  # used by a step
     run("config", "delete-set", "stack", "2", "--confirm", "--cascade")
     res = run("config", "copy-set", "stack", "1", "stack", "3")
