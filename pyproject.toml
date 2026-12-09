@@ -113,3 +113,6 @@ convention = "pep257"
 "tests/*" = ["D", "T201"]
 "**/__init__.py" = ["F401"]
 "msnoise/api.py" = ["F401"]
+
+[tool.pytest.ini_options]
+markers = ["slow: Monte Carlo calibration tests; skipped locally, run on CI (CI=1) or with -m slow"]

@@ -138,6 +138,7 @@ def test_deconvolve_moving_stack():
     assert rms(full, eps[lead:]) < rms(stage1, eps[lead:])
 
 
+@pytest.mark.slow
 def test_waveform_level_stretching():
     """Moving stacks of stretched waveforms, rolling reference, stretching."""
     from msnoise.s10_stretching import stretch_mat_creation
