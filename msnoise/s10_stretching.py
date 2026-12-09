@@ -289,11 +289,8 @@ def stretch_mat_creation(refcc, str_range=0.01, nstr=1001, keep=None):
     Interpolation is performed with ``scipy.ndimage.map_coordinates`` (cubic
     spline, ``order=3``) in a single vectorised batch over all ``nstr`` rows.
 
-    :type refcc: :class:`~numpy.ndarray`
     :param refcc: 1-D ndarray — the reference trace to stretch.
-    :type str_range: float
     :param str_range: Maximum stretch amount (one side).
-    :type nstr: int
     :param nstr: Number of stretching steps (total).
     :param keep: Boolean mask of the samples to compute (the coda window,
         :func:`coda_keep`); the others are 0, as :func:`apply_coda_mask`

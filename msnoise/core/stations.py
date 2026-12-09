@@ -63,16 +63,10 @@ ARCHIVE_STRUCTURES = {
 def get_stations(session, all=False, net=None, format="raw"):
     """Get Stations from the database.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type all: bool
     :param all: Returns all stations from the database if True, or only
         stations where `used` = 1 if False (default)
-    :type net: str
     :param net: if set, limits the stations returned to this network
 
-    :rtype: list of :class:`msnoise.msnoise_table_def.declare_tables.Station`
     :returns: list of :class:`~msnoise.msnoise_table_def.declare_tables.Station`
     """
     q = session.query(Station)
@@ -118,15 +112,9 @@ def get_stations(session, all=False, net=None, format="raw"):
 def get_station(session, net, sta):
     """Get one Station from the database.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type net: str
     :param net: the network code
-    :type sta: str
     :param sta: the station code
 
-    :rtype: :class:`msnoise.msnoise_table_def.declare_tables.Station`
     :returns: a :class:`~msnoise.msnoise_table_def.declare_tables.Station` Object
 
     """
@@ -142,25 +130,14 @@ def update_station(session, net, sta, X, Y, altitude, coordinates='UTM',
 
     .. seealso :: :class:`msnoise.msnoise_table_def.declare_tables.Station`
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type net: str
     :param net: The network code of the Station
-    :type sta: str
     :param sta: The station code
-    :type X: float
     :param X: The X coordinate of the station (Easting or Longitude)
-    :type Y: float
     :param Y: The Y coordinate of the station (Northing or Latitude)
-    :type altitude: float
     :param altitude: The altitude of the station
-    :type coordinates: str
     :param coordinates: The coordinates system. "DEG" is WGS84 latitude/
         longitude in degrees. "UTM" is expressed in meters.
-    :type instrument: str
     :param instrument: The instrument code, useful with PAZ correction
-    :type used: bool
     :param used: Whether this station must be used in the computations.
         ``None`` (default): True for a new station, unchanged for an
         existing one (``msnoise station set … used=N`` is kept).
@@ -192,13 +169,8 @@ def get_station_pairs(session, net=None, include_single_station=False):
     If auto-correlation is configured in the database, returns N*N pairs,
     otherwise returns N*(N-1)/2 pairs.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type net: str
     :param net: Network code to filter for the pairs.
 
-    :rtype: iterable
     :returns: An iterable of :class:`~msnoise.msnoise_table_def.declare_tables.Station` object
         pairs
     """
@@ -213,7 +185,6 @@ def get_station_pairs(session, net=None, include_single_station=False):
 def check_stations_uniqueness(session, station):
     """
 
-    :param session:
     :param station:
     :return:
     """
@@ -249,7 +220,6 @@ def distance_from_coords(x1, y1, x2, y2, coordinates="DEG"):
     :param y2: Latitude  (DEG) or Northing (UTM) of station 2.
     :param coordinates: ``"DEG"`` for WGS-84 lat/lon, ``"UTM"`` for metres.
     :returns: Distance in kilometres.
-    :rtype: float
     """
     if coordinates == "DEG":
         from obspy.geodetics import gps2dist_azimuth
@@ -287,15 +257,11 @@ def get_interstation_distance(station1, station2, coordinates="DEG"):
 
     .. warning:: Currently the stations coordinates system have to be the same!
 
-    :type station1: :class:`~msnoise.msnoise_table_def.declare_tables.Station`
     :param station1: A Station object
-    :type station2: :class:`~msnoise.msnoise_table_def.declare_tables.Station`
     :param station2: A Station object
-    :type coordinates: str
     :param coordinates: The coordinates system. "DEG" is WGS84 latitude/
         longitude in degrees. "UTM" is expressed in meters.
 
-    :rtype: float
     :returns: The interstation distance in km
     """
     return distance_from_coords(
@@ -311,31 +277,17 @@ def update_data_availability(session, net, sta, loc, chan, path, file, starttime
     """
     Updates a DataAvailability object in the database
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type net: str
     :param net: The network code of the Station
-    :type sta: str
     :param sta: The station code
-    :type chan: str
     :param chan: The component (channel)
-    :type path: str
     :param path: Path to the folder containing the file, **relative** to
         ``DataSource.uri``.
-    :type file: str
     :param file: The name of the file
-    :type starttime: datetime.datetime
     :param starttime: Start time of the file
-    :type endtime: datetime.datetime
     :param endtime: End time of the file
-    :type data_duration: float
     :param data_duration: Cumulative duration of available data in the file
-    :type gaps_duration: float
     :param gaps_duration: Cumulative duration of gaps in the file
-    :type samplerate: float
     :param samplerate: Sample rate of the data in the file (in Hz)
-    :type data_source_id: int or None
     :param data_source_id: FK to DataSource. ``None`` → project default.
     """
 
@@ -391,11 +343,7 @@ def get_new_files(session):
     """
     Returns the files marked "N"ew or "M"odified in the database
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
 
-    :rtype: list
     :returns: list of :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability`
     """
 
@@ -412,19 +360,11 @@ def get_data_availability(session, net=None, sta=None, loc=None, chan=None,
     Returns the :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability` objects
     for specific `net`, `sta`, `starttime` or `endtime`
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type net: str
     :param net: Network code
-    :type sta: str
     :param sta: Station code
-    :type starttime: datetime.datetime, datetime.date
     :param starttime: Start time of the search
-    :type endtime: datetime.datetime, datetime.date
     :param endtime: End time of the search
 
-    :rtype: list
     :returns: list of :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability`
     """
     from sqlalchemy.sql.expression import func
@@ -461,14 +401,8 @@ def mark_data_availability(session, net, sta, flag):
     :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability` objects matching
     `net.sta` in the database
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type net: str
     :param net: Network code
-    :type sta: str
     :param sta: Station code
-    :type flag: str
     :param flag: Status of the DataAvailability object: New, Modified or
         Archive. Values accepted are {'N', 'M', 'A'}
     """
@@ -488,7 +422,6 @@ def add_data_source(session, name, uri="", data_structure="SDS",
                     auth_env="MSNOISE"):
     """Add a new :class:`~msnoise.msnoise_table_def.DataSource` to the database.
 
-    :param session: SQLAlchemy session.
     :param name: Human label e.g. ``"local"``, ``"IRIS"``, ``"EIDA"``.
     :param uri: Data location URI. Schemes:
         - bare path or ``sds:///path`` → local SDS archive
@@ -541,7 +474,6 @@ def validate_data_source(uri="", data_structure="SDS"):
 def get_data_source(session, id=None, name=None):
     """Retrieve a :class:`~msnoise.msnoise_table_def.DataSource` by id or name.
 
-    :param session: SQLAlchemy session.
     :param id: Primary key of the DataSource.
     :param name: Human label of the DataSource.
     :returns: :class:`~msnoise.msnoise_table_def.DataSource` or ``None``.
@@ -560,7 +492,6 @@ def get_default_data_source(session):
 
     The default is the ``DataSource`` with ``ref=1`` (created by the installer).
 
-    :param session: SQLAlchemy session.
     :returns: :class:`~msnoise.msnoise_table_def.DataSource`.
     :raises RuntimeError: If no DataSource exists (installer not run).
     """
@@ -576,7 +507,6 @@ def get_default_data_source(session):
 def list_data_sources(session):
     """Return all :class:`~msnoise.msnoise_table_def.DataSource` rows.
 
-    :param session: SQLAlchemy session.
     :returns: List of :class:`~msnoise.msnoise_table_def.DataSource`.
     """
     from ..msnoise_table_def import DataSource
@@ -586,7 +516,6 @@ def list_data_sources(session):
 def update_data_source(session, id, **kwargs):
     """Update fields on an existing :class:`~msnoise.msnoise_table_def.DataSource`.
 
-    :param session: SQLAlchemy session.
     :param id: Primary key of the DataSource to update.
     :param kwargs: Fields to update: ``name``, ``uri``, ``data_structure``,
         ``auth_env``.
@@ -613,7 +542,6 @@ def resolve_data_source(session, station):
     If the station has ``data_source_id`` set, that DataSource is returned.
     Otherwise the project default (``ref=1``) is used.
 
-    :param session: SQLAlchemy session.
     :param station: :class:`~msnoise.msnoise_table_def.Station` ORM object.
     :returns: :class:`~msnoise.msnoise_table_def.DataSource`.
     """
@@ -665,35 +593,18 @@ def _filter_inventory(inv, stations=None, channels=None, existing=None):
 def import_stationxml(session, path_or_url, data_source_id=None,
                       save_to_response_path=True, stations=None,
                       channels=None, only_existing=False):
-    """Import stations from a StationXML file or URL.
+    """Create or update stations from a StationXML file or URL (FDSN station
+    query with ``level=channel``), with their location codes and channels
+    (empty location: ``"--"``).
 
-    Parses the inventory with ObsPy and creates or updates
-    :class:`~msnoise.msnoise_table_def.Station` rows.  Also populates
-    ``used_location_codes`` and ``used_channel_names`` from the channel-level
-    inventory (requires ``level=channel`` in FDSN queries).  Empty location
-    codes are stored as ``\"--\"`` (MSNoise convention).
-
-    When *save_to_response_path* is ``True`` (default), the parsed inventory is
-    written as a StationXML file into the project's ``response_path`` directory
-    (read from global config).  This makes the instrument responses immediately
-    available to the preprocessing step without any manual file copying.  The
-    file is named ``<NET>.<STA>.xml`` for single-network inventories, or
-    ``inventory_<timestamp>.xml`` when the inventory spans multiple networks.
-    Saving failures are logged as warnings but never abort the import.
-
-    :param session: SQLAlchemy session.
-    :param path_or_url: Path to a local StationXML file, or a URL
-        (e.g. an FDSN station web service query URL with ``level=channel``).
-    :param data_source_id: DataSource to assign to imported stations.
-        ``None`` → project default (``DataSource.ref=1``).
-    :param save_to_response_path: Write the inventory to ``response_path``
-        after a successful import (default ``True``).
-    :param stations: NET.STA wildcards to import (``None``: all).
-    :param channels: channel wildcard, e.g. ``'HH?'`` (``None``: all).
+    :param data_source_id: source of the imported stations (``None``: 1).
+    :param save_to_response_path: also write the inventory into
+        ``response_path`` (``<NET>.<STA>.xml``, or ``inventory_<time>.xml``
+        for several networks), so ``remove_response`` finds it; a failure
+        only warns.
+    :param stations, channels: ``NET.STA`` and channel wildcards (``None``: all).
     :param only_existing: only update stations already in the project.
-        The saved inventory is filtered the same way.
-    :returns: Tuple ``(created, updated, saved_path)`` where *saved_path* is
-        the absolute path of the written file, or ``None`` if not saved.
+    :returns: ``(created, updated, saved_path)``.
     """
     import os
     import datetime as _dt
@@ -807,7 +718,6 @@ def get_waveform_path(session, da):
     Joins ``DataSource.uri`` with ``da.path`` and ``da.file``. A record
     without ``data_source_id`` uses the project default data source.
 
-    :param session: SQLAlchemy session.
     :param da: :class:`~msnoise.msnoise_table_def.DataAvailability` ORM object.
     :returns: Absolute path string to the waveform file.
     """
@@ -831,7 +741,6 @@ def read_waveforms_from_availability(session, da_records, t_start, t_end, logger
     worker (PSD, future steps) should use instead of hand-rolling
     ``os.path.join(f.path, f.file)``.
 
-    :param session: SQLAlchemy session.
     :param da_records: Iterable of DataAvailability ORM objects.
     :param t_start: :class:`~obspy.core.utcdatetime.UTCDateTime` start.
     :param t_end: :class:`~obspy.core.utcdatetime.UTCDateTime` end.

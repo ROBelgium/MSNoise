@@ -54,11 +54,9 @@ def get_logger(name, loglevel=None, with_pid=False):
 def get_engine(inifile=None):
     """Returns the a SQLAlchemy Engine
 
-    :type inifile: str
     :param inifile: The path to the db.ini file to use. Defaults to os.cwd() +
         db.ini
 
-    :rtype: :class:`sqlalchemy.engine.Engine`
     :returns: An :class:`~sqlalchemy.engine.Engine` Object
     """
     from sqlalchemy import create_engine
@@ -92,11 +90,9 @@ def get_engine(inifile=None):
 def connect(inifile=None):
     """Establishes a connection to the database and returns a Session object.
 
-    :type inifile: string
     :param inifile: The path to the db.ini file to use. Defaults to os.cwd() +
         db.ini
 
-    :rtype: :class:`sqlalchemy.orm.session.Session`
     :returns: :class:`~sqlalchemy.orm.session.Session` object, needed for
         many of the other API methods.
     """
@@ -116,18 +112,12 @@ def create_database_inifile(tech, hostname, database, username, password,
                             prefix=""):
     """Creates the db.ini file based on supplied parameters.
 
-    :type tech: int
     :param tech: The database technology used: 1=sqlite 2=mysql
-    :type hostname: string
     :param hostname: The hostname of the server (if tech=2) or the name of the
         sqlite file if tech=1)
-    :type database: string
     :param database: The database name
-    :type username: string
     :param username: The user name
-    :type password: string
     :param prefix: The prefix to use for all tables
-    :type prefix: string
     :param password: The password of `user`
 
     :return: None
@@ -142,11 +132,9 @@ def create_database_inifile(tech, hostname, database, username, password,
 def read_db_inifile(inifile=None):
     """Reads the parameters from the db.ini file.
 
-    :type inifile: string
     :param inifile: The path to the db.ini file to use. Defaults to os.cwd() +
         db.ini
 
-    :rtype: collections.namedtuple
     :returns: tech, hostname, database, username, password
     """
     IniFile = collections.namedtuple('IniFile', ['tech', 'hostname',

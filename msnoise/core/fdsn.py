@@ -229,26 +229,13 @@ def fetch_waveforms_bulk(client, bulk_request, retries=3):
 
 def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
                         client=None):
-    """Fetch raw (unprocessed) waveforms from FDSN/EIDA for a batch of stations.
+    """Raw waveforms of the stations of *jobs* (one DataSource) for
+    *goal_day*, in one ``get_waveforms_bulk`` request; cached on disk with
+    ``fdsn_keep_raw``. No preprocessing (PSD needs raw data;
+    :func:`fetch_and_preprocess` otherwise).
 
-    Issues one ``get_waveforms_bulk`` call covering all stations in *jobs*,
-    optionally writes a raw file cache (``fdsn_keep_raw=Y``), and returns
-    the combined :class:`~obspy.core.stream.Stream`.  No preprocessing is
-    applied — the caller receives exactly what the FDSN server returns.
-
-    Use this when downstream processing needs raw data (e.g. PSD computation
-    via ObsPy PPSD, which handles its own response correction internally).
-    For pre-processing + response removal use :func:`fetch_and_preprocess`.
-
-    :param db: SQLAlchemy session.
-    :param jobs: List of Job ORM objects (all same DataSource).
-    :param goal_day: Date string ``YYYY-MM-DD``.
-    :param params: :class:`~msnoise.params.MSNoiseParams` for this lineage.
-    :param t_start: Optional :class:`~obspy.core.utcdatetime.UTCDateTime`
-        override for the fetch window start (default: midnight of *goal_day*).
-    :param t_end: Optional :class:`~obspy.core.utcdatetime.UTCDateTime`
-        override for the fetch window end (default: midnight + 86400 s).
-    :returns: :class:`~obspy.core.stream.Stream` (may be empty on failure).
+    :param t_start, t_end: window (default: the day).
+    :returns: Stream, empty on failure.
     """
     from obspy import UTCDateTime, Stream
     from obspy.clients.fdsn.header import FDSNNoDataException
@@ -431,7 +418,6 @@ def _resolve_sds_root(session, schema, sds_root: Path | None) -> Path:
        URI) → use its URI.
     3. Fall back to ``./SDS`` with a warning.
 
-    :param session: SQLAlchemy session.
     :param schema: Declared schema object.
     :param sds_root: Explicit path from caller, or ``None``.
     :returns: Resolved :class:`~pathlib.Path`.
@@ -522,7 +508,6 @@ def mass_download(session, schema, sds_root=None,
     is stored under ``<sds_root>/../stationxml/`` and never overwritten.
     ``sanitize=False`` prevents discarding traces for missing response.
 
-    :param session: SQLAlchemy session.
     :param schema: Declared schema object (from ``declare_tables()``).
     :param sds_root: SDS write root as :class:`~pathlib.Path`, or ``None``
         to auto-resolve (see :func:`_resolve_sds_root`).

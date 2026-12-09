@@ -277,7 +277,6 @@ def get_workflow_chains():
     Plugin entries are merged in load order; later plugins can override
     earlier ones for the same category key.
 
-    :rtype: dict[str, dict]
     """
     from importlib.metadata import entry_points
     chains = dict(_BUILTIN_WORKFLOW_CHAINS)
@@ -301,7 +300,6 @@ def get_workflow_order():
     callable must return a list of category name strings in the desired
     insertion order (appended after the built-in list).
 
-    :rtype: list[str]
     """
     from importlib.metadata import entry_points
     order = list(_BUILTIN_WORKFLOW_ORDER)
@@ -331,7 +329,6 @@ def get_category_cli_command(category: str) -> list | None:
     separate entry point is needed.
 
     :param category: Workflow category string (e.g. ``"cc"``, ``"stack"``).
-    :rtype: list[str] or None
     """
     chains = get_workflow_chains()
     entry = chains.get(category, {})
@@ -367,27 +364,14 @@ def run_workflow_plan(
     until_category: str | None = None,
     chunk_size: int = 0,
 ) -> list:
-    """Build an ordered execution plan for all active workflow steps.
+    """Ordered plan (:class:`RunStep` list) of the active steps, by topological
+    order of the links; pass-through categories (``filter``, ``global``) and
+    steps without a command are left out. Nothing is run here
+    (``msnoise utils run_workflow`` does).
 
-    Performs a topological sort of active ``WorkflowStep`` categories via
-    ``WorkflowLink`` rows and returns an ordered list of :class:`RunStep`
-    namedtuples.  Pass-through categories (``filter``, ``global``) are
-    omitted.  Categories with no runnable command (see
-    :func:`get_category_cli_command`) are also omitted.
-
-    The returned plan is pure data — no subprocesses are started.  The CLI
-    command ``msnoise utils run_workflow`` drives the actual execution.
-
-    :param session: SQLAlchemy session.
-    :param threads: Number of parallel worker threads/processes (``-t N``).
-    :param hpc: Override ``hpc`` flag from config.  If ``None``, reads from
-        ``params.global_.hpc``.
-    :param from_category: Skip all categories before this one (inclusive start).
-    :param until_category: Stop after this category (inclusive end).
-    :param chunk_size: ``--chunk-size`` value passed to ``cc compute`` and
-        ``qc compute_psd``.
-    :returns: Ordered list of :class:`RunStep` namedtuples.
-    :rtype: list[RunStep]
+    :param from_category, until_category: first and last category (inclusive).
+    :param hpc: override ``global.hpc``.
+    :param chunk_size: ``--chunk-size`` of ``cc compute_cc`` and ``qc compute_psd``.
     """
     from sqlalchemy import func as _func
 
@@ -569,7 +553,6 @@ def get_step_abbrevs():
     ``msnoise.plugins.workflow_chains``.  Falls back to the raw category name
     for any category without an ``abbrev`` entry.
 
-    :rtype: dict[str, str]
     """
     chains = get_workflow_chains()
     return {
@@ -586,7 +569,6 @@ def get_category_display_info():
     rendering: the main CC branch first (preprocess→cc→…→dvv), then the
     PSD branch (psd→psd_rms).  Plugin categories are appended at the end.
 
-    :rtype: list[dict]
     """
     chains = get_workflow_chains()
 
@@ -637,7 +619,6 @@ def is_terminal_category(category):
     :func:`get_workflow_chains`.  Examples: ``psd_rms``, ``mwcs_dtt_dvv``.
 
     :param category: Workflow category string.
-    :rtype: bool
     """
     chains = get_workflow_chains()
     entry = chains.get(category, {})
@@ -653,7 +634,6 @@ def is_entry_category(category):
     :func:`get_workflow_chains`.  Currently only ``global``.
 
     :param category: Workflow category string.
-    :rtype: bool
     """
     chains = get_workflow_chains()
     entry = chains.get(category, {})
@@ -1301,7 +1281,6 @@ def query_active_steps(session, categories):
     """Return all active WorkflowStep rows whose category is in *categories*.
 
     :param categories: A single category string or an iterable of strings.
-    :rtype: list[WorkflowStep]
     """
     if isinstance(categories, str):
         categories = [categories]
@@ -1326,7 +1305,6 @@ def resolve_lineage_ids(session, lids):
 
     :param lids: Iterable of integer lineage_ids (``None`` values are skipped).
     :returns: ``{lineage_id: lineage_str}`` for every id that exists in the DB.
-    :rtype: dict[int, str]
     """
     lids = {lid for lid in lids if lid is not None}
     if not lids:
@@ -1349,7 +1327,6 @@ def bulk_upsert_jobs(session, to_insert, to_bump_refs, now, *, bump_flag_filter=
     :param bump_flag_filter: If given, only rows whose current flag equals this
         value are bumped.  Pass ``None`` to bump unconditionally.
     :returns: ``(n_inserted, n_bumped)``
-    :rtype: tuple[int, int]
     """
     from sqlalchemy import update as _sa_update
 
@@ -1417,27 +1394,10 @@ def bulk_upsert_jobs(session, to_insert, to_bump_refs, now, *, bump_flag_filter=
 
 
 def propagate_downstream(session, batch: dict) -> int:
-    """Propagate a just-completed batch to all immediate downstream worker steps.
-
-    Called immediately after :func:`massive_update_job` marks a batch Done,
-    **only when** ``params.global_.hpc`` is ``False`` (the default).  In HPC
-    mode the operator runs ``msnoise new_jobs --after <category>`` manually.
-
-    Delegates to the specialised ``propagate_*`` functions from
-    ``s02_new_jobs`` for transitions that require non-trivial logic (fan-outs,
-    sentinel jobs, etc.).  For simple pair-preserving transitions it performs a
-    targeted bulk upsert keyed on the batch's exact (pair, day) tuples.
-
-    Parameters
-    ----------
-    session : sqlalchemy.orm.Session
-    batch : dict
-        Return value of :func:`get_next_lineage_batch`.
-
-    Returns
-    -------
-    int
-        Total jobs created or bumped to T.
+    """Create or re-queue the jobs of the steps directly after a batch just
+    marked Done (*batch*: :func:`get_next_lineage_batch`). Not called in
+    HPC mode (``msnoise new_jobs --after``). Returns the number of jobs
+    created or set to Todo.
     """
     completed_step  = batch["step"]
     category        = completed_step.category
@@ -1595,37 +1555,15 @@ def propagate_downstream(session, batch: dict) -> int:
 def update_job(session, day, pair, jobtype, flag,
                step_id=None, priority=0, lineage=None,
                commit=True, returnjob=True, ref=None, force=False):
-    """
-    Updates or Inserts a :class:`~msnoise.msnoise_table_def.declare_tables.Job`
-    in the database.  Workflow-aware: handles ``step_id`` and ``lineage`` fields.
+    """Insert or update one :class:`~msnoise.msnoise_table_def.Job`.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type day: str
-    :param day: The day in YYYY-MM-DD format
-    :type pair: str
-    :param pair: the name of the station pair
-    :type jobtype: str
-    :param jobtype: Job type string, e.g. ``"preprocess_1"``
-    :type flag: str
-    :param flag: Status of the Job: "T"odo, "I"n Progress, "D"one, "F"ailed.
-    :type step_id: int or None
-    :param step_id: WorkflowStep primary key, or None
-    :type priority: int
-    :param priority: Job priority (default 0)
-    :type lineage: str or None
-    :param lineage: Lineage string encoding upstream configset chain
-    :type commit: bool
-    :param commit: Whether to directly commit (True, default) or not (False)
-    :type returnjob: bool
-    :param returnjob: Return the modified/inserted Job (True, default) or not (False)
-    :type ref: int or None
-    :param ref: If provided, look up the job by its primary key instead of
+    :param jobtype: step name, e.g. ``"cc_1"``.
+    :param flag: ``T`` (todo), ``I`` (in progress), ``D`` (done), ``F`` (failed).
+    :param lineage: lineage string, e.g. ``"preprocess_1/cc_1/filter_1"``.
+    :param ref: look the job up by primary key instead of
         (day, pair, jobtype, lineage).
-
-    :rtype: :class:`~msnoise.msnoise_table_def.declare_tables.Job` or None
-    :returns: If returnjob is True, returns the modified/inserted Job.
+    :param force: put a Done job back to Todo (by default a Done job is never demoted).
+    :param returnjob: return the job.
     """
     from sqlalchemy import text
 
@@ -1681,9 +1619,6 @@ def massive_insert_job(session, jobs):
     ``flag`` and ``lastmod`` keys.  Optional keys: ``step_id``, ``priority``,
     ``lineage``.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object
-    :type jobs: list[dict]
     :param jobs: Job records to insert.
     """
     # Resolve lineage strings to IDs before bulk insert
@@ -1769,11 +1704,7 @@ def massive_update_job(session, jobs, flag="D"):
 
     Note: If session becomes invalid, will attempt to get a fresh session from the engine.
 
-    :type session: Session
-    :param session: the database connection object
-    :type jobs: list or tuple
     :param jobs: a list of :class:`~msnoise.msnoise_table_def.declare_tables.Job` to update.
-    :type flag: str
     :param flag: The destination flag.
     """
     from sqlalchemy.exc import OperationalError, InvalidRequestError
@@ -1869,35 +1800,13 @@ def massive_update_job(session, jobs, flag="D"):
 
 def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
                downstream=False, rule=None, counts=None):
-    """Reset jobs back to To do (flag ``T``).
+    """Put jobs of a step (``"cc_1"``) or of every active step of a category
+    (``"cc"``) back to Todo.
 
-    *jobtype* can be:
-
-    - A specific step name, e.g. ``"cc_1"`` — resets only that step.
-    - A category name, e.g. ``"cc"`` — resets **all** active steps in that
-      category (``cc_1``, ``cc_2``, …).
-
-    If *downstream* is ``True``, all steps reachable via ``WorkflowLink``
-    from the resolved step(s) are also reset (breadth-first, respects
-    ``is_active``).
-
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object
-    :type jobtype: str
-    :param jobtype: Step name **or** category name to reset.
-    :type alljobs: bool
-    :param alljobs: If True reset all jobs regardless of current flag;
-        otherwise only resets In progress (``I``) and/or Failed (``F``) jobs.
-    :type reset_i: bool
-    :param reset_i: Reset In progress (``I``) jobs (default True).
-    :type reset_e: bool
-    :param reset_e: Reset Failed (``F``) jobs (default True).
-    :type downstream: bool
-    :param downstream: Also reset every step reachable downstream via active
-        ``WorkflowLink`` rows (default False).
-    :param rule: Optional SQL condition on the jobs table, e.g.
-        ``"day >= '2019-01-01'"``, restricting the reset.
-    :param counts: Optional dict, filled with ``{step_name: n_reset}``.
+    :param alljobs: all jobs; else only In progress (*reset_i*) and Failed (*reset_e*).
+    :param downstream: also the steps reachable through active links.
+    :param rule: SQL condition on the jobs table, e.g. ``"day >= '2019-01-01'"``.
+    :param counts: dict filled with ``{step_name: n_reset}``.
     """
     from sqlalchemy import update as sa_update
 
@@ -1977,11 +1886,7 @@ def get_job_types(session, jobtype):
     Works with the v2 workflow model where ``jobtype`` is a step name such
     as ``"cc_1"``.  Returns a list of ``(count, flag)`` tuples.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object
-    :type jobtype: str
     :param jobtype: Step name to query (e.g. ``"cc_1"``)
-    :rtype: list of (int, str)
     :returns: List of (count, flag) pairs
     """
     from sqlalchemy import func
@@ -2003,28 +1908,14 @@ def get_next_job_for_step(
         limit_days=None,
         chunk_size=0,
 ):
-    """
-    Return a claimed batch of jobs for a workflow step category.
+    """Claim a batch of jobs of *step_category* (most callers:
+    :func:`get_next_lineage_batch`).
 
-    .. note::
-        Most callers should use :func:`get_next_lineage_batch` instead, which
-        wraps this function and also resolves lineage strings, params, and
-        station-pair metadata into a ready-to-use batch dict.
-
-    group_by:
-      - "day": claim all jobs for the selected (step_id, jobtype, day)
-      - "pair": claim all jobs for the selected (step_id, jobtype, pair)
-      - "pair_lineage": claim all jobs for the selected (step_id, jobtype, pair, lineage)
-      - "day_lineage": claim all jobs for the selected (step_id, jobtype, day, lineage)
-
-    chunk_size:
-      Only applies to ``group_by="day_lineage"``.  When > 0, at most *chunk_size*
-      jobs are claimed per batch instead of the full day.  Useful for steps with
-      O(N²) work per day (CC) or large per-day station counts (PSD) so that
-      multiple workers can share the same day in parallel without write conflicts.
-
-      ``chunk_size=0`` (default) claims everything — identical to the original
-      behaviour.
+    :param group_by: jobs of one ``(step, day)`` (``"day"``), ``(step, pair)``
+        (``"pair"``), or the same with the lineage (``"day_lineage"``,
+        ``"pair_lineage"``).
+    :param chunk_size: ``day_lineage`` only: at most this many jobs, so
+        several workers share a day (0: all).
     """
     from sqlalchemy import update
 
@@ -2106,15 +1997,9 @@ def is_next_job_for_step(session, step_category="preprocess", flag='T'):
     Are there any workflow-aware Jobs in the database with the specified
     flag and step category?
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-    :type step_category: str
     :param step_category: Workflow step category (e.g., "preprocess", "qc")
-    :type flag: str
     :param flag: Status of the Job: "T"odo, "I"n Progress, "D"one.
 
-    :rtype: bool
     :returns: True if at least one Job matches the criteria, False otherwise.
     """
     if step_category == "refstack":
@@ -2173,7 +2058,6 @@ def get_filter_steps_for_cc_step(session, cc_step_id):
     """
     Get all filter steps that are children of a specific CC step.
 
-    :param session: Database session
     :param cc_step_id: The step_id of the CC step
     :return: List of filter workflow steps that are successors of the CC step
     """
@@ -2262,29 +2146,9 @@ def get_lineages_to_step_id(
     max_paths=5000,
     apply_scopes=True,
 ):
-    """
-    Enumerate upstream lineages (all distinct paths) ending at `step_id`.
-
-    Returns a list of paths, each path being a list[WorkflowStep] ordered
-    upstream -> downstream. This preserves branch structure (unlike
-    get_upstream_steps_for_step_id which de-duplicates nodes).
-
-    Safety:
-      - max_depth prevents infinite loops in case of bad/cyclic graphs
-      - max_paths prevents combinatorial explosion
-
-    Parameters
-    ----------
-    session : sqlalchemy.orm.session.Session
-    step_id : int
-    include_self : bool
-        If True, each path ends with the step itself.
-    max_depth : int
-    max_paths : int
-
-    Returns
-    -------
-    list[list[WorkflowStep]]
+    """Every upstream path (list of :class:`WorkflowStep`, upstream first)
+    ending at *step_id*, branches kept; *max_depth* and *max_paths* guard
+    against cycles and explosion.
     """
     # Resolve node objects on demand
     def get_step(sid):
@@ -2355,32 +2219,9 @@ def get_lineages_to_step_id(
 
 
 def get_done_lineages_for_category(session, category):
-    """Return all distinct computed lineages for a given workflow step category.
-
-    Queries ``Job`` rows whose associated ``WorkflowStep.category`` matches
-    *category* and whose flag is ``'D'`` (done), then de-duplicates and
-    resolves each ``lineage`` string into an ordered list of step-name
-    strings (upstream → downstream, including the step itself).
-
-    This is the correct way to enumerate output folders for a step that may
-    be reached via multiple upstream paths (e.g. multiple filters, multiple
-    MWCS configs), because it reflects what was *actually computed* rather
-    than what the DAG topology suggests.
-
-    Example::
-
-        lineages = get_done_lineages_for_category(db, 'stretching')
-        # → [
-        #     ['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'stretching_1'],
-        #     ['preprocess_1', 'cc_1', 'filter_2', 'stack_1', 'stretching_1'],
-        # ]
-
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param category: Workflow step category, e.g. ``'stretching'``,
-        ``'mwcs_dtt'``, ``'wavelet_dtt'``.
-    :type category: str
-    :rtype: list[list[str]]
-    :returns: Sorted list of unique lineage-name lists.
+    """Distinct lineages (lists of step names, upstream first) that have Done
+    jobs in *category*: what was actually computed, e.g.
+    ``[['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'stretching_1'], …]``.
     """
     from sqlalchemy.orm import aliased
     Lin = aliased(Lineage)
@@ -2411,28 +2252,8 @@ def get_done_lineages_for_category(session, category):
 
 
 def resolve_lineage_params(session, lineage_names):
-    """Resolve a lineage name-list into a fully merged params object.
-
-    Given a list of step-name strings (as returned by
-    :func:`get_done_lineages_for_category`), resolves them to
-    :class:`~msnoise.msnoise_table_def.WorkflowStep` ORM objects and merges
-    every step's configuration into the global params, exactly as the
-    processing steps themselves do via :func:`get_next_lineage_batch`.
-
-    Returns ``(lineage_steps, lineage_names, params)`` — the same tuple as
-    :func:`get_merged_params_for_lineage` — so callers can use ``params``
-    directly (it will have ``components_to_compute``, ``mov_stack``, etc.).
-
-    Example::
-
-        lineage_names = get_done_lineages_for_category(db, 'mwcs_dtt')[0]
-        _, _, params = resolve_lineage_params(db, lineage_names)
-        mov_stack = params.stack.mov_stack[0]
-
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param lineage_names: Ordered list of step-name strings, e.g.
-        ``['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'mwcs_1', 'mwcs_dtt_1']``.
-    :rtype: tuple(list, list[str], MSNoiseParams)
+    """``(lineage_steps, lineage_names, params)`` for a list of step names, as
+    the workers get them (:func:`get_merged_params_for_lineage`).
     """
     orig_params = get_params(session)
     lineage_str = "/".join(lineage_names)
@@ -2450,35 +2271,17 @@ def get_next_lineage_batch(
         day_value=None,
         chunk_size=0,
 ):
-    """
-    Standard worker prolog for lineage-aware steps.
+    """Claim the next batch of jobs of *step_category* and build its context.
 
-    - Claims the next batch of jobs for `step_category` using `get_next_job_for_step`.
-    - Extracts (pair, lineage_str, refs, days).
-    - Loads current step config (from the job row).
-    - Resolves lineage_str -> WorkflowStep objects.
-    - Builds a MSNoiseParams for that lineage (one layer per category).
-
-    Parameters
-    ----------
-    chunk_size : int, optional
-        Passed to :func:`get_next_job_for_step`.  Only effective for
-        ``group_by="day_lineage"``.  When > 0, at most *chunk_size* jobs are
-        claimed per batch, enabling multiple workers to share the same day in
-        parallel.  Default ``0`` = claim everything (original behaviour).
-
-    Returns
-    -------
-    dict with keys:
-      - jobs, step
-      - pair, lineage_str, lineage_steps
-      - lineage_names          — full list including current step name
-      - lineage_names_upstream — full minus current step (replaces manual [:-1])
-      - lineage_names_mov      — upstream with any refstack_* entries stripped
-                                 (used by mwcs/wct/stretching to find MOV CCFs)
-      - refs, days
-      - step_params, params    — params is a MSNoiseParams instance
-    or None if no jobs were claimed (caller should continue/sleep).
+    :param group_by: how jobs are grouped into a batch (``"day_lineage"``,
+        ``"pair_lineage"``…).
+    :param chunk_size: ``day_lineage`` only: at most this many jobs per
+        batch, so several workers share a day (0: all).
+    :returns: ``None`` if nothing was claimed, else a dict: ``jobs``,
+        ``step``, ``pair``, ``lineage_str``, ``lineage_steps``,
+        ``lineage_names`` (with the current step), ``lineage_names_upstream``
+        (without), ``lineage_names_mov`` (without ``refstack_*``: the moving
+        stacks), ``days``, ``params``.
     """
     # Important: keep logging policy consistent with your scripts
     logger = get_logger(f"msnoise.worker.{step_category}", loglevel)
@@ -2578,12 +2381,8 @@ def get_refstack_lineage_for_filter(session, filterid, refstack_set_number=1):
         get_refstack_lineage_for_filter(db, 1)
         # → ['preprocess_1', 'cc_1', 'filter_1', 'refstack_1']
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :type filterid: int
     :param filterid: The filter set_number (e.g. 1 for filter_1).
-    :type refstack_set_number: int
     :param refstack_set_number: Which refstack set to use (default 1).
-    :rtype: list of str
     """
     filter_step, step_map, links, path = _walk_upstream_from_filter(session, filterid)
     if filter_step is None or not path:
@@ -2659,7 +2458,6 @@ def extend_days(days):
     which was removed in pandas 2.0.
 
     :param days: sequence of date-like values (strings, dates, datetimes…)
-    :rtype: :class:`pandas.DatetimeIndex`
     """
     idx = pd.to_datetime(days)
     return pd.DatetimeIndex(list(idx) + [idx[-1] + pd.Timedelta("1d")])
@@ -2700,7 +2498,6 @@ def get_t_axis(params):
     """
     Returns the time axis (in seconds) of the CC functions.
 
-    :rtype: :class:`numpy.array`
     :returns: the time axis in seconds
     """
     # same lags as the CC (myCorr2 / pcc_xcorr): N = round(maxlag * fs)
@@ -2722,14 +2519,8 @@ def build_ref_datelist(params, session=None):
     The returned tuple contains a start and an end date, and a list of
     individual dates between the two.
 
-    :type params: :class:`~msnoise.api.AttribDict`
     :param params: A params object as obtained by :func:`get_params`.
-    :type session: :class:`sqlalchemy.orm.session.Session`, optional
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`. Required only when ``ref_begin`` is
-        ``"1970-01-01"`` (auto-detect from data availability).
 
-    :rtype: tuple
     :returns: (start, end, datelist)
     """
     begin = params.refstack.ref_begin
@@ -2762,11 +2553,7 @@ def build_movstack_datelist(session):
     The returned tuple contains a start and an end date, and a list of
     individual dates between the two.
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
 
-    :rtype: tuple
     :returns: (start, end, datelist)
     """
     begin = get_config(session, "startdate", category='global', set_number=1)
@@ -2806,9 +2593,7 @@ def refstack_is_rolling(params):
     is computed on-the-fly at MWCS/stretching/WCT time via
     :func:`compute_rolling_ref`.
 
-    :type params: :class:`obspy.core.AttribDict`
     :param params: Merged parameter set containing ``ref_begin``.
-    :rtype: bool
     """
     val = str(params.refstack.ref_begin).strip()
     return val.startswith("-")
@@ -2816,28 +2601,10 @@ def refstack_is_rolling(params):
 
 
 def refstack_needs_recompute(session, pair, cc_lineage_prefix, params):
-    """Return True if the REF stack needs to be recomputed for this pair.
-
-    Queries Done ``stack`` jobs for *pair* across all active stack_N steps
-    whose lineage starts with *cc_lineage_prefix* (e.g.
-    ``["preprocess_1", "cc_1", "filter_1"]``), and checks whether any date
-    falls inside the configured ``[ref_begin, ref_end]`` window.
-
-    Stack and refstack are now siblings (both children of filter/cc), so the
-    refstack worker no longer has a stack step in its upstream lineage.
-    Instead, the cc/filter prefix is shared by both branches and is used here
-    to locate the sibling stack jobs.
-
-    Should only be called for Mode A (fixed-date) refstack jobs.
-
-    :param session: SQLAlchemy session.
-    :param pair: Station pair string ``"NET.STA.LOC:NET.STA.LOC"``.
-    :param cc_lineage_prefix: Lineage name list up to (but not including) the
-        stack/refstack level, e.g. ``["preprocess_1", "cc_1", "filter_1"]``.
-        Pass ``batch["lineage_names_upstream"]`` from the refstack worker —
-        that list ends at filter_N (the pass-through above refstack).
-    :param params: :class:`~msnoise.params.MSNoiseParams` for this lineage.
-    :rtype: bool
+    """True if a Done stack job of *pair* (stack steps under
+    *cc_lineage_prefix*, e.g. ``batch["lineage_names_upstream"]`` of the
+    refstack worker) falls in ``[ref_begin, ref_end]``: the fixed reference
+    must be rebuilt.
     """
     import datetime as _dt
 
@@ -2962,43 +2729,18 @@ def rolling_ref_rows(ref_begin, ref_end, step):
 
 
 def compute_rolling_ref(data, ref_begin, ref_end, times=None):
-    """Compute a per-index rolling reference from CCF data.
+    """Rolling reference of each row of *data*: the mean of the rows
+    ``i + ref_begin … i + ref_end`` (negative integers: rows) or of the rows
+    whose time is in ``[t_i + ref_begin, t_i + ref_end]`` (negative time
+    spans, ``"-5D"``: gaps leave fewer rows, never older ones). The current
+    row is never in its own reference; partial windows are used, none
+    gives NaN.
 
-    Two kinds of offsets (:func:`parse_rolling_ref`):
+    With a moving stack longer than its step (``('5D','1D')``) the previous
+    rows share days with the current one: ``ref_end <= -5`` (or ``-5D``)
+    keeps them out.
 
-    - **windows** (negative integers): the reference of row ``i`` is the
-      mean of rows ``i + ref_begin`` … ``i + ref_end`` **inclusive**,
-      ``(-5, -1)`` = the 5 windows before the current one;
-    - **time spans** (negative :class:`pandas.Timedelta` strings, e.g.
-      ``("-5D", "-1D")`` or ``("-12h", "-1h")``): the mean of the rows whose
-      time lies in ``[t_i + ref_begin, t_i + ref_end]``. Independent of the
-      moving-stack step; a gap leaves fewer rows in the reference, never
-      older ones, and a gap longer than ``-ref_begin`` leaves none.
-
-    The current row is never part of its own reference (``ref_end >= 0``
-    is read as "up to the previous row", with a warning). Uses
-    ``min_periods=1`` semantics: the first steps receive whatever partial
-    window is available; rows with none get NaN.
-
-    :type data: :class:`pandas.DataFrame` or :class:`xarray.DataArray`
-        Shape ``(n_times, n_lag_samples)``.
-    :param ref_begin: Start offset: negative int (windows) or time span.
-    :param ref_end: End offset, same kind, ``>= ref_begin``.
-    :param times: Row times (time spans only); default: ``data.times`` or
-        the DataFrame index.
-
-    .. note::
-
-       Window offsets count rows (moving-stack samples), not days, and rows
-       are taken after removing empty ones, so the window can reach across
-       data gaps; time spans do not. With a moving stack longer than its step
-       (e.g. ``('5D','1D')``) the previous rows share days with the current
-       one: use ``ref_end <= -5`` (or ``-5D``) to keep the current days out
-       of the reference.
-
-    :rtype: :class:`numpy.ndarray`
-        Shape ``(n_times, n_lag_samples)``.  Row ``i`` is the reference for
-        time step ``i``.
+    :param times: row times (time spans only); default ``data.times`` or the index.
     """
     import pandas as pd
     rows = str(ref_begin).strip().lstrip("-").isdigit()
@@ -3057,8 +2799,6 @@ def _strip_stack_from_lineage(lineage_names):
         )
         # → ['preprocess_1', 'cc_1', 'filter_1', 'refstack_1']
 
-    :type lineage_names: list of str
-    :rtype: list of str
     """
     return [n for n in lineage_names if not n.startswith("stack_")]
 
@@ -3078,8 +2818,6 @@ def _strip_refstack_from_lineage(lineage_names):
         )
         # → ['preprocess_1', 'cc_1', 'filter_1', 'stack_1']
 
-    :type lineage_names: list of str
-    :rtype: list of str
     """
     return [n for n in lineage_names if not n.startswith("refstack_")]
 

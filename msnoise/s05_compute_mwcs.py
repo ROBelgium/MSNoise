@@ -185,6 +185,15 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
    error was 3–4 times too small). ``MCOH`` is the mean of :math:`\gamma`
    in the band.
 
+4. **Lag of each window.** The delay of a window is that of the lags where
+   its energy is, not of its centre (in a coda the energy is uneven): the
+   lag stored for a window is its effective lag, the delay of the reference
+   stretched by 0.01 % divided by 0.01 %. Fitted at the window centres, dt/t
+   gave 0.94–0.99 of the dv/v (noise free, 12-s windows, coda decay 5–40 s);
+   at the effective lags, 1.00. A window keeps its centre where the
+   effective lag is outside 0.5–2 × the centre, within one window of zero
+   lag, or would make the lags decrease.
+
 On a synthetic coda with noise (0.5–2 Hz, 6-s windows, 15–95 s lag window,
 150 noise realisations), the defaults recover 94 % of the dv/v at SNR 1 and
 82 % at SNR 0.5, against 68 % and 37 % with the MSNoise < 2.0 settings

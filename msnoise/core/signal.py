@@ -102,10 +102,8 @@ def nextpow2(x):
     """
     Returns the next power of 2 of `x`.
 
-    :type x: int
     :param x: any value
 
-    :rtype: int
     :returns: the next power of 2 of `x`
     """
 
@@ -114,31 +112,17 @@ def nextpow2(x):
 
 
 def whiten_ccf(data, taxis, fs, freqmin, freqmax, smooth=0.1, mute=None):
-    """Whiten correlation functions before a dv/v measurement.
+    """Whiten CCFs (rows) before a dv/v measurement: divide by the amplitude
+    spectrum smoothed over ``smooth * (freqmax - freqmin)`` Hz, band-limit
+    with cosine edges of the same width. Zero phase: delays and dilations
+    are kept (:ref:`whitening_dvv`).
 
-    Each trace (row) is divided, in the frequency domain, by its own
-    amplitude spectrum smoothed over ``smooth * (freqmax - freqmin)`` Hz,
-    and band-limited to ``[freqmin, freqmax]`` with cosine edges of the same
-    width. The operator is real and positive (zero phase): delays and
-    dilations are kept, only the spectral shape is removed. MWCS and WCT
-    then see a flat spectrum (no leakage of a spectral peak into other
-    frequencies, which biases dt towards 0), and stretching no longer reads
-    a change of the noise spectrum as a dilation (Zhan et al. 2013).
-
-    :param data: 1-D trace or 2-D array (one trace per row) on *taxis*.
-        Rows with NaN are returned unchanged.
-    :param taxis: Lag axis (s), zero lag in the middle.
-    :param fs: Sampling rate (Hz).
-    :param freqmin: Low end of the measurement band (Hz).
-    :param freqmax: High end of the measurement band (Hz).
-    :param smooth: Smoothing width and edge width, as a fraction of the band.
-    :param mute: For single-station correlations: lags ``|lag| < mute`` (s)
-        are muted first (cosine ramp over ``min(mute, 2 / freqmin)`` s,
-        ending at *mute*), so that the zero-lag peak (source and instrument
-        spectrum, not coda) neither sets the spectrum nor rings into the
-        lag window. Keep *mute* at or before the start of the lag window.
-        ``None``: whole trace (cross-correlations).
-    :returns: Array of the shape of *data*.
+    :param taxis: lags (s), zero in the middle.
+    :param fs: sampling rate (Hz).
+    :param mute: single-station CCFs: mute ``|lag| < mute`` s first (cosine
+        ramp) so the zero-lag peak neither sets the spectrum nor rings into
+        the lag window; keep it at or before the lag window. ``None``: whole
+        trace. Rows with NaN are returned unchanged.
     """
     x = np.array(data, dtype=float, copy=True)
     one = x.ndim == 1
@@ -172,21 +156,13 @@ def whiten_ccf(data, taxis, fs, freqmin, freqmax, smooth=0.1, mute=None):
 
 
 def check_and_phase_shift(trace, pad_seconds=10.0):
-    """Shift a trace by a fraction of a sample so its samples fall on
-    whole multiples of ``delta`` (needed before merging and decimating).
+    """Shift a trace by a fraction of a sample so its samples fall on whole
+    multiples of ``delta`` (before merging and decimating), in place.
 
-    The shift is a phase rotation in the frequency domain. To keep the chunk
-    intact (amplitude, offset, edges) for the merge that follows:
-
-    * the linear trend is removed before and put back after (shifted too),
-      so offsets between chunks are kept;
-    * the ends are extended by odd reflection (*pad_seconds*, at most the
-      trace length) instead of tapered, so the FFT sees no jump at the edges
-      and there is no amplitude notch at the joins between chunks.
-
-    Works in place and returns the trace. Traces of any length are shifted.
-
-    :param pad_seconds: padding (odd reflection) at each end (s).
+    Phase rotation in the frequency domain; the linear trend is removed
+    and put back (offsets between chunks kept) and the ends are extended
+    by odd reflection (*pad_seconds*, at most the trace length) instead
+    of tapered, so the joins between chunks keep their amplitude.
     """
     import scipy.fft as sf
     from scipy.fft import next_fast_len
@@ -293,22 +269,11 @@ def getGaps(stream, min_gap=None, max_gap=None):
 
 
 def _ramn(trace, params):
-    """Running absolute mean normalisation (RAMN), :footcite:t:`Bensen2007` §2.1.
-
-    Divides the trace by the running mean of its absolute value over a
-    centred window of ``2*half_win + 1`` samples, where ``half_win`` is
-    ``params.cc.ramn_window`` (seconds) times ``params.cc.cc_sampling_rate``.
-    A window of a single sample reduces to one-bit (sign) normalisation.
-
-    If ``params.cc.ramn_eqfilt`` is set to ``"fmin,fmax"`` (Hz), the running
-    mean is computed on a copy of the trace bandpassed to the earthquake
-    band and the weights are applied to the raw trace (Bensen et al. 2007,
-    eq. 2), which strongly down-weights earthquake/coda intervals. The
-    earthquake-band filter is zero-phase so the weights stay aligned with
-    the events.
-
-    Edges use a shrunk window (only the available samples); windows with a
-    near-zero mean are left unnormalised (guard against division by zero).
+    """Running absolute mean normalisation (:footcite:t:`Bensen2007`):
+    divide by the running mean of ``|trace|`` over ``cc.ramn_window`` s.
+    With ``cc.ramn_eqfilt = "fmin,fmax"`` the mean is taken on a zero-phase
+    band-passed copy (earthquake band) and applied to the raw trace.
+    Shrunk windows at the edges; near-zero means are left as they are.
     """
     import scipy.signal
     fs = float(params.cc.cc_sampling_rate)
@@ -362,19 +327,9 @@ def day_windows(stream, day, corr_duration, overlap, dt):
 
 
 def winsorizing(data, params, input="timeseries", nfft=0):
-    """Clip or normalise a 2-D data array in the time or frequency domain.
-
-    Supports one-shot sign-clipping (``winsorizing == -1``), RMS-based
-    clipping (``winsorizing > 0``, clip at N x RMS) and running absolute
-    mean normalisation (``winsorizing == -2``, see :func:`_ramn`).  When
-    *input* is ``"fft"`` the array is temporarily transformed back to the
-    time domain, processed, then re-transformed.
-
-    :param data: 1-D or 2-D array of shape ``(n_traces, n_samples)``.
-    :param params: MSNoise params object; must expose ``params.cc.winsorizing``.
-    :param input: ``"timeseries"`` (default) or ``"fft"``.
-    :param nfft: FFT length used when *input* is ``"fft"``; ignored otherwise.
-    :returns: Processed array (same shape as input).
+    """Clip or normalise each row (``cc.winsorizing``): > 0 clip at N × RMS,
+    -1 one-bit, -2 RAMN (:func:`_ramn`). ``input="fft"``: *data* are FFTs
+    (``nfft``), processed in the time domain and transformed back.
     """
     import scipy.fft as sf
     input1D = False
@@ -409,20 +364,8 @@ def winsorizing(data, params, input="timeseries", nfft=0):
 
 
 def get_window(window="boxcar", half_win=3):
-    """Return a normalised complex smoothing window for MWCS processing.
-
-    :param window: ``"boxcar"`` (default) or ``"hanning"``.
-    :param half_win: Half-width in samples (full window = ``2*half_win+1``).
-    :returns: Complex numpy array of length ``2*half_win+1``, sum-normalised.
-
-    .. note::
-
-        The normalisation used to be ``w / window_len``, which sum-normalises
-        a boxcar but leaves a Hann window summing to about 0.45.  The
-        constant cancels exactly in the MWCS coherence (numerator and
-        denominator are smoothed with the same window) and in the
-        origin-forced WLS slope and its error, so this is a consistency fix
-        with :func:`~msnoise.core.compute.smooth`, not a numerical change.
+    """Sum-normalised complex ``boxcar`` or ``hanning`` window of
+    ``2*half_win + 1`` samples (MWCS smoothing).
     """
     import scipy.signal
     window_len = 2 * half_win + 1
@@ -468,28 +411,15 @@ def prepare_abs_positive_fft(line, sampling_rate):
 
 
 def smoothCFS(cfs, scales, dt, ns, nt):
-    """Smooth CWT coefficients along both time and scale axes.
+    """Smooth CWT coefficients in time and scale (MATLAB ``wcoherence``
+    ``smoothCFS``; :footcite:t:`TorrenceWebster1999`, :footcite:t:`Grinsted2004`).
 
-    Time-axis smoothing is a Gaussian applied in the Fourier domain, with a
-    width proportional to the (dt-normalised) scale of *that* row.  Scale-axis
-    smoothing is a length-``ns`` moving average across rows.  Port of MATLAB
-    ``wcoherence``'s ``smoothCFS``; the smoothing needed for a meaningful
-    wavelet coherence is discussed by :footcite:t:`TorrenceWebster1999` and
-    :footcite:t:`Grinsted2004`.
+    Time: Gaussian of sd ``sqrt(2·nt)·s`` (Torrence & Webster: ``nt = 0.5``).
+    Scale: boxcar of *ns* rows of the log grid (a fixed width in octaves),
+    reflected edges; *ns* ≤ 1: none.
 
-    With ``exp(-nt·(s/dt)²·ω²)`` in the Fourier domain the time smoothing is
-    a Gaussian of standard deviation ``sqrt(2·nt)·s`` (Torrence & Webster
-    use ``s``, i.e. ``nt = 0.5``); the scale smoothing is a boxcar of ``ns``
-    rows of the log grid (``wct_ns_octaves × wct_vpo``: a fixed width in
-    octaves at every frequency), with reflected edges.
-
-    :param cfs: CWT coefficient array, shape ``(n_scales, n_times)``.
-    :param scales: 1-D array of wavelet scales.
-    :param dt: Sampling interval in seconds.
-    :param ns: Width of the moving average across scales, in rows (may be
-        fractional; ≤ 1: none).
-    :param nt: Gaussian width parameter along time.
-    :returns: Smoothed coefficient array, same shape as *cfs*.
+    :param cfs: ``(n_scales, n_times)``.
+    :param dt: sampling interval (s).
     """
     import scipy.fft as sf
     N = cfs.shape[1]
@@ -719,25 +649,13 @@ import scipy.fft as _sfft
 
 def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
                     freqmin=0.1, freqmax=8.0, mother=None):
-    """Pre-compute the CWT and smoothed power of the **reference** trace.
+    """CWT and smoothed power of the reference, computed once and passed to
+    :func:`apply_wct` for each current trace.
 
-    Call this once for a fixed reference waveform (Mode A), then pass the
-    returned tuple to :func:`apply_wct` for each current-day trace.  This
-    avoids recomputing ``cwt_reference`` and ``smoothCFS(power_ref)`` — the
-    two most expensive operations — on every iteration of the time loop.
-
-    :param trace_ref: Reference signal (1-D numpy array).
-    :param fs: Sampling frequency in Hz.
-    :param ns: Width of the scale smoothing, in octaves (``wct_ns_octaves``).
-    :param nt: Time smoothing: Gaussian of standard deviation
-        √(2·nt) × scale (0.25, as MATLAB ``wcoherence``).
-    :param vpo: Voices (frequencies) per octave of the grid.
-    :param freqmin: Lowest frequency of interest (Hz).
-    :param freqmax: Highest frequency of interest (Hz).
-    :param mother: Wavelet instance from :func:`get_wavelet_type`.
-        If ``None``, defaults to ``_Morlet(6)``.
-    :returns: an opaque tuple to pass to :func:`apply_wct` (it carries the
-        smoothing, so :func:`apply_wct` uses the same).
+    :param ns: scale smoothing (octaves, ``wct_ns_octaves``).
+    :param nt: time smoothing (Gaussian sd ``sqrt(2·nt)`` × scale).
+    :param vpo: voices per octave.
+    :param mother: wavelet from :func:`get_wavelet_type` (default Morlet 6).
     """
     if mother is None:
         mother = _Morlet(6)
@@ -824,21 +742,12 @@ def wct_lagmap(ref_wct_data):
 
 
 def apply_wct(ref_wct_data, trace_current):
-    """Compute WCT for one current-day trace given pre-computed reference data.
+    """WCT of one current trace against :func:`prepare_ref_wct`
+    (:footcite:t:`Grinsted2004`). ``WXdt = phase / 2πf``
+    (:footcite:t:`Mao2020`), known modulo ``1/f``: the delay at the effective
+    lag ``t / kappa`` (:func:`wct_kappa`).
 
-    Implements the wavelet cross-spectrum following :footcite:t:`Grinsted2004`.
-    The time-delay ``WXdt = phase(WXspec) / (2πf)`` follows
-    :footcite:t:`Mao2020` (their eq. 1). The smoothing is the one given to
-    :func:`prepare_ref_wct`.
-
-    :param ref_wct_data: Tuple returned by :func:`prepare_ref_wct`.
-    :param trace_current: Current-day signal (1-D numpy array, same length as ref).
-    :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``
-
-    ``WXdt`` is the phase divided by :math:`2\\pi f` (known modulo
-    :math:`1/f`). It is the delay of a dv/v at the effective lag
-    :math:`t / \\kappa(f, t)`, not at :math:`t` (:func:`wct_kappa`), which
-    :func:`compute_wct_dtt` fits against.
+    :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``.
     """
     (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,
      mother, rows, nt, kappa, _lagmap) = ref_wct_data
@@ -882,26 +791,17 @@ def apply_wct(ref_wct_data, trace_current):
 def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
         freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.), return_kappa=False,
         return_lagmap=False):
-    """Wavelet Coherence Transform (WCT) between two time series
-    (:footcite:t:`Grinsted2004`; traveltime estimation: :footcite:t:`Mao2020`).
+    """Wavelet coherence transform of two traces (:footcite:t:`Grinsted2004`;
+    delays: :footcite:t:`Mao2020`): :func:`prepare_ref_wct` +
+    :func:`apply_wct` (call those in loops over a fixed reference).
 
-    Convenience wrapper around :func:`prepare_ref_wct` + :func:`apply_wct`.
-    Use those two functions directly in hot loops (Mode A fixed-REF) to avoid
-    recomputing the reference CWT on every call.
-
-    :param trace_ref: Reference signal (1-D array).
-    :param trace_current: Current signal (1-D array, same length).
-    :param fs: Sampling frequency in Hz.
-    :param ns: Scale smoothing width, in octaves.
-    :param nt: Time smoothing (Gaussian σ = √(2·nt) × scale).
-    :param vpo: Voices (frequencies) per octave (:func:`wct_frequencies`).
-    :param freqmin: Lowest frequency of interest (Hz).
-    :param freqmax: Highest frequency of interest (Hz).
-    :param wavelet_type: ``(name, param)`` tuple passed to :func:`get_wavelet_type`.
-    :param return_kappa: Also return the calibration :func:`wct_kappa`.
-    :param return_lagmap: Also return the lag map :func:`wct_lagmap`.
-    :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``, plus
-        ``kappa`` with *return_kappa*, then ``lagmap`` with *return_lagmap*.
+    :param ns: scale smoothing (octaves).
+    :param nt: time smoothing (Gaussian sd ``sqrt(2·nt)`` × scale).
+    :param vpo: voices per octave.
+    :param wavelet_type: ``(name, param)`` for :func:`get_wavelet_type`.
+    :param return_kappa, return_lagmap: also return :func:`wct_kappa`,
+        then :func:`wct_lagmap`.
+    :returns: ``(WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi)``.
     """
     mother = get_wavelet_type(wavelet_type)
     ref_data = prepare_ref_wct(trace_ref, fs, ns, nt, vpo,
@@ -961,21 +861,14 @@ _WCT_NULL_CACHE = {}
 
 
 def _wct_null_rho(freqs, ns_rows, nt, fs, f1, f2):
-    """Null model of the smoothed WCT cross-spectrum :math:`S` when the
-    current trace is noise independent of the reference (both white over
-    the band): :math:`S` is circular Gaussian. Morlet (:math:`\\omega_0 = 6`,
-    scale :math:`s`): :math:`W_x W_y^*/s` at rows *a*, *b* has covariance
-    :math:`\\frac{2}{A}e^{-\\omega_0^2 (s_a-s_b)^2/A} e^{-\\Delta^2/A}`,
-    :math:`A = s_a^2 + s_b^2`; the time smoothing (Gaussians of sd
-    :math:`\\sqrt{2 n_t}\\,s`) turns the last factor into
-    :math:`(1+4n_t)^{-1/2} e^{-\\Delta^2/2V}`, :math:`V = A(1/2 + 2n_t)`;
-    the scale smoothing (boxcar of *ns_rows* rows, reflected edges, as
-    :func:`smoothCFS`) sums these over rows.
+    """Null model of the smoothed WCT cross-spectrum for a current trace of
+    noise independent of the reference (Morlet 6, time and scale smoothing
+    as :func:`smoothCFS`): derived, no fitted constant (:doc:`/methods_tests`).
 
-    Returns ``(rho, K, c1, c2)``: the correlation of :math:`S` at rows
-    *f1*, *f2* for lag differences ``k / fs``, ``k = -K..K`` (``None``
-    below 0.01), and the expected coherence :math:`E[R^2]` of each row
-    (variance of :math:`S` over the product of the smoothed powers)."""
+    :returns: ``(rho, K, c1, c2)``: correlation at rows *f1*, *f2* for lag
+        differences ``k / fs``, ``k = -K..K`` (``None`` below 0.01), and
+        the expected coherence of each row.
+    """
     key = (np.asarray(freqs, float).tobytes(), float(ns_rows), float(nt), float(fs))
     c = _WCT_NULL_CACHE.get(key)
     if c is None:
@@ -1012,32 +905,13 @@ def _wct_null_rho(freqs, ns_rows, nt, fs, f1, f2):
 
 
 def _wct_phase_pvalue(fits, maxdtt, freqs, ns=0.6, nt=0.25, fs=1.0):
-    """p-value of the phase consistency of one time step: the probability
-    that a current trace independent of the reference agrees as well with
-    one dt/t in ``±maxdtt``.
+    """p-value of the WCT phase test of one time step: the probability that a
+    current trace independent of the reference agrees as well with one
+    dt/t in ``±maxdtt``. Score projected on the coherency, null from
+    :func:`_wct_null_rho`, Rice formula, no fitted constant (:doc:`/methods_tests`).
 
-    *fits*: ``(t, delay, coh, row, idx)`` per frequency fitted (effective
-    lags, delays, coherence :math:`R^2`, row of *freqs*, lag indices).
-    Score: the coherency :math:`\\gamma = R e^{i 2\\pi f \\delta t}` (the
-    normalised cross-spectrum) projected on the phase of one dt/t,
-    :math:`Z(m) = \\sum_f a_f \\sum_i R_i \\cos 2\\pi f (\\delta t_i - m t_i)`,
-    :math:`a_f = \\overline{R^2_f}\\,/\\,E_0[R^2_f]\\,/\\sqrt{n_f E_0[R^2_f]}`
-    (:math:`n_f` lags; frequencies more coherent than noise count more,
-    about alike on noise). For an independent current trace,
-    :math:`\\gamma` is circular Gaussian with the correlation
-    :math:`\\rho` and the coherence :math:`E_0[R^2]` of
-    :func:`_wct_null_rho`, so the variances of :math:`Z(m)` and
-    :math:`Z'(m)` follow, with no free constant:
-    :math:`\\frac12 \\mathrm{Re}\\sum_{ij} c_i c_j^* \\rho_{ij}
-    \\sqrt{E_0 R_i^2\\, E_0 R_j^2}`, :math:`c_i = a_f e^{-i 2\\pi f m t_i}`
-    (:math:`\\times 2\\pi f t_i` for :math:`Z'`). The magnitude weights are
-    :math:`R` itself: a weight that is a nonlinear function of :math:`R`
-    (as :math:`\\sqrt{R^2/(1-R^2)}` of the fit) correlates with the
-    alignment of neighbouring phases and inflates the variance (×1.5 on
-    noise). The maximum :math:`u` of
-    :math:`Z/\\sigma_Z` over :math:`m` is tested with the Rice formula,
-    :math:`p = Q(u) + \\frac{2\\,maxdtt}{2\\pi}\\sqrt{\\lambda_2}\\,e^{-u^2/2}`,
-    :math:`\\lambda_2 = \\sigma_{Z'}^2/\\sigma_Z^2` at the maximum."""
+    :param fits: ``(t, delay, coh, row, idx)`` per frequency fitted.
+    """
     import math
     if not fits:
         return np.nan
@@ -1156,25 +1030,15 @@ def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10, u=None):
 
 def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
                     coh=None, newton_iter=8, u=None):
-    """Slope of the delays *y* (s) against *t* at frequency *f*, fitted on the
-    phase circle: maximise :math:`J(m) = \\sum w^2 \\cos 2\\pi f (y - m t)`
-    over :math:`|m| \\le` *maxdtt*. A delay beyond half a period, wrapped by
-    the WCT, still fits, as long as the coherence holds (a delay of more
-    than 1–2 periods decorrelates the waveforms).
+    r"""Slope of the delays *y* against *t* at frequency *f* on the phase
+    circle: maximum of :math:`\sum w^2 \cos 2\pi f (y - m t)` over
+    ``|m| <= maxdtt`` (:ref:`methods_phasor`). The global maximum replaces
+    the one nearest *m_start* only if higher by *z_jump* noise sd. NaN at the
+    search edge or when the residual phases agree worse than *coh* says (an
+    alias). *u*: lags of the error residuals (default *t*).
 
-    Two candidates: the maximum nearest *m_start* (Newton from it; the
-    straight-line estimate) and the global one (grid, 8 steps per wrap, then
-    Newton). The global one is kept only if :math:`J` is higher by more than
-    *z_jump* noise standard deviations of the difference,
-    :math:`\\sqrt{\\sum w^4}` times *infl* (correlated samples): at low
-    coherence noise makes many maxima of similar height, the straight-line
-    one is the safe choice there. *z_jump* = 1 is empirical (synthetics and
-    one dataset). *u*: lags of the error residuals :math:`y - m u` (default
-    *t*). NaN when the maximum is within one grid step of
-    ±*maxdtt*, or when the mean cosine of the residual phases is below half
-    the mean :math:`\\sqrt{R^2}` of *coh* (an alias of a dv/v beyond
-    *maxdtt*).
-    Returns ``(slope, sandwich standard error)``."""
+    :returns: ``(slope, sandwich standard error)``.
+    """
     k2 = w ** 2
     om = 2 * np.pi * f
     tmax = np.max(np.abs(t))
@@ -1232,116 +1096,26 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
                     freqmax=2.0, sides="both", nt=0.25, fit="phasor", width=0.0,
                     kappa=None, lagmap=None, pmax=0.05, ns=0.6):
-    """Compute dv/v and associated errors from WCT results following
-    :footcite:t:`Mao2020`.
+    """dt/t and error per frequency from one WCT time step (:footcite:t:`Mao2020`):
+    fit of the delays against lag, with the phase-consistency test. Method,
+    weights, errors and tests: :mod:`msnoise.s09_compute_wct_dtt`,
+    :ref:`methods_phasor`, :doc:`/methods_errors`, :doc:`/methods_tests`.
 
-    For each frequency band, fits ``delta_t(t) = -(dv/v) * t`` through the
-    origin with log-amplitude (their eq. 3–4) and coherence weights, robustly
-    by default (see Weights below).
-
-
-    :param freqs: Frequency values from the WCT.
-    :param tvec: Time axis.
-    :param WXamp: Cross-wavelet amplitude array (freqs × taxis).
-    :param Wcoh: Wavelet coherence array (freqs × taxis).
-    :param delta_t: Time delay array (freqs × taxis).
-    :param lag_min: Start of the coda window (s); each frequency starts one
-        period later, so that its wavelet lies in the coda.
-    :param coda_cycles: Minimum length of the lag window, in periods of
-        each frequency.
-    :param width: Length of the lag window in seconds (at least
-        *coda_cycles* periods); 0: *coda_cycles* periods only.
-    :param kappa: Calibration of the reference (:func:`wct_kappa`),
-        ``(n_freqs, n_lags)``: the delays are fitted against the effective
-        lags :math:`t/\\kappa`. ``None``: the lags themselves.
-    :param lagmap: Effective lag of each sample (:func:`wct_lagmap`),
-        ``(n_freqs, n_lags)``, for the error (below). ``None``: the fitted
-        lags.
-    :param mincoh: Minimum coherence threshold.
-    :param maxdtt: Largest ``abs(dt/t)`` (fraction), as ``mwcs_dtt.dtt_maxdtt``
-        for MWCS: the search range of the phasor fit; for the straight-line
-        fits, points with a larger ``abs(dt / t)`` are left out; ``None``: no limit. Relative to
-        the lag, so early and late lags are judged alike for a given dv/v.
-    :param min_nonzero: Minimum fraction of valid (non-zero weight) samples required.
-    :param freqmin: Lower frequency bound for regression.
-    :param freqmax: Upper frequency bound for regression.
-    :param nt: Time smoothing of the WCT (``wavelet.wct_nt``), for the error.
-    :param fit: ``"auto"`` (default): ``"phasor"`` at the frequencies where a
-        delay within *maxdtt* can wrap (``maxdtt · t_max · f ≥ 0.5``),
-        ``"huber"`` elsewhere; ``"phasor"``: fit on the phase circle (below);
-        ``"huber"``: robust straight-line fit (Huber IRLS, sandwich error);
-        ``"ls"``: weighted least squares.
-    :param pmax: Largest p-value of the phase-consistency test (below) for
-        the time step to be kept; 0 or ``None``: no test.
-    :param ns: Scale smoothing of the WCT (``wavelet.wct_ns_octaves``), for
-        the number of independent frequencies of the test.
-
-    **Phase-consistency test.** A current trace decorrelated from the
-    reference (the medium changed beyond recognition, a broken station)
-    gives phases independent of the reference: every fit still returns a
-    dt/t, and its error is not much larger. The test asks whether the
-    phases of all the frequencies fitted agree with one dt/t within
-    ±*maxdtt* better than such phases would
-    (:func:`_wct_phase_pvalue`); if not (p > *pmax*), dt/t and its error
-    are NaN at every frequency. Coherence alone does not separate the two
-    cases (smoothed noise has a coherence of ~0.45). The null distribution
-    is derived from the wavelet and the smoothing (:func:`_wct_null_rho`),
-    with no fitted constant. Pure noise kept 3.5–7.0 % at *pmax* 0.05
-    (0.1–8 Hz, ns 0.3–1, nt 0.1–1, vpo 4–12, 10–60 s windows); a coda
-    independent of the reference with the same envelope, 3.5–5 % above
-    0.5 Hz and 8.6 % at 0.1–1 Hz; SNR ≥ 0.5 kept 100 %. Ridgecrest 2019, 1-day stacks: 94.6 % of the pre-event days
-    kept (all those where stretching gives a value), 95 % of the
-    decorrelated post-event days NaN (5-day: 99 %, 91 %).
-
-    **Phasor fit.** The WCT delay is a phase, :math:`\\delta t = \\phi / 2\\pi f`,
-    known modulo one period. A straight-line fit of :math:`\\delta t` against
-    lag fails once :math:`|dv/v|\\,t > 1/(2f)`: the delays wrap. The phasor fit
-    maximises :math:`\\sum_i w_i^2 \\cos 2\\pi f(\\delta t_i - m\\, t_i)` over
-    :math:`|m| \\le` *maxdtt*: the von Mises likelihood of the phases. Two
-    candidates: the maximum nearest the Huber fit of the unwrapped points
-    (Newton from it) and the global one (grid, 8 steps per wrap, then
-    Newton); the global one is kept only if it is higher by more than the
-    noise of the difference. *maxdtt* bounds the search instead of
-    rejecting points; a maximum on the bound, or residual phases that agree
-    much worse than the coherence says (an alias of a dv/v beyond *maxdtt*),
-    give NaN. Tested on synthetics (2–8 Hz, 60-period window: dv/v of 1 %
-    recovered at 0.98–1.00, straight-line fits ~0) and on real 1-day
-    stacks with a known dv/v added.
-    Error: sandwich (score scatter over curvature).
-
-    **Weights.** :math:`w = a \\sqrt{R^2/(1-R^2)}`: the log-amplitude weight
-    :math:`a` of :footcite:t:`Mao2020` (min-max normalised) times a coherence
-    weight (:math:`R^2` = ``Wcoh``, capped at 0.99), as the MWCS weights. At low
-    coherence the phase of a point is nearly uniform: a delay change moves
-    some points across :math:`\\pm\\pi`, so their mean response is ~0 and they
-    pull dv/v towards zero. Down-weighting them (coherence weight) and the
-    wrapped outliers (Huber) removes most of that bias on real 1-day stacks
-    with a known dv/v added.
-    :returns: Tuple of (dt/t, err, weighting_function).
-
-    **Error.** The regression error assumes independent samples; the WCT
-    delays are correlated over :math:`\\tau = 2.7\\sqrt{1 + 4 n_t}/f`
-    (the wavelet and the time smoothing). The :math:`n` samples fitted hold
-    :math:`N = n / (\\tau f_s)` independent ones (:math:`f_s` sampling rate):
-    the error is multiplied by :math:`\\sqrt{\\min(\\tau f_s,\\ n)\\,N/(N-1)}`
-    (:math:`N \\ge 1.5`; :math:`N/(N-1)`: the residuals of :math:`N`
-    independent samples underestimate their scatter).
-    The residuals are taken against *lagmap* (:func:`wct_lagmap`), not
-    :math:`t/\\kappa`: the difference, a misfit proportional to dv/v and
-    the same for every trace, is not scatter. It made the errors up to 1.5×
-    too large at 2–8 Hz for a dv/v of 0.1 % (2–5× at 1 %, high SNR).
-    Monte Carlo (0.1–1, 0.5–2, 2–8 Hz; SNR 1–10; dv/v 0.01–0.1 %; 30-s
-    window; phasor and Huber): rms of the errors / actual scatter
-    1.0–1.2 per frequency (1.8 at 0.1 Hz, SNR 1), 0.95–1.16 for the band
-    mean, 1.0–1.35 for the band median
-    (:func:`wct_independent_frequencies`). 2–8 Hz with a dv/v of 1 %
-    (delays above one period): 1.4 for the band median, the frequencies
-    decorrelate.
-
-    .. warning::
-
-        The first element returned is **dt/t**, not dv/v.  Callers must
-        negate it (``dv/v = -dt/t``), exactly as the ``mwcs_dtt`` path does.
+    :param WXamp, Wcoh, delta_t: ``(freqs, lags)`` amplitude, coherence, delay.
+    :param lag_min: start of the lag window (s); each frequency starts one
+        period later.
+    :param coda_cycles, width: lag window: at least *coda_cycles* periods,
+        *width* s (0: *coda_cycles* periods).
+    :param kappa: :func:`wct_kappa`, the delays are fitted against ``t/kappa``.
+    :param lagmap: :func:`wct_lagmap`, lags of the error residuals.
+    :param maxdtt: largest ``|dt/t|``: search range of the phasor fit,
+        rejection for the straight-line fits.
+    :param fit: ``"auto"`` (phasor where a delay in *maxdtt* can wrap, Huber
+        elsewhere), ``"phasor"``, ``"huber"`` or ``"ls"``.
+    :param pmax: largest p-value of the phase test; 0 or ``None``: no test.
+    :param nt, ns: time and scale smoothing of the WCT, for the errors and the test.
+    :returns: ``(dt/t, err, weights)`` per frequency: **dt/t**, not dv/v
+        (``dv/v = -dt/t``).
     """
 
     inx = np.where((freqs >= freqmin) & (freqs <= freqmax))
@@ -1526,23 +1300,10 @@ def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=2
 
 
 def preload_instrument_responses(session, return_format="dataframe"):
-    """
-    This function preloads all instrument responses from ``response_path``
-    and stores the seed ids, start and end dates, and paz for every channel
-    in a DataFrame. Any file readable by obspy's read_inventory will be processed.
+    """Read every inventory file of ``response_path`` (anything ObsPy reads).
 
-    :type session: :class:`sqlalchemy.orm.session.Session`
-    :param session: A :class:`~sqlalchemy.orm.session.Session` object, as
-        obtained by :func:`connect`
-
-    :type return_format: str
-    :param return_format: The format of the returned object, either
-        ``dataframe`` or ``inventory``.
-
-    :rtype: :class:`~pandas.DataFrame` or :class:`~obspy.core.inventory.inventory.Inventory`
-    :returns: A table containing all channels with the time of operation and
-        poles and zeros (DataFrame), or an obspy Inventory object.
-
+    :param return_format: ``"dataframe"`` (one row per channel: seed id,
+        dates, poles and zeros) or ``"inventory"``.
     """
     from obspy.core.inventory import Inventory
     from obspy import read_inventory, UTCDateTime
@@ -1618,21 +1379,8 @@ def preload_instrument_responses(session, return_format="dataframe"):
 
 
 def save_preprocessed_streams(stream, output_dir, step_name, goal_day):
-    """Write preprocessed traces to per-station files.
-
-    Output layout::
-
-        <output_dir>/<step_name>/_output/<goal_day>/<NET.STA.LOC>.mseed
-
-    One file per station (all channels for that station in the same file).
-    This is concurrency-safe: each station writes its own file with no
-    shared state between parallel workers.
-
-    :param stream: :class:`~obspy.core.stream.Stream` to write.
-    :param output_dir: Base output directory (``params.global_.output_folder``).
-    :param step_name: Workflow step name (e.g. ``"preprocess_1"``).
-    :param goal_day: Processing date string (``YYYY-MM-DD``).
-    :returns: List of written file paths (one per station).
+    """Write one file per station: ``<output_dir>/<step_name>/_output/<goal_day>/<NET.STA.LOC>.mseed``
+    (no shared file between workers). Returns the paths.
     """
     from obspy import Stream as _Stream
     day_dir = os.path.join(output_dir, step_name, "_output", goal_day)
@@ -1656,21 +1404,8 @@ def save_preprocessed_streams(stream, output_dir, step_name, goal_day):
 
 
 def get_preprocessed_stream(output_dir, step_name, goal_day, stations):
-    """Read per-station preprocessed files and return a merged Stream.
-
-    Counterpart to :func:`save_preprocessed_streams`.  Reads only the
-    station files needed for *stations* (a list of ``"NET.STA.LOC"``
-    strings) and returns them merged into a single
-    :class:`~obspy.core.stream.Stream`.
-
-    Missing station files are silently skipped (the cc worker checks
-    for empty streams downstream).
-
-    :param output_dir: Base output directory.
-    :param step_name: Workflow step name (e.g. ``"preprocess_1"``).
-    :param goal_day: Processing date string (``YYYY-MM-DD``).
-    :param stations: List of ``"NET.STA.LOC"`` strings to load.
-    :returns: :class:`~obspy.core.stream.Stream`.
+    """Read the files of :func:`save_preprocessed_streams` for *stations*
+    (``"NET.STA.LOC"``) into one Stream; missing stations are skipped.
     """
     from obspy import Stream as _Stream, read as _read
     day_dir = os.path.join(output_dir, step_name, "_output", goal_day)
@@ -1690,19 +1425,10 @@ def get_preprocessed_stream(output_dir, step_name, goal_day, stations):
 # ── PSD computation helpers ──────────────────────────────────────────────────
 
 def ppsd_max_period(ppsd_length, sampling_rate, smoothing_octaves):
-    """Longest period at which ObsPy's PPSD smoothing interval holds an FFT bin.
-
-    The PPSD (McNamara & Buland, 2004) averages 13 segments of
-    ``prev_pow_2(ppsd_length·fs/4)`` samples, i.e. a frequency resolution
-    :math:`\\delta f = 1/T_{seg}`. At period :math:`P` it averages the
-    frequencies in :math:`[2^{-w/2}, 2^{w/2}]/P` (:math:`w` = smoothing width,
-    octaves), an interval of width :math:`(2^{w/2} - 2^{-w/2})/P`. Above
-
-    .. math:: P_{max} = (2^{w/2} - 2^{-w/2})\\,T_{seg}
-
-    the interval may hold no bin: the PSD is NaN there ("Mean of empty slice").
-    With the defaults (3600 s, 1/8 octave) :math:`P_{max}` is ~70 s at 20 Hz,
-    ~57 s at 100 Hz.
+    r"""Longest period at which ObsPy's PPSD smoothing interval holds an FFT
+    bin: :math:`(2^{w/2} - 2^{-w/2})\,T_{seg}` (*w* = smoothing octaves,
+    :math:`T_{seg}` the segment length); beyond it the PSD is NaN. Defaults
+    (3600 s, 1/8 octave): ~70 s at 20 Hz.
     """
     from obspy.signal.util import prev_pow_2
     nfft = prev_pow_2(ppsd_length * sampling_rate / 4.0)
@@ -1796,26 +1522,9 @@ def psd_df_rms(d, freqs, output="VEL"):
 
 
 def _morlet_wavelet(M, s, w=5.0):
-    """Complex Morlet wavelet (L2-normalised) for use in :func:`tfpws_stack`.
-
-    The abscissa is the **sample offset** from the centre of the window, so
-    the wavelet has a centre frequency of ``w / (2*pi*s)`` cycles per sample
-    and a Gaussian envelope of standard deviation ``s`` samples — which is
-    what :func:`tfpws_stack`'s ``scales = w / (2*pi*f/fs)`` mapping assumes.
-
-    .. note::
-
-        This used to be ``x = np.linspace(-10, 10, M)``, i.e. a fixed
-        abscissa independent of *M* and *s*.  The sample spacing was then
-        ``20/(M-1) ~ 2/s``, making the actual centre frequency scale as
-        ``1/s**2`` and the envelope width as ``s**2/2``.  The scale set
-        requested by :func:`tfpws_stack` therefore analysed a completely
-        different frequency band from the one asked for.
-
-    :param M: Number of samples (odd).
-    :param s: Scale parameter in samples (controls dilation).
-    :param w: Central angular frequency (default 5.0).
-    :returns: Complex 1-D array of length *M*.
+    """L2-normalised complex Morlet for :func:`tfpws_stack`: abscissa in
+    samples, centre frequency ``w / (2*pi*s)`` cycles per sample, Gaussian
+    sd *s* samples. *M* samples (odd).
     """
     x = np.arange(M) - (M - 1) / 2.0        # sample offsets from the centre
     wav = np.exp(1j * w * x / s) * np.exp(-0.5 * (x / s) ** 2)
@@ -1823,75 +1532,18 @@ def _morlet_wavelet(M, s, w=5.0):
 
 
 def tfpws_stack(data, fs, freqmin, freqmax, power=2, nscales=20):
-    """Scale-averaged phase-weighted stack, after the time-frequency PWS of
-    :footcite:t:`Schimmel2007` and :footcite:t:`Schimmel2011`.
+    r"""Scale-averaged phase-weighted stack (``stack_method = tfpws``): the
+    phase coherence of a complex Morlet CWT (:math:`\omega_0 = 5`,
+    *nscales* frequencies log-spaced in [*freqmin*, *freqmax*]) averaged
+    over scales into one weight per lag, applied to the linear stack.
 
-    .. note::
+    An approximation of :footcite:t:`Schimmel2007`, which weights each
+    time-frequency cell: a coherent band cannot be kept while an incoherent
+    one at the same lags is suppressed. NaN rows must be removed first
+    (:func:`stack` does).
 
-       The published tf-PWS weights each time-frequency cell of the
-       S-transform of the linear stack and transforms back. Here the
-       phase coherence is averaged over scales into a single weight per
-       lag, applied to the time-domain linear stack: an approximation that
-       cannot keep a coherent band while suppressing an incoherent one at
-       the same lags.
-
-    Computes the CWT of every input trace with a complex Morlet wavelet at
-    *nscales* log-spaced scales, derives the instantaneous-phase coherence
-    :math:`c(a, t)` across traces at each (scale *a*, lag *t*) point,
-    averages over scales to produce a per-lag weight :math:`w(t)`, then
-    returns the linear mean multiplied by :math:`w(t)^{\\textit{power}}`.
-
-    The Morlet wavelet used here is the standard complex Morlet in the
-    convolution (not the FFT-based :class:`_Morlet` used by the WCT
-    pipeline):
-
-    .. math::
-
-        \\psi_{M,s}(t) =
-            \\frac{1}{\\pi^{1/4} \\sqrt{s}}\\,
-            e^{i\\omega_0 t/s}\\,
-            e^{-t^2/(2s^2)}, \\qquad \\omega_0 = 5
-
-    The scale–frequency relationship is :math:`f = \\omega_0 f_s / (2\\pi s)`,
-    so scales are chosen as
-    :math:`s_k = \\omega_0 / (2\\pi f_k / f_s)` for *nscales* frequencies
-    :math:`f_k` log-spaced in [*freqmin*, *freqmax*].
-
-    The weight is:
-
-    .. math::
-
-        w(t) = \\left[
-            \\frac{1}{A} \\sum_{k=1}^{A}
-            \\frac{1}{N} \\left|
-                \\sum_{j=1}^{N} e^{i\\,\\arg\\mathcal{W}_j(s_k, t)}
-            \\right|
-        \\right]^{\\textit{power}}
-
-    where :math:`\\mathcal{W}_j(s_k, t)` is the CWT coefficient of trace
-    *j* at scale *k* and lag *t*, and *A* = *nscales*.
-
-    .. note::
-
-        This function is called by :func:`stack` when
-        ``stack_method="tfpws"``.  Prefer that entry-point in production
-        code; call this function directly only when you need to tune
-        *nscales* or *power* without going through the full stack
-        dispatcher.
-
-    :param data: 2-D array of shape ``(N_traces, N_lags)``.  NaN rows
-        must be removed before calling (handled by :func:`stack`).
-    :param fs: Sampling rate of the CCF traces (Hz).
-    :param freqmin: Lower frequency bound for the CWT scale range (Hz).
-        Should match the parent filter's *freqmin*.
-    :param freqmax: Upper frequency bound for the CWT scale range (Hz).
-        Should match the parent filter's *freqmax*.
-    :param power: Exponent applied to the coherence weight (default 2).
-        Equivalent to the ``pws_power`` parameter in :func:`stack`.
-    :param nscales: Number of log-spaced CWT scales (default 20).
-    :returns: 1-D array of length ``N_lags``.
-
-    .. footcite:p:`Schimmel2007`
+    :param fs: sampling rate (Hz).
+    :param power: exponent of the weight (``pws_power``).
     """
     from scipy.signal import fftconvolve
 
@@ -1915,113 +1567,15 @@ def tfpws_stack(data, fs, freqmin, freqmax, power=2, nscales=20):
 def stack(data, stack_method="linear", pws_timegate=10.0, pws_power=2,
           goal_sampling_rate=20.0, freqmin=1.0, freqmax=10.0,
           tfpws_nscales=20):
-    """Stack an array of CCF traces into a single representative trace.
+    """Stack CCFs (rows of *data*): ``linear``, ``pws`` or ``tfpws``
+    (:footcite:t:`Schimmel1997`, :footcite:t:`Schimmel2007`; method:
+    :ref:`stacking_methods`).
 
-    Three methods are available, selected via *stack_method*:
-
-    **Linear stack** (``"linear"``)
-        The arithmetic mean across all input traces:
-
-        .. math::
-
-            s(t) = \\frac{1}{N} \\sum_{j=1}^{N} d_j(t)
-
-        Incoherent noise cancels as :math:`1/\\sqrt{N}`.  Fastest and most
-        transparent, but offers no protection against high-amplitude
-        transients (earthquakes, instrumental glitches) that survive
-        pre-processing.
-
-    **Phase-weighted stack** (``"pws"``)
-        Introduced by Schimmel & Paulssen (1997) :footcite:p:`Schimmel1997`.
-        Each sample is weighted by the instantaneous phase coherence
-        :math:`c(t)` of the analytic signal across all traces:
-
-        .. math::
-
-            c(t) = \\frac{1}{N} \\left|
-                \\sum_{j=1}^{N} e^{i\\,\\phi_j(t)}
-            \\right|, \\qquad c(t) \\in [0, 1]
-
-        where :math:`\\phi_j(t) = \\arg\\bigl(d_j(t) + i\\,\\mathcal{H}\\{d_j\\}(t)\\bigr)`
-        is the instantaneous phase of trace *j* obtained via the Hilbert
-        transform :math:`\\mathcal{H}`.  The coherence is smoothed with a
-        boxcar window of *pws_timegate* seconds before being raised to the
-        power *v* = *pws_power*:
-
-        .. math::
-
-            s(t) = \\frac{1}{N} \\sum_{j=1}^{N} d_j(t) \\cdot c(t)^v
-
-        High-amplitude incoherent transients have random phases across
-        traces, so :math:`c(t) \\approx 0` at those times; coherent
-        arrivals have :math:`c(t) \\approx 1` and are preserved.
-
-    **Time-frequency phase-weighted stack** (``"tfpws"``)
-        The TF extension of PWS by Schimmel & Gallart (2007)
-        :footcite:p:`Schimmel2007`.  Phase coherence is computed in the
-        time-frequency domain via a continuous wavelet transform (CWT)
-        with a complex Morlet wavelet, giving a coherence map
-        :math:`c(a, t)` that is both scale- and time-dependent.
-        Averaging over the *nscales* log-spaced scales spanning
-        [*freqmin*, *freqmax*] Hz yields a single per-lag weight:
-
-        .. math::
-
-            W_j(a, t) = \\mathcal{W}\\{d_j\\}(a, t)
-
-        .. math::
-
-            c(a, t) = \\frac{1}{N} \\left|
-                \\sum_{j=1}^{N} e^{i\\,\\arg W_j(a,t)}
-            \\right|
-
-        .. math::
-
-            w(t) = \\left[
-                \\frac{1}{A} \\sum_{a} c(a, t)
-            \\right]^v, \\qquad
-            s(t) = \\frac{1}{N} \\sum_{j=1}^{N} d_j(t) \\cdot w(t)
-
-        where :math:`A` is the number of scales.  Because coherence is
-        evaluated independently at each scale, tf-PWS is more sensitive
-        to narrow-band coherent arrivals than time-domain PWS.  It is
-        particularly effective for noise autocorrelations where body-wave
-        reflections occupy a limited frequency band
-        (Romero & Schimmel 2018 :footcite:p:`Romero2018`).
-
-        .. note::
-
-            Memory scales as :math:`O(N \\times A \\times T)` complex128.
-            For long CCFs or large archives consider reducing *nscales*
-            (default 20) or chunking pairs outside this function.
-
-    
-
-    :type data: :class:`numpy.ndarray`
-    :param data: 2-D array of shape ``(N_traces, N_lags)``, each row one CCF.
-    :type stack_method: str
-    :param stack_method: ``"linear"``, ``"pws"``, or ``"tfpws"``.
-    :type pws_timegate: float
-    :param pws_timegate: Boxcar smoothing window for the PWS coherence
-        estimate, in seconds (``"pws"`` only).  Default 10 s.
-    :type pws_power: float
-    :param pws_power: Exponent *v* applied to the coherence weight.
-        Larger values increase selectivity.  Shared by ``"pws"`` and
-        ``"tfpws"``.  Default 2.
-    :type goal_sampling_rate: float
-    :param goal_sampling_rate: Sampling rate of the CCF array (Hz).
-    :type freqmin: float
-    :param freqmin: Lower frequency bound (Hz) for the CWT scale range
-        — ``"tfpws"`` only.  Should match the parent filter's *freqmin*.
-    :type freqmax: float
-    :param freqmax: Upper frequency bound (Hz) for the CWT scale range
-        — ``"tfpws"`` only.  Should match the parent filter's *freqmax*.
-    :type tfpws_nscales: int
-    :param tfpws_nscales: Number of log-spaced CWT scales between
-        *freqmin* and *freqmax* — ``"tfpws"`` only.  Default 20.
-    :rtype: :class:`numpy.ndarray`
-    :return: 1-D stacked CCF of length ``N_lags``, or ``[]`` if no valid
-        (non-NaN) traces are present.
+    :param pws_timegate: smoothing of the PWS coherence (s), ``pws`` only.
+    :param pws_power: exponent of the coherence weight (``pws``, ``tfpws``).
+    :param goal_sampling_rate: sampling rate of *data* (Hz).
+    :param freqmin, freqmax, tfpws_nscales: CWT scales, ``tfpws`` only.
+    :returns: 1-D stack, or ``[]`` if every row is NaN.
     """
     if len(data) == 0:
         logger.debug("No data to stack.")
@@ -2163,36 +1717,21 @@ def wiener2d(im, size, noise=None):
 
 def wiener_filt(data, M, N, gap_threshold=None, mode="scipy", row_spacing=None,
                 segment_by_time=False):
-    """Apply a 2-D Wiener filter to the CCF dataset, segment by segment.
+    """2-D Wiener filter of the (time × lag) CCFs (:footcite:t:`Hadziioannou2011`),
+    block by block: rows on both sides of a gap (missing, all-NaN or
+    partly NaN row) are never mixed; such rows are left as they are.
 
-    Denoising of the (time × lag) CCF matrix with an adaptive 2-D Wiener
-    filter (local adaptive Wiener, as ``scipy.signal.wiener``), following
-    :footcite:t:`Hadziioannou2011`; related, not implemented: the SVD-based
-    Wiener filter of :footcite:t:`Moreau2017`.
-
-    Each contiguous block of complete rows is filtered on its own, so CCFs
-    on both sides of a gap are never mixed. A gap is a missing time row
-    (absent, or all NaN) or a row with any NaN value. Such rows are left as
-    they are: NaN rows stay NaN, a partly NaN row is not filtered (a NaN
-    inside the box would turn the whole block NaN).
-
-    :param data: xarray Dataset containing a ``CCF`` variable (times × taxis).
-    :param M: Wiener filter window size along the time axis.
-    :param N: Wiener filter window size along the lag axis.
-    :param gap_threshold: Shortest missing span that splits two blocks.
-        With *row_spacing* (``"adaptive"`` mode or *segment_by_time*) a
-        duration; ``None`` (default) is half of *row_spacing*, i.e. one
-        missing row is enough. Without *row_spacing* (legacy index mode) a
-        number of rows passed to :func:`find_segments`; ``None`` is 1.
-    :param mode: ``"scipy"`` (default, original filter kernel) or
-        ``"adaptive"`` for the centred/reflect-padded :func:`wiener2d`
-        (requires *row_spacing*).
-    :param row_spacing: nominal spacing of the time rows (the CC step);
-        used in ``"adaptive"`` mode and with *segment_by_time*.
-    :param segment_by_time: in ``"scipy"`` mode, split blocks on the
-        timestamps (:func:`find_segments_times`) instead of on the row
-        index; needed when missing windows are absent rather than NaN.
-    :returns: Copy of *data* with the filtered ``CCF`` variable.
+    :param data: Dataset with a ``CCF`` variable (times × taxis).
+    :param M, N: window along time and lag.
+    :param gap_threshold: shortest missing span that splits blocks (a
+        duration with *row_spacing*; default half of it). Without
+        *row_spacing*: a number of rows (default 1).
+    :param mode: ``"scipy"`` (``scipy.signal.wiener``) or ``"adaptive"``
+        (:func:`wiener2d`, needs *row_spacing*).
+    :param row_spacing: nominal spacing of the rows (the CC step).
+    :param segment_by_time: ``"scipy"`` mode: split on timestamps
+        (:func:`find_segments_times`), for absent rather than NaN rows.
+    :returns: copy of *data*, ``CCF`` filtered.
     """
     from scipy.signal import wiener as _wiener
     import xarray as xr
@@ -2313,27 +1852,14 @@ def rolling_stack(arr: "np.ndarray", window: int,
                   min_periods: int = 1,
                   rows=None,
                   **stack_kwargs) -> "np.ndarray":
-    """Rolling stack along axis 0 using the requested stacking method.
+    """Rolling stack over axis 0 (time): ``linear`` by a NaN-aware running
+    mean, ``pws``/``tfpws`` window by window (:func:`stack`).
 
-    Dispatches to the appropriate implementation:
-
-    * ``"linear"``:  :func:`rolling_mean_nan` — O(N), constant in window size.
-    * ``"pws"`` / ``"tfpws"``:  sliding-window loop calling :func:`stack`
-      — inherently O(N × W) because phase coherence is non-linear, but
-      avoids xarray overhead and skips all-NaN windows early.
-
-    :param arr:          2-D float32 array ``(T, F)`` — time × taxis.
-    :param window:       Rolling window size in time steps.
-    :param stack_method: ``"linear"``, ``"pws"``, or ``"tfpws"``.
-    :param min_periods:  Minimum valid (non-NaN) traces required; positions
-                         with fewer yield NaN.
-    :param rows:         For ``pws``/``tfpws``: compute only these rows (the
-                         ones kept by the sampling every ``mov_sample``);
-                         the others are NaN. With 30-min windows and a
-                         daily step this divides the cost by 48.
-    :param stack_kwargs: Extra keyword arguments forwarded to :func:`stack`
-                         (``pws_timegate``, ``pws_power``, ``freqmin``, …).
-    :returns:            Array of same shape and dtype as *arr*.
+    :param window: rows per stack.
+    :param min_periods: fewer valid rows give NaN.
+    :param rows: ``pws``/``tfpws``: compute only these rows (the ones the
+        ``mov_sample`` keeps), the others are NaN.
+    :param stack_kwargs: passed to :func:`stack`.
     """
     import numpy as np
 
