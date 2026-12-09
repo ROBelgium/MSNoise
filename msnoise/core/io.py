@@ -894,7 +894,7 @@ def _dvv_column_spec(parent_category: str, pair_type: str, params) -> tuple:
         pt = pair_type if pair_type in ("CC", "SC", "AC") else "CC"
         pt_lower = pt.lower()
         dv_col  = getattr(params.category_layer, f"dvv_{pt_lower}_value",  "m" if pt == "CC" else "m0")
-        err_col = getattr(params.category_layer, f"dvv_{pt_lower}_error", "em" if pt == "CC" else "em0")
+        err_col = "e" + dv_col  # em for m, em0 for m0
         return dv_col, err_col, "mcoh"
     elif parent_category == "stretching":
         return "Delta", "Error", "Coeff"

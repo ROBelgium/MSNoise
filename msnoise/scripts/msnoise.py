@@ -2369,23 +2369,8 @@ def plot():
 
 
 # Shared plot options — reused across all plot commands
-def _no_show_cb(ctx, param, value):
-    if value:
-        ctx.meta["msnoise_no_show"] = True
-
-
-def _show_cb(ctx, param, value):
-    return False if ctx.meta.get("msnoise_no_show") else value
-
-
-def show_option(f):
-    """``-s/--show BOOL`` (as before) plus ``--no-show``, the spelling used by
-    the qc plots."""
-    f = click.option('-s', '--show', default=True, type=bool, callback=_show_cb,
-                     help='Show figure interactively? (or --no-show)')(f)
-    return click.option('--no-show', is_flag=True, is_eager=True,
-                        expose_value=False, callback=_no_show_cb,
-                        help='Do not open a window (same as -s False).')(f)
+show_option = click.option('--show/--no-show', default=True, show_default=True,
+                           help='Open the figure in a window.')
 outfile_option = click.option('-o', '--outfile', default=None, type=str,
                                help='Output filename (?=auto). Supports any matplotlib format, '
                                     'e.g. ?.pdf for PDF with automatic naming.')
@@ -3043,8 +3028,7 @@ def qc_compute_psd(ctx, chunk_size):
 @click.option('--period-lim', default=None,
               help='Period range MIN:MAX in seconds (default: the data range)')
 @click.option('-o', '--outfile', default=None, help='Save the figure to this file')
-@click.option('--show/--no-show', default=True, show_default=True,
-              help='Open the figure in a window.')
+@show_option
 @click.pass_context
 def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
     """Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN)
@@ -3107,12 +3091,11 @@ def qc_compute_rms(ctx):
                    'Default: mean')
 @click.option('--outfile', '-o', default=None,
               help='File name of the figure; with -t all, the plot type is appended to each.')
-@click.option('--no-show', is_flag=True, default=False,
-              help='Do not call plt.show() (useful in non-interactive environments)')
+@show_option
 @click.pass_context
 def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, unit,
                     timezone, day_start, day_end, split_date, annotate,
-                    resample_freq, agg_func, outfile, no_show):
+                    resample_freq, agg_func, outfile, show):
     """Plot PSD-RMS results: time-series, clock plots, hour-maps, grid-maps.
 
     SEED_ID can be zero or more SEED identifiers (NET.STA.LOC.CHAN).  When
@@ -3132,7 +3115,7 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
         msnoise qc plot_psd_rms BE.UCC..HHZ -R 15min -A max
     """
     import matplotlib
-    if no_show:
+    if not show:
         matplotlib.use('Agg')
     from ..plots.psd_rms import main as plot_main
 
@@ -3159,7 +3142,7 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
         split_date=split_date,
         annotations=annotations or None,
         outfile=outfile,
-        show=not no_show,
+        show=show,
         loglevel=loglevel,
     )
 
@@ -3262,93 +3245,27 @@ def utils_jupyter():
 
 
 @utils.command(name="export-params")
-@click.option('-l', '--lineage', default=None, type=str,
-              help='Lineage string e.g. "preprocess_1/cc_1/filter_1/stack_1/mwcs_1/mwcs_dtt_1"')
-@preprocessid_option
-@ccid_option
-@filterid_option
-@stackid_option
-@click.option('-rs', '--refstackid', default=None, type=int,
-              help='REF Stack step ID (optional)')
-@click.option('-w', '--mwcsid', default=None, type=int,
-              help='MWCS step ID (optional)')
-@click.option('-wi', '--mwcsdttid', default=None, type=int,
-              help='MWCS-DTT step ID (optional)')
-@click.option('-S', '--stretchingid', default=None, type=int,
-              help='Stretching step ID (optional)')
-@click.option('-sd', '--stretchingdvvid', default=None, type=int,
-              help='Stretching-DVV step ID (optional)')
-@click.option('-W', '--wctid', default=None, type=int,
-              help='WCT step ID (optional)')
-@click.option('-wd', '--wctdttid', default=None, type=int,
-              help='WCT-DTT step ID (optional)')
-@click.option('-wdv', '--waveletdvvid', default=None, type=int,
-              help='Wavelet-DVV step ID (optional)')
+@click.option('-l', '--lineage', required=True, type=str,
+              help='Lineage, e.g. "preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1"')
 @click.option('-o', '--output', default=None, type=str,
               help='Output YAML path (default: params_<lineage>.yaml in current dir)')
 @click.pass_context
-def utils_export_params(ctx, lineage, preprocessid, ccid, filterid, stackid,
-                        refstackid, mwcsid, mwcsdttid,
-                        stretchingid, stretchingdvvid,
-                        wctid, wctdttid, waveletdvvid, output):
+def utils_export_params(ctx, lineage, output):
     """Export the full layered parameter chain for a lineage to YAML.
 
-    Either supply --lineage as a slash-separated string, or build it from
-    individual step IDs.  The resulting YAML contains one block per
-    config category in lineage order — no key collisions, fully
-    self-describing for reproducibility.
+    One block per config category in lineage order.
 
-    Examples::
+    Example::
 
-        msnoise utils export-params --lineage preprocess_1/cc_1/filter_1/stack_1
-        msnoise utils export-params -p 1 -cc 1 -f 1 -m 1 -w 1 -wi 1
-        msnoise utils export-params -p 1 -cc 1 -f 1 -m 1 -S 1 -sd 1
-        msnoise utils export-params -p 1 -cc 1 -f 1 -m 1 -W 1 -wd 1 -wdv 1
+        msnoise utils export-params -l preprocess_1/cc_1/filter_1/stack_1
     """
-    from ..core.config import get_params
+    from ..core.config import get_params, get_merged_params_for_lineage
     from ..core.db import connect
     from ..core.workflow import lineage_str_to_steps
-    from ..core.config import get_merged_params_for_lineage
 
     db = connect()
     orig_params = get_params(db)
-
-    if lineage:
-        lin_str = lineage
-    else:
-        # Build from integer IDs.
-        # Lineage convention (A1): mwcs jobs encode both parents as
-        # …/stack_N/refstack_M/mwcs_1.  A standalone refstack export
-        # (no downstream dvv step) uses …/filter_N/refstack_M instead.
-        _has_dvv = any([mwcsid, mwcsdttid, stretchingid, stretchingdvvid, wctid, wctdttid, waveletdvvid])
-        parts = [f"preprocess_{preprocessid}", f"cc_{ccid}", f"filter_{filterid}"]
-        if _has_dvv:
-            # Full dvv lineage: stack and refstack both encoded
-            parts.append(f"stack_{stackid}")
-            if refstackid:
-                parts.append(f"refstack_{refstackid}")
-        else:
-            # Stack-only or refstack-only export
-            parts.append(f"stack_{stackid}")
-            if refstackid:
-                # Standalone refstack: hangs directly off filter, not stack
-                # Replace stack with filter-rooted refstack path
-                parts = parts[:-1] + [f"refstack_{refstackid}"]
-        if mwcsid:
-            parts.append(f"mwcs_{mwcsid}")
-        if mwcsdttid:
-            parts.append(f"mwcs_dtt_{mwcsdttid}")
-        if stretchingid:
-            parts.append(f"stretching_{stretchingid}")
-        if stretchingdvvid:
-            parts.append(f"stretching_dvv_{stretchingdvvid}")
-        if wctid:
-            parts.append(f"wavelet_{wctid}")
-        if wctdttid:
-            parts.append(f"wavelet_dtt_{wctdttid}")
-        if waveletdvvid:
-            parts.append(f"wavelet_dtt_dvv_{waveletdvvid}")
-        lin_str = "/".join(parts)
+    lin_str = lineage
 
     steps = lineage_str_to_steps(db, lin_str, sep="/", strict=False)
     _, lineage_names, params = get_merged_params_for_lineage(db, orig_params, {}, steps)
@@ -3361,21 +3278,8 @@ def utils_export_params(ctx, lineage, preprocessid, ccid, filterid, stackid,
 
 
 @utils.command(name="export-dvv")
-@click.option("-l", "--lineage", default=None, type=str,
-              help="Slash-separated lineage string ending at a DVV step")
-@click.option("-p",   "--preprocessid",    default=1,    type=int, help="preprocess_N set number.")
-@click.option("-cc",  "--ccid",            default=1,    type=int, help="cc_N set number.")
-@click.option("-f",   "--filterid",        default=1,    type=int, help="filter_N set number.")
-@click.option("-s",   "--stackid",         default=1,    type=int, help="stack_N set number.")
-@click.option("-r",   "--refstackid",      default=1,    type=int, help="refstack_N set number.")
-@click.option("-m",   "--mwcsid",          default=None, type=int, help="mwcs_N (MWCS branch).")
-@click.option("-md",  "--mwcsdttid",       default=None, type=int, help="mwcs_dtt_N.")
-@click.option("-mdd", "--mwcsdvvid",       default=None, type=int, help="mwcs_dtt_dvv_N.")
-@click.option("-S",   "--stretchingid",    default=None, type=int, help="stretching_N (stretching branch).")
-@click.option("-sd",  "--stretchingdvvid", default=None, type=int, help="stretching_dvv_N.")
-@click.option("-W",   "--wctid",           default=None, type=int, help="wavelet_N (wavelet branch).")
-@click.option("-wd",  "--wctdttid",        default=None, type=int, help="wavelet_dtt_N.")
-@click.option("-wdv", "--waveletdvvid",    default=None, type=int, help="wavelet_dtt_dvv_N.")
+@click.option("-l", "--lineage", required=True, type=str,
+              help="Lineage ending at a dv/v step")
 @click.option("--pair-type",  default="CC", show_default=True,
               help="CC (between stations), SC, AC or ALL.")
 @click.option("--components", default=None, type=str,
@@ -3385,69 +3289,28 @@ def utils_export_params(ctx, lineage, preprocessid, ccid, filterid, stackid,
 @click.option("-o", "--output", default=".", type=str, show_default=True,
               help="Output directory (or full .nc path for a single export)")
 @click.pass_context
-def utils_export_dvv(ctx, lineage, preprocessid, ccid, filterid, stackid,
-                     refstackid, mwcsid, mwcsdttid, mwcsdvvid,
-                     stretchingid, stretchingdvvid, wctid, wctdttid,
-                     waveletdvvid, pair_type, components, mov_stack, output):
+def utils_export_dvv(ctx, lineage, pair_type, components, mov_stack, output):
     """Export dv/v time series as NetCDF with embedded parameter provenance.
 
-    Each output file contains dv/v statistics (mean, std, median, n_pairs,
-    weighted/trimmed variants) on a ``times`` dimension, with the complete
-    processing parameter chain embedded as a global YAML attribute for full
-    reproducibility.
-
-    Either supply --lineage as a slash-separated string ending at a DVV step,
-    or build it from individual step IDs.
+    Each file holds the dv/v statistics (mean, std, median, n_pairs,
+    weighted/trimmed variants) on a ``times`` dimension, with the parameter
+    chain as a global YAML attribute (``msnoise_params``).
 
     Examples::
 
-        # MWCS dv/v, all components and mov_stacks, output to current directory
-        # (here -s is the stack set and -m the MWCS set)
-        msnoise utils export-dvv -p 1 -cc 1 -f 1 -s 1 -r 1 -m 1 -md 1 -mdd 1
+        msnoise utils export-dvv \\
+            -l preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1/mwcs_dtt_dvv_1
 
-        # Stretching dv/v, ZZ only, custom output directory
-        msnoise utils export-dvv -p 1 -cc 1 -f 1 -s 1 -r 1 -S 1 -sd 1 \
+        msnoise utils export-dvv \\
+            -l preprocess_1/cc_1/filter_1/stack_1/refstack_1/stretching_1/stretching_dvv_1 \\
             --components ZZ --output /data/release/
-
-        # Using a lineage string
-        msnoise utils export-dvv \
-            --lineage preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1/mwcs_dtt_dvv_1
-
-        # Reload the result in Python
-        # >>> import xarray as xr, yaml
-        # >>> ds = xr.open_dataset("dvv_CC_ZZ__pre1-...nc")
-        # >>> params = yaml.safe_load(ds.attrs["msnoise_params"])
-        # >>> print(params["mwcs"]["mwcs_wlen"])
     """
     from ..core.db import connect
     from ..core.workflow import lineage_str_to_steps
     from ..results import MSNoiseResult
 
     db = connect()
-
-    if lineage:
-        lin_str = lineage
-    else:
-        parts = [f"preprocess_{preprocessid}", f"cc_{ccid}",
-                 f"filter_{filterid}", f"stack_{stackid}",
-                 f"refstack_{refstackid}"]
-        if mwcsid:
-            parts.append(f"mwcs_{mwcsid}")
-        if mwcsdttid:
-            parts.append(f"mwcs_dtt_{mwcsdttid}")
-        if mwcsdvvid:
-            parts.append(f"mwcs_dtt_dvv_{mwcsdvvid}")
-        if stretchingid:
-            parts.append(f"stretching_{stretchingid}")
-        if stretchingdvvid:
-            parts.append(f"stretching_dvv_{stretchingdvvid}")
-        if wctid:
-            parts.append(f"wavelet_{wctid}")
-        if wctdttid:
-            parts.append(f"wavelet_dtt_{wctdttid}")
-        if waveletdvvid:
-            parts.append(f"wavelet_dtt_dvv_{waveletdvvid}")
-        lin_str = "/".join(parts)
+    lin_str = lineage
 
     steps      = lineage_str_to_steps(db, lin_str, sep="/", strict=False)
     step_names = [s.step_name for s in steps]
@@ -3460,8 +3323,8 @@ def utils_export_dvv(ctx, lineage, preprocessid, ccid, filterid, stackid,
                         .filter(WorkflowStep.category.like("%_dvv"),
                                 Job.flag == "D")})
         raise click.ClickException(
-            f"'{lin_str}' does not end at a dv/v step (add -m/-md/-mdd, -S/-sd "
-            f"or -W/-wd/-wdv, or use --lineage). Computed dv/v lineages:\n  "
+            f"'{lin_str}' does not end at a dv/v step. Computed dv/v "
+            f"lineages:\n  "
             + ("\n  ".join(avail) or "none"))
     result     = MSNoiseResult(db, step_names)
 

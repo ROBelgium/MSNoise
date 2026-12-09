@@ -703,22 +703,6 @@ def _rule_reference(p, names, ctx):
     return out
 
 
-def _rule_dvv_columns(p, names, ctx):
-    lay = _layer(p, "mwcs_dtt_dvv")
-    if lay is None:
-        return []
-    out = []
-    for t in ("cc", "sc", "ac"):
-        v, e = str(_s(lay, f"dvv_{t}_value")), str(_s(lay, f"dvv_{t}_error"))
-        if v and e and e != "e" + v:
-            out.append(Issue("warning", "mwcs_dtt_dvv.columns",
-                             f"dvv_{t}_value={v} with dvv_{t}_error={e}: the error "
-                             f"belongs to another fit.", f"Use dvv_{t}_error=e{v}.",
-                             (_step_of(names, "mwcs_dtt_dvv"),),
-                             (f"mwcs_dtt_dvv.dvv_{t}_value", f"mwcs_dtt_dvv.dvv_{t}_error")))
-    return out
-
-
 def _rule_dvv_reconstruct(p, names, ctx):
     """Rolling reference: the dv/v aggregation must reconstruct the series."""
     r = _layer(p, "refstack")
@@ -1108,7 +1092,6 @@ LINEAGE_RULES = [
     ("mwcs", _rule_reference),
     ("stretching", _rule_reference),
     ("wavelet", _rule_reference),
-    ("mwcs_dtt_dvv", _rule_dvv_columns),
     ("mwcs_dtt_dvv", _rule_dvv_reconstruct), ("stretching_dvv", _rule_dvv_reconstruct),
     ("wavelet_dtt_dvv", _rule_dvv_reconstruct),
 ]
