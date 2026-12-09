@@ -56,32 +56,12 @@ def _build_tables(prefix=None):
 
 
     class Config(PrefixerBase):
-        """
-        Unified configuration parameter storage for both global and workflow-specific settings.
-        
-        This class replaces the old separate Config and ConfigSets tables, providing
-        a unified approach to configuration management.
-        
-        :type ref: int
-        :param ref: The configuration parameter ID in the database
-        :type name: str
-        :param name: The parameter name (e.g., 'maxlag', 'dtt_minlag')
-        :type category: str
-        :param category: The parameter category ('global', 'mwcs', 'mwcs_dtt', 'stretching', etc.)
-        :type set_number: int
-        :param set_number: Configuration set number (NULL for global, number for workflow sets)
-        :type value: str
-        :param value: The parameter value as string
-        :type param_type: str
-        :param param_type: The parameter type ('str', 'int', 'float', 'bool')
-        :type default_value: str
-        :param default_value: The default value for this parameter
-        :type description: str
-        :param description: Description of the parameter
-        :type units: str
-        :param units: Units of measurement for the parameter
-        :type possible_values: str
-        :param possible_values: slash-separated list of possible values
+        """One configuration parameter of a set (``category``, ``set_number``;
+        global: set 1).
+
+        Columns: ``name``, ``value`` and ``default_value`` (strings), ``param_type``
+        (``str``, ``int``, ``float``, ``bool``, ``eval``…), ``description``,
+        ``units``, ``possible_values`` (slash-separated).
         """
         
         __incomplete_tablename__ = "config"
@@ -157,26 +137,12 @@ def _build_tables(prefix=None):
 
 
     class Job(PrefixerBase):
-        """
-        Enhanced Job Object with workflow support
+        """One unit of work: a step (``step_id``; ``jobtype`` = its step name) for a
+        ``day`` (``YYYY-MM-DD``), a ``pair`` (``NET.STA.LOC:NET.STA.LOC``, or a
+        station) and a lineage (``lineage_id``).
 
-        Workflow-aware job record linking a station-pair day to a WorkflowStep.
-        Jobs are now linked to specific workflow steps and their associated config sets.
-
-        :type ref: int
-        :param ref: The Job ID in the database
-        :type day: str
-        :param day: The day in YYYY-MM-DD format
-        :type pair: str
-        :param pair: the name of the pair (STATION1:STATION2)
-        :type flag: str
-        :param flag: Status of the Job: "T"odo, "I"n Progress, "D"one.
-        :type step_id: int
-        :param step_id: Foreign key to WorkflowStep table
-        :type jobtype: str
-        :param jobtype: Job type string (= step_name, used as join key to WorkflowStep)
-        :type priority: int
-        :param priority: Job priority (higher number = higher priority)
+        ``flag``: ``T`` (to do), ``I`` (in progress), ``D`` (done), ``F`` (failed);
+        ``priority``: higher first; ``lastmod``: last change.
         """
         __incomplete_tablename__ = "jobs"
 
@@ -295,26 +261,12 @@ def _build_tables(prefix=None):
 
 
     class DataSource(PrefixerBase):
-        """
-        DataSource Object — defines where raw waveform data comes from.
+        """Where raw waveforms come from: ``uri`` is a local path (or
+        ``sds:///path``), ``fdsn://http://...`` or ``eida://http://...``.
 
-        :type ref: int
-        :param ref: Primary key
-        :type name: str
-        :param name: Human label e.g. "local", "IRIS", "GEOFON", "EIDA"
-        :type uri: str
-        :param uri: Data location. Schemes:
-            - bare path or ``sds:///path`` → local SDS archive
-            - ``fdsn://http://...``         → FDSN web service
-            - ``eida://http://...``         → EIDA routing client
-        :type data_structure: str
-        :param data_structure: SDS sub-path format for local/SDS sources
-            (e.g. "SDS", "BUD"). Ignored for FDSN/EIDA.
-        :type auth_env: str
-        :param auth_env: Environment variable prefix for credentials.
-            Worker looks up ``{auth_env}_FDSN_USER``,
-            ``{auth_env}_FDSN_PASSWORD``, ``{auth_env}_FDSN_TOKEN``.
-            Default "MSNOISE".
+        ``data_structure``: SDS sub-path format of a local source (ignored for
+        FDSN/EIDA); ``auth_env``: prefix of the credential variables
+        (``{auth_env}_FDSN_USER``, ``_PASSWORD``, ``_TOKEN``; default ``MSNOISE``).
         """
         __incomplete_tablename__ = "data_sources"
 
@@ -358,26 +310,9 @@ def _build_tables(prefix=None):
 
 
     class Station(PrefixerBase):
-        """
-        Station Object
-
-        :type ref: int
-        :param ref: The Station ID in the database
-        :type net: str
-        :param net: The network code of the Station
-        :type sta: str
-        :param sta: The station code
-        :type X: float
-        :param X: The X coordinate of the station
-        :type Y: float
-        :param Y: The Y coordinate of the station
-        :type altitude: float
-        :param altitude: The altitude of the station
-        :type coordinates: str
-        :param coordinates: The coordinates system. "DEG" is WGS84 latitude/
-            longitude in degrees. "UTM" is expressed in meters.
-        :type used: bool
-        :param used: Whether this station must be used in the computations.
+        """A station: ``net``, ``sta``, coordinates ``X``, ``Y``, ``altitude`` in the
+        system ``coordinates`` (``DEG``: WGS84 degrees; ``UTM``: metres), ``used``
+        in the computations, and its data source (``data_source_id``).
         """
         __incomplete_tablename__ = "stations"
         
@@ -433,33 +368,11 @@ def _build_tables(prefix=None):
 
 
     class DataAvailability(PrefixerBase):
-        """
-        DataAvailability Object
+        """One waveform file found by ``scan-archive``: ``net``, ``sta``, ``loc``,
+        ``chan``, ``path`` and ``file``, ``starttime``, ``endtime``,
+        ``data_duration`` and ``gaps_duration`` (s), ``samplerate`` (Hz).
 
-        :type ref: int
-        :param ref: The Station ID in the database
-        :type net: str
-        :param net: The network code of the Station
-        :type sta: str
-        :param sta: The station code
-        :type chan: str
-        :param chan: The component (channel)
-        :type path: str
-        :param path: The full path to the folder containing the file
-        :type file: str
-        :param file: The name of the file
-        :type starttime: datetime
-        :param starttime: Start time of the file
-        :type endtime: datetime
-        :param endtime: End time of the file
-        :type data_duration: float
-        :param data_duation: Cumulative duration of available data in the file
-        :type gaps_duration: float
-        :param gaps_duration: Cumulative duration of gaps in the file
-        :type samplerate: float
-        :param samplerate: Sample rate of the data in the file (in Hz)
-        :type flag: str
-        :param flag: The status of the entry: "N"ew, "M"odified or "A"rchive
+        ``flag``: ``N`` (new), ``M`` (modified) or ``A`` (archived: jobs made).
         """
         __incomplete_tablename__ = "data_availability"
         

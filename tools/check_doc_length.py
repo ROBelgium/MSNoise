@@ -1,7 +1,8 @@
 """Warn about docstrings longer than MAX lines (CI job "lint", warnings only).
 
 Exempt: the module and ``main()`` docstrings of the workflow steps
-(``s??_*.py``: the user documentation of each step), ``msnoise/guide``
+(``s??_*.py``: the user documentation of each step) and the module
+docstrings of the plots (the page of each plot), ``msnoise/guide``
 (documentation pages) and the CLI (``--help`` text).
 """
 import ast
@@ -18,6 +19,7 @@ def offenders():
         if {"guide", "test", "scripts"} & set(rel.parts):
             continue
         step = path.name[:1] == "s" and path.name[1:3].isdigit()
+        plot = rel.parts[1] == "plots" and path.name != "__init__.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))
         nodes = [tree] + [n for n in ast.walk(tree) if isinstance(
             n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
@@ -26,7 +28,7 @@ def offenders():
             if not doc:
                 continue
             name = getattr(node, "name", "<module>")
-            if step and name in ("<module>", "main"):
+            if (step and name in ("<module>", "main")) or (plot and name == "<module>"):
                 continue
             n = doc.count("\n") + 1
             if n > MAX:

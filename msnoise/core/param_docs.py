@@ -1,23 +1,14 @@
-"""Parameter documentation, read from the ``config_<category>.csv`` files.
+"""Parameter documentation from the ``config_<category>.csv`` files, for the
+web interface, ``msnoise config list/explain`` and the docs. Columns:
+``name, default, definition, type, possible_values`` (seeded into the
+database) and ``unit, level`` (``essential`` or ``advanced``), ``depends``.
 
-One source for the web interface, ``msnoise config list/explain`` and the
-documentation. Columns: ``name, default, definition, type, possible_values``
-(seeded into the database) and ``unit, level, depends`` (documentation
-only).
-
-``level`` is ``essential`` (shown first) or ``advanced`` (folded).
-
-``depends`` says when a parameter is used, from other parameters of the same
-category: ``cond[;cond…]`` (all must hold), each ``[!]name OP a|b|…`` with OP
-``=`` (equals one of), ``!=`` (none of), ``<`` or ``>`` (numbers). An empty
-value is the empty string: ``rotation_components!=`` = "is set". Examples:
-``stack_method=pws|tfpws``, ``whitening!=N;whitening_type=PSD``,
-``!ref_begin<0``. A parameter is unused when its condition fails or when a
-parameter it depends on is itself unused.
-
-CSV files of plugins without these columns still load: ``unit=""``,
-``level="advanced"``, no ``depends``.
-"""
+``depends``: when a parameter is used, ``cond[;cond…]`` (all hold), each
+``[!]name OP a|b|…`` with OP ``=``, ``!=``, ``<``, ``>``; empty means the
+empty string (``rotation_components!=`` = "is set"). E.g.
+``stack_method=pws|tfpws``, ``!ref_begin<0``. A parameter is also unused
+when one it depends on is unused. Plugin CSVs without these columns load
+with ``unit=""``, ``level="advanced"``."""
 import csv
 import os
 import re
