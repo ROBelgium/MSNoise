@@ -356,7 +356,7 @@ from .core.workflow import (resilient_worker, get_filter_steps_for_cc_step, get_
 from .core.signal import stack, winsorizing, ramn_seconds, get_preprocessed_stream
 from .core.io import save_daily_ccf, xr_save_ccf_all
 from .core.compute import myCorr2
-from .core.compute import whiten2, band_window
+from .core.compute import whiten2, _whiten_taper
 from .core.compute import pcc_xcorr
 
 
@@ -368,9 +368,19 @@ from .core.signal import day_windows
 from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfilt as _sosfilt
 
 
+def _rms_from_rfft(F, n):
+    """RMS of the real series whose ``rfft`` (length *n*) is *F* (Parseval:
+    no inverse FFT): sqrt(sum |x|² / n)."""
+    p = np.abs(F) ** 2
+    s = p[:, 0] + 2 * p[:, 1:].sum(axis=1)
+    if n % 2 == 0:
+        s -= p[:, -1]       # the Nyquist bin is not doubled
+    return np.sqrt(s) / n
+
+
 @resilient_worker
 def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
-               nfft, band, ramn_s=None):
+               nfft, band, ramn_s=None, ffts=None, fkey=None):
     """Correlate the pairs of *index* in one window and filter band.
 
     ``CC``: FFT of the raw data (whitened) or of the band-passed copy, then,
@@ -380,27 +390,38 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
 
     :param band: ``(low, high, p1, p2, psds)`` of :func:`whiten2`.
     :param ramn_s: RAMN half-window (s) for this band (:func:`ramn_seconds`).
+    :param ffts: cache of the window's FFTs (``"raw"``; band-passed by
+        *fkey*), shared by the filters and pair groups of a window.
     """
     low, high, p1, p2, psds = band
     after = params.cc.time_norm_after_whiten
     maxlag = np.round(params.cc.maxlag / dt)
     norm = params.cc.cc_normalisation
     if cc_type == "CC":
-        ffts = sf.fftn(data_raw if do_whiten else data_bp, [nfft, ], axes=[1, ])
+        key = "raw" if do_whiten else ("bp", fkey)
+        F = None if ffts is None else ffts.get(key)
+        if F is None:
+            # half spectra of the real windows (rfft): half the work and
+            # memory of the full FFT, all the information
+            F = sf.rfft(data_raw if do_whiten else data_bp, n=nfft, axis=1)
+            if ffts is not None:
+                ffts[key] = F
+        # whiten2 works in place: on a copy of the shared FFTs
+        ffts = F.copy() if do_whiten else F
         if do_whiten:
             whiten2(ffts, nfft, low, high, p1, p2, psds, params.cc.whitening_type)
         if after:
             ffts = winsorizing(ffts, after, params, input="fft", nfft=nfft,
                                eqfilt=False, ramn_s=ramn_s)
-            ffts *= band_window(nfft, low, high, p1, p2)[None, :]
-        energy = np.real(np.sqrt(np.mean(sf.ifft(ffts, n=nfft, axis=1) ** 2, axis=1)))
+            ffts *= _whiten_taper(nfft, low, high, p1, p2)[None, :]
+        energy = _rms_from_rfft(ffts, nfft) if norm == "POW" else None
         return myCorr2(ffts, maxlag, energy, index, nfft=nfft, normalized=norm)
     if cc_type == "PCC":
         d = data_bp.copy()
         if do_whiten:
-            f = sf.fftn(d, [nfft, ], axes=[1, ])
+            f = sf.rfft(d, n=nfft, axis=1)
             whiten2(f, nfft, low, high, p1, p2, psds, params.cc.whitening_type)
-            d = np.real(sf.ifft(f, n=nfft, axis=1)[:, :d.shape[1]])
+            d = sf.irfft(f, n=nfft, axis=1)[:, :d.shape[1]]
         if after:
             d = winsorizing(d, after, params, eqfilt=False, ramn_s=ramn_s)
         return pcc_xcorr(d, maxlag, None, index, normalized=norm)
@@ -502,6 +523,7 @@ def main(loglevel="INFO", chunk_size=0):
             continue
         # print '##### STREAMS ARE ALL PREPARED AT goal Hz #####'
         dt = 1. / params.cc.cc_sampling_rate
+        _tapers = {}    # cosine taper per window length
         logger.debug("Starting slides")
         start_processing = time.time()
         allcorr = {}
@@ -514,7 +536,9 @@ def main(loglevel="INFO", chunk_size=0):
                                params.cc.overlap, dt):
             logger.log(_log.TRACE, "Processing %s - %s", tmp[0].stats.starttime,
                                                  tmp[0].stats.endtime)
-            tmp = tmp.copy().sort()
+            # the slice's traces are views on the day: read-only below (the
+            # window is copied once into ``data``)
+            tmp = tmp.sort()
 
             channels_to_remove = []
             # flow: Drop traces with gaps, too short or constant
@@ -556,12 +580,19 @@ def main(loglevel="INFO", chunk_size=0):
             # 100 s by < 1.5 % (30-min windows, maxlag 120 s): not worth the
             # change of the CCF amplitudes. As MSNoise 1.x.
             nfft = next_fast_len(tmp[0].stats.npts)
-            tmp.detrend("demean")
+            # one copy of the window (dtype of the preprocessed data, as
+            # obspy's demean kept it), demeaned (obspy's detrend logged
+            # every call into the trace history: 10 s per 1,500 windows)
+            data = np.array([tr.data for tr in tmp])
+            data -= data.mean(axis=1, keepdims=True)
             # a constant (dead) trace has no signal: whitening it would turn
             # it into a flat spectrum, and its energy is 0 (POW normalisation)
-            for tr in [tr for tr in tmp if not np.any(tr.data)]:
-                tmp.remove(tr)
-                logger.debug("%s is constant in this window, removing it" % tr.id)
+            live = data.any(axis=1)
+            if not live.all():
+                for tr in [tr for tr, ok in zip(tmp, live) if not ok]:
+                    logger.debug("%s is constant in this window, removing it" % tr.id)
+                    tmp.remove(tr)
+                data = data[live]
             if len(tmp) == 0:
                 continue
 
@@ -570,7 +601,6 @@ def main(loglevel="INFO", chunk_size=0):
             # max(50, nfft // 200) bins, i.e. sampling_rate / 200 Hz: 0.1 Hz
             # at 20 Hz but 0.5 Hz at 100 Hz, wider than a 0.1-1 Hz band.
 
-            data = np.asarray([tr.data for tr in tmp])
             names = [tr.id.split(".") for tr in tmp]
 
             # flow: Normalise in time (time_norm_before_whiten), taper, FFT
@@ -581,12 +611,15 @@ def main(loglevel="INFO", chunk_size=0):
 
             # Time-domain cosine taper fraction (config: cc_taper_fraction, default 4%).
             # Applied symmetrically to both ends of each trace before CC.
-            wlen = int(params.cc.cc_taper_fraction * data.shape[1])
-            taper_sides = scipy.signal.windows.hann(2 * wlen + 1)
-            taper = np.hstack(
-                (taper_sides[:wlen], np.ones(data.shape[1] - 2 * wlen),
-                 taper_sides[len(taper_sides) - wlen:]))
+            taper = _tapers.get(data.shape[1])
+            if taper is None:
+                wlen = int(params.cc.cc_taper_fraction * data.shape[1])
+                taper_sides = scipy.signal.windows.hann(2 * wlen + 1)
+                taper = _tapers[data.shape[1]] = np.hstack(
+                    (taper_sides[:wlen], np.ones(data.shape[1] - 2 * wlen),
+                     taper_sides[len(taper_sides) - wlen:]))
             data *= taper   # broadcast: (n_stations, N) * (N,)
+            _ffts = {}      # FFTs of this window, shared by filters / groups
             # index net.sta comps for energy later
             channel_index = {}
             # flow: Spectra for PSD whitening, shared between components (whitening_psd_share)
@@ -766,6 +799,7 @@ def main(loglevel="INFO", chunk_size=0):
                     # flow: Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr)
                     corr = _correlate(_data_raw, _data_bp, index, cc_type,
                                       do_whiten, params, dt, nfft, band,
+                                      ffts=_ffts, fkey=filter_name,
                                       ramn_s=ramn_seconds(params, filterlow)
                                       if params.cc.time_norm_after_whiten == -2
                                       else None)

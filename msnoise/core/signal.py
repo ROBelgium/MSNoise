@@ -313,22 +313,39 @@ def _ramn(trace, params, eqfilt=True, half_s=None):
                                       output="sos")
             # zero-phase: the weights must stay aligned with the event
             # (a causal filter delayed them by ~ one period)
-            src = scipy.signal.sosfiltfilt(sos, trace)
+            src = scipy.signal.sosfiltfilt(sos, trace, axis=-1)
     absx = np.abs(src)
-    n = absx.shape[0]
+    n = absx.shape[-1]
     if half_win < 1:
         r = absx  # one-sample window: normalise by |d| itself (one-bit)
     else:
-        # O(n) running mean via cumulative sum; edges shrink the window
-        c = np.concatenate(([0.0], np.cumsum(absx)))
-        idx = np.arange(n)
-        lo = np.maximum(idx - half_win, 0)
-        hi = np.minimum(idx + half_win + 1, n)
-        r = (c[hi] - c[lo]) / (hi - lo)
-    # zero guard relative to the trace level: an absolute 1e-12 left quiet
-    # stretches of response-corrected data (m/s, ~1e-9) unnormalised
-    _floor = 1e-6 * np.median(r[r > 0]) if np.any(r > 0) else 1.0
-    r = np.where(r < _floor, 1.0, r)
+        # O(n) running mean via cumulative sum (all rows at once); edges
+        # shrink the window. Slices, not fancy indexing: no index copies
+        h = min(half_win, n - 1)
+        c = np.zeros(absx.shape[:-1] + (n + 1,))
+        np.cumsum(absx, axis=-1, out=c[..., 1:])
+        r = np.empty(absx.shape)
+        w = 2 * h + 1
+        if n >= w:
+            np.subtract(c[..., w:], c[..., :n + 1 - w], out=r[..., h:n - h])
+            r[..., h:n - h] /= w
+        # edges: i < h (window [0, i+h]) and i >= n-h (window [i-h, n))
+        i = np.arange(min(h, n))
+        r[..., i] = c[..., np.minimum(i + h + 1, n)] / np.minimum(i + h + 1, n)
+        j = np.arange(max(n - h, h), n)
+        r[..., j] = (c[..., n:n + 1] - c[..., j - h]) / (n - j + h)
+        del c
+    # zero guard relative to the trace level (per row): an absolute 1e-12
+    # left quiet stretches of response-corrected data (m/s, ~1e-9)
+    # unnormalised. Rows whose smallest mean is above 1e-6 of their largest
+    # cannot hold a value below 1e-6 of their median: no median needed.
+    r2 = r.reshape(-1, n)
+    rmin, rmax = r2.min(axis=1), r2.max(axis=1)
+    for k in np.where(~((rmin > 0) & (rmin >= 1e-6 * rmax)))[0]:
+        row = r2[k]
+        pos = row > 0
+        floor = 1e-6 * np.median(row[pos]) if pos.any() else 1.0
+        row[row < floor] = 1.0
     return trace / r
 
 
@@ -359,8 +376,8 @@ def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
     one-bit, -2 RAMN (:func:`_ramn`, needs *params*; ``cc.ramn_eqfilt`` with
     *eqfilt*, the broadband stage; *ramn_s*: half-window in s, see
     :func:`ramn_seconds`), 0 none.
-    ``input="fft"``: *data* are FFTs (``nfft``), processed in the time domain
-    and transformed back.
+    ``input="fft"``: *data* are FFTs (``nfft``, or the ``rfft`` half),
+    processed in the time domain and transformed back.
     """
     mode = float(mode or 0)
     if mode == 0:
@@ -380,17 +397,20 @@ def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
         # the clip threshold marginally tighter than on the broadband trace.
         # next_fast_len keeps nfft/npts under ~1.05, so the effect is under
         # ~2.5 % on the threshold.
-        data = np.real(sf.ifftn(data, [nfft, ], axes=[1, ]))
-    for i in range(data.shape[0]):
-        if mode == -1:
-            np.sign(data[i], data[i])  # inplace
-        elif mode == -2:
-            data[i] = _ramn(data[i], params, eqfilt=eqfilt, half_s=ramn_s)
-        else:
-            rms = data[i].std() * mode
-            np.clip(data[i], -rms, rms, data[i])  # inplace
+        half = data.shape[1] == nfft // 2 + 1 and nfft > data.shape[1]
+        data = (sf.irfft(data, n=nfft, axis=1) if half
+                else np.real(sf.ifftn(data, [nfft, ], axes=[1, ])))
+    # all rows at once
+    if mode == -1:
+        np.sign(data, out=data)
+    elif mode == -2:
+        data = _ramn(data, params, eqfilt=eqfilt, half_s=ramn_s)
+    else:
+        rms = data.std(axis=1, keepdims=True) * mode
+        np.clip(data, -rms, rms, out=data)
     if input == "fft":
-        data = sf.fftn(data, [nfft, ], axes=[1, ])
+        data = (sf.rfft(data, n=nfft, axis=1) if half
+                else sf.fftn(data, [nfft, ], axes=[1, ]))
     if input1D:
         data = data[0]
     return data
