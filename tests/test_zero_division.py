@@ -78,14 +78,3 @@ def test_ppsd_max_period_no_empty_bins():
              period_smoothing_width_octaves=w, period_step_octaves=0.0125,
              period_limits=(0.1, pmax))
     p.add(tr)                                # warnings are errors here
-
-
-def test_check_flags_unresolved_long_periods():
-    from types import SimpleNamespace as NS
-    from msnoise.core.checks import _rule_psd
-    p = NS(_layers={"psd": NS(psd_ppsd_period_limits="(0.01,100)", psd_ppsd_length=3600.0,
-                              psd_ppsd_period_smoothing_width_octaves=0.125)})
-    codes = [i.code for i in _rule_psd(p, ["psd_1"], {"raw_sr": 20.0})]
-    assert "psd.periods_long" in codes
-    p._layers["psd"].psd_ppsd_period_limits = "(0.01,50)"
-    assert "psd.periods_long" not in [i.code for i in _rule_psd(p, ["psd_1"], {"raw_sr": 20.0})]

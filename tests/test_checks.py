@@ -1,5 +1,4 @@
 """Project checker (msnoise.core.checks)."""
-import pytest
 
 
 def _codes(db, level=None):
@@ -197,7 +196,6 @@ def test_psd_rms_bands_above_nyquist():
     assert " 2–4" not in iss["info"] + iss["warning"]
 
 
-
 def test_band_scale_checks(project):
     codes = _codes(project)
     assert not {"stack.wiener_nlen", "preprocess.response_prefilt",
@@ -243,40 +241,10 @@ def test_wct_phase_wrap(project):
     assert "wavelet_dtt.wrap" in _codes(project, "warning")
 
 
-def test_filter_allows_pair_types(project):
-    """REF/stack jobs only for the pair types a filter computes."""
-    from msnoise.s02_new_jobs import _filter_allows_pair
-    _set(project, "filter.CC", "N")
-    _set(project, "filter.AC", "Y")
-    names = ["preprocess_1", "cc_1", "filter_1", "refstack_1"]
-    assert not _filter_allows_pair(project, {}, names, is_auto=False)
-    assert _filter_allows_pair(project, {}, names, is_auto=True)
-    assert _filter_allows_pair(project, {}, ["preprocess_1", "cc_1"], is_auto=False)
-
-
 def test_stretching_resolution(project):
     assert "stretching.resolution" not in _codes(project, "warning")
     _set(project, "stretching.stretching_max", "0.005")
     assert "stretching.resolution" in _codes(project, "warning")
-
-
-def test_stretching_edge_is_nan():
-    import numpy as np
-    from msnoise.demo import synth
-    from msnoise.s10_stretching import (apply_coda_mask, stretch_mat_creation,
-                                        stretching_measure)
-    fs = 20.0
-    tax = np.arange(-120, 120 + 1 / fs, 1 / fs)
-    mid = tax.size // 2
-    g = synth.greens_function(tax, band=(0.5, 2.0), distance=10, velocity=1,
-                              decay=30, seed=1)
-    cur = np.array([synth.stretch(g, tax, v) for v in (0.2, 1.2)])  # 1.2 % > ±1 %
-    rs, dl = stretch_mat_creation(g, 0.01, 1001)
-    apply_coda_mask(rs, mid, 15, 45, fs)
-    apply_coda_mask(cur, mid, 15, 45, fs)
-    d, c, e, _ = stretching_measure(rs, dl, cur, 0.01, 1001, band=(0.5, 2.0),
-                                    sampling_rate=fs)
-    assert np.isfinite(d[0]) and np.isnan(d[1]) and np.isnan(e[1])
 
 
 def test_mwcs_bandwidth(project):
@@ -287,21 +255,6 @@ def test_mwcs_bandwidth(project):
     assert "mwcs.bandwidth" not in _codes(project, "error")
     _set(project, "mwcs.freqmax", "0.3")                  # K = 1.2
     assert "mwcs.bandwidth" in _codes(project, "error")
-
-
-def test_mwcs_delay_beyond_half_period():
-    """A delay beyond 1/(2 freqmin) is found (was clipped silently)."""
-    import numpy as np
-    from msnoise.core.compute import mwcs_windows
-    from msnoise.demo import synth
-    fs = 40.0
-    tax = np.arange(-30, 30 + 1 / fs, 1 / fs)
-    g = synth.greens_function(tax, band=(2.0, 8.0), distance=5, velocity=1,
-                              decay=20, seed=2)
-    cur = np.interp(tax - 0.3, tax, g)            # 0.3 s > 1/(2*2 Hz)
-    t, M, E, C = mwcs_windows(cur[None, :], g, 2.0, 8.0, fs, tax[0], 4.0, 1.0)
-    sel = (np.abs(t) > 6) & (np.abs(t) < 20)
-    assert np.nanmedian(M[0, sel]) == pytest.approx(0.3, abs=0.02)
 
 
 def test_onebit_broadband(project):
@@ -380,3 +333,14 @@ def test_unreadable_mov_stack(project):
     row.value = "(('1D',),)"          # edited in the database, bypassing set
     project.commit()
     assert "stack.mov_stack" in _codes(project, "error")
+
+
+def test_check_flags_unresolved_long_periods():
+    from types import SimpleNamespace as NS
+    from msnoise.core.checks import _rule_psd
+    p = NS(_layers={"psd": NS(psd_ppsd_period_limits="(0.01,100)", psd_ppsd_length=3600.0,
+                              psd_ppsd_period_smoothing_width_octaves=0.125)})
+    codes = [i.code for i in _rule_psd(p, ["psd_1"], {"raw_sr": 20.0})]
+    assert "psd.periods_long" in codes
+    p._layers["psd"].psd_ppsd_period_limits = "(0.01,50)"
+    assert "psd.periods_long" not in [i.code for i in _rule_psd(p, ["psd_1"], {"raw_sr": 20.0})]

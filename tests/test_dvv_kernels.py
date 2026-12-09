@@ -234,3 +234,37 @@ def test_mwcs_recovers_dvv_at_any_scale(fs, band, wlen, maxlag):
                      mincoh=0.65, maxerr=1e9, maxdtt=0.1)
     assert -f["m0"][0] * 100 == pytest.approx(dvv, rel=0.1)
     assert np.isfinite(f["em0"][0]) and f["em0"][0] > 0
+
+
+def test_stretching_edge_is_nan():
+    import numpy as np
+    from msnoise.demo import synth
+    from msnoise.s10_stretching import (apply_coda_mask, stretch_mat_creation,
+                                        stretching_measure)
+    fs = 20.0
+    tax = np.arange(-120, 120 + 1 / fs, 1 / fs)
+    mid = tax.size // 2
+    g = synth.greens_function(tax, band=(0.5, 2.0), distance=10, velocity=1,
+                              decay=30, seed=1)
+    cur = np.array([synth.stretch(g, tax, v) for v in (0.2, 1.2)])  # 1.2 % > ±1 %
+    rs, dl = stretch_mat_creation(g, 0.01, 1001)
+    apply_coda_mask(rs, mid, 15, 45, fs)
+    apply_coda_mask(cur, mid, 15, 45, fs)
+    d, c, e, _ = stretching_measure(rs, dl, cur, 0.01, 1001, band=(0.5, 2.0),
+                                    sampling_rate=fs)
+    assert np.isfinite(d[0]) and np.isnan(d[1]) and np.isnan(e[1])
+
+
+def test_mwcs_delay_beyond_half_period():
+    """A delay beyond 1/(2 freqmin) is found (was clipped silently)."""
+    import numpy as np
+    from msnoise.core.compute import mwcs_windows
+    from msnoise.demo import synth
+    fs = 40.0
+    tax = np.arange(-30, 30 + 1 / fs, 1 / fs)
+    g = synth.greens_function(tax, band=(2.0, 8.0), distance=5, velocity=1,
+                              decay=20, seed=2)
+    cur = np.interp(tax - 0.3, tax, g)            # 0.3 s > 1/(2*2 Hz)
+    t, M, E, C = mwcs_windows(cur[None, :], g, 2.0, 8.0, fs, tax[0], 4.0, 1.0)
+    sel = (np.abs(t) > 6) & (np.abs(t) < 20)
+    assert np.nanmedian(M[0, sel]) == pytest.approx(0.3, abs=0.02)
