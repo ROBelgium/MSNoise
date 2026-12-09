@@ -229,7 +229,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
     "wavelet_dtt_dvv": {
         "next_steps": [],
         "is_entry_point": False, "is_terminal": True,
-        "abbrev": "wdvv", "display_name": "WCT dv/v Aggregate", "level": 7,
+        "abbrev": "wdvv", "display_name": "Wavelet dv/v Aggregate", "level": 7,
         "cli": ["cc", "dtt", "dvv", "compute-wavelet-dtt-dvv"],
     },
     # PSD branch (also level=1: child of global, sibling of preprocess)

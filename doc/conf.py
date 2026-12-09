@@ -53,25 +53,8 @@ with open("configs.hrst", "w", encoding="utf-8") as _fh:
     _fh.write("\n".join(_alias_lines) + "\n")
 # ?? Generate config_reference.rst ????????????????????????????????????????????
 # One grid table per workflow category, sourced from config CSVs at build time.
-_REF_CATEGORY_ORDER = [
-    "global", "preprocess", "cc", "filter",
-    "stack", "refstack",
-    "mwcs", "mwcs_dtt", "mwcs_dtt_dvv",
-    "stretching", "stretching_dvv",
-    "wavelet", "wavelet_dtt", "wavelet_dtt_dvv",
-    "psd", "psd_rms",
-]
-_REF_DISPLAY_NAMES = {
-    "global": "Global", "preprocess": "Preprocessing",
-    "cc": "Cross-Correlation", "filter": "Filters",
-    "stack": "Moving Stack", "refstack": "Reference Stack",
-    "mwcs": "MWCS", "mwcs_dtt": "MWCS dt/t",
-    "mwcs_dtt_dvv": "MWCS dv/v Aggregate",
-    "stretching": "Stretching", "stretching_dvv": "Stretching dv/v Aggregate",
-    "wavelet": "Wavelet Coherence", "wavelet_dtt": "Wavelet dt/t",
-    "wavelet_dtt_dvv": "Wavelet dv/v Aggregate",
-    "psd": "PSD", "psd_rms": "PSD RMS",
-}
+from msnoise.core.workflow import get_workflow_chains as _chains
+_REF_CHAINS = _chains()  # categories in display order, with display_name
 
 def _ref_esc(s):
     return str(s or "").strip().replace("|", r"\|").replace("*", r"\*")
@@ -99,7 +82,7 @@ _ref_lines = [
     "Grouped by workflow category in pipeline order.", "",
     ".. contents::", "   :local:", "   :depth: 1", "",
 ]
-for _cat in _REF_CATEGORY_ORDER:
+for _cat in _REF_CHAINS:
     _fn = os.path.join(_config_dir, f"config_{_cat}.csv")
     if not os.path.exists(_fn):
         continue
@@ -107,7 +90,7 @@ for _cat in _REF_CATEGORY_ORDER:
         _rows_raw = list(csv.DictReader(_fh))
     if not _rows_raw:
         continue
-    _title = _REF_DISPLAY_NAMES.get(_cat, _cat)
+    _title = _REF_CHAINS[_cat].get("display_name", _cat)
     _ref_lines += [
         "", f".. _{_cat}_params:", "", _title, "-" * len(_title), "",
         f"Configuration set category: ``{_cat}``", "",
