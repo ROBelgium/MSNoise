@@ -174,9 +174,12 @@ Order of the steps, per filter, for each kind of pair:
    * - CC and SC, ``cc_type`` PCC
      - normalise (broadband), band-pass, whiten if asked, PCC
      - band-pass, whiten if asked, normalise, PCC
-   * - AC (never whitened)
-     - normalise (broadband), band-pass, CC or PCC
-     - band-pass, normalise, CC or PCC
+   * - AC, ``cc_type_single_station_AC`` CC (never whitened)
+     - normalise (broadband), band-pass, correlate
+     - band-pass, normalise, band-limit, correlate
+   * - AC, PCC
+     - normalise (broadband), band-pass, PCC
+     - band-pass, normalise, PCC
 
 Without whitening, "whiten" is the band-pass. Band-pass, then one-bit,
 then whiten, in that order, is not available: whiten then one-bit did as
@@ -354,6 +357,41 @@ from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfilt a
 
 
 @resilient_worker
+def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
+               nfft, band):
+    """Correlate the pairs of *index* in one window and filter band.
+
+    ``CC``: FFT of the raw data (whitened) or of the band-passed copy, then,
+    with ``clip_after_whiten``, clip in the time domain and band-limit again
+    (the clip spreads energy out of the band), :func:`myCorr2`. ``PCC``:
+    band-passed copy, whitened if asked, clipped, :func:`pcc_xcorr`.
+
+    :param band: ``(low, high, p1, p2, psds)`` of :func:`whiten2`.
+    """
+    low, high, p1, p2, psds = band
+    maxlag = np.round(params.cc.maxlag / dt)
+    norm = params.cc.cc_normalisation
+    if cc_type == "CC":
+        ffts = sf.fftn(data_raw if do_whiten else data_bp, [nfft, ], axes=[1, ])
+        if do_whiten:
+            whiten2(ffts, nfft, low, high, p1, p2, psds, params.cc.whitening_type)
+        if params.cc.clip_after_whiten:
+            ffts = winsorizing(ffts, params, input="fft", nfft=nfft)
+            ffts *= band_window(nfft, low, high, p1, p2)[None, :]
+        energy = np.real(np.sqrt(np.mean(sf.ifft(ffts, n=nfft, axis=1) ** 2, axis=1)))
+        return myCorr2(ffts, maxlag, energy, index, nfft=nfft, normalized=norm)
+    if cc_type == "PCC":
+        d = data_bp.copy()
+        if do_whiten:
+            f = sf.fftn(d, [nfft, ], axes=[1, ])
+            whiten2(f, nfft, low, high, p1, p2, psds, params.cc.whitening_type)
+            d = np.real(sf.ifft(f, n=nfft, axis=1)[:, :d.shape[1]])
+        if params.cc.clip_after_whiten:
+            d = winsorizing(d, params, input="timeseries")
+        return pcc_xcorr(d, maxlag, None, index, normalized=norm)
+    raise ValueError(f"cc_type {cc_type!r} is not implemented (CC or PCC)")
+
+
 def main(loglevel="INFO", chunk_size=0):
     """Worker of ``msnoise cc compute_cc``: claims CC batches (one day, all pairs), correlates every window for every filter of the CC step, writes daily (and, with ``keep_all``, per-window) CCFs, then creates the stack and reference jobs of that day.
 
@@ -695,198 +733,31 @@ def main(loglevel="INFO", chunk_size=0):
                 # flow: Band-pass copy of the data
                 _data_bp = _sosfilt(_filter_sos[filter_name], data, axis=1)
 
-                # ── Auto-Correlation (AC) ─────────────────────────────────
-                # Whitening must NOT be applied before AC: spectral whitening
-                # forces |X[k]| = 1, so X[k]*conj(X[k]) = 1 for all k and the
-                # IFFT gives a perfect sinc — the CCF is then identical to the
-                # reference and dv/v ≡ 0 by construction.  Always use the
-                # bandpassed (non-whitened) copy for AC.
-                # flow: ? AC pairs?
-                if len(single_station_pair_index_ac):
-                    # flow: Autocorrelations: band-passed, never whitened; CC or PCC (cc_type_single_station_AC)
-                    tmp = _data_bp.copy()
-                    if not params.cc.clip_after_whiten:
-                        # Pre-whitening clipping path: winsorise on raw timeseries
-                        pass  # already applied above if clip_after_whiten=N
-                    else:
-                        tmp = winsorizing(tmp, params, input="timeseries")
-
-                    if params.cc.cc_type_single_station_AC == "CC":
-                        ffts = sf.fftn(tmp, [nfft, ], axes=[1, ])
-                        energy = np.real(np.sqrt(np.mean(
-                            sf.ifft(ffts, n=nfft, axis=1) ** 2,
-                            axis=1)))
-                        corr = myCorr2(ffts,
-                                       np.round(params.cc.maxlag / dt),
-                                       energy,
-                                       single_station_pair_index_ac,
-                                       plot=False,
-                                       nfft=nfft,
-                                       normalized=params.cc.cc_normalisation)
-                        del energy, ffts
-
-                    elif params.cc.cc_type_single_station_AC == "PCC":
-                        # No whitening for AC — PCC on bandpassed timeseries
-                        corr = pcc_xcorr(tmp,
-                                         np.round(params.cc.maxlag / dt),
-                                         None,
-                                         single_station_pair_index_ac,
-                                         normalized=params.cc.cc_normalisation)
-                    else:
-                        logging.error("cc_type_single_station_AC = %s not implemented, "
-                              "exiting")
-                        exit(1)
-
-                    for key in corr:
-                        ccfid = key.replace("_","+") + "+" + filter_name + "+" + thisdate
-                        logger.log(_log.TRACE, "CCF ID: %s", ccfid)
-                        if ccfid not in allcorr:
-                            allcorr[ccfid] = {}
-                        allcorr[ccfid][thistime] = corr[key]
-                    del corr, tmp
-                    # tmp_pcc is either an alias of tmp or a whitened copy;
-                    # both are released above (tmp) or go out of scope here.
-
-                # ── Cross-Correlation (CC) ────────────────────────────────
-                # whitening = A (all pairs), N (none) or C (only pairs of
-                # different components, e.g. ZE; ZZ/EE/NN are not whitened)
+                # Pair groups: autocorrelations are never whitened
+                # (|X|=1 makes X·X* flat: dv/v = 0 by construction);
+                # whitening = C whitens only the pairs of different components.
                 _w = params.cc.whitening
                 if _w == "C":
-                    _cc_groups = [
-                        ([p for p in cc_index if p[0][-2] != p[0][-1]], True),
-                        ([p for p in cc_index if p[0][-2] == p[0][-1]], False)]
+                    groups = [
+                        ([p for p in cc_index if p[0][-2] != p[0][-1]], params.cc.cc_type, True),
+                        ([p for p in cc_index if p[0][-2] == p[0][-1]], params.cc.cc_type, False)]
                 else:
-                    _cc_groups = [(cc_index, _w != "N")]
-                # flow: ? each group of inter-station pairs (whitening = C: same and cross components apart)
-                for cc_index, _do_whiten in _cc_groups:
-                    if not len(cc_index):
+                    groups = [(cc_index, params.cc.cc_type, _w != "N")]
+                groups += [
+                    (single_station_pair_index_ac, params.cc.cc_type_single_station_AC, False),
+                    (single_station_pair_index_sc, params.cc.cc_type_single_station_SC, _w != "N")]
+                band = (low, high, p1, p2, psds_f)
+                # flow: ? each group of pairs (inter-station, by whitening; autocorrelations, never whitened; same-station cross-components)
+                for index, cc_type, do_whiten in groups:
+                    if not len(index):
                         continue
-                    # flow: ? cc_type = CC (else PCC)?
-                    if params.cc.cc_type == "CC":
-                        # CC+whiten: whiten2 applies the spectral window, so
-                        # feed raw data into FFT (no prior bandpass needed).
-                        # CC+no-whiten: use the pre-bandpassed copy.
-                        # flow: FFT of the raw data (to be whitened) or of the band-passed copy
-                        _cc_src = _data_raw if _do_whiten else _data_bp
-                        ffts = sf.fftn(_cc_src, [nfft, ], axes=[1, ])
-                        # flow: ? whiten this group (whitening = A, or C and different components)?
-                        if _do_whiten:
-                            # flow: Whiten in the filter band (whitening_type: B, PSD or HANN)
-                            whiten2(ffts, nfft, low, high, p1, p2, psds_f,
-                                    params.cc.whitening_type)  # inplace
-                        # flow: ? clip_after_whiten?
-                        if params.cc.clip_after_whiten:
-                            # flow: Winsorize the whitened traces, band-limit again
-                            ffts = winsorizing(ffts, params, input="fft", nfft=nfft)
-                            ffts *= band_window(nfft, low, high, p1, p2)[None, :]
-                        # flow: Correlate in the frequency domain, normalise (cc_normalisation) (myCorr2)
-                        energy = np.real(np.sqrt(np.mean(
-                            sf.ifft(ffts, n=nfft, axis=1) ** 2, axis=1)))
-                        corr = myCorr2(ffts,
-                                       np.round(params.cc.maxlag / dt),
-                                       energy,
-                                       cc_index,
-                                       plot=False,
-                                       nfft=nfft,
-                                       normalized=params.cc.cc_normalisation)
-                        for key in corr:
-                            ccfid = key.replace("_","+") + "+" + filter_name + "+" + thisdate
-                            if ccfid not in allcorr:
-                                allcorr[ccfid] = {}
-                            allcorr[ccfid][thistime] = corr[key]
-                        del corr, energy, ffts
-
-                    elif params.cc.cc_type == "PCC":
-                        # PCC: bandpass is already done (_data_bp). If whitening
-                        # is requested, whiten2 adds spectral shaping on top.
-                        # flow: Phase cross-correlation of the band-passed data, whitened if asked (pcc_xcorr)
-                        _data_pcc = _data_bp.copy()
-                        if _do_whiten:
-                            ffts_pcc = sf.fftn(_data_pcc, [nfft, ], axes=[1, ])
-                            whiten2(ffts_pcc, nfft, low, high, p1, p2, psds_f,
-                                    params.cc.whitening_type)  # inplace
-                            _data_pcc = np.real(sf.ifft(ffts_pcc, n=nfft, axis=1)[:, :_data_pcc.shape[1]])
-                            del ffts_pcc
-                        if params.cc.clip_after_whiten:
-                            # as for CC: normalise per filter, after the
-                            # band-pass (and whitening); it was skipped
-                            _data_pcc = winsorizing(_data_pcc, params, input="timeseries")
-                        corr = pcc_xcorr(_data_pcc,
-                                         np.round(params.cc.maxlag / dt),
-                                         None,
-                                         cc_index,
-                                         normalized=params.cc.cc_normalisation)
-                        for key in corr:
-                            ccfid = key.replace("_","+") + "+" + filter_name + "+" + thisdate
-                            if ccfid not in allcorr:
-                                allcorr[ccfid] = {}
-                            allcorr[ccfid][thistime] = corr[key]
-                        del corr, _data_pcc
-
-                    else:
-                        logging.error("cc_type = %s not implemented, "
-                              "exiting")
-                        exit(1)
-
-                # ── Same-station Cross-Component (SC) ─────────────────────
-                # flow: ? SC pairs?
-                if len(single_station_pair_index_sc):
-                    # flow: Same-station cross-components: as inter-station, CC or PCC (cc_type_single_station_SC)
-                    if params.cc.cc_type_single_station_SC == "CC":
-                        # Same logic as CC/CC above: raw → whiten2, or bp → no-whiten.
-                        _sc_src = _data_raw if params.cc.whitening in ("A", "C") else _data_bp
-                        ffts = sf.fftn(_sc_src, [nfft, ], axes=[1, ])
-                        if params.cc.whitening in ("A", "C"):
-                            whiten2(ffts, nfft, low, high, p1, p2, psds_f,
-                                    params.cc.whitening_type)  # inplace
-                        if params.cc.clip_after_whiten:
-                            ffts = winsorizing(ffts, params, input="fft", nfft=nfft)
-                            ffts *= band_window(nfft, low, high, p1, p2)[None, :]
-                        energy = np.real(np.sqrt(np.mean(
-                            sf.ifft(ffts, n=nfft, axis=1) ** 2, axis=1)))
-                        corr = myCorr2(ffts,
-                                       np.round(params.cc.maxlag / dt),
-                                       energy,
-                                       single_station_pair_index_sc,
-                                       plot=False,
-                                       nfft=nfft,
-                                       normalized=params.cc.cc_normalisation)
-                        for key in corr:
-                            ccfid = key.replace("_","+") + "+" + filter_name + "+" + thisdate
-                            logger.log(_log.TRACE, "CCF ID - SC: %s", ccfid)
-                            if ccfid not in allcorr:
-                                allcorr[ccfid] = {}
-                            allcorr[ccfid][thistime] = corr[key]
-                        del corr, energy, ffts
-
-                    elif params.cc.cc_type_single_station_SC == "PCC":
-                        # Same as CC/PCC: start from _data_bp, optionally whiten.
-                        _data_sc_pcc = _data_bp.copy()
-                        if params.cc.whitening in ("A", "C"):
-                            ffts_sc_pcc = sf.fftn(_data_sc_pcc, [nfft, ], axes=[1, ])
-                            whiten2(ffts_sc_pcc, nfft, low, high, p1, p2, psds_f,
-                                    params.cc.whitening_type)  # inplace
-                            _data_sc_pcc = np.real(sf.ifft(ffts_sc_pcc, n=nfft, axis=1)[:, :_data_sc_pcc.shape[1]])
-                            del ffts_sc_pcc
-                        if params.cc.clip_after_whiten:
-                            _data_sc_pcc = winsorizing(_data_sc_pcc, params, input="timeseries")
-                        corr = pcc_xcorr(_data_sc_pcc,
-                                         np.round(params.cc.maxlag / dt),
-                                         None,
-                                         single_station_pair_index_sc,
-                                         normalized=params.cc.cc_normalisation)
-                        for key in corr:
-                            ccfid = key.replace("_","+") + "+" + filter_name + "+" + thisdate
-                            logger.log(_log.TRACE, "CCF ID - SC PCC: %s", ccfid)
-                            if ccfid not in allcorr:
-                                allcorr[ccfid] = {}
-                            allcorr[ccfid][thistime] = corr[key]
-                        del corr, _data_sc_pcc
-
-                    else:
-                        logging.error("cc_type_single_station_SC = %s not implemented, "
-                              "exiting")
-                        exit(1)
+                    # flow: Correlate: CC (FFT, whiten, clip and band-limit again, myCorr2) or PCC (pcc_xcorr)
+                    corr = _correlate(_data_raw, _data_bp, index, cc_type,
+                                      do_whiten, params, dt, nfft, band)
+                    for key, ccf in corr.items():
+                        ccfid = key.replace("_", "+") + "+" + filter_name + "+" + thisdate
+                        allcorr.setdefault(ccfid, {})[thistime] = ccf
+                    del corr
                 del _data_raw, _data_bp
             del psds
 

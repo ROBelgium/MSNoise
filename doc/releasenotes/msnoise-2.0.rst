@@ -707,6 +707,12 @@ Running
 - Dependencies: ``tables`` (PyTables), ``click-plugins`` and ``markdown``
   are no longer required (nothing used them). ``msnoise utils bugreport``
   lists MSNoise's actual requirements and extras.
+- Autocorrelations with ``cc_type_single_station_AC = CC`` and
+  ``clip_after_whiten = Y`` are band-limited again after the clip, as the
+  cross-correlations already were: the clip harmonics outside the band are
+  removed (Ridgecrest demo: in-band shape unchanged, correlation ≥ 0.998;
+  out-of-band power 21 → 13 %, one-bit 32 → 18 %; on 130 days of 5 stations
+  the dv/v scatter is equal or lower). Other CCFs are bit-identical.
 - ``/admin/`` keeps only the raw table editors (stations, data sources,
   availability, workflow steps and links, jobs, config rows). Its custom
   pages (configuration sets, workflow builder, StationXML import,
