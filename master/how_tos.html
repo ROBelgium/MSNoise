@@ -483,11 +483,12 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>bugreport<span class
 <p>MSNoise normalises in time at two stages: <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code>
 on the pre-processed broadband trace, once for all the filters (default:
 clip at 3σ), and <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code> per filter, after the
-whitening or the band-pass (default: none). Both take <code class="docutils literal notranslate"><span class="pre">-1</span></code> (one-bit),
-<code class="docutils literal notranslate"><span class="pre">-2</span></code> (RAMN), <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> (clip at k σ) or 0. If the microseism dominates the
-record and the filter is above it (e.g. 1–5 Hz), one-bit on the broadband
-trace keeps the sign of the microseism, not of the signal of the band.
-Clip before and use one-bit after:</p>
+whitening or the band-pass (default: RAMN, <code class="docutils literal notranslate"><span class="pre">-2</span></code>). Both take <code class="docutils literal notranslate"><span class="pre">-1</span></code>
+(one-bit), <code class="docutils literal notranslate"><span class="pre">-2</span></code> (RAMN), <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> (clip at k σ) or 0. If the microseism
+dominates the record and the filter is above it (e.g. 1–5 Hz), one-bit on
+the broadband trace keeps the sign of the microseism, not of the signal of
+the band. Keep the clip before and put one-bit after, if one-bit is
+wanted:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.time_norm_before_whiten<span class="w"> </span><span class="m">3</span>
 msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.time_norm_after_whiten<span class="w"> </span>-1
 </pre></div>
@@ -584,8 +585,8 @@ surface waves, so <code class="docutils literal notranslate"><span class="pre">d
 <code class="docutils literal notranslate"><span class="pre">dtt_ac_minlag</span></code>), as long as the coda is above the noise
 (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span></code>), at least 3 periods of <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> and
 3 MWCS windows;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ramn_window</span></code> ≈ a quarter to half of the longest period
-(Bensen et al., 2007);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ramn_window</span></code> ≈ a quarter of the longest period (Bensen et al., 2007),
+which <code class="docutils literal notranslate"><span class="pre">ramn_window</span> <span class="pre">=</span> <span class="pre">0</span></code> (auto) uses for each filter band;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">maxlag</span></code> ≥ the end of the lag window, <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> ≥ 2 ×
 <code class="docutils literal notranslate"><span class="pre">maxlag</span></code>.</p></li>
 </ul>
@@ -734,7 +735,7 @@ No other config set is needed:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 15:39.
+      <span class="lastupdated">Last updated on 2026-12-09 17:13.
       </span></p>
   </div>
 

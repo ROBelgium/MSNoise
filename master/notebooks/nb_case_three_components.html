@@ -230,7 +230,7 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 <p>The responses, station coordinates and channels come from the StationXML files. The parameters differ from the defaults where the three components must keep their relative amplitudes, which both H/V and the rotation need:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">preprocess.remove_response</span> <span class="pre">=</span> <span class="pre">Y</span></code>: the three channels in the same physical unit.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">cc.whitening</span> <span class="pre">=</span> <span class="pre">N</span></code> and <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span> <span class="pre">=</span> <span class="pre">0</span></code> (and <code class="docutils literal notranslate"><span class="pre">time_norm_after_whiten</span> <span class="pre">=</span> <span class="pre">0</span></code>, the default): no spectral or temporal normalisation, which would act on each component separately.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cc.whitening</span> <span class="pre">=</span> <span class="pre">N</span></code> and both <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code> and <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code> = 0: no spectral or temporal normalisation, which would act on each component separately.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cc.cc_type_single_station_AC</span> <span class="pre">=</span> <span class="pre">CC</span></code>: the phase cross-correlation (PCC, the default for autocorrelations) discards the amplitudes, and H/V would be close to 1.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cc.components_to_compute</span></code>: the nine combinations of Z, E and N, needed for the rotation; <code class="docutils literal notranslate"><span class="pre">cc.components_to_compute_single_station</span> <span class="pre">=</span> <span class="pre">ZZ,EE,NN</span></code>, the three autocorrelations for H/V.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cc.rotation_components</span></code>: the rotated components that <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> writes.</p></li>
@@ -250,6 +250,7 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
     <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"preprocess.remove_response"</span><span class="p">:</span> <span class="s2">"Y"</span><span class="p">,</span>
             <span class="s2">"cc.whitening"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span>
             <span class="s2">"cc.time_norm_before_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s2">"cc.time_norm_after_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
             <span class="s2">"cc.cc_type_single_station_AC"</span><span class="p">:</span> <span class="s2">"CC"</span><span class="p">,</span>
             <span class="s2">"cc.components_to_compute"</span><span class="p">:</span> <span class="s2">"ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN"</span><span class="p">,</span>
             <span class="s2">"cc.components_to_compute_single_station"</span><span class="p">:</span> <span class="s2">"ZZ,EE,NN"</span><span class="p">,</span>
@@ -303,9 +304,9 @@ Downloading file &#39;3C/resp/PF.FOR.xml&#39; from &#39;https://github.com/ROBel
 <div class="highlight"><pre>
 ✓ No problem found.
 
-2026-12-09 15:03:34 INFO    [cc_rotate 3173] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-09 15:03:35 INFO    [cc_rotate 3173] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
-2026-12-09 15:03:37 INFO    [cc_rotate 3173] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-09 16:45:14 INFO    [cc_rotate 3022] PF.CSS.00:PF.FJS.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-09 16:45:15 INFO    [cc_rotate 3022] PF.CSS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
+2026-12-09 16:45:16 INFO    [cc_rotate 3022] PF.FJS.00:PF.FOR.00 refstack_1: wrote rotated REF CCFs [&#39;RR&#39;, &#39;RT&#39;, &#39;RZ&#39;, &#39;TR&#39;, &#39;TT&#39;, &#39;TZ&#39;, &#39;ZR&#39;, &#39;ZT&#39;]
 </pre></div></div>
 </div>
 </section>
@@ -611,7 +612,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7b43f8624920&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x72821750abd0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -682,7 +683,7 @@ bands: [np.str_(&#39;0.1-1.0&#39;), np.str_(&#39;1.0-4.0&#39;), np.str_(&#39;4.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7b43f8427bf0&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7282177ba0c0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -845,7 +846,7 @@ PF.FJS.00:PF.FOR.00: 3.6 km
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 15:39.
+      <span class="lastupdated">Last updated on 2026-12-09 17:13.
       </span></p>
   </div>
 

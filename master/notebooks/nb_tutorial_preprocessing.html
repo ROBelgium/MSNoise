@@ -224,7 +224,7 @@
 
 <span class="n">schemes</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"raw"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">d</span><span class="p">,</span>
-    <span class="s2">"clip 3 × RMS (default)"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">winsorizing</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="mf">3.0</span><span class="p">),</span>
+    <span class="s2">"clip 3 × RMS (default, before the whitening)"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">winsorizing</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="mf">3.0</span><span class="p">),</span>
     <span class="s2">"one-bit, broadband"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">d</span><span class="p">),</span>
     <span class="s2">"one-bit, after band-pass"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">bp</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">BAND</span><span class="p">)),</span>
     <span class="s2">"RAMN 2.5 s (Bensen 2007)"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">_ramn</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">params</span><span class="p">()),</span>
@@ -365,7 +365,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <tbody>
 <tr class="row-even"><td><p>cc_1</p></td>
 <td><p>3 (clip at 3 × RMS)</p></td>
-<td><p>0</p></td>
+<td><p>−2 (RAMN, in the band)</p></td>
 <td><p>A (<strong>defaults</strong>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>cc_2</p></td>
@@ -384,7 +384,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 <td><p>A</p></td>
 </tr>
 <tr class="row-even"><td><p>cc_5</p></td>
-<td><p>−2 (RAMN, 2.5 s)</p></td>
+<td><p>−2 (RAMN, broadband, 2.5 s)</p></td>
 <td><p>0</p></td>
 <td><p>A</p></td>
 </tr>
@@ -405,10 +405,12 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
                            <span class="s2">"cc.keep_all"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span>
                            <span class="s2">"filter.freqmin"</span><span class="p">:</span> <span class="n">BAND</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"filter.freqmax"</span><span class="p">:</span> <span class="n">BAND</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
                            <span class="s2">"filter.AC"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">})</span>
-<span class="n">setups</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"whitening"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">},</span>
-          <span class="mi">3</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span>
+<span class="n">setups</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"time_norm_after_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+              <span class="s2">"whitening"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">},</span>
+          <span class="mi">3</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"time_norm_after_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
           <span class="mi">4</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"time_norm_after_whiten"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span>
-          <span class="mi">5</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="o">-</span><span class="mi">2</span><span class="p">}}</span>
+          <span class="mi">5</span><span class="p">:</span> <span class="p">{</span><span class="s2">"time_norm_before_whiten"</span><span class="p">:</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"time_norm_after_whiten"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+              <span class="s2">"ramn_window"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">}}</span>
 <span class="k">for</span> <span class="n">n_</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">setups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"copy-set"</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="n">n_</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">k_</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -423,7 +425,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 48.0s: 3 ✓  0 ✗  0 skipped
+ Run complete in 36.9s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 <div class="nbinput nblast docutils container">
@@ -435,8 +437,8 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 
 <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
 <span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
-<span class="n">labels</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="s2">"defaults (clip 3×RMS)"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"raw"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"one-bit broadband"</span><span class="p">,</span>
-          <span class="mi">4</span><span class="p">:</span> <span class="s2">"one-bit in the band"</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="s2">"RAMN"</span><span class="p">}</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="s2">"defaults (clip, RAMN in the band)"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"raw"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"one-bit broadband"</span><span class="p">,</span>
+          <span class="mi">4</span><span class="p">:</span> <span class="s2">"one-bit in the band"</span><span class="p">,</span> <span class="mi">5</span><span class="p">:</span> <span class="s2">"RAMN broadband"</span><span class="p">}</span>
 <span class="n">ccf</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="k">for</span> <span class="n">n_</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">:</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="n">n_</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -551,11 +553,11 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
   </thead>
   <tbody>
     <tr>
-      <th>defaults (clip 3×RMS)</th>
-      <td>0.77</td>
+      <th>defaults (clip, RAMN in the band)</th>
+      <td>0.83</td>
       <td>-0.02</td>
-      <td>4.79</td>
-      <td>12.37</td>
+      <td>4.06</td>
+      <td>3.12</td>
     </tr>
     <tr>
       <th>raw</th>
@@ -579,7 +581,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
       <td>3.57</td>
     </tr>
     <tr>
-      <th>RAMN</th>
+      <th>RAMN broadband</th>
       <td>0.77</td>
       <td>0.03</td>
       <td>4.35</td>
@@ -614,7 +616,7 @@ clip at 0.9 × amplitude   amplitude at 0.6 / 1.0 / 1.4 Hz: 0.032 / 0.022 / 0.01
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 15:39.
+      <span class="lastupdated">Last updated on 2026-12-09 17:13.
       </span></p>
   </div>
 

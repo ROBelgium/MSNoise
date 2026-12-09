@@ -547,14 +547,16 @@ all filters. New checks <code class="docutils literal notranslate"><span class="
 <code class="docutils literal notranslate"><span class="pre">cc.normalisation_single</span></code> (one-bit or RAMN on the broadband trace: SNR
 loss, and harmonics of the microseism at its lags, worst for
 autocorrelations), <code class="docutils literal notranslate"><span class="pre">cc.time_norm_low</span></code> and <code class="docutils literal notranslate"><span class="pre">cc.pcc_band</span></code>.</p></li>
-<li><p><strong>IMPACT</strong> — <a class="reference internal" href="../config_reference.html#confval-cc.ramn_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.ramn_window</span></code></a> default 2.5 s (was 10 s).</p></li>
+<li><p><strong>IMPACT</strong> — <a class="reference internal" href="../config_reference.html#confval-cc.ramn_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.ramn_window</span></code></a> default 0: auto, a quarter of the
+longest period of each band (was 10 s).</p></li>
 <li><p>Time-domain normalisation at two stages: 1.x <code class="docutils literal notranslate"><span class="pre">windsorizing</span></code> is
 <a class="reference internal" href="../config_reference.html#confval-cc.time_norm_before_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code></a> (broadband trace, default clip at
 3σ), and <a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a> (per filter, after the
-whitening or the band-pass, default none) normalises again; same values
-(k &gt; 0 clip, -1 one-bit, -2 RAMN, 0 none). Both can be used: a light clip
-before keeps transients from setting the whitening, one-bit after
-equalises the band. <code class="docutils literal notranslate"><span class="pre">cc.time_norm_twice</span></code> warns about one-bit or RAMN at
+whitening or the band-pass, default RAMN) normalises again; same values
+(k &gt; 0 clip, -1 one-bit, -2 RAMN, 0 none). <strong>IMPACT</strong>: by default both are
+used, a light clip before keeps transients from setting the whitening,
+RAMN after equalises the band (best of 8 combinations on Ridgecrest, Axial
+Seamount and glitch-injected records). <code class="docutils literal notranslate"><span class="pre">cc.time_norm_twice</span></code> warns about one-bit or RAMN at
 both stages. Replaces <code class="docutils literal notranslate"><span class="pre">winsorizing</span></code> + <code class="docutils literal notranslate"><span class="pre">clip_after_whiten</span></code> of the 2.0
 development versions.</p></li>
 <li><p><strong>IMPACT</strong> — the normalisation after the whitening band-limits the clipped
@@ -1089,7 +1091,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 15:39.
+      <span class="lastupdated">Last updated on 2026-12-09 17:13.
       </span></p>
   </div>
 

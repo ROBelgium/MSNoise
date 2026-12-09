@@ -197,8 +197,8 @@ jobs.</p>
 <td><p>Time-domain normalisation of the broadband trace, once, before the whitening and the band-pass (Bensen et al. 2007): k &gt; 0 clips at k × RMS, -1 one-bit, -2 running absolute mean normalisation (RAMN), 0 none. Protects the whitening from earthquakes and glitches; one-bit or RAMN here are set by the strongest band of the record (usually the microseism).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">time_norm_after_whiten</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> × RMS</p></td>
-<td><p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Use -1 (one-bit) or -2 (RAMN) here when the band is above a dominant microseism: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">-2.0</span></code> × RMS</p></td>
+<td><p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Default -2 (RAMN, window ramn_window): with the clip before, the most robust choice on Ridgecrest, Axial Seamount and glitch-injected records. One-bit or RAMN belong here rather than before: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">A</span></code></p></td>
@@ -245,8 +245,8 @@ jobs.</p>
 <td><p>Sampling Rate for the CrossCorrelation (in Hz)</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.ramn_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">ramn_window</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">2.5</span></code> s</p></td>
-<td><p>RAMN window half-length in seconds (used when a time_norm_* parameter is -2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> s</p></td>
+<td><p>RAMN window half-length in seconds (used when a time_norm_* parameter is -2): the window is 2·half+1 samples. 0 = auto: a quarter of the longest period of the band, 1/(4·freqmin), so the full window is half of it (Bensen et al. 2007): the filter’s freqmin after the whitening, preprocess_highpass before it. E.g. 2.5 s for 0.1 Hz, 0.5 s for 0.5 Hz.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.ramn_eqfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">ramn_eqfilt</span></code></a></p></td>
 <td><p>Hz</p></td>
@@ -342,7 +342,7 @@ with PCC.</span><a class="headerlink" href="#id22" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id23">
-<div class="graphviz"><object data="../_images/graphviz-24ac2f24a5bd88db81ac326fd3908416525d24a6.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-92501288017927e5450362f8890c1d998119bb72.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Normalise in time (time_norm_before_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF; keep_days?; Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -369,7 +369,7 @@ dominating (Bensen <em>et al.</em><a class="footnote-reference brackets" href="#
 the whitening and the band-pass (default: clip at 3σ), and
 <a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a> per filter, on the trace whitened in
 that band, or band-passed when there is no whitening (autocorrelations,
-<code class="docutils literal notranslate"><span class="pre">whitening</span> <span class="pre">=</span> <span class="pre">N</span></code>), then limited to the band again (default: none). Both
+<code class="docutils literal notranslate"><span class="pre">whitening</span> <span class="pre">=</span> <span class="pre">N</span></code>), then limited to the band again (default: RAMN). Both
 take the same values:</p>
 <dl>
 <dt><span class="math notranslate nohighlight">\(k &gt; 0\)</span></dt><dd><p>clipping at <span class="math notranslate nohighlight">\(\pm k\,\sigma_x\)</span>, <span class="math notranslate nohighlight">\(\sigma_x\)</span> the standard
@@ -381,7 +381,10 @@ deviation of the window;</p>
 <div class="math notranslate nohighlight">
 \[\tilde{x}_n = \frac{x_n}{w_n}, \qquad
 w_n = \frac{1}{2N+1} \sum_{j=n-N}^{n+N} |d_j|,\]</div>
-<p>with <span class="math notranslate nohighlight">\(N\)</span> samples in <a class="reference internal" href="../config_reference.html#confval-cc.ramn_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.ramn_window</span></code></a> and <span class="math notranslate nohighlight">\(d\)</span> the
+<p>with <span class="math notranslate nohighlight">\(N\)</span> samples in <a class="reference internal" href="../config_reference.html#confval-cc.ramn_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.ramn_window</span></code></a> (0, the default:
+<span class="math notranslate nohighlight">\(1/(4 f_{min})\)</span>, a full window of half the longest period, with
+<span class="math notranslate nohighlight">\(f_{min}\)</span> the filter’s <code class="docutils literal notranslate"><span class="pre">freqmin</span></code> after the whitening and
+<a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_highpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_highpass</span></code></a> before it) and <span class="math notranslate nohighlight">\(d\)</span> the
 trace, or its copy band-passed in the earthquake band
 <a class="reference internal" href="../config_reference.html#confval-cc.ramn_eqfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.ramn_eqfilt</span></code></a> (Bensen et al. 2007, eq. 2);</p>
 </dd>
@@ -426,10 +429,17 @@ band-passed once per filter (Butterworth, order 4). After the whitening,
 <a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a> normalises the trace of each band and
 the result is limited to the band again (one-bit spreads about a quarter of
 the power into odd harmonics outside the band).</p>
-<p>Doing both is the usual robust choice: a light clip before (3σ) keeps a
-transient from setting the whitening of its window (the whitening is a long
-filter in time: it spreads a spike over the window, where no later clip can
-find it), and one-bit or RAMN after equalises the amplitudes in the band.
+<p>Doing both is the default: a light clip before (3σ) keeps a transient from
+setting the whitening of its window (the whitening is a long filter in
+time: it spreads a spike over the window, where no later clip can find it),
+and RAMN after equalises the amplitudes in the band. On Ridgecrest (0.5–2 Hz,
+before and after the M7.1), Axial Seamount (1–2 Hz, 2015 eruption) and
+Ridgecrest records with injected spikes and bursts, this pair gave the
+daily CCFs closest to the reference, the most MWCS measurements, and lost
+the least to the glitches; one-bit on the broadband trace was the worst
+(CCF similarity halved). The RAMN window (0.5–5 s at 0.5–2 Hz) changed
+little; <code class="docutils literal notranslate"><span class="pre">ramn_window</span> <span class="pre">=</span> <span class="pre">0</span></code> takes a quarter of the longest period of each
+band.
 One-bit or RAMN at both stages is redundant (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns).</p>
 <p>Order of the steps, per filter, for each kind of pair:</p>
 <table class="docutils align-default">
@@ -654,7 +664,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 15:39.
+      <span class="lastupdated">Last updated on 2026-12-09 17:13.
       </span></p>
   </div>
 

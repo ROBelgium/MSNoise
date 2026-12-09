@@ -2390,11 +2390,12 @@ duration with <em>row_spacing</em>; default half of it). Without
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.winsorizing">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">winsorizing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'timeseries'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eqfilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.winsorizing" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">winsorizing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'timeseries'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eqfilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ramn_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.winsorizing" title="Link to this definition"></a></dt>
 <dd><p>Clip or normalise each row in time (<code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code>,
 <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code>): <em>mode</em> &gt; 0 clip at <em>mode</em> × RMS, -1
 one-bit, -2 RAMN (<code class="xref py py-func docutils literal notranslate"><span class="pre">_ramn()</span></code>, needs <em>params</em>; <code class="docutils literal notranslate"><span class="pre">cc.ramn_eqfilt</span></code> with
-<em>eqfilt</em>, the broadband stage), 0 none.
+<em>eqfilt</em>, the broadband stage; <em>ramn_s</em>: half-window in s, see
+<a class="reference internal" href="#msnoise.core.signal.ramn_seconds" title="msnoise.core.signal.ramn_seconds"><code class="xref py py-func docutils literal notranslate"><span class="pre">ramn_seconds()</span></code></a>), 0 none.
 <code class="docutils literal notranslate"><span class="pre">input=&quot;fft&quot;</span></code>: <em>data</em> are FFTs (<code class="docutils literal notranslate"><span class="pre">nfft</span></code>), processed in the time domain
 and transformed back.</p>
 </dd></dl>
@@ -2496,6 +2497,14 @@ trace. Rows with NaN are returned unchanged.</p></li>
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.signal.ramn_seconds">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">ramn_seconds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmin</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.ramn_seconds" title="Link to this definition"></a></dt>
+<dd><p>Half-length (s) of the RAMN window: <code class="docutils literal notranslate"><span class="pre">cc.ramn_window</span></code>, or with 0
+(auto) a quarter of the longest period of the band, <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(4</span> <span class="pre">fmin)</span></code>
+(a full window of half that period, Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>).</p>
+</dd></dl>
+
 </section>
 <section id="module-msnoise.core.compute">
 <span id="computation-cc-mwcs-wct"></span><h2>Computation (CC / MWCS / WCT)<a class="headerlink" href="#module-msnoise.core.compute" title="Link to this heading"></a></h2>
@@ -2554,7 +2563,7 @@ dv/v or with any <code class="docutils literal notranslate"><span class="pre">cc
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.compute.pcc_xcorr">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">pcc_xcorr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxlag</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalized</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.pcc_xcorr" title="Link to this definition"></a></dt>
-<dd><p>Phase cross-correlation (PCC2, Ventosa <em>et al.</em><a class="footnote-reference brackets" href="#footcite-ventosa2019" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>) of the pairs of <em>index</em>.</p>
+<dd><p>Phase cross-correlation (PCC2, Ventosa <em>et al.</em><a class="footnote-reference brackets" href="#footcite-ventosa2019" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>) of the pairs of <em>index</em>.</p>
 <p>FFT version of FastPCC <code class="docutils literal notranslate"><span class="pre">pcc2_set</span></code>: amplitude-normalised analytic
 signals, zero padded, correlated by FFT (conjugate on the first trace,
 as <a class="reference internal" href="#msnoise.core.compute.myCorr2" title="msnoise.core.compute.myCorr2"><code class="xref py py-func docutils literal notranslate"><span class="pre">myCorr2()</span></code></a>). Insensitive to amplitude transients; amplitudes are
@@ -2587,7 +2596,7 @@ transform comes first).</p></li>
 <dt class="sig sig-object py" id="msnoise.core.compute.whiten">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">whiten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nfft</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">returntime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.whiten" title="Link to this definition"></a></dt>
 <dd><p>Whiten one trace in <code class="docutils literal notranslate"><span class="pre">[freqmin,</span> <span class="pre">freqmax]</span></code> (brutal: unit amplitude,
-100-sample cosine tapers; Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>).</p>
+100-sample cosine tapers; Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2605,7 +2614,7 @@ transform comes first).</p></li>
 <p><code class="docutils literal notranslate"><span class="pre">brutal</span></code>: unit amplitude with cosine tapers; <code class="docutils literal notranslate"><span class="pre">HANN</span></code>: unit amplitude
 times a Hann window over the band; <code class="docutils literal notranslate"><span class="pre">PSD</span></code>: divided by the smoothed
 amplitude spectrum <em>psds</em>, bins beyond the 5–95 % range clipped
-(Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>). Hermitian symmetry is restored afterwards.</p>
+(Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>). Hermitian symmetry is restored afterwards.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2764,7 +2773,7 @@ formula, no fitted constant; <a class="reference internal" href="methods_tests.h
 </section>
 <section id="preprocessing">
 <h2>Preprocessing<a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h2>
-<div class="docutils container" id="id15">
+<div class="docutils container" id="id16">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-mao2020" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
@@ -2792,14 +2801,14 @@ formula, no fitted constant; <a class="reference internal" href="methods_tests.h
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">6</a><span class="fn-bracket">]</span></span>
 <p>C. Hadziioannou, E. Larose, A. Baig, P. Roux, and M. Campillo. Improving temporal resolution in ambient noise monitoring of seismic wave speed. <em>Journal of Geophysical Research</em>, 116(B7):B07304, 2011. <a class="reference external" href="https://doi.org/10.1029/2011JB008200">doi:10.1029/2011JB008200</a>.</p>
 </aside>
-<aside class="footnote brackets" id="footcite-ventosa2019" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">7</a><span class="fn-bracket">]</span></span>
-<p>S. Ventosa, M. Schimmel, and E. Stutzmann. Towards the processing of large data volumes with phase cross-correlation. <em>Seismological Research Letters</em>, 90(4):1663–1669, 2019. <a class="reference external" href="https://doi.org/10.1785/0220190022">doi:10.1785/0220190022</a>.</p>
-</aside>
 <aside class="footnote brackets" id="footcite-bensen2007" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id13">1</a>,<a role="doc-backlink" href="#id14">2</a>)</span>
+<span class="label"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id12">1</a>,<a role="doc-backlink" href="#id14">2</a>,<a role="doc-backlink" href="#id15">3</a>)</span>
 <p>G. D. Bensen, M. H. Ritzwoller, M. P. Barmin, A. L. Levshin, F. Lin, M. P. Moschetti, N. M. Shapiro, and Y. Yang. Processing seismic ambient noise data to obtain reliable broad-band surface wave dispersion measurements. <em>Geophysical Journal International</em>, 169(3):1239–1260, 2007. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2007.03374.x">doi:10.1111/j.1365-246X.2007.03374.x</a>.</p>
+</aside>
+<aside class="footnote brackets" id="footcite-ventosa2019" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">8</a><span class="fn-bracket">]</span></span>
+<p>S. Ventosa, M. Schimmel, and E. Stutzmann. Towards the processing of large data volumes with phase cross-correlation. <em>Seismological Research Letters</em>, 90(4):1663–1669, 2019. <a class="reference external" href="https://doi.org/10.1785/0220190022">doi:10.1785/0220190022</a>.</p>
 </aside>
 </aside>
 </div>
@@ -3502,11 +3511,11 @@ along the great circle from A toward B (azimuth A-&gt;B at A, back-azimuth
 + 180 deg at B; identical on a flat Earth).  For a single-station pair A:A both sides use the same
 reference azimuth (config <code class="docutils literal notranslate"><span class="pre">cc.rotation_azimuth_single_station</span></code>).
 This is the convention used for the ambient-noise correlation tensor by
-Lin <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lin2008" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a> (Z, R, T with R along the inter-station great circle).</p>
-<div class="docutils container" id="id17">
+Lin <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lin2008" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a> (Z, R, T with R along the inter-station great circle).</p>
+<div class="docutils container" id="id18">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-lin2008" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">9</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">9</a><span class="fn-bracket">]</span></span>
 <p>Fan-Chi Lin, Morgan P. Moschetti, and Michael H. Ritzwoller. Surface wave tomography of the western United States from ambient seismic noise: Rayleigh and Love wave phase velocity maps. <em>Geophysical Journal International</em>, 173(1):281–298, 2008. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2008.03720.x">doi:10.1111/j.1365-246X.2008.03720.x</a>.</p>
 </aside>
 </aside>
@@ -4312,7 +4321,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 15:39.
+      <span class="lastupdated">Last updated on 2026-12-09 17:13.
       </span></p>
   </div>
 

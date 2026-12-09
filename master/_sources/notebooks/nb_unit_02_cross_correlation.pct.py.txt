@@ -23,9 +23,11 @@ are compared in **one** project (one lineage each).
 ## What the step does
 
 For every window of `corr_duration` seconds and every station pair:
-temporal normalisation (`time_norm_before_whiten`: clip at N × RMS,
-−1 = one-bit, −2 = running-mean normalisation), taper, spectral whitening (`whitening`,
-`whitening_type`) in the filter band, then the cross-correlation
+temporal normalisation of the broadband trace (`time_norm_before_whiten`:
+clip at N × RMS, −1 = one-bit, −2 = running-mean normalisation), taper,
+spectral whitening (`whitening`, `whitening_type`) in the filter band,
+temporal normalisation again (`time_norm_after_whiten`, same values), then
+the cross-correlation
 $C_{ab}(\tau) = \sum_t r_a(t)\, r_b(t+\tau)$ (`cc_type=CC`) or the phase
 cross-correlation (`PCC`); windows are stacked per day.
 
@@ -74,12 +76,12 @@ fig.tight_layout()
 r"""
 ## A project with four CC set-ups
 
-| set | whitening | time_norm_before_whiten | cc_type |
+| set | whitening | time_norm_before / after_whiten | cc_type |
 |---|---|---|---|
-| cc_1 | A (all pairs) | 3 (clip at 3 × RMS), defaults | CC |
-| cc_2 | N | 0 (none) | CC |
-| cc_3 | A | −1 (one-bit) | CC |
-| cc_4 | A | 3 | PCC |
+| cc_1 | A (all pairs) | 3 (clip at 3 × RMS) / −2 (RAMN), defaults | CC |
+| cc_2 | N | 0 / 0 (none) | CC |
+| cc_3 | A | −1 (one-bit) / 0 | CC |
+| cc_4 | A | 3 / −2 | PCC |
 """
 
 # %%
@@ -88,8 +90,9 @@ p = project.create(os.path.join(work, "project"), os.path.join(work, "SDS"),
                              for k, (x, y) in stations.items()},
                    startdate="2024-01-01", enddate="2024-01-02",
                    config={"cc.maxlag": 60, "cc.components_to_compute": "ZZ"})
-setups = {2: {"whitening": "N", "time_norm_before_whiten": 0},
-          3: {"time_norm_before_whiten": -1},
+setups = {2: {"whitening": "N", "time_norm_before_whiten": 0,
+              "time_norm_after_whiten": 0},
+          3: {"time_norm_before_whiten": -1, "time_norm_after_whiten": 0},
           4: {"cc_type": "PCC"}}
 for n, values in setups.items():
     project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n)
@@ -142,10 +145,12 @@ fig.tight_layout()
 r"""
 - Without temporal normalisation (cc_2), the transients dominate the
   windows they fall in and the 2-day CCF is far from the truth.
-- Clipping (defaults) and one-bit both remove most of them; one-bit does
-  better here because the transients are 50 times the noise, so they
-  inflate the RMS the clipping level is computed from. Whitening flattens
-  the spectrum so all frequencies of the band count.
+- The defaults (clip, then RAMN after the whitening) and one-bit both
+  remove most of them. One-bit does better here: the transients are 50
+  times the noise, so they inflate the RMS the clip is computed from, and
+  the synthetic sources are white (no microseism for one-bit to ring
+  from, see Tutorial 4). Whitening flattens the spectrum so all frequencies
+  of the band count.
 - PCC uses only the instantaneous phase: amplitude transients are
   ignored by construction.
 
@@ -158,9 +163,10 @@ two days.
 - `ambient_records(..., transients=0)`: all set-ups agree.
 - Add more days (convergence with time) or `local_snr=0.5`.
 - `time_norm_before_whiten=-2` (running-mean normalisation, `ramn_window`).
-- `time_norm_after_whiten=-1` (one-bit) with `time_norm_before_whiten=3`: the
-  normalisation per filter, after the whitening. It matters when a stronger microseism lies below the band
-  (see the recipe "One-bit or RAMN normalisation").
+- `time_norm_after_whiten=-1` (one-bit) or `0` with the clip before: the
+  normalisation per filter, after the whitening, matters when a stronger
+  microseism lies below the band (see the recipe "One-bit or RAMN
+  normalisation").
 - `clock={"S2": 0.1}`: the CCFs shift by 0.1 s, what MWCS's intercept
   measures (Benchmark 05).
 """

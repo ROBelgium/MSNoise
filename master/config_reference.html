@@ -366,15 +366,15 @@ Grouped by workflow category in pipeline order.</p>
 <dl class="std confval" id="param-cc-time-norm-after-whiten">
 <dt class="sig sig-object std" id="confval-cc.time_norm_after_whiten">
 <span class="sig-name descname"><span class="pre">cc.time_norm_after_whiten</span></span><a class="headerlink" href="#confval-cc.time_norm_after_whiten" title="Link to this definition"></a></dt>
-<dd><p>× RMS · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code> · essential</p>
-<p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Use -1 (one-bit) or -2 (RAMN) here when the band is above a dominant microseism: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p>
+<dd><p>× RMS · float · default <code class="docutils literal notranslate"><span class="pre">-2.0</span></code> · essential</p>
+<p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Default -2 (RAMN, window ramn_window): with the clip before, the most robust choice on Ridgecrest, Axial Seamount and glitch-injected records. One-bit or RAMN belong here rather than before: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-ramn-window">
 <dt class="sig sig-object std" id="confval-cc.ramn_window">
 <span class="sig-name descname"><span class="pre">cc.ramn_window</span></span><a class="headerlink" href="#confval-cc.ramn_window" title="Link to this definition"></a></dt>
-<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">2.5</span></code></p>
-<p>RAMN window half-length in seconds (used when a time_norm_* parameter is -2): the window is 2·half+1 samples. Rule of thumb: a quarter of the longest period of interest, so the full window is about half of it (Bensen et al. 2007); 2.5 s for 0.1 Hz.</p>
+<dd><p>s · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p>
+<p>RAMN window half-length in seconds (used when a time_norm_* parameter is -2): the window is 2·half+1 samples. 0 = auto: a quarter of the longest period of the band, 1/(4·freqmin), so the full window is half of it (Bensen et al. 2007): the filter’s freqmin after the whitening, preprocess_highpass before it. E.g. 2.5 s for 0.1 Hz, 0.5 s for 0.5 Hz.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-ramn-eqfilt">
@@ -1499,7 +1499,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 15:39.
+      <span class="lastupdated">Last updated on 2026-12-09 17:13.
       </span></p>
   </div>
 
