@@ -984,16 +984,35 @@ def _wct_phase_pvalue(fits, maxdtt, freqs, ns=0.6, nt=0.25, fs=1.0):
         terms.append((om * y, om * t, a_f * R / np.sqrt(len(R) * c0), r, np.asarray(idx)))
         af.append(a_f)
 
+    # Z(m) = Re sum_j k_j exp(i (py_j - m pt_j)), all frequencies at once
+    PT = np.concatenate([pt for _, pt, _, _, _ in terms])
+    A = np.concatenate([k * np.exp(1j * py) for py, _, k, _, _ in terms])
+
     def score(m):
-        return sum(np.cos(py[None, :] - m[:, None] * pt[None, :]) @ k
-                   for py, pt, k, _, _ in terms)
+        return (np.exp(-1j * np.outer(m, PT)) @ A).real
+
+    def score_grid(m0, dm, ng):
+        # regular grid: exp(-i m_g pt) = exp(-i m_0 pt) * D**g (one complex
+        # product per point instead of a cos)
+        e = A * np.exp(-1j * m0 * PT)
+        D = np.exp(-1j * dm * PT)
+        z = np.empty(ng)
+        z[0] = e.sum().real
+        for g in range(1, ng):
+            e *= D
+            z[g] = e.sum().real
+        return z
 
     # grid (16 steps per wrap at fmax), then a finer one around its maximum
     step = 1.0 / (16 * fmax * tmax)
     grid = np.arange(-M, M + step / 2, step)
-    m0 = grid[np.argmax(score(grid))]
-    fine = np.clip(m0 + np.linspace(-step, step, 9), -M, M)
-    zf = score(fine)
+    m0 = grid[np.argmax(score_grid(grid[0], step, grid.size))]
+    fine = m0 + np.linspace(-step, step, 9)
+    zf = score_grid(fine[0], step / 4, 9)
+    out = (fine < -M) | (fine > M)
+    if out.any():       # clipped to the edge of the range, as before
+        fine = np.clip(fine, -M, M)
+        zf[out] = score(fine[out])
     m_hat, Zmax = fine[np.argmax(zf)], float(zf.max())
 
     # null variance of Z and Z' at m_hat, by FFT over the lags
@@ -1002,20 +1021,26 @@ def _wct_phase_pvalue(fits, maxdtt, freqs, ns=0.6, nt=0.25, fs=1.0):
     n = hi - lo + 1
     Kmax = max(_wct_null_rho(freqs, ns * vpo, nt, fs, r, r)[1] for *_, r, _ in terms)
     nfft = _sfft.next_fast_len(n + Kmax + 1)
-    spec = []
-    for (py, pt, k, r, idx), a_f in zip(terms, af):
-        a = np.zeros((2, n), complex)
+    a = np.zeros((len(terms), 2, n), complex)
+    for i, ((py, pt, k, r, idx), a_f) in enumerate(zip(terms, af)):
         ph = a_f * np.exp(1j * m_hat * pt) / np.sqrt(len(k))   # k sqrt(E0 R^2) / R
-        a[0, idx - lo] = ph
-        a[1, idx - lo] = pt * ph
-        spec.append(_sfft.fft(a, nfft, axis=1))
+        a[i, 0, idx - lo] = ph
+        a[i, 1, idx - lo] = pt * ph
+    spec = _sfft.fft(a, nfft, axis=2)
+    del a
     var = np.zeros(2)
     for i in range(len(terms)):
+        js, rk = [], []
         for j in range(i, len(terms)):
             rho, K, _, _ = _wct_null_rho(freqs, ns * vpo, nt, fs, terms[i][3], terms[j][3])
-            if rho is None:
-                continue
-            x = _sfft.ifft(spec[i] * np.conj(spec[j]), axis=1)
+            if rho is not None:
+                js.append(j)
+                rk.append((rho, K))
+        if not js:
+            continue
+        # one inverse FFT for all the pairs (i, j >= i)
+        xs = _sfft.ifft(spec[i][None] * np.conj(spec[js]), axis=2)
+        for j, (rho, K), x in zip(js, rk, xs):
             xd = np.concatenate([x[:, nfft - K:], x[:, :K + 1]], axis=1)
             var += (1.0 if i == j else 2.0) * 0.5 * np.real(xd @ rho)
     if not var[0] > 0:
@@ -1058,8 +1083,19 @@ def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10, u=None):
         return np.nan, np.nan
     m = np.sum(w2 * tt * yy) / S
     if fit == "huber":
+        sw = np.sqrt(w2)
         for _ in range(huber_iter):
-            h = _huber_factor(np.sqrt(w2) * (yy - m * tt), valid)
+            ra = np.abs(sw[0] * (y - m * t))
+            if np.isfinite(ra).all():
+                # one row, all finite: _huber_factor without the 2-D
+                # NaN-median machinery (same values)
+                sc = 1.4826 * np.median(ra)
+                if not (np.isfinite(sc) and sc > 0):
+                    sc = np.inf
+                h = np.minimum(1.0, np.divide(1.345 * sc, ra, out=np.ones_like(ra),
+                                              where=ra > 0))[None, :]
+            else:
+                h = _huber_factor(sw * (yy - m * tt), valid)
             Sh = np.sum(w2 * h * tt ** 2)
             if Sh <= 0:
                 break
@@ -1101,6 +1137,18 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
     def J(m):
         return np.cos(om * (y[None, :] - np.atleast_1d(m)[:, None] * t[None, :])) @ k2
 
+    def J_grid(m0, dm, ng):
+        # J on a regular grid: Re sum k2 exp(i om (y - m t)), one complex
+        # product per point and step instead of a cos
+        e = k2 * np.exp(1j * om * (y - m0 * t))
+        D = np.exp(-1j * om * dm * t)
+        z = np.empty(ng)
+        z[0] = e.sum().real
+        for g in range(1, ng):
+            e *= D
+            z[g] = e.sum().real
+        return z
+
     def newton(m):
         for _ in range(newton_iter):
             r = om * (y - m * t)
@@ -1118,7 +1166,7 @@ def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
                                  -maxdtt, maxdtt)))
     step = 1.0 / (8 * f * tmax)
     grid = np.arange(-maxdtt, maxdtt + step / 2, step)
-    m_g = newton(float(grid[np.argmax(J(grid))]))
+    m_g = newton(float(grid[np.argmax(J_grid(grid[0], step, grid.size))]))
     j_loc, j_g = J(m_loc)[0], J(m_g)[0]
     # difference of two sums, each with noise sd sqrt(sum w^4 / 2) * infl
     m = m_g if j_g - j_loc > z_jump * infl * np.sqrt(np.sum(k2 ** 2)) else m_loc
