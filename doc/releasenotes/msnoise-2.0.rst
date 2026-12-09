@@ -755,6 +755,8 @@ Running
 - MWCS, MWCS dt/t, WCT, WCT dt/t and stretching: jobs of a pair type
   switched off in the filter (``CC``/``SC``/``AC`` = N) stayed In progress;
   they are now marked Done.
+- ``dvv_cc_error``, ``dvv_sc_error``, ``dvv_ac_error``: removed. The error
+  column follows the dv/v column (``em`` for ``m``, ``em0`` for ``m0``).
 
 New CLI commands
 ~~~~~~~~~~~~~~~~
