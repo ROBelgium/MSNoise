@@ -96,6 +96,12 @@ correlated with the stack:
 
 The best :math:`\varepsilon` is kept and stored so that ``Delta − 1`` is the
 signed dv/v (kernel :func:`~msnoise.s10_stretching.stretching_measure`).
+A best :math:`\varepsilon` on the first or last value tested is not a
+measurement (dv/v beyond the range, or a peak wider than it): ``Delta`` and
+``Error`` are NaN, and a pair with more than 10 % of such days logs a
+warning. Large changes need a larger
+:confval:`stretching.stretching_max`: at Axial Seamount (2015 eruption,
+1–2 Hz) dv/v reached +6 %, all NaN with the default 2 %.
 
 **Error.** ``Error`` is the standard error of :math:`\varepsilon` (dv/v
 units, fraction), from the correlation coefficient :math:`X` (``Coeff``),

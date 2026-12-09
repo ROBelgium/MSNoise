@@ -142,7 +142,10 @@ A fit needs at least three degrees of freedom: ``m0`` at least 4 valid
 windows, ``m`` and ``a`` at least 5; otherwise NaN. With fewer windows the
 residuals say nothing about the noise and one window decides the slope: on
 real 1-day stacks where only 1–3 windows passed the coherence threshold,
-``m`` was far off and its error 5 times too small.
+``m`` was far off and its error 5 times too small. Only the windows
+entirely inside the lag window count: (``dtt_width`` − ``mwcs_wlen``) /
+``mwcs_step`` + 1 per side; ``msnoise config check`` warns below 10 in all
+(25 s with 12 s windows every 4 s: 8, and most days NaN).
 
 **Robust fit** (:confval:`mwcs_dtt.dtt_fit` = ``huber``, default). The two
 fits are repeated ten times with the weights :math:`w_j^2 h_j`, with the
