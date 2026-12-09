@@ -140,6 +140,30 @@ def whiten_ccf(data, taxis, fs, freqmin, freqmax, smooth=0.1, mute=None):
     return x[0] if one else x
 
 
+def linear_trend(x):
+    """Least-squares line of *x* in closed form: ``(slope, offset, k)`` with
+    ``k = arange(n) - (n - 1) / 2`` (centred sample index) and the line
+    ``slope * k + offset``. O(n), one index array (``scipy.signal.detrend``
+    and ``np.polyfit`` solve a least-squares system: 0.1-0.25 s per day)."""
+    n = x.size
+    k = np.arange(n, dtype=float)
+    k -= (n - 1) / 2.0
+    offset = float(x.mean())
+    slope = float(np.dot(k, x)) / (n * (n ** 2 - 1) / 12.0) if n > 1 else 0.0
+    return slope, offset, k
+
+
+def detrend_linear(data):
+    """*data* (float64) minus its least-squares line, in place when *data*
+    is already a float64 array (:func:`linear_trend`)."""
+    x = np.asarray(data, dtype=float)
+    slope, offset, k = linear_trend(x)
+    k *= slope
+    k += offset
+    x -= k
+    return x
+
+
 def check_and_phase_shift(trace, pad_seconds=10.0):
     """Shift a trace by a fraction of a sample so its samples fall on whole
     multiples of ``delta`` (before merging and decimating), in place.
@@ -171,13 +195,8 @@ def check_and_phase_shift(trace, pad_seconds=10.0):
     if npts < 2:
         trace.stats.starttime += dt
         return trace
-    k = np.arange(npts, dtype=float)
-    # least-squares line in closed form (np.polyfit builds a Vandermonde
-    # matrix and an SVD: 0.25 s for a day at 40 Hz, most of the shift)
-    km = (npts - 1) / 2.0
-    xm = x.mean()
-    slope = np.dot(k - km, x - xm) / (npts * (npts ** 2 - 1) / 12.0)
-    offset = xm - slope * km
+    # least-squares line in closed form (k centred on the middle sample)
+    slope, offset, k = linear_trend(x)
     resid = x - (slope * k + offset)
     pad = int(min(npts - 1, max(1, round(pad_seconds * trace.stats.sampling_rate))))
     # odd extension: value and slope continuous at both ends (an even
@@ -187,10 +206,17 @@ def check_and_phase_shift(trace, pad_seconds=10.0):
     n = next_fast_len(xp.size)
     spec = sf.rfft(xp, n=n)
     freqs = sf.rfftfreq(n, d=trace.stats.delta)
-    spec *= np.exp(1j * 2. * np.pi * freqs * dt)
+    freqs *= 2. * np.pi * dt
+    spec *= np.exp(1j * freqs)
+    del freqs
     shifted = sf.irfft(spec, n=n)[pad:pad + npts]
+    del spec
     # x(t + dt): the trend moves by dt / delta samples
-    trace.data = shifted + slope * (k + dt / trace.stats.delta) + offset
+    k += dt / trace.stats.delta
+    k *= slope
+    k += offset
+    shifted += k
+    trace.data = shifted
     trace.stats.starttime += dt
     return trace
 

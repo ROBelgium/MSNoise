@@ -1990,3 +1990,16 @@ class TestStackCoverage:
         a = resample_stack(dr, "5D", 0.0)
         b = resample_stack(dr, "5D", 0.5)
         assert len(b.times) == len(a.times) - 1
+
+
+class TestDetrendLinear:
+    def test_matches_scipy(self):
+        import scipy.signal
+        from ..core.signal import detrend_linear, linear_trend
+        rng = np.random.default_rng(0)
+        x = rng.standard_normal(100001) + 0.003 * np.arange(100001) + 5.0
+        ref = scipy.signal.detrend(x, type="linear")
+        assert np.allclose(detrend_linear(x.copy()), ref, atol=1e-9)
+        s, o, k = linear_trend(x)
+        assert s == pytest.approx(0.003, rel=1e-3) and k[0] == -50000.0
+        assert detrend_linear(np.array([3.0]))[0] == 0.0
