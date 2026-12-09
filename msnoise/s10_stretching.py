@@ -653,6 +653,16 @@ def main(loglevel="INFO"):
                         ref_stretched, deltas, data_values, str_range, nstr,
                         band=_band, sampling_rate=goal_sampling_rate)
 
+                # a best stretch on the edge of the search is NaN: say so when
+                # it is frequent (a dv/v beyond the range is otherwise silent)
+                n_edge = int(np.sum(np.isnan(alldeltas) & np.isfinite(allcoefs)))
+                if n_edge > 0.1 * len(alldeltas):
+                    logger.warning(
+                        f"{pair} {components} {mov_stack[0]}_{mov_stack[1]}: "
+                        f"{n_edge} of {len(alldeltas)} stretches at the edge "
+                        f"of ±{str_range:.1%} (NaN): dv/v beyond the range, or "
+                        f"decorrelated stacks. Raise stretching_max to tell.")
+
                 # errors are in dv/v units (weaver_error in stretching_measure):
                 # aggregate_dvv_pairs reads Error as the error on Delta - 1
 

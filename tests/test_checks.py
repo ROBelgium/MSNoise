@@ -354,3 +354,10 @@ def test_pcc_wide_band(project):
     assert "cc.pcc_band" in _codes(project, "info")      # AC default: PCC, never whitened
     _set(project, "filter.freqmax", "1")
     assert "cc.pcc_band" not in _codes(project)
+
+
+def test_dtt_window_count(project):
+    assert "mwcs_dtt.width" not in _codes(project)          # 30 s, 12 s every 2 s
+    _set(project, "mwcs_dtt.dtt_width", "25")
+    _set(project, "mwcs.mwcs_step", "4")                     # 4 per side, 8 in all
+    assert "mwcs_dtt.width" in _codes(project, "warning")

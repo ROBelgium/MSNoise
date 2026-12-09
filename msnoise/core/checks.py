@@ -429,13 +429,23 @@ def _rule_mwcs_dtt(p, names, ctx):
     if d is not None and m is not None:
         wlen = _f(m, "mwcs_wlen")
         width = _f(d, "dtt_width")
-        if wlen and width and width < 2 * wlen:
-            out.append(Issue("warning", "mwcs_dtt.width",
-                             f"dtt_width {width:g} s holds fewer than 2 MWCS windows "
-                             f"({wlen:g} s): the dt/t regression has very few points.",
-                             f"Use dtt_width ≥ {3 * wlen:g} s.",
-                             (_step_of(names, "mwcs_dtt"),),
-                             ("mwcs_dtt.dtt_width", "mwcs.mwcs_wlen")))
+        step = _f(m, "mwcs_step")
+        sides = 1 if str(_s(d, "dtt_sides", "both")).lower() in ("left", "right") else 2
+        if wlen and width and step and width >= wlen:
+            # windows entirely inside the lag window (mwcs_dtt_fit); the fit
+            # needs 5 that pass the coherence and error cuts (m0: 4)
+            n = sides * (int((width - wlen) / step + 1e-9) + 1)
+            if n < 10:
+                k = -(-10 // sides)
+                out.append(Issue("warning", "mwcs_dtt.width",
+                                 f"The dt/t lag window holds {n} MWCS windows "
+                                 f"({wlen:g} s every {step:g} s in {width:g} s"
+                                 f"{', both sides' if sides == 2 else ''}); m needs 5 "
+                                 f"that pass dtt_mincoh, m0 4: many days will be NaN.",
+                                 f"Use dtt_width ≥ {wlen + (k - 1) * step:g} s or a "
+                                 f"smaller mwcs_step.",
+                                 (_step_of(names, "mwcs_dtt"), _step_of(names, "mwcs")),
+                                 ("mwcs_dtt.dtt_width", "mwcs.mwcs_wlen", "mwcs.mwcs_step")))
         if wlen and width and width < wlen:
             out.append(Issue("error", "mwcs_dtt.width",
                              f"dtt_width {width:g} s < mwcs_wlen {wlen:g} s: no "
