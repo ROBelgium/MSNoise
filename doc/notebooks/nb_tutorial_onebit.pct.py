@@ -137,7 +137,7 @@ r"""
 
 A narrow-band Gaussian record (0.9–1.1 Hz) clipped at $b$ times its RMS;
 fraction of the output power in the harmonics ($3f_0, 5f_0, \dots$).
-$b = 0$ is one-bit; MSNoise's default `cc.winsorizing = 3` is $b = 3$.
+$b = 0$ is one-bit; MSNoise's default `cc.time_norm_before_whiten = 3` is $b = 3$.
 """
 
 # %%
@@ -633,7 +633,7 @@ high). Use the ringing ratio there: what one-bit on a wide band *adds* is
 **Practical rules**
 
 - Apply one-bit (or any strong normalisation) *after* the band-pass of the
-  analysis band (`cc.clip_after_whiten = Y` in MSNoise), or at least on a
+  analysis band (`cc.time_norm_after_whiten = -1` in MSNoise), or at least on a
   band that excludes the dominant source (here the microseism).
 - Whatever comes after one-bit (whitening, filtering, stacking, rotation)
   is linear and cannot remove what one-bit put inside the band.

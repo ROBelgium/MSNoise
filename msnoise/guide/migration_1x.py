@@ -168,11 +168,16 @@ Pitfalls
   previous one). For a fixed REF use dates.
 * **Rotation (R/T components)** is done on the stacked Z/E/N tensor and is
   only valid when the processing keeps the relative amplitudes of Z, E and
-  N: ``cc.whitening N``, ``cc.winsorizing 0``, ``cc_normalisation NO``,
+  N: ``cc.whitening N``, ``cc.time_norm_before_whiten 0`` and
+  ``cc.time_norm_after_whiten 0``, ``cc_normalisation NO``,
   ``cc_type CC``, linear stacks, no Wiener filter, and responses removed
   (``preprocess.remove_response Y``) when E and N gains differ.
   ``msnoise cc rotate`` lists what is wrong and refuses otherwise
   (``--force`` to run anyway).
+* **Time-domain normalisation:** 1.x ``windsorizing`` is
+  ``cc.time_norm_before_whiten`` (same values: k > 0 clip at k σ, -1
+  one-bit, -2 RAMN, 0 none). ``cc.time_norm_after_whiten`` normalises again
+  per filter, after the whitening (or the band-pass for autocorrelations).
 * **run_workflow** reports jobs that end Failed (e.g. a pair without
   reference) and carries on with the other pairs; it exits 1 at the end.
 * **Changing which pairs exist** (enabling autocorrelations with

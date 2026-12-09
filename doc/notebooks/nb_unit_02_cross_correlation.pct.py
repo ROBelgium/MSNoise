@@ -23,8 +23,8 @@ are compared in **one** project (one lineage each).
 ## What the step does
 
 For every window of `corr_duration` seconds and every station pair:
-temporal normalisation (`winsorizing`: clip at N × RMS, −1 = one-bit,
-−2 = running-mean normalisation), taper, spectral whitening (`whitening`,
+temporal normalisation (`time_norm_before_whiten`: clip at N × RMS,
+−1 = one-bit, −2 = running-mean normalisation), taper, spectral whitening (`whitening`,
 `whitening_type`) in the filter band, then the cross-correlation
 $C_{ab}(\tau) = \sum_t r_a(t)\, r_b(t+\tau)$ (`cc_type=CC`) or the phase
 cross-correlation (`PCC`); windows are stacked per day.
@@ -74,7 +74,7 @@ fig.tight_layout()
 r"""
 ## A project with four CC set-ups
 
-| set | whitening | winsorizing | cc_type |
+| set | whitening | time_norm_before_whiten | cc_type |
 |---|---|---|---|
 | cc_1 | A (all pairs) | 3 (clip at 3 × RMS), defaults | CC |
 | cc_2 | N | 0 (none) | CC |
@@ -88,8 +88,8 @@ p = project.create(os.path.join(work, "project"), os.path.join(work, "SDS"),
                              for k, (x, y) in stations.items()},
                    startdate="2024-01-01", enddate="2024-01-02",
                    config={"cc.maxlag": 60, "cc.components_to_compute": "ZZ"})
-setups = {2: {"whitening": "N", "winsorizing": 0},
-          3: {"winsorizing": -1},
+setups = {2: {"whitening": "N", "time_norm_before_whiten": 0},
+          3: {"time_norm_before_whiten": -1},
           4: {"cc_type": "PCC"}}
 for n, values in setups.items():
     project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n)
@@ -157,9 +157,9 @@ two days.
 
 - `ambient_records(..., transients=0)`: all set-ups agree.
 - Add more days (convergence with time) or `local_snr=0.5`.
-- `winsorizing=-2` (running-mean normalisation, `ramn_window`).
-- `clip_after_whiten="Y"` with one-bit: the normalisation per filter, after
-  the band-pass. It matters when a stronger microseism lies below the band
+- `time_norm_before_whiten=-2` (running-mean normalisation, `ramn_window`).
+- `time_norm_after_whiten=-1` (one-bit) with `time_norm_before_whiten=3`: the
+  normalisation per filter, after the whitening. It matters when a stronger microseism lies below the band
   (see the recipe "One-bit or RAMN normalisation").
 - `clock={"S2": 0.1}`: the CCFs shift by 0.1 s, what MWCS's intercept
   measures (Benchmark 05).

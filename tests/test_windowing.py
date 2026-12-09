@@ -269,7 +269,7 @@ def test_band_window_after_one_bit():
     nap = max(3, int(round(0.1 * 0.5 / (fv[1] - fv[0]))))
     low, p1, p2, high = sel[0] - nap, sel[0], sel[-1], sel[-1] + nap
     whiten2(F, nfft, low, high, p1, p2, np.zeros(1), "B")
-    G = winsorizing(F.copy(), N(cc=N(winsorizing=-1)), input="fft", nfft=nfft)
+    G = winsorizing(F.copy(), -1, input="fft", nfft=nfft)
     P = np.abs(G[0, :nfft // 2]) ** 2
     out = 1 - P[(fv >= 0.45) & (fv <= 1.05)].sum() / P.sum()
     assert out > 0.1                       # one-bit spreads power out of band

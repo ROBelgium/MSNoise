@@ -88,8 +88,9 @@ def test_depends_evaluation():
     # enum, OR, numbers written differently, booleans written differently
     assert why("stack", "pws_power", {"stack_method": "tfpws"}) is None
     assert why("stack", "pws_timegate", {"stack_method": "tfpws"}) == "stack_method is tfpws"
-    assert why("cc", "ramn_window", {"winsorizing": "-2.0"}) is None
-    assert why("cc", "ramn_window", {"winsorizing": 3}) == "winsorizing is 3"
+    assert why("cc", "ramn_eqfilt", {"time_norm_before_whiten": "-2.0"}) is None
+    assert why("cc", "ramn_eqfilt", {"time_norm_before_whiten": 3}) == \
+        "time_norm_before_whiten is 3"
     assert why("stack", "wiener_mode", {"wienerfilt": True}) is None
     assert why("stack", "wiener_mode", {"wienerfilt": "N"}) == "wienerfilt is N"
     # AND, empty value, negated numeric test

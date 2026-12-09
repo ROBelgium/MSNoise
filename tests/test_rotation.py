@@ -175,17 +175,18 @@ def test_rotation_guard_accepts_amplitude_preserving_config():
     from types import SimpleNamespace as NS
     from msnoise.core.rotation import rotation_config_issues
     ok = NS(cc=NS(whitening="N", whitening_type="B", cc_normalisation="NO",
-                  cc_type="CC", winsorizing=0, stack_method="linear",
+                  cc_type="CC", time_norm_before_whiten=0,
+                  time_norm_after_whiten=0, stack_method="linear",
                   cc_type_single_station_AC="CC",
                   cc_type_single_station_SC="CC"),
             stack=NS(stack_method="linear", wienerfilt=False),
             refstack=NS(stack_method="linear", wienerfilt=False))
     assert rotation_config_issues(ok) == []
     ok.stack.wienerfilt = True
-    ok.cc.winsorizing = 3
+    ok.cc.time_norm_after_whiten = 3
     issues = rotation_config_issues(ok)
     assert any("wienerfilt" in i for i in issues)
-    assert any("winsorizing" in i for i in issues)
+    assert any("time_norm_after_whiten" in i for i in issues)
 
 
 LIN = ["preprocess_1", "cc_1", "filter_1", "stack_1"]

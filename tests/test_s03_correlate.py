@@ -20,8 +20,9 @@ def _setup(clip):
     freq = sf.fftfreq(nfft, 1 / FS)[: nfft // 2]
     sel = np.where((freq >= F1) & (freq <= F2))[0]
     band = (sel[0] - 10, sel[-1] + 10, sel[0], sel[-1], None)
-    params = NS(cc=NS(maxlag=20.0, cc_normalisation="NO", clip_after_whiten=clip,
-                      winsorizing=-1, whitening_type="B"))
+    params = NS(cc=NS(maxlag=20.0, cc_normalisation="NO",
+                      time_norm_after_whiten=-1 if clip else 0,
+                      whitening_type="B"))
     return raw, bp, nfft, band, params
 
 

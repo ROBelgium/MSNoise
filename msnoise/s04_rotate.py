@@ -144,7 +144,7 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
     into ``cc.rotation_components`` (``msnoise cc rotate``).
 
     Needs all 9 ZEN components for each pair. Stops when the CC settings
-    break amplitudes (whitening, winsorizing) unless *force*.
+    break amplitudes (whitening, time-domain normalisation) unless *force*.
     """
     logger = get_logger("msnoise.cc_rotate", loglevel, with_pid=True)
     _log.start(logger, 'cc rotate')

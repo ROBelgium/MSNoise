@@ -28,8 +28,8 @@ records, in time and in frequency, and then to the correlation functions
    choices run by MSNoise, compared on CCFs before the M6.4 and during the
    aftershocks.
 
-The parameters are in the `cc` step (`cc.winsorizing`,
-`cc.clip_after_whiten`, `cc.whitening`); the checks of the
+The parameters are in the `cc` step (`cc.time_norm_before_whiten`,
+`cc.time_norm_after_whiten`, `cc.whitening`); the checks of the
 cross-correlation against a known answer are in the benchmark
 [Benchmark 02](nb_unit_02_cross_correlation.ipynb).
 """
@@ -61,7 +61,7 @@ def bp(x, band, fs=FS):
 
 def params(**kw):
     """Minimal parameter object for the MSNoise functions used here."""
-    cc = dict(winsorizing=3.0, cc_sampling_rate=FS, ramn_window=2.5, ramn_eqfilt="")
+    cc = dict(cc_sampling_rate=FS, ramn_window=2.5, ramn_eqfilt="")
     cc.update(kw)
     return AttribDict(cc=AttribDict(cc))
 
@@ -104,10 +104,10 @@ x = micro + high + quake
 
 schemes = {
     "raw": lambda d: d,
-    "clip 3 × RMS (default)": lambda d: winsorizing(d.copy(), params(winsorizing=3.0)),
+    "clip 3 × RMS (default)": lambda d: winsorizing(d.copy(), 3.0),
     "one-bit, broadband": lambda d: np.sign(d),
     "one-bit, after band-pass": lambda d: np.sign(bp(d, BAND)),
-    "RAMN 2.5 s (Bensen 2007)": lambda d: _ramn(d.copy(), params(winsorizing=-2)),
+    "RAMN 2.5 s (Bensen 2007)": lambda d: _ramn(d.copy(), params()),
     "whitening only": lambda d: whiten(d, BAND),
 }
 out = {k_: f(x) for k_, f in schemes.items()}
@@ -182,7 +182,7 @@ r"""
 One-bit puts 42 % of the microseism amplitude at 0.6 Hz ($4/3\pi$) and
 25 % at 1 Hz; clipping at half the amplitude, 14 % and 3 %; at 90 %, about
 3 % and 2 %. This is the reason for
-`cc.clip_after_whiten`: normalising *after* the whitening in the
+`cc.time_norm_after_whiten`: normalising *after* the whitening in the
 analysis band removes the microseism first.
 
 ## 3 · Real records: Ridgecrest 2019
@@ -221,13 +221,13 @@ r"""
 One project, one `cc` config set per choice (``msnoise config copy-set``),
 the same preprocessing, filter (0.5–2 Hz) and daily stacks:
 
-| set | winsorizing | clip_after_whiten | whitening |
+| set | time_norm_before_whiten | time_norm_after_whiten | whitening |
 |---|---|---|---|
-| cc_1 | 3 (clip at 3 × RMS) | N | A (**defaults**) |
-| cc_2 | 0 (none) | N | N (raw) |
-| cc_3 | −1 (one-bit) | N (broadband) | A |
-| cc_4 | −1 (one-bit) | Y (in the band) | A |
-| cc_5 | −2 (RAMN, 2.5 s) | N | A |
+| cc_1 | 3 (clip at 3 × RMS) | 0 | A (**defaults**) |
+| cc_2 | 0 (none) | 0 | N (raw) |
+| cc_3 | −1 (one-bit, broadband) | 0 | A |
+| cc_4 | 0 | −1 (one-bit, in the band) | A |
+| cc_5 | −2 (RAMN, 2.5 s) | 0 | A |
 """
 
 # %%
@@ -242,10 +242,10 @@ p = project.create(os.path.join(work, "tutorial1"), sds, stations=STATIONS,
                            "cc.keep_all": "N",
                            "filter.freqmin": BAND[0], "filter.freqmax": BAND[1],
                            "filter.AC": "N"})
-setups = {2: {"winsorizing": 0, "whitening": "N"},
-          3: {"winsorizing": -1},
-          4: {"winsorizing": -1, "clip_after_whiten": "Y"},
-          5: {"winsorizing": -2}}
+setups = {2: {"time_norm_before_whiten": 0, "whitening": "N"},
+          3: {"time_norm_before_whiten": -1},
+          4: {"time_norm_before_whiten": 0, "time_norm_after_whiten": -1},
+          5: {"time_norm_before_whiten": -2}}
 for n_, values in setups.items():
     project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n_)
     for k_, v in values.items():
@@ -347,7 +347,7 @@ The table gives the numbers for this pair and band; the general points:
   is high. SNR alone is not a measure of quality.
 - **Where one-bit is applied matters.** On the broadband trace it is
   controlled by the microseism (section 2): it rings into the band and loses
-  the 0.5–2 Hz noise. Applied in the band (``clip_after_whiten = Y``) it
+  the 0.5–2 Hz noise. Applied in the band (``time_norm_after_whiten = -1``) it
   behaves like the others.
 - **During the aftershocks no choice restores the pre-event CCF**: the
   aftershocks are the dominant, localised source, not the noise (see

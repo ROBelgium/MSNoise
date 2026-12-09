@@ -814,9 +814,9 @@ def _rule_band_scale(p, names, ctx):
     cc = _layer(p, "cc")
     if cc is not None:
         cst = _step_of(names, "cc")
-        win = _f(cc, "winsorizing")
         ramn = _f(cc, "ramn_window")
-        if win == -2 and ramn and ramn < 0.25 / fmin:
+        if -2 in (_f(cc, "time_norm_before_whiten"), _f(cc, "time_norm_after_whiten")) \
+                and ramn and ramn < 0.25 / fmin:
             out.append(Issue("info", "cc.ramn_window",
                              f"ramn_window {ramn:g} s (half-length) is short for the "
                              f"longest period of the filter band ({1 / fmin:g} s): "
@@ -875,7 +875,7 @@ def _rule_normalisation(p, names, ctx):
 
     One-bit, RAMN and clipping act on the time series: the strongest band of
     the record (usually the microseism) sets them. Applied to the
-    pre-processed trace (``clip_after_whiten = N``), they lose the signal of
+    pre-processed trace (``time_norm_before_whiten``), they lose the signal of
     a filter band above it, and copy it into that band as harmonics (3f₀,
     5f₀, …) that keep its lags (arcsine law, Van Vleck & Middleton 1966).
     Whitening, filtering and stacking afterwards are linear and cannot
@@ -890,8 +890,8 @@ def _rule_normalisation(p, names, ctx):
         return []
     out = []
     fst, cst = _step_of(names, "filter"), _step_of(names, "cc")
-    win = _f(cc, "winsorizing")
-    caw = _yes(_s(cc, "clip_after_whiten", "N"))
+    win = _f(cc, "time_norm_before_whiten")
+    after = _f(cc, "time_norm_after_whiten")
     hp = _f(pp, "preprocess_highpass") if pp is not None else None
     single = _comps(_s(cc, "components_to_compute_single_station"))
     do_cc = _yes(_s(flt, "CC", "Y")) and bool(_comps(_s(cc, "components_to_compute")))
@@ -902,8 +902,8 @@ def _rule_normalisation(p, names, ctx):
     wide = hp is not None and hp < 0.5 * fmin
     # … and the secondary microseism (0.1–0.3 Hz) lies below the filter band
     micro_below = hp is not None and hp < 0.2 and fmin >= 0.4
-    prm = ("cc.winsorizing", "cc.clip_after_whiten", "preprocess.preprocess_highpass",
-           "filter.freqmin")
+    prm = ("cc.time_norm_before_whiten", "cc.time_norm_after_whiten",
+           "preprocess.preprocess_highpass", "filter.freqmin")
     name = {-1: "One-bit", -2: "RAMN"}.get(win)
     eqfilt_ok = False
     if win == -2:
@@ -912,7 +912,7 @@ def _rule_normalisation(p, names, ctx):
             eqfilt_ok = len(e) == 2 and e[0] < fmax and e[1] > fmin
         except ValueError:
             pass
-    if name and not caw and wide and not eqfilt_ok:
+    if name and wide and not eqfilt_ok:
         lvl = "warning" if micro_below else "info"
         if do_cc:
             close = sum(1 for d in ctx.get("distances", []) if d < 10)
@@ -928,9 +928,9 @@ def _rule_normalisation(p, names, ctx):
                              f"with the classical ones, 0.92 with one-bit after the "
                              f"band-pass). A coherent strong source also leaves "
                              f"harmonics in the band, at its own lags.{extra}",
-                             "Set cc.clip_after_whiten = Y (normalise per filter, "
-                             "after the whitening), or clip at 3 × RMS "
-                             "(winsorizing 3).",
+                             f"Move it after the whitening: "
+                             f"time_norm_before_whiten = 3 (clip) and "
+                             f"time_norm_after_whiten = {win:g}.",
                              (cst, fst), prm))
         if do_ac or do_sc:
             kinds = " and ".join(k for k, on in (("autocorrelations", do_ac),
@@ -945,18 +945,27 @@ def _rule_normalisation(p, names, ctx):
                              f"0.5–2 Hz, lags 5–10 s: 4–5 times the true "
                              f"autocorrelation). Autocorrelations are never whitened: "
                              f"nothing removes them.",
-                             "Set cc.clip_after_whiten = Y (the autocorrelations are "
-                             "then normalised after the band-pass), or clip at 3 × RMS "
-                             "(winsorizing 3).",
+                             f"Move it after the band-pass: "
+                             f"time_norm_before_whiten = 3 (clip) and "
+                             f"time_norm_after_whiten = {win:g}.",
                              (cst, fst), prm + ("cc.components_to_compute_single_station",)))
-    if win is not None and 0 < win < 2 and not caw and wide:
-        out.append(Issue("info", "cc.winsorizing_low",
+    if win in (-1, -2) and after == win:
+        out.append(Issue("warning", "cc.time_norm_twice",
+                         f"{name} both before and after the whitening: the second "
+                         f"pass changes little and the first already set the "
+                         f"window by its strongest band.",
+                         f"Clip before (time_norm_before_whiten = 3) and keep "
+                         f"time_norm_after_whiten = {win:g}.",
+                         (cst, fst), prm))
+    if win is not None and 0 < win < 2 and wide:
+        out.append(Issue("info", "cc.time_norm_low",
                          f"Clipping at {win:g} × RMS on the pre-processed trace: "
                          f"a hard clip creates harmonics of the strongest band "
                          f"(3 % of the power at 1 × RMS, 8 % at 0.5 ×, nothing "
                          f"measurable at 3 ×; Van Vleck & Middleton 1966), some of "
                          f"them in the {fmin:g}–{fmax:g} Hz band.",
-                         "Clip at 3 × RMS, or set cc.clip_after_whiten = Y.",
+                         "Clip at 3 × RMS before the whitening (low clips, "
+                         "if wanted, after it: time_norm_after_whiten).",
                          (cst, fst), prm))
     # PCC keeps the phase of the band-passed trace only; without whitening, in
     # a band holding the microseism and frequencies well above it, the

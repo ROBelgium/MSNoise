@@ -208,10 +208,11 @@ def _synthetic_day(fs, seconds=3600, seed=1):
 
 
 def preview_cc(p, ctx):
-    """Effect of the time-domain normalisation (winsorizing, one-bit, RAMN) on a synthetic day of noise."""
+    """Effect of the time-domain normalisation before the whitening (clip, one-bit, RAMN) on a synthetic day of noise."""
     cc = _layer(p, "cc")
     fs = _f(cc, "cc_sampling_rate", 20.0)
-    w = _f(cc, "winsorizing", 3.0)
+    w = _f(cc, "time_norm_before_whiten", 3.0)
+    after = _f(cc, "time_norm_after_whiten", 0.0)
     t, x = _synthetic_day(fs)
     x = x / np.std(x)
     if w is None or w == 0:
@@ -232,12 +233,13 @@ def preview_cc(p, ctx):
            "line": {"color": C["main"], "width": 1}}]
     f1 = _fig(d1, "Time-domain normalisation (synthetic hour with an earthquake)",
               {"title": {"text": "Time (s)"}}, {"title": {"text": "Amplitude"}},
-              "winsorizing > 0 clips at N×RMS, −1 = 1-bit, −2 = RAMN, 0 = off. "
-              "The earthquake should not dominate the correlation. "
-              + ("Applied per filter, after the whitening (clip_after_whiten)."
-                 if str(_s(cc, "clip_after_whiten", "N")).upper() in ("Y", "TRUE", "1")
-                 else "Applied to the broadband trace; with 1-bit or RAMN and a "
-                      "band above the microseism, set clip_after_whiten = Y."),
+              "time_norm_before_whiten (broadband trace): > 0 clips at N×RMS, "
+              "−1 = 1-bit, −2 = RAMN, 0 = off. The earthquake should not "
+              "dominate the correlation. "
+              + (f"Then time_norm_after_whiten = {after:g} per filter, after "
+                 f"the whitening." if after else
+                 "For 1-bit or RAMN in a band above the microseism, use "
+                 "time_norm_after_whiten instead."),
               height=280)
     # whitening
     whit = str(_s(cc, "whitening", "N")).upper()
