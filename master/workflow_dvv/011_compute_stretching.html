@@ -281,7 +281,7 @@ Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notransl
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id10">
-<div class="graphviz"><object data="../_images/graphviz-205bd0d701bcbff60c7c5b60183eb3dec7b2e203.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-a3484ca9389ab84249b292f4958b4f43eb32b3de.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (after the direct wave if dynamic), width stretching_width; fixed reference?; Read the REF; Whiten it if stretching_whiten; stretch it stretching_nsteps times within ±stretching_max; keep the lag window; each moving stack; Read the stacks of the batch's days; keep the lag window (whitened if stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error (stretching_measure); Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -304,7 +304,13 @@ correlated with the stack:</p>
 \[CC(\varepsilon) = \frac{\int s_\text{cur}(\tau)\, s_\varepsilon(\tau)\, d\tau}
     {\sqrt{\int s_\text{cur}^2\, d\tau \int s_\varepsilon^2\, d\tau}}\]</div>
 <p>The best <span class="math notranslate nohighlight">\(\varepsilon\)</span> is kept and stored so that <code class="docutils literal notranslate"><span class="pre">Delta</span> <span class="pre">−</span> <span class="pre">1</span></code> is the
-signed dv/v (kernel <a class="reference internal" href="#msnoise.s10_stretching.stretching_measure" title="msnoise.s10_stretching.stretching_measure"><code class="xref py py-func docutils literal notranslate"><span class="pre">stretching_measure()</span></code></a>).</p>
+signed dv/v (kernel <a class="reference internal" href="#msnoise.s10_stretching.stretching_measure" title="msnoise.s10_stretching.stretching_measure"><code class="xref py py-func docutils literal notranslate"><span class="pre">stretching_measure()</span></code></a>).
+A best <span class="math notranslate nohighlight">\(\varepsilon\)</span> on the first or last value tested is not a
+measurement (dv/v beyond the range, or a peak wider than it): <code class="docutils literal notranslate"><span class="pre">Delta</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Error</span></code> are NaN, and a pair with more than 10 % of such days logs a
+warning. Large changes need a larger
+<a class="reference internal" href="../config_reference.html#confval-stretching.stretching_max"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching.stretching_max</span></code></a>: at Axial Seamount (2015 eruption,
+1–2 Hz) dv/v reached +6 %, all NaN with the default 2 %.</p>
 <p><strong>Error.</strong> <code class="docutils literal notranslate"><span class="pre">Error</span></code> is the standard error of <span class="math notranslate nohighlight">\(\varepsilon\)</span> (dv/v
 units, fraction), from the correlation coefficient <span class="math notranslate nohighlight">\(X\)</span> (<code class="docutils literal notranslate"><span class="pre">Coeff</span></code>),
 the band of the CCFs (<a class="reference internal" href="../config_reference.html#confval-filter.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.freqmin</span></code></a>–<a class="reference internal" href="../config_reference.html#confval-filter.freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.freqmax</span></code></a>)
@@ -457,7 +463,7 @@ NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 03:19.
+      <span class="lastupdated">Last updated on 2026-12-09 03:46.
       </span></p>
   </div>
 
