@@ -2328,9 +2328,11 @@ def preprocess(ctx):
 
 @cc.command(name='compute-cc')
 @click.option('--chunk-size', default=0, type=int,
-              help='Max pairs to process per worker per day (0 = all, default). '
-                   'Set >0 to share a day across multiple parallel workers '
-                   'without write conflicts (recommended for >50 stations).')
+              help='About this many pairs per batch (0 = the whole day, default): '
+                   'a station tile, the pairs between two blocks of '
+                   '~sqrt(N) stations, so a worker reads and FFTs only those '
+                   'stations. Shares a day between workers and bounds the memory '
+                   '(recommended for >50 stations).')
 @click.pass_context
 def cc_compute_cc(ctx, chunk_size):
     """Compute the cross-correlation jobs (cc_N).

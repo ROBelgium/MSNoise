@@ -1891,7 +1891,29 @@ def get_next_job_for_step(
     elif group_by == "day_lineage":
         batch_q = batch_q.filter(Job.day == seed_job.day).filter(Job.lineage_id == seed_job.lineage_id)
         batch_q = batch_q.order_by(Job.pair.asc())
-        if chunk_size > 0:
+        if chunk_size > 0 and step_category == "cc":
+            # Station tile: the pairs whose two stations fall in blocks I
+            # and J of ~sqrt(chunk_size) stations (ranked over all the day's
+            # pairs, so the tiles do not move as jobs are claimed). A worker
+            # then reads, preprocesses and FFTs two blocks of stations, not
+            # most of the array as with consecutive pairs (A:B, A:C, ...).
+            day_pairs = (session.query(Job.pair)
+                         .filter(Job.step_id == step.step_id)
+                         .filter(Job.day == seed_job.day)
+                         .filter(Job.lineage_id == seed_job.lineage_id)
+                         .distinct().all())
+            stas = sorted({s for (p,) in day_pairs for s in p.split(":")})
+            B = max(1, int(np.ceil(np.sqrt(chunk_size))))
+            block = {s: i // B for i, s in enumerate(stas)}
+
+            def _tile(pair):
+                a, b = pair.split(":")
+                return tuple(sorted((block[a], block[b])))
+            want = _tile(seed_job.pair)
+            refs = [r for r, p in batch_q.with_entities(Job.ref, Job.pair).all()
+                    if _tile(p) == want]
+            batch_q = session.query(Job).filter(Job.ref.in_(refs)).order_by(Job.pair.asc())
+        elif chunk_size > 0:
             # Claim at most chunk_size jobs for this day.  The seed job is
             # included in the count, so we limit to chunk_size total.
             # Deterministic pair ordering ensures different workers claim

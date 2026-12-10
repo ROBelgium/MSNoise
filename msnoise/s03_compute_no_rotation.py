@@ -494,7 +494,7 @@ def _preprocess_stored(params):
 def main(loglevel="INFO", chunk_size=0):
     """Worker of ``msnoise cc compute-cc``: claims CC batches (one day, all pairs), correlates every window for every filter of the CC step, writes daily (and, with ``keep_all``, per-window) CCFs, then creates the stack and reference jobs of that day.
 
-    :param chunk_size: split a day's pairs into batches of this size (0: no split).
+    :param chunk_size: split a day into station tiles of about this many pairs (0: no split): the pairs between two blocks of ~sqrt(chunk_size) stations, so a batch reads and FFTs only those stations.
 
     Runs until no job of the category is To do. Wrapped by
     :func:`~msnoise.core.workflow.resilient_worker`: a batch that raises is
