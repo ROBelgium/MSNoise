@@ -28,8 +28,13 @@
     <div class="stat">{{ summary.stations }}<span class="muted small"> / {{ summary.stations_all }}</span></div>
     <div class="stat-label">stations used</div></div></div>
   <div class="col-md-3 col-6"><div class="panel h-100">
+    {% if summary.remote and not summary.files %}
+    <div class="stat small" style="font-size:1rem">FDSN / EIDA</div>
+    <div class="stat-label">waveforms fetched when processed</div></div></div>
+    {% else %}
     <div class="stat">{{ "{:,}".format(summary.files) }}</div>
     <div class="stat-label">waveform files{% if summary.data_start %}, {{ summary.data_start }} – {{ summary.data_end }}{% endif %}</div></div></div>
+    {% endif %}
   <div class="col-md-3 col-6"><div class="panel h-100">
     <div class="stat small mono" style="font-size:1rem">{{ summary.startdate }}<br>{{ summary.enddate }}</div>
     <div class="stat-label">processing period (<a href="{{ url_for('web.step_page', step_name='global_1') }}">change</a>)</div></div></div>

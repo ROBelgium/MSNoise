@@ -125,6 +125,17 @@ def _params_for(step, overrides=None):
     if not paths:
         return gp, [step.step_name]
     paths = sorted(paths, key=lambda pth: -sum(1 for x in pth if x.category == "stack"))
+    # the lineage the step's jobs actually use, when it has jobs (a step
+    # reached by two paths, e.g. stack_1 -> mwcs_1 and refstack_1 -> mwcs_1,
+    # writes under the path of its jobs: the first path pointed elsewhere
+    # and the results page found no dv/v)
+    from ..msnoise_table_def import Job, Lineage
+    row = (db().query(Lineage.lineage_str).join(Job, Job.lineage_id == Lineage.lineage_id)
+           .filter(Job.step_id == step.step_id).first())
+    if row:
+        used = row[0].split("/")
+        paths.sort(key=lambda pth: [x.step_name for x in pth
+                                    if x.category != "global"] != used)
     _, names, p = get_merged_params_for_lineage(db(), gp, None, paths[0],
                                                 overrides=overrides)
     return p, names
@@ -299,6 +310,11 @@ def _issues_for(step, issues, param_names=None):
 
 # pages
 
+def _remote(uri):
+    from ..core.fdsn import is_remote_source
+    return is_remote_source(uri)
+
+
 @bp.route("/")
 def overview():
     """Home: getting-started checklist, project checks, job progress per step."""
@@ -331,6 +347,8 @@ def overview():
         "stations": s.query(Station).filter(Station.used == True).count(),  # noqa: E712
         "stations_all": s.query(Station).count(),
         "sources": s.query(DataSource).count(),
+        "remote": bool(s.query(DataSource).count()) and all(
+            _remote(x.uri or "") for x in s.query(DataSource).all()),
         "files": da[2] if da else 0,
         "data_start": str(da[0])[:10] if da and da[0] else None,
         "data_end": str(da[1])[:10] if da and da[1] else None,

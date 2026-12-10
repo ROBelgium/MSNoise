@@ -21,9 +21,21 @@ Pages
 **Overview**
     A checklist for new projects, the parameter checks (see below) and the
     progress of every step.
+
+    .. figure:: /.static/web_overview.png
+       :width: 100%
+
+       UnderVolc 2009–2011 (21 stations from FDSN): checks and progress per step.
+
 **Stations & data**
     Data sources, a station map and the number of stations with data per
     day.
+
+    .. figure:: /.static/web_data.png
+       :width: 100%
+
+       Station map, data sources and station list.
+
 **Parameters**
     Every step and its parameter sets, indented as they follow each other in
     the workflow, with the number of changed values, check results and job
@@ -34,14 +46,38 @@ Pages
     parameter with no effect for the current values (e.g. ``pws_power`` with
     ``stack_method`` = linear) is greyed out with the reason, updated while
     typing. Its help says when it is used.
+
+    .. figure:: /.static/web_parameters.png
+       :width: 100%
+
+       Every step and its parameter sets, as they follow each other in the workflow.
+
 **Workflow**
     The graph of steps. *Add a frequency band* creates a complete branch for
     a new band (same as ``msnoise config add-band``).
+
+    .. figure:: /.static/web_workflow.png
+       :width: 100%
+
+       The workflow graph (it scrolls sideways) and which lineages use each link.
+
 **Jobs**
     Job counts per step, *Retry failed/stuck* (``msnoise reset STEP``) and
     *Recompute* (``msnoise reset STEP -a -d``), and the list of jobs.
+
+    .. figure:: /.static/web_jobs.png
+       :width: 100%
+
+       Job counts per step, retry and recompute buttons, the list of failed jobs.
+
 **Results**
     The network dv/v curves of every dv/v step.
+
+    .. figure:: /.static/web_results.png
+       :width: 100%
+
+       Network dv/v of the MWCS and stretching steps, one curve per moving stack.
+
 **Tables** (link at the bottom, ``/admin/``)
     The raw database tables, for expert edits (stations used or unused,
     single links, steps on or off).
@@ -65,6 +101,12 @@ On a step page, every change is checked before it is saved: the
   end of the window), the rolling or fixed reference period over the data
   availability;
 * dv/v steps: the network dv/v already computed.
+
+.. figure:: /.static/web_step_cc.png
+   :width: 100%
+
+   The cross-correlation step: parameters with help, checks, and the effect
+   of the values (clipping on a synthetic earthquake, whitening, windows).
 
 Nothing is written until *Save changes*. Saved values do not update results
 already computed: recompute the step from the *Jobs* page.
