@@ -157,7 +157,6 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
         ``None`` (``new-jobs --after cc``) scans everything.
     """
     Job = _Job
-    WorkflowStep = _WorkflowStep
 
     now = datetime.datetime.now(datetime.timezone.utc)
 

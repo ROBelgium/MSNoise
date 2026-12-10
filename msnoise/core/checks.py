@@ -3,6 +3,7 @@ import datetime
 import math
 import os
 from dataclasses import dataclass, field
+import contextlib
 
 LEVELS = ("error", "warning", "info")
 
@@ -1350,10 +1351,8 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None, disk=
 
     gparams = get_params(session)
     for name, (raw, ptype) in (overrides or {}).get(("global", 1), {}).items():
-        try:
+        with contextlib.suppress(ValueError, SyntaxError, TypeError):
             gparams.global_[name] = cast_config_value(raw, ptype)
-        except (ValueError, SyntaxError, TypeError):
-            pass
     from sqlalchemy import func
     from ..msnoise_table_def import DataAvailability
     ctx = {"distances": _distances(session), "disk": disk}

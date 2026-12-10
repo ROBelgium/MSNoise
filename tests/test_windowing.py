@@ -258,7 +258,6 @@ def test_parse_rolling_ref_float_windows():
 
 def test_band_window_after_one_bit():
     import scipy.fft as sf
-    from types import SimpleNamespace as N
     from msnoise.core.compute import whiten2, band_window
     from msnoise.core.signal import winsorizing
     fs, n = 20.0, 36000

@@ -82,7 +82,7 @@ def main(seed_id, psd_id=1, period_lim=None, cmap="viridis",
         ax1.semilogx(p, nlnm, "0.4", ls="--", lw=1, label="NLNM / NHNM")
         p, nhnm = get_nhnm()
         ax1.semilogx(p, nhnm, "0.4", ls="--", lw=1)
-    except Exception:  # pragma: no cover - obspy always present in practice
+    except Exception:  # pragma: no cover - obspy always present in practice  # noqa: S110
         pass
     ax1.set_xlim(*period_lim)
     ax1.set_xlabel("Period [s]")

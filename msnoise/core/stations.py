@@ -103,9 +103,8 @@ def get_station(session, net, sta):
     :returns: a :class:`~msnoise.msnoise_table_def.declare_tables.Station` Object
 
     """
-    station = session.query(Station).filter(Station.net == net).\
+    return session.query(Station).filter(Station.net == net).\
         filter(Station.sta == sta).first()
-    return station
 
 
 
@@ -162,15 +161,12 @@ def get_station_pairs(session, net=None, include_single_station=False):
     stations = get_stations(session, all=False, net=net)
     if include_single_station:
         return itertools.combinations_with_replacement(stations, 2)
-    else:
-        return itertools.combinations(stations, 2)
+    return itertools.combinations(stations, 2)
 
 
 
 def check_stations_uniqueness(session, station):
-    """
-
-    :param station:
+    """:param station:
     :return:
     """
     # if the station is net.sta.loc, nothing to do
@@ -210,8 +206,7 @@ def distance_from_coords(x1, y1, x2, y2, coordinates="DEG"):
         from obspy.geodetics import gps2dist_azimuth
         dist, _, _ = gps2dist_azimuth(y1, x1, y2, x2)
         return dist / 1e3
-    else:
-        return np.hypot(float(x2 - x1), float(y2 - y1)) / 1e3
+    return np.hypot(float(x2 - x1), float(y2 - y1)) / 1e3
 
 
 def azimuth_from_coords(x1, y1, x2, y2, coordinates="DEG"):
@@ -223,9 +218,8 @@ def azimuth_from_coords(x1, y1, x2, y2, coordinates="DEG"):
         from obspy.geodetics import gps2dist_azimuth
         _, az, _ = gps2dist_azimuth(y1, x1, y2, x2)
         return float(az)
-    else:
-        import math
-        return float(math.degrees(math.atan2(x2 - x1, y2 - y1)) % 360.0)
+    import math
+    return float(math.degrees(math.atan2(x2 - x1, y2 - y1)) % 360.0)
 
 
 def get_azimuth(station1, station2, coordinates="DEG"):
@@ -258,8 +252,7 @@ def get_interstation_distance(station1, station2, coordinates="DEG"):
 def update_data_availability(session, net, sta, loc, chan, path, file, starttime,
                              endtime, data_duration, gaps_duration,
                              samplerate, data_source_id=None):
-    """
-    Updates a DataAvailability object in the database
+    """Updates a DataAvailability object in the database
 
     :param net: The network code of the Station
     :param sta: The station code
@@ -324,24 +317,21 @@ def update_data_availability(session, net, sta, loc, chan, path, file, starttime
 
 
 def get_new_files(session):
-    """
-    Returns the files marked "N"ew or "M"odified in the database
+    """Returns the files marked "N"ew or "M"odified in the database
 
 
     :returns: list of :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability`
     """
 
-    files = session.query(DataAvailability).\
+    return session.query(DataAvailability).\
         filter(DataAvailability.flag != 'A').\
         order_by(DataAvailability.starttime).all()
-    return files
 
 
 
 def get_data_availability(session, net=None, sta=None, loc=None, chan=None,
                           starttime=None, endtime=None):
-    """
-    Returns the :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability` objects
+    """Returns the :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability` objects
     for specific `net`, `sta`, `starttime` or `endtime`
 
     :param net: Network code
@@ -380,8 +370,7 @@ def get_data_availability(session, net=None, sta=None, loc=None, chan=None,
 
 
 def mark_data_availability(session, net, sta, flag):
-    """
-    Updates the flag of all
+    """Updates the flag of all
     :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability` objects matching
     `net.sta` in the database
 
@@ -760,8 +749,7 @@ def to_sds(stats, year, jday):
     f = f.replace("LOC",  stats.location)
     f = f.replace("CHAN", stats.channel)
     f = f.replace("JDAY", "%03i" % jday)
-    f = f.replace("TYPE", "D")
-    return f
+    return f.replace("TYPE", "D")
 
 
 def populate_stations(db, loglevel="INFO"):

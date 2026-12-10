@@ -50,8 +50,7 @@ def test_structure():
 
 def _misplaced():
     # flow: ? not above an if
-    x = 1
-    return x
+    return 1
 
 
 def test_misplaced_decision():

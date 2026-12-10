@@ -1,5 +1,4 @@
-"""
-Plot: PSD RMS (noise levels)
+"""Plot: PSD RMS (noise levels)
 ----------------------------
 
 Plots derived from the ``psd_rms`` workflow step: time-series, clock plots,
@@ -455,7 +454,7 @@ def plot_timeseries(
         try:
             img = plt.imread(logo)
             fig.figimage(img, 40, 40, alpha=0.4, zorder=1)
-        except Exception:
+        except Exception:  # noqa: S110 (best effort)
             pass
 
     all_series: list[pd.DataFrame] = []

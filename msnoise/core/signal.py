@@ -84,8 +84,7 @@ def validate_stack_data(dataset, stack_type="reference"):
 
 
 def nextpow2(x):
-    """
-    Returns the next power of 2 of `x`.
+    """Returns the next power of 2 of `x`.
 
     :param x: any value
 
@@ -717,11 +716,11 @@ def get_wavelet_type(wavelet_type):
                 "gamma and deltaj0 for Morlet f0=6; they are set to -1 for "
                 "f0=%s.", param)
         return _Morlet(param)
-    elif name == "Paul":
+    if name == "Paul":
         return _Paul(int(param))
-    elif name == "DOG":
+    if name == "DOG":
         return _DOG(int(param))
-    elif name == "MexicanHat":
+    if name == "MexicanHat":
         if len(wavelet_type) == 2 and int(param) != 2:
             logger.warning(
                 "get_wavelet_type: MexicanHat is DOG with m=2; the requested "
@@ -1413,8 +1412,7 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
 
 def get_wct_avgcoh(freqs, tvec, wcoh, freqmin, freqmax, lag_min=5, coda_cycles=20,
                    sides="both", width=0.0):
-    """
-    Calculate average wavelet coherence over a frequency range and coda window.
+    """Calculate average wavelet coherence over a frequency range and coda window.
 
     :param freqs: Frequency array.
     :param tvec: Time axis.
@@ -1516,10 +1514,9 @@ def preload_instrument_responses(session, return_format="dataframe"):
         return all_inv
 
     if return_format == "dataframe":
-        channels = pd.DataFrame(channels, columns=["channel_id", "start_date",
+        return pd.DataFrame(channels, columns=["channel_id", "start_date",
                                                    "end_date", "paz",
                                                    "latitude", "longitude", "elevation"],)
-        return channels
 
 
 

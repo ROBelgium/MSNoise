@@ -799,8 +799,7 @@ def get_step_successors(session, step_id):
 
 
 def get_first_runnable_steps_per_branch(session, source_step_id, skip_categories=None):
-    """
-    Return the first runnable step on each outgoing branch from source_step_id,
+    """Return the first runnable step on each outgoing branch from source_step_id,
     skipping steps in skip_categories (default: {"filter"}).
 
     - "Branch" roots are the immediate successors of source_step_id.
@@ -858,8 +857,7 @@ def _get_step_predecessors(session, step_id):
 
 
 def create_workflow_steps_from_config_sets(session):
-    """
-    Create workflow steps automatically from all existing config sets,
+    """Create workflow steps automatically from all existing config sets,
     sorted by natural workflow order.
 
     Returns:
@@ -1557,8 +1555,7 @@ def update_job(session, day, pair, jobtype, flag,
 
 
 def massive_insert_job(session, jobs):
-    """
-    Bulk-insert a list of job dicts into the jobs table.
+    """Bulk-insert a list of job dicts into the jobs table.
 
     Each dict must contain at minimum ``day``, ``pair``, ``jobtype``,
     ``flag`` and ``lastmod`` keys.  Optional keys: ``step_id``, ``priority``,
@@ -1856,11 +1853,10 @@ def get_job_types(session, jobtype):
     :returns: List of (count, flag) pairs
     """
     from sqlalchemy import func
-    rows = (session.query(func.count(Job.flag), Job.flag)
+    return (session.query(func.count(Job.flag), Job.flag)
             .filter(Job.jobtype == jobtype)
             .group_by(Job.flag)
             .all())
-    return rows
 
 
 # Workflow-aware job API
@@ -2010,8 +2006,7 @@ def get_next_job_for_step(
 
 
 def is_next_job_for_step(session, step_category="preprocess", flag='T'):
-    """
-    Are there any workflow-aware Jobs in the database with the specified
+    """Are there any workflow-aware Jobs in the database with the specified
     flag and step category?
 
     :param step_category: Workflow step category (e.g., "preprocess", "qc")
@@ -2034,8 +2029,7 @@ def is_next_job_for_step(session, step_category="preprocess", flag='T'):
 
 
 def get_workflow_job_counts(db, by_step=False):
-    """
-    Get job counts by status for the workflow
+    """Get job counts by status for the workflow
 
     :param db: Database connection
     :param by_step: Return ``{step_name: {"T": n, "I": n, "D": n, "F": n}}``
@@ -2071,8 +2065,7 @@ def get_workflow_job_counts(db, by_step=False):
 
 
 def get_filter_steps_for_cc_step(session, cc_step_id):
-    """
-    Get all filter steps that are children of a specific CC step.
+    """Get all filter steps that are children of a specific CC step.
 
     :param cc_step_id: The step_id of the CC step
     :return: List of filter workflow steps that are successors of the CC step
@@ -2083,15 +2076,13 @@ def get_filter_steps_for_cc_step(session, cc_step_id):
     successor_steps = get_step_successors(session, cc_step_id)
 
     # Filter to only include steps with category "filter"
-    filter_steps = [step for step in successor_steps if step.category == "filter"]
+    return [step for step in successor_steps if step.category == "filter"]
 
-    return filter_steps
 
 
 
 def lineage_str_to_step_names(lineage_str, sep="/"):
-    """
-    Convert a lineage string like "preprocess_1/cc_1/filter_1" into a list of
+    """Convert a lineage string like "preprocess_1/cc_1/filter_1" into a list of
     step_name strings, preserving order.
     """
     if lineage_str is None:
@@ -2486,8 +2477,7 @@ def labels_for_days(times, days, mov_stack):
 
 
 def get_t_axis(params):
-    """
-    Returns the time axis (in seconds) of the CC functions.
+    """Returns the time axis (in seconds) of the CC functions.
 
     :returns: the time axis in seconds
     """
@@ -2505,8 +2495,7 @@ def get_t_axis(params):
 
 
 def build_ref_datelist(params, session=None):
-    """
-    Creates a date array for the REF.
+    """Creates a date array for the REF.
     The returned tuple contains a start and an end date, and a list of
     individual dates between the two.
 
@@ -2539,8 +2528,7 @@ def build_ref_datelist(params, session=None):
 
 
 def build_movstack_datelist(session):
-    """
-    Creates a date array for the analyse period.
+    """Creates a date array for the analyse period.
     The returned tuple contains a start and an end date, and a list of
     individual dates between the two.
 
@@ -2572,8 +2560,7 @@ def build_movstack_datelist(session):
 
 
 def refstack_is_rolling(params):
-    """
-    Return True if the refstack configset uses rolling-index mode.
+    """Return True if the refstack configset uses rolling-index mode.
 
     Rolling mode is indicated by ``ref_begin`` being a negative integer string
     (e.g. ``"-5"``). In this mode no REF file is written to disk; the reference
@@ -2853,8 +2840,7 @@ def _strip_stack_from_lineage(lineage_names):
 
 
 def _strip_refstack_from_lineage(lineage_names):
-    """
-    Return a copy of ``lineage_names`` with any ``refstack_*`` entries removed.
+    """Return a copy of ``lineage_names`` with any ``refstack_*`` entries removed.
 
     Used internally by :func:`get_next_lineage_batch` to build
     ``lineage_names_mov`` — the path for :func:`xr_get_ccf`, which lives

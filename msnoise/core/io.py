@@ -39,6 +39,7 @@ import os
 import numpy as np
 import pandas as pd
 import xarray as xr
+import contextlib
 
 logger = logging.getLogger("msnoise")
 
@@ -102,10 +103,8 @@ def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
                 f"Corrupt/unreadable NetCDF file {fn!r}: {e}. "
                 "Deleting and recreating."
             )
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(fn)
-            except OSError:
-                pass
             # Fall through to the empty-template branch below
 
     # Empty-template branch (file does not exist yet)
@@ -1009,10 +1008,8 @@ def _prune_parts(d, date, keep, pairs):
             continue
         if old <= pairs:
             _close_tile(fn)
-            try:
+            with contextlib.suppress(FileNotFoundError):
                 os.remove(fn)
-            except FileNotFoundError:
-                pass
 
 
 def _tile_lookup(base, kind, components, station1, station2, date, blocks,
@@ -1128,13 +1125,12 @@ def _dvv_column_spec(parent_category: str, pair_type: str, params) -> tuple:
         dv_col  = getattr(params.category_layer, f"dvv_{pt_lower}_value",  "m" if pt == "CC" else "m0")
         err_col = "e" + dv_col  # em for m, em0 for m0
         return dv_col, err_col, "mcoh"
-    elif parent_category == "stretching":
+    if parent_category == "stretching":
         return "Delta", "Error", "Coeff"
-    elif parent_category == "wavelet_dtt":
+    if parent_category == "wavelet_dtt":
         # WCT stores DTT/ERR/COH per frequency; scalar extracted separately
         return "DTT", "ERR", "COH"
-    else:
-        raise ValueError(f"Unknown parent_category: {parent_category!r}")
+    raise ValueError(f"Unknown parent_category: {parent_category!r}")
 
 
 

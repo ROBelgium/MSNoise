@@ -122,7 +122,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
         if (s1.X, s1.Y) != (0.0, 0.0) and (s2.X, s2.Y) != (0.0, 0.0):
             dist = get_interstation_distance(s1, s2, s1.coordinates)
             dist_str = ", %.2f km" % dist
-    except Exception:
+    except Exception:  # noqa: S110 (best effort)
         pass
     title = '%s : %s%s, %s\n Preprocess %i - CC %i - Filter %d (%.2f - %.2f Hz) - Stack %i (%s_%s)' %\
             (sta1, sta2, dist_str, components, preprocessid, ccid,

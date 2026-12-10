@@ -1,5 +1,4 @@
-"""
-Refactored MSNoise table definitions with unified configuration system
+"""Refactored MSNoise table definitions with unified configuration system
 and improved workflow chain management using PrefixerBase and declare_tables.
 """
 
@@ -17,8 +16,7 @@ from sqlalchemy.sql import text
 
 
 def _build_tables(prefix=None):
-    """
-    Define classes mapped to relational database tables and return the declared
+    """Define classes mapped to relational database tables and return the declared
     classes in a namedtuple.
     """
     # Implementation note: these definitions must be done in a function to
@@ -41,9 +39,7 @@ def _build_tables(prefix=None):
     Base = declarative_base()
 
     class PrefixerBase(Base):
-        """
-        A Base abstract subclass that will add our prefix to table names.
-        """
+        """A Base abstract subclass that will add our prefix to table names."""
         __abstract__ = True
 
         @declared_attr
@@ -425,9 +421,7 @@ def _build_tables(prefix=None):
 
 
     class WorkflowStep(Base):
-        """
-        Simple workflow step container - just wraps a config category+set_number
-        """
+        """Simple workflow step container - just wraps a config category+set_number"""
         __tablename__ = f"{tp}workflow_steps"
 
         # Primary key
@@ -457,9 +451,7 @@ def _build_tables(prefix=None):
 
 
     class WorkflowLink(Base):
-        """
-        Links between workflow steps - supports all relationship types
-        """
+        """Links between workflow steps - supports all relationship types"""
         __tablename__ = f"{tp}workflow_links"
 
         # Primary key

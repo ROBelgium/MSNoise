@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import glob
 import os
+import contextlib
 
 # Step prefix registry
 # Derived from the plugin-aware workflow order so plugin categories are
@@ -344,10 +345,8 @@ class MSNoiseResult:
 
         result = {}
         for pair in sorted(discovered):
-            try:
+            with contextlib.suppress(KeyError, FileNotFoundError):
                 result[pair] = self.get_distance(pair)
-            except (KeyError, FileNotFoundError):
-                pass
         return result
 
     def branches(self, include_empty: bool = False) -> list:

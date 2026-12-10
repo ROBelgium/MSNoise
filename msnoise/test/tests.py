@@ -742,10 +742,6 @@ def test_027_dtt():
     new_jobs_main(after='mwcs')
     compute_dtt_main()
 
-# @pytest.mark.order(28)
-# def test_028_dvv():
-#     compute_dvv_main()
-
 @pytest.mark.order(31)
 def test_031_stretching_param_update():
     db = connect()
@@ -767,7 +763,6 @@ def test_032_stretching():
     # Verify stretching NetCDF output exists for at least one pair
     db = connect()
     output_folder = get_config(db, 'output_folder') or 'OUTPUT'
-    filter_steps = [s for s in get_workflow_steps(db) if s.category == 'filter']
     # Path: root/preprocess_1/cc_1/filter_1/stack_1/refstack_1/stretching_1/_output/<ms>/<comp>/<s1>_<s2>.nc
     files = glob.glob(
         os.path.join(output_folder, "preprocess_1", "cc_1",
@@ -1183,9 +1178,7 @@ def test_105_db_dump(setup_environment):
     assert os.path.isfile("jobs.csv")
     assert os.path.isfile("data_availability.csv")
 
-    # os.system("msnoise db import config --force")
 
-#@pytest.mark.order(106)
 @pytest.mark.order(106)
 def test_105b_plot_mwcs_dtt_timing():
     """MWCS, dt/t and timing plots of the first pair write their files."""
@@ -1203,12 +1196,6 @@ def test_105b_plot_mwcs_dtt_timing():
     assert glob.glob(f"dtt__*{day}*.png")
     timing_plot.main(components="ZZ", show=False, outfile="?.png")
     assert glob.glob("timing__*ZZ*.png")
-
-
-#def test_106_plot_wct():
-#    wavelet_dtt_dvv_main(filterid=1, wctid=1, dttid=1, components="ZZ", show=False, outfile="?.png")
-#    fn = "wct ZZ-f1-dvv.png"
-#    assert os.path.isfile(fn), f"{fn} doesn't exist"
 
 
 @pytest.mark.order(106)
@@ -1701,9 +1688,6 @@ def test_120010_msnoise_result_get_ccf():
     pairs = get_station_pairs(db)
     assert pairs, "No station pairs configured"
     sta1, sta2 = next(pairs)
-    loc1 = sta1.locs()[0] if sta1.locs() else "00"
-    loc2 = sta2.locs()[0] if sta2.locs() else "00"
-    pair_str = f"{sta1.net}.{sta1.sta}.{loc1}:{sta2.net}.{sta2.sta}.{loc2}"
 
     # get_ccf with all None → dict
     all_ccfs = r.get_ccf()
@@ -2236,7 +2220,7 @@ def test_120042_msnoise_result_export_bundle_and_verify():
 
     with tempfile.TemporaryDirectory() as tmpdir:
         bundle_dir = os.path.join(tmpdir, "bundle")
-        written = r.export_bundle(bundle_dir)
+        r.export_bundle(bundle_dir)
         assert os.path.isdir(bundle_dir), "export_bundle must create output dir"
 
         manifest = os.path.join(bundle_dir, "MANIFEST.json")
