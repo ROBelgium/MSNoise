@@ -1364,6 +1364,11 @@ def _freq_average_wct(ds, freqmin: float, freqmax: float,
     f_hi = np.where(ok, fr[None, :], -np.inf).max(axis=1)
     n_ind = wct_independent_frequencies(np.where(ok.any(1), f_lo, 1.0),
                                         np.where(ok.any(1), f_hi, 1.0), ns)
+    # Never more independent values than frequencies actually measured.
+    n_ind = np.minimum(n_ind, np.maximum(ok.sum(axis=1), 1))
+    if freq_agg == "median":
+        # Standard error of a median is sqrt(pi/2) that of a mean.
+        n_ind = n_ind / (np.pi / 2)
     err_da = err_da / np.sqrt(xr.DataArray(n_ind, dims="times",
                                            coords={"times": err_da["times"]}))
 
@@ -1542,12 +1547,18 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     pair_labels = []   # list of "sta1:sta2" strings
 
     _missing = []   # (pair/comp) without a dt/t file: reported once below
+    _seen_sc = set()  # single-station ZE and EZ are one measurement
     # flow: ? each pair and component of the group
     for comp, sta1, sta2 in [(c, s1, s2) for c in comps for s1, s2 in pairs]:
         # Filter by pair_type (classified with the actual component)
         pt = _classify_pair_type(sta1, sta2, comp)
         if pair_type != "ALL" and pt != pair_type:
             continue
+        if pt == "SC" and sta1 == sta2:
+            _key = (sta1, frozenset(comp))
+            if _key in _seen_sc:
+                continue
+            _seen_sc.add(_key)
         # dv/v and error columns depend on the actual pair type (AC/SC
         # default to the origin-forced m0 column, CC to m)
         # flow: Read its dv/v and error; drop values below dvv_quality_min

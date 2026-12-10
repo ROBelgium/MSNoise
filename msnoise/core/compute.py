@@ -401,8 +401,11 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
 
     ``brutal``: unit amplitude with cosine tapers; ``HANN``: unit amplitude
     times a Hann window over the band; ``PSD``: divided by the smoothed
-    amplitude spectrum *psds*, bins beyond the 5–95 % range clipped
-    (:footcite:t:`Bensen2007`). Hermitian symmetry is restored afterwards.
+    amplitude spectrum *psds*, then every bin above the RMS of the 5–95 %
+    magnitudes is scaled down to it (:footcite:t:`Bensen2007`). On white
+    noise that clips about 40 % of the bins (Rayleigh magnitudes), so PSD
+    whitening sits between a pure 1/PSD division and the brutal mode.
+    Hermitian symmetry is restored afterwards.
 
     :param fft: ``(n_traces, Nfft)`` complex, or the non-negative half
         ``(n_traces, Nfft // 2 + 1)`` (``rfft``; no mirror), modified in place.
@@ -454,28 +457,11 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
                 fft[i, porte1:porte2] = tmp * scale
             fft[i, 0:low] *= 0
             fft[i, high:] *= 0
-        elif whiten_type == "HANN":
+        else:  # HANN
             np.divide(fft[i], np.abs(fft[i]), out=fft[i], where=fft[i]!=0)
             fft[i][:porte1] *= 0.0
             fft[i][porte1:porte2 + 1] *= hann
             fft[i][porte2 + 1:] *= 0.0
-        else:
-            # a bin with no energy has no phase: it stays 0 (exp(1j·angle(0))
-            # would be 1, turning an all-zero trace into a flat spectrum)
-            empty = fft[i] == 0
-            # Left tapering:
-            fft[i, 0:low] *= 0
-            fft[i, low:porte1] = np.cos(
-                np.linspace(np.pi / 2., np.pi, porte1 - low)) ** 2 * np.exp(
-                1j * np.angle(fft[i, low:porte1]))
-            # Pass band:
-            fft[i, porte1:porte2] = np.exp(1j * np.angle(fft[i, porte1:porte2]))
-            # Right tapering:
-            fft[i, porte2:high] = np.cos(
-                np.linspace(0., np.pi / 2., high - porte2)) ** 2 * np.exp(
-                1j * np.angle(fft[i, porte2:high]))
-            fft[i, high:] *= 0
-            fft[i, empty] = 0
 
         # Hermitian symmetry (because the input is real): X[Nfft-k] =
         # conj(X[k]) for k = 1 … (Nfft-1)//2 — correct for odd Nfft too.

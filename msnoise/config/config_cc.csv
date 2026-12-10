@@ -27,6 +27,6 @@ cc_type_single_station_SC,CC,Cross-Correlation type for Cross-Components (same a
 keep_all,Y,Keep all cross-corr (length: ``corr_duration``),bool,Y/N,,essential,
 keep_days,Y,Write the daily CCFs (all windows of a day stacked). The stack and reference steps read them: keep Y.,bool,Y/N,,essential,
 cc_taper_fraction,0.04,Fraction of each trace to taper (cosine) before cross-correlation. Applied symmetrically to both ends. Standard seismological convention is 0.04 (4%). Range: 0.0 (no taper) to 0.5 (full Hann window).,float,,fraction,advanced,
-rotation_components,,"Rotated component CCFs produced by 'msnoise cc rotate' and picked up by downstream steps; empty (default) = no rotated components. Set e.g. 'ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT' to enable them",str,,,advanced,
+rotation_components,,"Rotated component CCFs produced by 'msnoise cc rotate' and picked up by downstream steps; empty (default) = no rotated components. Set e.g. 'ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT' to enable them. Needs Z/E/N channels: Z12 (unoriented 1/2) components cannot be rotated",str,,,advanced,
 rotation_azimuth_single_station,0.0,Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation,float,,°,advanced,rotation_components!=
 whitening_psd_share,ZEN,"Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing). With ZEN, a Z-only study is still divided by the mean Z/E/N spectrum: use it with rotation.",str,ZEN/EN,,advanced,whitening!=N;whitening_type=PSD
