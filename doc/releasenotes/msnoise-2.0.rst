@@ -829,6 +829,13 @@ Running
   limit the request size; a part without data no longer drops the others).
   ``config check`` warns when ``output_layout = tile`` is combined with
   ``preprocess_store = N`` (each station downloaded tile_blocks times a day).
+- Disk and database estimates: ``msnoise config check`` / ``run-workflow``
+  warn when the outputs still to write (estimated per step from stations,
+  pairs, days, lags, moving stacks; uncompressed upper bound) exceed 80 % of
+  the free space of the output folder's device, and when the SQLite file is
+  on a network file system. The web overview shows the estimate per step, the
+  free space and file system, and the job rows (UnderVolc 2009-2011: 22 GB
+  estimated, 16 GB on disk; 717 k job rows, 108 MB estimated, 110 MB).
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

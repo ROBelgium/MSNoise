@@ -1146,6 +1146,37 @@ LINEAGE_RULES = [
 
 # project-level rules
 
+def _disk_issues(session, g, st=None):
+    """Estimated volume against the free space of the output folder's
+    device; SQLite database on a network file system."""
+    from . import volume as vol
+    try:
+        st = st or vol.project_status(session, _s(g, "output_folder", "OUTPUT"))
+    except Exception as exc:          # estimate only: never block the checks
+        return [_skipped("disk space estimate", exc)]
+    out = []
+    left, free = st["remaining"], st["output"]["free"]
+    where = f"{st['output']['mount']} ({st['output']['fstype'] or '?'})"
+    if left > 0.8 * free:
+        out.append(Issue("warning", "global.disk",
+                         f"The outputs still to write are estimated at up to "
+                         f"{vol.human(left)} (uncompressed), {vol.human(free)} free "
+                         f"on {where}.",
+                         "Free some space, set output_folder on a larger disk, or "
+                         "reduce the volume (keep_all = N, fewer moving stacks or "
+                         "pairs: cc.max_distance). msnoise admin shows the "
+                         "estimate per step.",
+                         ("global_1",), ("global.output_folder",)))
+    if st["db"] is not None and st["db"]["network"]:
+        out.append(Issue("warning", "global.db_network",
+                         f"The SQLite database is on a network file system "
+                         f"({st['db']['fstype']}): file locking is unreliable "
+                         f"there, parallel workers can corrupt it or wait.",
+                         "Keep db.sqlite on a local disk (the outputs can stay on "
+                         "the network disk), or use MySQL/PostgreSQL.", (), ()))
+    return out
+
+
 def _project_rules(session, gparams, ctx):
     from ..msnoise_table_def import (DataSource, Station, WorkflowStep,
                                      WorkflowLink, Config)
@@ -1281,6 +1312,8 @@ def _project_rules(session, gparams, ctx):
                              f"Config set {cat}_{n} has no workflow step: it is not used.",
                              "msnoise db upgrade (wires it) or delete the set.",
                              (f"{cat}_{n}",), ()))
+    if ctx.get("disk"):     # not on live edits: it counts the jobs
+        out += _disk_issues(session, g, ctx["disk"] if isinstance(ctx["disk"], dict) else None)
     return out
 
 
@@ -1299,13 +1332,16 @@ def _distances(session):
     return out
 
 
-def check_project(session, max_paths=200, overrides=None, only_steps=None):
+def check_project(session, max_paths=200, overrides=None, only_steps=None, disk=False):
     """Run every check on the current project.
 
     :param overrides: unsaved values, ``{(category, set_number): {name:
         (raw, param_type)}}``: checked without writing to the database.
     :param only_steps: restrict lineage rules to lineages through these step
         names (faster live checks).
+    :param disk: also estimate the volume still to write against the free
+        disk space (counts the jobs: not for live checks); a dict from
+        :func:`msnoise.core.volume.project_status` reuses that estimate.
     :returns: list of :class:`Issue`, errors first.
     """
     from .config import get_params, get_merged_params_for_lineage, cast_config_value
@@ -1320,7 +1356,7 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None):
             pass
     from sqlalchemy import func
     from ..msnoise_table_def import DataAvailability
-    ctx = {"distances": _distances(session)}
+    ctx = {"distances": _distances(session), "disk": disk}
     ctx["raw_sr"] = session.query(func.max(DataAvailability.samplerate)).scalar()
     lo, hi = session.query(func.min(DataAvailability.starttime),
                            func.max(DataAvailability.endtime)).first()

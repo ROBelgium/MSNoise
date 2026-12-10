@@ -323,8 +323,14 @@ def overview():
     from ..msnoise_table_def import Station, DataSource, DataAvailability
     from sqlalchemy import func
     s = db()
+    from ..core import volume as vol
+    from ..core.config import get_params as _gp
     try:
-        issues = check_project(s)
+        disk = vol.project_status(s, _gp(s).global_.output_folder)
+    except Exception:
+        disk = None
+    try:
+        issues = check_project(s, disk=disk or True)
     except Exception as e:
         issues = []
         flash(f"Checks failed: {e}", "danger")
@@ -363,7 +369,8 @@ def overview():
               "see Checks below" if label == "Fix the parameter problems" else cmd)
              for label, done, cmd in getting_started(s, issues)]
     return render_template("web/overview.html", issues=issues, progress=progress,
-                           summary=summary, page="overview", start=start)
+                           summary=summary, page="overview", start=start,
+                           disk=disk, human=vol.human)
 
 
 @bp.route("/step/<step_name>")
