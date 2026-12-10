@@ -39,6 +39,15 @@ Daily CCF per pair, component and filter (``keep_days = Y``)::
 and each window's CCF with ``keep_all = Y`` (``_output/all/``). The stack step
 reads these.
 
+With :confval:`cc.output_layout` = ``tile`` (large arrays) the stations are
+hashed into :confval:`cc.tile_blocks` blocks and a batch is one tile (all
+pairs between two blocks) of a day, written as one file per tile::
+
+    <output_folder>/preprocess_N/cc_N/filter_M/_output/tiles/<daily|all>/<comp>/T<bi>_<bj>/<YYYY-MM-DD>__<part>.nc
+
+Each station is read in ``tile_blocks`` batches per day: use it with stored
+preprocessed days (:confval:`preprocess.preprocess_store` = Y).
+
 In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 
 .. code-block:: python
