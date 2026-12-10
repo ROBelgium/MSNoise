@@ -922,7 +922,23 @@ def xr_save_ccf_tile(root, lineage, step_name, components, tile, date,
     _atomic_netcdf(ds, fn, enc)
     _PARTS_CACHE.pop(d, None)
     _prune_parts(d, date, fn, set(coords["pair"]))
+    _remove_stale_tmp(d)
     return fn
+
+
+def _remove_stale_tmp(d, age_s=6 * 3600):
+    """Remove the temp files of killed writers in *d* (older than *age_s*:
+    a running writer's temp file is never that old)."""
+    import time
+    now = time.time()
+    for n in os.listdir(d):
+        if ".tmp-" in n:
+            f = os.path.join(d, n)
+            try:
+                if now - os.stat(f).st_mtime > age_s:
+                    os.remove(f)
+            except FileNotFoundError:
+                pass
 
 
 _PARTS_CACHE = {}

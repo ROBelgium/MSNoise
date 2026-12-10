@@ -83,3 +83,16 @@ def test_layout_blocks_change_refused(tmp_path):
     io.write_tile_layout(base, 4)
     with pytest.raises(ValueError):
         io.write_tile_layout(base, 5)
+
+
+def test_stale_tmp_removed(tmp_path):
+    root = str(tmp_path)
+    d = os.path.join(_base(root), "tiles", "daily", "ZZ", "T000_000")
+    os.makedirs(d)
+    old, new = os.path.join(d, "x.nc.tmp-1"), os.path.join(d, "y.nc.tmp-2")
+    for f in (old, new):
+        open(f, "w").close()
+    os.utime(old, (0, 0))
+    io.xr_save_ccf_tile(root, LIN, "filter_1", "ZZ", "T000_000", "2025-01-01",
+                        ["XX.A.00_XX.B.00"], TAXIS, np.zeros((1, 5)), blocks=1)
+    assert not os.path.exists(old) and os.path.exists(new)
