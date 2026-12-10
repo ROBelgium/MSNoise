@@ -433,6 +433,22 @@ def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_netw
     return ds.REF
 
 
+def _ccf_dates(root, cc_lineage, filter_step, station1, station2, components, kind):
+    """Dates with a CCF file of the pair (``kind``: ``"all"`` or ``"daily"``),
+    from one folder listing: the stack and reference steps loop over long
+    date lists (a reference period of years) where most days have no file."""
+    base = os.path.join(root, *cc_lineage, filter_step, "_output")
+    B = tile_blocks(base)
+    if B is not None:
+        d = _tile_dir(base, kind, components, pair_tile(f"{station1}_{station2}", B))
+        return set(_tile_parts(d))
+    try:
+        return {n[:-3] for n in os.listdir(os.path.join(
+            base, kind, components, f"{station1}_{station2}")) if n.endswith(".nc")}
+    except FileNotFoundError:
+        return set()
+
+
 def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, dates,
                           keep_times=None, daily_fallback=True):
     """CCFs of one pair and component for *dates*, for the stack step:
@@ -463,8 +479,11 @@ def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, d
     times_list = []   # list of 1-D numpy datetime64 arrays
     data_list  = []   # list of 2-D numpy float32 arrays (n_windows, n_taxis)
     taxis_vals = None
+    dates = [d if isinstance(d, str) else d.strftime('%Y-%m-%d') for d in dates]
+    have = {k: _ccf_dates(root, cc_lineage, filter_step, station1, station2,
+                          components, k) for k in ("all", "daily")}
 
-    for date in dates:
+    for date in [d for d in dates if d in have["all"]]:
         date_str = date if isinstance(date, str) else date.strftime('%Y-%m-%d')
         try:
             da = xr_get_ccf_all(root, cc_lineage, filter_step,
@@ -484,7 +503,7 @@ def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, d
 
     if not times_list and daily_fallback:
         # Fallback: daily stacks from keep_days (xr_save_ccf_daily)
-        for date in dates:
+        for date in [d for d in dates if d in have["daily"]]:
             date_str = date if isinstance(date, str) else date.strftime('%Y-%m-%d')
             try:
                 da = xr_get_ccf_daily(root, cc_lineage, filter_step,
