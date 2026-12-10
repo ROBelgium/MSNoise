@@ -842,6 +842,10 @@ Running
   prints the estimate and stops when it exceeds 1.5 x the free space
   (``--force``). Parameter loading no longer calls ``pydoc.locate`` per
   value (project checks 80 ms faster).
+- Job creation after a pair's batch (refstack, stack) read the jobs of every
+  pair for those days, for each pair: O(pairs²). It now reads only the
+  batch's pairs. Synthetic 100 stations x 7 days, 100 refstack jobs: 94 → 22 s
+  (job creation 76 → 6 s); the whole refstack step was 2 400 s.
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

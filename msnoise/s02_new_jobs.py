@@ -99,13 +99,19 @@ def _upsert_newer(session, desired, up_time, now):
     lineage_id): (jobtype, priority)}``) and queue again the Done ones whose
     upstream is newer (:func:`_newer_upstream`). :returns: (created, bumped)."""
     existing_keys: set = set()
-    existing_rows = (
+    q = (
         session.query(_Job.ref, _Job.step_id, _Job.day, _Job.pair, _Job.lineage_id,
                       _Job.flag, _Job.lastmod)
         .filter(_Job.step_id.in_(list({k[0] for k in desired})))
         .filter(_Job.day.in_(list({k[1] for k in desired})))
-        .all()
     )
+    pairs = {k[2] for k in desired}
+    if len(pairs) <= 500:
+        # one pair's batch (refstack, stack): without it every pair's jobs of
+        # those days were read for each pair, O(pairs^2) (100 stations: 0.75 s
+        # per refstack job, 2 400 s for the step)
+        q = q.filter(_Job.pair.in_(list(pairs)))
+    existing_rows = q.all()
     to_bump_refs = _newer_upstream(existing_rows, up_time, existing_keys)
     to_insert = [
         {"day": day, "pair": pair, "jobtype": jobtype,
