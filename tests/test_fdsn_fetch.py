@@ -111,3 +111,11 @@ def test_fetch_raw_waveforms_bulk_and_cache(project, tmp_path):
     client = FakeClient([RuntimeError("403 Forbidden")])
     assert not len(fdsn.fetch_raw_waveforms(db, jobs, "2020-01-01", params,
                                             client=client))
+    # fdsn_bulk_channels: the channels are fetched in several requests; a
+    # part with no data does not drop the others
+    from obspy.clients.fdsn.header import FDSNNoDataException
+    params.global_.fdsn_bulk_channels = 1
+    params.global_.fdsn_keep_raw = False
+    client = FakeClient([FDSNNoDataException("none")], st=Stream([tr]))
+    out = fdsn.fetch_raw_waveforms(db, jobs, "2020-01-01", params, client=client)
+    assert [len(c) for c in client.calls] == [1, 1] and len(out) == 1

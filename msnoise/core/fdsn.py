@@ -240,15 +240,22 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
         f"day={goal_day}, source={ds.name!r}, window={t1}–{t2}"
     )
 
+    nmax = int(getattr(params.global_, "fdsn_bulk_channels", 0) or 0)
+    parts = [bulk[i:i + nmax] for i in range(0, len(bulk), nmax)] if nmax > 0 else [bulk]
     try:
         if client is None:
             client = build_client(ds)
-        raw_stream = fetch_waveforms_bulk(client, bulk, retries=retries)
+        raw_stream = Stream()
+        for part in parts:     # requests of at most fdsn_bulk_channels
+            try:
+                raw_stream += fetch_waveforms_bulk(client, part, retries=retries)
+            except FDSNNoDataException:
+                continue
+        if not raw_stream:
+            log.warning(f"No data from {ds.name!r} for {goal_day}")
+            return Stream()
     except FDSNConnectionError:
         raise  # let caller invalidate the client cache and rebuild
-    except FDSNNoDataException:
-        log.warning(f"No data from {ds.name!r} for {goal_day}")
-        return Stream()
     except Exception as exc:
         if "401" in str(exc) or "403" in str(exc) or "Unauthorized" in str(exc):
             log.error(

@@ -170,3 +170,23 @@ def test_tile_layout_stack_claims_a_tile(project):
     assert len(jobs) == 2 * len(want)
     update_config(project, "output_layout", "pair", category="cc", set_number=1)
     wf._TILE_LAYOUT_CACHE.clear()
+
+
+def test_preprocess_chunk_size_limits_stations(project):
+    from msnoise.core import workflow as wf
+    from msnoise.msnoise_table_def import Job, WorkflowStep
+    step = project.query(WorkflowStep).filter_by(step_name="preprocess_1").first()
+    lin = wf._get_or_create_lineage_id(project, "preprocess_1")
+    project.query(Job).delete()
+    for i in range(7):
+        project.add(Job(day="2020-01-01", pair=f"XX.S{i:02d}.--", jobtype="preprocess_1",
+                        flag="T", step_id=step.step_id, lineage_id=lin, priority=0))
+    project.commit()
+    sizes = []
+    while True:
+        jobs, _ = wf.get_next_job_for_step(project, step_category="preprocess",
+                                           group_by="day_lineage", chunk_size=3)
+        if not jobs:
+            break
+        sizes.append(len(jobs))
+    assert sizes == [3, 3, 1]

@@ -175,6 +175,26 @@ def _rule_cc_windows(p, names, ctx):
     return out
 
 
+def _rule_tile_layout(p, names, ctx):
+    """Tile layout with in-memory preprocessing: every station is read (or
+    downloaded) and preprocessed once per tile it is in, tile_blocks times
+    per day."""
+    cc, pre = _layer(p, "cc"), _layer(p, "preprocess")
+    if cc is None or pre is None or _s(cc, "output_layout", "pair").lower() != "tile":
+        return []
+    if _yes(_s(pre, "preprocess_store", "Y")):
+        return []
+    B = int(_f(cc, "tile_blocks", 16) or 16)
+    return [Issue("warning", "cc.output_layout_preprocess",
+                  f"output_layout = tile with preprocess_store = N: each station "
+                  f"is read (from FDSN: downloaded) and preprocessed {B} times per "
+                  f"day, once per tile it is in.",
+                  "Set preprocess.preprocess_store = Y (preprocess once, the CC "
+                  "tiles read the stored days), or use the pair layout.",
+                  (_step_of(names, "preprocess"), _step_of(names, "cc")),
+                  ("cc.output_layout", "preprocess.preprocess_store"))]
+
+
 def _rule_single_station(p, names, ctx):
     """Single-station components listed but not enabled on the filter: the
     CC step skips them, while the stack/reference steps still look for them
@@ -1105,6 +1125,7 @@ LINEAGE_RULES = [
     ("stack", _rule_stack), ("psd", _rule_psd), ("psd_rms", _rule_psd),
     ("cc", _rule_sampling),
     ("cc", _rule_cc_windows),
+    ("cc", _rule_tile_layout),
     ("cc", _rule_components),
     ("filter", _rule_filter), ("filter", _rule_single_station),
     ("filter", _rule_band_scale), ("stack", _rule_band_scale), ("refstack", _rule_band_scale),

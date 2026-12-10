@@ -142,9 +142,13 @@ def _store(params):
 
 
 @resilient_worker
-def main(loglevel="INFO"):
+def main(loglevel="INFO", chunk_size=0):
     """
     Main preprocessing workflow function.
+
+    :param chunk_size: at most this many stations per batch (0: all the
+        stations of a day). With FDSN/EIDA a batch is one bulk request:
+        it bounds the request and the memory (large arrays).
 
     Dispatches to the local-archive or FDSN/EIDA fetch path depending on
     the station's DataSource URI scheme, then preprocesses and writes
@@ -163,8 +167,8 @@ def main(loglevel="INFO"):
     _responses = None
 
     # flow: ? next day with jobs To do
-    for batch in claimed_batches(db, CATEGORY,
-                                 group_by="day_lineage", loglevel=loglevel):
+    for batch in claimed_batches(db, CATEGORY, group_by="day_lineage",
+                                 chunk_size=chunk_size, loglevel=loglevel):
         # flow: Claim the day's jobs (one per station), mark them In progress
         jobs       = batch["jobs"]
         step       = batch["step"]
