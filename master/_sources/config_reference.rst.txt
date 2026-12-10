@@ -353,6 +353,30 @@ Configuration set category: ``cc``
 
    Components correlated within one station: ZZ, EE, NN are autocorrelations, ZE, ZN, EN… cross-components. Empty: no single-station correlation.
 
+.. _param-cc-max_distance:
+
+.. confval:: cc.max_distance
+
+   km · float · default ``0.0``
+
+   Only correlate station pairs closer than this (km); 0: no limit. For dense arrays (nodes, DAS) it cuts the pairs, the jobs and the computation. Applied when the CC jobs are created.
+
+.. _param-cc-min_distance:
+
+.. confval:: cc.min_distance
+
+   km · float · default ``0.0``
+
+   Only correlate station pairs at least this far apart (km); 0: no limit. Applied when the CC jobs are created.
+
+.. _param-cc-virtual_sources:
+
+.. confval:: cc.virtual_sources
+
+   str
+
+   Comma-separated stations (NET.STA or NET.STA.LOC) correlated with every other station (one-to-all: virtual source gathers, focal spots). Empty: all pairs. Applied when the CC jobs are created, with max_distance / min_distance.
+
 .. _param-cc-cc_type_single_station_AC:
 
 .. confval:: cc.cc_type_single_station_AC

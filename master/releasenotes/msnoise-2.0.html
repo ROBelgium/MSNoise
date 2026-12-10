@@ -949,6 +949,21 @@ instead of for every window and filter (and the pair lookup is a set).
 Same CCFs. Synthetic 1-day array, 20 Hz: N = 50 stations, peak memory
 2.8 → 0.8 GB; N = 100 (4 950 pairs) ran out of memory on 8 GB, now
 1.6 GB.</p></li>
+<li><p>CC step, linear daily stack (no <code class="docutils literal notranslate"><span class="pre">keep_all</span></code>, <code class="docutils literal notranslate"><span class="pre">cc_type</span></code> CC,
+<code class="docutils literal notranslate"><span class="pre">cc_normalisation</span></code> NO or POW): the day’s cross-spectra are summed (on the
+filter band’s bins when whitened) and inverted once per pair, instead of
+one inverse FFT per pair and window. Same CCFs. Synthetic 1-day array:
+CC CPU N = 50: 45 → 20 s; N = 100: 190 → 61 s.</p></li>
+<li><p>New <a class="reference internal" href="../config_reference.html#confval-cc.max_distance"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.max_distance</span></code></a>, <a class="reference internal" href="../config_reference.html#confval-cc.min_distance"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.min_distance</span></code></a> (km) and
+<a class="reference internal" href="../config_reference.html#confval-cc.virtual_sources"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.virtual_sources</span></code></a> (one-to-all): the station pairs kept when the
+CC jobs are created. For dense arrays (nodes, DAS) they cut the jobs, files
+and computation before anything is correlated (synthetic 25-station grid:
+300 pairs → 105 within 0.5 km, 24 for one virtual source).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">compute-cc</span> <span class="pre">--chunk-size</span></code>: a day is split into station tiles (the pairs
+between two blocks of ~sqrt(chunk size) stations) instead of runs of
+consecutive pairs, which needed most of the array in every batch. Same
+CCFs. Synthetic 100-station day, chunks of 300 pairs: CPU 321 → 273 s,
+peak memory 1.6 → 0.7 GB.</p></li>
 <li><p>New <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_store</span></code></a> (Y default). N: the preprocessed
 days are not written; the CC step preprocesses each day in memory (local
 archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
@@ -1109,7 +1124,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 10:57.
+      <span class="lastupdated">Last updated on 2026-12-10 11:41.
       </span></p>
   </div>
 

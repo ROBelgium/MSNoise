@@ -272,27 +272,39 @@ jobs.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">CC</span></code></p></td>
 <td><p>Correlation type: CC, classical FFT correlation; PCC, phase cross-correlation (FastPCC PCC2, Ventosa et al.), amplitude-independent.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.max_distance"><code class="xref std std-confval docutils literal notranslate"><span class="pre">max_distance</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> km</p></td>
+<td><p>Only correlate station pairs closer than this (km); 0: no limit. For dense arrays (nodes, DAS) it cuts the pairs, the jobs and the computation. Applied when the CC jobs are created.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.min_distance"><code class="xref std std-confval docutils literal notranslate"><span class="pre">min_distance</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> km</p></td>
+<td><p>Only correlate station pairs at least this far apart (km); 0: no limit. Applied when the CC jobs are created.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.virtual_sources"><code class="xref std std-confval docutils literal notranslate"><span class="pre">virtual_sources</span></code></a></p></td>
+<td></td>
+<td><p>Comma-separated stations (NET.STA or NET.STA.LOC) correlated with every other station (one-to-all: virtual source gathers, focal spots). Empty: all pairs. Applied when the CC jobs are created, with max_distance / min_distance.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PCC</span></code></p></td>
 <td><p>Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (on real 1-day stacks at 0.5–2 Hz, correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_SC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_SC</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_SC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_SC</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CC</span></code></p></td>
 <td><p>Cross-Correlation type for Cross-Components (same as for cc_type: CC or PCC)</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_taper_fraction"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_taper_fraction</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_taper_fraction"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_taper_fraction</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.04</span></code> fraction</p></td>
 <td><p>Fraction of each trace to taper (cosine) before cross-correlation. Applied symmetrically to both ends. Standard seismological convention is 0.04 (4%). Range: 0.0 (no taper) to 0.5 (full Hann window).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_components</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_components</span></code></a></p></td>
 <td></td>
 <td><p>Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_azimuth_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_azimuth_single_station</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.rotation_azimuth_single_station"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotation_azimuth_single_station</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> °</p></td>
 <td><p>Reference azimuth (deg from North) used on both sides for single-station (A:A) tensor rotation</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening_psd_share"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening_psd_share</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening_psd_share"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening_psd_share</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ZEN</span></code></p></td>
 <td><p>Components whose PSDs are averaged into a shared PSD before PSD whitening, preserving their relative amplitudes (EN = legacy E/N-only sharing). With ZEN, a Z-only study is still divided by the mean Z/E/N spectrum: use it with rotation.</p></td>
 </tr>
@@ -342,8 +354,8 @@ with PCC.</span><a class="headerlink" href="#id22" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id23">
-<div class="graphviz"><object data="../_images/graphviz-e198cfd16e1b5e5515dca86588904f8284232fdd.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; preprocess_store = N?; Preprocess the day in memory (local archive or FDSN), nothing written; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Normalise in time (time_norm_before_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF; keep_days? (linear: running means); Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-8e01a8ea7c4afb2e1b5ab269451cdbb8b4f9a69a.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; preprocess_store = N?; Preprocess the day in memory (local archive or FDSN), nothing written; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Normalise in time (time_norm_before_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); linear CC with NO/POW normalisation (no keep_all)?; Sum the cross-spectra of the day (one inverse FFT per pair at the end); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF; keep_days? (linear: running means); Stack the windows of the day (stack_method) and write the daily CCFs; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id23" title="Link to this image"></a></p>
@@ -664,7 +676,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 10:57.
+      <span class="lastupdated">Last updated on 2026-12-10 11:41.
       </span></p>
   </div>
 

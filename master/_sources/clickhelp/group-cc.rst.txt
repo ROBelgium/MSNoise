@@ -25,10 +25,11 @@ msnoise cc compute-cc
       https://docs.msnoise.org/latest/workflow_ccf/005_compute_cc.html
     
     Options:
-      --chunk-size INTEGER  Max pairs to process per worker per day (0 = all,
-                            default). Set >0 to share a day across multiple
-                            parallel workers without write conflicts (recommended
-                            for >50 stations).
+      --chunk-size INTEGER  About this many pairs per batch (0 = the whole day,
+                            default): a station tile, the pairs between two blocks
+                            of ~sqrt(N) stations, so a worker reads and FFTs only
+                            those stations. Shares a day between workers and
+                            bounds the memory (recommended for >50 stations).
       --help                Show this message and exit.
 
 
