@@ -327,20 +327,10 @@ def main(loglevel="INFO"):
                 # no per-window file at all: read the daily stacks below
 
             # flow: Read the daily (or per-window) CCFs between ref_begin and ref_end
-            if params.cc.keep_all:
-                c = xr_load_ccf_for_stack(
-                    params.global_.output_folder, lineage_names_cc,
-                    sta1, sta2, components, datelist, keep_times=keep,
-                )
-            else:
-                logger.warning(
-                    "keep_all=N is unsupported in lineage workflow; "
-                    "falling back to keep_days daily stacks"
-                )
-                c = xr_load_ccf_for_stack(
-                    params.global_.output_folder, lineage_names_cc,
-                    sta1, sta2, components, datelist, keep_times=keep,
-                )
+            c = xr_load_ccf_for_stack(
+                params.global_.output_folder, lineage_names_cc,
+                sta1, sta2, components, datelist, keep_times=keep,
+            )
 
             is_valid, message = validate_stack_data(c, "reference")
             if not is_valid:

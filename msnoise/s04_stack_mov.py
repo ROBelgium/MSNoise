@@ -496,8 +496,7 @@ def main(stype, loglevel="INFO"):
                 logger.debug(f"  [timing] resample+compute → dr {dr['CCF'].shape}: {time.time()-_t0:.2f}s")
 
             else:
-                logger.warning("keep_all=N is unsupported in lineage workflow; "
-                               "falling back to keep_days daily stacks")
+                # keep_all=N: the daily stacks (keep_days) are the input
                 _t0 = time.time()
                 c = xr_load_ccf_for_stack(params.global_.output_folder, lineage_names,
                                           sta1, sta2, components, all_days,
