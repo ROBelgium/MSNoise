@@ -14,6 +14,7 @@ from flask import (Blueprint, abort, flash, g, jsonify, redirect,
 
 from . import meta
 from . import previews as pv
+import contextlib
 
 bp = Blueprint("web", __name__, template_folder="templates",
                static_folder="static", static_url_path="/ui-static")
@@ -115,10 +116,8 @@ def _params_for(step, overrides=None):
     from ..core.workflow import get_lineages_to_step_id
     gp = get_params(db())
     for name, (raw, ptype) in (overrides or {}).get(("global", 1), {}).items():
-        try:
+        with contextlib.suppress(ValueError, SyntaxError, TypeError):
             gp.global_[name] = cast_config_value(raw, ptype)
-        except (ValueError, SyntaxError, TypeError):
-            pass
     if step.category == "global":
         return gp, [step.step_name]
     paths = get_lineages_to_step_id(db(), step.step_id, include_self=True, max_paths=50)
@@ -213,10 +212,8 @@ def _context(step, p, names):
     filters = []
     for f in s.query(WorkflowStep).filter(WorkflowStep.category == "filter").all():
         rows = {r.name: r.value for r in _config_rows("filter", f.set_number)}
-        try:
+        with contextlib.suppress(KeyError, TypeError, ValueError):
             filters.append((f.step_name, float(rows["freqmin"]), float(rows["freqmax"])))
-        except (KeyError, TypeError, ValueError):
-            pass
     ctx["filters"] = filters
     if cat in ("mwcs_dtt", "stretching", "wavelet_dtt"):
         ctx["distances"] = _distances(s)
@@ -238,7 +235,7 @@ def _context(step, p, names):
                 fa, fb = float(p.filter.freqmin), float(p.filter.freqmax)
                 if a < fa * 0.999 or b > fb * 1.001:
                     col = pv.C["band3"]
-            except Exception:
+            except Exception:  # noqa: S110 (best effort)
                 pass
             bands.append((st.step_name, a, b, col))
         ctx["downstream_bands"] = bands
@@ -253,13 +250,11 @@ def _context(step, p, names):
             if rows:
                 ctx["availability"] = ([str(r[0]) for r in rows], [int(r[1]) for r in rows])
                 ctx["raw_sampling_rate"] = max(float(r[2] or 0) for r in rows)
-        except Exception:
+        except Exception:  # noqa: S110 (best effort)
             pass
     if cat in ("mwcs", "mwcs_dtt", "stretching", "wavelet_dtt"):
-        try:
+        with contextlib.suppress(Exception):
             ctx["ref"] = pv.find_reference(p.global_.output_folder, names)
-        except Exception:
-            pass
     if cat.endswith("_dvv"):
         ctx["dvv"] = _load_dvv(p, names)
     return ctx
@@ -803,7 +798,6 @@ def data():
                                  "scaleratio": 1.0 / max(0.2, __import__("math").cos(
                                      __import__("math").radians(sum(p["lat"] for p in pts) / len(pts))))},
                        "hovermode": "closest", "legend": {"orientation": "h"}}}
-    ctx = {}
     gstep = next((x for x in _steps() if x.category == "global"), None)
     avail = None
     if gstep is not None:

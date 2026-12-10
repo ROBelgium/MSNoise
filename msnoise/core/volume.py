@@ -8,6 +8,7 @@ import os
 import shutil
 
 import numpy as np
+import contextlib
 
 _F32 = 4
 _FILE = 25e3        # NetCDF4/HDF5 overhead per file (UnderVolc: 45 kB daily CCF files for 19 kB of data)
@@ -99,10 +100,8 @@ def estimate(session, overrides=None, n_stations=None, days=None):
     gp_all = get_params(session)
     gp = gp_all.global_
     for name, (raw, ptype) in (overrides or {}).get(("global", 1), {}).items():
-        try:
+        with contextlib.suppress(ValueError, SyntaxError, TypeError):
             gp[name] = cast_config_value(raw, ptype)
-        except (ValueError, SyntaxError, TypeError):
-            pass
     D = int(days) if days is not None else _days(gp, session)
     stas = ([(f"XX.S{i:05d}.--", None, None) for i in range(int(n_stations))]
             if n_stations is not None else _stations(session))
@@ -124,7 +123,7 @@ def estimate(session, overrides=None, n_stations=None, days=None):
             try:
                 _, _, p = get_merged_params_for_lineage(session, gp_all, None, path,
                                                         overrides=overrides)
-            except Exception:
+            except Exception:  # noqa: S112, BLE001 (estimate only)
                 continue
             b, r, npairs = _step_volume(st.category, p, D, stas, N)
             pairs_seen = max(pairs_seen, npairs)
@@ -233,10 +232,8 @@ def used_bytes(path, limit=200000):
     tot, n = 0, 0
     for root, _, files in os.walk(path):
         for f in files:
-            try:
+            with contextlib.suppress(OSError):
                 tot += os.path.getsize(os.path.join(root, f))
-            except OSError:
-                pass
             n += 1
             if n > limit:
                 return None

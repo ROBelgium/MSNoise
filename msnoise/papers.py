@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Optional
+import contextlib
 
 # Exceptions
 
@@ -65,8 +66,7 @@ class MRP:
         if force_refresh or not registry_cache.exists():
             self._download(_REGISTRY_URL, registry_cache)
         with open(registry_cache, encoding="utf-8") as fh:
-            doc = yaml.safe_load(fh)
-        return doc
+            return yaml.safe_load(fh)
 
     @staticmethod
     def _download(url: str, dest: Path) -> None:
@@ -170,10 +170,8 @@ class MRP:
         # Fallback: always try project.yaml
         project_yaml = paper_cache / "project.yaml"
         if not project_yaml.exists():
-            try:
+            with contextlib.suppress(OSError):
                 self._download(f"{base}/project.yaml", project_yaml)
-            except OSError:
-                pass
 
         return MRPPaper(paper_id, paper_cache, self)
 
@@ -281,7 +279,7 @@ class MRPPaper:
         self,
         level: "str | list[str]",
         project: str = "default",
-    ) -> "msnoise.project.MSNoiseProject":  # type: ignore[name-defined]
+    ) -> "MSNoiseProject":  # noqa: F821
         """Download archive(s) for *level* and return an :class:`~msnoise.project.MSNoiseProject`.
 
         Archives are downloaded once and cached permanently; subsequent calls

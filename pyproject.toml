@@ -109,6 +109,14 @@ convention = "pep257"
 "msnoise/s[0-9][0-9]_*.py" = ["D"]       # step docs are user docs
 "msnoise/guide/*" = ["D", "T201"]
 "msnoise/scripts/*" = ["T201"]
+# interactive output (installer, downloads, bundle verification/export)
+"msnoise/s00_installer.py" = ["T201"]
+"msnoise/bugreport.py" = ["T201"]
+"msnoise/papers.py" = ["T201"]
+"msnoise/project.py" = ["T201"]
+"msnoise/demo/*" = ["T201"]
+"msnoise/core/project_io.py" = ["T201"]
+"msnoise/results.py" = ["T201"]
 "msnoise/test/*" = ["BLE001", "S110", "T201", "D"]
 "tests/*" = ["D", "T201"]
 "**/__init__.py" = ["F401"]

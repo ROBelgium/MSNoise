@@ -24,6 +24,7 @@ from ..core.config import (delete_config_set, get_config, get_config_set_details
 from ..msnoise_table_def import DataAvailability
 
 from ..msnoise_table_def import Config
+import contextlib
 
 
 def project_db():
@@ -108,7 +109,7 @@ def run_threaded(main_func, ctx, *args, **kwargs):
                            "wait on database locks and may fail. Use MySQL or "
                            "PostgreSQL (MSNoiseDB) for parallel processing.",
                            err=True)
-        except Exception:
+        except Exception:  # noqa: S110 (best effort)
             pass
     from ..core import progress as _progress
     _cat = _progress.MODULE_CATEGORY.get(main_func.__module__.rsplit(".", 1)[-1])
@@ -158,8 +159,7 @@ def parse_extra_args(ctx, param, extra_args):
 
 
 def validate_verbosity(ctx, param, value):
-    """
-    Validate the --quiet and --verbose options to have it conflict with one
+    """Validate the --quiet and --verbose options to have it conflict with one
     another.
     """
     if param.name == 'quiet':
@@ -189,9 +189,7 @@ def show_config_values(db):
 
 
 def info_db_ini():
-    """
-    Show information stored in the db.ini file.
-    """
+    """Show information stored in the db.ini file."""
     from ..core.db import read_db_inifile
     dbini = read_db_inifile()
     click.echo('Database information stored in the db.ini file:')
@@ -208,9 +206,7 @@ def info_db_ini():
 
 
 def info_folders(db):
-    """
-    Show information about folders used by MSNoise.
-    """
+    """Show information about folders used by MSNoise."""
     from ..core.config import get_config
     click.echo('')
     click.echo('General:')
@@ -269,9 +265,7 @@ def info_parameters(db):
 
 
 def info_stations(db):
-    """
-    Show information about configured stations.
-    """
+    """Show information about configured stations."""
     from ..core.stations import get_stations
     click.echo('')
     click.echo('Stations:')
@@ -293,9 +287,7 @@ def info_stations(db):
 
 
 def info_jobs(db):
-    """
-    Show information about jobs registered in database.
-    """
+    """Show information about jobs registered in database."""
     from ..core.workflow import get_workflow_job_counts
     counts = get_workflow_job_counts(db)
     click.echo("Jobs:")
@@ -314,9 +306,7 @@ def info_jobs(db):
 
 
 def info_plugins(db):
-    """
-    Show information about configured plugins.
-    """
+    """Show information about configured plugins."""
     plugins = get_config(db, "plugins")
     if not plugins:
         return
@@ -396,7 +386,6 @@ def admin(port, host, debug):
 @cli.group(cls=OrderedGroup)
 def datasource():
     """Where the waveforms are read from (local archive, FDSN, EIDA)."""
-    pass
 
 
 def _print_ds(ds):
@@ -598,7 +587,6 @@ def station():
       msnoise station add BE.UCC BE.MEM BE.RCHB --chan HHZ,HHE,HHN
       msnoise scan-archive --init
     """
-    pass
 
 
 @station.command(name="list")
@@ -789,7 +777,6 @@ def station_remove(patterns, force):
 @cli.group(cls=OrderedGroup)
 def db():
     """Commands to interact with the database"""
-    pass
 
 
 @db.command(name="init")
@@ -1142,9 +1129,7 @@ def db_dump(format):
 @click.option("--force", is_flag=True, default=False,
               help="Replace the existing table (default: fail if it exists).")
 def db_import(table, format, force):
-    """
-    Import MSNoise tables from files (CSV).
-    """
+    """Import MSNoise tables from files (CSV)."""
     from ..core.db import get_engine, read_db_inifile
     import pandas as pd
     dbini = read_db_inifile(inifile=os.path.join(os.getcwd(), 'db.ini'))
@@ -1198,18 +1183,16 @@ def info(jobs):
         if todo:
             lab = todo[0][0]
             click.echo(f"\nNext: {lab[0].lower() + lab[1:]}: {todo[0][1]}")
-    except Exception:
+    except Exception:  # noqa: S110 (best effort)
         pass
 
 
 @cli.group(cls=SuggestGroup)
 def config():
-    """
-    This command allows to set a parameter value in the database, show
+    """This command allows to set a parameter value in the database, show
     parameter values, or synchronise station metadata, depending on the
     invoked subcommands.
     """
-    pass
 
 
 
@@ -1261,7 +1244,7 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
                 click.echo(f"  (the CC step computes every band at once: this also "
                            f"recomputes the {n_done} Done jobs of the existing "
                            f"branches, {n_steps} steps)")
-    except Exception:
+    except Exception:  # noqa: S110 (best effort)
         pass
 
 
@@ -1532,7 +1515,7 @@ def config_set(ctx, key, value):
                 click.echo(f"   Now used: {', '.join(on)}.")
             if off:
                 click.echo(f"   Now without effect: {', '.join(off)}.")
-        except Exception:
+        except Exception:  # noqa: S110 (best effort)
             pass
         if name == "cc_sampling_rate":
             other = "preprocess" if category == "cc" else "cc"
@@ -1555,7 +1538,7 @@ def config_set(ctx, key, value):
                            f"with the old value. To recompute: {cmd} (add --clear "
                            f"to delete their results first: needed when the change "
                            f"can remove times, e.g. reference, moving stack, period)")
-        except Exception:
+        except Exception:  # noqa: S110 (best effort)
             pass
     finally:
         db.close()
@@ -2237,7 +2220,6 @@ def scan_archive(ctx, init, crondays, path, recursively):
 @cli.group(name="plot", cls=SuggestGroup)
 def plot():
     """Commands to trigger plots (data availability, station map)"""
-    pass
 
 
 # Shared plot options — reused across all plot commands
@@ -2341,7 +2323,6 @@ def new_jobs(init, nocc, after="", force=False):
 @cli.group(cls=OrderedGroup)
 def cc():
     """Commands for the "Cross-Correlations" Workflow"""
-    pass
 
 
 @cc.command()
@@ -2418,7 +2399,6 @@ def cc_stack_refstack(ctx):
 @cc.group(name="plot", cls=SuggestGroup)
 def cc_plot():
     """Commands to trigger different plots"""
-    pass
 
 # Define reusable option groups as decorator lists
 def common_options(*decorators):
@@ -2629,7 +2609,6 @@ def cc_plot_spectime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, sta
 @cc.group(cls=OrderedGroup)
 def dtt():
     """Commands for the "Delay Time / dt/t" Workflow"""
-    pass
 
 
 @dtt.command(name='compute-mwcs')
@@ -2703,13 +2682,11 @@ def dtt_compute_wct_dtt(ctx):
 @dtt.group(name="plot", cls=SuggestGroup)
 def dtt_plot():
     """Commands to trigger different plots"""
-    pass
 
 
 @dtt.group(name="dvv", cls=SuggestGroup)
 def dtt_dvv():
     """Commands for dv/v aggregation across station pairs."""
-    pass
 
 
 @dtt_dvv.command(name='compute-mwcs-dtt-dvv')
@@ -2749,7 +2726,6 @@ def dtt_dvv_compute_wct(ctx):
 @dtt_dvv.group(name="plot", cls=SuggestGroup)
 def dtt_dvv_plot():
     """Commands to plot aggregated dv/v results."""
-    pass
 
 
 @dtt_dvv_plot.command(name="mwcs-dvv")
@@ -2909,7 +2885,6 @@ def dtt_plot_mwcs_timing(ctx, mov_stack, comp, dttname, filterid, refstackid, mw
 @cli.group(cls=OrderedGroup)
 def qc():
     """Commands for computing PSD, RMS, etc..."""
-    pass
 
 
 @qc.command(name='compute-psd')
@@ -3062,7 +3037,6 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
 @cli.group(cls=SuggestGroup)
 def plugin():
     """Commands added by the plugins listed in global.plugins."""
-    pass
 
 try:
     db = connect()   # at import: no click context yet
@@ -3095,7 +3069,6 @@ if plugins:
 @cli.group(cls=OrderedGroup)
 def utils():
     """Command group for smaller tools"""
-    pass
 
 @utils.command(name="bugreport")
 @click.option('-s', '--sys', is_flag=True, help='System Info')
@@ -3719,10 +3692,8 @@ def utils_watch(interval, steps):
     watching (the workers go on).
     """
     from ..core.progress import follow
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         follow(connect, categories=list(steps) or None, interval=interval)
-    except KeyboardInterrupt:
-        pass
 
 
 @utils.command(name="download")
@@ -3797,7 +3768,6 @@ def utils_download(ctx, sds_path, startdate, enddate):
 @cli.group(cls=OrderedGroup)
 def project():
     """Commands for exporting and importing MSNoise project archives."""
-    pass
 
 
 @project.command(name="export")

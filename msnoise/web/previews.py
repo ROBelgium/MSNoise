@@ -55,9 +55,8 @@ def _fig(data, title, xaxis=None, yaxis=None, note="", shapes=None, height=320,
 
 
 def _vband(x0, x1, color, label=None, yref="paper"):
-    s = {"type": "rect", "xref": "x", "yref": yref, "x0": x0, "x1": x1, "y0": 0,
+    return {"type": "rect", "xref": "x", "yref": yref, "x0": x0, "x1": x1, "y0": 0,
          "y1": 1, "fillcolor": color, "line": {"width": 0}, "layer": "below"}
-    return s
 
 
 def _vline(x, color, dash="dash"):
@@ -304,7 +303,7 @@ def _project_start(p):
         t = pd.Timestamp(sd)
         if t.year > 1970:
             return t
-    except Exception:
+    except Exception:  # noqa: S110 (best effort)
         pass
     return pd.Timestamp("2024-01-01")
 
@@ -319,7 +318,7 @@ def preview_stack(p, ctx):
     for m in ms:
         try:
             W, S = pd.to_timedelta(m[0]), pd.to_timedelta(m[1])
-        except Exception:
+        except Exception:  # noqa: S112 (best effort)
             continue
         for k in range(4):
             end = t0 + pd.Timedelta(days=10) + k * S

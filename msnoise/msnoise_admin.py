@@ -1,5 +1,4 @@
-"""
-MSNoise Web Administration Interface - Consolidated Version
+"""MSNoise Web Administration Interface - Consolidated Version
 
 This module provides a Flask-Admin based web interface for managing MSNoise
 configurations, workflow chains, filters, and data processing jobs.
@@ -73,8 +72,7 @@ logger = get_logger('msnoise.admin', loglevel="INFO")
 # Base Classes and Utilities
 
 class BaseModelView(ModelView):
-    """
-    Enhanced base model view with common functionality for all MSNoise models.
+    """Enhanced base model view with common functionality for all MSNoise models.
     Simplified from the original complex implementation.
     """
 
@@ -112,8 +110,7 @@ def _badge(value, kind="info"):
 # 1. Single ConfigView - Unified Configuration Management
 
 class ConfigView(BaseModelView):
-    """
-    Unified configuration management for both global and workflow-specific settings.
+    """Unified configuration management for both global and workflow-specific settings.
     This replaces all the separate DvvMwcsView, DvvStretchingView, etc. classes.
     """
 
@@ -459,10 +456,9 @@ class WorkflowLinkView(BaseModelView):
         super(WorkflowLinkView, self).__init__(schema.WorkflowLink, session, *args, **kwargs)
 
     def _step_choices(self):
-        steps = self.session.query(schema.WorkflowStep).filter(
+        return self.session.query(schema.WorkflowStep).filter(
             schema.WorkflowStep.is_active.is_(True)
         ).order_by(schema.WorkflowStep.step_name).all()
-        return steps
 
     def _build_choices(self, steps):
         return [(s.step_id, f"{s.step_name}  ({s.category}:{s.set_number})") for s in steps]

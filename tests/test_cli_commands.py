@@ -1,7 +1,6 @@
 """CLI commands added or changed by the CLI/admin audit, run in a
 throw-away SQLite project."""
 import os
-import shutil
 
 import pytest
 from click.testing import CliRunner

@@ -47,11 +47,11 @@ def parse_config_key(key):
     if len(parts) == 1:
         # Bare name → global shorthand (e.g. "output_folder")
         return ("global", 1, parts[0])
-    elif len(parts) == 2:
+    if len(parts) == 2:
         # category.name  → set_number=1
         category, name = parts
         return (category, 1, name)
-    elif len(parts) == 3:
+    if len(parts) == 3:
         # category.set_number.name
         category, set_str, name = parts
         try:
@@ -62,11 +62,10 @@ def parse_config_key(key):
                 "Use the form 'category.N.name' where N is an integer."
             )
         return (category, set_number, name)
-    else:
-        raise ValueError(
-            f"Too many parts in config key {key!r}. "
-            "Expected 'name', 'category.name', or 'category.N.name'."
-        )
+    raise ValueError(
+        f"Too many parts in config key {key!r}. "
+        "Expected 'name', 'category.name', or 'category.N.name'."
+    )
 
 
 def _cast_config_value(name, value_str, param_type):
@@ -82,13 +81,12 @@ def _cast_config_value(name, value_str, param_type):
         normalised = value_str.strip().upper()
         if normalised in ("Y", "YES", "TRUE", "1"):
             return "Y"
-        elif normalised in ("N", "NO", "FALSE", "0"):
+        if normalised in ("N", "NO", "FALSE", "0"):
             return "N"
-        else:
-            raise ValueError(
-                f"'{name}' expects a boolean (Y/N). Got {value_str!r}. "
-                "Use Y, N, True, False, 1, or 0."
-            )
+        raise ValueError(
+            f"'{name}' expects a boolean (Y/N). Got {value_str!r}. "
+            "Use Y, N, True, False, 1, or 0."
+        )
     elif param_type == "int":
         try:
             int(value_str)
@@ -220,8 +218,7 @@ def config_row(category, set_number, row):
 
 
 def create_config_set(session, set_name, set_number_hint=None):
-    """
-    Create a configuration set for a workflow step.
+    """Create a configuration set for a workflow step.
 
     :param set_name: The name of the workflow step (e.g., 'mwcs', 'mwcs_dtt', etc.)
 
@@ -601,8 +598,7 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
 
 
 def delete_config_set(session, set_name, set_number, cascade=False):
-    """
-    Delete a configuration set for a workflow step.
+    """Delete a configuration set for a workflow step.
 
     The ``global`` set cannot be deleted. A set still referenced by a
     :class:`~msnoise.msnoise_table_def.WorkflowStep` is only deleted with
@@ -915,8 +911,7 @@ def copy_config_set(session, category, src_set, dst_set=None, overwrite=False):
 
 
 def list_config_sets(session, set_name=None):
-    """
-    List all configuration sets, optionally filtered by category.
+    """List all configuration sets, optionally filtered by category.
 
     :param set_name: Optional category filter (e.g., 'mwcs', 'mwcs_dtt', etc.)
     :returns: List of tuples (category, set_number, entry_count)
@@ -968,8 +963,7 @@ def _locate_type(name):
 
 
 def get_config_set_details(session, set_name, set_number, format="list"):
-    """
-    Get details of a specific configuration set.
+    """Get details of a specific configuration set.
 
     :param set_name: The category name
     :param set_number: The set number
@@ -986,7 +980,6 @@ def get_config_set_details(session, set_name, set_number, format="list"):
         return [{'name': c.name, 'value': c.value, 'description': c.description}
                 for c in configs]
     from obspy.core import AttribDict
-    import pydoc
     attrib_dict = AttribDict()
     for c in configs:
         if c.value is None or c.value == '':

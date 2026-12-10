@@ -554,7 +554,6 @@ def main(loglevel="INFO", chunk_size=0):
                                  group_by="day_lineage", chunk_size=chunk_size, loglevel=loglevel):
         # flow: Claim the day's jobs (all pairs), mark them In progress
         jobs = batch["jobs"]
-        pair = batch["pair"]
         params = batch["params"]
         lineage_names_upstream = batch["lineage_names_upstream"]
         lineage_names = batch["lineage_names"]  # full: e.g. [preprocess_1, cc_1]

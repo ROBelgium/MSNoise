@@ -327,5 +327,5 @@ def _refresh(view, tail):
             view.update(snapshot(db))
         finally:
             db.close()
-    except Exception:          # database busy: next time
+    except Exception:          # database busy: next time  # noqa: S110
         pass
