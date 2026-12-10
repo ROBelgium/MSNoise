@@ -821,6 +821,14 @@ Running
   either layout. The stack and reference steps claim one tile at a time
   (each tile-day file opened once for all its pairs, kept open while the
   batch runs); their outputs stay one file per pair. Same CCFs and stacks.
+- Large arrays from FDSN/EIDA: ``cc preprocess --chunk-size K`` (opt-in;
+  ``run-workflow --chunk-size`` passes it on) takes at most K stations of a
+  day per batch, so one bulk request and the memory cover K stations, not
+  the whole array. New :confval:`global.fdsn_bulk_channels` (60): the
+  channels of a batch are requested in parts of at most that many (servers
+  limit the request size; a part without data no longer drops the others).
+  ``config check`` warns when ``output_layout = tile`` is combined with
+  ``preprocess_store = N`` (each station downloaded tile_blocks times a day).
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
