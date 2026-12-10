@@ -96,6 +96,55 @@ In HPC mode (``global.hpc`` = Y), pass ``--hpc`` to insert
 
     msnoise utils run-workflow --hpc -t 20
 
+Large arrays (hundreds of stations, nodes)
+------------------------------------------
+
+The pairs grow as N²: 100 stations give 4 950 pairs, 1 000 give ~500 000.
+In order of impact:
+
+* Fewer pairs: :confval:`cc.max_distance` / :confval:`cc.min_distance` (km)
+  or :confval:`cc.virtual_sources` (one-to-all), applied when the CC jobs
+  are created.
+* Linear daily stacks (:confval:`cc.stack_method` linear, ``cc_type`` CC,
+  :confval:`cc.cc_normalisation` NO or POW, no ``keep_all``): the day's
+  cross-spectra are summed, one inverse FFT per pair (automatic).
+* ``--chunk-size`` (pair layout): a CC day is split into station tiles,
+  so a worker reads and FFTs two blocks of stations, not the whole array.
+* :confval:`cc.output_layout` = ``tile``: one file per tile of stations and
+  day instead of one per pair and day.
+
+Tile layout
+~~~~~~~~~~~
+
+.. code-block:: sh
+
+    msnoise config set cc.output_layout tile
+    msnoise config set cc.tile_blocks 16
+
+Set it before the first CC run. Stations are hashed into
+:confval:`cc.tile_blocks` blocks (B); a tile holds every pair between two
+blocks: B(B+1)/2 tiles, each a CC batch of one day and one file per
+component and filter::
+
+    filter_N/_output/tiles/<daily|all>/<comp>/T<bi>_<bj>/<YYYY-MM-DD>__<part>.nc
+
+* **Files**: 1 000 stations, B = 16: 136 files per day instead of 500 000.
+* **Workers**: each file has a single writer (one tile per batch), so any
+  number of workers or HPC nodes can run at once, without locks.
+* **Crash safety**: a file is written to a temp file, then renamed; a killed
+  worker leaves no partial file (its temp file is removed later). A re-run
+  of some pairs writes a new part; the newest part holding a pair wins.
+* **Stack and reference**: they claim one tile at a time and read each
+  tile-day file once for all its pairs. Their outputs (and everything after)
+  stay one file per pair. Results and plots read either layout.
+* **Choosing B**: about N/B stations per block, N²/(2B²) pairs per tile.
+  Each station is read in B batches per day: use the tile layout with stored
+  preprocessed days (:confval:`preprocess.preprocess_store` = Y). B = 16
+  suits a few hundred to a thousand stations; a larger B gives smaller
+  batches (less memory per worker, more parallel jobs).
+* ``tile_blocks`` cannot change once tiles are written (the stations would
+  be looked up in the wrong tiles): reset the CC step and remove the folder.
+
 Run MSNoise on many cores of an HPC cluster
 -------------------------------------------
 
