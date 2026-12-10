@@ -942,6 +942,13 @@ output: stacks, MWCS, dt/t, stretching, WCT).</p></li>
 <code class="docutils literal notranslate"><span class="pre">±stretching_max</span></code> on more than 10 % of the days now logs a warning (the
 values are NaN; a dv/v beyond the range was silent). Axial Seamount,
 2015 eruption: +4 to +8 % at 1–2 Hz, all NaN with the default 2 %.</p></li>
+<li><p>CC step, large arrays: with a linear daily stack and no <code class="docutils literal notranslate"><span class="pre">keep_all</span></code>, the
+day’s windows are summed as they come (one running sum per pair) instead of
+kept until the end of the day; the pair index is built once per channel set
+instead of for every window and filter (and the pair lookup is a set).
+Same CCFs. Synthetic 1-day array, 20 Hz: N = 50 stations, peak memory
+2.8 → 0.8 GB; N = 100 (4 950 pairs) ran out of memory on 8 GB, now
+1.6 GB.</p></li>
 <li><p>New <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_store</span></code></a> (Y default). N: the preprocessed
 days are not written; the CC step preprocesses each day in memory (local
 archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
@@ -1102,7 +1109,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-09 23:03.
+      <span class="lastupdated">Last updated on 2026-12-10 10:57.
       </span></p>
   </div>
 
