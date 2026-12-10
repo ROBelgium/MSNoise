@@ -39,6 +39,15 @@ Daily CCF per pair, component and filter (``keep_days = Y``)::
 and each window's CCF with ``keep_all = Y`` (``_output/all/``). The stack step
 reads these.
 
+With :confval:`cc.output_layout` = ``tile`` (large arrays) the stations are
+hashed into :confval:`cc.tile_blocks` blocks and a batch is one tile (all
+pairs between two blocks) of a day, written as one file per tile::
+
+    <output_folder>/preprocess_N/cc_N/filter_M/_output/tiles/<daily|all>/<comp>/T<bi>_<bj>/<YYYY-MM-DD>__<part>.nc
+
+Each station is read in ``tile_blocks`` batches per day: use it with stored
+preprocessed days (:confval:`preprocess.preprocess_store` = Y).
+
 In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 
 .. code-block:: python
@@ -354,7 +363,7 @@ from .core.db import connect, get_logger
 from .core.config import get_config_set_details
 from .core.workflow import (resilient_worker, get_filter_steps_for_cc_step, get_t_axis, massive_update_job, claimed_batches, finish_batch)
 from .core.signal import stack, winsorizing, ramn_seconds, get_preprocessed_stream
-from .core.io import save_daily_ccf, xr_save_ccf_all
+from .core.io import save_daily_ccf, xr_save_ccf_all, xr_save_ccf_tile, pair_tile
 from .core.compute import myCorr2, cross_spectra, ccf_from_cross
 from .core.compute import whiten2, _whiten_taper
 from .core.compute import pcc_xcorr
@@ -489,6 +498,31 @@ def _preprocess_stored(params):
     preprocessed here, in memory, instead of read from the preprocess step's
     files."""
     return str(getattr(params.preprocess, "preprocess_store", "Y")).upper() not in ("N", "FALSE", "0")
+
+
+def _write_tiles(params, lineage_names, day, t_axis, out, blocks, windows=False):
+    """Write *out* ``{(filter, comp): {"STA1_STA2": ccf}}`` (with *windows*:
+    ``{time: ccf}`` per pair) as one file per tile (``output_layout = tile``)."""
+    for (filter_name, comp), per_pair in out.items():
+        tiles = {}
+        for key in per_pair:
+            tiles.setdefault(pair_tile(key, blocks), []).append(key)
+        for tile, keys in tiles.items():
+            keys.sort()
+            if not windows:
+                data, times, valid = np.array([per_pair[k] for k in keys]), None, None
+            else:
+                times = sorted({t for k in keys for t in per_pair[k]})
+                pos = {t: i for i, t in enumerate(times)}
+                data = np.full((len(keys), len(times), len(t_axis)), np.nan, np.float32)
+                valid = np.zeros((len(keys), len(times)), np.uint8)
+                for i, k in enumerate(keys):
+                    for t, ccf in per_pair[k].items():
+                        data[i, pos[t]] = ccf
+                        valid[i, pos[t]] = 1
+            xr_save_ccf_tile(params.global_.output_folder, lineage_names,
+                             filter_name, comp, tile, day, keys, t_axis, data,
+                             window_times=times, valid=valid, blocks=blocks)
 
 
 def main(loglevel="INFO", chunk_size=0):
@@ -886,8 +920,20 @@ def main(loglevel="INFO", chunk_size=0):
                 del _data_raw, _data_bp
             del psds
 
+        _tiles = (str(params.cc.get("output_layout", "pair")).lower() == "tile")
+        _blocks = int(params.cc.get("tile_blocks", 16))
+        daily_out = {}   # tile layout: {(filter, comp): {pair: daily ccf}}
         # flow: ? keep_all?
-        if params.cc.keep_all:
+        if params.cc.keep_all and _tiles:
+            # flow: Write every window's CCF, one file per tile
+            win_out = {}
+            for ccfid, windows in allcorr.items():
+                station1, station2, components, filterid, date = ccfid.split('+')
+                win_out.setdefault((filterid, components), {})[f"{station1}_{station2}"] = windows
+            _write_tiles(params, lineage_names, goal_day, t_axis, win_out,
+                         _blocks, windows=True)
+            del win_out
+        elif params.cc.keep_all:
             # flow: Write every window's CCF
             for ccfid, windows in allcorr.items():
                 station1, station2, components, filterid, date = ccfid.split('+')
@@ -931,6 +977,10 @@ def main(loglevel="INFO", chunk_size=0):
                     logger.debug("No data to stack.")
                     continue
                 station1, station2, components, filter_name, date = ccfid.split('+')
+                if _tiles:
+                    daily_out.setdefault((filter_name, components), {})[
+                        f"{station1}_{station2}"] = (a[0] / a[1]).astype(np.float32)
+                    continue
                 save_daily_ccf(
                     root=params.global_.output_folder,
                     lineage=lineage_names,
@@ -963,7 +1013,10 @@ def main(loglevel="INFO", chunk_size=0):
                     logger.debug("No data to save.")
                     continue
                 thisdate = goal_day
-                thistime = "0_0"
+                if _tiles:
+                    daily_out.setdefault((filter_name, components), {})[
+                        f"{station1}_{station2}"] = corr
+                    continue
                 save_daily_ccf(
                     root=params.global_.output_folder,
                     lineage=lineage_names,
@@ -975,6 +1028,12 @@ def main(loglevel="INFO", chunk_size=0):
                     corr=corr,
                     taxis=t_axis,
                 )
+
+        # flow: ? tile layout?
+        if daily_out:
+            # flow: Write the daily CCFs, one file per tile
+            _write_tiles(params, lineage_names, goal_day, t_axis, daily_out, _blocks)
+        del daily_out
 
         # THIS SHOULD BE IN THE API
         # flow: Mark Done, create the stack jobs

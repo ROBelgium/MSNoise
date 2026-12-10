@@ -810,6 +810,15 @@ Running
   consecutive pairs, which needed most of the array in every batch. Same
   CCFs. Synthetic 100-station day, chunks of 300 pairs: CPU 321 → 273 s,
   peak memory 1.6 → 0.7 GB.
+- New :confval:`cc.output_layout` = ``tile`` (opt-in, ``pair`` default) and
+  :confval:`cc.tile_blocks`: stations are hashed into blocks and the CC step
+  writes one file per tile (all pairs between two blocks), day, component and
+  filter, instead of one per pair and day. A CC batch is one tile of a day,
+  so each file has a single writer (any number of workers or HPC nodes, no
+  locks). Files are written to a temp file then renamed (a killed worker
+  leaves no partial file); a re-run writes a new part, the newest holding a
+  pair wins. The stack, reference and results readers find the pairs in
+  either layout. Same CCFs.
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
