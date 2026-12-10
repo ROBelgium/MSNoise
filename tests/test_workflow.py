@@ -140,3 +140,33 @@ def test_cc_chunks_are_station_tiles(project):
         assert len(used) <= 8          # two blocks of 4 of the 16 stations
         seen |= {j.pair for j in jobs}
     assert seen == set(pairs)
+
+
+def test_tile_layout_stack_claims_a_tile(project):
+    """cc.output_layout = tile: a stack claim takes every pair of one tile
+    (all their days) and claimed_batches yields them pair by pair."""
+    from msnoise.core import workflow as wf
+    from msnoise.core.config import update_config
+    from msnoise.core.io import pair_tile
+    from msnoise.msnoise_table_def import Job, WorkflowStep
+    update_config(project, "output_layout", "tile", category="cc", set_number=1)
+    update_config(project, "tile_blocks", "3", category="cc", set_number=1)
+    wf._TILE_LAYOUT_CACHE.clear()
+    step = project.query(WorkflowStep).filter_by(step_name="stack_1").first()
+    lin = wf._get_or_create_lineage_id(project, "preprocess_1/cc_1/filter_1/stack_1")
+    stas = [f"XX.S{i:02d}.--" for i in range(8)]
+    pairs = [f"{a}:{b}" for k, a in enumerate(stas) for b in stas[k + 1:]]
+    project.query(Job).delete()
+    for p in pairs:
+        for d in ("2020-01-01", "2020-01-02"):
+            project.add(Job(day=d, pair=p, jobtype="stack_1", flag="T",
+                            step_id=step.step_id, lineage_id=lin, priority=0))
+    project.commit()
+    jobs, _ = wf.get_next_job_for_step(project, step_category="stack",
+                                       group_by="pair_lineage")
+    tiles = {pair_tile(j.pair, 3) for j in jobs}
+    want = [p for p in pairs if pair_tile(p, 3) in tiles]
+    assert len(tiles) == 1 and {j.pair for j in jobs} == set(want)
+    assert len(jobs) == 2 * len(want)
+    update_config(project, "output_layout", "pair", category="cc", set_number=1)
+    wf._TILE_LAYOUT_CACHE.clear()

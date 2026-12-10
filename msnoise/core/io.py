@@ -951,6 +951,18 @@ def _tile_parts(d, date=None):
     return hit[1].get(str(date), [])
 
 
+def tile_cache_size(n_files):
+    """Keep at least *n_files* tile files open (a batch reads each of its
+    days for every pair), within the process's open-file limit."""
+    global _OPEN_MAX
+    try:
+        import resource
+        lim = resource.getrlimit(resource.RLIMIT_NOFILE)[0] // 2
+    except Exception:       # pragma: no cover - no resource module
+        lim = 256
+    _OPEN_MAX = max(64, min(int(n_files) + 8, lim))
+
+
 def _open_tile(fn):
     hit = _OPEN_TILES.pop(fn, None)
     if hit is None:
