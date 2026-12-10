@@ -1433,7 +1433,7 @@ def config_check(ctx, as_json, show_info):
     from ..core.checks import check_project
     db = project_db()
     try:
-        issues = check_project(db)
+        issues = check_project(db, disk=True)
     finally:
         db.close()
     shown = [i for i in issues if show_info or i.level != "info"]
@@ -3413,7 +3413,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     if not no_check:
         from ..core.checks import check_project
         try:
-            _issues = check_project(session)
+            _issues = check_project(session, disk=True)
         except Exception as e:  # never block the run on a checker bug
             click.echo(f"⚠ project checks could not run: {e}", err=True)
             _issues = []

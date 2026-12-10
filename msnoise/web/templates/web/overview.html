@@ -49,6 +49,24 @@
       <h2>Checks</h2>
       {% with show_where=true, ok_text='No problem found in the parameters.' %}{% include "web/_checks.html" %}{% endwith %}
     </div>
+    {% if disk %}{% set est = disk.estimate %}
+    <div class="panel">
+      <h2>Disk &amp; database</h2>
+      <p class="small mb-2">{{ est.stations }} stations, {{ est.pairs }} pairs, {{ est.days }} days:
+        outputs up to <b>{{ human(est.bytes) }}</b> (uncompressed estimate), still to write
+        <b>{{ human(disk.remaining) }}</b>.</p>
+      <p class="small mb-2">Output folder: <b>{{ human(disk.output.free) }} free</b> of {{ human(disk.output.total) }}
+        on <span class="mono">{{ disk.output.mount }}</span> ({{ disk.output.fstype or '?' }}{{ ', network' if disk.output.network }}).</p>
+      <p class="small mb-2">Database: about {{ "{:,}".format(est.rows) }} job rows (~{{ human(est.db_bytes) }}){% if disk.db_size is not none %},
+        <span class="mono">{{ disk.db_path.split('/')[-1] }}</span> is {{ human(disk.db_size) }} now
+        ({{ human(disk.db.free) }} free, {{ disk.db.fstype or '?' }}{{ ', network' if disk.db.network }}){% else %} (server database){% endif %}.</p>
+      <details class="small"><summary>Per step</summary>
+        <table class="table table-sm small mb-0 mt-2"><thead><tr><th>Step</th><th class="text-end">Up to</th><th class="text-end">Job rows</th></tr></thead><tbody>
+        {% for r in est.steps %}<tr><td class="mono">{{ r.step }}</td><td class="text-end">{{ human(r.bytes) }}</td><td class="text-end">{{ "{:,}".format(r.rows) }}</td></tr>{% endfor %}
+        </tbody></table>
+      </details>
+    </div>
+    {% endif %}
   </div>
   <div class="col-xl-6">
     <div class="panel h-100">

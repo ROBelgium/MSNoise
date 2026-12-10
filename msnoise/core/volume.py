@@ -1,0 +1,272 @@
+"""Estimates of the disk volume and database rows of a project, and the free
+space where they go (``msnoise config check`` and the web overview).
+
+Upper bounds: float32 values, no compression (NetCDF zlib and MiniSEED
+compression make the files smaller, rarely larger).
+"""
+import os
+import shutil
+
+import numpy as np
+
+_F32 = 4
+_FILE = 25e3        # NetCDF4/HDF5 overhead per file (UnderVolc: 45 kB daily CCF files for 19 kB of data)
+_ROW = 150          # bytes per job row with its indexes (SQLite, MySQL ~ same)
+_NETWORK_FS = ("nfs", "nfs4", "cifs", "smb", "smbfs", "fuse.sshfs", "lustre",
+               "gpfs", "beegfs", "fuse.glusterfs", "ceph", "9p", "afs")
+
+
+def _days(gp, session):
+    """Days of the processing period (clipped to the data availability when
+    the period is left at its defaults)."""
+    import pandas as pd
+    from sqlalchemy import func
+    from ..msnoise_table_def import DataAvailability
+    t0, t1 = pd.Timestamp(str(gp.startdate)), pd.Timestamp(str(gp.enddate))
+    lo, hi = session.query(func.min(DataAvailability.starttime),
+                           func.max(DataAvailability.endtime)).first()
+    if lo is not None:
+        t0, t1 = max(t0, pd.Timestamp(lo)), min(t1, pd.Timestamp(hi))
+    elif t0.year <= 1970 or t1.year >= 2100:
+        return 0
+    return max(0, (t1.normalize() - t0.normalize()).days + 1)
+
+
+def _stations(session):
+    """``[(id, lon, lat)]`` of the used stations, one per location code."""
+    from ..msnoise_table_def import Station
+    out = []
+    for s in session.query(Station).filter(Station.used == True):  # noqa: E712
+        for loc in (s.locs() or ["--"]):
+            out.append((f"{s.net}.{s.sta}.{loc}", s.X or 0.0, s.Y or 0.0))
+    return out
+
+
+def _n_pairs(stas, cc):
+    """Cross-station pairs kept by max/min_distance and virtual_sources."""
+    n = len(stas)
+    dmax = float(getattr(cc, "max_distance", 0) or 0)
+    dmin = float(getattr(cc, "min_distance", 0) or 0)
+    vs = [v.strip() for v in str(getattr(cc, "virtual_sources", "") or "").split(",") if v.strip()]
+    if not (dmax or dmin or vs) or n < 2:
+        return n * (n - 1) // 2
+    ids = [s[0] for s in stas]
+    xy = np.array([(s[1], s[2]) for s in stas], float)
+    lat = np.radians(xy[:, 1])
+    dlat = lat[:, None] - lat[None, :]
+    dlon = np.radians(xy[:, 0])[:, None] - np.radians(xy[:, 0])[None, :]
+    a = np.sin(dlat / 2) ** 2 + np.cos(lat)[:, None] * np.cos(lat)[None, :] * np.sin(dlon / 2) ** 2
+    km = 2 * 6371.0 * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
+    keep = np.triu(np.ones((n, n), bool), 1)
+    if dmax:
+        keep &= km <= dmax
+    if dmin:
+        keep &= km >= dmin
+    if vs:
+        src = np.array([any(v in (i.rsplit(".", 1)[0], i) for v in vs) for i in ids])
+        keep &= src[:, None] | src[None, :]
+    return int(keep.sum())
+
+
+def _comps(v):
+    return [c.strip() for c in str(v or "").split(",") if c.strip()]
+
+
+def _per_day(sample):
+    import pandas as pd
+    try:
+        return max(86400.0 / pd.to_timedelta(sample).total_seconds(), 1e-9)
+    except (ValueError, TypeError):
+        return 1.0
+
+
+def estimate(session):
+    """Estimated volume per step and job rows of the project.
+
+    :returns: dict ``days``, ``stations``, ``pairs``, ``steps`` (list of
+        ``{"step", "category", "bytes", "rows"}``), ``bytes``, ``rows``,
+        ``db_bytes``.
+    """
+    from .config import get_params, get_merged_params_for_lineage
+    from .workflow import get_lineages_to_step_id
+    from ..msnoise_table_def import WorkflowStep
+    gp_all = get_params(session)
+    gp = gp_all.global_
+    D = _days(gp, session)
+    stas = _stations(session)
+    N = len(stas)
+    steps = []
+    pairs_seen = 0
+    for st in (session.query(WorkflowStep).filter(WorkflowStep.is_active == True)  # noqa: E712
+               .order_by(WorkflowStep.step_id)):
+        if st.category in ("global", "filter"):
+            continue
+        total_b = total_r = 0.0
+        paths = get_lineages_to_step_id(session, st.step_id, include_self=True, max_paths=200) or []
+        # a path contained in a longer one is the same jobs (stack -> mwcs and
+        # stack -> refstack -> mwcs: the jobs carry the longer lineage)
+        names = [[x.step_name for x in pth] for pth in paths]
+        paths = [pth for pth, nm in zip(paths, names)
+                 if not any(len(o) > len(nm) and _subseq(nm, o) for o in names)]
+        for path in paths:
+            try:
+                _, _, p = get_merged_params_for_lineage(session, gp_all, None, path)
+            except Exception:
+                continue
+            b, r, npairs = _step_volume(st.category, p, D, stas, N)
+            pairs_seen = max(pairs_seen, npairs)
+            total_b += b
+            total_r += r
+        steps.append({"step": st.step_name, "category": st.category,
+                      "bytes": int(total_b), "rows": int(total_r)})
+    rows = sum(s["rows"] for s in steps)
+    return {"days": D, "stations": N, "pairs": pairs_seen, "steps": steps,
+            "bytes": sum(s["bytes"] for s in steps), "rows": rows,
+            "db_bytes": int(rows * _ROW)}
+
+
+def _subseq(a, b):
+    it = iter(b)
+    return all(x in it for x in a)
+
+
+def _step_volume(cat, p, D, stas, N):
+    """``(bytes, job rows, pairs)`` of one lineage of a step."""
+    cc = getattr(p, "cc", None)
+    if cat == "preprocess":
+        pre = p.preprocess
+        nc = len(_comps(getattr(pre, "preprocess_components", "Z"))) or 1
+        fs = float(getattr(pre, "cc_sampling_rate", 20.0))
+        store = str(getattr(pre, "preprocess_store", "Y")).upper() not in ("N", "FALSE", "0")
+        return (N * nc * D * 86400 * fs * _F32 if store else 0.0), N * D, 0
+    if cc is None:
+        return 0.0, 0.0, 0
+    fs = float(cc.cc_sampling_rate)
+    L = int(2 * float(cc.maxlag) * fs) + 1
+    P = _n_pairs(stas, cc)
+    single = _comps(getattr(cc, "components_to_compute_single_station", ""))
+    comps = _comps(getattr(cc, "components_to_compute", "ZZ"))
+    nser = P * len(comps) + N * len(single)        # pair x component series
+    npair_jobs = P + (N if single else 0)
+    if cat == "cc":
+        tile = str(getattr(cc, "output_layout", "pair")).lower() == "tile"
+        B = int(getattr(cc, "tile_blocks", 16) or 16)
+        nfiles = (min(B * (B + 1) // 2, nser) * (len(comps) or 1) if tile else nser) * D
+        b = 0.0
+        if str(cc.keep_days).upper() in ("Y", "TRUE", "1"):
+            b += nser * D * L * _F32 + nfiles * _FILE
+        if str(cc.keep_all).upper() in ("Y", "TRUE", "1"):
+            ov = float(getattr(cc, "overlap", 0) or 0)
+            W = 86400.0 / (float(cc.corr_duration) * (1 - ov))
+            b += nser * D * W * L * _F32 + nfiles * _FILE
+        return b, npair_jobs * D, P
+    mov = list(getattr(getattr(p, "stack", None), "mov_stack", []) or [("1D", "1D")])
+    T = sum(D * _per_day(m[1]) for m in mov)       # moving-stack samples, all windows
+    if cat == "stack":
+        return nser * T * L * _F32, npair_jobs * D, P
+    if cat == "refstack":
+        return nser * L * _F32, npair_jobs, P
+    if cat == "mwcs":
+        m = p.mwcs
+        nwin = max(1, int((2 * float(cc.maxlag) - float(m.mwcs_wlen)) / float(m.mwcs_step)) + 1)
+        return nser * T * nwin * 17 * _F32, npair_jobs * D, P   # MWCS 3 + phase test GRE, GIM 7 each
+    if cat in ("mwcs_dtt", "stretching"):
+        return nser * T * 10 * _F32, npair_jobs * D, P
+    if cat == "wavelet":
+        w = p.wavelet
+        nf = max(1, int(np.log2(float(w.wct_freqmax) / float(w.wct_freqmin)) * float(w.wct_vpo)))
+        return nser * T * nf * L * 3 * _F32, npair_jobs * D, P
+    if cat == "wavelet_dtt":
+        return nser * T * 60 * 3 * _F32, npair_jobs * D, P
+    if cat.endswith("_dvv"):
+        return T * len(comps) * 20 * _F32 * 3, 1, P
+    return 0.0, 0.0, P
+
+
+def _mount(path):
+    """``(mount point, fs type)`` holding *path* (Linux ``/proc/mounts``)."""
+    path = os.path.realpath(path)
+    best, fstype = "/", ""
+    try:
+        with open("/proc/mounts") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) < 3:
+                    continue
+                mnt = parts[1].replace("\\040", " ")
+                if (path == mnt or path.startswith(mnt.rstrip("/") + "/")) and len(mnt) >= len(best):
+                    best, fstype = mnt, parts[2]
+    except OSError:
+        pass
+    return best, fstype
+
+
+def disk_status(path):
+    """Free space and file system of the device holding *path* (its first
+    existing parent): dict ``path``, ``free``, ``total``, ``used_by``
+    (bytes already under *path*), ``mount``, ``fstype``, ``network``."""
+    q = os.path.abspath(path)
+    while not os.path.exists(q) and os.path.dirname(q) != q:
+        q = os.path.dirname(q)
+    du = shutil.disk_usage(q)
+    mnt, fstype = _mount(q)
+    return {"path": os.path.abspath(path), "free": du.free, "total": du.total,
+            "mount": mnt, "fstype": fstype,
+            "network": fstype.lower() in _NETWORK_FS or fstype.lower().startswith("nfs")}
+
+
+def used_bytes(path, limit=200000):
+    """Bytes of the files under *path* (stops after *limit* files: ``None``)."""
+    tot, n = 0, 0
+    for root, _, files in os.walk(path):
+        for f in files:
+            try:
+                tot += os.path.getsize(os.path.join(root, f))
+            except OSError:
+                pass
+            n += 1
+            if n > limit:
+                return None
+    return tot
+
+
+def human(n):
+    """``1.2 GB``-style size."""
+    if n is None:
+        return "?"
+    for u in ("B", "kB", "MB", "GB", "TB", "PB"):
+        if abs(n) < 1000 or u == "PB":
+            return f"{n:.0f} {u}" if u == "B" else f"{n:.1f} {u}"
+        n /= 1000.0
+
+
+def remaining(session, est):
+    """Bytes still to write: each step's estimate times its share of jobs not
+    Done (all of it for a step without jobs yet)."""
+    from .workflow import get_workflow_job_counts
+    counts = get_workflow_job_counts(session, by_step=True) or {}
+    left = 0.0
+    for s in est["steps"]:
+        c = counts.get(s["step"], {}) if isinstance(counts, dict) else {}
+        tot = sum(c.get(k, 0) for k in "TIDF")
+        frac = 1.0 if not tot else (tot - c.get("D", 0)) / tot
+        left += s["bytes"] * frac
+    return int(left)
+
+
+def db_path(session):
+    """Path of the SQLite file of *session*, or ``None`` (server database)."""
+    url = session.get_bind().url
+    return url.database if url.get_backend_name() == "sqlite" and url.database else None
+
+
+def project_status(session, output_folder):
+    """Estimate, free space of the output and database devices, and the
+    bytes still to write (overview card and config check)."""
+    est = estimate(session)
+    out = disk_status(output_folder)
+    dbp = db_path(session)
+    dbs = disk_status(os.path.dirname(os.path.abspath(dbp))) if dbp else None
+    return {"estimate": est, "output": out, "db": dbs, "db_path": dbp,
+            "db_size": os.path.getsize(dbp) if dbp and os.path.exists(dbp) else None,
+            "remaining": remaining(session, est)}

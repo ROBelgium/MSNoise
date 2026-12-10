@@ -19,8 +19,12 @@ Pages
 -----
 
 **Overview**
-    A checklist for new projects, the parameter checks (see below) and the
-    progress of every step.
+    A checklist for new projects, the parameter checks (see below), the
+    progress of every step, and *Disk & database*: the estimated volume of
+    every step (uncompressed upper bound, from the stations, pairs, days,
+    lags and moving stacks), what is still to write, the free space and file
+    system of the output folder and of the SQLite file, and the number of
+    job rows.
 
     .. figure:: /.static/web_overview.png
        :width: 100%
@@ -155,5 +159,8 @@ lag windows against ``maxlag`` (static and dynamic), MWCS window length,
 components needed downstream (autocorrelations, rotation), the reference
 period against the processing period, rolling references overlapping the
 moving stacks, workflow steps that never get jobs, missing data sources,
-stations or responses.
+stations or responses. ``msnoise config check`` and ``run-workflow`` also
+compare the volume still to write with the free disk space, and warn when
+the SQLite database sits on a network file system (NFS, Lustre, GPFS…:
+unreliable locking for parallel workers).
 '''
