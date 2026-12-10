@@ -22,7 +22,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s02_preprocessing.py:165&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s02_preprocessing.py:169&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="692.4,-564.3 646.7,-582.3 555.3,-582.3 509.6,-564.3 555.3,-546.3 646.7,-546.3 692.4,-564.3"/>
 <text xml:space="preserve" text-anchor="middle" x="601" y="-561.17" font-family="Helvetica,sans-Serif" font-size="10.00">next day with jobs To do</text>
 </a>
@@ -50,7 +50,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s02_preprocessing.py:168&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s02_preprocessing.py:172&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M594.89,-513.05C594.89,-513.05 489.11,-513.05 489.11,-513.05 483.11,-513.05 477.11,-507.05 477.11,-501.05 477.11,-501.05 477.11,-481.04 477.11,-481.04 477.11,-475.04 483.11,-469.04 489.11,-469.04 489.11,-469.04 594.89,-469.04 594.89,-469.04 600.89,-469.04 606.89,-475.04 606.89,-481.04 606.89,-481.04 606.89,-501.05 606.89,-501.05 606.89,-507.05 600.89,-513.05 594.89,-513.05"/>
 <text xml:space="preserve" text-anchor="middle" x="542" y="-500.67" font-family="Helvetica,sans-Serif" font-size="10.00">Claim the day&#39;s jobs</text>
 <text xml:space="preserve" text-anchor="middle" x="542" y="-487.92" font-family="Helvetica,sans-Serif" font-size="10.00">(one per station), mark</text>
@@ -68,7 +68,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s02_preprocessing.py:184&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s02_preprocessing.py:188&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="512,-446.04 406.86,-428.04 512,-410.04 617.14,-428.04 512,-446.04"/>
 <text xml:space="preserve" text-anchor="middle" x="512" y="-424.91" font-family="Helvetica,sans-Serif" font-size="10.00">preprocess_store = N?</text>
 </a>
@@ -83,7 +83,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s02_preprocessing.py:186&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s02_preprocessing.py:190&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M601.51,-195.27C601.51,-195.27 484.49,-195.27 484.49,-195.27 478.49,-195.27 472.49,-189.27 472.49,-183.27 472.49,-183.27 472.49,-163.26 472.49,-163.26 472.49,-157.26 478.49,-151.26 484.49,-151.26 484.49,-151.26 601.51,-151.26 601.51,-151.26 607.51,-151.26 613.51,-157.26 613.51,-163.26 613.51,-163.26 613.51,-183.27 613.51,-183.27 613.51,-189.27 607.51,-195.27 601.51,-195.27"/>
 <text xml:space="preserve" text-anchor="middle" x="543" y="-182.89" font-family="Helvetica,sans-Serif" font-size="10.00">Nothing to do here: the</text>
 <text xml:space="preserve" text-anchor="middle" x="543" y="-170.14" font-family="Helvetica,sans-Serif" font-size="10.00">CC step preprocesses the</text>
@@ -101,7 +101,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s02_preprocessing.py:189&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s02_preprocessing.py:193&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M379.76,-376.79C379.76,-376.79 288.24,-376.79 288.24,-376.79 282.24,-376.79 276.24,-370.79 276.24,-364.79 276.24,-364.79 276.24,-344.78 276.24,-344.78 276.24,-338.78 282.24,-332.78 288.24,-332.78 288.24,-332.78 379.76,-332.78 379.76,-332.78 385.76,-332.78 391.76,-338.78 391.76,-344.78 391.76,-344.78 391.76,-364.79 391.76,-364.79 391.76,-370.79 385.76,-376.79 379.76,-376.79"/>
 <text xml:space="preserve" text-anchor="middle" x="334" y="-364.41" font-family="Helvetica,sans-Serif" font-size="10.00">Load the instrument</text>
 <text xml:space="preserve" text-anchor="middle" x="334" y="-351.66" font-family="Helvetica,sans-Serif" font-size="10.00">responses</text>
@@ -119,7 +119,7 @@
 <!-- n10 -->
 <g id="node9" class="node">
 <title>n10</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s02_preprocessing.py:207&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s02_preprocessing.py:211&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M508.39,-102.38C508.39,-102.38 399.61,-102.38 399.61,-102.38 393.61,-102.38 387.61,-96.38 387.61,-90.38 387.61,-90.38 387.61,-70.38 387.61,-70.38 387.61,-64.38 393.61,-58.38 399.61,-58.38 399.61,-58.38 508.39,-58.38 508.39,-58.38 514.39,-58.38 520.39,-64.38 520.39,-70.38 520.39,-70.38 520.39,-90.38 520.39,-90.38 520.39,-96.38 514.39,-102.38 508.39,-102.38"/>
 <text xml:space="preserve" text-anchor="middle" x="454" y="-90" font-family="Helvetica,sans-Serif" font-size="10.00">Mark jobs Done (Failed:</text>
 <text xml:space="preserve" text-anchor="middle" x="454" y="-77.25" font-family="Helvetica,sans-Serif" font-size="10.00">station missing), create</text>
@@ -151,7 +151,7 @@
 <!-- n9 -->
 <g id="node8" class="node">
 <title>n9</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s02_preprocessing.py:201&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s02_preprocessing.py:205&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M438.39,-191.27C438.39,-191.27 329.61,-191.27 329.61,-191.27 323.61,-191.27 317.61,-185.27 317.61,-179.27 317.61,-179.27 317.61,-167.27 317.61,-167.27 317.61,-161.27 323.61,-155.27 329.61,-155.27 329.61,-155.27 438.39,-155.27 438.39,-155.27 444.39,-155.27 450.39,-161.27 450.39,-167.27 450.39,-167.27 450.39,-179.27 450.39,-179.27 450.39,-185.27 444.39,-191.27 438.39,-191.27"/>
 <text xml:space="preserve" text-anchor="middle" x="384" y="-176.52" font-family="Helvetica,sans-Serif" font-size="10.00">Write one MiniSEED per</text>
 <text xml:space="preserve" text-anchor="middle" x="384" y="-163.77" font-family="Helvetica,sans-Serif" font-size="10.00">station</text>

@@ -83,6 +83,14 @@ Configuration set category: ``global``
 
    Number of retry attempts for transient FDSN/EIDA network errors (timeout etc)
 
+.. _param-global-fdsn_bulk_channels:
+
+.. confval:: global.fdsn_bulk_channels
+
+   int · default ``60``
+
+   At most this many channels per FDSN/EIDA bulk request (the stations of a preprocess batch are fetched in several requests): servers limit the request size; large arrays (hundreds of stations). 0: one request.
+
 .. _param-global-fdsn_min_coverage:
 
 .. confval:: global.fdsn_min_coverage

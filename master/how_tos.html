@@ -277,6 +277,30 @@ batches (less memory per worker, more parallel jobs).</p></li>
 be looked up in the wrong tiles): reset the CC step and remove the folder.</p></li>
 </ul>
 </section>
+<section id="large-arrays-from-fdsn-eida">
+<h3>Large arrays from FDSN / EIDA<a class="headerlink" href="#large-arrays-from-fdsn-eida" title="Link to this heading"></a></h3>
+<p>A preprocess batch is one day of all the stations, fetched in one bulk
+request: for 1 000 stations, tens of GB in memory, and more than servers
+accept. Two ways:</p>
+<ul>
+<li><p>Download first, process locally: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">download</span></code> writes the raw
+data to an SDS archive (ObsPy MassDownloader), then the project reads it
+like any local archive. Needs the disk space of the raw data.</p></li>
+<li><p>Fetch in the preprocess step, in chunks of stations, and keep only the
+preprocessed days (<a class="reference internal" href="config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_store</span></code></a> = Y; at 20 Hz
+float32 about 7 MB per station and day):</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>-t<span class="w"> </span><span class="m">4</span><span class="w"> </span>cc<span class="w"> </span>preprocess<span class="w"> </span>--chunk-size<span class="w"> </span><span class="m">50</span>
+</pre></div>
+</div>
+<p>Each batch is 50 stations of a day; their channels are requested in parts
+of <a class="reference internal" href="config_reference.html#confval-global.fdsn_bulk_channels"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.fdsn_bulk_channels</span></code></a> (60). Keep the number of workers
+modest (a few per data centre): every worker sends its own requests.</p>
+</li>
+</ul>
+<p>With the tile layout, keep <code class="docutils literal notranslate"><span class="pre">preprocess_store</span> <span class="pre">=</span> <span class="pre">Y</span></code>: with N, every station
+is downloaded once per tile it is in (<code class="docutils literal notranslate"><span class="pre">tile_blocks</span></code> times a day);
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns about it.</p>
+</section>
 </section>
 <section id="run-msnoise-on-many-cores-of-an-hpc-cluster">
 <h2>Run MSNoise on many cores of an HPC cluster<a class="headerlink" href="#run-msnoise-on-many-cores-of-an-hpc-cluster" title="Link to this heading"></a></h2>
@@ -785,7 +809,7 @@ No other config set is needed:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 13:07.
+      <span class="lastupdated">Last updated on 2026-12-10 16:22.
       </span></p>
   </div>
 

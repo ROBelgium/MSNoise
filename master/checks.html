@@ -194,6 +194,10 @@ at run time.</p>
 <li><p><strong>…</strong> — … on the pre-processed trace, for …: at a single station the microseism correlation is close to 1 at short lags, and … copies it into the …–… Hz band as harmonics (3f₀, 5f₀) that dominate the first seconds of the CCF (Ridgecrest JRC2, 0.5–2 Hz, lags 5–10 s: 4–5 times the true autocorrelation). Autocorrelations are never whitened: nothing removes them. <em>Fix:</em> Move it after the band-pass: time_norm_before_whiten = 3 (clip) and time_norm_after_whiten = ….</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cc.output_layout_preprocess</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — output_layout = tile with preprocess_store = N: each station is read (from FDSN: downloaded) and preprocessed … times per day, once per tile it is in. <em>Fix:</em> Set preprocess.preprocess_store = Y (preprocess once, the CC tiles read the stored days), or use the pair layout.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.overlap</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — overlap … must be in [0, 1). <em>Fix:</em> Use e.g. 0 or 0.5.</p></li>
 </ul>
@@ -290,6 +294,14 @@ at run time.</p>
 <dt><code class="docutils literal notranslate"><span class="pre">global.dates</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — startdate … is after enddate …. <em>Fix:</em> Swap them.</p></li>
 <li><p><strong>info</strong> — Processing period …–…: the whole archive is used. <em>Fix:</em> Set global.startdate/enddate to limit the processing.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">global.db_network</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — The SQLite database is on a network file system (…): file locking is unreliable there, parallel workers can corrupt it or wait. <em>Fix:</em> Keep db.sqlite on a local disk (the outputs can stay on the network disk), or use MySQL/PostgreSQL.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">global.disk</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — The outputs still to write are estimated at up to … (uncompressed), … free on …. <em>Fix:</em> Free some space, set output_folder on a larger disk, or reduce the volume (keep_all = N, fewer moving stacks or pairs: cc.max_distance). msnoise admin shows the estimate per step.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">mwcs.band</span></code></dt><dd><ul class="simple">
@@ -533,7 +545,7 @@ at run time.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.checks.check_project">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.checks.</span></span><span class="sig-name descname"><span class="pre">check_project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_paths</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">only_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.checks.check_project" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.checks.</span></span><span class="sig-name descname"><span class="pre">check_project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_paths</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">only_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disk</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.checks.check_project" title="Link to this definition"></a></dt>
 <dd><p>Run every check on the current project.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -542,6 +554,9 @@ at run time.</p>
 <span class="pre">(raw,</span> <span class="pre">param_type)}}</span></code>: checked without writing to the database.</p></li>
 <li><p><strong>only_steps</strong> – restrict lineage rules to lineages through these step
 names (faster live checks).</p></li>
+<li><p><strong>disk</strong> – also estimate the volume still to write against the free
+disk space (counts the jobs: not for live checks); a dict from
+<code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.volume.project_status()</span></code> reuses that estimate.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -576,7 +591,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 13:07.
+      <span class="lastupdated">Last updated on 2026-12-10 16:22.
       </span></p>
   </div>
 

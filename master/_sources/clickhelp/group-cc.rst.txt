@@ -176,7 +176,12 @@ msnoise cc preprocess
       https://docs.msnoise.org/latest/workflow_ccf/004b_preprocess.html
     
     Options:
-      --help  Show this message and exit.
+      --chunk-size INTEGER  At most this many stations per batch (0 = all the
+                            stations of a day, default). With FDSN/EIDA a batch is
+                            one bulk request: bounds the request size and the
+                            memory for large arrays, and shares a day between
+                            workers.
+      --help                Show this message and exit.
 
 
 msnoise cc rotate

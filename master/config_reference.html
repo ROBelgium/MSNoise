@@ -235,6 +235,13 @@ Grouped by workflow category in pipeline order.</p>
 <p>Number of retry attempts for transient FDSN/EIDA network errors (timeout etc)</p>
 </dd></dl>
 
+<dl class="std confval" id="param-global-fdsn-bulk-channels">
+<dt class="sig sig-object std" id="confval-global.fdsn_bulk_channels">
+<span class="sig-name descname"><span class="pre">global.fdsn_bulk_channels</span></span><a class="headerlink" href="#confval-global.fdsn_bulk_channels" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">60</span></code></p>
+<p>At most this many channels per FDSN/EIDA bulk request (the stations of a preprocess batch are fetched in several requests): servers limit the request size; large arrays (hundreds of stations). 0: one request.</p>
+</dd></dl>
+
 <dl class="std confval" id="param-global-fdsn-min-coverage">
 <dt class="sig sig-object std" id="confval-global.fdsn_min_coverage">
 <span class="sig-name descname"><span class="pre">global.fdsn_min_coverage</span></span><a class="headerlink" href="#confval-global.fdsn_min_coverage" title="Link to this definition"></a></dt>
@@ -1542,7 +1549,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 13:07.
+      <span class="lastupdated">Last updated on 2026-12-10 16:22.
       </span></p>
   </div>
 

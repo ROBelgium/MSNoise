@@ -151,12 +151,32 @@ msnoise<span class="w"> </span>admin<span class="w"> </span>--host<span class="w
 </div>
 <section id="pages">
 <h2>Pages<a class="headerlink" href="#pages" title="Link to this heading"></a></h2>
-<dl class="simple">
-<dt><strong>Overview</strong></dt><dd><p>A checklist for new projects, the parameter checks (see below) and the
-progress of every step.</p>
+<dl>
+<dt><strong>Overview</strong></dt><dd><p>A checklist for new projects, the parameter checks (see below), the
+progress of every step, and <em>Disk &amp; database</em>: the estimated volume of
+every step (uncompressed upper bound, from the stations, pairs, days,
+lags and moving stacks), what is still to write, the free space and file
+system of the output folder and of the SQLite file, and the number of
+job rows. Before the first job it is a simulation from the stations, the
+dates and the parameters; <em>What if</em> recomputes it for another number of
+stations or days (planning a larger array or a longer period).</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="_images/web_overview.png"><img alt="_images/web_overview.png" src="_images/web_overview.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">UnderVolc 2009–2011 (21 stations from FDSN): checks and progress per step.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </dd>
 <dt><strong>Stations &amp; data</strong></dt><dd><p>Data sources, a station map and the number of stations with data per
 day.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="_images/web_data.png"><img alt="_images/web_data.png" src="_images/web_data.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Station map, data sources and station list.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </dd>
 <dt><strong>Parameters</strong></dt><dd><p>Every step and its parameter sets, indented as they follow each other in
 the workflow, with the number of changed values, check results and job
@@ -166,15 +186,45 @@ the step does, its main parameters (the others are under <em>Advanced</em>),
 units, defaults and help, with checks and previews as you type. A
 parameter with no effect for the current values (e.g. <code class="docutils literal notranslate"><span class="pre">pws_power</span></code> with
 <code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = linear) is greyed out with the reason, updated while
-typing. Its help says when it is used.</p>
+typing. Its help says when it is used. <em>Project YAML</em> shows the project
+as <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">export-yaml</span></code> writes it (changed or all values), with a
+download, to create a new project with <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span> <span class="pre">--from-yaml</span></code>.</p>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="_images/web_parameters.png"><img alt="_images/web_parameters.png" src="_images/web_parameters.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Every step and its parameter sets, as they follow each other in the workflow.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </dd>
 <dt><strong>Workflow</strong></dt><dd><p>The graph of steps. <em>Add a frequency band</em> creates a complete branch for
 a new band (same as <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span></code>).</p>
+<figure class="align-default" id="id4">
+<a class="reference internal image-reference" href="_images/web_workflow.png"><img alt="_images/web_workflow.png" src="_images/web_workflow.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The workflow graph (it scrolls sideways) and which lineages use each link.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </dd>
 <dt><strong>Jobs</strong></dt><dd><p>Job counts per step, <em>Retry failed/stuck</em> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">STEP</span></code>) and
 <em>Recompute</em> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">STEP</span> <span class="pre">-a</span> <span class="pre">-d</span></code>), and the list of jobs.</p>
+<figure class="align-default" id="id5">
+<a class="reference internal image-reference" href="_images/web_jobs.png"><img alt="_images/web_jobs.png" src="_images/web_jobs.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Job counts per step, retry and recompute buttons, the list of failed jobs.</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </dd>
 <dt><strong>Results</strong></dt><dd><p>The network dv/v curves of every dv/v step.</p>
+<figure class="align-default" id="id6">
+<a class="reference internal image-reference" href="_images/web_results.png"><img alt="_images/web_results.png" src="_images/web_results.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Network dv/v of the MWCS and stretching steps, one curve per moving stack.</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </dd>
 <dt><strong>Tables</strong> (link at the bottom, <code class="docutils literal notranslate"><span class="pre">/admin/</span></code>)</dt><dd><p>The raw database tables, for expert edits (stations used or unused,
 single links, steps on or off).</p>
@@ -200,6 +250,17 @@ end of the window), the rolling or fixed reference period over the data
 availability;</p></li>
 <li><p>dv/v steps: the network dv/v already computed.</p></li>
 </ul>
+<p>Every step page also shows <em>Disk &amp; jobs</em>: the project’s estimated outputs
+and number of jobs with the saved values and with the values being typed
+(e.g. <code class="docutils literal notranslate"><span class="pre">keep_all</span></code> = Y, a longer <code class="docutils literal notranslate"><span class="pre">maxlag</span></code>, more moving stacks).</p>
+<figure class="align-default" id="id7">
+<a class="reference internal image-reference" href="_images/web_step_cc.png"><img alt="_images/web_step_cc.png" src="_images/web_step_cc.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The cross-correlation step: parameters with help, checks, and the effect
+of the values (clipping on a synthetic earthquake, whitening, windows).</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <p>Nothing is written until <em>Save changes</em>. Saved values do not update results
 already computed: recompute the step from the <em>Jobs</em> page.</p>
 </section>
@@ -239,7 +300,10 @@ lag windows against <code class="docutils literal notranslate"><span class="pre"
 components needed downstream (autocorrelations, rotation), the reference
 period against the processing period, rolling references overlapping the
 moving stacks, workflow steps that never get jobs, missing data sources,
-stations or responses.</p>
+stations or responses. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> and <code class="docutils literal notranslate"><span class="pre">run-workflow</span></code> also
+compare the volume still to write with the free disk space, and warn when
+the SQLite database sits on a network file system (NFS, Lustre, GPFS…:
+unreliable locking for parallel workers).</p>
 </section>
 </section>
 
@@ -255,7 +319,7 @@ stations or responses.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 13:07.
+      <span class="lastupdated">Last updated on 2026-12-10 16:22.
       </span></p>
   </div>
 

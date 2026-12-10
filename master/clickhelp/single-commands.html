@@ -205,7 +205,11 @@ Options:
 
 Usage: msnoise new-jobs [OPTIONS]
 
-  Create jobs for new or modified data (and the next steps)
+  Create jobs for new or modified data (and the next steps).
+
+  With --init, first prints the estimated outputs (per step, uncompressed) and
+  job rows against the free disk space, and stops when they clearly do not fit
+  (more than 1.5 x the free space; --force to go on).
 
 Options:
   -i, --init    First run ? This disables the check for existing jobs.
@@ -215,6 +219,8 @@ Options:
                 'stack', 'mwcs'), skipping filter steps in between. Example:
                 'msnoise new-jobs --after cc' will create STACK jobs from CC
                 jobs marked D (via CC -&gt; filter -&gt; stack).
+  --force       With --init: create the jobs even if the estimated outputs do
+                not fit on the disk.
   --help        Show this message and exit.
 </pre></div>
 </div>
@@ -309,7 +315,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 13:07.
+      <span class="lastupdated">Last updated on 2026-12-10 16:22.
       </span></p>
   </div>
 

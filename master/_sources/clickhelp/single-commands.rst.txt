@@ -56,7 +56,11 @@ msnoise new-jobs
 
     Usage: msnoise new-jobs [OPTIONS]
     
-      Create jobs for new or modified data (and the next steps)
+      Create jobs for new or modified data (and the next steps).
+    
+      With --init, first prints the estimated outputs (per step, uncompressed) and
+      job rows against the free disk space, and stops when they clearly do not fit
+      (more than 1.5 x the free space; --force to go on).
     
     Options:
       -i, --init    First run ? This disables the check for existing jobs.
@@ -66,6 +70,8 @@ msnoise new-jobs
                     'stack', 'mwcs'), skipping filter steps in between. Example:
                     'msnoise new-jobs --after cc' will create STACK jobs from CC
                     jobs marked D (via CC -> filter -> stack).
+      --force       With --init: create the jobs even if the estimated outputs do
+                    not fit on the disk.
       --help        Show this message and exit.
 
 

@@ -821,6 +821,31 @@ Running
   either layout. The stack and reference steps claim one tile at a time
   (each tile-day file opened once for all its pairs, kept open while the
   batch runs); their outputs stay one file per pair. Same CCFs and stacks.
+- Large arrays from FDSN/EIDA: ``cc preprocess --chunk-size K`` (opt-in;
+  ``run-workflow --chunk-size`` passes it on) takes at most K stations of a
+  day per batch, so one bulk request and the memory cover K stations, not
+  the whole array. New :confval:`global.fdsn_bulk_channels` (60): the
+  channels of a batch are requested in parts of at most that many (servers
+  limit the request size; a part without data no longer drops the others).
+  ``config check`` warns when ``output_layout = tile`` is combined with
+  ``preprocess_store = N`` (each station downloaded tile_blocks times a day).
+- Disk and database estimates: ``msnoise config check`` / ``run-workflow``
+  warn when the outputs still to write (estimated per step from stations,
+  pairs, days, lags, moving stacks; uncompressed upper bound) exceed 80 % of
+  the free space of the output folder's device, and when the SQLite file is
+  on a network file system. The web overview shows the estimate per step, the
+  free space and file system, and the job rows (UnderVolc 2009-2011: 22 GB
+  estimated, 16 GB on disk; 717 k job rows, 108 MB estimated, 110 MB).
+  Before the first job it is a simulation; *What if* (overview) recomputes
+  it for another number of stations or days, and every step page shows the
+  change of volume and jobs of the values being typed. ``new-jobs --init``
+  prints the estimate and stops when it exceeds 1.5 x the free space
+  (``--force``). Parameter loading no longer calls ``pydoc.locate`` per
+  value (project checks 80 ms faster).
+- Job creation after a pair's batch (refstack, stack) read the jobs of every
+  pair for those days, for each pair: O(pairs²). It now reads only the
+  batch's pairs. Synthetic 100 stations x 7 days, 100 refstack jobs: 94 → 22 s
+  (job creation 76 → 6 s); the whole refstack step was 2 400 s.
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

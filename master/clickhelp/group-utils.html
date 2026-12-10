@@ -384,8 +384,9 @@ Options:
                                 --until psd_rms runs psd and psd_rms only).
   --on-failure [stop|continue]  What to do when a step exits non-zero.
                                 [default: stop]
-  --chunk-size INTEGER          --chunk-size passed to 'cc compute' and 'qc
-                                compute-psd'.  [default: 0]
+  --chunk-size INTEGER          --chunk-size passed to 'cc preprocess' and 'qc
+                                compute-psd' (stations per batch) and 'cc
+                                compute-cc' (pairs per batch).  [default: 0]
   --dry-run                     Print the execution plan without running
                                 anything.
   --export-script PATH          Write a shell script to PATH instead of
@@ -451,7 +452,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 13:07.
+      <span class="lastupdated">Last updated on 2026-12-10 16:22.
       </span></p>
   </div>
 
