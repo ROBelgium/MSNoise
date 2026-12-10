@@ -61,12 +61,33 @@ logger = logging.getLogger("msnoise")
 _COMPRESSION = {"method": "zstd", "bitround": 0}
 
 
+_ZSTD_OK = None
+
+
 def _zstd_available():
-    try:
-        import netCDF4
-        return bool(getattr(netCDF4, "__has_zstandard_support__", False))
-    except ImportError:          # pragma: no cover - netCDF4 is required
-        return False
+    """True if zstd-compressed variables can be written and read back here.
+
+    Probed once per process: netCDF4 can be built with zstd support
+    (``__has_zstandard_support__``) and still not find the HDF5 plugin at
+    run time ("undefined filter")."""
+    global _ZSTD_OK
+    if _ZSTD_OK is None:
+        _ZSTD_OK = False
+        try:
+            import tempfile
+            import netCDF4
+            if getattr(netCDF4, "__has_zstandard_support__", False):
+                with tempfile.TemporaryDirectory() as d:
+                    fn = os.path.join(d, "probe.nc")
+                    with netCDF4.Dataset(fn, "w") as ds:
+                        ds.createDimension("x", 64)
+                        v = ds.createVariable("v", "f4", ("x",), compression="zstd")
+                        v[:] = np.arange(64, dtype="f4")
+                    with netCDF4.Dataset(fn) as ds:
+                        _ZSTD_OK = bool(ds["v"][:].sum() == 2016)
+        except Exception:  # noqa: BLE001 - any failure: use zlib
+            _ZSTD_OK = False
+    return _ZSTD_OK
 
 
 def configure_compression(method="zstd", bitround=0):
