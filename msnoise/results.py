@@ -799,15 +799,25 @@ class MSNoiseResult:
             return loader(root, cc_lineage, filter_step, sta1, sta2, components, date)
 
         # discovery
+        from .core.io import tile_blocks, tile_inventory
+        _base = os.path.join(root, *cc_lineage, filter_step, "_output")
+        _B = tile_blocks(_base)
+        results = {}
+        if _B is not None:     # cc.output_layout = tile
+            for comp, pk, day in tile_inventory(_base, kind, _B, components, pair, date):
+                s1, s2 = pk.split(":")
+                da = loader(root, cc_lineage, filter_step, s1, s2, comp, day)
+                if kind == "daily":
+                    da = da.expand_dims({"times": [_pd.Timestamp(day)]})
+                results[(pk, comp, day)] = da
         kind_dir = os.path.join(root, *cc_lineage, filter_step, "_output", kind)
-        comp_list = (
+        comp_list = [] if _B is not None else (
             [components] if components is not None
             else [os.path.basename(p)
                   for p in sorted(_glob.glob(os.path.join(kind_dir, "*")))
                   if os.path.isdir(p)]
         )
 
-        results = {}
         for comp in comp_list:
             if pair is not None:
                 sta1_raw, sta2_raw = pair.split(":")

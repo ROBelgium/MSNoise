@@ -1891,7 +1891,22 @@ def get_next_job_for_step(
     elif group_by == "day_lineage":
         batch_q = batch_q.filter(Job.day == seed_job.day).filter(Job.lineage_id == seed_job.lineage_id)
         batch_q = batch_q.order_by(Job.pair.asc())
-        if chunk_size > 0 and step_category == "cc":
+        _tile_B = None
+        if step_category == "cc":
+            _cfg = get_config_set_details(session, seed_job.config_category,
+                                          seed_job.config_set_number,
+                                          format="AttribDict")
+            if str(_cfg.get("output_layout", "pair")).lower() == "tile":
+                _tile_B = int(_cfg.get("tile_blocks", 16))
+        if _tile_B:
+            # tile layout: a batch is one tile of the day (its file has a
+            # single writer); chunk_size is ignored
+            from .io import pair_tile
+            want = pair_tile(seed_job.pair, _tile_B)
+            refs = [r for r, p in batch_q.with_entities(Job.ref, Job.pair).all()
+                    if pair_tile(p, _tile_B) == want]
+            batch_q = session.query(Job).filter(Job.ref.in_(refs)).order_by(Job.pair.asc())
+        elif chunk_size > 0 and step_category == "cc":
             # Station tile: the pairs whose two stations fall in blocks I
             # and J of ~sqrt(chunk_size) stations (ranked over all the day's
             # pairs, so the tiles do not move as jobs are claimed). A worker

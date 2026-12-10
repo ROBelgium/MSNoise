@@ -362,8 +362,11 @@ def xr_get_ccf_daily(root, lineage, step_name, station1, station2, components, d
     :returns: :class:`xarray.DataArray` with dim ``taxis``.
     :raises FileNotFoundError: if the NetCDF file does not exist.
     """
-    fn = os.path.join(root, *lineage, step_name, "_output",
-                      "daily", components,
+    base = os.path.join(root, *lineage, step_name, "_output")
+    B = tile_blocks(base)
+    if B is not None:
+        return _tile_get(base, "daily", components, station1, station2, date, B)
+    fn = os.path.join(base, "daily", components,
                       f"{station1}_{station2}", f"{date}.nc")
     if not os.path.isfile(fn):
         raise FileNotFoundError(fn)
@@ -552,8 +555,16 @@ def ccf_common_times(root, lineage_names, station1, station2, components_list, d
     for comp in components_list:
         times = []
         base = os.path.join(root, *cc_lineage, filter_step, "_output")
+        B = tile_blocks(base)
         for date in dates:
             ds_ = date if isinstance(date, str) else date.strftime('%Y-%m-%d')
+            if B is not None:
+                t = _tile_times(base, comp, station1, station2, ds_, B)
+                if t is not None:
+                    times.append(t)
+                elif _tile_has_daily(base, comp, station1, station2, ds_, B):
+                    times.append(np.array([np.datetime64(pd.Timestamp(ds_), "ns")]))
+                continue
             fn = os.path.join(base, "all", comp, f"{station1}_{station2}", f"{ds_}.nc")
             if os.path.isfile(fn):
                 try:
@@ -742,8 +753,11 @@ def xr_get_ccf_all(root, lineage, step_name, station1, station2,
     :returns: :class:`xarray.DataArray` with dims ``(times, taxis)``.
     :raises FileNotFoundError: if the NetCDF file does not exist.
     """
-    fn = os.path.join(root, *lineage, step_name, "_output",
-                      "all", components,
+    base = os.path.join(root, *lineage, step_name, "_output")
+    B = tile_blocks(base)
+    if B is not None:
+        return _tile_get(base, "all", components, station1, station2, date, B)
+    fn = os.path.join(base, "all", components,
                       f"{station1}_{station2}", f"{date}.nc")
     if not os.path.isfile(fn):
         raise FileNotFoundError(fn)
@@ -778,6 +792,278 @@ def save_daily_ccf(root, lineage, step_name, station1, station2,
                       components, date, taxis, corr)
 
 
+# Tile layout (cc.output_layout = tile)
+#
+# Stations are hashed into B blocks; a tile (bi, bj), bi <= bj, holds every
+# pair between blocks bi and bj. CC writes one file per tile, day, component
+# and filter:
+#
+#   <cc>/<filter>/_output/tiles/layout.json
+#   <cc>/<filter>/_output/tiles/<daily|all>/<comp>/T<bi>_<bj>/<day>__<part>.nc
+#
+# Files are written once (temp file + atomic rename) and never modified: a
+# re-run of some pairs writes a new part, the newest part holding a pair wins,
+# and older parts whose pairs are all in the new one are removed. Two workers
+# never write the same file, so nothing needs a lock.
+
+_TILE_VERSION = 1
+
+
+def station_block(station, blocks):
+    """Block of a ``NET.STA.LOC`` station: CRC-32 of the id modulo *blocks*
+    (stable across processes and runs; adding stations moves none)."""
+    import zlib
+    return zlib.crc32(station.encode()) % int(blocks)
+
+
+def pair_tile(pair, blocks):
+    """Tile name ``T<bi>_<bj>`` (bi <= bj) of a ``STA1:STA2`` (or
+    ``STA1_STA2``) pair."""
+    a, b = pair.replace(":", "_").split("_")[:2]
+    i, j = sorted((station_block(a, blocks), station_block(b, blocks)))
+    return f"T{i:03d}_{j:03d}"
+
+
+def _atomic_netcdf(ds, fn, encoding):
+    """Write *ds* to a temp file next to *fn*, then rename it to *fn*
+    (atomic: readers see the old file or the complete new one, a killed
+    writer leaves only the temp file)."""
+    import time
+    os.makedirs(os.path.dirname(fn), exist_ok=True)
+    tmp = f"{fn}.tmp-{os.getpid()}"
+    for _attempt in range(8):    # GPFS: see _xr_save_and_close
+        try:
+            ds.to_netcdf(tmp, mode="w", encoding=encoding, engine="netcdf4")
+            break
+        except PermissionError:
+            if _attempt == 7:
+                raise
+            time.sleep(0.3 * (1 + _attempt))
+    os.replace(tmp, fn)
+
+
+_LAYOUT_CACHE = {}
+
+
+def tile_blocks(base):
+    """Number of station blocks of the tile layout under *base*
+    (``<cc>/<filter>/_output``), or ``None`` (pair layout)."""
+    if base in _LAYOUT_CACHE:
+        return _LAYOUT_CACHE[base]
+    import json
+    fn = os.path.join(base, "tiles", "layout.json")
+    B = None
+    if os.path.isfile(fn):
+        with open(fn) as f:
+            B = int(json.load(f)["blocks"])
+        _LAYOUT_CACHE[base] = B      # only cached once found
+    return B
+
+
+def write_tile_layout(base, blocks):
+    """Create ``tiles/layout.json`` under *base*, or check it.
+
+    :raises ValueError: the folder holds tiles of another ``tile_blocks``
+        (the stations would be looked up in the wrong tiles).
+    """
+    import json
+    B = tile_blocks(base)
+    if B is not None:
+        if B != int(blocks):
+            raise ValueError(
+                f"{base} holds tiles of tile_blocks={B}, the config says "
+                f"{blocks}: set it back, or reset the CC step and remove "
+                f"the folder")
+        return
+    fn = os.path.join(base, "tiles", "layout.json")
+    os.makedirs(os.path.dirname(fn), exist_ok=True)
+    tmp = f"{fn}.tmp-{os.getpid()}"
+    with open(tmp, "w") as f:
+        json.dump({"blocks": int(blocks), "hash": "crc32(NET.STA.LOC)",
+                   "version": _TILE_VERSION}, f)
+    os.replace(tmp, fn)     # concurrent writers write the same content
+
+
+def _tile_dir(base, kind, components, tile):
+    return os.path.join(base, "tiles", kind, components, tile)
+
+
+def xr_save_ccf_tile(root, lineage, step_name, components, tile, date,
+                     pairs, taxis, data, window_times=None, valid=None,
+                     blocks=None):
+    """Write the CCFs of the pairs of one tile for one day (a new part).
+
+    :param pairs: pair keys ``STA1_STA2``.
+    :param data: ``(pair, taxis)`` daily CCFs, or with *window_times*
+        ``(pair, times, taxis)`` per-window CCFs (``keep_all``).
+    :param valid: ``(pair, times)`` bool, windows each pair has (others are
+        NaN fill).
+    :returns: the path written.
+    """
+    import time
+    base = os.path.join(root, *lineage, step_name, "_output")
+    if blocks is not None:
+        write_tile_layout(base, blocks)
+    kind = "daily" if window_times is None else "all"
+    d = _tile_dir(base, kind, components, tile)
+    fn = os.path.join(d, f"{date}__{time.time_ns():020d}-{os.getpid()}.nc")
+    coords = {"pair": np.asarray(pairs, dtype=str), "taxis": taxis}
+    if window_times is None:
+        ds = xr.Dataset({"CCF": (["pair", "taxis"], np.asarray(data, np.float32))},
+                        coords=coords)
+    else:
+        coords["times"] = pd.to_datetime(window_times)
+        ds = xr.Dataset({"CCF": (["pair", "times", "taxis"], np.asarray(data, np.float32)),
+                         "VALID": (["pair", "times"], np.asarray(valid, np.uint8))},
+                        coords=coords)
+    # contiguous float32: one pair = one contiguous block (fast row reads,
+    # no compression cost)
+    enc = {v: {"dtype": ds[v].dtype, "contiguous": True} for v in ds.data_vars}
+    _atomic_netcdf(ds, fn, enc)
+    _PARTS_CACHE.pop(d, None)
+    _prune_parts(d, date, fn, set(coords["pair"]))
+    return fn
+
+
+_PARTS_CACHE = {}
+_OPEN_TILES = {}     # path -> (dataset, {pair: index}), LRU by insertion
+_OPEN_MAX = 64
+
+
+def _tile_parts(d, date=None):
+    """Parts of *date* in tile folder *d*, newest first (listing cached
+    while the folder is unchanged); without *date*: ``{date: parts}``."""
+    try:
+        mt = os.stat(d).st_mtime_ns
+    except FileNotFoundError:
+        return []
+    hit = _PARTS_CACHE.get(d)
+    if hit is None or hit[0] != mt:
+        names = {}
+        for n in os.listdir(d):
+            if n.endswith(".nc") and "__" in n:
+                names.setdefault(n.split("__")[0], []).append(n)
+        hit = (mt, {k: [os.path.join(d, n) for n in sorted(v, reverse=True)]
+                    for k, v in names.items()})
+        _PARTS_CACHE[d] = hit
+    if date is None:
+        return hit[1]
+    return hit[1].get(str(date), [])
+
+
+def _open_tile(fn):
+    hit = _OPEN_TILES.pop(fn, None)
+    if hit is None:
+        ds = xr.open_dataset(fn, engine="netcdf4", cache=False)
+        hit = (ds, {p: i for i, p in enumerate(ds["pair"].values.tolist())})
+        while len(_OPEN_TILES) >= _OPEN_MAX:
+            old = next(iter(_OPEN_TILES))
+            _OPEN_TILES.pop(old)[0].close()
+    _OPEN_TILES[fn] = hit          # most recent last
+    return hit
+
+
+def _close_tile(fn):
+    hit = _OPEN_TILES.pop(fn, None)
+    if hit is not None:
+        hit[0].close()
+
+
+def _prune_parts(d, date, keep, pairs):
+    """Remove the older parts of *date* whose pairs are all in *pairs*."""
+    for fn in _tile_parts(d, date):
+        if fn == keep or os.path.basename(fn) > os.path.basename(keep):
+            continue
+        try:
+            with xr.open_dataset(fn, engine="netcdf4", cache=False) as ds:
+                old = set(ds["pair"].values.tolist())
+        except (OSError, KeyError):
+            continue
+        if old <= pairs:
+            _close_tile(fn)
+            try:
+                os.remove(fn)
+            except FileNotFoundError:
+                pass
+
+
+def _tile_lookup(base, kind, components, station1, station2, date, blocks,
+                 what="data"):
+    """The newest part holding the pair: ``(dataset, index)``.
+
+    :raises FileNotFoundError: no part holds the pair.
+    """
+    d = _tile_dir(base, kind, components,
+                  pair_tile(f"{station1}_{station2}", blocks))
+    key = f"{station1}_{station2}"
+    for _retry in range(2):        # a part removed since the listing: relist
+        try:
+            for fn in _tile_parts(d, date):
+                ds, idx = _open_tile(fn)
+                if key in idx:
+                    return ds, idx[key]
+            break
+        except FileNotFoundError:
+            _PARTS_CACHE.pop(d, None)
+    raise FileNotFoundError(os.path.join(d, f"{date}__*.nc [{key}]"))
+
+
+def _tile_get(base, kind, components, station1, station2, date, blocks):
+    """DataArray of one pair from the tile files (``taxis``, or ``times,
+    taxis`` for ``kind="all"``, only the windows the pair has)."""
+    ds, i = _tile_lookup(base, kind, components, station1, station2, date, blocks)
+    da = ds["CCF"][i].load()
+    if kind == "all":
+        ok = ds["VALID"][i].values.astype(bool)
+        da = da[ok] if not ok.all() else da
+    return da.drop_vars("pair").rename("CCF")
+
+
+def _tile_times(base, components, station1, station2, date, blocks):
+    """Window times of one pair (``keep_all`` tiles), or ``None``."""
+    try:
+        ds, i = _tile_lookup(base, "all", components, station1, station2, date, blocks)
+    except FileNotFoundError:
+        return None
+    ok = ds["VALID"][i].values.astype(bool)
+    return ds["times"].values[ok].astype("datetime64[ns]")
+
+
+def tile_inventory(base, kind, blocks, components=None, pair=None, date=None):
+    """``[(comp, "STA1:STA2", date)]`` of the CCFs stored in the tile files
+    under *base* (``kind``: ``"daily"`` or ``"all"``), optionally for one
+    component, pair (``STA1:STA2``) or date."""
+    root = os.path.join(base, "tiles", kind)
+    comps = [components] if components else sorted(
+        c for c in os.listdir(root) if os.path.isdir(os.path.join(root, c))) \
+        if os.path.isdir(root) else []
+    out = set()
+    for comp in comps:
+        cdir = os.path.join(root, comp)
+        tiles = [pair_tile(pair, blocks)] if pair else (
+            sorted(os.listdir(cdir)) if os.path.isdir(cdir) else [])
+        for tile in tiles:
+            d = os.path.join(cdir, tile)
+            parts = _tile_parts(d)
+            for day in ([str(date)] if date else sorted(parts)):
+                for fn in parts.get(day, []):
+                    try:
+                        _ds, idx = _open_tile(fn)
+                    except FileNotFoundError:
+                        continue
+                    for key in idx:
+                        k = key.replace("_", ":", 1)
+                        if pair is None or k == pair:
+                            out.add((comp, k, day))
+    return sorted(out)
+
+
+def _tile_has_daily(base, components, station1, station2, date, blocks):
+    try:
+        _tile_lookup(base, "daily", components, station1, station2, date, blocks)
+        return True
+    except FileNotFoundError:
+        return False
 
 
 
