@@ -359,3 +359,10 @@ def test_single_station_filter_off(project):
     _set(project, "filter.AC", "Y")
     _set(project, "filter.SC", "Y")
     assert not {"filter.AC_off", "filter.SC_off"} & _codes(project)
+
+
+def test_tile_layout_with_in_memory_preprocessing(project):
+    _set(project, "cc.output_layout", "tile")
+    assert "cc.output_layout_preprocess" not in _codes(project)
+    _set(project, "preprocess.preprocess_store", "N")
+    assert "cc.output_layout_preprocess" in _codes(project, "warning")

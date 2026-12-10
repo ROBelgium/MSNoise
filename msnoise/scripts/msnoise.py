@@ -2312,8 +2312,13 @@ def cc():
 
 
 @cc.command()
+@click.option('--chunk-size', default=0, type=int,
+              help='At most this many stations per batch (0 = all the stations '
+                   'of a day, default). With FDSN/EIDA a batch is one bulk '
+                   'request: bounds the request size and the memory for large '
+                   'arrays, and shares a day between workers.')
 @click.pass_context
-def preprocess(ctx):
+def preprocess(ctx, chunk_size):
     """Run the preprocessing jobs (preprocess_N).
 
     Reads each station's data of a day, fills small gaps, filters, resamples
@@ -2323,7 +2328,7 @@ def preprocess(ctx):
     Documentation: https://docs.msnoise.org/latest/workflow_ccf/004b_preprocess.html
     """
     from ..s02_preprocessing import main
-    run_threaded(main, ctx)
+    run_threaded(main, ctx, chunk_size=chunk_size)
 
 
 @cc.command(name='compute-cc')
@@ -3369,7 +3374,8 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
               show_default=True,
               help="What to do when a step exits non-zero.")
 @click.option("--chunk-size", "chunk_size", default=0, show_default=True,
-              help="--chunk-size passed to 'cc compute' and 'qc compute-psd'.")
+              help="--chunk-size passed to 'cc preprocess' and 'qc compute-psd' "
+                   "(stations per batch) and 'cc compute-cc' (pairs per batch).")
 @click.option("--dry-run", is_flag=True,
               help="Print the execution plan without running anything.")
 @click.option("--export-script", "export_script", default=None,

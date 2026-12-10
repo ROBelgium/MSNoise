@@ -437,8 +437,8 @@ def run_workflow_plan(
     for cat in runnable_order:
         cmd_tokens = list(get_category_cli_command(cat))
 
-        # Inject --chunk-size for cc and psd (day_lineage steps)
-        if chunk_size > 0 and cat in ("cc", "psd"):
+        # Inject --chunk-size for the day_lineage steps
+        if chunk_size > 0 and cat in ("preprocess", "cc", "psd"):
             cmd_tokens += ["--chunk-size", str(chunk_size)]
 
         # Inject --threads (msnoise -t N is a top-level flag, handled by caller)
