@@ -109,7 +109,7 @@ convention = "pep257"
 "msnoise/s[0-9][0-9]_*.py" = ["D"]       # step docs are user docs
 "msnoise/guide/*" = ["D", "T201"]
 "msnoise/scripts/*" = ["T201"]
-"msnoise/plots/*" = ["D205", "D415"]   # module docstrings are page titles
+"msnoise/plots/*" = ["BLE001", "D205", "D415"]   # module docstrings are page titles; a plot decoration must not break
 # interactive output (installer, downloads, bundle verification/export)
 "msnoise/s00_installer.py" = ["T201"]
 "msnoise/bugreport.py" = ["T201"]
@@ -120,7 +120,6 @@ convention = "pep257"
 "msnoise/results.py" = ["T201"]
 # a page, a preview or a plot decoration must never break on a bad value
 "msnoise/web/*" = ["BLE001"]
-"msnoise/plots/*" = ["BLE001"]
 "msnoise/msnoise_admin.py" = ["BLE001"]
 "msnoise/test/*" = ["BLE001", "S110", "T201", "D"]
 "tests/*" = ["D", "T201"]
