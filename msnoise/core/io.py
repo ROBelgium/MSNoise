@@ -338,10 +338,13 @@ def _pair_output_path(root, lineage, step_name, mov_stack, components,
 
 def _save_pair(root, lineage, step_name, station1, station2, components,
                mov_stack, new, name, taxis=()):
-    """Merge *new* into the per-pair file: new times replace stored ones
-    (NaN included), stored times not in *new* are kept. A file of another
-    grid is replaced. *name* picks the empty template (``None``: no
-    template, *new* is written as is when the file does not exist)."""
+    """Merge *new* into the per-pair file.
+
+    New times replace stored ones (NaN included), stored times not in *new* are
+    kept. A file of another grid is replaced. *name* picks the empty template
+    (``None``: no template, *new* is written as is when the file does not
+    exist).
+    """
     fn = _pair_output_path(root, lineage, step_name, mov_stack, components,
                            station1, station2)
     if name is None and not os.path.isfile(fn):
@@ -387,9 +390,10 @@ def xr_save_ccf(root, lineage, step_name, station1, station2, components, mov_st
 
 
 def xr_get_ccf(root, lineage, station1, station2, components, mov_stack, taxis):
-    """Moving-stack CCFs of one pair: :class:`xarray.DataArray`
-    ``(times, taxis)``, lazily memory-mapped (the writer, s04, is another
-    step, so the lazy handle is safe).
+    """Moving-stack CCFs of one pair.
+
+    :class:`xarray.DataArray` ``(times, taxis)``, lazily memory-mapped (the
+    writer, s04, is another step, so the lazy handle is safe).
 
     :raises FileNotFoundError: if the NetCDF file does not exist.
     """
@@ -517,9 +521,10 @@ def _ccf_dates(root, cc_lineage, filter_step, station1, station2, components, ki
 
 def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, dates,
                           keep_times=None, daily_fallback=True):
-    """CCFs of one pair and component for *dates*, for the stack step:
-    per-window files (``_output/all/``) or, with *daily_fallback*, daily
-    stacks (``_output/daily/``), as float32.
+    """CCFs of one pair and component for *dates*, for the stack step.
+
+    Per-window files (``_output/all/``) or, with *daily_fallback*, daily stacks
+    (``_output/daily/``), as float32.
 
     :param lineage_names: lineage up to the stack, e.g.
         ``["preprocess_1", "cc_1", "filter_1", "stack_1"]``.
@@ -901,17 +906,18 @@ def station_block(station, blocks):
 
 
 def pair_tile(pair, blocks):
-    """Tile name ``T<bi>_<bj>`` (bi <= bj) of a ``STA1:STA2`` (or
-    ``STA1_STA2``) pair."""
+    """Tile name ``T<bi>_<bj>`` (bi <= bj) of a ``STA1:STA2`` (or ``STA1_STA2``) pair."""
     a, b = pair.replace(":", "_").split("_")[:2]
     i, j = sorted((station_block(a, blocks), station_block(b, blocks)))
     return f"T{i:03d}_{j:03d}"
 
 
 def _atomic_netcdf(ds, fn, encoding):
-    """Write *ds* to a temp file next to *fn*, then rename it to *fn*
-    (atomic: readers see the old file or the complete new one, a killed
-    writer leaves only the temp file)."""
+    """Write *ds* to a temp file next to *fn*, then rename it to *fn* (atomic.
+
+    Readers see the old file or the complete new one, a killed writer leaves
+    only the temp file).
+    """
     import time
     os.makedirs(os.path.dirname(fn), exist_ok=True)
     tmp = f"{fn}.tmp-{os.getpid()}"
@@ -1011,8 +1017,10 @@ def xr_save_ccf_tile(root, lineage, step_name, components, tile, date,
 
 
 def _remove_stale_tmp(d, age_s=6 * 3600):
-    """Remove the temp files of killed writers in *d* (older than *age_s*:
-    a running writer's temp file is never that old)."""
+    """Remove the temp files of killed writers in *d* (older than *age_s*.
+
+    A running writer's temp file is never that old).
+    """
     import time
     now = time.time()
     for n in os.listdir(d):
@@ -1220,8 +1228,7 @@ def _dvv_column_spec(parent_category: str, pair_type: str, params) -> tuple:
 
 
 def _wct_ns(params):
-    """``wct_ns_octaves`` of the wavelet step of this lineage (0.6 if not
-    found)."""
+    """``wct_ns_octaves`` of the wavelet step of this lineage (0.6 if not found)."""
     for name in ("wavelet", "category_layer"):
         lay = getattr(params, name, None)
         v = getattr(lay, "wct_ns_octaves", None) if lay is not None else None

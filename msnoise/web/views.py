@@ -867,8 +867,10 @@ def results():
 
 
 def _pending_upstream(step):
-    """Jobs still to do / failed in *step* and every step before it: the
-    curves shown are then from an earlier run."""
+    """Jobs still to do / failed in *step* and every step before it.
+
+    The curves shown are then from an earlier run.
+    """
     from sqlalchemy import func
     from ..msnoise_table_def import Job, WorkflowLink
     prev = {}

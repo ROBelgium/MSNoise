@@ -1,4 +1,4 @@
-"""MSNoise Web Administration Interface - Consolidated Version
+"""MSNoise Web Administration Interface - Consolidated Version.
 
 This module provides a Flask-Admin based web interface for managing MSNoise
 configurations, workflow chains, filters, and data processing jobs.
@@ -42,6 +42,7 @@ csrf = CSRFProtect(app)
 
 def get_app():
     """Return the Flask application instance for testing.
+
     Ensures admin routes are registered before the app is returned.
     """
     global _ADMIN
@@ -73,6 +74,7 @@ logger = get_logger('msnoise.admin', loglevel="INFO")
 
 class BaseModelView(ModelView):
     """Enhanced base model view with common functionality for all MSNoise models.
+
     Simplified from the original complex implementation.
     """
 
@@ -111,7 +113,9 @@ def _badge(value, kind="info"):
 
 class ConfigView(BaseModelView):
     """Unified configuration management for both global and workflow-specific settings.
-    This replaces all the separate DvvMwcsView, DvvStretchingView, etc. classes.
+
+    This replaces all the separate DvvMwcsView, DvvStretchingView, etc.
+    classes.
     """
 
     column_list = ['category', 'name', 'set_number', 'value', 'description']
@@ -164,7 +168,7 @@ def _int_or_none(v):
 
 
 class StationView(BaseModelView):
-    """Simplified station management"""
+    """Simplified station management."""
 
     column_list = ['ref', 'net', 'sta', 'X', 'Y', 'altitude', 'coordinates',
                    'used', 'data_source_id']
@@ -198,7 +202,7 @@ class StationView(BaseModelView):
 
 
 class JobView(BaseModelView):
-    """Enhanced Job view with workflow support"""
+    """Enhanced Job view with workflow support."""
 
     def __init__(self, session, *args, **kwargs):
         # Import Job model here to avoid circular imports
@@ -349,7 +353,7 @@ class DataSourceView(BaseModelView):
 
 
 class DataAvailabilityView(BaseModelView):
-    """Simplified data availability management"""
+    """Simplified data availability management."""
 
     column_list = ['ref', 'net', 'sta', 'loc', 'chan', 'starttime', 'endtime', 'samplerate', 'flag']
     column_searchable_list = ['net', 'sta', 'loc', 'chan', 'file']
@@ -366,7 +370,7 @@ class DataAvailabilityView(BaseModelView):
 
 
 class WorkflowStepView(BaseModelView):
-    """Workflow step management"""
+    """Workflow step management."""
 
     column_list = ['step_id', 'step_name', 'category', 'set_number', 'is_active', 'created_at']
     column_searchable_list = ['step_name', 'category']
@@ -416,7 +420,7 @@ class WorkflowStepView(BaseModelView):
 
 
 class WorkflowLinkView(BaseModelView):
-    """Workflow link management with smart step selection"""
+    """Workflow link management with smart step selection."""
 
     column_list = ['link_id', 'from_step', 'to_step', 'link_type', 'is_active', 'created_at']
     column_searchable_list = ['link_type']
@@ -513,7 +517,7 @@ class WorkflowLinkView(BaseModelView):
 # Main Application Setup
 
 def create_admin_app():
-    """Create and configure the Flask-Admin application"""
+    """Create and configure the Flask-Admin application."""
 
     # Initialize Flask-Admin. flask-admin 2.x removed template_mode/base_template
     # in favour of theme objects; support both generations.

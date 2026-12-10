@@ -150,6 +150,7 @@ def update_station(session, net, sta, X, Y, altitude, coordinates='UTM',
 
 def get_station_pairs(session, net=None, include_single_station=False):
     """Returns an iterator over all possible station pairs.
+
     If auto-correlation is configured in the database, returns N*N pairs,
     otherwise returns N*(N-1)/2 pairs.
 
@@ -252,7 +253,7 @@ def get_interstation_distance(station1, station2, coordinates="DEG"):
 def update_data_availability(session, net, sta, loc, chan, path, file, starttime,
                              endtime, data_duration, gaps_duration,
                              samplerate, data_source_id=None):
-    """Updates a DataAvailability object in the database
+    """Updates a DataAvailability object in the database.
 
     :param net: The network code of the Station
     :param sta: The station code
@@ -317,8 +318,7 @@ def update_data_availability(session, net, sta, loc, chan, path, file, starttime
 
 
 def get_new_files(session):
-    """Returns the files marked "N"ew or "M"odified in the database
-
+    """Returns the files marked "N"ew or "M"odified in the database.
 
     :returns: list of :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability`
     """
@@ -507,8 +507,7 @@ def update_data_source(session, id, **kwargs):
 
 
 def resolve_data_source(session, station):
-    """Return the effective :class:`~msnoise.msnoise_table_def.DataSource` for
-    a station.
+    """Return the effective :class:`~msnoise.msnoise_table_def.DataSource` for a station.
 
     If the station has ``data_source_id`` set, that DataSource is returned.
     Otherwise the project default (``ref=1``) is used.

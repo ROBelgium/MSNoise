@@ -1,10 +1,12 @@
-"""MSNoise core infrastructure: ``db``, ``config``, ``stations``,
-``workflow``, ``signal``, ``io``, ``fdsn``, ``compute``, ``preprocessing``
-(and the others in this package).
+"""MSNoise core infrastructure.
+
+``db``, ``config``, ``stations``, ``workflow``, ``signal``, ``io``, ``fdsn``,
+``compute``, ``preprocessing`` (and the others in this package).
 
 The submodules are imported lazily (PEP 562): ``import msnoise.core`` stays
 cheap, a submodule loads when one of its names is used
-(``from msnoise.core import get_params`` works)."""
+(``from msnoise.core import get_params`` works).
+"""
 
 import importlib
 import importlib.util
