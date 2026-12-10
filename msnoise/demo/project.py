@@ -73,7 +73,9 @@ def create(folder, data, structure="SDS", stations=None, config=None,
         msnoise(folder, "config", "set", k, v)
     msnoise(folder, "scan-archive", "--init")
     msnoise(folder, "db", "update-loc-chan")   # location codes / channels found
-    out = msnoise(folder, "new-jobs", "--init")
+    # --force: a demo project is small or run partly; the disk check of
+    # new-jobs --init (whole workflow, uncompressed) would leave it without jobs
+    out = msnoise(folder, "new-jobs", "--init", "--force")
     if "[ERROR]" in out:
         raise RuntimeError(f"msnoise new-jobs:\n{out}")
     return folder
