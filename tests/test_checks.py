@@ -366,3 +366,8 @@ def test_tile_layout_with_in_memory_preprocessing(project):
     assert "cc.output_layout_preprocess" not in _codes(project)
     _set(project, "preprocess.preprocess_store", "N")
     assert "cc.output_layout_preprocess" in _codes(project, "warning")
+
+
+def test_bad_wavelet_type_is_an_error(project):
+    _set(project, "wavelet.wavelet_type", "Morlet 6")
+    assert "wavelet.wavelet_type" in _codes(project, "error")

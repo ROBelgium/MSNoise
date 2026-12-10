@@ -96,3 +96,38 @@ def test_stale_tmp_removed(tmp_path):
     io.xr_save_ccf_tile(root, LIN, "filter_1", "ZZ", "T000_000", "2025-01-01",
                         ["XX.A.00_XX.B.00"], TAXIS, np.zeros((1, 5)), blocks=1)
     assert not os.path.exists(old) and os.path.exists(new)
+
+
+def test_layout_switch_refused(tmp_path):
+    """tile <-> pair on a folder that holds the other layout: refused (the
+    readers follow layout.json and would serve stale data or hide files)."""
+    root = str(tmp_path)
+    io.xr_save_ccf_tile(root, LIN, "filter_1", "ZZ", "T000_000", "2025-01-01",
+                        ["XX.A.00_XX.B.00"], TAXIS, np.zeros((1, 5)), blocks=1)
+    with pytest.raises(ValueError):
+        io.save_daily_ccf(root, LIN, "filter_1", "XX.A.00", "XX.B.00", "ZZ",
+                          "2025-01-01", np.ones(5, np.float32), TAXIS)
+    root2 = str(tmp_path / "p")
+    io.save_daily_ccf(root2, LIN, "filter_1", "XX.A.00", "XX.C.00", "ZZ",
+                      "2024-12-31", np.ones(5, np.float32), TAXIS)
+    with pytest.raises(ValueError):
+        io.xr_save_ccf_tile(root2, LIN, "filter_1", "ZZ", "T000_000", "2025-01-01",
+                            ["XX.A.00_XX.B.00"], TAXIS, np.zeros((1, 5)), blocks=1)
+
+
+def test_layout_cache_and_missing_tile(tmp_path):
+    import shutil
+    root = str(tmp_path)
+    base = _base(root)
+    io.write_tile_layout(base, 4)
+    assert io.tile_blocks(base) == 4
+    shutil.rmtree(os.path.join(base, "tiles"))
+    assert io.tile_blocks(base) is None          # cache revalidated
+    for comp in ("ZZ", "EE"):
+        io.xr_save_ccf_tile(root, LIN, "filter_1", comp, "T000_000", "2025-01-01",
+                            ["XX.A.00_XX.B.00"], TAXIS, np.zeros((1, 5)), blocks=1)
+    os.rename(os.path.join(base, "tiles", "daily", "EE", "T000_000"),
+              os.path.join(base, "tiles", "daily", "EE", "T999_999"))
+    io._PARTS_CACHE.clear()
+    out = io.tile_inventory(base, "daily", 1, pair="XX.A.00:XX.B.00", date="2025-01-01")
+    assert out == [("ZZ", "XX.A.00:XX.B.00", "2025-01-01")]

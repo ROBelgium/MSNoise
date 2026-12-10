@@ -46,3 +46,41 @@ def test_wct_fused_writes_no_wct_file(project):
     assert wct(vol.estimate(project)) == 0              # fused (default)
     _set(project, "wavelet.wct_compute_dtt", "N")
     assert wct(vol.estimate(project)) > 0
+
+
+from types import SimpleNamespace as NS  # noqa: E402
+
+
+def test_cc_volume_counts_every_filter(project):
+    """CC writes one set of files per filter, but its lineage paths
+    (preprocess_1/cc_1) carry no filter: a second filter leaves the CC
+    estimate unchanged (stack doubles)."""
+    from msnoise.core.config import create_config_set
+    from msnoise.core.workflow import (create_workflow_steps_from_config_sets,
+                                       create_workflow_links_from_steps)
+    _set(project, "global.startdate", "2020-01-01")
+    _set(project, "global.enddate", "2020-01-10")
+    a = vol.estimate(project)
+    create_config_set(project, "filter")
+    create_workflow_steps_from_config_sets(project)
+    create_workflow_links_from_steps(project)
+    b = vol.estimate(project)
+    by = lambda e, c: sum(s["bytes"] for s in e["steps"] if s["category"] == c)  # noqa: E731
+    assert by(b, "stack") > 1.9 * by(a, "stack")          # sanity: filter wired
+    assert by(b, "cc") > 1.9 * by(a, "cc"), (by(a, "cc"), by(b, "cc"))
+
+
+def test_n_pairs_utm_uses_hypot():
+    """UTM coordinates are metres (as select_pairs): 1 km apart, max 5 km."""
+    stas = [("XX.A.--", 600000.0, 5600000.0, "UTM"), ("XX.B.--", 601000.0, 5600000.0, "UTM")]
+    cc = NS(max_distance=5.0, min_distance=0, virtual_sources="")
+    assert vol._n_pairs(stas, cc) == 1
+
+
+def test_n_pairs_matches_select_pairs_deg(project):
+    """Sanity (DEG): estimate == jobs selection for the two default stations."""
+    from msnoise.s02_new_jobs import select_pairs
+    cc = NS(max_distance=50.0, min_distance=0, virtual_sources="")
+    stas = vol._stations(project)
+    pairs = [f"{stas[0][0]}:{stas[1][0]}"]
+    assert vol._n_pairs(stas, cc) == len(select_pairs(project, pairs, cc))

@@ -553,6 +553,18 @@ def _rule_stretching(p, names, ctx):
 def _rule_wavelet(p, names, ctx):
     w, flt = _layer(p, "wavelet"), _layer(p, "filter")
     out = []
+    raw = (_s(w, "wavelet_type", "") or "").strip() if w is not None else ""
+    if raw:
+        import ast
+        try:
+            ok = isinstance(ast.literal_eval(raw), tuple)
+        except (ValueError, SyntaxError):
+            ok = False
+        if not ok:      # every wavelet batch would fail on it
+            out.append(Issue("error", "wavelet.wavelet_type",
+                             f"wavelet_type {raw!r} is not a tuple like ('Morlet', 6.).",
+                             "Set e.g. ('Morlet', 6.), or leave it empty (Morlet 6).",
+                             (_step_of(names, "wavelet"),), ("wavelet.wavelet_type",)))
     if w is not None and flt is not None:
         out += _band_issue("wavelet.band",
                            (_f(w, "wct_freqmin"), _f(w, "wct_freqmax")),

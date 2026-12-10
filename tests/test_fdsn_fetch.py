@@ -43,9 +43,9 @@ def test_bulk_errors():
     with pytest.raises(fdsn.FDSNConnectionError):
         fdsn.fetch_waveforms_bulk(FakeClient([RuntimeError("timed out")] * 2), [],
                                   retries=2)
-    out = fdsn.fetch_waveforms_bulk(FakeClient([RuntimeError("HTTP 500")] * 2), [],
-                                    retries=2)
-    assert isinstance(out, Stream) and not len(out)
+    with pytest.raises(RuntimeError):     # server error after retries: raised
+        fdsn.fetch_waveforms_bulk(FakeClient([RuntimeError("HTTP 500")] * 2), [],
+                                  retries=2)
 
 
 def test_build_client(monkeypatch):
@@ -109,8 +109,8 @@ def test_fetch_raw_waveforms_bulk_and_cache(project, tmp_path):
     sta.used_channel_names = "HHE,HHZ"
     db.commit()
     client = FakeClient([RuntimeError("403 Forbidden")])
-    assert not len(fdsn.fetch_raw_waveforms(db, jobs, "2020-01-01", params,
-                                            client=client))
+    with pytest.raises(RuntimeError):     # logged, then the batch fails
+        fdsn.fetch_raw_waveforms(db, jobs, "2020-01-01", params, client=client)
     # fdsn_bulk_channels: the channels are fetched in several requests; a
     # part with no data does not drop the others
     from obspy.clients.fdsn.header import FDSNNoDataException

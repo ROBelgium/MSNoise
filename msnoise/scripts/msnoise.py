@@ -2324,7 +2324,7 @@ def new_jobs(init, nocc, after="", force=False):
             for r in est["steps"]:
                 if r["bytes"] > 0.01 * max(est["bytes"], 1):
                     click.echo(f"    {r['step']:<22} {vol.human(r['bytes']):>9}")
-            if est["bytes"] > 1.5 * free and not force:
+            if st["remaining"] > 1.5 * free and not force:   # not what is on disk
                 raise click.ClickException(
                     "The estimated outputs do not fit on the disk. Free some space, "
                     "move output_folder, or reduce the volume (keep_all = N, fewer "

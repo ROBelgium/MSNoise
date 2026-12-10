@@ -43,7 +43,8 @@ def _stations(session):
     out = []
     for s in session.query(Station).filter(Station.used == True):  # noqa: E712
         for loc in (s.locs() or ["--"]):
-            out.append((f"{s.net}.{s.sta}.{loc}", s.X or 0.0, s.Y or 0.0))
+            out.append((f"{s.net}.{s.sta}.{loc}", s.X or 0.0, s.Y or 0.0,
+                        str(getattr(s, "coordinates", "DEG") or "DEG").upper()))
     return out
 
 
@@ -57,11 +58,17 @@ def _n_pairs(stas, cc):
         return n * (n - 1) // 2
     ids = [s[0] for s in stas]
     xy = np.array([(s[1], s[2]) for s in stas], float)
-    lat = np.radians(xy[:, 1])
-    dlat = lat[:, None] - lat[None, :]
-    dlon = np.radians(xy[:, 0])[:, None] - np.radians(xy[:, 0])[None, :]
-    a = np.sin(dlat / 2) ** 2 + np.cos(lat)[:, None] * np.cos(lat)[None, :] * np.sin(dlon / 2) ** 2
-    km = 2 * 6371.0 * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
+    if all(len(s) > 3 and s[3] == "UTM" for s in stas):
+        # metres, as select_pairs (hypot)
+        km = np.hypot(xy[:, 0][:, None] - xy[:, 0][None, :],
+                      xy[:, 1][:, None] - xy[:, 1][None, :]) / 1000.0
+    else:
+        lat = np.radians(xy[:, 1])
+        dlat = lat[:, None] - lat[None, :]
+        dlon = np.radians(xy[:, 0])[:, None] - np.radians(xy[:, 0])[None, :]
+        a = (np.sin(dlat / 2) ** 2
+             + np.cos(lat)[:, None] * np.cos(lat)[None, :] * np.sin(dlon / 2) ** 2)
+        km = 2 * 6371.0 * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
     keep = np.triu(np.ones((n, n), bool), 1)
     if dmax:
         keep &= km <= dmax
@@ -133,6 +140,13 @@ def estimate(session, overrides=None, n_stations=None, days=None):
             pairs_seen = max(pairs_seen, npairs)
             total_b += b
             total_r += r
+        if st.category == "cc":
+            # one set of CCFs per filter after this CC step (the lineages
+            # end at cc: no filter in them)
+            from .workflow import get_step_successors
+            nflt = sum(1 for x in get_step_successors(session, st.step_id)
+                       if x.category == "filter")
+            total_b *= max(nflt, 1)
         steps.append({"step": st.step_name, "category": st.category,
                       "bytes": int(total_b), "rows": int(total_r)})
     rows = sum(s["rows"] for s in steps)
