@@ -37,3 +37,12 @@ def test_disk_warning_and_network_db(project, monkeypatch):
 
 def test_human():
     assert vol.human(999) == "999 B" and vol.human(1.5e9) == "1.5 GB"
+
+
+def test_wct_fused_writes_no_wct_file(project):
+    _set(project, "global.startdate", "2020-01-01")
+    _set(project, "global.enddate", "2020-01-10")
+    wct = lambda e: sum(s["bytes"] for s in e["steps"] if s["category"] == "wavelet")  # noqa: E731
+    assert wct(vol.estimate(project)) == 0              # fused (default)
+    _set(project, "wavelet.wct_compute_dtt", "N")
+    assert wct(vol.estimate(project)) > 0

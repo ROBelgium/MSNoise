@@ -184,12 +184,14 @@ def _step_volume(cat, p, D, stas, N):
         return nser * T * nwin * 17 * _F32, npair_jobs * D, P   # MWCS 3 + phase test GRE, GIM 7 each
     if cat in ("mwcs_dtt", "stretching"):
         return nser * T * 10 * _F32, npair_jobs * D, P
-    if cat == "wavelet":
+    if cat in ("wavelet", "wavelet_dtt"):
         w = p.wavelet
         nf = max(1, int(np.log2(float(w.wct_freqmax) / float(w.wct_freqmin)) * float(w.wct_vpo)))
-        return nser * T * nf * L * 3 * _F32, npair_jobs * D, P
-    if cat == "wavelet_dtt":
-        return nser * T * 60 * 3 * _F32, npair_jobs * D, P
+        fused = str(getattr(w, "wct_compute_dtt", "Y")).upper() in ("Y", "TRUE", "1")
+        if cat == "wavelet":
+            # fused mode (default): no WCT file, the dt/t is the wavelet_dtt output
+            return (0.0 if fused else nser * T * nf * L * 3 * _F32), npair_jobs * D, P
+        return nser * T * nf * 3 * _F32, npair_jobs * D, P     # dt/t, error, coherence per frequency
     if cat.endswith("_dvv"):
         return T * len(comps) * 20 * _F32 * 3, 1, P
     return 0.0, 0.0, P
