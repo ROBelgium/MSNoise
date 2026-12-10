@@ -17,6 +17,9 @@ tfpws_nscales,20,Number of log-spaced CWT scales for tf-PWS daily stacking (``st
 components_to_compute,ZZ,"Components correlated between two stations, comma separated (ZZ, ZE, …, NN). For R/T, compute all 9 Z/E/N pairs and set ``rotation_components``.",str,,,essential,
 cc_type,CC,"Correlation type: CC, classical FFT correlation; PCC, phase cross-correlation (FastPCC PCC2, Ventosa et al.), amplitude-independent.",str,CC/PCC,,advanced,
 components_to_compute_single_station,,"Components correlated within one station: ZZ, EE, NN are autocorrelations, ZE, ZN, EN… cross-components. Empty: no single-station correlation.",str,,,essential,
+max_distance,0.0,"Only correlate station pairs closer than this (km); 0: no limit. For dense arrays (nodes, DAS) it cuts the pairs, the jobs and the computation. Applied when the CC jobs are created.",float,,km,advanced,
+min_distance,0.0,"Only correlate station pairs at least this far apart (km); 0: no limit. Applied when the CC jobs are created.",float,,km,advanced,
+virtual_sources,,"Comma-separated stations (NET.STA or NET.STA.LOC) correlated with every other station (one-to-all: virtual source gathers, focal spots). Empty: all pairs. Applied when the CC jobs are created, with max_distance / min_distance.",str,,,advanced,
 cc_type_single_station_AC,PCC,"Correlation type for auto-correlations: PCC (default) or CC. PCC ignores amplitudes, so autocorrelations stay stable from day to day (on real 1-day stacks at 0.5–2 Hz, correlation with the REF 0.97 with PCC, 0.26 with unwhitened CC).",str,CC/PCC,,advanced,components_to_compute_single_station!=
 cc_type_single_station_SC,CC,Cross-Correlation type for Cross-Components (same as for cc_type: CC or PCC),str,CC/PCC,,advanced,components_to_compute_single_station!=
 keep_all,Y,Keep all cross-corr (length: ``corr_duration``),bool,Y/N,,essential,

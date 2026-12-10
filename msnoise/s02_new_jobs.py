@@ -1237,6 +1237,7 @@ def create_cc_jobs_from_preprocess(session, days=None):
             jobs_by_day[day].append(job)
 
         # Create CC jobs for each CC step
+        _dist_cache = {}    # pair -> km, across days and CC steps
         for cc_step in cc_steps:
 
             # Get CC step configuration
@@ -1255,7 +1256,8 @@ def create_cc_jobs_from_preprocess(session, days=None):
                 if has_cross_station:
                     # Create cross-station CC jobs (pair-based)
                     stations = [job.pair for job in day_jobs]
-                    pairs = create_station_pairs(stations)
+                    pairs = select_pairs(session, create_station_pairs(stations),
+                                         cc_config, _dist_cache)
 
                     for pair in pairs:
                         # NEW: for CC jobs created from preprocess outputs, lineage begins at preprocess step
@@ -1305,6 +1307,64 @@ def create_cc_jobs_from_preprocess(session, days=None):
                             count += 1
 
     return all_jobs, count
+
+def select_pairs(session, pairs, cc_config, dist_cache=None):
+    """Keep the station pairs allowed by :confval:`cc.max_distance`,
+    :confval:`cc.min_distance` (km, 0: no limit) and
+    :confval:`cc.virtual_sources` (pairs with at least one of them; empty:
+    all). For dense arrays this cuts the pairs, jobs and computation before
+    anything is correlated.
+
+    :param pairs: ``"NET.STA.LOC:NET.STA.LOC"`` strings.
+    :param dist_cache: ``{pair: km}`` reused across days.
+    :returns: the kept pairs, in order.
+    """
+    from .core.stations import get_station, distance_from_coords
+    dmax = float(getattr(cc_config, "max_distance", 0) or 0)
+    dmin = float(getattr(cc_config, "min_distance", 0) or 0)
+    vs = [v.strip() for v in str(getattr(cc_config, "virtual_sources", "") or "").split(",")
+          if v.strip()]
+    if not (dmax or dmin or vs):
+        return pairs
+
+    def _is_source(sid):
+        net, sta, loc = sid.split(".")
+        return any(v in (f"{net}.{sta}", f"{net}.{sta}.{loc}") for v in vs)
+
+    if dist_cache is None:
+        dist_cache = {}
+    coords = {}
+
+    def _coords(sid):
+        if sid not in coords:
+            net, sta, _ = sid.split(".")
+            s = get_station(session, net, sta)
+            coords[sid] = None if s is None else (s.X, s.Y, s.coordinates or "DEG")
+        return coords[sid]
+
+    kept = []
+    for pair in pairs:
+        a, b = pair.split(":")
+        if vs and not (_is_source(a) or _is_source(b)):
+            continue
+        if dmax or dmin:
+            if pair not in dist_cache:
+                ca, cb = _coords(a), _coords(b)
+                dist_cache[pair] = (None if ca is None or cb is None else
+                                    distance_from_coords(ca[0], ca[1], cb[0], cb[1], ca[2]))
+            d = dist_cache[pair]
+            if d is None:
+                continue
+            if dmax and d > dmax:
+                continue
+            if dmin and d < dmin:
+                continue
+        kept.append(pair)
+    if len(kept) < len(pairs):
+        logger.info(f"Pair selection (max_distance={dmax}, min_distance={dmin}, "
+                    f"virtual_sources={len(vs)}): {len(kept)} of {len(pairs)} pairs")
+    return kept
+
 
 def create_station_pairs(stations):
     """

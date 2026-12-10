@@ -800,6 +800,11 @@ Running
   filter band's bins when whitened) and inverted once per pair, instead of
   one inverse FFT per pair and window. Same CCFs. Synthetic 1-day array:
   CC CPU N = 50: 45 → 20 s; N = 100: 190 → 61 s.
+- New :confval:`cc.max_distance`, :confval:`cc.min_distance` (km) and
+  :confval:`cc.virtual_sources` (one-to-all): the station pairs kept when the
+  CC jobs are created. For dense arrays (nodes, DAS) they cut the jobs, files
+  and computation before anything is correlated (synthetic 25-station grid:
+  300 pairs → 105 within 0.5 km, 24 for one virtual source).
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
