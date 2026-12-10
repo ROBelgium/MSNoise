@@ -151,6 +151,15 @@ def test_run_workflow_plan_and_errors(proj):
     script = proj / "run.sh"
     run("utils", "run-workflow", "--export-script", str(script), "--no-check")
     assert script.exists() and "msnoise" in script.read_text()
+    # rotation_components set: cc rotate after the stacks, before the dv/v steps
+    res = run("utils", "run-workflow", "--dry-run", "--no-check")
+    assert "cc rotate" not in res.output
+    run("config", "set", "cc.components_to_compute", "ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN")
+    run("config", "set", "cc.rotation_components", "RR,TT")
+    out = run("utils", "run-workflow", "--dry-run", "--no-check").output
+    i_rot, i_ref, i_mwcs = (out.index("cc rotate"), out.index("stack-refstack"),
+                            out.index("compute-mwcs"))
+    assert i_ref < i_rot < i_mwcs
 
 
 @pytest.mark.skipif(not os.path.isdir(os.path.join(TESTDATA, "3C", "resp")),

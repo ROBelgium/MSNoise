@@ -291,6 +291,18 @@ def main(loglevel="INFO", chunk_size=0):
                         f"{period_smooth:g}-octave smoothing; using {pmax:.1f} s.")
                     limits = (limits[0], pmax)
 
+                # flow: ? instrument response of the channel?
+                if responses is None or not len(responses.select(
+                        network=tr.stats.network, station=tr.stats.station,
+                        location=tr.stats.location, channel=tr.stats.channel,
+                        time=tr.stats.starttime)):
+                    # PPSD skips every window without it (one ObsPy warning
+                    # per hour) and the job ended Done with no PSD
+                    logger.error(f"{tr.id} {job.day}: no instrument response; "
+                                 f"the PSD needs one (msnoise utils "
+                                 f"import-stationxml, or response_path)")
+                    job_failed = True
+                    continue
                 # flow: PPSD of every psd_ppsd_length window (ObsPy)
                 ppsd = PPSD(
                     tr.stats,

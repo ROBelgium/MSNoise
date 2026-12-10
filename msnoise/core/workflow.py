@@ -491,7 +491,24 @@ def run_workflow_plan(
             hpc_after=hpc_after,
         ))
 
+    # Rotation (cc.rotation_components set): ``msnoise cc rotate`` between the
+    # stacks / references and the dv/v steps. It is not a job step; without
+    # it the R/T components were silently missing (a warning per pair).
+    cats = [st.category for st in plan]
+    if "stack" in cats and _rotation_requested(session):
+        at = max(i for i, c in enumerate(cats) if c in ("stack", "refstack")) + 1
+        plan.insert(at, RunStep(category="rotate", step_names=[],
+                                cmd_tokens=["cc", "rotate"], job_count=0,
+                                hpc_after=False))
     return plan
+
+
+def _rotation_requested(session):
+    """True if a CC config set lists ``cc.rotation_components``."""
+    from ..msnoise_table_def import Config
+    rows = (session.query(Config.value)
+            .filter(Config.category == "cc", Config.name == "rotation_components").all())
+    return any((v or "").strip() for (v,) in rows)
 
 
 

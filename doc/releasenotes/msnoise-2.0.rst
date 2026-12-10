@@ -854,6 +854,11 @@ Running
   19 ms instead of 165 ms to write, 16 ms instead of 21 ms to read, 10.1 MB
   instead of 8.5 MB. Opt-in lossy :confval:`global.netcdf_bitround` (16 bits:
   relative error < 1e-5, 8.7 MB). Results bundles stay zlib (portable).
+- ``run-workflow`` runs ``msnoise cc rotate`` between the stacks and the dv/v
+  steps when :confval:`cc.rotation_components` is set (the R/T components
+  were missing, with a warning per pair, unless rotate was run by hand).
+- PSD step: a channel without instrument response fails its job with one
+  clear error (it ended Done with no PSD, after one ObsPy warning per hour).
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

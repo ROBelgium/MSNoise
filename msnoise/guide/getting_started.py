@@ -173,15 +173,9 @@ Pairs are written ``NET.STA.LOC:NET.STA.LOC``.
   (http://127.0.0.1:5000, see :doc:`web_interface`).
 * Radial / transverse components (R, T): compute the 9 Z/E/N combinations
   (``cc.components_to_compute ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN``), list the
-  rotated ones in ``cc.rotation_components`` (e.g. ``RR,TT``), and rotate
-  the stacked CCFs between the stack and dv/v steps (``cc rotate`` is not
-  run by ``run-workflow``):
-
-  .. code-block:: sh
-
-      msnoise utils run-workflow --until refstack
-      msnoise cc rotate                    # every filter/stack branch
-      msnoise utils run-workflow --from mwcs
+  rotated ones in ``cc.rotation_components`` (e.g. ``RR,TT``):
+  ``run-workflow`` then runs ``msnoise cc rotate`` (every filter/stack
+  branch) between the stack and dv/v steps.
 
   See the rotation pitfalls in :doc:`migration_1x` (amplitude-changing
   options such as whitening are refused).
