@@ -327,7 +327,7 @@ def main(loglevel="INFO"):
 
                 # MWCS of all rows at once (core kernel, also used by
                 # msnoise.core.compute.mwcs and the benchmark notebooks)
-                step_samples = int(params.mwcs.mwcs_step * goal_sampling_rate)
+                step_samples = max(1, round(params.mwcs.mwcs_step * goal_sampling_rate))
                 if step_samples != (params.mwcs.mwcs_step * goal_sampling_rate):
                     logger.warning('mwcs_step of %g s incompatible with %i Hz sampling rate. Step size of %g s used instead' %
                                    (params.mwcs.mwcs_step, goal_sampling_rate, step_samples/goal_sampling_rate))

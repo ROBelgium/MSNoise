@@ -123,7 +123,15 @@ the two sides (:func:`~msnoise.s10_stretching.weaver_error`). The error
 falls with a later, longer window, a higher frequency and a higher
 correlation. On synthetic coda the reported error is 0.8–1.7 times the
 actual scatter (about 1.2: slightly conservative). It is the weight of each
-pair in :confval:`stretching_dvv.dvv_weighted_mean`.
+pair in :confval:`stretching_dvv.dvv_weighted_mean`. Weaver's formula is a
+small-perturbation result: at low ``Coeff`` (below about 0.5) the
+:math:`CC(\varepsilon)` peak is broad and noisy and the error is a lower
+bound; :confval:`stretching_dvv.dvv_quality_min` leaves those days out.
+
+The reference is stretched by :math:`1+\varepsilon` and ``Delta − 1``
+reads as dv/v. The exact relation is
+:math:`dv/v = \varepsilon/(1+\varepsilon)`: the difference is
+:math:`\varepsilon^2`, below 0.04 % of dv/v at 2 % — negligible.
 
 On synthetic codas (dv/v 0.1 %, 0.1–8 Hz, SNR 0.5–5, the same noise for
 +dv/v and −dv/v) stretching recovered 1.00 of the dv/v, also with a noisy

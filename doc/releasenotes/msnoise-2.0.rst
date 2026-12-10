@@ -877,6 +877,26 @@ Running
     the free space.
   - ``config check``: an unparsable ``wavelet.wavelet_type`` is an error
     (each WCT batch failed on it).
+- Math/physics red-team fixes:
+
+  - **IMPACT** Autocorrelation components with :confval:`filter.AC` N and
+    :confval:`filter.SC` Y were computed as cross-components (whitened);
+    they are now skipped.
+  - **IMPACT** WCT dv/v error: the number of independent frequencies is
+    capped by the frequencies actually measured (a time with one valid
+    frequency had its error divided by up to 3), and a median over
+    frequency carries the sqrt(pi/2) factor of a median's standard error.
+  - **IMPACT** Network dv/v: single-station ZE and EZ (the same measurement)
+    count once when pooling components.
+  - PWS: a time gate longer than the CCF no longer fails; edges use the
+    nearest coherence instead of a zero-padded boxcar.
+  - ``config check``: a sub-day moving stack with :confval:`cc.keep_all` N
+    is an error (only one CCF per day is stored).
+  - MWCS step rounded to the nearest sample (was truncated).
+  - Docs: SC means same station and different components; WCT coherence is
+    the squared coherence; PSD whitening clips ~40 % of the bins; stretching
+    :math:`\varepsilon` vs :math:`\varepsilon/(1+\varepsilon)`; Weaver
+    error at low ``Coeff``; Z12 cannot be rotated.
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

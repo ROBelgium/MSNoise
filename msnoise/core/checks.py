@@ -850,7 +850,14 @@ def _rule_stack(p, names, ctx):
                              f"than the step, days between windows are skipped.",
                              f"Use a window ≥ the step, e.g. ('{ms[1]}','{ms[1]}').",
                              (_step_of(names, "stack"),), ("stack.mov_stack",)))
-        if dur and S.total_seconds() < dur and str(_s(cc, "keep_all", True)) not in ("False", "N"):
+        _keep_all = cc is None or str(_s(cc, "keep_all", True)) not in ("False", "N")
+        if not _keep_all and min(W, S) < pd.Timedelta("1D"):
+            out.append(Issue("error", "stack.mov_stack",
+                             f"Moving stack {ms[0]} every {ms[1]} is shorter than a day, "
+                             f"but cc.keep_all=N only keeps one daily CCF.",
+                             "Set cc.keep_all=Y, or use windows and steps ≥ 1D.",
+                             (_step_of(names, "stack"),), ("stack.mov_stack", "cc.keep_all")))
+        if dur and S.total_seconds() < dur and _keep_all:
             out.append(Issue("warning", "stack.mov_stack",
                              f"Moving-stack step {ms[1]} is shorter than corr_duration "
                              f"({dur:g} s): most windows are empty.",

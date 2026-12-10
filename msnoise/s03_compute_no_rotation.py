@@ -481,7 +481,9 @@ def _pair_indexes(names, pairs, params, filt):
                     ac_index.append(
                         ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp),
                          names_idx[tuple(sta1)], names_idx[tuple(sta2)]])
-                elif filt.SC:
+                elif filt.SC and c1[-1] != c2[-1]:
+                    # an autocorrelation component with filter.AC off is
+                    # skipped, not computed as SC (whitened, SC cc_type)
                     sc_index.append(
                         ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp),
                          names_idx[tuple(sta1)], names_idx[tuple(sta2)]])

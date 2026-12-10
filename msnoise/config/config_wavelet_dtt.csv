@@ -6,7 +6,7 @@ wct_ac_minlag,5.0,"Start of the lag window (s) for single-station pairs (autocor
 wct_lag,dynamic,"dynamic (default): window starts at interstation distance / ``wct_v`` + ``wct_minlag``; static: at ``wct_minlag``. Single-station pairs start at ``wct_ac_minlag`` in both modes.",str,static/dynamic,,essential,
 wct_v,1.0,Velocity of the direct (ballistic) waves the lag window skips in dynamic mode; lower is safer.,float,,km/s,essential,wct_lag=dynamic
 wct_sides,both,"Which lags to use: both, left (negative lags) or right (positive lags). Autocorrelations use right for both (their two sides are the same samples).",str,both/left/right,,essential,
-wct_mincoh,0.0,Points with a lower wavelet coherence are left out of the dt/t fit (0–1).,float,,0–1,essential,
+wct_mincoh,0.0,Points with a lower wavelet coherence (squared coherence R²) are left out of the dt/t fit (0–1).,float,,0–1,essential,
 wct_maxdtt,0.02,"Largest abs(dt/t) measured (fraction; 0.02 = 2 %), as mwcs_dtt.dtt_maxdtt for MWCS. Phasor fit: the search range of dt/t. Huber/ls fits: points with a larger abs(dt/t) are left out. Raise it for large changes.",float,,fraction,essential,
 wct_codacycles,5,"Shortest lag window, in periods of each frequency (it sets the window at low frequencies, where wct_width holds few periods).",int,,periods,essential,
 wct_width,30.0,"Length of the lag window, in seconds, at every frequency (as mwcs_dtt.dtt_width); at least wct_codacycles periods. The window starts one period after wct_minlag.",float,,s,essential,

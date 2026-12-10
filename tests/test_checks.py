@@ -371,3 +371,11 @@ def test_tile_layout_with_in_memory_preprocessing(project):
 def test_bad_wavelet_type_is_an_error(project):
     _set(project, "wavelet.wavelet_type", "Morlet 6")
     assert "wavelet.wavelet_type" in _codes(project, "error")
+
+
+def test_subday_mov_stack_needs_keep_all(project):
+    _set(project, "cc.keep_all", "N")
+    _set(project, "stack.mov_stack", "(('6h','6h'),)")
+    assert "stack.mov_stack" in _codes(project, "error")
+    _set(project, "cc.keep_all", "Y")
+    assert "stack.mov_stack" not in _codes(project, "error")
