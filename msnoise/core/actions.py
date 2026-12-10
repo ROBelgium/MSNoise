@@ -200,9 +200,12 @@ def getting_started(session, issues=None):
          "msnoise utils import-stationxml /path/to/stationxml/"),
         ("Choose the processing period", not default_dates,
          "msnoise config set global.startdate YYYY-MM-DD (and global.enddate)"),
-        ("Scan the archive", n_files > 0, "msnoise scan-archive --init"),
         ("Create the jobs", n_jobs > 0, "msnoise new-jobs --init"),
     ]
+    from .fdsn import is_remote_source
+    if not srcs or not all(is_remote_source(x.uri or "") for x in srcs):
+        # a local archive is scanned; FDSN/EIDA data are fetched when processed
+        out.insert(3, ("Scan the archive", n_files > 0, "msnoise scan-archive --init"))
     if issues is not None:
         out.append(("Fix the parameter problems",
                     not any(i.level == "error" for i in issues),
