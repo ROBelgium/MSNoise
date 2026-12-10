@@ -138,10 +138,24 @@ component and filter::
   tile-day file once for all its pairs. Their outputs (and everything after)
   stay one file per pair. Results and plots read either layout.
 * **Choosing B**: about N/B stations per block, N²/(2B²) pairs per tile.
-  Each station is read in B batches per day: use the tile layout with stored
-  preprocessed days (:confval:`preprocess.preprocess_store` = Y). B = 16
-  suits a few hundred to a thousand stations; a larger B gives smaller
-  batches (less memory per worker, more parallel jobs).
+  Each station is read and FFT'd in B batches per day: aim for about 50
+  stations per block (B ≈ N/50; 16 for ~800 stations), more blocks only
+  for less memory per worker or more parallel jobs. Use the tile layout
+  with stored preprocessed days (:confval:`preprocess.preprocess_store` = Y).
+
+  Synthetic 200 stations, 1 day, 20 Hz (19 900 pairs), CC step, same CCFs:
+
+  ============================  ========  ===========  ========
+  layout                        CPU       peak memory  files
+  ============================  ========  ===========  ========
+  pair, whole day               224 s     3.9 GB       19 900
+  pair, ``--chunk-size 2500``   292 s     1.6 GB       19 900
+  tile, B = 4 (50 st./block)    223 s     1.6 GB       10
+  tile, B = 8 (25 st./block)    388 s     1.2 GB       36
+  ============================  ========  ===========  ========
+
+  With 100 stations at 5 Hz and B = 8 (12 stations per block) the CC step
+  took twice the pair layout's time: blocks were too small.
 * ``tile_blocks`` cannot change once tiles are written (the stations would
   be looked up in the wrong tiles): reset the CC step and remove the folder.
 
