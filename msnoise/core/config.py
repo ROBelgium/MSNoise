@@ -437,7 +437,7 @@ def create_project_from_yaml(session, yaml_path):
                         f"Stations via endpoint: {created_s} created, "
                         f"{updated_s} updated."
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 (logged)
                     w = f"station_endpoint fetch failed: {e}"
                     warnings.append(w)
                     logger.warning(w)
@@ -941,7 +941,7 @@ def list_config_sets(session, set_name=None):
 
         return [(row.category, row.set_number, row.entry_count) for row in results]
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (logged)
         traceback.print_exc()
         get_logger("msnoise").error(f"Failed to list config sets: {str(e)}")
 

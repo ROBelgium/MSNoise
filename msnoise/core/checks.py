@@ -1153,7 +1153,7 @@ def _disk_issues(session, g, st=None):
     from . import volume as vol
     try:
         st = st or vol.project_status(session, _s(g, "output_folder", "OUTPUT"))
-    except Exception as exc:          # estimate only: never block the checks
+    except Exception as exc:  # noqa: BLE001 (logged) - estimate only: never block the checks
         return [_skipped("disk space estimate", exc)]
     out = []
     left, free = st["remaining"], st["output"]["free"]

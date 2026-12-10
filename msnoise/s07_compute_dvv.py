@@ -315,7 +315,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                             f"{ds_out.sizes['times']} times, {npair} "
                             f"pair{'s' if npair != 1 else ''}"
                         )
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 (logged)
                         logger.error(
                             f"Failed saving dvv_{pt}_{comp} "
                             f"mov_stack={mov_stack}: {e}"

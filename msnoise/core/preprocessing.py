@@ -15,7 +15,7 @@ from .stations import get_waveform_path
 
 try:
     from scikits.samplerate import resample
-except Exception:   # optional: only for resampling_method = Resample
+except Exception:  # noqa: BLE001 - optional: only for resampling_method = Resample
     resample = None
 
 from .db import connect, get_logger
@@ -76,7 +76,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                             stream[gap[1]], method=1,
                             fill_value="interpolate")
                         stream.remove(stream[gap[1]])
-                    except Exception:
+                    except Exception:  # noqa: BLE001 (fallback)
                         stream.remove(stream[gap[1]])
                     break
                 else:
@@ -191,7 +191,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
             stream.attach_response(responses)
             stream.remove_response(
                 pre_filt=params.preprocess.response_prefilt, taper=False)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 (logged)
             logger.error(
                 f"No usable instrument response for {stream[0].id} "
                 f"(response_path={getattr(params.global_, 'response_path', '?')!r}): "
@@ -294,7 +294,7 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                                       endtime=UTCDateTime(gd)+86400,
                                       station=sta,
                                       format=getattr(params.global_, 'archive_format', None) or None)
-                        except Exception:
+                        except Exception:  # noqa: BLE001 (logged)
                             logger.debug("ERROR reading file %s" % file)
                             traceback.print_exc()
                             # TODO add traceback (optional?)
@@ -338,7 +338,7 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                     # to preprocess_max_gap; larger gaps are intentionally kept split
                     # so the CC step can detect and remove gapped windows.
                     stream.merge(method=1, fill_value=None)
-                except Exception:
+                except Exception:  # noqa: BLE001 (logged)
                     logger.debug("Error while merging, continuing anyway")
                     traceback.print_exc()
                 # flow: Merge overlapping traces, split at gaps

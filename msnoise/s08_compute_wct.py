@@ -273,9 +273,9 @@ def main(loglevel="INFO"):
         _wt_raw = (params.wavelet.wavelet_type or "").strip()
         try:
             wavelet_type = tuple(ast.literal_eval(_wt_raw)) if _wt_raw else ("Morlet", 6.)
-        except Exception:
-            logger.warning(f"Could not parse wavelet_type {_wt_raw!r}, using Morlet(6)")
-            wavelet_type = ("Morlet", 6.)
+        except (ValueError, SyntaxError, TypeError) as exc:
+            raise ValueError(f"wavelet.wavelet_type {_wt_raw!r} is not a tuple "
+                             f"like ('Morlet', 6.): {exc}") from exc
 
         logger.debug(f"WCT params: freqmin={freqmin} freqmax={freqmax} "
                     f"ns={ns} octave nt={nt} vpo={vpo}")
@@ -292,7 +292,7 @@ def main(loglevel="INFO"):
                 try:
                     _, _, dtt_params = resolve_lineage_params(db, dtt_lineage)
                     dtt_configs.append((dtt_step, dtt_params, dtt_lineage))
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 (logged)
                     logger.warning(
                         f"Could not resolve params for {dtt_step.step_name}: {e}; "
                         "will fall back to storing WCT files."
@@ -329,7 +329,7 @@ def main(loglevel="INFO"):
                     if _sta1 and _sta2 and station1 != station2:
                         _dist = get_interstation_distance(
                             _sta1, _sta2, _sta1.coordinates)
-                except Exception as _e:
+                except Exception as _e:  # noqa: BLE001 (logged)
                     logger.debug(f"Could not compute interstation distance: {_e}")
 
         # whitening (wct_whiten) in the wavelet band; single-station pairs:
@@ -370,7 +370,7 @@ def main(loglevel="INFO"):
                     except MissingReference:
                         missing_ref = True
                         continue
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 (logged)
                         logger.error(f"Error getting reference waveform: {str(e)}")
                         failed = True
                         continue
@@ -392,7 +392,7 @@ def main(loglevel="INFO"):
                     # Extract freqs/coi for Dataset construction later
                     # (index, not fixed-width unpack: the tuple is opaque)
                     freqs, coi = ref_wct_data[3], ref_wct_data[4]
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 (logged)
                     logger.error(f"Error preparing ref WCT: {str(e)}, falling back to xwt()")
                     ref_wct_data = None
             # Mode B: ori_waveform and ref_wct_data set per time-step below
@@ -481,7 +481,7 @@ def main(loglevel="INFO"):
                                     acc["coh"].append(coh_row)
                                     if acc["freqs_subset"] is None:
                                         acc["freqs_subset"] = freqs_sub
-                                except Exception as e_dtt:
+                                except Exception as e_dtt:  # noqa: BLE001 (logged)
                                     logger.error(
                                         f"Fused DTT error for {sname}/{date}: {e_dtt}"
                                     )
@@ -496,7 +496,7 @@ def main(loglevel="INFO"):
                             kappa_list.append(kappa)
                             teff_list.append(teff)
                             dates_list.append(date)
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 (logged)
                         logger.error(f"Error in WCT for {date}: {str(e)}")
                         failed = True
                         continue
@@ -536,7 +536,7 @@ def main(loglevel="INFO"):
                                 f"Fused DTT saved: {sname}/{station1}:{station2}"
                                 f"/{component}/{mov_stack}"
                             )
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001 (logged)
                             logger.error(
                                 f"Error saving fused DTT for {sname}: {e}"
                             )
@@ -585,7 +585,7 @@ def main(loglevel="INFO"):
                         xr_save_wct(root, lineage_names, step.step_name,
                                     station1, station2, component, mov_stack,
                                     wct_ds)
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 (logged)
                         logger.error(f"Error saving WCT: {str(e)}")
                         failed = True
 

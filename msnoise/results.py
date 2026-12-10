@@ -689,7 +689,7 @@ class MSNoiseResult:
                     try:
                         data = loader_fn(root, lineage, sta1, sta2, comp, ms_tuple)
                         results[(pair_key, comp, ms_tuple)] = data
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 (logged)
                         self._skip_unreadable(fpath, e, lineage, pair_key)
         if pair is not None and components is not None:
             return {k[2]: v for k, v in results.items()}
@@ -747,7 +747,7 @@ class MSNoiseResult:
                     try:
                         results[(pair_key, comp, ms_tuple)] = xr_get_ccf(
                             root, lineage, sta1, sta2, comp, ms_tuple, taxis)
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 (logged)
                         self._skip_unreadable(fpath, e, lineage, pair_key)
         if pair is not None and components is not None and mov_stack is None:
             return {k[2]: v for k, v in results.items()}
@@ -853,7 +853,7 @@ class MSNoiseResult:
                                 {"times": [_pd.Timestamp(date_str)]}
                             )
                         results[(pair_key, comp, date_str)] = da
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 (logged)
                         self._skip_unreadable(fpath, e, cc_lineage, pair_key,
                                               date_str)
 
@@ -910,7 +910,7 @@ class MSNoiseResult:
                 try:
                     results[(f"{sta1}:{sta2}", comp)] = xr_get_ref(
                         root, lineage, sta1, sta2, comp, taxis)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 (logged)
                     self._skip_unreadable(fpath, e, lineage, f"{sta1}:{sta2}")
         if pair is not None:
             return {k[1]: v for k, v in results.items()}
@@ -1002,7 +1002,7 @@ class MSNoiseResult:
                 try:
                     results[(pt, comp, ms_tuple)] = xr_get_dvv_agg(
                         root, lineage, step_name, ms_tuple, pt, comp)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 (logged)
                     self._skip_unreadable(nc_file, e, lineage + [step_name])
         if components is not None and mov_stack is not None:
             return {k[0]: v for k, v in results.items()}
@@ -1056,7 +1056,7 @@ class MSNoiseResult:
                 try:
                     results[(pt, comp, ms_tuple)] = xr_get_dvv_pairs(
                         root, lineage, step_name, ms_tuple, pt, comp)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 (logged)
                     self._skip_unreadable(nc_file, e, lineage + [step_name])
         if components is not None and mov_stack is not None:
             return {k[0]: v for k, v in results.items()}

@@ -152,7 +152,7 @@ def read_db_inifile(inifile=None):
     try:
         # New ini file with prefix support
         tech, hostname, database, username, password, prefix = pickle.load(f)
-    except Exception:
+    except Exception:  # noqa: BLE001 (fallback)
         # Old ini file without prefix
         f.seek(0)
         tech, hostname, database, username, password = pickle.load(f)

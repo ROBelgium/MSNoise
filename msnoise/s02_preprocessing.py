@@ -222,7 +222,7 @@ def main(loglevel="INFO", chunk_size=0):
                 from .core.workflow import propagate_downstream
                 propagate_downstream(db, batch)
 
-        except Exception:
+        except Exception:  # noqa: BLE001 (logged)
             logger.error(f"Error processing step {step_name} on {goal_day}:")
             logger.error(traceback.format_exc())
             massive_update_job(db, jobs, "F")

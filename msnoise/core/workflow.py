@@ -233,7 +233,7 @@ def get_workflow_chains():
         try:
             addendum = ep.load()()
             chains.update(addendum)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 (logged)
             import logging
             logging.getLogger("msnoise.workflow").warning(
                 f"Failed to load workflow_chains plugin {ep.name!r}: {exc}"
@@ -258,7 +258,7 @@ def get_workflow_order():
             for cat in extra:
                 if cat not in order:
                     order.append(cat)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 (logged)
             import logging
             logging.getLogger("msnoise.workflow").warning(
                 f"Failed to load workflow_order plugin {ep.name!r}: {exc}"
@@ -1166,7 +1166,7 @@ def _get_or_create_lineage_id(session, lineage_str):
         session.add(row)
         session.flush()
         return row.lineage_id
-    except Exception:
+    except IntegrityError:
         # Another worker inserted it concurrently — roll back and re-query
         session.rollback()
         with session.no_autoflush:

@@ -109,7 +109,7 @@ def run_threaded(main_func, ctx, *args, **kwargs):
                            "wait on database locks and may fail. Use MySQL or "
                            "PostgreSQL (MSNoiseDB) for parallel processing.",
                            err=True)
-        except Exception:  # noqa: S110 (best effort)
+        except Exception:  # noqa: BLE001, S110 (best effort)
             pass
     from ..core import progress as _progress
     _cat = _progress.MODULE_CATEGORY.get(main_func.__module__.rsplit(".", 1)[-1])
@@ -809,7 +809,7 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
             import yaml
             with open(from_yaml) as fh:
                 _doc = yaml.safe_load(fh)
-        except Exception as e:
+        except (yaml.YAMLError, UnicodeDecodeError) as e:
             raise click.ClickException(f"{from_yaml!r} is not valid YAML: {e}")
         if not isinstance(_doc, dict) or _doc.get("msnoise_project_version") != 1:
             raise click.ClickException(
@@ -938,10 +938,7 @@ def db_da_stations_update_loc_chan(ctx):
         #                                                   locids, chans))
         sta.used_location_codes = ",".join(locids)
         sta.used_channel_names = ",".join(chans)
-        try:
-            session.commit()
-        except Exception:
-            traceback.print_exc()
+        session.commit()
 
 @db.command(name="execute")
 @click.argument('sql_command')
@@ -1078,7 +1075,7 @@ def db_upgrade():
                        + ", ".join(f"{c}_{n}" for c, n in _unwired)
                        + ". Add one with: msnoise config create-set … or the "
                          "web Parameters page.")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (logged)
         click.echo(f"⚠ Could not sync workflow steps/links: {e}", err=True)
 
 
@@ -1183,7 +1180,7 @@ def info(jobs):
         if todo:
             lab = todo[0][0]
             click.echo(f"\nNext: {lab[0].lower() + lab[1:]}: {todo[0][1]}")
-    except Exception:  # noqa: S110 (best effort)
+    except Exception:  # noqa: BLE001, S110 (best effort)
         pass
 
 
@@ -1244,7 +1241,7 @@ def config_add_band(ctx, freqmin, freqmax, from_filter):
                 click.echo(f"  (the CC step computes every band at once: this also "
                            f"recomputes the {n_done} Done jobs of the existing "
                            f"branches, {n_steps} steps)")
-    except Exception:  # noqa: S110 (best effort)
+    except Exception:  # noqa: BLE001, S110 (best effort)
         pass
 
 
@@ -1515,7 +1512,7 @@ def config_set(ctx, key, value):
                 click.echo(f"   Now used: {', '.join(on)}.")
             if off:
                 click.echo(f"   Now without effect: {', '.join(off)}.")
-        except Exception:  # noqa: S110 (best effort)
+        except Exception:  # noqa: BLE001, S110 (best effort)
             pass
         if name == "cc_sampling_rate":
             other = "preprocess" if category == "cc" else "cc"
@@ -1538,7 +1535,7 @@ def config_set(ctx, key, value):
                            f"with the old value. To recompute: {cmd} (add --clear "
                            f"to delete their results first: needed when the change "
                            f"can remove times, e.g. reference, moving stack, period)")
-        except Exception:  # noqa: S110 (best effort)
+        except Exception:  # noqa: BLE001, S110 (best effort)
             pass
     finally:
         db.close()
@@ -1819,7 +1816,7 @@ def delete_set(set_name, set_number, confirm, cascade):
 
     except click.ClickException:
         raise
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (re-raised)
         raise click.ClickException(str(e))
     finally:
         session.close()
@@ -1849,8 +1846,8 @@ def list_sets(category):
         for cat, set_num, count in sets:
             click.echo(f"{cat:<20} {set_num:<8} {count:<8}")
 
-    except Exception as e:
-        click.echo(f"Error: {str(e)}")
+    except Exception as e:  # noqa: BLE001 (re-raised)
+        raise click.ClickException(str(e))   # exit status 1, not 0
     finally:
         session.close()
 
@@ -2117,12 +2114,12 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes):
                                  downstream=downstream, rule=rule, counts=counts)
     except ValueError as e:
         raise click.BadParameter(str(e), param_hint="JOBTYPE")
-    except Exception as e:   # bad --rule
+    except Exception as e:  # noqa: BLE001 (re-raised) - bad --rule
         raise click.ClickException(f"reset failed: {e}")
     from ..core.workflow import get_workflow_job_counts
     try:
         by_step = get_workflow_job_counts(session, by_step=True)
-    except Exception:
+    except Exception:  # noqa: BLE001 (fallback)
         by_step = {}
     if clear:
         import shutil
@@ -2295,7 +2292,7 @@ def new_jobs(init, nocc, after="", force=False):
         db = project_db()
         try:
             st = vol.project_status(db, get_params(db).global_.output_folder)
-        except Exception as e:      # estimate only: never block on its bugs
+        except Exception as e:  # noqa: BLE001 (logged) - estimate only: never block on its bugs
             st = None
             click.echo(f"(volume estimate not available: {e})", err=True)
         finally:
@@ -3344,7 +3341,7 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
                     continue
                 click.echo(f"✓ {source}: {created} station(s) created, {updated} updated."
                            + (f" Saved to {saved_path}." if saved_path else ""))
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 (logged)
                 db.rollback()
                 n_fail += 1
                 click.echo(f"✗ {source}: import failed: {exc}", err=True)
@@ -3420,7 +3417,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         from ..core.checks import check_project
         try:
             _issues = check_project(session, disk=True)
-        except Exception as e:  # never block the run on a checker bug
+        except Exception as e:  # noqa: BLE001 (logged) - never block the run on a checker bug
             click.echo(f"⚠ project checks could not run: {e}", err=True)
             _issues = []
         _err = [i for i in _issues if i.level == "error"]
@@ -3439,7 +3436,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         try:
             params = get_params(session)
             hpc_mode = bool(getattr(getattr(params, "global_", None), "hpc", False))
-        except Exception:
+        except Exception:  # noqa: BLE001 (fallback)
             hpc_mode = False
 
     try:

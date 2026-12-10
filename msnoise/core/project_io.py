@@ -441,7 +441,7 @@ def _jobs_for_step(category, step_dir, start, end):
             step = f.parent.parent.name.split("_", 1)[-1]
             try:
                 days = _job_days(_nc_times(f), step, start, end)
-            except Exception:  # noqa: S112 (best effort)
+            except Exception:  # noqa: BLE001, S112 (best effort)
                 continue
             pair = _pair_from_stem(f.stem)
             jobs.update((pair, d) for d in days)

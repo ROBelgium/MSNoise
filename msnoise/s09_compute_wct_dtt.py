@@ -391,7 +391,7 @@ def main(loglevel="INFO"):
                         f"(dt/t computed by the wavelet step, or no data)"
                     )
                     continue
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 (logged)
                     logger.error(
                         f"Error loading WCT data for {pair}/{component}/{mov_stack}: {e}"
                     )
@@ -453,7 +453,7 @@ def main(loglevel="INFO"):
                                              and component[0] == component[-1]),
                             single_station=(station1 == station2),
                         )
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 (logged)
                         logger.error(
                             f"DVV computation error for {pair}/{component} at {t}: {e}"
                         )
@@ -490,7 +490,7 @@ def main(loglevel="INFO"):
                         f"Saved WCT DTT for {pair}/{component}/{mov_stack} "
                         f"({len(dates_out)} time steps)"
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 (logged)
                     logger.error(
                         f"Error saving WCT DTT for {pair}/{component}/{mov_stack}: {e}"
                     )

@@ -1058,7 +1058,7 @@ def tile_cache_size(n_files):
     try:
         import resource
         lim = resource.getrlimit(resource.RLIMIT_NOFILE)[0] // 2
-    except Exception:       # pragma: no cover - no resource module
+    except Exception:  # pragma: no cover - no resource module  # noqa: BLE001
         lim = 256
     _OPEN_MAX = max(64, min(int(n_files) + 8, lim))
 

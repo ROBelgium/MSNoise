@@ -250,7 +250,7 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
             # This should catch errors about file accesses
             logger.error("Error while processing file '%s': %s" %
                          (pathname, str(e)))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 (logged)
             traceback.print_exc()
             logger.error("Error while processing file '%s': %s" %
                          (pathname, str(e)))
@@ -281,7 +281,7 @@ def list_directory(folder, mintime):
                      % (folder, str(e)))
         # Re-raise the exception to end the scan
         # raise
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (logged)
         logger.error('Error while reading folder %s (%s)'
                      % (folder, str(e)))
         # Re-raise the exception to end the scan
@@ -657,7 +657,7 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
                     # flow: Read the files, update the data availability (scan_data_files)
                     scan_archive(folders_to_glob, threads, mintime, startdate,
                                  enddate, goal_sampling_rate, ds_format)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 (logged)
                     logger.critical("Scan aborted for DataSource %r: %s"
                                     % (ds.name, e))
                     traceback.print_exc()
@@ -670,7 +670,7 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
         try:
             scan_archive(folders_to_glob, threads, mintime, startdate, enddate,
                          goal_sampling_rate, archive_format)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 (logged)
             logger.critical('Scan aborted: %s' % e)
             traceback.print_exc()
     else:
@@ -678,7 +678,7 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
         try:
             scan_archive([forced_path], threads, mintime, startdate, enddate,
                          goal_sampling_rate, archive_format)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 (logged)
             logger.critical('Scan aborted: %s' % e)
             traceback.print_exc()
 
