@@ -178,8 +178,7 @@ class MSNoiseProject:
     # ------------------------------------------------------------------
 
     def list(self, category: str) -> list:
-        """Return all computed :class:`~msnoise.results.MSNoiseResult` objects
-        for *category*.
+        """All computed :class:`~msnoise.results.MSNoiseResult` of *category*.
 
         Live project (:meth:`from_current`): the database lineages, as
         :meth:`MSNoiseResult.list <msnoise.results.MSNoiseResult.list>`.

@@ -110,8 +110,10 @@ def _version():
 
 
 def _params_for(step, overrides=None):
-    """MSNoiseParams of one representative lineage ending at *step*
-    (with unsaved *overrides* applied, see core.checks.check_project)."""
+    """MSNoiseParams of one representative lineage ending at *step*.
+
+    With the unsaved *overrides* applied (see core.checks.check_project).
+    """
     from ..core.config import (get_params, get_merged_params_for_lineage,
                                cast_config_value)
     from ..core.workflow import get_lineages_to_step_id
@@ -457,8 +459,11 @@ def step_live(step_name):
 
 
 def _volume_change(ov):
-    """Project volume and job rows with the saved values and, with unsaved
-    *ov*, with them (step pages: what a change costs on disk)."""
+    """Project volume and job rows, saved values against typed ones.
+
+    With the saved values and, with unsaved *ov*, with them (step pages: what a
+    change costs on disk).
+    """
     from ..core import volume as vol
     try:
         now = vol.estimate(db())
@@ -823,8 +828,10 @@ def _project_yaml(all_values=False):
 
 @bp.route("/volume")
 def volume_sim():
-    """What-if: outputs and jobs for another number of stations / days, with
-    the current parameters (overview card)."""
+    """What-if: outputs and jobs for another number of stations or days.
+
+    With the current parameters (overview card).
+    """
     from ..core import volume as vol
     def _int(k):
         try:

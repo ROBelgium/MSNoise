@@ -1,9 +1,9 @@
 """Project checks behind ``msnoise config check`` (page: :ref:`project_checks`)."""
+import contextlib
 import datetime
 import math
 import os
 from dataclasses import dataclass, field
-import contextlib
 
 LEVELS = ("error", "warning", "info")
 
@@ -848,8 +848,10 @@ def _rule_stack(p, names, ctx):
 
 
 def _rule_band_scale(p, names, ctx):
-    """Parameters in seconds or Hz that only make sense relative to the
-    filter band (they were tuned for 0.1–1 Hz)."""
+    """Parameters in seconds or Hz that depend on the filter band.
+
+    They only make sense relative to the band (they were tuned for 0.1–1 Hz).
+    """
     import ast
     import pandas as pd
     flt = _layer(p, "filter")
@@ -919,8 +921,9 @@ def _rule_band_scale(p, names, ctx):
 
 
 def _rule_normalisation(p, names, ctx):
-    """Amplitude normalisation in time (one-bit, RAMN, low clip, PCC) on a
-    band wider than the filter band.
+    """Amplitude normalisation in time on a band wider than the filter band.
+
+    One-bit, RAMN, low clip, PCC.
 
     One-bit, RAMN and clipping act on the time series: the strongest band of
     the record (usually the microseism) sets them. Applied to the
@@ -1152,8 +1155,11 @@ LINEAGE_RULES = [
 # project-level rules
 
 def _disk_issues(session, g, st=None):
-    """Estimated volume against the free space of the output folder's
-    device; SQLite database on a network file system."""
+    """Disk space and database location checks.
+
+    Estimated volume against the free space of the output folder's device;
+    SQLite database on a network file system.
+    """
     from . import volume as vol
     try:
         st = st or vol.project_status(session, _s(g, "output_folder", "OUTPUT"))
@@ -1330,10 +1336,9 @@ def _distances(session):
     out = []
     for i, a in enumerate(sts):
         for b in sts[i + 1:]:
-            try:
+            # unusable coordinates: skipped
+            with contextlib.suppress(TypeError, ValueError):
                 out.append(float(get_interstation_distance(a, b, a.coordinates)))
-            except (TypeError, ValueError):
-                pass  # unusable coordinates
     return out
 
 
@@ -1435,8 +1440,11 @@ def check_project(session, max_paths=200, overrides=None, only_steps=None, disk=
 
 
 def _unused_value_issues(session, steps, overrides=None):
-    """Info: a parameter changed from its default has no effect with the
-    other values of its set (``depends`` column of the config CSVs)."""
+    """Info: parameters changed from their default that have no effect.
+
+    A changed value is ignored with the other values of its set (``depends``
+    column of the config CSVs).
+    """
     from ..core.param_docs import unused_params
     from ..msnoise_table_def import Config
     out = []

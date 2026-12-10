@@ -163,9 +163,11 @@ def get_config(session, name=None, isbool=False, plugin=None, category='global',
 
 
 def update_config(session, name, value, plugin=None, category='global', set_number=None):
-    """Set one parameter (*value* may be ``None``) of the *category* set
-    *set_number* (``None`` for global), or of the *plugin* config
-    (entry point ``<plugin>Config``, :doc:`/plugins`).
+    """Set one parameter of a config set or of a plugin config.
+
+    *value* may be ``None``; the *category* set *set_number* (``None`` for
+    global), or the *plugin* config (entry point ``<plugin>Config``,
+    :doc:`/plugins`).
     """
     if plugin:
         from importlib.metadata import entry_points
@@ -192,9 +194,11 @@ def update_config(session, name, value, plugin=None, category='global', set_numb
 
 
 def csv_parameters(category):
-    """Parameter rows (dicts with name, default, definition, type,
-    possible_values…) of ``config/config_<category>.csv``; ``None`` when the
-    category has no CSV."""
+    """Parameter rows of ``config/config_<category>.csv``.
+
+    Dicts with name, default, definition, type, possible_values…; ``None`` when
+    the category has no CSV.
+    """
     import csv
     import os
     fn = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'config',
@@ -206,8 +210,10 @@ def csv_parameters(category):
 
 
 def config_row(category, set_number, row):
-    """New :class:`~msnoise.msnoise_table_def.Config` at its default, from a
-    :func:`csv_parameters` row."""
+    """New :class:`~msnoise.msnoise_table_def.Config` at its default.
+
+    From a :func:`csv_parameters` row.
+    """
     default = row.get('default', '')
     return Config(name=row['name'], category=category, set_number=set_number,
                   value=default, default_value=default,
@@ -258,9 +264,10 @@ def create_config_set(session, set_name, set_number_hint=None):
 
 
 def create_project_from_yaml(session, yaml_path):
-    """Seed a fresh database from a project YAML (``category_N`` keys,
-    ``after:`` parents; :ref:`workflow_project_yaml`). Missing ``after``
-    targets give a warning, not an error.
+    """Seed a fresh database from a project YAML.
+
+    ``category_N`` keys, ``after:`` parents (:ref:`workflow_project_yaml`).
+    Missing ``after`` targets give a warning, not an error.
 
     :returns: ``(created_steps, warnings)``.
     :raises ValueError: no ``msnoise_project_version``, or a key not in
@@ -735,8 +742,10 @@ _SINGLE_COMPONENTS = ("preprocess_components", "psd_components")
 
 
 def _check_components_and_rates(name, value):
-    """Reject component lists with unknown letters and non-positive rates
-    (they used to be stored and only failed at run time)."""
+    """Reject unknown component letters and non-positive rates.
+
+    They used to be stored and only failed at run time.
+    """
     v = str(value).strip()
     if not v:
         return
@@ -953,8 +962,11 @@ _TYPES = {"str": str, "int": int, "float": float, "bool": bool}
 
 
 def _locate_type(name):
-    """Type of a parameter (``"float"``…): a dict lookup (``pydoc.locate``
-    imported modules for every value: 80 ms per project check)."""
+    """Type of a parameter (``"float"``…).
+
+    A dict lookup: ``pydoc.locate`` imported modules for every value (80 ms per
+    project check).
+    """
     t = _TYPES.get(name)
     if t is None:
         import pydoc
@@ -985,7 +997,7 @@ def get_config_set_details(session, set_name, set_number, format="list"):
         if c.value is None or c.value == '':
             if c.param_type == 'str':
                 attrib_dict[c.name] = ''
-            # else: skip — can't convert empty string to int/float/eval
+            # else: skip — can't convert empty string to int/float/eval  # noqa: ERA001
             continue
         itemtype = _locate_type(c.param_type)
         if itemtype is bool:

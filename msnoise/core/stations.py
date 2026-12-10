@@ -167,8 +167,9 @@ def get_station_pairs(session, net=None, include_single_station=False):
 
 
 def check_stations_uniqueness(session, station):
-    """:param station:
-    :return:
+    """Check that a station id is unique, expanding NET.STA to NET.STA.LOC.
+
+    :param station: station id (``NET.STA`` or ``NET.STA.LOC``).
     """
     # if the station is net.sta.loc, nothing to do
     if station.count(".") == 2:
@@ -331,8 +332,10 @@ def get_new_files(session):
 
 def get_data_availability(session, net=None, sta=None, loc=None, chan=None,
                           starttime=None, endtime=None):
-    """Returns the :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability` objects
-    for specific `net`, `sta`, `starttime` or `endtime`
+    """Data availability rows of a station or a period.
+
+    The :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability`
+    objects for specific `net`, `sta`, `starttime` or `endtime`.
 
     :param net: Network code
     :param sta: Station code
@@ -370,9 +373,10 @@ def get_data_availability(session, net=None, sta=None, loc=None, chan=None,
 
 
 def mark_data_availability(session, net, sta, flag):
-    """Updates the flag of all
-    :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability` objects matching
-    `net.sta` in the database
+    """Update the flag of the data availability rows of a station.
+
+    All :class:`~msnoise.msnoise_table_def.declare_tables.DataAvailability`
+    objects matching `net.sta` in the database.
 
     :param net: Network code
     :param sta: Station code
@@ -527,10 +531,13 @@ def resolve_data_source(session, station):
 # StationXML import
 
 def _filter_inventory(inv, stations=None, channels=None, existing=None):
-    """Copy of *inv* keeping stations whose NET.STA matches one of the
-    *stations* wildcards (all if None) and is in *existing* (a set of
-    (NET, STA), all if None), and channels matching *channels* (e.g. 'HH?').
-    Networks or stations left empty are dropped."""
+    """Copy of *inv* with the selected stations and channels.
+
+    Stations whose NET.STA matches one of the *stations* wildcards (all if
+    None) and is in *existing* (a set of (NET, STA), all if None), and channels
+    matching *channels* (e.g. 'HH?'). Networks or stations left empty are
+    dropped.
+    """
     import copy
     import fnmatch
     pats = [p.strip().upper() for p in stations or [] if p.strip()]
@@ -559,9 +566,10 @@ def _filter_inventory(inv, stations=None, channels=None, existing=None):
 def import_stationxml(session, path_or_url, data_source_id=None,
                       save_to_response_path=True, stations=None,
                       channels=None, only_existing=False):
-    """Create or update stations from a StationXML file or URL (FDSN station
-    query with ``level=channel``), with their location codes and channels
-    (empty location: ``"--"``).
+    """Create or update stations from a StationXML file or URL.
+
+    FDSN station query with ``level=channel``; with their location codes and
+    channels (empty location: ``"--"``).
 
     :param data_source_id: source of the imported stations (``None``: 1).
     :param save_to_response_path: also write the inventory into

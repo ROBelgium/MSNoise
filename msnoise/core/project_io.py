@@ -133,9 +133,11 @@ def output_root(project_dir: str | Path, doc: dict | None = None) -> Path:
 
 
 def yaml_scopes(doc: dict) -> dict:
-    """Link scopes of a ``project.yaml`` (its ``via:`` keys), in the
-    :func:`~msnoise.core.workflow.get_link_scopes` format:
-    ``{(parent, child): {scope steps}}``."""
+    """Link scopes of a ``project.yaml`` (its ``via:`` keys).
+
+    In the :func:`~msnoise.core.workflow.get_link_scopes` format: ``{(parent,
+    child): {scope steps}}``.
+    """
     scopes = {}
     for child, body in doc.items():
         via = body.get("via") if isinstance(body, dict) else None
@@ -228,8 +230,9 @@ def build_params_from_project_yaml(
     lineage_names: list[str],
     output_folder: "str | Path | None" = None,
 ):
-    """Build a typed :class:`~msnoise.params.MSNoiseParams` from a
-    ``project.yaml``, without a database.
+    """Typed :class:`~msnoise.params.MSNoiseParams` from a ``project.yaml``.
+
+    Without a database.
 
     Same layers and types as the live (DB) path: a ``global`` layer from
     ``global_1``, then one layer per step of *lineage_names*; values missing
@@ -260,8 +263,11 @@ def build_params_from_project_yaml(
 # Project archive export
 
 def _live_project_doc(project_dir: Path):
-    """``(doc, output_root)`` of a project: fresh ``project.yaml`` content
-    from its database (``db.ini``), else its ``project.yaml`` file."""
+    """``(doc, output_root)`` of a project.
+
+    Fresh ``project.yaml`` content from its database (``db.ini``), else its
+    ``project.yaml`` file.
+    """
     import tempfile
     import yaml
     if (project_dir / "db.ini").exists():

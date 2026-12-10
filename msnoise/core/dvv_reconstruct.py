@@ -88,9 +88,10 @@ def rolling_span_operator(row_times, present, ref_begin, ref_end, dense=True):
 
 
 def moving_stack_operator(row_times, grid_times, window, dense=True):
-    """Matrix ``K_R``: each row (label = end of its window) is the mean of
-    the grid points (step windows, also end-labelled) with
-    ``label - window < t <= label``.
+    """Matrix ``K_R`` of a moving stack.
+
+    Each row (label = end of its window) is the mean of the grid points (step
+    windows, also end-labelled) with ``label - window < t <= label``.
     """
     rt = np.asarray(row_times, dtype="datetime64[ns]")
     gt = np.asarray(grid_times, dtype="datetime64[ns]")
@@ -128,8 +129,11 @@ def recursive(m, ref_begin, ref_end):
 
 
 def parse_anchor(value):
-    """``""`` → ``None``; ``"YYYY-MM-DD,YYYY-MM-DD"`` → two datetime64, the
-    end day included in full."""
+    """Parse a reference anchor.
+
+    ``""`` → ``None``; ``"YYYY-MM-DD,YYYY-MM-DD"`` → two datetime64, the end
+    day included in full.
+    """
     v = str(value or "").strip()
     if not v or v.upper() in ("N", "NONE"):
         return None

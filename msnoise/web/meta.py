@@ -112,8 +112,10 @@ def step_info(category):
 
 
 def definition(category, name):
-    """Help text of a parameter, from the package CSV (the copy in the
-    database is not refreshed by upgrades)."""
+    """Help text of a parameter, from the package CSV.
+
+    The copy in the database is not refreshed by upgrades.
+    """
     from ..core.param_docs import param_doc, plain
     d = param_doc(category, name)
     return plain(d["definition"]) if d else None

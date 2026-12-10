@@ -1,14 +1,16 @@
-"""Parameter documentation from the ``config_<category>.csv`` files, for the
-web interface, ``msnoise config list/explain`` and the docs. Columns:
-``name, default, definition, type, possible_values`` (seeded into the
-database) and ``unit, level`` (``essential`` or ``advanced``), ``depends``.
+"""Parameter documentation from the ``config_<category>.csv`` files.
+
+For the web interface, ``msnoise config list/explain`` and the docs. Columns:
+``name, default, definition, type, possible_values`` (seeded into the database)
+and ``unit, level`` (``essential`` or ``advanced``), ``depends``.
 
 ``depends``: when a parameter is used, ``cond[;cond…]`` (all hold), each
 ``[!]name OP a|b|…`` with OP ``=``, ``!=``, ``<``, ``>``; empty means the
 empty string (``rotation_components!=`` = "is set"). E.g.
 ``stack_method=pws|tfpws``, ``!ref_begin<0``. A parameter is also unused
 when one it depends on is unused. Plugin CSVs without these columns load
-with ``unit=""``, ``level="advanced"``."""
+with ``unit=""``, ``level="advanced"``.
+"""
 import csv
 import os
 import re
@@ -20,8 +22,11 @@ _DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config")
 
 @lru_cache(maxsize=None)
 def params(category):
-    """``{name: dict(default, definition, type, choices, unit, level)}`` of a
-    category, in CSV order (empty for an unknown category)."""
+    """Parameters of a category, in CSV order.
+
+    ``{name: dict(default, definition, type, choices, unit, level)}``; empty
+    for an unknown category.
+    """
     path = os.path.join(_DIR, f"config_{category}.csv")
     out = {}
     try:

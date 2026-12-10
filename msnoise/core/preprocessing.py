@@ -229,9 +229,11 @@ def one_channel(stream):
 
 
 def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO", logger='msnoise.compute_cc_norot_child'):
-    """Read and preprocess one day (*goal_day*, ``YYYY-MM-DD``) of the
-    components *comps* (``Z``, ``N``, ``E``, ``1``, ``2``) of *stations*
-    (``NET.STA.LOC``), from the files of the data availability table.
+    """Read and preprocess one day of *stations*.
+
+    *goal_day* ``YYYY-MM-DD``, components *comps* (``Z``, ``N``, ``E``, ``1``,
+    ``2``) of *stations* (``NET.STA.LOC``), from the files of the data
+    availability table.
 
     :param responses: inventory for ``remove_response``
         (:func:`~msnoise.core.signal.preload_instrument_responses`).
@@ -366,12 +368,13 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
 
 def preprocess_day(db, jobs, goal_day, params, responses=None, client_cache=None,
                    loglevel="INFO", logger=None):
-    """Read and preprocess one day of the stations of *jobs* (objects with a
-    ``pair`` attribute ``NET.STA.LOC``), each from its own DataSource: a
-    local archive (:func:`preprocess`) or FDSN/EIDA
+    """Read and preprocess one day of the stations of *jobs*.
+
+    *jobs*: objects with a ``pair`` attribute ``NET.STA.LOC``, each from its
+    own DataSource: a local archive (:func:`preprocess`) or FDSN/EIDA
     (:func:`~msnoise.core.fdsn.fetch_and_preprocess`, one retry after a lost
     connection). Used by the preprocess step, and by the CC step when
-    :confval:`preprocess.preprocess_store` is N (nothing written).
+    :confval:`preprocess.preprocess_store` is N.
 
     :param client_cache: ``{DataSource.ref: client}``, reused across days.
     :returns: ``(stream, done_jobs, failed_jobs)``.

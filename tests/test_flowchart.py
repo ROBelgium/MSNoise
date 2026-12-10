@@ -35,7 +35,7 @@ def _sample(a, b):
             continue
         # flow: Use it
         b.append(x)
-    # flow: Done
+    # flow: Done  # noqa: ERA001
     return b
 
 

@@ -216,8 +216,11 @@ def log_path(name):
 
 
 class LogTail:
-    """New lines of a log file; the warnings and errors are shown above the
-    bars, everything stays in the file."""
+    """New lines of a log file.
+
+    The warnings and errors are shown above the bars; everything stays in the
+    file.
+    """
 
     KEYS = (" WARNING ", " ERROR ", " CRITICAL ", "Traceback", "Error:")
     MAX_SHOWN = 5          # warnings echoed per step; errors are always shown
@@ -271,8 +274,10 @@ def _worker(main_func, logfile, args, kwargs):
 
 
 def run_step(main_func, category, threads, delay, args, kwargs, console=None):
-    """Run a worker function in *threads* processes, logs to a file, and
-    draw the progress of *category* meanwhile. Returns the exit codes."""
+    """Run a worker in *threads* processes and draw the progress of *category*.
+
+    Logs go to a file. Returns the exit codes.
+    """
     import multiprocessing
     from rich.console import Console
     from .db import connect
