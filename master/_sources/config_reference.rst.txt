@@ -399,7 +399,7 @@ Configuration set category: ``cc``
 
    int · default ``16``
 
-   Number of station blocks of the tile layout (output_layout = tile): tile_blocks*(tile_blocks+1)/2 tiles, each claimed and written by one CC worker per day. About N/tile_blocks stations per block; 16 suits a few hundred stations.
+   Number of station blocks of the tile layout (output_layout = tile): tile_blocks*(tile_blocks+1)/2 tiles, each claimed and written by one CC worker per day. About N/tile_blocks stations per block: aim for ~50 (tile_blocks ≈ N/50; 16 for ~800 stations); smaller blocks re-read and re-FFT each station more often.
 
    *Used when output_layout = tile.*
 

@@ -290,7 +290,7 @@ jobs.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.tile_blocks"><code class="xref std std-confval docutils literal notranslate"><span class="pre">tile_blocks</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">16</span></code></p></td>
-<td><p>Number of station blocks of the tile layout (output_layout = tile): tile_blocks*(tile_blocks+1)/2 tiles, each claimed and written by one CC worker per day. About N/tile_blocks stations per block; 16 suits a few hundred stations.</p></td>
+<td><p>Number of station blocks of the tile layout (output_layout = tile): tile_blocks*(tile_blocks+1)/2 tiles, each claimed and written by one CC worker per day. About N/tile_blocks stations per block: aim for ~50 (tile_blocks ≈ N/50; 16 for ~800 stations); smaller blocks re-read and re-FFT each station more often.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_type_single_station_AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_type_single_station_AC</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PCC</span></code></p></td>
@@ -692,7 +692,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 16:22.
+      <span class="lastupdated">Last updated on 2026-12-10 17:34.
       </span></p>
   </div>
 

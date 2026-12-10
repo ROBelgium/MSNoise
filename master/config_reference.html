@@ -499,7 +499,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.tile_blocks">
 <span class="sig-name descname"><span class="pre">cc.tile_blocks</span></span><a class="headerlink" href="#confval-cc.tile_blocks" title="Link to this definition"></a></dt>
 <dd><p>int · default <code class="docutils literal notranslate"><span class="pre">16</span></code></p>
-<p>Number of station blocks of the tile layout (output_layout = tile): tile_blocks*(tile_blocks+1)/2 tiles, each claimed and written by one CC worker per day. About N/tile_blocks stations per block; 16 suits a few hundred stations.</p>
+<p>Number of station blocks of the tile layout (output_layout = tile): tile_blocks*(tile_blocks+1)/2 tiles, each claimed and written by one CC worker per day. About N/tile_blocks stations per block: aim for ~50 (tile_blocks ≈ N/50; 16 for ~800 stations); smaller blocks re-read and re-FFT each station more often.</p>
 <p><em>Used when output_layout = tile.</em></p>
 </dd></dl>
 
@@ -1549,7 +1549,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 16:22.
+      <span class="lastupdated">Last updated on 2026-12-10 17:34.
       </span></p>
   </div>
 
