@@ -145,6 +145,32 @@ component and filter::
 * ``tile_blocks`` cannot change once tiles are written (the stations would
   be looked up in the wrong tiles): reset the CC step and remove the folder.
 
+Large arrays from FDSN / EIDA
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A preprocess batch is one day of all the stations, fetched in one bulk
+request: for 1 000 stations, tens of GB in memory, and more than servers
+accept. Two ways:
+
+* Download first, process locally: ``msnoise utils download`` writes the raw
+  data to an SDS archive (ObsPy MassDownloader), then the project reads it
+  like any local archive. Needs the disk space of the raw data.
+* Fetch in the preprocess step, in chunks of stations, and keep only the
+  preprocessed days (:confval:`preprocess.preprocess_store` = Y; at 20 Hz
+  float32 about 7 MB per station and day):
+
+  .. code-block:: sh
+
+      msnoise -t 4 cc preprocess --chunk-size 50
+
+  Each batch is 50 stations of a day; their channels are requested in parts
+  of :confval:`global.fdsn_bulk_channels` (60). Keep the number of workers
+  modest (a few per data centre): every worker sends its own requests.
+
+With the tile layout, keep ``preprocess_store = Y``: with N, every station
+is downloaded once per tile it is in (``tile_blocks`` times a day);
+``msnoise config check`` warns about it.
+
 Run MSNoise on many cores of an HPC cluster
 -------------------------------------------
 
