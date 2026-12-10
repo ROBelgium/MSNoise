@@ -481,6 +481,21 @@ Grouped by workflow category in pipeline order.</p>
 <p>Comma-separated stations (NET.STA or NET.STA.LOC) correlated with every other station (one-to-all: virtual source gathers, focal spots). Empty: all pairs. Applied when the CC jobs are created, with max_distance / min_distance.</p>
 </dd></dl>
 
+<dl class="std confval" id="param-cc-output-layout">
+<dt class="sig sig-object std" id="confval-cc.output_layout">
+<span class="sig-name descname"><span class="pre">cc.output_layout</span></span><a class="headerlink" href="#confval-cc.output_layout" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">pair</span></code> · one of <code class="docutils literal notranslate"><span class="pre">pair/tile</span></code></p>
+<p>File layout of the CCFs: pair (one file per pair and day) or tile (one file per tile of stations and day: stations are hashed into tile_blocks blocks, a tile holds all the pairs between two blocks). tile is for large arrays (hundreds of stations and more): far fewer files and opens. Set it before the first CC run.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-cc-tile-blocks">
+<dt class="sig sig-object std" id="confval-cc.tile_blocks">
+<span class="sig-name descname"><span class="pre">cc.tile_blocks</span></span><a class="headerlink" href="#confval-cc.tile_blocks" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">16</span></code></p>
+<p>Number of station blocks of the tile layout (output_layout = tile): tile_blocks*(tile_blocks+1)/2 tiles, each claimed and written by one CC worker per day. About N/tile_blocks stations per block; 16 suits a few hundred stations.</p>
+<p><em>Used when output_layout = tile.</em></p>
+</dd></dl>
+
 <dl class="std confval" id="param-cc-cc-type-single-station-ac">
 <dt class="sig sig-object std" id="confval-cc.cc_type_single_station_AC">
 <span class="sig-name descname"><span class="pre">cc.cc_type_single_station_AC</span></span><a class="headerlink" href="#confval-cc.cc_type_single_station_AC" title="Link to this definition"></a></dt>
@@ -1527,7 +1542,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 11:41.
+      <span class="lastupdated">Last updated on 2026-12-10 12:20.
       </span></p>
   </div>
 

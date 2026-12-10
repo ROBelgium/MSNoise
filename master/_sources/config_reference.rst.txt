@@ -377,6 +377,24 @@ Configuration set category: ``cc``
 
    Comma-separated stations (NET.STA or NET.STA.LOC) correlated with every other station (one-to-all: virtual source gathers, focal spots). Empty: all pairs. Applied when the CC jobs are created, with max_distance / min_distance.
 
+.. _param-cc-output_layout:
+
+.. confval:: cc.output_layout
+
+   str · default ``pair`` · one of ``pair/tile``
+
+   File layout of the CCFs: pair (one file per pair and day) or tile (one file per tile of stations and day: stations are hashed into tile_blocks blocks, a tile holds all the pairs between two blocks). tile is for large arrays (hundreds of stations and more): far fewer files and opens. Set it before the first CC run.
+
+.. _param-cc-tile_blocks:
+
+.. confval:: cc.tile_blocks
+
+   int · default ``16``
+
+   Number of station blocks of the tile layout (output_layout = tile): tile_blocks*(tile_blocks+1)/2 tiles, each claimed and written by one CC worker per day. About N/tile_blocks stations per block; 16 suits a few hundred stations.
+
+   *Used when output_layout = tile.*
+
 .. _param-cc-cc_type_single_station_AC:
 
 .. confval:: cc.cc_type_single_station_AC
