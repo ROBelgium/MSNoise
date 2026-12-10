@@ -223,7 +223,7 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
 
     # Build the full desired set of (step_id, day, pair, lineage_id)
     # desired: dict keyed by (step_id, day, pair, lineage_id) ->
-    #          (lineage_to_stack, stack_step, priority)
+    #          (lineage_to_stack, stack_step, priority)  # noqa: ERA001
     desired: dict = {}
     cc_time: dict = {}   # key -> latest lastmod of the Done CC job(s) behind it
 

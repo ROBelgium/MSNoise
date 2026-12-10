@@ -1,9 +1,9 @@
 """Project checks behind ``msnoise config check`` (page: :ref:`project_checks`)."""
+import contextlib
 import datetime
 import math
 import os
 from dataclasses import dataclass, field
-import contextlib
 
 LEVELS = ("error", "warning", "info")
 
@@ -1336,10 +1336,9 @@ def _distances(session):
     out = []
     for i, a in enumerate(sts):
         for b in sts[i + 1:]:
-            try:
+            # unusable coordinates: skipped
+            with contextlib.suppress(TypeError, ValueError):
                 out.append(float(get_interstation_distance(a, b, a.coordinates)))
-            except (TypeError, ValueError):
-                pass  # unusable coordinates
     return out
 
 

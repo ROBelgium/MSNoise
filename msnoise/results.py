@@ -1292,7 +1292,7 @@ class MSNoiseResult:
         # params.yaml
         self.params.to_yaml(os.path.join(dest, "params.yaml"))
 
-        # provenance: stations + data_sources
+        # provenance: stations + data_sources  # noqa: ERA001
         data_sources_yaml, stations_yaml = _build_datasource_provenance(
             self._db, _used_station_ids(self._db)
         )

@@ -837,7 +837,7 @@ def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
     # at that sample, per unit dv/v. Its departure from t / kappa follows the
     # reference (instantaneous frequency): a misfit proportional to dv/v,
     # the same for every current trace, that the dt/t errors leave out
-    # (compute_wct_dtt, lagmap)
+    # (compute_wct_dtt, lagmap)  # noqa: ERA001
     sgn = 1.0 if np.nansum(meas * t_ref[None, :]) >= 0 else -1.0
     lagmap = np.where(np.isfinite(meas), meas / (sgn * eps0), t_ref[None, :] / kappa)
     return (cwt_ref, cfs1, scales_col, freqs, coi, invscales, dt, freqlim,

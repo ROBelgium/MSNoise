@@ -997,7 +997,7 @@ def get_config_set_details(session, set_name, set_number, format="list"):
         if c.value is None or c.value == '':
             if c.param_type == 'str':
                 attrib_dict[c.name] = ''
-            # else: skip — can't convert empty string to int/float/eval
+            # else: skip — can't convert empty string to int/float/eval  # noqa: ERA001
             continue
         itemtype = _locate_type(c.param_type)
         if itemtype is bool:

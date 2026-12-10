@@ -1,9 +1,9 @@
 """Reproducible papers registry (guide: :ref:`msnoise_papers`)."""
 from __future__ import annotations
 
+import contextlib
 from pathlib import Path
 from typing import Optional
-import contextlib
 
 # Exceptions
 
@@ -154,10 +154,9 @@ class MRP:
         # Always refresh small metadata files
         for fname in ("meta.yaml", "bundle_pointer.yaml"):
             dest = paper_cache / fname
-            try:
+            # HTTP 404 etc.: bundle_pointer.yaml is optional
+            with contextlib.suppress(OSError):
                 self._download(f"{base}/{fname}", dest)
-            except OSError:  # HTTP 404 etc.: bundle_pointer.yaml is optional
-                pass
 
         # Discover and cache project*.yaml files listed in registry
         meta_entry = next(p for p in self._papers() if p["id"] == paper_id)
@@ -165,10 +164,8 @@ class MRP:
         for pf in project_files:
             dest = paper_cache / pf
             if not dest.exists():
-                try:
+                with contextlib.suppress(OSError):   # not in the registry
                     self._download(f"{base}/{pf}", dest)
-                except OSError:  # not in the registry
-                    pass
         # Fallback: always try project.yaml
         project_yaml = paper_cache / "project.yaml"
         if not project_yaml.exists():

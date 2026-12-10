@@ -88,7 +88,7 @@ Config       = _schema.Config
 # Defines the directed adjacency of workflow categories. Plugin packages can
 # extend this via the ``msnoise.plugins.workflow_chains`` entry point group.
 # Each callable registered there must return a dict with the same schema:
-#   { category: { "next_steps": [...], "is_entry_point": bool, "is_terminal": bool } }
+#   { category: { "next_steps": [...], "is_entry_point": bool, "is_terminal": bool } }  # noqa: ERA001
 
 _BUILTIN_WORKFLOW_CHAINS = {
     # Keys: next_steps, is_entry_point, is_terminal
