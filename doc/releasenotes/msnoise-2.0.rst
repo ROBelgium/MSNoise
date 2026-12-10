@@ -857,8 +857,8 @@ Running
 - ``run-workflow`` runs ``msnoise cc rotate`` between the stacks and the dv/v
   steps when :confval:`cc.rotation_components` is set (the R/T components
   were missing, with a warning per pair, unless rotate was run by hand).
-- PSD step: a channel without instrument response fails its job with one
-  clear error (it ended Done with no PSD, after one ObsPy warning per hour).
+- PSD step: a channel without instrument response gives one warning and no
+  PSD (it gave one ObsPy warning per hour of data).
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

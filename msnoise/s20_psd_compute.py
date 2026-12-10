@@ -162,6 +162,7 @@ def main(loglevel="INFO", chunk_size=0):
 
     db = connect()
     responses = preload_instrument_responses(db, return_format="inventory")
+    _no_resp = set()     # channels warned about (no instrument response)
 
     if chunk_size > 0:
         logger.info(f"PSD chunk_size={chunk_size}: each worker claims up to {chunk_size} stations per day")
@@ -297,11 +298,13 @@ def main(loglevel="INFO", chunk_size=0):
                         location=tr.stats.location, channel=tr.stats.channel,
                         time=tr.stats.starttime)):
                     # PPSD skips every window without it (one ObsPy warning
-                    # per hour) and the job ended Done with no PSD
-                    logger.error(f"{tr.id} {job.day}: no instrument response; "
-                                 f"the PSD needs one (msnoise utils "
-                                 f"import-stationxml, or response_path)")
-                    job_failed = True
+                    # per hour); warn once per channel, no PSD (``config
+                    # check`` warns before the run)
+                    if tr.id not in _no_resp:
+                        _no_resp.add(tr.id)
+                        logger.warning(f"{tr.id}: no instrument response, no PSD "
+                                       f"(msnoise utils import-stationxml, or "
+                                       f"response_path)")
                     continue
                 # flow: PPSD of every psd_ppsd_length window (ObsPy)
                 ppsd = PPSD(
