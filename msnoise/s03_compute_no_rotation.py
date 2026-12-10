@@ -355,7 +355,7 @@ from .core.config import get_config_set_details
 from .core.workflow import (resilient_worker, get_filter_steps_for_cc_step, get_t_axis, massive_update_job, claimed_batches, finish_batch)
 from .core.signal import stack, winsorizing, ramn_seconds, get_preprocessed_stream
 from .core.io import save_daily_ccf, xr_save_ccf_all
-from .core.compute import myCorr2
+from .core.compute import myCorr2, cross_spectra, ccf_from_cross
 from .core.compute import whiten2, _whiten_taper
 from .core.compute import pcc_xcorr
 
@@ -380,7 +380,7 @@ def _rms_from_rfft(F, n):
 
 @resilient_worker
 def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
-               nfft, band, ramn_s=None, ffts=None, fkey=None):
+               nfft, band, ramn_s=None, ffts=None, fkey=None, as_cross=False):
     """Correlate the pairs of *index* in one window and filter band.
 
     ``CC``: FFT of the raw data (whitened) or of the band-passed copy, then,
@@ -392,6 +392,10 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
     :param ramn_s: RAMN half-window (s) for this band (:func:`ramn_seconds`).
     :param ffts: cache of the window's FFTs (``"raw"``; band-passed by
         *fkey*), shared by the filters and pair groups of a window.
+    :param as_cross: ``CC`` with ``cc_normalisation`` NO or POW only: return
+        ``(cross_spectra, b0)`` (:func:`cross_spectra`, rows in *index*
+        order, half-spectrum bins from *b0*) instead of the CCFs, for a
+        linear daily stack summed in the frequency domain.
     """
     low, high, p1, p2, psds = band
     after = params.cc.time_norm_after_whiten
@@ -415,6 +419,10 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
                                eqfilt=False, ramn_s=ramn_s)
             ffts *= _whiten_taper(nfft, low, high, p1, p2)[None, :]
         energy = _rms_from_rfft(ffts, nfft) if norm == "POW" else None
+        if as_cross:
+            # whitened (and band-limited again): zero outside low:high
+            b0, b1 = (low, high) if do_whiten else (0, nfft // 2 + 1)
+            return cross_spectra(ffts, energy, index, nfft, b0, b1), b0
         return myCorr2(ffts, maxlag, energy, index, nfft=nfft, normalized=norm)
     if cc_type == "PCC":
         d = data_bp.copy()
@@ -602,6 +610,8 @@ def main(loglevel="INFO", chunk_size=0):
         start_processing = time.time()
         allcorr = {}     # per-window CCFs: pws/tfpws stacks or keep_all only
         acc = {}         # linear daily stack: {ccfid: [sum, n] or None}
+        accx = {}        # same, as summed cross-spectra: {ccfid: [sum, n, b0, nfft] or None}
+        _xnorm = str(params.cc.cc_normalisation).upper() in ("NO", "POW", "FALSE", "")
         _running = (params.cc.stack_method == "linear" and not params.cc.keep_all)
         _index_cache = {}
         pairs_set = set(pairs)
@@ -828,13 +838,34 @@ def main(loglevel="INFO", chunk_size=0):
                 for index, cc_type, do_whiten in groups:
                     if not len(index):
                         continue
+                    _ramn_s = (ramn_seconds(params, filterlow)
+                               if params.cc.time_norm_after_whiten == -2 else None)
+                    # flow: ? linear CC with NO/POW normalisation (no keep_all)?
+                    if _running and cc_type == "CC" and _xnorm:
+                        # flow: Sum the cross-spectra of the day (one inverse FFT per pair at the end)
+                        cross, b0 = _correlate(_data_raw, _data_bp, index, cc_type,
+                                               do_whiten, params, dt, nfft, band,
+                                               ffts=_ffts, fkey=filter_name,
+                                               ramn_s=_ramn_s, as_cross=True)
+                        bad = np.isnan(cross).any(axis=1)
+                        for k, item in enumerate(index):
+                            ccfid = item[0].replace("_", "+") + "+" + filter_name + "+" + thisdate
+                            if bad[k]:
+                                accx.setdefault(ccfid, None)
+                                continue
+                            a = accx.get(ccfid)
+                            if a is None:
+                                accx[ccfid] = [cross[k].copy(), 1, b0, nfft]
+                            else:
+                                a[0] += cross[k]
+                                a[1] += 1
+                        del cross
+                        continue
                     # flow: Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr)
                     corr = _correlate(_data_raw, _data_bp, index, cc_type,
                                       do_whiten, params, dt, nfft, band,
                                       ffts=_ffts, fkey=filter_name,
-                                      ramn_s=ramn_seconds(params, filterlow)
-                                      if params.cc.time_norm_after_whiten == -2
-                                      else None)
+                                      ramn_s=_ramn_s)
                     for key, ccf in corr.items():
                         ccfid = key.replace("_", "+") + "+" + filter_name + "+" + thisdate
                         if _running:
@@ -877,6 +908,24 @@ def main(loglevel="INFO", chunk_size=0):
 
         # flow: ? keep_days? (linear: running means)
         if params.cc.keep_days and _running:
+            # summed cross-spectra -> CCFs, one inverse FFT per pair
+            maxlag_s = np.round(params.cc.maxlag / dt)
+            groups_x = {}
+            for ccfid, a in accx.items():
+                if a is None:
+                    continue
+                groups_x.setdefault((a[2], a[3], a[0].size), []).append(ccfid)
+            for (b0, nfft_x, _nb), ids_x in groups_x.items():
+                for c0 in range(0, len(ids_x), 1024):
+                    chunk = ids_x[c0:c0 + 1024]
+                    mean_x = np.array([accx[c][0] / accx[c][1] for c in chunk])
+                    for c in chunk:
+                        accx[c] = None
+                    ccfs = ccf_from_cross(mean_x, b0, nfft_x, maxlag_s)
+                    del mean_x
+                    for c, ccf in zip(chunk, ccfs):
+                        acc[c] = [ccf, 1]
+                    del ccfs
             for ccfid, a in acc.items():
                 if a is None:
                     logger.debug("No data to stack.")
@@ -935,5 +984,5 @@ def main(loglevel="INFO", chunk_size=0):
                      "process %.2f s)" % ((time.time() - jt),
                                           start_processing - jt,
                                           time.time() - start_processing))
-        del stream, allcorr, acc
+        del stream, allcorr, acc, accx
     _log.end(logger, 'cc')

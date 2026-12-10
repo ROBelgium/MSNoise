@@ -307,6 +307,56 @@ def whiten(data, Nfft, delta, freqmin, freqmax, plot=False, returntime=False):
         return np.real(sf.ifft(FFTRawSign, Nfft))[:len(data)]
     return FFTRawSign
 
+def cross_spectra(data, energy, index, nfft, b0, b1):
+    """Cross-spectra ``conj(X_i) X_j`` of the pairs of *index* on the half
+    spectrum bins ``b0:b1`` (outside them the spectra are zero, e.g. after
+    whitening), divided by ``energy_i energy_j`` when *energy* is given
+    (``cc_normalisation = POW``).
+
+    Linear in the window, so a day's linear stack is
+    :func:`ccf_from_cross` of their sum: one inverse FFT per pair and day
+    instead of one per window (:func:`myCorr2`, same values).
+
+    :param data: ``(n_stations, nfft // 2 + 1)`` half spectra (``rfft``).
+    :returns: ``(n_pairs, b1 - b0)`` complex array, rows in *index* order.
+    """
+    s1 = np.array([item[1] for item in index], dtype=int)
+    s2 = np.array([item[2] for item in index], dtype=int)
+    out = np.empty((len(index), b1 - b0), dtype=np.complex128)
+    for start in range(0, len(index), _MYCORR2_CHUNK):
+        end = min(start + _MYCORR2_CHUNK, len(index))
+        a, b = s1[start:end], s2[start:end]
+        np.multiply(np.conj(data[a, b0:b1]), data[b, b0:b1], out=out[start:end])
+        if energy is not None:
+            norms = energy[a] * energy[b]
+            norms = np.where(norms != 0, norms, 1.0)
+            out[start:end] /= norms[:, None]
+    return out
+
+
+def ccf_from_cross(cross, b0, nfft, maxlag):
+    """CCFs (lags ``-maxlag … +maxlag``) of cross-spectra on the half
+    spectrum bins ``b0:b0 + cross.shape[1]`` (zero elsewhere): the
+    :func:`myCorr2` scaling (inverse real FFT divided by *nfft*).
+
+    :returns: ``(n_pairs, 2 * maxlag + 1)`` float64.
+    """
+    maxlag = int(np.round(maxlag))
+    maxlag = min(maxlag, nfft - 1)
+    lag_idx = np.r_[nfft - maxlag:nfft, 0:maxlag + 1]
+    half = nfft // 2 + 1
+    out = np.empty((cross.shape[0], lag_idx.size), dtype=np.float64)
+    for start in range(0, cross.shape[0], _MYCORR2_CHUNK):
+        end = min(start + _MYCORR2_CHUNK, cross.shape[0])
+        full = np.zeros((end - start, half), dtype=np.complex128)
+        full[:, b0:b0 + cross.shape[1]] = cross[start:end]
+        raw = sf.irfft(full, n=nfft, axis=1)
+        del full
+        raw /= nfft
+        out[start:end] = raw[:, lag_idx]
+    return out
+
+
 def _whiten_taper(Nfft, low, high, porte1, porte2):
     """Spectral window of :func:`whiten2` on the ``Nfft // 2 + 1``
     non-negative frequencies: 0 below *low*, cos² up to *porte1*, 1 to

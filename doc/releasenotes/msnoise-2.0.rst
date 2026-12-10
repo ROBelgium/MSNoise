@@ -795,6 +795,11 @@ Running
   Same CCFs. Synthetic 1-day array, 20 Hz: N = 50 stations, peak memory
   2.8 → 0.8 GB; N = 100 (4 950 pairs) ran out of memory on 8 GB, now
   1.6 GB.
+- CC step, linear daily stack (no ``keep_all``, ``cc_type`` CC,
+  ``cc_normalisation`` NO or POW): the day's cross-spectra are summed (on the
+  filter band's bins when whitened) and inverted once per pair, instead of
+  one inverse FFT per pair and window. Same CCFs. Synthetic 1-day array:
+  CC CPU N = 50: 45 → 20 s; N = 100: 190 → 61 s.
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
