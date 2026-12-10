@@ -1120,6 +1120,13 @@ def get_params(session):
 
     p = MSNoiseParams()
     p._add_layer("global", global_attrib)
+    from .io import configure_compression
+    try:
+        configure_compression(global_attrib.get("netcdf_compression", "zstd"),
+                              global_attrib.get("netcdf_bitround", 0))
+    except ValueError as exc:
+        get_logger("msnoise").warning(f"{exc}; using zstd")
+        configure_compression("zstd", 0)
     return p
 
 

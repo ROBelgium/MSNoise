@@ -1466,7 +1466,7 @@ class MSNoiseResult:
                 "stations":         stations_yaml,
             })
             from .core.io import _f32_encoding
-            ds.to_netcdf(out_path, encoding=_f32_encoding(ds))
+            ds.to_netcdf(out_path, encoding=_f32_encoding(ds, portable=True))
             written.append(out_path)
 
         return written

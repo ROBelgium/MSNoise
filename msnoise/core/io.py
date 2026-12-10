@@ -45,26 +45,71 @@ logger = logging.getLogger("msnoise")
 
 # NetCDF encoding presets
 #
-# All float data variables are stored as float32 with zlib level-4 compression.
-# float32 provides ~7 significant decimal digits — far exceeding measurement
-# noise in any ambient-noise application — while reducing file size ~4–5×
-# compared to uncompressed float64.
+# Float data variables are stored as float32 (~7 significant digits, far
+# above the noise of ambient-noise data), compressed with zstd level 1 and
+# byte shuffle; float coordinates (lag axis) keep their dtype and are
+# compressed too. Measured on UnderVolc files (a 560 x 4801 moving stack):
+# zlib level 4 wrote 8.5 MB in 165 ms, zstd level 1 10.1 MB in 19 ms; a daily
+# CCF went from 64 kB (uncompressed float64 lag axis) to 34 kB.
 #
-# Times (datetime64) and string/integer coordinates use their natural dtype.
+# global.netcdf_compression: zstd (default) | zlib | none; zstd falls back to
+# zlib level 1 when the HDF5 zstd plugin is missing (netCDF4 wheels have it).
+# global.netcdf_bitround: keep that many mantissa bits (0: lossless; 16:
+# relative error < 1e-5, files ~15 % smaller than zstd alone).
+# Exports for other tools (results bundles) always use zlib (portable).
 
-_ZLIB_LEVEL = 4
-_F32_OPTS   = {"dtype": "float32", "zlib": True, "complevel": _ZLIB_LEVEL}
+_COMPRESSION = {"method": "zstd", "bitround": 0}
 
 
-def _f32_encoding(ds):
-    """Build a float32+zlib encoding dict for all float data variables in *ds*."""
+def _zstd_available():
+    try:
+        import netCDF4
+        return bool(getattr(netCDF4, "__has_zstandard_support__", False))
+    except ImportError:          # pragma: no cover - netCDF4 is required
+        return False
+
+
+def configure_compression(method="zstd", bitround=0):
+    """Set the NetCDF compression of the outputs (from the global config:
+    :func:`msnoise.core.config.get_params` calls it)."""
+    method = str(method or "zstd").lower()
+    if method not in ("zstd", "zlib", "none"):
+        raise ValueError(f"netcdf_compression must be zstd, zlib or none, not {method!r}")
+    _COMPRESSION["method"] = method
+    _COMPRESSION["bitround"] = int(bitround or 0)
+
+
+def _compression_opts(portable=False):
+    m = "zlib" if portable else _COMPRESSION["method"]
+    if m == "zstd" and not _zstd_available():
+        m = "zlib"
+    if m == "zstd":
+        return {"compression": "zstd", "complevel": 1, "shuffle": True}
+    if m == "zlib":
+        return {"zlib": True, "complevel": 1 if not portable else 4, "shuffle": True}
+    return {}
+
+
+def _f32_encoding(ds, portable=False):
+    """Encoding of *ds*: float32 + compression for the float data variables,
+    compression for the float coordinates and integer variables.
+
+    :param portable: zlib whatever the setting (files for other tools).
+    """
+    opts = _compression_opts(portable)
+    br = 0 if portable else _COMPRESSION["bitround"]
     enc = {}
-    for var in ds.data_vars:
+    for var in ds.variables:
         da = ds[var]
-        if da.dtype.kind == "f":           # float32 or float64
-            enc[var] = _F32_OPTS.copy()
-        elif da.dtype.kind in ("i", "u"):  # integers (e.g. n_pairs)
-            enc[var] = {"zlib": True, "complevel": _ZLIB_LEVEL}
+        if da.dtype.kind == "f":
+            if var in ds.data_vars:
+                enc[var] = dict(opts, dtype="float32")
+                if br and opts:
+                    enc[var].update(quantize_mode="BitRound", significant_digits=br)
+            elif da.ndim:          # lag axis, frequencies: keep the dtype
+                enc[var] = dict(opts)
+        elif da.dtype.kind in ("i", "u") and var in ds.data_vars and da.ndim:
+            enc[var] = dict(opts)
     return enc
 
 
@@ -226,7 +271,7 @@ def _xr_insert_or_update(dataset, new):
 
 
 def _xr_save_and_close(dataset, fn, encoding=None):
-    """Write *dataset* to *fn* with float32+zlib encoding by default."""
+    """Write *dataset* to *fn* with :func:`_f32_encoding` by default."""
     import time
     os.makedirs(os.path.dirname(fn), exist_ok=True)
     enc = encoding if encoding is not None else _f32_encoding(dataset)
