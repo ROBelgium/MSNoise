@@ -371,11 +371,13 @@ def _whiten_taper(Nfft, low, high, porte1, porte2):
 
 
 def band_window(Nfft, low, high, porte1, porte2):
-    """The :func:`whiten2` window on the full (two-sided) FFT of length
-    *Nfft*. Multiplying a spectrum by it limits it to the filter band again,
-    e.g. after a clip or one-bit in the time domain
-    (``cc.time_norm_after_whiten``), which spreads energy out of the band (odd
-    harmonics: a quarter of the power for one-bit)."""
+    """The :func:`whiten2` window on the full (two-sided) FFT of length *Nfft*.
+
+    Multiplying a spectrum by it limits it to the filter band again, e.g. after
+    a clip or one-bit in the time domain (``cc.time_norm_after_whiten``), which
+    spreads energy out of the band (odd harmonics: a quarter of the power for
+    one-bit).
+    """
     t = _whiten_taper(Nfft, low, high, porte1, porte2)
     full = np.zeros(Nfft)
     full[:Nfft // 2 + 1] = t
@@ -489,8 +491,9 @@ def smooth(x, window='boxcar', half_win=3):
 def mwcs(current, reference, freqmin, freqmax, df, tmin, window_length, step,
          smoothing_half_win=5, coh_smoothing=7, delay="coherent",
          effective_time=True):
-    """MWCS delays of one current trace against a reference: :func:`mwcs_windows`
-    for a single trace.
+    """MWCS delays of one current trace against a reference.
+
+    :func:`mwcs_windows` for a single trace.
 
     The traces must already be filtered to ``[freqmin, freqmax]``. Method,
     weights and errors: :mod:`msnoise.s05_compute_mwcs`.
@@ -555,7 +558,8 @@ def _taper_enbw(n, p=0.85):
 
 def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win,
                          window_samples=1000):
-    r"""Number of FFT bins sharing one error in the MWCS phase:
+    r"""Number of FFT bins sharing one error in the MWCS phase.
+
     :math:`B = \sqrt{(1.74\,p)^2 + (4h/3)^2}` (taper and Hann smoothing in
     quadrature; derivation and calibration: :doc:`/methods_errors`).
 
@@ -586,11 +590,13 @@ def mwcs_error_inflation(bcorr, n):
 
 
 def mwcs_window_overlap(window_length, step):
-    """Variance inflation of a mean over MWCS windows that overlap:
+    """Variance inflation of a mean over MWCS windows that overlap.
+
     :math:`F = \\sum_k \\rho(k\\,\\mathrm{step})`, :math:`\\rho` the overlap of
     the squared tapers (cosine taper 85 %, as :func:`mwcs_windows`) of two
-    windows *k* steps apart. 1 without overlap, about ``window/step`` with
-    a large overlap."""
+    windows *k* steps apart. 1 without overlap, about ``window/step`` with a
+    large overlap.
+    """
     if not step or step <= 0 or window_length <= 0:
         return 1.0
     n = 1000
@@ -606,9 +612,12 @@ def mwcs_window_overlap(window_length, step):
 
 
 def _band_power(a, win):
-    """Power spectrum *a* (last axis: the band bins) smoothed by *win*
-    within the band only: :math:`\\sum_j g_{k-j} a_j / \\sum_j g_{k-j}`
-    over the band bins (no smoothing: the band mean)."""
+    """Power spectrum *a* (last axis.
+
+    The band bins) smoothed by *win* within the band only: :math:`\\sum_j
+    g_{k-j} a_j / \\sum_j g_{k-j}` over the band bins (no smoothing: the band
+    mean).
+    """
     from scipy.ndimage import convolve1d
     if win is None:
         return np.broadcast_to(a.mean(axis=-1, keepdims=True), a.shape)
@@ -653,10 +662,11 @@ def mwcs_null_power_factor(wl, padd, nbins, win=None):
 
 
 def mwcs_phase_pvalue(gd, taxis, tindex, maxdtt=0.02, full=False):
-    """p-value of the MWCS phase test: the probability that a current trace
-    independent of the reference agrees as well with one dt/t in
-    ``±maxdtt`` (null distribution conditional on the reference, Rice
-    formula, no fitted constant; :doc:`/methods_tests`).
+    """p-value of the MWCS phase test.
+
+    The probability that a current trace independent of the reference agrees as
+    well with one dt/t in ``±maxdtt`` (null distribution conditional on the
+    reference, Rice formula, no fitted constant; :doc:`/methods_tests`).
 
     :param gd: dict of :func:`mwcs_windows` (``return_gamma=True``).
     :param tindex: windows of the lag window.
@@ -749,8 +759,9 @@ def mwcs_phase_pvalue(gd, taxis, tindex, maxdtt=0.02, full=False):
 def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
                  window_length, step, smoothing_half_win=5, coh_smoothing=7,
                  delay="coherent", effective_time=True, return_gamma=False):
-    """MWCS of many current traces at once: the kernel of the ``mwcs`` step
-    (method: :mod:`msnoise.s05_compute_mwcs`).
+    """MWCS of many current traces at once.
+
+    The kernel of the ``mwcs`` step (method: :mod:`msnoise.s05_compute_mwcs`).
 
     :param current: ``(n_times, n)`` or ``(n,)`` current CCFs.
     :param reference: ``(n,)``, or ``(n_times, n)`` (rolling reference).
@@ -975,9 +986,11 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
 
 
 def _nanmedian_rows(a):
-    """Median of the finite values of each row of the 2-D *a* (NaN for a
-    row without any). Same result as ``np.nanmedian(a, axis=1)``, several
-    times faster for the short rows of the dt/t fits."""
+    """Median of the finite values of each row of the 2-D *a* (NaN for a row without any).
+
+    Same result as ``np.nanmedian(a, axis=1)``, several times faster for the
+    short rows of the dt/t fits.
+    """
     ok = np.isfinite(a)
     n = ok.sum(1)
     srt = np.sort(np.where(ok, a, np.inf), axis=1)
@@ -1081,8 +1094,11 @@ def _dtt_fit0(w2, t, y, n_valid):
 
 
 def _dtt_fit1(w2, t, y, n_valid):
-    """Weighted line with intercept: ``(m, em, a, ea, chi2)`` per row. A fit
-    through 2 points is exact (no error): NaN."""
+    """Weighted line with intercept.
+
+    ``(m, em, a, ea, chi2)`` per row. A fit through 2 points is exact (no
+    error): NaN.
+    """
     Sw2 = w2.sum(axis=1)
     Sw2t = (w2 * t[None, :]).sum(axis=1)
     Sw2t2 = (w2 * t[None, :] ** 2).sum(axis=1)
@@ -1105,10 +1121,12 @@ def _dtt_fit1(w2, t, y, n_valid):
 
 
 def lag_sides(sides, station1, station2, components):
-    """Lag sides of the dv/v window for a pair: ``both`` becomes ``right``
-    for an autocorrelation (same station, same component, e.g. ``ZZ``),
-    whose two sides are the same samples. Measured on both, the
-    measurement was the same but its error √2 too small."""
+    """Lag sides of the dv/v window for a pair.
+
+    ``both`` becomes ``right`` for an autocorrelation (same station, same
+    component, e.g. ``ZZ``), whose two sides are the same samples. Measured on
+    both, the measurement was the same but its error √2 too small.
+    """
     sides = str(sides or "both").lower()
     if (sides == "both" and station1 == station2 and len(components) >= 2
             and components[0] == components[-1]):
@@ -1119,8 +1137,10 @@ def lag_sides(sides, station1, station2, components):
 def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
                  mincoh=0.65, maxerr=0.1, maxdtt=0.1, fit="huber", huber_iter=10,
                  gamma=None, pmax=0.05):
-    """dt/t of each row from MWCS delays: the kernel of the ``mwcs_dtt`` step
-    (method: :mod:`msnoise.s06_compute_mwcs_dtt`).
+    """dt/t of each row from MWCS delays.
+
+    The kernel of the ``mwcs_dtt`` step (method:
+    :mod:`msnoise.s06_compute_mwcs_dtt`).
 
     Keeps the windows inside the lag window (*start*, *width*, *sides*)
     that pass *mincoh*, *maxerr* and *maxdtt*, then fits dt against t
@@ -1247,9 +1267,10 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
 
 def coda_lag_start(mode, minlag, v=None, dist=0.0, single=False,
                    ac_minlag=None) -> float:
-    """Start of the lag window (s), for MWCS, stretching and WCT: *ac_minlag*
-    for single-station pairs (when given), else *minlag* (``static``) or
-    ``dist / v + minlag`` (``dynamic``; static without *v*).
+    """Start of the lag window (s), for MWCS, stretching and WCT.
+
+    *ac_minlag* for single-station pairs (when given), else *minlag*
+    (``static``) or ``dist / v + minlag`` (``dynamic``; static without *v*).
     """
     if single and ac_minlag is not None:
         return float(ac_minlag)
@@ -1287,8 +1308,7 @@ def _wct_nt(params, default=0.25):
 def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: float = 0.0,
                           autocorrelation: bool = False,
                           kappa=None, lagmap=None, single_station=None):
-    """dt/t, error and coherence of one WCT time step, shared by the fused s08
-    path and s09.
+    """dt/t, error and coherence of one WCT time step, shared by the fused s08 path and s09.
 
     :param WXamp, Wcoh, WXdt: ``(freqs, taxis)`` amplitude, coherence, delay.
     :param dtt_params: params with the ``wavelet_dtt`` layer.

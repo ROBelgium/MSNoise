@@ -49,7 +49,7 @@ logger = logging.getLogger(__name__)
 
 
 def validate_stack_data(dataset, stack_type="reference"):
-    """Validates stack data before processing
+    """Validates stack data before processing.
 
     Parameters:
         dataset: xarray Dataset to validate
@@ -96,10 +96,11 @@ def nextpow2(x):
 
 
 def whiten_ccf(data, taxis, fs, freqmin, freqmax, smooth=0.1, mute=None):
-    """Whiten CCFs (rows) before a dv/v measurement: divide by the amplitude
-    spectrum smoothed over ``smooth * (freqmax - freqmin)`` Hz, band-limit
-    with cosine edges of the same width. Zero phase: delays and dilations
-    are kept (:ref:`whitening_dvv`).
+    """Whiten CCFs (rows) before a dv/v measurement.
+
+    Divide by the amplitude spectrum smoothed over ``smooth * (freqmax -
+    freqmin)`` Hz, band-limit with cosine edges of the same width. Zero phase:
+    delays and dilations are kept (:ref:`whitening_dvv`).
 
     :param taxis: lags (s), zero in the middle.
     :param fs: sampling rate (Hz).
@@ -140,10 +141,13 @@ def whiten_ccf(data, taxis, fs, freqmin, freqmax, smooth=0.1, mute=None):
 
 
 def linear_trend(x):
-    """Least-squares line of *x* in closed form: ``(slope, offset, k)`` with
-    ``k = arange(n) - (n - 1) / 2`` (centred sample index) and the line
-    ``slope * k + offset``. O(n), one index array (``scipy.signal.detrend``
-    and ``np.polyfit`` solve a least-squares system: 0.1-0.25 s per day)."""
+    """Least-squares line of *x* in closed form.
+
+    ``(slope, offset, k)`` with ``k = arange(n) - (n - 1) / 2`` (centred sample
+    index) and the line ``slope * k + offset``. O(n), one index array
+    (``scipy.signal.detrend`` and ``np.polyfit`` solve a least-squares system:
+    0.1-0.25 s per day).
+    """
     n = x.size
     k = np.arange(n, dtype=float)
     k -= (n - 1) / 2.0
@@ -164,12 +168,12 @@ def detrend_linear(data):
 
 
 def welch_psd_linear(x, NFFT, Fs, window, noverlap):
-    """One-sided Welch PSD with a linear detrend of each segment, scaled by
-    frequency: ``matplotlib.mlab.psd(x, NFFT, Fs, detrend_linear, window,
-    noverlap, sides="onesided", scale_by_freq=True)`` (what ObsPy's PPSD
-    calls), with all the segments at once (closed-form detrend, one rfft)
-    instead of a detrend per segment and a full complex FFT. Same values
-    to rounding.
+    """One-sided Welch PSD with a linear detrend of each segment, scaled by frequency.
+
+    ``matplotlib.mlab.psd(x, NFFT, Fs, detrend_linear, window, noverlap,
+    sides="onesided", scale_by_freq=True)`` (what ObsPy's PPSD calls), with all
+    the segments at once (closed-form detrend, one rfft) instead of a detrend
+    per segment and a full complex FFT. Same values to rounding.
 
     :returns: ``(Pxx, freqs)``.
     """
@@ -310,9 +314,12 @@ def getGaps(stream, min_gap=None, max_gap=None):
 
 
 def ramn_seconds(params, fmin):
-    """Half-length (s) of the RAMN window: ``cc.ramn_window``, or with 0
-    (auto) a quarter of the longest period of the band, ``1 / (4 fmin)``
-    (a full window of half that period, :footcite:t:`Bensen2007`)."""
+    """Half-length (s) of the RAMN window.
+
+    ``cc.ramn_window``, or with 0 (auto) a quarter of the longest period of the
+    band, ``1 / (4 fmin)`` (a full window of half that period,
+    :footcite:t:`Bensen2007`).
+    """
     w = float(params.cc.ramn_window or 0)
     if w > 0:
         return w
@@ -322,13 +329,14 @@ def ramn_seconds(params, fmin):
 
 
 def _ramn(trace, params, eqfilt=True, half_s=None):
-    """Running absolute mean normalisation (:footcite:t:`Bensen2007`):
-    divide by the running mean of ``|trace|`` over *half_s* s on each side
-    (default ``cc.ramn_window``; see :func:`ramn_seconds`).
-    With ``cc.ramn_eqfilt = "fmin,fmax"`` (and *eqfilt*: the broadband
-    stage) the mean is taken on a zero-phase band-passed copy (earthquake
-    band) and applied to the raw trace.
-    Shrunk windows at the edges; near-zero means are left as they are.
+    """Running absolute mean normalisation (:footcite:t:`Bensen2007`).
+
+    Divide by the running mean of ``|trace|`` over *half_s* s on each side
+    (default ``cc.ramn_window``; see :func:`ramn_seconds`). With
+    ``cc.ramn_eqfilt = "fmin,fmax"`` (and *eqfilt*: the broadband stage) the
+    mean is taken on a zero-phase band-passed copy (earthquake band) and
+    applied to the raw trace. Shrunk windows at the edges; near-zero means are
+    left as they are.
     """
     import scipy.signal
     fs = float(params.cc.cc_sampling_rate)
@@ -380,9 +388,11 @@ def _ramn(trace, params, eqfilt=True, half_s=None):
 
 
 def day_windows(stream, day, corr_duration, overlap, dt):
-    """Windows of the CC step: ``corr_duration`` s (exactly
-    ``corr_duration / dt`` samples), every ``corr_duration · (1 - overlap)``
-    s from 00:00 of *day*, the last one ending before the next midnight.
+    """Windows of the CC step.
+
+    ``corr_duration`` s (exactly ``corr_duration / dt`` samples), every
+    ``corr_duration · (1 - overlap)`` s from 00:00 of *day*, the last one
+    ending before the next midnight.
 
     :meth:`obspy.core.stream.Stream.slide` starts at the first sample: a day
     whose data start at 03:17 (or at 00:00:00.05) had every window and
@@ -731,9 +741,10 @@ def get_wavelet_type(wavelet_type):
 
 
 def wct_frequencies(freqmin, freqmax, vpo=8):
-    """WCT frequency grid: *vpo* frequencies per octave, log-spaced from
-    *freqmax* down to *freqmin* (both included), as MATLAB ``wcoherence`` and
-    :footcite:t:`Mao2020`.
+    """WCT frequency grid.
+
+    *vpo* frequencies per octave, log-spaced from *freqmax* down to *freqmin*
+    (both included), as MATLAB ``wcoherence`` and :footcite:t:`Mao2020`.
 
     The grid only samples a continuous transform: the number of independent
     frequencies of a band is set by the wavelet and the scale smoothing
@@ -892,9 +903,10 @@ def apply_wct(ref_wct_data, trace_current):
 def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
         freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.), return_kappa=False,
         return_lagmap=False):
-    """Wavelet coherence transform of two traces (:footcite:t:`Grinsted2004`;
-    delays: :footcite:t:`Mao2020`): :func:`prepare_ref_wct` +
-    :func:`apply_wct` (call those in loops over a fixed reference).
+    """Wavelet coherence transform of two traces (:footcite:t:`Grinsted2004`; delays.
+
+    :footcite:t:`Mao2020`): :func:`prepare_ref_wct` + :func:`apply_wct` (call
+    those in loops over a fixed reference).
 
     :param ns: scale smoothing (octaves).
     :param nt: time smoothing (Gaussian sd ``sqrt(2·nt)`` × scale).
@@ -1006,10 +1018,12 @@ def _wct_null_rho(freqs, ns_rows, nt, fs, f1, f2):
 
 
 def _wct_phase_pvalue(fits, maxdtt, freqs, ns=0.6, nt=0.25, fs=1.0):
-    """p-value of the WCT phase test of one time step: the probability that a
-    current trace independent of the reference agrees as well with one
-    dt/t in ``±maxdtt``. Score projected on the coherency, null from
-    :func:`_wct_null_rho`, Rice formula, no fitted constant (:doc:`/methods_tests`).
+    """p-value of the WCT phase test of one time step.
+
+    The probability that a current trace independent of the reference agrees as
+    well with one dt/t in ``±maxdtt``. Score projected on the coherency, null
+    from :func:`_wct_null_rho`, Rice formula, no fitted constant
+    (:doc:`/methods_tests`).
 
     :param fits: ``(t, delay, coh, row, idx)`` per frequency fitted.
     """
@@ -1118,9 +1132,11 @@ def wct_independent_frequencies(fmin, fmax, ns=0.0):
 
 
 def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10, u=None):
-    """Slope through the origin of *y* against *t*, weights *w* (1/σ):
-    least squares or Huber IRLS; returns ``(slope, standard error)``.
-    *u*: lags of the error residuals :math:`y - m u` (default *t*)."""
+    """Slope through the origin of *y* against *t*, weights *w* (1/σ).
+
+    Least squares or Huber IRLS; returns ``(slope, standard error)``. *u*: lags
+    of the error residuals :math:`y - m u` (default *t*).
+    """
     from .compute import _huber_factor, _huber_se
     w2 = (w ** 2)[None, :]
     tt, yy = t, y[None, :]
@@ -1167,12 +1183,13 @@ def _wct_fit_slope(t, y, w, fit="huber", huber_iter=10, u=None):
 
 def _wct_fit_phasor(t, y, w, f, maxdtt=0.02, m_start=0.0, infl=1.0, z_jump=1.0,
                     coh=None, newton_iter=8, u=None):
-    r"""Slope of the delays *y* against *t* at frequency *f* on the phase
-    circle: maximum of :math:`\sum w^2 \cos 2\pi f (y - m t)` over
-    ``|m| <= maxdtt`` (:ref:`methods_phasor`). The global maximum replaces
-    the one nearest *m_start* only if higher by *z_jump* noise sd. NaN at the
-    search edge or when the residual phases agree worse than *coh* says (an
-    alias). *u*: lags of the error residuals (default *t*).
+    r"""Slope of the delays *y* against *t* at frequency *f* on the phase circle.
+
+    Maximum of :math:`\sum w^2 \cos 2\pi f (y - m t)` over ``|m| <= maxdtt``
+    (:ref:`methods_phasor`). The global maximum replaces the one nearest
+    *m_start* only if higher by *z_jump* noise sd. NaN at the search edge or
+    when the residual phases agree worse than *coh* says (an alias). *u*: lags
+    of the error residuals (default *t*).
 
     :returns: ``(slope, sandwich standard error)``.
     """
@@ -1245,8 +1262,9 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
                     mincoh=0.5, maxdtt=0.02, min_nonzero=0.25, freqmin=0.1,
                     freqmax=2.0, sides="both", nt=0.25, fit="phasor", width=0.0,
                     kappa=None, lagmap=None, pmax=0.05, ns=0.6):
-    """dt/t and error per frequency from one WCT time step (:footcite:t:`Mao2020`):
-    fit of the delays against lag, with the phase-consistency test. Method,
+    """dt/t and error per frequency from one WCT time step (:footcite:t:`Mao2020`).
+
+    Fit of the delays against lag, with the phase-consistency test. Method,
     weights, errors and tests: :mod:`msnoise.s09_compute_wct_dtt`,
     :ref:`methods_phasor`, :doc:`/methods_errors`, :doc:`/methods_tests`.
 
@@ -1525,8 +1543,10 @@ def preload_instrument_responses(session, return_format="dataframe"):
 
 
 def save_preprocessed_streams(stream, output_dir, step_name, goal_day):
-    """Write one file per station: ``<output_dir>/<step_name>/_output/<goal_day>/<NET.STA.LOC>.mseed``
-    (no shared file between workers). Returns the paths.
+    """Write one file per station.
+
+    ``<output_dir>/<step_name>/_output/<goal_day>/<NET.STA.LOC>.mseed`` (no
+    shared file between workers). Returns the paths.
     """
     from obspy import Stream as _Stream
     day_dir = os.path.join(output_dir, step_name, "_output", goal_day)
@@ -1571,8 +1591,9 @@ def get_preprocessed_stream(output_dir, step_name, goal_day, stations):
 # PSD computation helpers
 
 def ppsd_max_period(ppsd_length, sampling_rate, smoothing_octaves):
-    r"""Longest period at which ObsPy's PPSD smoothing interval holds an FFT
-    bin: :math:`(2^{w/2} - 2^{-w/2})\,T_{seg}` (*w* = smoothing octaves,
+    r"""Longest period at which ObsPy's PPSD smoothing interval holds an FFT bin.
+
+    :math:`(2^{w/2} - 2^{-w/2})\,T_{seg}` (*w* = smoothing octaves,
     :math:`T_{seg}` the segment length); beyond it the PSD is NaN. Defaults
     (3600 s, 1/8 octave): ~70 s at 20 Hz.
     """
@@ -1667,9 +1688,10 @@ def psd_df_rms(d, freqs, output="VEL"):
 
 
 def _morlet_wavelet(M, s, w=5.0):
-    """L2-normalised complex Morlet for :func:`tfpws_stack`: abscissa in
-    samples, centre frequency ``w / (2*pi*s)`` cycles per sample, Gaussian
-    sd *s* samples. *M* samples (odd).
+    """L2-normalised complex Morlet for :func:`tfpws_stack`.
+
+    Abscissa in samples, centre frequency ``w / (2*pi*s)`` cycles per sample,
+    Gaussian sd *s* samples. *M* samples (odd).
     """
     x = np.arange(M) - (M - 1) / 2.0        # sample offsets from the centre
     wav = np.exp(1j * w * x / s) * np.exp(-0.5 * (x / s) ** 2)
@@ -1712,9 +1734,10 @@ def tfpws_stack(data, fs, freqmin, freqmax, power=2, nscales=20):
 def stack(data, stack_method="linear", pws_timegate=10.0, pws_power=2,
           goal_sampling_rate=20.0, freqmin=1.0, freqmax=10.0,
           tfpws_nscales=20):
-    """Stack CCFs (rows of *data*): ``linear``, ``pws`` or ``tfpws``
-    (:footcite:t:`Schimmel1997`, :footcite:t:`Schimmel2007`; method:
-    :ref:`stacking_methods`).
+    """Stack CCFs (rows of *data*).
+
+    ``linear``, ``pws`` or ``tfpws`` (:footcite:t:`Schimmel1997`,
+    :footcite:t:`Schimmel2007`; method: :ref:`stacking_methods`).
 
     :param pws_timegate: smoothing of the PWS coherence (s), ``pws`` only.
     :param pws_power: exponent of the coherence weight (``pws``, ``tfpws``).
@@ -2003,8 +2026,10 @@ def rolling_stack(arr: "np.ndarray", window: int,
                   min_periods: int = 1,
                   rows=None,
                   **stack_kwargs) -> "np.ndarray":
-    """Rolling stack over axis 0 (time): ``linear`` by a NaN-aware running
-    mean, ``pws``/``tfpws`` window by window (:func:`stack`).
+    """Rolling stack over axis 0 (time).
+
+    ``linear`` by a NaN-aware running mean, ``pws``/``tfpws`` window by window
+    (:func:`stack`).
 
     :param window: rows per stack.
     :param min_periods: fewer valid rows give NaN.

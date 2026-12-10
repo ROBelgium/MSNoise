@@ -216,9 +216,11 @@ def _mount(path):
 
 
 def disk_status(path):
-    """Free space and file system of the device holding *path* (its first
-    existing parent): dict ``path``, ``free``, ``total``, ``used_by``
-    (bytes already under *path*), ``mount``, ``fstype``, ``network``."""
+    """Free space and file system of the device holding *path* (its first existing parent).
+
+    Dict ``path``, ``free``, ``total``, ``used_by`` (bytes already under
+    *path*), ``mount``, ``fstype``, ``network``.
+    """
     q = os.path.abspath(path)
     while not os.path.exists(q) and os.path.dirname(q) != q:
         q = os.path.dirname(q)
@@ -253,8 +255,11 @@ def human(n):
 
 
 def remaining(session, est):
-    """Bytes still to write: each step's estimate times its share of jobs not
-    Done (all of it for a step without jobs yet)."""
+    """Bytes still to write.
+
+    Each step's estimate times its share of jobs not Done (all of it for a step
+    without jobs yet).
+    """
     from .workflow import get_workflow_job_counts
     counts = get_workflow_job_counts(session, by_step=True) or {}
     left = 0.0

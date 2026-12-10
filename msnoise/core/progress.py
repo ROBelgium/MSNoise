@@ -188,9 +188,11 @@ MODULE_CATEGORY = {
 
 
 def wanted(ctx_obj=None, stream=None):
-    """True when a progress view should replace the log lines on screen:
-    the output is a terminal, ``-v`` is not set, and neither
-    ``--no-progress`` nor ``MSNOISE_PROGRESS=0`` asked otherwise."""
+    """True when a progress view should replace the log lines on screen.
+
+    The output is a terminal, ``-v`` is not set, and neither ``--no-progress``
+    nor ``MSNOISE_PROGRESS=0`` asked otherwise.
+    """
     import os
     import sys
     stream = stream or sys.stdout

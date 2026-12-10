@@ -88,7 +88,7 @@ def _build_tables(prefix=None):
         
         def __init__(self, name=None, value=None, category='global', set_number=None, 
                      param_type='str', description=None, **kwargs):
-            """Initialize configuration parameter"""
+            """Initialize configuration parameter."""
             self.name = name
             self.value = str(value) if value is not None else ""
             self.category = category
@@ -133,8 +133,10 @@ def _build_tables(prefix=None):
 
 
     class Job(PrefixerBase):
-        """One unit of work: a step (``step_id``; ``jobtype`` = its step name) for a
-        ``day`` (``YYYY-MM-DD``), a ``pair`` (``NET.STA.LOC:NET.STA.LOC``, or a
+        """One unit of work.
+
+        A step (``step_id``; ``jobtype`` = its step name) for a ``day``
+        (``YYYY-MM-DD``), a ``pair`` (``NET.STA.LOC:NET.STA.LOC``, or a
         station) and a lineage (``lineage_id``).
 
         ``flag``: ``T`` (to do), ``I`` (in progress), ``D`` (done), ``F`` (failed);
@@ -207,7 +209,7 @@ def _build_tables(prefix=None):
 
         def __init__(self, day=None, pair=None, flag=None,
                      step_id=None, jobtype=None, priority=0, lastmod=None, **kwargs):
-            """Initialize job with workflow support"""
+            """Initialize job with workflow support."""
             self.day = day
             self.pair = pair
             self.flag = flag
@@ -229,21 +231,21 @@ def _build_tables(prefix=None):
 
         @property
         def config_category(self):
-            """Get the config category for this job"""
+            """Get the config category for this job."""
             if self.workflow_step:
                 return self.workflow_step.category
             return None
 
         @property
         def config_set_number(self):
-            """Get the config set number for this job"""
+            """Get the config set number for this job."""
             if self.workflow_step:
                 return self.workflow_step.set_number
             return None
 
         @property
         def step_name(self):
-            """Get the step name for this job"""
+            """Get the step name for this job."""
             if self.workflow_step:
                 return self.workflow_step.step_name
             return None
@@ -257,8 +259,10 @@ def _build_tables(prefix=None):
 
 
     class DataSource(PrefixerBase):
-        """Where raw waveforms come from: ``uri`` is a local path (or
-        ``sds:///path``), ``fdsn://http://...`` or ``eida://http://...``.
+        """Where raw waveforms come from.
+
+        ``uri`` is a local path (or ``sds:///path``), ``fdsn://http://...`` or
+        ``eida://http://...``.
 
         ``data_structure``: SDS sub-path format of a local source (ignored for
         FDSN/EIDA); ``auth_env``: prefix of the credential variables
@@ -334,7 +338,7 @@ def _build_tables(prefix=None):
 
         def __init__(self, net=None, sta=None, X=None, Y=None, altitude=None,
                      coordinates=None, used=True, data_source_id=None, **kwargs):
-            """Initialize station"""
+            """Initialize station."""
             self.net = net
             self.sta = sta
             self.X = X
@@ -351,13 +355,13 @@ def _build_tables(prefix=None):
             return f"Station({self.net}.{self.sta})"
 
         def locs(self):
-            """Get list of location codes"""
+            """Get list of location codes."""
             if self.used_location_codes is None:
                 return []
             return sorted(self.used_location_codes.split(","))
 
         def chans(self):
-            """Get list of channel names"""
+            """Get list of channel names."""
             if self.used_channel_names is None:
                 return []
             return sorted(self.used_channel_names.split(","))
@@ -399,7 +403,7 @@ def _build_tables(prefix=None):
         def __init__(self, net=None, sta=None, loc=None, chan=None, path=None, file=None,
                      starttime=None, endtime=None, data_duration=None, gaps_duration=None,
                      samplerate=None, flag=None, data_source_id=None, **kwargs):
-            """Initialize data availability record"""
+            """Initialize data availability record."""
             self.net = net
             self.sta = sta
             self.loc = loc
@@ -421,7 +425,7 @@ def _build_tables(prefix=None):
 
 
     class WorkflowStep(Base):
-        """Simple workflow step container - just wraps a config category+set_number"""
+        """Simple workflow step container - just wraps a config category+set_number."""
         __tablename__ = f"{tp}workflow_steps"
 
         # Primary key
@@ -451,7 +455,7 @@ def _build_tables(prefix=None):
 
 
     class WorkflowLink(Base):
-        """Links between workflow steps - supports all relationship types"""
+        """Links between workflow steps - supports all relationship types."""
         __tablename__ = f"{tp}workflow_links"
 
         # Primary key

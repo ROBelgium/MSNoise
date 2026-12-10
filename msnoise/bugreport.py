@@ -32,10 +32,13 @@ def _requirements():
 
 
 def main(system=False, modules=False, env=False, all=False, show=True):
-    """Text report for bug reports: system, Python packages (MSNoise's
-    requirements, extras, a few optional ones), environment variables (values
-    of variables whose name contains PASS, TOKEN, SECRET or KEY are hidden).
-    Printed when ``show``, else returned as a list of lines."""
+    """Text report for bug reports.
+
+    System, Python packages (MSNoise's requirements, extras, a few optional
+    ones), environment variables (values of variables whose name contains PASS,
+    TOKEN, SECRET or KEY are hidden). Printed when ``show``, else returned as a
+    list of lines.
+    """
     out = ["************* Computer Report *************", ""]
     if system or all:
         out += ["----------------+SYSTEM+-------------------",

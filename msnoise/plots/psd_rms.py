@@ -86,9 +86,10 @@ _WRAPPER = textwrap.TextWrapper(width=15, break_long_words=False)
 
 @dataclass
 class DayNightWindow:
-    """Local daytime hours (*day_start*–*day_end*, decimal hours, may wrap
-    midnight: 22–6) and the colours and alphas of the day/night shading
-    used by every plot. ``DayNightWindow(0, 24)``: no shading.
+    """Local daytime hours (*day_start*–*day_end*, decimal hours, may wrap midnight.
+
+    22–6) and the colours and alphas of the day/night shading used by every
+    plot. ``DayNightWindow(0, 24)``: no shading.
     """
 
     day_start: float = 7.0
@@ -246,9 +247,10 @@ def pivot_for_hourmap(
     data: pd.DataFrame,
     columns: str = "angles",
 ) -> pd.DataFrame:
-    """(days × time of day) matrix from a one-column RMS DataFrame: rows are
-    days since the first sample, columns hours (``"hours"``) or angles in
-    radians (``"angles"``, polar plots).
+    """(days × time of day) matrix from a one-column RMS DataFrame.
+
+    Rows are days since the first sample, columns hours (``"hours"``) or angles
+    in radians (``"angles"``, polar plots).
     """
     band = data.columns[0]
     df = data[[band]].copy()
@@ -265,9 +267,7 @@ def stack_wday_time(
     df: pd.DataFrame,
     scale: float = 1.0,
 ) -> pd.DataFrame:
-    """Median of the first column per (hour of day × weekday, Monday first),
-    times *scale*.
-    """
+    """Median of the first column per (hour of day × weekday, Monday first), times *scale*."""
     tmp = df.iloc[:, :1].copy()
     tmp.columns = ["rms"]
     tmp["wday"] = [t.day_name() for t in tmp.index]

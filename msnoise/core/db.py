@@ -52,7 +52,7 @@ def get_logger(name, loglevel=None, with_pid=False):
 
 
 def get_engine(inifile=None):
-    """Returns the a SQLAlchemy Engine
+    """Returns the a SQLAlchemy Engine.
 
     :param inifile: The path to the db.ini file to use. Defaults to os.cwd() +
         db.ini

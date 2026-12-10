@@ -28,8 +28,7 @@ import contextlib
 
 
 def project_db():
-    """Database session of the project, closed when the command ends (also
-    on an error)."""
+    """Database session of the project, closed when the command ends (also on an error)."""
     from contextlib import closing
     return click.get_current_context().with_resource(closing(connect()))
 
@@ -159,9 +158,7 @@ def parse_extra_args(ctx, param, extra_args):
 
 
 def validate_verbosity(ctx, param, value):
-    """Validate the --quiet and --verbose options to have it conflict with one
-    another.
-    """
+    """Validate the --quiet and --verbose options to have it conflict with one another."""
     if param.name == 'quiet':
         excluded = 'verbose'
     elif param.name == 'verbose':
@@ -776,7 +773,7 @@ def station_remove(patterns, force):
 
 @cli.group(cls=OrderedGroup)
 def db():
-    """Commands to interact with the database"""
+    """Commands to interact with the database."""
 
 
 @db.command(name="init")
@@ -920,8 +917,10 @@ def _create_default_workflow():
 @db.command(name="update-loc-chan")
 @click.pass_context
 def db_da_stations_update_loc_chan(ctx):
-    """Fill station location & channel codes from the data availability
-    table. Warning: rewrites automatically, no confirmation."""
+    """Fill station location & channel codes from the data availability table.
+
+    Warning: rewrites automatically, no confirmation.
+    """
     from msnoise.core.stations import get_stations
     session = project_db()
     stations = get_stations(session)
@@ -1292,8 +1291,10 @@ def _set_values(db, category, set_number):
 @click.argument('name')
 @click.pass_context
 def config_explain(ctx, name):
-    """Explain a parameter: what it does, unit, default, value in every set,
-    and the current problems that involve it.
+    """Explain a parameter.
+
+    What it does, unit, default, value in every set, and the current problems
+    that involve it.
 
     NAME is a parameter name (maxlag) or category.name (mwcs.freqmin).
     """
@@ -1952,7 +1953,7 @@ def create_all_sets(force, dry_run):
 @config.command()
 @click.pass_context
 def list_workflow_steps(ctx):
-    """List all workflow steps"""
+    """List all workflow steps."""
     from ..core.workflow import get_workflow_steps
 
     session = project_db()
@@ -1974,7 +1975,7 @@ def list_workflow_steps(ctx):
 @config.command()
 @click.pass_context
 def show_workflow_graph(ctx):
-    """Show the workflow graph (steps, links, scopes)"""
+    """Show the workflow graph (steps, links, scopes)."""
     from ..core.workflow import get_workflow_graph
 
     session = project_db()
@@ -2216,7 +2217,7 @@ def scan_archive(ctx, init, crondays, path, recursively):
 
 @cli.group(name="plot", cls=SuggestGroup)
 def plot():
-    """Commands to trigger plots (data availability, station map)"""
+    """Commands to trigger plots (data availability, station map)."""
 
 
 # Shared plot options — reused across all plot commands
@@ -2240,7 +2241,7 @@ dvvid_option   = click.option('-D', '--dvvid', default=1,
 @outfile_option
 @click.pass_context
 def plot_data_availability(ctx, chan, show, outfile):
-    """Plot the data availability vs time"""
+    """Plot the data availability vs time."""
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.data_availability import main
     main(chan, show, outfile, loglevel=loglevel)
@@ -2252,7 +2253,7 @@ def plot_data_availability(ctx, chan, show, outfile):
 @outfile_option
 @click.pass_context
 def plot_station_map(ctx, show, outfile):
-    """Plot the station map"""
+    """Plot the station map."""
     from ..plots.station_map import main
     try:
         main(show, outfile)
@@ -2319,7 +2320,7 @@ def new_jobs(init, nocc, after="", force=False):
 
 @cli.group(cls=OrderedGroup)
 def cc():
-    """Commands for the "Cross-Correlations" Workflow"""
+    """Commands for the "Cross-Correlations" Workflow."""
 
 
 @cc.command()
@@ -2395,7 +2396,7 @@ def cc_stack_refstack(ctx):
 
 @cc.group(name="plot", cls=SuggestGroup)
 def cc_plot():
-    """Commands to trigger different plots"""
+    """Commands to trigger different plots."""
 
 # Define reusable option groups as decorator lists
 def common_options(*decorators):
@@ -2508,7 +2509,7 @@ dtt_lineage_options = common_options(
 @click.pass_context
 def cc_plot_distance(ctx, filterid, comp, ampli, show, outfile, refilter,
                      virtual_source, extra_args):
-    """Plot the REFs of all pairs vs distance"""
+    """Plot the REFs of all pairs vs distance."""
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.distance import main
     main(filterid, comp, ampli, show, outfile, refilter, virtual_source,
@@ -2605,7 +2606,7 @@ def cc_plot_spectime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, sta
 
 @cc.group(cls=OrderedGroup)
 def dtt():
-    """Commands for the "Delay Time / dt/t" Workflow"""
+    """Commands for the "Delay Time / dt/t" Workflow."""
 
 
 @dtt.command(name='compute-mwcs')
@@ -2678,7 +2679,7 @@ def dtt_compute_wct_dtt(ctx):
 
 @dtt.group(name="plot", cls=SuggestGroup)
 def dtt_plot():
-    """Commands to trigger different plots"""
+    """Commands to trigger different plots."""
 
 
 @dtt.group(name="dvv", cls=SuggestGroup)
@@ -2815,8 +2816,10 @@ def dtt_dvv_plot_wct(ctx, filterid, refstackid, comp, mov_stack, wctid, wctdttid
 def dtt_plot_mwcs(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid,
                   stackid_item, refstackid, mwcsid, dttid, comp, show, outfile):
     """Plot the MWCS dt and coherence images for a station pair.
-    STA1 and STA2 must be provided as NET.STA.LOC.
-    Lineage: -p preprocess, -cc cc, -f filter, -m stack, -mi stack_item, -w mwcs."""
+
+    STA1 and STA2 must be provided as NET.STA.LOC. Lineage: -p preprocess, -cc
+    cc, -f filter, -m stack, -mi stack_item, -w mwcs.
+    """
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.mwcs import main
     main(sta1, sta2,
@@ -2838,8 +2841,10 @@ def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
                  stackid, stackid_item, refstackid, mwcsid, dttid, comp, show,
                  outfile):
     """Plot dt against t (scatter + regression) for a single day.
-    STA1, STA2: NET.STA.LOC. DAY: YYYY-MM-DD.
-    Lineage: -p preprocess, -cc cc, -f filter, -m stack, -mi stack_item, -w mwcs, -d dtt."""
+
+    STA1, STA2: NET.STA.LOC. DAY: YYYY-MM-DD. Lineage: -p preprocess, -cc cc,
+    -f filter, -m stack, -mi stack_item, -w mwcs, -d dtt.
+    """
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.dtt import main
     main(sta1, sta2, filterid=filterid, components=comp, day=day,
@@ -2867,7 +2872,9 @@ def dtt_plot_dtt(ctx, sta1, sta2, day, preprocessid, ccid, filterid,
 def dtt_plot_mwcs_timing(ctx, mov_stack, comp, dttname, filterid, refstackid, mwcsid, dttid,
                          pair, show, outfile):
     """Plot the network-mean dt/t time series from MWCS-DTT results.
-    Optionally highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC."""
+
+    Optionally highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC.
+    """
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.timing import main
     main(mov_stackid=mov_stack, dttname=dttname, components=comp,
@@ -3065,7 +3072,7 @@ if plugins:
 
 @cli.group(cls=OrderedGroup)
 def utils():
-    """Command group for smaller tools"""
+    """Command group for smaller tools."""
 
 @utils.command(name="bugreport")
 @click.option('-s', '--sys', is_flag=True, help='System Info')
@@ -3120,7 +3127,7 @@ def utils_test(prefix, tech, content, fast):
 
 @utils.command(name="jupyter")
 def utils_jupyter():
-    """Launch a Jupyter notebook in the current folder"""
+    """Launch a Jupyter notebook in the current folder."""
     os.system("jupyter notebook --no-browser")
 
 

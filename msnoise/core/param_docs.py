@@ -93,8 +93,10 @@ def _num(v):
 
 
 def _norm(v, ptype):
-    """Comparable form of a value: Y/N for booleans, a float for numbers,
-    else the lower-cased text."""
+    """Comparable form of a value.
+
+    Y/N for booleans, a float for numbers, else the lower-cased text.
+    """
     if isinstance(v, bool):
         v = "Y" if v else "N"
     t = "" if v is None else str(v).strip()

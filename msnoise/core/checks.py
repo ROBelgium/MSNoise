@@ -177,9 +177,11 @@ def _rule_cc_windows(p, names, ctx):
 
 
 def _rule_tile_layout(p, names, ctx):
-    """Tile layout with in-memory preprocessing: every station is read (or
-    downloaded) and preprocessed once per tile it is in, tile_blocks times
-    per day."""
+    """Tile layout with in-memory preprocessing.
+
+    Every station is read (or downloaded) and preprocessed once per tile it is
+    in, tile_blocks times per day.
+    """
     cc, pre = _layer(p, "cc"), _layer(p, "preprocess")
     if cc is None or pre is None or _s(cc, "output_layout", "pair").lower() != "tile":
         return []
@@ -197,9 +199,11 @@ def _rule_tile_layout(p, names, ctx):
 
 
 def _rule_single_station(p, names, ctx):
-    """Single-station components listed but not enabled on the filter: the
-    CC step skips them, while the stack/reference steps still look for them
-    ("No data found")."""
+    """Single-station components listed but not enabled on the filter.
+
+    The CC step skips them, while the stack/reference steps still look for them
+    ("No data found").
+    """
     cc, flt = _layer(p, "cc"), _layer(p, "filter")
     if cc is None or flt is None:
         return []

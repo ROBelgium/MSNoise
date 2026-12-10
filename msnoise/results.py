@@ -1375,9 +1375,10 @@ class MSNoiseResult:
         components: str = None,
         mov_stack: tuple = None,
     ) -> list:
-        """Write the dv/v of this lineage with its provenance: one NetCDF per
-        ``(components, mov_stack)``, with the statistics and the attributes
-        ``lineage``, ``msnoise_params`` (YAML of :attr:`params`:
+        """Write the dv/v of this lineage with its provenance.
+
+        One NetCDF per ``(components, mov_stack)``, with the statistics and the
+        attributes ``lineage``, ``msnoise_params`` (YAML of :attr:`params`:
         ``yaml.safe_load(ds.attrs["msnoise_params"])``), ``msnoise_version``,
         ``generated``, ``pair_type``, ``components``, ``mov_stack``.
 

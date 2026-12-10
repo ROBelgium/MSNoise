@@ -121,8 +121,11 @@ def load_project_yaml(project_dir: str | Path) -> dict:
 
 
 def output_root(project_dir: str | Path, doc: dict | None = None) -> Path:
-    """Folder holding the step tree: ``global_1.output_folder`` of
-    ``project.yaml`` (default ``OUTPUT``), relative to *project_dir*."""
+    """Folder holding the step tree.
+
+    ``global_1.output_folder`` of ``project.yaml`` (default ``OUTPUT``),
+    relative to *project_dir*.
+    """
     if doc is None:
         doc = load_project_yaml(project_dir)
     folder = (doc.get("global_1") or {}).get("output_folder") or "OUTPUT"
@@ -400,8 +403,10 @@ def _nc_times(path: Path):
 
 
 def _job_days(times, step=None, start=None, end=None) -> set[str]:
-    """Job days of output *times*; *step* (the mov_stack step) is
-    subtracted first: stacks are labelled at the end of their window."""
+    """Job days of output *times*; *step* (the mov_stack step) is subtracted first.
+
+    Stacks are labelled at the end of their window.
+    """
     import pandas as pd
     t = pd.DatetimeIndex(times)
     if step is not None:

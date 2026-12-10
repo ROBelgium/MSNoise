@@ -1,5 +1,6 @@
-"""Waveform preprocessing routine (one day, all stations): see
-:mod:`msnoise.s02_preprocessing` for what it does and its parameters.
+"""Waveform preprocessing routine (one day, all stations).
+
+See :mod:`msnoise.s02_preprocessing` for what it does and its parameters.
 """
 
 __all__ = [
@@ -31,10 +32,11 @@ logger = _logging.getLogger("msnoise.preprocessing")
 
 
 def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
-    """Preprocess a raw Stream of one station (archive or FDSN path): sub-sample
-    alignment, gap filling (``preprocess_max_gap``), resampling, detrend,
-    taper, high/low-pass, response removal (``remove_response``). Returns
-    an empty Stream if the data cannot be processed.
+    """Preprocess a raw Stream of one station (archive or FDSN path).
+
+    Sub-sample alignment, gap filling (``preprocess_max_gap``), resampling,
+    detrend, taper, high/low-pass, response removal (``remove_response``).
+    Returns an empty Stream if the data cannot be processed.
     """
     import numpy as np
     from obspy import Stream as _Stream
@@ -209,10 +211,11 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     return stream
 
 def one_channel(stream):
-    """Keep one channel code in *stream* (the traces of one station and
-    component): several (HHZ and BHZ at the same location) would all become
-    the same component and overwrite each other in the CC step. The choice
-    is the same every day: highest sampling rate, then the channel code.
+    """Keep one channel code in *stream* (the traces of one station and component).
+
+    Several (HHZ and BHZ at the same location) would all become the same
+    component and overwrite each other in the CC step. The choice is the same
+    every day: highest sampling rate, then the channel code.
 
     :returns: ``(stream, channel codes found, channel kept)``.
     """

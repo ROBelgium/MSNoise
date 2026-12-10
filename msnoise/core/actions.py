@@ -249,10 +249,12 @@ def band_steps(session, filter_number):
 
 
 def remove_frequency_band(session, filter_number):
-    """Delete a frequency band: ``filter_<filter_number>`` and the steps that
-    only it feeds (stacks, reference, MWCS, … of that band), with their
-    config sets, links and jobs. Steps shared with other bands are kept.
-    Result files on disk are not deleted.
+    """Delete a frequency band.
+
+    ``filter_<filter_number>`` and the steps that only it feeds (stacks,
+    reference, MWCS, … of that band), with their config sets, links and jobs.
+    Steps shared with other bands are kept. Result files on disk are not
+    deleted.
 
     :returns: names of the deleted steps.
     :raises ValueError: no such filter, or it is the only one.

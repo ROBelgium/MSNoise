@@ -1019,7 +1019,7 @@ def get_config_categories_definition():
 
 
 def get_config_sets_organized(session):
-    """Get configuration sets organized by category in the standard order"""
+    """Get configuration sets organized by category in the standard order."""
     from sqlalchemy import func
     from .. import msnoise_table_def as schema
 
@@ -1132,8 +1132,10 @@ def get_params(session):
 
 
 def lineage_to_plot_tag(lineage_names):
-    """Compact plot filename tag of a lineage: each step abbreviated
-    (:data:`_STEP_ABBREVS`) with its set number, joined with ``-``::
+    """Compact plot filename tag of a lineage.
+
+    Each step abbreviated (:data:`_STEP_ABBREVS`) with its set number, joined
+    with ``-``::
 
         lineage_to_plot_tag(["preprocess_1", "cc_1", "filter_1", "stack_1"])
         # → "pre1-cc1-f1-stk1"
@@ -1156,8 +1158,10 @@ def lineage_to_plot_tag(lineage_names):
 def build_plot_outfile(outfile, plot_name, lineage_names, *,
                        pair=None, components=None,
                        mov_stack=None, extra=None):
-    """File name of a plot: *outfile* unchanged, or, when it starts with
-    ``"?"``, ``<plot_name>__<lineage>[__<pair>][__<comp>][__m<ms>][__<extra>]<ext>``
+    """File name of a plot.
+
+    *outfile* unchanged, or, when it starts with ``"?"``,
+    ``<plot_name>__<lineage>[__<pair>][__<comp>][__m<ms>][__<extra>]<ext>``
     (``"?.png"`` → ``ccftime__pre1-cc1-f1-stk1__…png``). ``None`` if empty.
 
     :param lineage_names: step names of the lineage

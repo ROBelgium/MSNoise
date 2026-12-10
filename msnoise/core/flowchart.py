@@ -108,8 +108,10 @@ class _Flow:
         return e, x
 
     def block(self, stmts, pending, loop, honor, end_line=None):
-        """Walk *stmts*; *pending* are dangling (node, label) edges into the
-        block. Returns (entry, exits). *loop* = (head, breaks list)."""
+        """Walk *stmts*; *pending* are dangling (node, label) edges into the block.
+
+        Returns (entry, exits). *loop* = (head, breaks list).
+        """
         entry = None
         prev_end = 0      # earlier comments are already used: take the rest
         for s in stmts:

@@ -221,11 +221,12 @@ _BUILTIN_WORKFLOW_ORDER = [
 ]
 
 def get_workflow_chains():
-    """Workflow adjacency map: the built-in topology updated by the callables
-    of the ``msnoise.plugins.workflow_chains`` entry points (in load order,
-    later ones override), each returning the same schema:
-    ``{"my_step": {"next_steps": [...], "is_entry_point": False,
-    "is_terminal": False}}``.
+    """Workflow adjacency map.
+
+    The built-in topology updated by the callables of the
+    ``msnoise.plugins.workflow_chains`` entry points (in load order, later ones
+    override), each returning the same schema: ``{"my_step": {"next_steps":
+    [...], "is_entry_point": False, "is_terminal": False}}``.
     """
     from importlib.metadata import entry_points
     chains = dict(_BUILTIN_WORKFLOW_CHAINS)
@@ -594,7 +595,7 @@ def is_entry_category(category):
 
 
 def get_workflow_steps(session):
-    """Get all steps in a workflow"""
+    """Get all steps in a workflow."""
     return (
         session.query(WorkflowStep)
         .filter(WorkflowStep.is_active.is_(True))
@@ -605,7 +606,7 @@ def get_workflow_steps(session):
 
 
 def get_workflow_links(session):
-    """Get all links in a workflow"""
+    """Get all links in a workflow."""
     return (
         session.query(WorkflowLink)
         .filter(WorkflowLink.is_active.is_(True))
@@ -615,7 +616,7 @@ def get_workflow_links(session):
 
 
 def get_workflow_graph(session):
-    """Return workflow as nodes and edges for visualization, sorted by workflow order"""
+    """Return workflow as nodes and edges for visualization, sorted by workflow order."""
     steps = get_workflow_steps(session)
     links = get_workflow_links(session)
 
@@ -787,7 +788,7 @@ def set_job_flags(session, refs, flag):
 
 
 def get_step_successors(session, step_id):
-    """Get all steps that this step feeds into"""
+    """Get all steps that this step feeds into."""
     return (
         session.query(WorkflowStep)
         .join(WorkflowLink, WorkflowStep.step_id == WorkflowLink.to_step_id)
@@ -845,7 +846,7 @@ def get_first_runnable_steps_per_branch(session, source_step_id, skip_categories
 
 
 def _get_step_predecessors(session, step_id):
-    """Get all steps that feed into this step"""
+    """Get all steps that feed into this step."""
     return (
         session.query(WorkflowStep)
         .join(WorkflowLink, WorkflowStep.step_id == WorkflowLink.from_step_id)
@@ -1044,8 +1045,9 @@ def lineage_allowed(names, scopes):
 
 
 def set_link_scope(session, from_step, to_step, via=(), prune=True):
-    """Restrict the link *from_step* → *to_step* to lineages through *via*
-    (step names). ``via=()`` removes the restriction.
+    """Restrict the link *from_step* → *to_step* to lineages through *via* (step names).
+
+    ``via=()`` removes the restriction.
 
     Each *via* step must be upstream of (or equal to) *from_step*.
     With *prune*, jobs already created on lineages that the scope now
@@ -1644,8 +1646,7 @@ def claimed_batches(db, category, **kwargs):
 
 
 def finish_batch(db, batch):
-    """Mark the batch Done and, unless ``global.hpc``, create the jobs of
-    the next steps."""
+    """Mark the batch Done and, unless ``global.hpc``, create the jobs of the next steps."""
     massive_update_job(db, batch["jobs"], "D")
     if not batch["params"].global_.hpc:
         propagate_downstream(db, batch)
@@ -1870,7 +1871,8 @@ def get_next_job_for_step(
         limit_days=None,
         chunk_size=0,
 ):
-    """Claim a batch of jobs of *step_category* (most callers:
+    """Claim a batch of jobs of *step_category* (most callers.
+
     :func:`get_next_lineage_batch`).
 
     :param group_by: jobs of one ``(step, day)`` (``"day"``), ``(step, pair)``
@@ -2029,7 +2031,7 @@ def is_next_job_for_step(session, step_category="preprocess", flag='T'):
 
 
 def get_workflow_job_counts(db, by_step=False):
-    """Get job counts by status for the workflow
+    """Get job counts by status for the workflow.
 
     :param db: Database connection
     :param by_step: Return ``{step_name: {"T": n, "I": n, "D": n, "F": n}}``
@@ -2496,6 +2498,7 @@ def get_t_axis(params):
 
 def build_ref_datelist(params, session=None):
     """Creates a date array for the REF.
+
     The returned tuple contains a start and an end date, and a list of
     individual dates between the two.
 
@@ -2529,9 +2532,9 @@ def build_ref_datelist(params, session=None):
 
 def build_movstack_datelist(session):
     """Creates a date array for the analyse period.
+
     The returned tuple contains a start and an end date, and a list of
     individual dates between the two.
-
 
     :returns: (start, end, datelist)
     """
@@ -2715,9 +2718,11 @@ def read_batch_stacks(root, lineage, station1, station2, comp, mov_stack,
 
 
 def parse_rolling_ref(ref_begin, ref_end):
-    """Offsets of a rolling reference: ``("rows", b, e)`` for negative
-    integers (moving-stack windows) or ``("span", b, e)`` for negative time
-    spans (:class:`pandas.Timedelta`, e.g. ``"-5D"``, ``"-12h"``).
+    """Offsets of a rolling reference.
+
+    ``("rows", b, e)`` for negative integers (moving-stack windows) or
+    ``("span", b, e)`` for negative time spans (:class:`pandas.Timedelta`, e.g.
+    ``"-5D"``, ``"-12h"``).
 
     :raises ValueError: mixed kinds, non-negative ``ref_begin`` or
         ``ref_begin > ref_end``.
@@ -2774,12 +2779,13 @@ def rolling_ref_rows(ref_begin, ref_end, step):
 
 
 def compute_rolling_ref(data, ref_begin, ref_end, times=None):
-    """Rolling reference of each row of *data*: the mean of the rows
-    ``i + ref_begin … i + ref_end`` (negative integers: rows) or of the rows
-    whose time is in ``[t_i + ref_begin, t_i + ref_end]`` (negative time
-    spans, ``"-5D"``: gaps leave fewer rows, never older ones). The current
-    row is never in its own reference; partial windows are used, none
-    gives NaN.
+    """Rolling reference of each row of *data*.
+
+    The mean of the rows ``i + ref_begin … i + ref_end`` (negative integers:
+    rows) or of the rows whose time is in ``[t_i + ref_begin, t_i + ref_end]``
+    (negative time spans, ``"-5D"``: gaps leave fewer rows, never older ones).
+    The current row is never in its own reference; partial windows are used,
+    none gives NaN.
 
     With a moving stack longer than its step (``('5D','1D')``) the previous
     rows share days with the current one: ``ref_end <= -5`` (or ``-5D``)
@@ -2859,7 +2865,7 @@ def _strip_refstack_from_lineage(lineage_names):
 
 
 def filter_within_daterange(date, start_date, end_date):
-    """Check if a date falls within the configured range"""
+    """Check if a date falls within the configured range."""
     return start_date <= date <= end_date
 
 
