@@ -1,7 +1,8 @@
 {% extends "web/base.html" %}
 {% block title %}Parameters{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Parameters</h1></div>
+<div class="page-head"><h1>Parameters</h1>
+  <a class="btn btn-sm btn-outline-secondary ms-auto" href="{{ url_for('web.project_yaml') }}" title="The project as a YAML file (msnoise db export-yaml)"><i class="bi bi-filetype-yml"></i> Project YAML</a></div>
 <p class="lead-what">Every step of the processing and its parameter sets, indented as they follow each other in the workflow. Open a set to edit it, with live checks and previews.</p>
 <div class="panel ptree">
   <div class="ptree-head">
