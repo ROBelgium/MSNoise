@@ -24,7 +24,9 @@ Pages
     every step (uncompressed upper bound, from the stations, pairs, days,
     lags and moving stacks), what is still to write, the free space and file
     system of the output folder and of the SQLite file, and the number of
-    job rows.
+    job rows. Before the first job it is a simulation from the stations, the
+    dates and the parameters; *What if* recomputes it for another number of
+    stations or days (planning a larger array or a longer period).
 
     .. figure:: /.static/web_overview.png
        :width: 100%
@@ -107,6 +109,10 @@ On a step page, every change is checked before it is saved: the
   end of the window), the rolling or fixed reference period over the data
   availability;
 * dv/v steps: the network dv/v already computed.
+
+Every step page also shows *Disk & jobs*: the project's estimated outputs
+and number of jobs with the saved values and with the values being typed
+(e.g. ``keep_all`` = Y, a longer ``maxlag``, more moving stacks).
 
 .. figure:: /.static/web_step_cc.png
    :width: 100%

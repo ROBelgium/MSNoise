@@ -2298,8 +2298,41 @@ def plot_station_map(ctx, show, outfile):
     ),
 )
 
-def new_jobs(init, nocc, after=""):
-    """Create jobs for new or modified data (and the next steps)"""
+@click.option('--force', is_flag=True, default=False,
+              help='With --init: create the jobs even if the estimated outputs '
+                   'do not fit on the disk.')
+def new_jobs(init, nocc, after="", force=False):
+    """Create jobs for new or modified data (and the next steps).
+
+    With --init, first prints the estimated outputs (per step, uncompressed)
+    and job rows against the free disk space, and stops when they clearly do
+    not fit (more than 1.5 x the free space; --force to go on)."""
+    if init:
+        from ..core import volume as vol
+        from ..core.config import get_params
+        db = project_db()
+        try:
+            st = vol.project_status(db, get_params(db).global_.output_folder)
+        except Exception as e:      # estimate only: never block on its bugs
+            st = None
+            click.echo(f"(volume estimate not available: {e})", err=True)
+        finally:
+            db.close()
+        if st:
+            est, free = st["estimate"], st["output"]["free"]
+            click.echo(f"Estimate: {est['stations']} stations, {est['pairs']} pairs, "
+                       f"{est['days']} days: outputs up to {vol.human(est['bytes'])} "
+                       f"(uncompressed), {est['rows']:,} jobs (~{vol.human(est['db_bytes'])} "
+                       f"of database); {vol.human(free)} free on {st['output']['mount']} "
+                       f"({st['output']['fstype'] or '?'}).")
+            for r in est["steps"]:
+                if r["bytes"] > 0.01 * max(est["bytes"], 1):
+                    click.echo(f"    {r['step']:<22} {vol.human(r['bytes']):>9}")
+            if est["bytes"] > 1.5 * free and not force:
+                raise click.ClickException(
+                    "The estimated outputs do not fit on the disk. Free some space, "
+                    "move output_folder, or reduce the volume (keep_all = N, fewer "
+                    "moving stacks, cc.max_distance); --force to create the jobs anyway.")
 
     from ..s02_new_jobs import main
     main(init, nocc, after)

@@ -836,6 +836,12 @@ Running
   on a network file system. The web overview shows the estimate per step, the
   free space and file system, and the job rows (UnderVolc 2009-2011: 22 GB
   estimated, 16 GB on disk; 717 k job rows, 108 MB estimated, 110 MB).
+  Before the first job it is a simulation; *What if* (overview) recomputes
+  it for another number of stations or days, and every step page shows the
+  change of volume and jobs of the values being typed. ``new-jobs --init``
+  prints the estimate and stops when it exceeds 1.5 x the free space
+  (``--force``). Parameter loading no longer calls ``pydoc.locate`` per
+  value (project checks 80 ms faster).
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

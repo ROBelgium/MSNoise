@@ -13,6 +13,16 @@
   <h2>What these values do</h2>
   {% include "web/_figs.html" %}
 </div>
+{% if vol %}{% set h = vol.human %}
+<div class="panel">
+  <h2>Disk &amp; jobs</h2>
+  <p class="small mb-0">Whole project, {{ vol.now.stations }} stations, {{ vol.now.days }} days:
+  outputs up to <b>{{ h(vol.now.bytes) }}</b>, {{ "{:,}".format(vol.now.rows) }} jobs{% if vol.new %}
+  → with these values <b>{{ h(vol.new.bytes) }}</b>, {{ "{:,}".format(vol.new.rows) }} jobs
+  ({{ '+' if vol.new.bytes >= vol.now.bytes }}{{ h(vol.new.bytes - vol.now.bytes) }}){% endif %}.
+  Uncompressed estimate; the overview compares it with the free space.</p>
+</div>
+{% endif %}
 {% if oob %}
 {% for name in all_fields %}
 <div class="err" id="err-{{ name }}" hx-swap-oob="true">{{ errors.get(name, '') }}</div>
