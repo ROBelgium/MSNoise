@@ -150,11 +150,7 @@
              
   <section id="msnoise-config">
 <span id="cli-config"></span><h1>msnoise config<a class="headerlink" href="#msnoise-config" title="Link to this heading"></a></h1>
-<dl class="simple">
-<dt>This command allows to set a parameter value in the database, show</dt><dd><p>parameter values, or synchronise station metadata, depending on the
-invoked subcommands.</p>
-</dd>
-</dl>
+<p>Set, show or explain parameters, and sync station metadata.</p>
 <nav class="contents local" id="commands">
 <p class="topic-title">Commands</p>
 <ul class="simple">
@@ -244,8 +240,9 @@ Options:
 
 Usage: msnoise config create-all-sets [OPTIONS]
 
-  Create a config set (and its workflow step) for every category that has none
-  (all categories with --force).
+  Create a config set (and its step) for every category that has none.
+
+  All categories with --force.
 
 Options:
   --force    Also add a new set to categories that already have one.
@@ -329,8 +326,10 @@ Options:
 
 Usage: msnoise config explain [OPTIONS] NAME
 
-  Explain a parameter: what it does, unit, default, value in every set, and
-  the current problems that involve it.
+  Explain a parameter.
+
+  What it does, unit, default, value in every set, and the current problems
+  that involve it.
 
   NAME is a parameter name (maxlag) or category.name (mwcs.freqmin).
 
@@ -440,7 +439,7 @@ Options:
 
 Usage: msnoise config list-workflow-steps [OPTIONS]
 
-  List all workflow steps
+  List all workflow steps.
 
 Options:
   --help  Show this message and exit.
@@ -517,7 +516,7 @@ Options:
 
 Usage: msnoise config show-workflow-graph [OPTIONS]
 
-  Show the workflow graph (steps, links, scopes)
+  Show the workflow graph (steps, links, scopes).
 
 Options:
   --help  Show this message and exit.
@@ -538,7 +537,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 21:02.
+      <span class="lastupdated">Last updated on 2026-12-10 22:00.
       </span></p>
   </div>
 

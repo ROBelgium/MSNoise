@@ -136,7 +136,7 @@
 <!-- n6 -->
 <g id="node10" class="node">
 <title>n6</title>
-<g id="a_node10"><a xlink:title="(&#39;preprocess_day&#39;, &#39;preprocessing.py:396&#39;)">
+<g id="a_node10"><a xlink:title="(&#39;preprocess_day&#39;, &#39;preprocessing.py:402&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="295.67,-255.78 261.84,-273.78 194.16,-273.78 160.33,-255.78 194.16,-237.78 261.84,-237.78 295.67,-255.78"/>
 <text xml:space="preserve" text-anchor="middle" x="228" y="-252.65" font-family="Helvetica,sans-Serif" font-size="10.00">each data source</text>
 </a>
@@ -180,7 +180,7 @@
 <!-- n7 -->
 <g id="node11" class="node">
 <title>n7</title>
-<g id="a_node11"><a xlink:title="(&#39;preprocess_day&#39;, &#39;preprocessing.py:398&#39;)">
+<g id="a_node11"><a xlink:title="(&#39;preprocess_day&#39;, &#39;preprocessing.py:404&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="144,-204.53 16.47,-173.27 144,-142.01 271.53,-173.27 144,-204.53"/>
 <text xml:space="preserve" text-anchor="middle" x="144" y="-176.52" font-family="Helvetica,sans-Serif" font-size="10.00">remote source (FDSN /</text>
 <text xml:space="preserve" text-anchor="middle" x="144" y="-163.77" font-family="Helvetica,sans-Serif" font-size="10.00">EIDA)?</text>
@@ -204,7 +204,7 @@
 <!-- n8 -->
 <g id="node12" class="node">
 <title>n8</title>
-<g id="a_node12"><a xlink:title="(&#39;preprocess_day&#39;, &#39;preprocessing.py:400&#39;)">
+<g id="a_node12"><a xlink:title="(&#39;preprocess_day&#39;, &#39;preprocessing.py:406&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M203.64,-108.76C203.64,-108.76 84.36,-108.76 84.36,-108.76 78.36,-108.76 72.36,-102.76 72.36,-96.76 72.36,-96.76 72.36,-64 72.36,-64 72.36,-58 78.36,-52 84.36,-52 84.36,-52 203.64,-52 203.64,-52 209.64,-52 215.64,-58 215.64,-64 215.64,-64 215.64,-96.76 215.64,-96.76 215.64,-102.76 209.64,-108.76 203.64,-108.76"/>
 <text xml:space="preserve" text-anchor="middle" x="144" y="-96.38" font-family="Helvetica,sans-Serif" font-size="10.00">Fetch and preprocess</text>
 <text xml:space="preserve" text-anchor="middle" x="144" y="-83.63" font-family="Helvetica,sans-Serif" font-size="10.00">with get_waveforms_bulk</text>

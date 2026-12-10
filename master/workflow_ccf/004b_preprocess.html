@@ -309,7 +309,7 @@ from the local archive or the FDSN/EIDA DataSource. Use it for long or large
 projects (or FDSN, day by day, with no local copy); the preprocessing is
 redone by each CC step that reads this preprocess set.</p>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-42bc4e72dd4944831b577fcbf7fc9ee010281661.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-2c0ce616a3b698d8ff2de0e27e5b349a1106a805.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s02_preprocessing.main: next day with jobs To do; Claim the day's jobs (one per station), mark them In progress; preprocess_store = N?; Nothing to do here: the CC step preprocesses the day in memory; Load the instrument responses (remove_response); msnoise.core.preprocessing.preprocess_day; Write one MiniSEED per station; Mark jobs Done (Failed: station missing), create the cc jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -317,7 +317,7 @@ redone by each CC step that reads this preprocess set.</p>
 </figcaption>
 </figure>
 <figure class="align-center" id="id6">
-<div class="graphviz"><object data="../_images/graphviz-f6b703b99d5a32ee821cb145735bd30929d50908.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-e170ccd5ef50f948b7662710941870ee68a4646a.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.core.preprocessing.apply_preprocessing_to_stream: Shift each trace onto the sample grid (sub-sample, frequency domain); gaps?; Interpolate gaps up to preprocess_max_gap, keep longer ones; Drop traces below cc_sampling_rate or too short; detrend and taper the others; High-pass (preprocess_highpass); sampling rate != cc_sampling_rate?; Low-pass (preprocess_lowpass), then resample (resampling_method); Shift again onto the cc_sampling_rate grid; remove_response?; Remove the instrument response (response_prefilt)</p></object></div>
 <figcaption>
 <p><span class="caption-text">What is done to the traces of each station (local and FDSN).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
@@ -349,7 +349,7 @@ traces of the day.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 21:02.
+      <span class="lastupdated">Last updated on 2026-12-10 22:00.
       </span></p>
   </div>
 

@@ -83,6 +83,22 @@ Configuration set category: ``global``
 
    Number of retry attempts for transient FDSN/EIDA network errors (timeout etc)
 
+.. _param-global-netcdf_compression:
+
+.. confval:: global.netcdf_compression
+
+   str · default ``zstd`` · one of ``zstd/zlib/none``
+
+   Compression of the NetCDF outputs: zstd (level 1, fast; zlib when the HDF5 zstd plugin is missing), zlib (level 1, readable by every NetCDF/HDF5 tool) or none. Lossless.
+
+.. _param-global-netcdf_bitround:
+
+.. confval:: global.netcdf_bitround
+
+   int · default ``0``
+
+   Lossy: keep this many mantissa bits of the float32 outputs before compression (BitRound). 0: lossless. 16: relative error below 1e-5, files about 15 % smaller.
+
 .. _param-global-fdsn_bulk_channels:
 
 .. confval:: global.fdsn_bulk_channels

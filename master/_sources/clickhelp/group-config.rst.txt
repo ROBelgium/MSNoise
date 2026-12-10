@@ -3,9 +3,7 @@
 msnoise config
 ==============
 
-This command allows to set a parameter value in the database, show
-    parameter values, or synchronise station metadata, depending on the
-    invoked subcommands.
+Set, show or explain parameters, and sync station metadata.
 
 .. contents:: Commands
    :local:
@@ -82,8 +80,9 @@ msnoise config create-all-sets
 
     Usage: msnoise config create-all-sets [OPTIONS]
     
-      Create a config set (and its workflow step) for every category that has none
-      (all categories with --force).
+      Create a config set (and its step) for every category that has none.
+    
+      All categories with --force.
     
     Options:
       --force    Also add a new set to categories that already have one.
@@ -171,8 +170,10 @@ msnoise config explain
 
     Usage: msnoise config explain [OPTIONS] NAME
     
-      Explain a parameter: what it does, unit, default, value in every set, and
-      the current problems that involve it.
+      Explain a parameter.
+    
+      What it does, unit, default, value in every set, and the current problems
+      that involve it.
     
       NAME is a parameter name (maxlag) or category.name (mwcs.freqmin).
     
@@ -288,7 +289,7 @@ msnoise config list-workflow-steps
 
     Usage: msnoise config list-workflow-steps [OPTIONS]
     
-      List all workflow steps
+      List all workflow steps.
     
     Options:
       --help  Show this message and exit.
@@ -369,7 +370,7 @@ msnoise config show-workflow-graph
 
     Usage: msnoise config show-workflow-graph [OPTIONS]
     
-      Show the workflow graph (steps, links, scopes)
+      Show the workflow graph (steps, links, scopes).
     
     Options:
       --help  Show this message and exit.

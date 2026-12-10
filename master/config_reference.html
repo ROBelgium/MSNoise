@@ -235,6 +235,20 @@ Grouped by workflow category in pipeline order.</p>
 <p>Number of retry attempts for transient FDSN/EIDA network errors (timeout etc)</p>
 </dd></dl>
 
+<dl class="std confval" id="param-global-netcdf-compression">
+<dt class="sig sig-object std" id="confval-global.netcdf_compression">
+<span class="sig-name descname"><span class="pre">global.netcdf_compression</span></span><a class="headerlink" href="#confval-global.netcdf_compression" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">zstd</span></code> · one of <code class="docutils literal notranslate"><span class="pre">zstd/zlib/none</span></code></p>
+<p>Compression of the NetCDF outputs: zstd (level 1, fast; zlib when the HDF5 zstd plugin is missing), zlib (level 1, readable by every NetCDF/HDF5 tool) or none. Lossless.</p>
+</dd></dl>
+
+<dl class="std confval" id="param-global-netcdf-bitround">
+<dt class="sig sig-object std" id="confval-global.netcdf_bitround">
+<span class="sig-name descname"><span class="pre">global.netcdf_bitround</span></span><a class="headerlink" href="#confval-global.netcdf_bitround" title="Link to this definition"></a></dt>
+<dd><p>int · default <code class="docutils literal notranslate"><span class="pre">0</span></code></p>
+<p>Lossy: keep this many mantissa bits of the float32 outputs before compression (BitRound). 0: lossless. 16: relative error below 1e-5, files about 15 % smaller.</p>
+</dd></dl>
+
 <dl class="std confval" id="param-global-fdsn-bulk-channels">
 <dt class="sig sig-object std" id="confval-global.fdsn_bulk_channels">
 <span class="sig-name descname"><span class="pre">global.fdsn_bulk_channels</span></span><a class="headerlink" href="#confval-global.fdsn_bulk_channels" title="Link to this definition"></a></dt>
@@ -1549,7 +1563,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 21:02.
+      <span class="lastupdated">Last updated on 2026-12-10 22:00.
       </span></p>
   </div>
 

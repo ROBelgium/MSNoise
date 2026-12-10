@@ -40,8 +40,9 @@ msnoise info
 
     Usage: msnoise info [OPTIONS]
     
-      Outputs general information about the current install and config, plus
-      information about jobs and their status.
+      Information about the install, the config and the jobs.
+    
+      Install, configuration, and the jobs and their status.
     
     Options:
       -j, --jobs  Jobs Info only
@@ -83,8 +84,10 @@ msnoise populate
 
     Usage: msnoise populate [OPTIONS]
     
-      Rapidly scan the archive filenames and find Network/Stations, only works
-      with known archive structures, or with a custom code provided by the user.
+      Find networks and stations from the archive file names.
+    
+      Fast; only works with known archive structures, or with custom code provided
+      by the user.
     
     Options:
       --fromDA  Populates the station table using network and station codes found

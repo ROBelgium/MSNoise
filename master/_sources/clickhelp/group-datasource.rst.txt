@@ -17,8 +17,10 @@ msnoise datasource add
 
     Usage: msnoise datasource add [OPTIONS] NAME
     
-      Add a data source (assign it with 'msnoise station set NET.STA source=NAME'
-      or 'msnoise utils import-stationxml -d ID').
+      Add a data source.
+    
+      Assign it with 'msnoise station set NET.STA source=NAME' or 'msnoise utils
+      import-stationxml -d ID'.
     
     Options:
       --uri TEXT        Archive path, sds:///path, fdsn://https://… or

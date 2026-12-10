@@ -3,7 +3,7 @@
 msnoise cc dtt
 ==============
 
-Commands for the "Delay Time / dt/t" Workflow
+Commands for the "Delay Time / dt/t" Workflow.
 
 .. contents:: Commands
    :local:
@@ -254,9 +254,10 @@ msnoise cc dtt plot mwcs
 
     Usage: msnoise cc dtt plot mwcs [OPTIONS] STA1 STA2
     
-      Plot the MWCS dt and coherence images for a station pair. STA1 and STA2 must
-      be provided as NET.STA.LOC. Lineage: -p preprocess, -cc cc, -f filter, -m
-      stack, -mi stack_item, -w mwcs.
+      Plot the MWCS dt and coherence images for a station pair.
+    
+      STA1 and STA2 must be provided as NET.STA.LOC. Lineage: -p preprocess, -cc
+      cc, -f filter, -m stack, -mi stack_item, -w mwcs.
     
     Options:
       -p, --preprocessid INTEGER   Preprocessing step ID
@@ -283,9 +284,10 @@ msnoise cc dtt plot mwcs-dtt-day
 
     Usage: msnoise cc dtt plot mwcs-dtt-day [OPTIONS] STA1 STA2 DAY
     
-      Plot dt against t (scatter + regression) for a single day. STA1, STA2:
-      NET.STA.LOC. DAY: YYYY-MM-DD. Lineage: -p preprocess, -cc cc, -f filter, -m
-      stack, -mi stack_item, -w mwcs, -d dtt.
+      Plot dt against t (scatter + regression) for a single day.
+    
+      STA1, STA2: NET.STA.LOC. DAY: YYYY-MM-DD. Lineage: -p preprocess, -cc cc, -f
+      filter, -m stack, -mi stack_item, -w mwcs, -d dtt.
     
     Options:
       -p, --preprocessid INTEGER   Preprocessing step ID
@@ -312,8 +314,9 @@ msnoise cc dtt plot mwcs-dtt-timing
 
     Usage: msnoise cc dtt plot mwcs-dtt-timing [OPTIONS]
     
-      Plot the network-mean dt/t time series from MWCS-DTT results. Optionally
-      highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC.
+      Plot the network-mean dt/t time series from MWCS-DTT results.
+    
+      Optionally highlight specific pairs with -p NET.STA.LOC:NET.STA.LOC.
     
     Options:
       -f, --filterid INTEGER     Filter ID

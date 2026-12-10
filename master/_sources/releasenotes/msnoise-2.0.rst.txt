@@ -846,6 +846,14 @@ Running
   pair for those days, for each pair: O(pairs²). It now reads only the
   batch's pairs. Synthetic 100 stations x 7 days, 100 refstack jobs: 94 → 22 s
   (job creation 76 → 6 s); the whole refstack step was 2 400 s.
+- NetCDF outputs: zstd level 1 with byte shuffle instead of zlib level 4
+  (new :confval:`global.netcdf_compression`: zstd, zlib or none; zlib when
+  the HDF5 zstd plugin is missing). The float coordinates (lag axis) are
+  compressed too: a daily CCF file is 34 kB instead of 64 kB, the lag axis
+  (float64, uncompressed) was larger than the CCF. A 560 x 4801 moving stack:
+  19 ms instead of 165 ms to write, 16 ms instead of 21 ms to read, 10.1 MB
+  instead of 8.5 MB. Opt-in lossy :confval:`global.netcdf_bitround` (16 bits:
+  relative error < 1e-5, 8.7 MB). Results bundles stay zlib (portable).
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

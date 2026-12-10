@@ -3,7 +3,7 @@
 msnoise utils
 =============
 
-Command group for smaller tools
+Command group for smaller tools.
 
 .. contents:: Commands
    :local:
@@ -196,7 +196,7 @@ msnoise utils jupyter
 
     Usage: msnoise utils jupyter [OPTIONS]
     
-      Launch a Jupyter notebook in the current folder
+      Launch a Jupyter notebook in the current folder.
     
     Options:
       --help  Show this message and exit.

@@ -56,8 +56,9 @@ msnoise qc plot-psd
 
     Usage: msnoise qc plot-psd [OPTIONS] SEED_ID
     
-      Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN) from
-      the psd_N NetCDF outputs.
+      Plot the PSD percentiles and spectrogram of SEED_ID.
+    
+      SEED_ID: NET.STA.LOC.CHAN, from the psd_N NetCDF outputs.
     
     Options:
       --psd-id INTEGER    psd config set number  [default: 1]

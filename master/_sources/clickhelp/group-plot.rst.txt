@@ -3,7 +3,7 @@
 msnoise plot
 ============
 
-Commands to trigger plots (data availability, station map)
+Commands to trigger plots (data availability, station map).
 
 .. contents:: Commands
    :local:
@@ -17,7 +17,7 @@ msnoise plot data-availability
 
     Usage: msnoise plot data-availability [OPTIONS]
     
-      Plot the data availability vs time
+      Plot the data availability vs time.
     
     Options:
       -c, --chan TEXT     Channel, you can use the ? wildcard, e.g. '?HZ'
@@ -36,7 +36,7 @@ msnoise plot station-map
 
     Usage: msnoise plot station-map [OPTIONS]
     
-      Plot the station map
+      Plot the station map.
     
     Options:
       --show / --no-show  Open the figure in a window.  [default: show]

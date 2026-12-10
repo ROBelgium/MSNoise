@@ -150,7 +150,7 @@
              
   <section id="msnoise-db">
 <span id="cli-db"></span><h1>msnoise db<a class="headerlink" href="#msnoise-db" title="Link to this heading"></a></h1>
-<p>Commands to interact with the database</p>
+<p>Commands to interact with the database.</p>
 <nav class="contents local" id="commands">
 <p class="topic-title">Commands</p>
 <ul class="simple">
@@ -169,8 +169,9 @@
 
 Usage: msnoise db dump [OPTIONS]
 
-  Dump the tables of this project to CSV files (``jobs.csv``…, without the
-  table prefix).
+  Dump the tables of this project to CSV files.
+
+  ``jobs.csv``…, without the table prefix.
 
 Options:
   --format TEXT  File format (pandas writer name, e.g. csv).  [default: csv]
@@ -184,8 +185,9 @@ Options:
 
 Usage: msnoise db execute [OPTIONS] SQL_COMMAND
 
-  EXPERT MODE: Executes 'sql_command' on the database. Use this command at
-  your own risk!!
+  EXPERT MODE: execute 'sql_command' on the database.
+
+  Use this command at your own risk!
 
 Options:
   -o, --outfile TEXT  Output filename (?="request.csv")
@@ -256,6 +258,7 @@ Options:
 Usage: msnoise db update-loc-chan [OPTIONS]
 
   Fill station location &amp; channel codes from the data availability table.
+
   Warning: rewrites automatically, no confirmation.
 
 Options:
@@ -297,7 +300,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 21:02.
+      <span class="lastupdated">Last updated on 2026-12-10 22:00.
       </span></p>
   </div>
 

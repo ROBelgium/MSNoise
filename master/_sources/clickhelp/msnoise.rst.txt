@@ -14,17 +14,17 @@ Every command, as printed by ``--help``, one page per group.
    * - :ref:`msnoise … <cli_top>`
      - Single commands: ``admin``, ``info``, ``new-jobs``, ``populate``, ``reset``, ``scan-archive``
    * - :ref:`msnoise cc <cli_cc>`
-     - Commands for the "Cross-Correlations" Workflow
+     - Commands for the "Cross-Correlations" Workflow.
    * - :ref:`msnoise cc dtt <cli_cc_dtt>`
-     - Commands for the "Delay Time / dt/t" Workflow
+     - Commands for the "Delay Time / dt/t" Workflow.
    * - :ref:`msnoise config <cli_config>`
-     - This command allows to set a parameter value in the database, show parameter values, or...
+     - Set, show or explain parameters, and sync station metadata.
    * - :ref:`msnoise datasource <cli_datasource>`
      - Where the waveforms are read from (local archive, FDSN, EIDA).
    * - :ref:`msnoise db <cli_db>`
-     - Commands to interact with the database
+     - Commands to interact with the database.
    * - :ref:`msnoise plot <cli_plot>`
-     - Commands to trigger plots (data availability, station map)
+     - Commands to trigger plots (data availability, station map).
    * - :ref:`msnoise plugin <cli_plugin>`
      - Commands added by the plugins listed in global.plugins.
    * - :ref:`msnoise project <cli_project>`
@@ -34,7 +34,7 @@ Every command, as printed by ``--help``, one page per group.
    * - :ref:`msnoise station <cli_station>`
      - Add, list, change and remove stations.
    * - :ref:`msnoise utils <cli_utils>`
-     - Command group for smaller tools
+     - Command group for smaller tools.
 
 .. toctree::
    :hidden:

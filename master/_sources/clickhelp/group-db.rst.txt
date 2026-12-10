@@ -3,7 +3,7 @@
 msnoise db
 ==========
 
-Commands to interact with the database
+Commands to interact with the database.
 
 .. contents:: Commands
    :local:
@@ -17,8 +17,9 @@ msnoise db dump
 
     Usage: msnoise db dump [OPTIONS]
     
-      Dump the tables of this project to CSV files (``jobs.csv``…, without the
-      table prefix).
+      Dump the tables of this project to CSV files.
+    
+      ``jobs.csv``…, without the table prefix.
     
     Options:
       --format TEXT  File format (pandas writer name, e.g. csv).  [default: csv]
@@ -33,8 +34,9 @@ msnoise db execute
 
     Usage: msnoise db execute [OPTIONS] SQL_COMMAND
     
-      EXPERT MODE: Executes 'sql_command' on the database. Use this command at
-      your own risk!!
+      EXPERT MODE: execute 'sql_command' on the database.
+    
+      Use this command at your own risk!
     
     Options:
       -o, --outfile TEXT  Output filename (?="request.csv")
@@ -109,6 +111,7 @@ msnoise db update-loc-chan
     Usage: msnoise db update-loc-chan [OPTIONS]
     
       Fill station location & channel codes from the data availability table.
+    
       Warning: rewrites automatically, no confirmation.
     
     Options:

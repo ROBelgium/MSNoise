@@ -383,9 +383,9 @@ as <a class="reference internal" href="../core.html#msnoise.core.workflow.comput
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.moving_stack_operator">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">moving_stack_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dense</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.moving_stack_operator" title="Link to this definition"></a></dt>
-<dd><p>Matrix <code class="docutils literal notranslate"><span class="pre">K_R</span></code>: each row (label = end of its window) is the mean of
-the grid points (step windows, also end-labelled) with
-<code class="docutils literal notranslate"><span class="pre">label</span> <span class="pre">-</span> <span class="pre">window</span> <span class="pre">&lt;</span> <span class="pre">t</span> <span class="pre">&lt;=</span> <span class="pre">label</span></code>.</p>
+<dd><p>Matrix <code class="docutils literal notranslate"><span class="pre">K_R</span></code> of a moving stack.</p>
+<p>Each row (label = end of its window) is the mean of the grid points (step
+windows, also end-labelled) with <code class="docutils literal notranslate"><span class="pre">label</span> <span class="pre">-</span> <span class="pre">window</span> <span class="pre">&lt;</span> <span class="pre">t</span> <span class="pre">&lt;=</span> <span class="pre">label</span></code>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -448,8 +448,9 @@ reference when <code class="docutils literal notranslate"><span class="pre">i</s
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.dvv_reconstruct.parse_anchor">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.dvv_reconstruct.</span></span><span class="sig-name descname"><span class="pre">parse_anchor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.dvv_reconstruct.parse_anchor" title="Link to this definition"></a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> → <code class="docutils literal notranslate"><span class="pre">None</span></code>; <code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD,YYYY-MM-DD&quot;</span></code> → two datetime64, the
-end day included in full.</p>
+<dd><p>Parse a reference anchor.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> → <code class="docutils literal notranslate"><span class="pre">None</span></code>; <code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD,YYYY-MM-DD&quot;</span></code> → two datetime64, the end
+day included in full.</p>
 </dd></dl>
 
 
@@ -465,7 +466,7 @@ end day included in full.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 21:02.
+      <span class="lastupdated">Last updated on 2026-12-10 22:00.
       </span></p>
   </div>
 
