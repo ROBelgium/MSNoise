@@ -174,8 +174,9 @@ def step_output_dirs(root, step_names):
 
 
 def getting_started(session, issues=None):
-    """The getting-started checklist of a project (shared by ``msnoise info``
-    and the web overview).
+    """Getting-started checklist of a project.
+
+    Shared by ``msnoise info`` and the web overview.
 
     :returns: list of ``(label, done, command)``; *issues* (from
         :func:`~msnoise.core.checks.check_project`) adds the "fix the
@@ -218,8 +219,9 @@ def getting_started(session, issues=None):
 
 
 def band_steps(session, filter_number):
-    """Steps that belong only to the band of ``filter_<filter_number>``: the
-    filter and every step after it that no other path reaches.
+    """Steps that belong only to the band of ``filter_<filter_number>``.
+
+    The filter and every step after it that no other path reaches.
 
     :returns: list of :class:`~msnoise.msnoise_table_def.WorkflowStep`
         (filter first), empty when the filter step does not exist.

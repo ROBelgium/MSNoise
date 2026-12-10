@@ -23,8 +23,10 @@ def _resolve(qualname):
 
 
 def flow_comments(func):
-    """``{line: text}`` of the ``# flow:`` comments of *func* (lines relative
-    to the dedented source, 1-based)."""
+    """``{line: text}`` of the ``# flow:`` comments of *func*.
+
+    Lines relative to the dedented source, 1-based.
+    """
     src = textwrap.dedent(inspect.getsource(inspect.unwrap(func)))
     out = {}
     for tok in tokenize.generate_tokens(io.StringIO(src).readline):
@@ -182,8 +184,11 @@ class _Flow:
         return entry, pending
 
     def _else_line(self, s):
-        """Line of the ``else:``/``elif`` of *s* (comments above it close the
-        "yes" branch, comments below it open the "no" branch)."""
+        """Line of the ``else:``/``elif`` of *s*.
+
+        Comments above it close the "yes" branch, comments below it open the
+        "no" branch.
+        """
         if not s.orelse:
             return s.body[-1].end_lineno + 1
         lines = self.src.split("\n")

@@ -12,8 +12,10 @@ class LevelNotAvailable(KeyError):
 
 
 class AmbiguousProject(ValueError):
-    """Raised when a paper has multiple project files and no ``project=`` kwarg
-    was supplied to :meth:`MRPPaper.get_project`."""
+    """A paper has several project files and no ``project=`` was given.
+
+    Raised by :meth:`MRPPaper.get_project`.
+    """
 
 
 # Registry URL

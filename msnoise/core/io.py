@@ -91,8 +91,10 @@ def _zstd_available():
 
 
 def configure_compression(method="zstd", bitround=0):
-    """Set the NetCDF compression of the outputs (from the global config:
-    :func:`msnoise.core.config.get_params` calls it)."""
+    """Set the NetCDF compression of the outputs.
+
+    From the global config: :func:`msnoise.core.config.get_params` calls it.
+    """
     method = str(method or "zstd").lower()
     if method not in ("zstd", "zlib", "none"):
         raise ValueError(f"netcdf_compression must be zstd, zlib or none, not {method!r}")
@@ -112,8 +114,10 @@ def _compression_opts(portable=False):
 
 
 def _f32_encoding(ds, portable=False):
-    """Encoding of *ds*: float32 + compression for the float data variables,
-    compression for the float coordinates and integer variables.
+    """NetCDF encoding of *ds*.
+
+    float32 + compression for the float data variables, compression for the
+    float coordinates and integer variables.
 
     :param portable: zlib whatever the setting (files for other tools).
     """
@@ -139,8 +143,10 @@ def _f32_encoding(ds, portable=False):
 
 
 def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
-    """Open a NetCDF file, or an empty template Dataset (zero time steps,
-    coordinates of *name*) if it does not exist.
+    """Open a NetCDF file, or an empty template Dataset.
+
+    The template (zero time steps, coordinates of *name*) is returned if the
+    file does not exist.
 
     ``lazy=False`` (write path): loads the file and closes the handle; on GPFS
     an open read handle (xarray's file cache) blocks the later write with a
@@ -236,8 +242,10 @@ def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
 
 
 def _grid_changed(dataset, new):
-    """True if a numeric axis other than ``times`` (``taxis``,
-    ``frequency``, ...) differs between *dataset* and *new*."""
+    """True if a numeric axis other than ``times`` differs.
+
+    ``taxis``, ``frequency``, … of *dataset* against *new*.
+    """
     for dim in new.dims:
         if dim == "times" or dim not in dataset.dims:
             continue
@@ -504,9 +512,11 @@ def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_netw
 
 
 def _ccf_dates(root, cc_lineage, filter_step, station1, station2, components, kind):
-    """Dates with a CCF file of the pair (``kind``: ``"all"`` or ``"daily"``),
-    from one folder listing: the stack and reference steps loop over long
-    date lists (a reference period of years) where most days have no file."""
+    """Dates with a CCF file of the pair, from one folder listing.
+
+    ``kind``: ``"all"`` or ``"daily"``. The stack and reference steps loop over
+    long date lists (a reference period of years) where most days have no file.
+    """
     base = os.path.join(root, *cc_lineage, filter_step, "_output")
     B = tile_blocks(base)
     if B is not None:
@@ -626,9 +636,10 @@ def xr_load_ccf_for_stack(root, lineage_names, station1, station2, components, d
 
 
 def ccf_common_times(root, lineage_names, station1, station2, components_list, dates):
-    """Times of the CCF windows (``keep_all``) or days (``keep_days``) present
-    for every component of *components_list*, read from the file coordinates
-    only (no data).
+    """Times present for every component of *components_list*.
+
+    CCF windows (``keep_all``) or days (``keep_days``), read from the file
+    coordinates only (no data).
 
     Rotation combines the nine Z/E/N components linearly: their stacks must
     average the same windows, or a gap on one component (e.g. E down for a
@@ -681,11 +692,13 @@ _MWCS_SCALARS = ("wl", "padd", "st", "df", "cfac")
 
 
 def mwcs_phase_vars(extra, times, taxis):
-    """Variables of the MWCS file for the phase test of the ``mwcs_dtt``
-    step, from the dict of :func:`~msnoise.core.compute.mwcs_windows`
+    """Variables of the MWCS file for the phase test of ``mwcs_dtt``.
+
+    From the dict of :func:`~msnoise.core.compute.mwcs_windows`
     (``return_gamma=True``): ``GRE``/``GIM`` (coherency, ``times, taxis,
     gbin``), ``RRE``/``RIM`` (reference spectrum, ``[times,] taxis, rbin``),
-    ``PREF`` (reference power), ``GWIN`` and the scalars ``MW_*``."""
+    ``PREF`` (reference power), ``GWIN`` and the scalars ``MW_*``.
+    """
     G = np.asarray(extra["gamma"])
     R = np.asarray(extra["rspec"])
     P = np.asarray(extra["pref"], dtype="float32")
@@ -710,8 +723,10 @@ def mwcs_phase_vars(extra, times, taxis):
 
 
 def mwcs_phase_from_dataset(ds):
-    """The dict of :func:`mwcs_phase_vars` read back from an MWCS dataset
-    (``None`` if the file has no phase-test variables)."""
+    """The dict of :func:`mwcs_phase_vars` read back from an MWCS dataset.
+
+    ``None`` if the file has no phase-test variables.
+    """
     if "GRE" not in ds:
         return None
     d = {"gamma": ds["GRE"].values + 1j * ds["GIM"].values,
@@ -724,8 +739,10 @@ def mwcs_phase_from_dataset(ds):
 
 
 def xr_save_mwcs(root, lineage, step_name, station1, station2, components, mov_stack, taxis, dataset):
-    """Merge MWCS results (``MWCS`` ``(times, taxis, keys)``, from
-    :mod:`~msnoise.s05_compute_mwcs`) into the pair's file."""
+    """Merge MWCS results into the pair's file.
+
+    ``MWCS`` ``(times, taxis, keys)``, from :mod:`~msnoise.s05_compute_mwcs`.
+    """
     _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
                dataset, "MWCS", dataset.coords.get("taxis", taxis))
 
@@ -739,8 +756,10 @@ def xr_get_mwcs(root, lineage, station1, station2, components, mov_stack):
 
 
 def xr_save_dtt(root, lineage, step_name, station1, station2, components, mov_stack, dataset):
-    """Merge MWCS dt/t results (``DTT`` ``(times, keys)``, from
-    :mod:`~msnoise.s06_compute_mwcs_dtt`) into the pair's file."""
+    """Merge MWCS dt/t results into the pair's file.
+
+    ``DTT`` ``(times, keys)``, from :mod:`~msnoise.s06_compute_mwcs_dtt`.
+    """
     _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
                dataset, "DTT")
 
@@ -755,9 +774,11 @@ def xr_get_dtt(root, lineage, station1, station2, components, mov_stack):
 
 def xr_save_stretching(root, lineage, step_name, station1, station2,
                         components, mov_stack, dataset):
-    """Merge stretching results (``STR`` ``(times, keys)``, keys ``Delta``,
-    ``Coeff``, ``Error``, from :mod:`~msnoise.s10_stretching`) into the
-    pair's file."""
+    """Merge stretching results into the pair's file.
+
+    ``STR`` ``(times, keys)``, keys ``Delta``, ``Coeff``, ``Error``, from
+    :mod:`~msnoise.s10_stretching`.
+    """
     _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
                dataset, "STR")
 
@@ -772,9 +793,12 @@ def _xr_get_stretching(root, lineage, station1, station2, components, mov_stack)
 
 def xr_save_wct(root, lineage, step_name, station1, station2, components,
                 mov_stack, dataset):
-    """Merge WCT results (``WXamp``, ``Wcoh``, ``WXdt`` ``(times, freqs,
-    taxis)``, from :mod:`~msnoise.s08_compute_wct`) into the pair's file.
-    (It was overwritten: a batch of new days dropped the earlier ones.)"""
+    """Merge WCT results into the pair's file.
+
+    ``WXamp``, ``Wcoh``, ``WXdt`` ``(times, freqs, taxis)``, from
+    :mod:`~msnoise.s08_compute_wct`. (It was overwritten: a batch of new days
+    dropped the earlier ones.)
+    """
     _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
                dataset, None)
 
@@ -788,9 +812,11 @@ def xr_load_wct(root, lineage, station1, station2, components, mov_stack):
 
 
 def xr_save_wct_dtt(root, lineage, step_name, station1, station2, components, mov_stack, taxis, dataset):
-    """Merge WCT dt/t results (``DTT``, ``ERR``, ``COH`` ``(times,
-    frequency)``, from :mod:`~msnoise.s09_compute_wct_dtt`) into the pair's
-    file."""
+    """Merge WCT dt/t results into the pair's file.
+
+    ``DTT``, ``ERR``, ``COH`` ``(times, frequency)``, from
+    :mod:`~msnoise.s09_compute_wct_dtt`.
+    """
     _save_pair(root, lineage, step_name, station1, station2, components, mov_stack,
                dataset, "WCT")
 
@@ -899,8 +925,11 @@ _TILE_VERSION = 1
 
 
 def station_block(station, blocks):
-    """Block of a ``NET.STA.LOC`` station: CRC-32 of the id modulo *blocks*
-    (stable across processes and runs; adding stations moves none)."""
+    """Block of a ``NET.STA.LOC`` station.
+
+    CRC-32 of the id modulo *blocks*: stable across processes and runs; adding
+    stations moves none.
+    """
     import zlib
     return zlib.crc32(station.encode()) % int(blocks)
 
@@ -936,8 +965,10 @@ _LAYOUT_CACHE = {}
 
 
 def tile_blocks(base):
-    """Number of station blocks of the tile layout under *base*
-    (``<cc>/<filter>/_output``), or ``None`` (pair layout)."""
+    """Number of station blocks of the tile layout under *base*.
+
+    *base*: ``<cc>/<filter>/_output``; ``None`` for the pair layout.
+    """
     if base in _LAYOUT_CACHE:
         return _LAYOUT_CACHE[base]
     import json
@@ -1039,8 +1070,11 @@ _OPEN_MAX = 64
 
 
 def _tile_parts(d, date=None):
-    """Parts of *date* in tile folder *d*, newest first (listing cached
-    while the folder is unchanged); without *date*: ``{date: parts}``."""
+    """Parts of *date* in tile folder *d*, newest first.
+
+    The listing is cached while the folder is unchanged; without *date*:
+    ``{date: parts}``.
+    """
     try:
         mt = os.stat(d).st_mtime_ns
     except FileNotFoundError:
@@ -1060,8 +1094,11 @@ def _tile_parts(d, date=None):
 
 
 def tile_cache_size(n_files):
-    """Keep at least *n_files* tile files open (a batch reads each of its
-    days for every pair), within the process's open-file limit."""
+    """Keep at least *n_files* tile files open.
+
+    A batch reads each of its days for every pair; within the process's
+    open-file limit.
+    """
     global _OPEN_MAX
     try:
         import resource
@@ -1127,8 +1164,11 @@ def _tile_lookup(base, kind, components, station1, station2, date, blocks,
 
 
 def _tile_get(base, kind, components, station1, station2, date, blocks):
-    """DataArray of one pair from the tile files (``taxis``, or ``times,
-    taxis`` for ``kind="all"``, only the windows the pair has)."""
+    """DataArray of one pair from the tile files.
+
+    ``taxis``, or ``times, taxis`` for ``kind="all"`` (only the windows the
+    pair has).
+    """
     ds, i = _tile_lookup(base, kind, components, station1, station2, date, blocks)
     da = ds["CCF"][i].load()
     if kind == "all":
@@ -1148,9 +1188,11 @@ def _tile_times(base, components, station1, station2, date, blocks):
 
 
 def tile_inventory(base, kind, blocks, components=None, pair=None, date=None):
-    """``[(comp, "STA1:STA2", date)]`` of the CCFs stored in the tile files
-    under *base* (``kind``: ``"daily"`` or ``"all"``), optionally for one
-    component, pair (``STA1:STA2``) or date."""
+    """CCFs stored in the tile files under *base*.
+
+    ``[(comp, "STA1:STA2", date)]`` (``kind``: ``"daily"`` or ``"all"``),
+    optionally for one component, pair (``STA1:STA2``) or date.
+    """
     root = os.path.join(base, "tiles", kind)
     comps = [components] if components else sorted(
         c for c in os.listdir(root) if os.path.isdir(os.path.join(root, c))) \
@@ -1186,9 +1228,11 @@ def _tile_has_daily(base, components, station1, station2, date, blocks):
 
 
 def _classify_pair_type(sta1: str, sta2: str, component: str = "") -> str:
-    """``"AC"`` (same station, same component letters), ``"SC"`` (same station,
-    different components) or ``"CC"`` (different stations); without a
-    two-letter *component*, from the station ids only.
+    """Pair type: ``"AC"``, ``"SC"`` or ``"CC"``.
+
+    ``AC``: same station, same component letters; ``SC``: same station,
+    different components; ``CC``: different stations. Without a two-letter
+    *component*, from the station ids only.
     """
     if sta1 != sta2:
         return "CC"
@@ -1242,9 +1286,10 @@ def _wct_ns(params):
 
 def _freq_average_wct(ds, freqmin: float, freqmax: float,
                        quality_min: float, freq_agg: str = "mean", ns: float = 0.0):
-    """Collapse WCT dt/t ``(times, frequency)`` to time series: band
-    ``[freqmin, freqmax]``, ``COH < quality_min`` masked, *freq_agg* (mean or
-    median) over frequency. The error is divided by the square root of the
+    """Collapse WCT dt/t ``(times, frequency)`` to time series.
+
+    Band ``[freqmin, freqmax]``, ``COH < quality_min`` masked, *freq_agg* (mean
+    or median) over frequency. The error is divided by the square root of the
     number of independent frequencies
     (:func:`~msnoise.core.signal.wct_independent_frequencies`, *ns*).
 
@@ -1409,9 +1454,10 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                         parent_category: str, mov_stack, component: str,
                         pair_type: str, pairs, params,
                         components=None) -> xr.Dataset:
-    """Network dv/v of one ``(mov_stack, component)``: read the per-pair
-    results of the parent step (``mwcs_dtt``, ``stretching`` or
-    ``wavelet_dtt``), keep the pairs of *pair_type* that pass the quality
+    """Network dv/v of one ``(mov_stack, component)``.
+
+    Read the per-pair results of the parent step (``mwcs_dtt``, ``stretching``
+    or ``wavelet_dtt``), keep the pairs of *pair_type* that pass the quality
     limits, and compute the statistics across pairs at each time.
 
     :param parent_lineage: lineage up to the parent step.

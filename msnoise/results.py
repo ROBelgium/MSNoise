@@ -59,10 +59,12 @@ def _category_present(required, present: frozenset) -> bool:
 # MSNoiseResult
 
 class MSNoiseResult:
-    """A resolved branch of the workflow (:attr:`lineage_names`, e.g.
-    ``['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'refstack_1']``) and
-    its data. Only the ``get_*`` methods of the steps in the lineage exist
-    (others raise ``AttributeError`` and are hidden from ``dir()``).
+    """A resolved branch of the workflow and its data.
+
+    Branch: :attr:`lineage_names`, e.g. ``['preprocess_1', 'cc_1', 'filter_1',
+    'stack_1', 'refstack_1']``. Only the ``get_*`` methods of the steps in the
+    lineage exist (others raise ``AttributeError`` and are hidden from
+    ``dir()``).
 
     Build with :meth:`from_ids`, :meth:`from_names`, :meth:`list` or
     :meth:`from_bundle`. Attributes: ``lineage_names``, ``category`` (last
@@ -149,9 +151,10 @@ class MSNoiseResult:
 
     @classmethod
     def from_bundle(cls, path: str) -> "MSNoiseResult":
-        """Read-only :class:`MSNoiseResult` from a bundle folder or ``.zip`` of
-        :meth:`export_bundle`; no database needed (:meth:`branches` scans the
-        folders)::
+        """Read-only :class:`MSNoiseResult` from a bundle.
+
+        A bundle folder or ``.zip`` of :meth:`export_bundle`; no database
+        needed (:meth:`branches` scans the folders)::
 
             r = MSNoiseResult.from_bundle("bundle.zip")
             ds = r.get_dvv("CC", "ZZ", ("1D", "1D"))
@@ -632,8 +635,11 @@ class MSNoiseResult:
         raise ValueError(f"No '{category}' step in lineage.")
 
     def _skip_unreadable(self, fpath, exc, lineage, pair=None, day=None):
-        """Warn that *fpath* cannot be read and flag Failed the jobs of step
-        ``lineage[-1]`` that wrote it, so ``msnoise reset`` re-runs them."""
+        """Warn about an unreadable file and flag its jobs Failed.
+
+        The jobs of step ``lineage[-1]`` that wrote *fpath*, so ``msnoise
+        reset`` re-runs them.
+        """
         n = 0
         if self._db is not None:
             from .msnoise_table_def import Job, Lineage
@@ -755,8 +761,10 @@ class MSNoiseResult:
 
     @_lineage_method("cc")
     def get_ccf_raw(self, pair=None, components=None, date=None, kind="all"):
-        """CCFs of the CC step before stacking (needs ``cc`` in the lineage, e.g.
-        ``from_ids(db, preprocess=1, cc=1, filter=1)``).
+        """CCFs of the CC step before stacking.
+
+        Needs ``cc`` in the lineage, e.g. ``from_ids(db, preprocess=1, cc=1,
+        filter=1)``.
 
         :param pair: ``"NET.STA.LOC:NET.STA.LOC"``; ``None``: all.
         :param components: e.g. ``"ZZ"``; ``None``: all.
@@ -1014,15 +1022,16 @@ class MSNoiseResult:
 
     @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
     def get_dvv_pairs(self, pair_type=None, components=None, mov_stack=None):
-        """dv/v of every pair in the aggregate, Dataset ``(pair, times)`` with
-        ``dvv`` and ``err``: per-pair checks and selection. Same arguments as
-        :meth:`get_dvv`; ``None`` where the pairs file does not exist.
+        """dv/v of every pair in the aggregate.
+
+        Dataset ``(pair, times)`` with ``dvv`` and ``err``: per-pair checks and
+        selection. Same arguments as :meth:`get_dvv`; ``None`` where the pairs
+        file does not exist.
 
         Example::
 
             ds = r.get_dvv_pairs("CC", "ZZ", ("1D", "1D"))
             good = ds["dvv"].where(ds["err"] < 0.01).mean("pair")
-
         """
         from .core.io import xr_get_dvv_pairs
         dvv_cat   = self.category
@@ -1184,10 +1193,11 @@ class MSNoiseResult:
         compress: bool = False,
         overwrite: bool = False,
     ) -> str:
-        """Copy the outputs from *from_step* down, with ``params.yaml`` and
-        ``MANIFEST.json`` (sha256 of each file), into *dest*: a bundle that
-        :meth:`from_bundle` reads anywhere without a database. The lineage
-        folders are kept as they are.
+        """Copy the outputs from *from_step* down into a bundle.
+
+        With ``params.yaml`` and ``MANIFEST.json`` (sha256 of each file), into
+        *dest*: :meth:`from_bundle` reads it anywhere without a database. The
+        lineage folders are kept as they are.
 
         :param from_step: first step included (``"stack"``, ``"refstack"``,
             ``"mwcs_dtt_dvv"``, ``"psd"``…; ``"cc"`` means its filter folder).
@@ -1345,10 +1355,11 @@ class MSNoiseResult:
 
     @staticmethod
     def to_dataframe(ds):
-        """A :class:`~pandas.DataFrame` from any ``get_*`` result: index ``times``
-        (or the only dimension), one column per lag / variable, or a
-        ``(variable, coordinate)`` MultiIndex for Datasets with more dimensions.
-        Non-dimension coordinates are dropped.
+        """A :class:`~pandas.DataFrame` from any ``get_*`` result.
+
+        Index ``times`` (or the only dimension), one column per lag / variable,
+        or a ``(variable, coordinate)`` MultiIndex for Datasets with more
+        dimensions. Non-dimension coordinates are dropped.
         """
         import xarray as xr
         ds = ds.reset_coords(drop=True)

@@ -121,8 +121,10 @@ def myCorr2(data, maxlag, energy, index, plot=False, nfft=None,
     return {ids[k]: folded_all[k] for k in range(n_pairs)}
 
 def _analytic_phase(x: np.ndarray, eps_rel: float = 1e-6) -> np.ndarray:
-    """Amplitude-normalised analytic signal of *x* (FastPCC ``AnalyticSignal``
-    + ``AmpNorm``): ``|y| <= 1``, floor ``eps_rel * max|X_a|``.
+    """Amplitude-normalised analytic signal of *x*.
+
+    FastPCC ``AnalyticSignal`` + ``AmpNorm``: ``|y| <= 1``, floor ``eps_rel *
+    max|X_a|``.
     """
     xa = scipy.signal.hilbert(x)          # scipy Hilbert = FFT-based analytic
     amp = np.abs(xa)
@@ -218,8 +220,10 @@ def pcc_xcorr(data, maxlag, energy, index, plot=False, nfft=None,
     return corr
 
 def whiten(data, Nfft, delta, freqmin, freqmax, plot=False, returntime=False):
-    """Whiten one trace in ``[freqmin, freqmax]`` (brutal: unit amplitude,
-    100-sample cosine tapers; :footcite:t:`Bensen2007`).
+    """Whiten one trace in ``[freqmin, freqmax]``.
+
+    Brutal: unit amplitude, 100-sample cosine tapers
+    (:footcite:t:`Bensen2007`).
 
     :param delta: sampling interval (s).
     :param returntime: return the whitened time series instead of the FFT.
@@ -308,10 +312,11 @@ def whiten(data, Nfft, delta, freqmin, freqmax, plot=False, returntime=False):
     return FFTRawSign
 
 def cross_spectra(data, energy, index, nfft, b0, b1):
-    """Cross-spectra ``conj(X_i) X_j`` of the pairs of *index* on the half
-    spectrum bins ``b0:b1`` (outside them the spectra are zero, e.g. after
-    whitening), divided by ``energy_i energy_j`` when *energy* is given
-    (``cc_normalisation = POW``).
+    """Cross-spectra ``conj(X_i) X_j`` of the pairs of *index*.
+
+    On the half-spectrum bins ``b0:b1`` (outside them the spectra are zero,
+    e.g. after whitening), divided by ``energy_i energy_j`` when *energy* is
+    given (``cc_normalisation = POW``).
 
     Linear in the window, so a day's linear stack is
     :func:`ccf_from_cross` of their sum: one inverse FFT per pair and day
@@ -335,9 +340,11 @@ def cross_spectra(data, energy, index, nfft, b0, b1):
 
 
 def ccf_from_cross(cross, b0, nfft, maxlag):
-    """CCFs (lags ``-maxlag … +maxlag``) of cross-spectra on the half
-    spectrum bins ``b0:b0 + cross.shape[1]`` (zero elsewhere): the
-    :func:`myCorr2` scaling (inverse real FFT divided by *nfft*).
+    """CCFs (lags ``-maxlag … +maxlag``) of cross-spectra.
+
+    The cross-spectra are on the half-spectrum bins ``b0:b0 + cross.shape[1]``
+    (zero elsewhere); same scaling as :func:`myCorr2` (inverse real FFT divided
+    by *nfft*).
 
     :returns: ``(n_pairs, 2 * maxlag + 1)`` float64.
     """
@@ -358,9 +365,11 @@ def ccf_from_cross(cross, b0, nfft, maxlag):
 
 
 def _whiten_taper(Nfft, low, high, porte1, porte2):
-    """Spectral window of :func:`whiten2` on the ``Nfft // 2 + 1``
-    non-negative frequencies: 0 below *low*, cos² up to *porte1*, 1 to
-    *porte2*, cos² down to 0 at *high*, 0 above."""
+    """Spectral window of :func:`whiten2` on the non-negative frequencies.
+
+    ``Nfft // 2 + 1`` values: 0 below *low*, cos² up to *porte1*, 1 to
+    *porte2*, cos² down to 0 at *high*, 0 above.
+    """
     taper = np.ones(Nfft // 2 + 1)
     taper[0:low] *= 0
     taper[low:porte1] *= np.cos(np.linspace(np.pi / 2., 0, porte1 - low)) ** 2
@@ -474,8 +483,9 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
             fft[i, Nfft - nneg:] = np.conjugate(fft[i, 1:nneg + 1])[::-1]
 
 def smooth(x, window='boxcar', half_win=3):
-    """Smooth *x* with a normalised ``boxcar`` or ``hanning`` window of
-    ``2*half_win + 1`` samples (reflected ends); same length as *x*.
+    """Smooth *x* with a normalised ``boxcar`` or ``hanning`` window.
+
+    ``2*half_win + 1`` samples, reflected ends; same length as *x*.
     """
     window_len = 2 * half_win + 1
     # extending the data at beginning and at the end
@@ -532,9 +542,11 @@ def _smooth_spectrum(a, win):
 
 
 def _smooth_band(a, win, i0, i1):
-    """:func:`_smooth_spectrum` of *a*, returned for bins ``i0 … i1`` only:
-    the same values, computed on those bins and *len(win)* neighbours each
-    side (circularly) instead of the whole padded spectrum."""
+    """:func:`_smooth_spectrum` of *a* for bins ``i0 … i1`` only.
+
+    Same values, computed on those bins and *len(win)* neighbours each side
+    (circularly) instead of the whole padded spectrum.
+    """
     from scipy.ndimage import convolve1d
     n = a.shape[-1]
     h = len(win)
@@ -549,9 +561,11 @@ def _smooth_band(a, win, i0, i1):
 
 
 def _taper_enbw(n, p=0.85):
-    """Equivalent noise bandwidth (bins of the unpadded window) of the
-    power of the MWCS taper: :math:`n\\sum w^4 / (\\sum w^2)^2` (1.74 for
-    the 85 % cosine taper)."""
+    """Equivalent noise bandwidth of the power of the MWCS taper.
+
+    In bins of the unpadded window: :math:`n\\sum w^4 / (\\sum w^2)^2` (1.74
+    for the 85 % cosine taper).
+    """
     w2 = cosine_taper(max(int(n), 8), p) ** 2
     return float(w2.size * np.sum(w2 * w2) / np.sum(w2) ** 2)
 
@@ -573,8 +587,10 @@ def mwcs_bin_correlation(bins_per_frequency, smoothing_half_win,
 
 
 def mwcs_error_inflation(bcorr, n):
-    """Variance factor of the MWCS delay error for *n* band bins correlated
-    over *bcorr* bins: :math:`B\\,\\min\\left(\\frac{n-1}{n-B},\\,2\\right)`.
+    """Variance factor of the MWCS delay error.
+
+    For *n* band bins correlated over *bcorr* bins:
+    :math:`B\\,\\min\\left(\\frac{n-1}{n-B},\\,2\\right)`.
 
     The slope variance is *B* times that of independent bins, and the
     residuals of *n* correlated bins underestimate their variance by
@@ -628,15 +644,17 @@ def _band_power(a, win):
 
 
 def mwcs_null_power_factor(wl, padd, nbins, win=None):
-    """Factor :math:`c` of the null variance of the MWCS coherency for the
-    normalisation by the measured band-mean power :math:`\\bar P` of the
-    current window: to first order (delta method, Gaussian moments)
-    :math:`E[|X|^2/\\bar P] = c\\,E|X|^2/E\\bar P`,
-    :math:`c = 1 - \\mathrm{Cov}(|X|^2, \\bar P)/(E|X|^2\\,E\\bar P)
-    + \\mathrm{Var}\\,\\bar P/(E\\bar P)^2`, with the correlation :math:`\\tau`
-    of the FFT bins of the tapered window (*wl* samples, FFT length
-    *padd*), over the *nbins* band bins; *win*: the phase smoothing. Close to
-    1 (one over the number of independent frequencies of the band)."""
+    """Factor :math:`c` of the null variance of the MWCS coherency.
+
+    For the normalisation by the measured band-mean power :math:`\\bar P` of
+    the current window: to first order (delta method, Gaussian moments)
+    :math:`E[|X|^2/\\bar P] = c\\,E|X|^2/E\\bar P`, :math:`c = 1 -
+    \\mathrm{Cov}(|X|^2, \\bar P)/(E|X|^2\\,E\\bar P) + \\mathrm{Var}\\,\\bar
+    P/(E\\bar P)^2`, with the correlation :math:`\\tau` of the FFT bins of the
+    tapered window (*wl* samples, FFT length *padd*), over the *nbins* band
+    bins; *win*: the phase smoothing. Close to 1 (one over the number of
+    independent frequencies of the band).
+    """
     tp = cosine_taper(wl, 0.85)
     A = sf.fft(tp ** 2, padd)
     A = A / A[0]
@@ -1001,8 +1019,10 @@ def _nanmedian_rows(a):
 
 
 def _huber_factor(r, valid, k=1.345):
-    """Huber weight factors ``min(1, k·s/|r|)`` per row; *s* is the scaled
-    MAD of the residuals *r* of the *valid* windows."""
+    """Huber weight factors ``min(1, k·s/|r|)`` per row.
+
+    *s* is the scaled MAD of the residuals *r* of the *valid* windows.
+    """
     ra = np.where(valid, np.abs(r), np.nan)
     s = 1.4826 * _nanmedian_rows(ra)
     s = np.where(np.isfinite(s) & (s > 0), s, np.inf)[:, None]
@@ -1011,8 +1031,11 @@ def _huber_factor(r, valid, k=1.345):
 
 
 def _dtt_propagated(w2, t, n_valid):
-    """Errors of the slope (through the origin; with intercept) and of the
-    intercept propagated from the per-window errors, ``w2 = 1/EM²``."""
+    """Propagated errors of the slope and of the intercept.
+
+    Slope through the origin and with intercept, from the per-window errors,
+    ``w2 = 1/EM²``.
+    """
     S = w2.sum(1)
     St = (w2 * t[None, :]).sum(1)
     Stt = (w2 * t[None, :] ** 2).sum(1)
@@ -1025,11 +1048,13 @@ def _dtt_propagated(w2, t, n_valid):
 
 
 def _huber_se(w2, t, r, valid, n_valid, intercept, k=1.345):
-    """Sandwich standard errors of a Huber fit of *r* (residuals) against
-    *t* with weights *w2* (``w²``): :math:`s^2 A^{-1} B A^{-1}\\,n/(n-p)`,
-    :math:`A = \\sum \\psi'(u) x x^T`, :math:`B = \\sum \\psi(u)^2 x x^T`,
-    :math:`u = w r / s`, :math:`x = w\\,(t[, 1])`. Returns ``(e_slope,
-    e_intercept)`` (the second NaN without intercept)."""
+    """Sandwich standard errors of a Huber fit.
+
+    Fit of *r* (residuals) against *t* with weights *w2* (``w²``): :math:`s^2
+    A^{-1} B A^{-1}\\,n/(n-p)`, :math:`A = \\sum \\psi'(u) x x^T`, :math:`B =
+    \\sum \\psi(u)^2 x x^T`, :math:`u = w r / s`, :math:`x = w\\,(t[, 1])`.
+    Returns ``(e_slope, e_intercept)`` (the second NaN without intercept).
+    """
     w = np.sqrt(w2)
     wr = np.where(valid, w * r, np.nan)
     s = 1.4826 * _nanmedian_rows(np.abs(wr))
@@ -1296,8 +1321,11 @@ def resolve_wct_lag_min(dtt_params, dist: float, single: bool = False) -> float:
 
 
 def _wct_nt(params, default=0.25):
-    """``wavelet.wct_nt`` of a merged params object (the time smoothing the
-    WCT errors depend on); *default* if the wavelet layer is absent."""
+    """``wavelet.wct_nt`` of a merged params object.
+
+    The time smoothing the WCT errors depend on; *default* if the wavelet layer
+    is absent.
+    """
     try:
         return float(params.wavelet.wct_nt)
     except (AttributeError, KeyError, TypeError, ValueError):

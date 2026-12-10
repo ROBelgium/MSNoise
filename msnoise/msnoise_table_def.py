@@ -1,5 +1,7 @@
-"""Refactored MSNoise table definitions with unified configuration system
-and improved workflow chain management using PrefixerBase and declare_tables.
+"""MSNoise table definitions.
+
+Unified configuration system and workflow chain management, using PrefixerBase
+and declare_tables.
 """
 
 import datetime
@@ -16,8 +18,9 @@ from sqlalchemy.sql import text
 
 
 def _build_tables(prefix=None):
-    """Define classes mapped to relational database tables and return the declared
-    classes in a namedtuple.
+    """Define the classes mapped to the database tables.
+
+    Returns the declared classes in a namedtuple.
     """
     # Implementation note: these definitions must be done in a function to
     # allow for the prefix to be evaluated at run time. If this was done at
@@ -52,8 +55,9 @@ def _build_tables(prefix=None):
 
 
     class Config(PrefixerBase):
-        """One configuration parameter of a set (``category``, ``set_number``;
-        global: set 1).
+        """One configuration parameter of a set.
+
+        ``category``, ``set_number``; global: set 1.
 
         Columns: ``name``, ``value`` and ``default_value`` (strings), ``param_type``
         (``str``, ``int``, ``float``, ``bool``, ``eval``…), ``description``,
@@ -310,9 +314,11 @@ def _build_tables(prefix=None):
 
 
     class Station(PrefixerBase):
-        """A station: ``net``, ``sta``, coordinates ``X``, ``Y``, ``altitude`` in the
-        system ``coordinates`` (``DEG``: WGS84 degrees; ``UTM``: metres), ``used``
-        in the computations, and its data source (``data_source_id``).
+        """A station.
+
+        ``net``, ``sta``, coordinates ``X``, ``Y``, ``altitude`` in the system
+        ``coordinates`` (``DEG``: WGS84 degrees; ``UTM``: metres), ``used`` in
+        the computations, and its data source (``data_source_id``).
         """
         __incomplete_tablename__ = "stations"
         
@@ -368,9 +374,11 @@ def _build_tables(prefix=None):
 
 
     class DataAvailability(PrefixerBase):
-        """One waveform file found by ``scan-archive``: ``net``, ``sta``, ``loc``,
-        ``chan``, ``path`` and ``file``, ``starttime``, ``endtime``,
-        ``data_duration`` and ``gaps_duration`` (s), ``samplerate`` (Hz).
+        """One waveform file found by ``scan-archive``.
+
+        ``net``, ``sta``, ``loc``, ``chan``, ``path`` and ``file``,
+        ``starttime``, ``endtime``, ``data_duration`` and ``gaps_duration``
+        (s), ``samplerate`` (Hz).
 
         ``flag``: ``N`` (new), ``M`` (modified) or ``A`` (archived: jobs made).
         """
@@ -570,8 +578,10 @@ def declare_tables(prefix=None):
 
 
 def set_table_prefix(prefix):
-    """Point the module-level classes (``Job``, ``Station``…) at the tables of
-    *prefix* (``abc`` → ``abc_jobs``); ``""`` restores the plain names.
+    """Point the module-level classes at the tables of *prefix*.
+
+    ``Job``, ``Station``…: ``abc`` → ``abc_jobs``; ``""`` restores the plain
+    names.
 
     Called by :func:`~msnoise.core.db.connect` with the prefix of ``db.ini``,
     so several projects can share one database. Indexes and constraints get

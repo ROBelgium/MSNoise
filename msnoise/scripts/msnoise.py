@@ -34,8 +34,11 @@ def project_db():
 
 
 class HelpCommand(click.Command):
-    """``--help`` keeps the indented blocks of the docstring (the commands
-    under ``Example::``) as written; Click reflows them otherwise."""
+    """``--help`` that keeps the indented blocks of the docstring.
+
+    The commands under ``Example::`` stay as written; Click reflows them
+    otherwise.
+    """
     def format_help_text(self, ctx, formatter):
         if not self.help:
             return
@@ -464,8 +467,11 @@ def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_
 @click.option("--network", "network_code", default=None, help="Network code filter ('*' = all)")
 @click.option("--channels", default=None, help="Channel filter, e.g. 'HH?' ('*' = all)")
 def datasource_add(name, uri, data_structure, auth_env, network_code, channels):
-    """Add a data source (assign it with 'msnoise station set NET.STA
-    source=NAME' or 'msnoise utils import-stationxml -d ID')."""
+    """Add a data source.
+
+    Assign it with 'msnoise station set NET.STA source=NAME' or 'msnoise utils
+    import-stationxml -d ID'.
+    """
     from ..core.stations import add_data_source, update_data_source
     db = project_db()
     try:
@@ -947,8 +953,10 @@ def db_da_stations_update_loc_chan(ctx):
               default=True, type=bool)
 @click.pass_context
 def db_execute(ctx, sql_command, outfile=None, show=True):
-    """EXPERT MODE: Executes 'sql_command' on the database. Use this command
-    at your own risk!!"""
+    """EXPERT MODE: execute 'sql_command' on the database.
+
+    Use this command at your own risk!
+    """
     db = project_db()
     for cmd in sql_command.split(";"):
         if not len(cmd):
@@ -1099,8 +1107,10 @@ def db_export_yaml(output, all_values):
 @click.option("--format", default="csv", show_default=True,
               help="File format (pandas writer name, e.g. csv).")
 def db_dump(format):
-    """Dump the tables of this project to CSV files (``jobs.csv``…, without
-    the table prefix)."""
+    """Dump the tables of this project to CSV files.
+
+    ``jobs.csv``…, without the table prefix.
+    """
     from ..msnoise_table_def import Base
     import pandas as pd
 
@@ -1158,8 +1168,10 @@ def db_import(table, format, force):
 @cli.command()
 @click.option('-j', '--jobs', is_flag=True, help='Jobs Info only')
 def info(jobs):
-    """Outputs general information about the current install and config, plus
-    information about jobs and their status."""
+    """Information about the install, the config and the jobs.
+
+    Install, configuration, and the jobs and their status.
+    """
 
     if not os.path.isfile('db.ini'):
         raise click.ClickException(
@@ -1185,9 +1197,9 @@ def info(jobs):
 
 @cli.group(cls=SuggestGroup)
 def config():
-    """This command allows to set a parameter value in the database, show
-    parameter values, or synchronise station metadata, depending on the
-    invoked subcommands.
+    """Set, show or explain parameters, and sync station metadata.
+
+    Depending on the subcommand.
     """
 
 
@@ -1922,8 +1934,10 @@ _DEFAULT_CATEGORIES = [
 @click.option('--dry-run', is_flag=True,
               help='Show what would be created without creating it.')
 def create_all_sets(force, dry_run):
-    """Create a config set (and its workflow step) for every category that
-    has none (all categories with --force)."""
+    """Create a config set (and its step) for every category that has none.
+
+    All categories with --force.
+    """
     from ..core.config import create_config_set
     from ..core.workflow import add_step_like
     from ..msnoise_table_def import Config
@@ -2164,8 +2178,10 @@ def reset(jobtype, alljobs, downstream, rule, clear, yes):
               is_flag=True)
 @click.pass_context
 def populate(ctx, fromda):
-    """Rapidly scan the archive filenames and find Network/Stations, only works
-    with known archive structures, or with a custom code provided by the user.
+    """Find networks and stations from the archive file names.
+
+    Fast; only works with known archive structures, or with custom code
+    provided by the user.
     """
     loglevel = ctx.obj['MSNOISE_verbosity']
     db = project_db()
@@ -2533,8 +2549,10 @@ def cc_plot_interferogram(ctx, sta1, sta2,  preprocessid, ccid, filterid, stacki
                     refstackid, comp, show,
                           outfile,
                           refilter, extra_args):
-    """Plot the interferogram between STA1 and STA2
-    STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
+    """Plot the interferogram between STA1 and STA2.
+
+    STA1 and STA2 must be given as NET.STA.LOC.
+    """
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.interferogram import main
     main(sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item,
@@ -2569,8 +2587,10 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
                     refstackid, comp,
                     ampli, seismic, show, outfile, envelope, refilter,
                     normalize, extra_args):
-    """Plot the CCF vs time between STA1 and STA2
-    STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
+    """Plot the CCF against time between STA1 and STA2.
+
+    STA1 and STA2 must be given as NET.STA.LOC.
+    """
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.ccftime import main
     main(sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item, comp,
@@ -2595,8 +2615,10 @@ def cc_plot_ccftime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stac
 @click.pass_context
 def cc_plot_spectime(ctx, sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item,
                     refstackid, comp, ampli, show, outfile, refilter, extra_args):
-    """Plot the spectrum of the CCF vs time between STA1 and STA2
-    STA1 and STA2 must be provided with this format: NET.STA.LOC !"""
+    """Plot the spectrum of the CCF against time between STA1 and STA2.
+
+    STA1 and STA2 must be given as NET.STA.LOC.
+    """
     loglevel = ctx.obj['MSNOISE_verbosity']
     from ..plots.spectime import main
     main(sta1, sta2, preprocessid, ccid, filterid, stackid, stackid_item, comp,
@@ -2920,8 +2942,10 @@ def qc_compute_psd(ctx, chunk_size):
 @show_option
 @click.pass_context
 def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
-    """Plot the PSD percentiles and spectrogram of SEED_ID (NET.STA.LOC.CHAN)
-    from the psd_N NetCDF outputs."""
+    """Plot the PSD percentiles and spectrogram of SEED_ID.
+
+    SEED_ID: NET.STA.LOC.CHAN, from the psd_N NetCDF outputs.
+    """
     from ..plots.ppsd import main
     lim = None
     if period_lim:

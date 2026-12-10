@@ -97,8 +97,10 @@ def start(logger, step, detail=""):
 
 
 def end(logger, step, detail=""):
-    """Log ``end <step>: N jobs in T s`` (``end <step> in T s`` when no job
-    was counted, e.g. scan-archive)."""
+    """Log ``end <step>: N jobs in T s``.
+
+    ``end <step> in T s`` when no job was counted, e.g. scan-archive.
+    """
     dt = time.time() - (_state["t0"] or time.time())
     n = _state["jobs"]
     msg = (f"end {step}: {n} job{'s' if n != 1 else ''} in {dt:.1f} s" if n

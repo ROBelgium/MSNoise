@@ -1,5 +1,7 @@
-"""Estimates of the disk volume and database rows of a project, and the free
-space where they go (``msnoise config check`` and the web overview).
+"""Estimates of the disk volume and database rows of a project.
+
+And the free space where they go (``msnoise config check`` and the web
+overview).
 
 Upper bounds: float32 values, no compression (NetCDF zlib and MiniSEED
 compression make the files smaller, rarely larger).
@@ -18,8 +20,10 @@ _NETWORK_FS = ("nfs", "nfs4", "cifs", "smb", "smbfs", "fuse.sshfs", "lustre",
 
 
 def _days(gp, session):
-    """Days of the processing period (clipped to the data availability when
-    the period is left at its defaults)."""
+    """Days of the processing period.
+
+    Clipped to the data availability when the period is left at its defaults.
+    """
     import pandas as pd
     from sqlalchemy import func
     from ..msnoise_table_def import DataAvailability
@@ -278,8 +282,11 @@ def db_path(session):
 
 
 def project_status(session, output_folder):
-    """Estimate, free space of the output and database devices, and the
-    bytes still to write (overview card and config check)."""
+    """Volume estimate, free space and bytes still to write.
+
+    Free space of the output and database devices (overview card and config
+    check).
+    """
     est = estimate(session)
     out = disk_status(output_folder)
     dbp = db_path(session)

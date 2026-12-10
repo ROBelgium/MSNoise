@@ -157,8 +157,10 @@ def linear_trend(x):
 
 
 def detrend_linear(data):
-    """*data* (float64) minus its least-squares line, in place when *data*
-    is already a float64 array (:func:`linear_trend`)."""
+    """*data* (float64) minus its least-squares line.
+
+    In place when *data* is already a float64 array (:func:`linear_trend`).
+    """
     x = np.asarray(data, dtype=float)
     slope, offset, k = linear_trend(x)
     k *= slope
@@ -199,8 +201,10 @@ def welch_psd_linear(x, NFFT, Fs, window, noverlap):
 
 
 def check_and_phase_shift(trace, pad_seconds=10.0):
-    """Shift a trace by a fraction of a sample so its samples fall on whole
-    multiples of ``delta`` (before merging and decimating), in place.
+    """Shift a trace by a fraction of a sample, in place.
+
+    So its samples fall on whole multiples of ``delta`` (before merging and
+    decimating).
 
     Phase rotation in the frequency domain; the linear trend is removed
     and put back (offsets between chunks kept) and the ends are extended
@@ -257,8 +261,9 @@ def check_and_phase_shift(trace, pad_seconds=10.0):
 
 
 def getGaps(stream, min_gap=None, max_gap=None):
-    """Gaps and overlaps between consecutive traces of the same id, like
-    :meth:`obspy.core.stream.Stream.get_gaps` but without printing.
+    """Gaps and overlaps between consecutive traces of the same id.
+
+    Like :meth:`obspy.core.stream.Stream.get_gaps`, without printing.
 
     :returns: list of ``[i, i+1, net, sta, loc, cha, t_end, t_start_next,
         duration, n_samples]`` (``i``: trace index in the sorted stream;
@@ -411,13 +416,14 @@ def day_windows(stream, day, corr_duration, overlap, dt):
 
 def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
                 eqfilt=True, ramn_s=None):
-    """Clip or normalise each row in time (``cc.time_norm_before_whiten``,
+    """Clip or normalise each row in time.
+
+    Clip or normalise each row in time (``cc.time_norm_before_whiten``,
     ``cc.time_norm_after_whiten``): *mode* > 0 clip at *mode* × RMS, -1
     one-bit, -2 RAMN (:func:`_ramn`, needs *params*; ``cc.ramn_eqfilt`` with
     *eqfilt*, the broadband stage; *ramn_s*: half-window in s, see
-    :func:`ramn_seconds`), 0 none.
-    ``input="fft"``: *data* are FFTs (``nfft``, or the ``rfft`` half),
-    processed in the time domain and transformed back.
+    :func:`ramn_seconds`), 0 none. ``input="fft"``: *data* are FFTs (``nfft``,
+    or the ``rfft`` half), processed in the time domain and transformed back.
     """
     mode = float(mode or 0)
     if mode == 0:
@@ -458,7 +464,8 @@ def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
 
 
 def get_window(window="boxcar", half_win=3):
-    """Sum-normalised complex ``boxcar`` or ``hanning`` window of
+    """Sum-normalised complex ``boxcar`` or ``hanning`` window.
+
     ``2*half_win + 1`` samples (MWCS smoothing).
     """
     import scipy.signal
@@ -508,8 +515,10 @@ _PSI_CACHE = {}
 
 
 def smoothCFS(cfs, scales, dt, ns, nt):
-    """Smooth CWT coefficients in time and scale (MATLAB ``wcoherence``
-    ``smoothCFS``; :footcite:t:`TorrenceWebster1999`, :footcite:t:`Grinsted2004`).
+    """Smooth CWT coefficients in time and scale.
+
+    MATLAB ``wcoherence`` ``smoothCFS`` (:footcite:t:`TorrenceWebster1999`,
+    :footcite:t:`Grinsted2004`).
 
     Time: Gaussian of sd ``sqrt(2·nt)·s`` (Torrence & Webster: ``nt = 0.5``).
     Scale: boxcar of *ns* rows of the log grid (a fixed width in octaves),
@@ -762,8 +771,9 @@ import scipy.fft as _sfft
 
 def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
                     freqmin=0.1, freqmax=8.0, mother=None):
-    """CWT and smoothed power of the reference, computed once and passed to
-    :func:`apply_wct` for each current trace.
+    """CWT and smoothed power of the reference, computed once.
+
+    Passed to :func:`apply_wct` for each current trace.
 
     :param ns: scale smoothing (octaves, ``wct_ns_octaves``).
     :param nt: time smoothing (Gaussian sd ``sqrt(2·nt)`` × scale).
@@ -835,27 +845,32 @@ def prepare_ref_wct(trace_ref, fs, ns=0.6, nt=0.25, vpo=8,
 
 
 def wct_kappa(ref_wct_data):
-    """Calibration :math:`\\kappa(f, t)` of a prepared reference
-    (:func:`prepare_ref_wct`), ``(n_freqs, n_lags)``: the delay of a dv/v
-    measured at lag :math:`t` is that of the effective lag
-    :math:`t / \\kappa`. Pass it to :func:`compute_wct_dtt` (``kappa=``)."""
+    """Calibration :math:`\\kappa(f, t)` of a prepared reference.
+
+    From :func:`prepare_ref_wct`, ``(n_freqs, n_lags)``: the delay of a dv/v
+    measured at lag :math:`t` is that of the effective lag :math:`t / \\kappa`.
+    Pass it to :func:`compute_wct_dtt` (``kappa=``).
+    """
     return ref_wct_data[11]
 
 
 def wct_lagmap(ref_wct_data):
-    """Effective lag of each sample of a prepared reference
+    """Effective lag of each sample of a prepared reference.
+
+    Effective lag of each sample of a prepared reference
     (:func:`prepare_ref_wct`), ``(n_freqs, n_lags)``, in s: the delay that a
     dv/v of 1 gives at that sample (measured on the reference stretched by
-    1e-4, no smoothing along the lags). It departs from :math:`t/\\kappa`
-    with the reference (its instantaneous frequency): a misfit proportional
-    to dv/v, the same for every current trace. Pass it to
-    :func:`compute_wct_dtt` (``lagmap=``) so that the dt/t errors leave it
-    out."""
+    1e-4, no smoothing along the lags). It departs from :math:`t/\\kappa` with
+    the reference (its instantaneous frequency): a misfit proportional to dv/v,
+    the same for every current trace. Pass it to :func:`compute_wct_dtt`
+    (``lagmap=``) so that the dt/t errors leave it out.
+    """
     return ref_wct_data[12]
 
 
 def apply_wct(ref_wct_data, trace_current):
-    """WCT of one current trace against :func:`prepare_ref_wct`
+    """WCT of one current trace against :func:`prepare_ref_wct`.
+
     (:footcite:t:`Grinsted2004`). ``WXdt = phase / 2πf``
     (:footcite:t:`Mao2020`), known modulo ``1/f``: the delay at the effective
     lag ``t / kappa`` (:func:`wct_kappa`).
@@ -955,13 +970,15 @@ WCT_TAU_PERIODS = 2.7
 
 
 def _wct_err_inflation(f, nt, fs, n):
-    """Factor of the regression error of *n* samples of WCT delays at *f*
-    (sampling rate *fs*): :math:`\\sqrt{\\min(k, n)\\,N/(N-1)}`,
-    :math:`k = \\tau f_s` samples per independent one, :math:`N = n/k`
-    independent samples (at least 1.5). The first term: correlated samples;
-    the second: the residuals of :math:`N` independent samples
-    underestimate their scatter by :math:`(N-1)/N` (a window of a few
-    periods at low frequency)."""
+    """Factor of the regression error of *n* WCT delays at *f*.
+
+    Factor of the regression error of *n* samples of WCT delays at *f*
+    (sampling rate *fs*): :math:`\\sqrt{\\min(k, n)\\,N/(N-1)}`, :math:`k =
+    \\tau f_s` samples per independent one, :math:`N = n/k` independent samples
+    (at least 1.5). The first term: correlated samples; the second: the
+    residuals of :math:`N` independent samples underestimate their scatter by
+    :math:`(N-1)/N` (a window of a few periods at low frequency).
+    """
     k = WCT_TAU_PERIODS * np.sqrt(1.0 + 4.0 * float(nt)) / f * fs
     N = max(n / k, 1.5)
     return float(np.sqrt(min(k, n) * N / (N - 1.0)))
@@ -974,9 +991,11 @@ _WCT_NULL_CACHE = {}
 
 
 def _wct_null_rho(freqs, ns_rows, nt, fs, f1, f2):
-    """Null model of the smoothed WCT cross-spectrum for a current trace of
-    noise independent of the reference (Morlet 6, time and scale smoothing
-    as :func:`smoothCFS`): derived, no fitted constant (:doc:`/methods_tests`).
+    """Null model of the smoothed WCT cross-spectrum.
+
+    Null model of the smoothed WCT cross-spectrum for a current trace of noise
+    independent of the reference (Morlet 6, time and scale smoothing as
+    :func:`smoothCFS`): derived, no fitted constant (:doc:`/methods_tests`).
 
     :returns: ``(rho, K, c1, c2)``: correlation at rows *f1*, *f2* for lag
         differences ``k / fs``, ``k = -K..K`` (``None`` below 0.01), and
@@ -1115,9 +1134,11 @@ def _wct_phase_pvalue(fits, maxdtt, freqs, ns=0.6, nt=0.25, fs=1.0):
 
 
 def wct_independent_frequencies(fmin, fmax, ns=0.0):
-    """Number of independent frequencies of a Morlet (ω0 = 6) WCT between
-    *fmin* and *fmax* (at least 1): :math:`\\ln(f_{max}/f_{min}) / \\Delta`,
-    :math:`\\Delta = \\sqrt{0.46^2 + (n_s \\ln 2)^2}`.
+    """Number of independent frequencies of a Morlet WCT.
+
+    Morlet ω0 = 6, between *fmin* and *fmax* (at least 1):
+    :math:`\\ln(f_{max}/f_{min}) / \\Delta`, :math:`\\Delta = \\sqrt{0.46^2 +
+    (n_s \\ln 2)^2}`.
 
     0.46 is the correlation length of the wavelet in :math:`\\ln f`; the
     scale smoothing over *ns* octaves (``wct_ns_octaves``) widens it. With
@@ -1570,8 +1591,10 @@ def save_preprocessed_streams(stream, output_dir, step_name, goal_day):
 
 
 def get_preprocessed_stream(output_dir, step_name, goal_day, stations):
-    """Read the files of :func:`save_preprocessed_streams` for *stations*
-    (``"NET.STA.LOC"``) into one Stream; missing stations are skipped.
+    """Read preprocessed files of *stations* into one Stream.
+
+    Files of :func:`save_preprocessed_streams`, *stations* ``"NET.STA.LOC"``;
+    missing stations are skipped.
     """
     from obspy import Stream as _Stream, read as _read
     day_dir = os.path.join(output_dir, step_name, "_output", goal_day)
@@ -1699,10 +1722,11 @@ def _morlet_wavelet(M, s, w=5.0):
 
 
 def tfpws_stack(data, fs, freqmin, freqmax, power=2, nscales=20):
-    r"""Scale-averaged phase-weighted stack (``stack_method = tfpws``): the
-    phase coherence of a complex Morlet CWT (:math:`\omega_0 = 5`,
-    *nscales* frequencies log-spaced in [*freqmin*, *freqmax*]) averaged
-    over scales into one weight per lag, applied to the linear stack.
+    r"""Scale-averaged phase-weighted stack (``stack_method = tfpws``).
+
+    The phase coherence of a complex Morlet CWT (:math:`\omega_0 = 5`,
+    *nscales* frequencies log-spaced in [*freqmin*, *freqmax*]) averaged over
+    scales into one weight per lag, applied to the linear stack.
 
     An approximation of :footcite:t:`Schimmel2007`, which weights each
     time-frequency cell: a coherent band cannot be kept while an incoherent
@@ -1856,8 +1880,9 @@ def find_segments_times(times, row_spacing, gap_threshold):
 
 
 def wiener2d(im, size, noise=None):
-    """Adaptive 2-D Wiener filter (as ``scipy.signal.wiener``) with a centred
-    odd box and reflected edges.
+    """Adaptive 2-D Wiener filter (as ``scipy.signal.wiener``).
+
+    Centred odd box, reflected edges.
 
     Ported from asyates/alec-stable ``wiener.py``: the box is always odd
     (an even box in ``scipy.signal.wiener`` shifts the output by half a
@@ -1885,9 +1910,10 @@ def wiener2d(im, size, noise=None):
 
 def wiener_filt(data, M, N, gap_threshold=None, mode="scipy", row_spacing=None,
                 segment_by_time=False):
-    """2-D Wiener filter of the (time × lag) CCFs (:footcite:t:`Hadziioannou2011`),
-    block by block: rows on both sides of a gap (missing, all-NaN or
-    partly NaN row) are never mixed; such rows are left as they are.
+    """2-D Wiener filter of the (time × lag) CCFs, block by block.
+
+    (:footcite:t:`Hadziioannou2011`). Rows on both sides of a gap (missing,
+    all-NaN or partly NaN row) are never mixed; such rows are left as they are.
 
     :param data: Dataset with a ``CCF`` variable (times × taxis).
     :param M, N: window along time and lag.
@@ -1945,9 +1971,10 @@ def wiener_filt(data, M, N, gap_threshold=None, mode="scipy", row_spacing=None,
 
 
 def resample_stack(dr, step, min_coverage=0.0, period=86400.0):
-    """Mean of the CCFs of *dr* in consecutive windows of *step* (labels at
-    the end, on a grid from the epoch), for moving stacks whose window equals
-    their step.
+    """Mean of the CCFs of *dr* in consecutive windows of *step*.
+
+    Labels at the end, on a grid from the epoch; for moving stacks whose window
+    equals their step.
 
     :param min_coverage: Fraction of the expected CCFs (``step / period``)
         a label needs; fewer: dropped. 0 keeps a label with one CCF.

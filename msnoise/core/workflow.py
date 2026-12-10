@@ -314,9 +314,10 @@ def run_workflow_plan(
     until_category: str | None = None,
     chunk_size: int = 0,
 ) -> list:
-    """Ordered plan (:class:`RunStep` list) of the active steps, by topological
-    order of the links; pass-through categories (``filter``, ``global``) and
-    steps without a command are left out. Nothing is run here
+    """Ordered plan (:class:`RunStep` list) of the active steps.
+
+    Topological order of the links; pass-through categories (``filter``,
+    ``global``) and steps without a command are left out. Nothing is run here
     (``msnoise utils run-workflow`` does).
 
     :param from_category, until_category: first and last category (inclusive).
@@ -800,8 +801,9 @@ def get_step_successors(session, step_id):
 
 
 def get_first_runnable_steps_per_branch(session, source_step_id, skip_categories=None):
-    """Return the first runnable step on each outgoing branch from source_step_id,
-    skipping steps in skip_categories (default: {"filter"}).
+    """First runnable step on each outgoing branch from *source_step_id*.
+
+    Steps in *skip_categories* are skipped (default: ``{"filter"}``).
 
     - "Branch" roots are the immediate successors of source_step_id.
     - If skipped nodes fan out, each fan-out is treated as a separate branch.
@@ -858,8 +860,9 @@ def _get_step_predecessors(session, step_id):
 
 
 def create_workflow_steps_from_config_sets(session):
-    """Create workflow steps automatically from all existing config sets,
-    sorted by natural workflow order.
+    """Create workflow steps from all existing config sets.
+
+    Sorted by natural workflow order.
 
     Returns:
         tuple: (created_count, existing_count); errors raise
@@ -901,9 +904,10 @@ def create_workflow_steps_from_config_sets(session):
 
 
 def create_workflow_links_from_steps(session, step_ids=None):
-    """Link every step of a category to every step of its successor categories
-    (:func:`get_workflow_chains`; set numbers carry no topology, the user
-    removes unwanted links).
+    """Link every step of a category to every step of its successors.
+
+    Successor categories from :func:`get_workflow_chains`; set numbers carry no
+    topology, the user removes unwanted links.
 
     :param step_ids: only links starting or ending at these steps, so removed
         links between existing steps are not re-added
@@ -947,8 +951,9 @@ def create_workflow_links_from_steps(session, step_ids=None):
 
 
 def wire_new_config_sets(session):
-    """Create workflow steps for config sets that have none, and link only
-    those new steps (to every step of the neighbouring categories).
+    """Create workflow steps for config sets that have none.
+
+    Link only those new steps (to every step of the neighbouring categories).
 
     Existing steps keep their links as the user left them.
 
@@ -965,8 +970,9 @@ def wire_new_config_sets(session):
 
 
 def add_step_like(session, category, set_number, like=None):
-    """Create the workflow step of config set *category*_*set_number* as a
-    sibling of an existing step: same upstream and downstream links.
+    """Create the step of config set *category*_*set_number* as a sibling.
+
+    Same upstream and downstream links as an existing step.
 
     *like* is a step name; default: the lowest-numbered step of the same
     category. Without any step of that category, falls back to
@@ -1002,8 +1008,11 @@ def add_step_like(session, category, set_number, like=None):
 # lineage-scoped links
 
 def get_link_scopes(session):
-    """``{(from_step_name, to_step_name): {scope step names}}`` for every
-    link that has a scope (links without scope are absent)."""
+    """Scopes of the workflow links.
+
+    ``{(from_step_name, to_step_name): {scope step names}}`` for every link
+    that has a scope (links without scope are absent).
+    """
     names = {s.step_id: s.step_name for s in session.query(WorkflowStep).all()}
     links = {l.link_id: l for l in session.query(WorkflowLink).all()}
     out = {}
@@ -1104,8 +1113,11 @@ def prune_disallowed_jobs(session):
 
 
 def copy_link_scopes(session, src_link, dst_link, step_map=None):
-    """Copy the scope rows of *src_link* onto *dst_link*; scope steps found in
-    *step_map* (``{old_step_id: new_step_id}``) are replaced."""
+    """Copy the scope rows of *src_link* onto *dst_link*.
+
+    Scope steps found in *step_map* (``{old_step_id: new_step_id}``) are
+    replaced.
+    """
     step_map = step_map or {}
     for sc in session.query(WorkflowLinkScope).filter(
             WorkflowLinkScope.link_id == src_link.link_id).all():
@@ -1117,9 +1129,11 @@ def copy_link_scopes(session, src_link, dst_link, step_map=None):
 
 
 def delete_link_scopes(session, link_ids=(), step_ids=()):
-    """Delete scope rows of these links, or that point at these steps
-    (bulk deletes bypass the ORM cascade, and SQLite does not enforce
-    ON DELETE CASCADE by default)."""
+    """Delete the scope rows of these links, or that point at these steps.
+
+    Bulk deletes bypass the ORM cascade, and SQLite does not enforce ON DELETE
+    CASCADE by default.
+    """
     from sqlalchemy import or_
     conds = []
     if link_ids:
@@ -1325,10 +1339,10 @@ def bulk_upsert_jobs(session, to_insert, to_bump_refs, now, *, bump_flag_filter=
 
 
 def propagate_downstream(session, batch: dict) -> int:
-    """Create or re-queue the jobs of the steps directly after a batch just
-    marked Done (*batch*: :func:`get_next_lineage_batch`). Not called in
-    HPC mode (``msnoise new-jobs --after``). Returns the number of jobs
-    created or set to Todo.
+    """Create or re-queue the jobs of the steps after a Done batch.
+
+    *batch*: :func:`get_next_lineage_batch`. Not called in HPC mode (``msnoise
+    new-jobs --after``). Returns the number of jobs created or set to Todo.
     """
     completed_step  = batch["step"]
     category        = completed_step.category
@@ -1601,8 +1615,10 @@ _TILE_LAYOUT_CACHE = {}
 
 
 def _cc_tile_blocks(session, lineage_id):
-    """``cc.tile_blocks`` if the CC step of *lineage_id* writes the tile
-    layout (``cc.output_layout = tile``), else ``None``."""
+    """``cc.tile_blocks`` of the CC step of *lineage_id* in tile layout.
+
+    ``None`` unless ``cc.output_layout = tile``.
+    """
     if lineage_id in _TILE_LAYOUT_CACHE:
         return _TILE_LAYOUT_CACHE[lineage_id]
     import re
@@ -1617,12 +1633,14 @@ def _cc_tile_blocks(session, lineage_id):
 
 
 def claimed_batches(db, category, **kwargs):
-    """Claim (mark In progress) and yield the batches of *category* until no
-    job is left To do; *kwargs* go to :func:`get_next_lineage_batch`.
+    """Claim and yield the batches of *category* until none is left.
+
+    Jobs are marked In progress; *kwargs* go to :func:`get_next_lineage_batch`.
 
     A ``pair_lineage`` batch of several pairs (tile layout: one tile) is
     yielded pair by pair; :func:`finish_batch` marks each Done. If a pair
-    raises, the pairs not done yet are marked Failed with it."""
+    raises, the pairs not done yet are marked Failed with it.
+    """
     import random
     import time
     while is_next_job_for_step(db, step_category=category):
@@ -1653,9 +1671,11 @@ def finish_batch(db, batch):
 
 
 def resilient_worker(fn):
-    """Decorator for a worker ``main()``: when processing a batch raises,
-    mark that batch's jobs Failed (they would otherwise stay In progress)
-    and start again with the next jobs, instead of stopping the whole step.
+    """Decorator for a worker ``main()``: a failing batch does not stop the step.
+
+    When processing a batch raises, that batch's jobs are marked Failed (they
+    would otherwise stay In progress) and the worker goes on with the next
+    jobs.
 
     An exception raised outside a batch (setup, configuration) is re-raised.
     """
@@ -1696,8 +1716,9 @@ def resilient_worker(fn):
 
 
 def create_day_jobs(session, category, dates, set_number=1):
-    """Create ``T`` jobs of the *category* step (``preprocess`` or ``psd``)
-    for *dates*, for every used station: always for FDSN/EIDA sources, only
+    """Create ``T`` jobs of a day step for *dates*, for every used station.
+
+    *category*: ``preprocess`` or ``psd``. Always for FDSN/EIDA sources, only
     where the availability table has files for local archives.
 
     :returns: ``(created, skipped)``. :raises ValueError: no such step.
@@ -1728,8 +1749,10 @@ def create_day_jobs(session, category, dates, set_number=1):
 
 
 def massive_update_job(session, jobs, flag="D"):
-    """Set the flag of many :class:`~msnoise.msnoise_table_def.declare_tables.Job`
-    in one bulk update by primary key (``ref``).
+    """Set the flag of many jobs in one bulk update.
+
+    :class:`~msnoise.msnoise_table_def.declare_tables.Job` rows by primary key
+    (``ref``).
 
     A locked database or a lost connection (``OperationalError``) or a
     session left to roll back is retried 10 times with random exponential
@@ -1764,8 +1787,9 @@ def massive_update_job(session, jobs, flag="D"):
 
 def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
                downstream=False, rule=None, counts=None):
-    """Put jobs of a step (``"cc_1"``) or of every active step of a category
-    (``"cc"``) back to Todo.
+    """Put jobs of a step or of a category back to Todo.
+
+    A step (``"cc_1"``) or every active step of a category (``"cc"``).
 
     :param alljobs: all jobs; else only In progress (*reset_i*) and Failed (*reset_e*).
     :param downstream: also the steps reachable through active links.
@@ -2008,8 +2032,7 @@ def get_next_job_for_step(
 
 
 def is_next_job_for_step(session, step_category="preprocess", flag='T'):
-    """Are there any workflow-aware Jobs in the database with the specified
-    flag and step category?
+    """True if jobs of *step_category* have the flag *flag*.
 
     :param step_category: Workflow step category (e.g., "preprocess", "qc")
     :param flag: Status of the Job: "T"odo, "I"n Progress, "D"one.
@@ -2084,8 +2107,10 @@ def get_filter_steps_for_cc_step(session, cc_step_id):
 
 
 def lineage_str_to_step_names(lineage_str, sep="/"):
-    """Convert a lineage string like "preprocess_1/cc_1/filter_1" into a list of
-    step_name strings, preserving order.
+    """Step names of a lineage string, in order.
+
+    ``"preprocess_1/cc_1/filter_1"`` → ``["preprocess_1", "cc_1",
+    "filter_1"]``.
     """
     if lineage_str is None:
         raise ValueError("lineage_str is None")
@@ -2097,8 +2122,9 @@ def lineage_str_to_step_names(lineage_str, sep="/"):
 
 
 def lineage_str_to_steps(session, lineage_str, sep="/", strict=True):
-    """Ordered ``WorkflowStep`` objects of a lineage string
-    (``"preprocess_1/cc_1/filter_1"``, steps separated by *sep*).
+    """Ordered ``WorkflowStep`` objects of a lineage string.
+
+    ``"preprocess_1/cc_1/filter_1"``, steps separated by *sep*.
 
     :param strict: raise on an unknown step name (``False``: skip it).
     """
@@ -2142,9 +2168,10 @@ def get_lineages_to_step_id(
     max_paths=5000,
     apply_scopes=True,
 ):
-    """Every upstream path (list of :class:`WorkflowStep`, upstream first)
-    ending at *step_id*, branches kept; *max_depth* and *max_paths* guard
-    against cycles and explosion.
+    """Every upstream path ending at *step_id*.
+
+    Lists of :class:`WorkflowStep`, upstream first, branches kept; *max_depth*
+    and *max_paths* guard against cycles and explosion.
     """
     # Resolve node objects on demand
     def get_step(sid):
@@ -2215,8 +2242,9 @@ def get_lineages_to_step_id(
 
 
 def get_done_lineages_for_category(session, category):
-    """Distinct lineages (lists of step names, upstream first) that have Done
-    jobs in *category*: what was actually computed, e.g.
+    """Distinct lineages that have Done jobs in *category*.
+
+    Lists of step names, upstream first: what was actually computed, e.g.
     ``[['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'stretching_1'], …]``.
     """
     from sqlalchemy.orm import aliased
@@ -2248,8 +2276,9 @@ def get_done_lineages_for_category(session, category):
 
 
 def resolve_lineage_params(session, lineage_names):
-    """``(lineage_steps, lineage_names, params)`` for a list of step names, as
-    the workers get them (:func:`get_merged_params_for_lineage`).
+    """``(lineage_steps, lineage_names, params)`` for a list of step names.
+
+    As the workers get them (:func:`get_merged_params_for_lineage`).
     """
     orig_params = get_params(session)
     lineage_str = "/".join(lineage_names)
@@ -2365,8 +2394,9 @@ def get_next_lineage_batch(
 
 
 def get_refstack_lineage_for_filter(session, filterid, refstack_set_number=1):
-    """Lineage from the root to ``refstack_M`` after ``filter_{filterid}``
-    (refstack is a sibling of stack), for :func:`xr_get_ref`::
+    """Lineage from the root to ``refstack_M`` after ``filter_{filterid}``.
+
+    refstack is a sibling of stack; for :func:`xr_get_ref`::
 
         get_refstack_lineage_for_filter(db, 1)
         # → ['preprocess_1', 'cc_1', 'filter_1', 'refstack_1']
@@ -2435,8 +2465,7 @@ def _walk_upstream_from_filter(session, filterid):
 
 
 def extend_days(days):
-    """Return a :class:`~pandas.DatetimeIndex` from *days* extended by one
-    extra day at the end.
+    """*days* as a :class:`~pandas.DatetimeIndex`, plus one day at the end.
 
     Replaces the pandas 1.x pattern::
 
@@ -2578,10 +2607,11 @@ def refstack_is_rolling(params):
 
 
 def refstack_needs_recompute(session, pair, cc_lineage_prefix, params):
-    """True if a Done stack job of *pair* (stack steps under
-    *cc_lineage_prefix*, e.g. ``batch["lineage_names_upstream"]`` of the
-    refstack worker) falls in ``[ref_begin, ref_end]``: the fixed reference
-    must be rebuilt.
+    """True if the fixed reference must be rebuilt.
+
+    A Done stack job of *pair* (stack steps under *cc_lineage_prefix*, e.g.
+    ``batch["lineage_names_upstream"]`` of the refstack worker) falls in
+    ``[ref_begin, ref_end]``.
     """
     import datetime as _dt
 
@@ -2762,11 +2792,13 @@ def parse_rolling_ref(ref_begin, ref_end):
 
 
 def rolling_ref_rows(ref_begin, ref_end, step):
-    """Rolling-reference offsets in moving-stack windows of *step*
-    (``"1D"``, ``"6h"``…): integers as they are, time spans converted
-    (``-5D … -1D`` with step ``1D`` → ``(-5, -1)``). Exact on a regular row
-    grid without gaps; used for display (the dv/v reconstruction uses the
-    time windows themselves)."""
+    """Rolling-reference offsets in moving-stack windows of *step*.
+
+    Rolling-reference offsets in moving-stack windows of *step* (``"1D"``,
+    ``"6h"``…): integers as they are, time spans converted (``-5D … -1D`` with
+    step ``1D`` → ``(-5, -1)``). Exact on a regular row grid without gaps; used
+    for display (the dv/v reconstruction uses the time windows themselves).
+    """
     import math
     import pandas as pd
     if str(ref_end).strip() == "0":           # "up to now", either kind
@@ -2834,9 +2866,11 @@ def compute_rolling_ref(data, ref_begin, ref_end, times=None):
 
 
 def _strip_stack_from_lineage(lineage_names):
-    """Copy of *lineage_names* without the ``stack_*`` steps: the path of
-    the REF (:func:`xr_get_ref`), written under ``…/filter_N/refstack_M/``
-    while the dv/v lineage is ``…/stack_N/refstack_M/mwcs_1``::
+    """Copy of *lineage_names* without the ``stack_*`` steps.
+
+    The path of the REF (:func:`xr_get_ref`), written under
+    ``…/filter_N/refstack_M/`` while the dv/v lineage is
+    ``…/stack_N/refstack_M/mwcs_1``::
 
         _strip_stack_from_lineage(
             ['preprocess_1', 'cc_1', 'filter_1', 'stack_1', 'refstack_1'])

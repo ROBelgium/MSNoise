@@ -88,17 +88,21 @@ def _as_comp_list(value):
 
 
 def components_with_rotated(params, base):
-    """Base component list plus the rotated components from
-    ``cc.rotation_components`` (deduplicated, order preserved)."""
+    """Base component list plus the rotated components.
+
+    From ``cc.rotation_components``, deduplicated, order preserved.
+    """
     base = _as_comp_list(base)
     extra = _as_comp_list(getattr(params.cc, "rotation_components", ""))
     return base + [c for c in extra if c not in base]
 
 
 def pair_components(params, station1, station2):
-    """Components to process for a pair, after ``filter.CC`` (between
-    stations), ``filter.AC`` (ZZ, EE…) and ``filter.SC`` (ZE…); ``[]`` when
-    its pair type is off."""
+    """Components to process for a pair.
+
+    After ``filter.CC`` (between stations), ``filter.AC`` (ZZ, EE…) and
+    ``filter.SC`` (ZE…); ``[]`` when its pair type is off.
+    """
     if station1 != station2:
         return (components_with_rotated(params, params.cc.components_to_compute)
                 if params.filter.CC else [])
@@ -109,11 +113,14 @@ def pair_components(params, station1, station2):
 
 
 def rotation_base_comps(params, components_to_compute):
-    """The nine Z/E/N component pairs when rotation is on
-    (``cc.rotation_components`` set) and all nine are computed, else ``[]``.
+    """The nine Z/E/N component pairs when rotation is on.
+
+    When ``cc.rotation_components`` is set and all nine are computed, else
+    ``[]``.
 
     The stack and reference steps then average only the windows present on
-    all nine, so the rotated tensor combines the same time spans."""
+    all nine, so the rotated tensor combines the same time spans.
+    """
     if not _as_comp_list(getattr(params.cc, "rotation_components", "")):
         return []
     base = [a + b for a in BASE_COMPS for b in BASE_COMPS]
@@ -122,8 +129,9 @@ def rotation_base_comps(params, components_to_compute):
 
 
 def is_rotated_only(params, component):
-    """True for a component that only exists after ``msnoise cc rotate``
-    (listed in ``cc.rotation_components``, not computed by the CC step).
+    """True for a component that only exists after ``msnoise cc rotate``.
+
+    Listed in ``cc.rotation_components``, not computed by the CC step.
 
     Workers skip such a component with a warning when its files are missing
     (rotation not run yet, or the base Z/E/N tensor of that pair is

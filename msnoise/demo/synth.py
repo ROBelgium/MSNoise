@@ -138,10 +138,11 @@ def shift(x, fs, dt):
 
 def add_noise(x, taxis, snr, band=(0.1, 1.0), window=None, seed=None,
               envelope=None):
-    """Add band-limited noise so that ``std(signal)/std(noise) = snr``
-    inside the lag *window* ``(min, max)`` (both sides; default: the whole
-    axis). *envelope* (array) shapes the noise (default flat).
-    ``snr=None`` or ``inf`` returns *x* unchanged.
+    """Add band-limited noise at a signal-to-noise ratio *snr*.
+
+    ``std(signal)/std(noise) = snr`` inside the lag *window* ``(min, max)``
+    (both sides; default: the whole axis). *envelope* (array) shapes the noise
+    (default flat). ``snr=None`` or ``inf`` returns *x* unchanged.
     """
     if snr is None or np.isinf(snr):
         return np.array(x, dtype=float)
@@ -323,8 +324,11 @@ def ambient_records(stations, days, fs=20.0, band=(0.1, 1.0), dvv=0.0,
 
 
 def write_sds(streams, root):
-    """Write ``{date: Stream}`` as an SDS archive under *root* (one file per
-    channel and day: ``YEAR/NET/STA/CHAN.D/NET.STA.LOC.CHAN.D.YEAR.JDAY``)."""
+    """Write ``{date: Stream}`` as an SDS archive under *root*.
+
+    One file per channel and day:
+    ``YEAR/NET/STA/CHAN.D/NET.STA.LOC.CHAN.D.YEAR.JDAY``.
+    """
     import os
     paths = []
     for st in streams.values():

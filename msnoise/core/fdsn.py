@@ -181,10 +181,10 @@ def fetch_waveforms_bulk(client, bulk_request, retries=3):
 
 def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
                         client=None, components=None):
-    """Raw waveforms of the stations of *jobs* (one DataSource) for
-    *goal_day*, in one ``get_waveforms_bulk`` request; cached on disk with
-    ``fdsn_keep_raw``. No preprocessing (PSD needs raw data;
-    :func:`fetch_and_preprocess` otherwise).
+    """Raw waveforms of the stations of *jobs* for *goal_day*.
+
+    One DataSource, one ``get_waveforms_bulk`` request; cached on disk with
+    ``fdsn_keep_raw``.
 
     :param t_start, t_end: window (default: the day).
     :param components: component letters to fetch (``"Z"``, ``["E", "N", "Z"]``);
@@ -455,8 +455,10 @@ def _sds_mseed_storage(sds_root: Path):
 
 
 def _stationxml_storage(xml_root: Path):
-    """``stationxml_storage`` callable of the MassDownloader: one
-    ``NET.STA.xml`` per station in *xml_root*, an existing file is kept."""
+    """``stationxml_storage`` callable of the MassDownloader.
+
+    One ``NET.STA.xml`` per station in *xml_root*; an existing file is kept.
+    """
     xml_root.mkdir(parents=True, exist_ok=True)
 
     def fn(network, station, channels, starttime, endtime):
