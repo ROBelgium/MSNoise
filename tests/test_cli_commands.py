@@ -424,3 +424,16 @@ def test_step_output_dirs_cc_writes_under_filter(tmp_path):
     d.mkdir(parents=True)
     assert step_output_dirs(str(tmp_path), ["cc_1"]) == [str(d)]
     assert step_output_dirs(str(tmp_path), ["filter_2"]) == []
+
+
+def test_new_jobs_init_checks_disk(proj, monkeypatch):
+    from msnoise.core import volume as vol
+    run("config", "set", "global.startdate", "2020-01-01")
+    run("config", "set", "global.enddate", "2020-12-31")
+    monkeypatch.setattr(vol, "estimate", lambda db, **k: {
+        "stations": 1000, "pairs": 499500, "days": 366, "bytes": 10**15,
+        "rows": 10**8, "db_bytes": 10**10, "steps": []})
+    res = run("new-jobs", "--init", ok=False)
+    assert "do not fit" in res.output
+    res = run("new-jobs", "--init", "--force")
+    assert "Estimate: 1000 stations" in res.output

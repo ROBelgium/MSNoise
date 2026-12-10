@@ -114,3 +114,10 @@ def test_project_yaml_view_and_download(client, project):  # noqa: F811
     assert r.status_code == 200 and "attachment" in r.headers["Content-Disposition"]
     doc = yaml.safe_load(r.data)
     assert doc["msnoise_project_version"] == 1
+
+
+def test_volume_sim_and_live_disk(client, project):  # noqa: F811
+    r = client.get("/volume?stations=100&days=30")
+    assert r.status_code == 200 and b"4,950 pairs" in r.data and b"30 days" in r.data
+    r = client.post("/step/cc_1/live", data={"keep_all": "Y", "maxlag": "300"})
+    assert r.status_code == 200 and b"Disk &amp; jobs" in r.data

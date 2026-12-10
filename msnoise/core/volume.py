@@ -48,7 +48,7 @@ def _n_pairs(stas, cc):
     dmax = float(getattr(cc, "max_distance", 0) or 0)
     dmin = float(getattr(cc, "min_distance", 0) or 0)
     vs = [v.strip() for v in str(getattr(cc, "virtual_sources", "") or "").split(",") if v.strip()]
-    if not (dmax or dmin or vs) or n < 2:
+    if not (dmax or dmin or vs) or n < 2 or stas[0][1] is None:   # simulated: no coordinates
         return n * (n - 1) // 2
     ids = [s[0] for s in stas]
     xy = np.array([(s[1], s[2]) for s in stas], float)
@@ -80,20 +80,32 @@ def _per_day(sample):
         return 1.0
 
 
-def estimate(session):
+def estimate(session, overrides=None, n_stations=None, days=None):
     """Estimated volume per step and job rows of the project.
+
+    :param overrides: unsaved values ``{(category, set_number): {name: (raw,
+        param_type)}}`` (as :func:`~msnoise.core.checks.check_project`).
+    :param n_stations: simulate this many stations (no coordinates: every
+        pair kept) instead of the used ones.
+    :param days: simulate this many days instead of the processing period.
 
     :returns: dict ``days``, ``stations``, ``pairs``, ``steps`` (list of
         ``{"step", "category", "bytes", "rows"}``), ``bytes``, ``rows``,
         ``db_bytes``.
     """
-    from .config import get_params, get_merged_params_for_lineage
+    from .config import get_params, get_merged_params_for_lineage, cast_config_value
     from .workflow import get_lineages_to_step_id
     from ..msnoise_table_def import WorkflowStep
     gp_all = get_params(session)
     gp = gp_all.global_
-    D = _days(gp, session)
-    stas = _stations(session)
+    for name, (raw, ptype) in (overrides or {}).get(("global", 1), {}).items():
+        try:
+            gp[name] = cast_config_value(raw, ptype)
+        except (ValueError, SyntaxError, TypeError):
+            pass
+    D = int(days) if days is not None else _days(gp, session)
+    stas = ([(f"XX.S{i:05d}.--", None, None) for i in range(int(n_stations))]
+            if n_stations is not None else _stations(session))
     N = len(stas)
     steps = []
     pairs_seen = 0
@@ -110,7 +122,8 @@ def estimate(session):
                  if not any(len(o) > len(nm) and _subseq(nm, o) for o in names)]
         for path in paths:
             try:
-                _, _, p = get_merged_params_for_lineage(session, gp_all, None, path)
+                _, _, p = get_merged_params_for_lineage(session, gp_all, None, path,
+                                                        overrides=overrides)
             except Exception:
                 continue
             b, r, npairs = _step_volume(st.category, p, D, stas, N)

@@ -411,7 +411,8 @@ def step_page(step_name, posted=None, errors=None):
     return render_template("web/step.html", step=step, info=info, fields=fields,
                            issues=issues, figs=figs, lineage=names, page="step:" + step_name,
                            siblings=siblings, errors=errors or {}, n_changed=n_changed,
-                           band=band_label(step), param_rules=rules)
+                           band=band_label(step), param_rules=rules,
+                           vol=_volume_change(None))
 
 
 def _overrides(step, values):
@@ -455,7 +456,19 @@ def step_live(step_name):
     fields = [r.name for r in _config_rows(step.category, step.set_number)]
     return render_template("web/_live.html", issues=issues, figs=figs, errors=errors,
                            n_changed=len(values), step=step, oob=True,
-                           all_fields=fields)
+                           all_fields=fields, vol=_volume_change(ov if values else None))
+
+
+def _volume_change(ov):
+    """Project volume and job rows with the saved values and, with unsaved
+    *ov*, with them (step pages: what a change costs on disk)."""
+    from ..core import volume as vol
+    try:
+        now = vol.estimate(db())
+        new = vol.estimate(db(), overrides=ov) if ov else None
+    except Exception:
+        return None
+    return {"now": now, "new": new, "human": vol.human}
 
 
 @bp.route("/step/<step_name>/save", methods=["POST"])
@@ -809,6 +822,21 @@ def _project_yaml(all_values=False):
                                     only_non_defaults=not all_values)
         with open(fn) as f:
             return f.read()
+
+
+@bp.route("/volume")
+def volume_sim():
+    """What-if: outputs and jobs for another number of stations / days, with
+    the current parameters (overview card)."""
+    from ..core import volume as vol
+    def _int(k):
+        try:
+            return max(0, int(request.args.get(k, "")))
+        except ValueError:
+            return None
+    n, d = _int("stations"), _int("days")
+    est = vol.estimate(db(), n_stations=n, days=d)
+    return render_template("web/_volume_sim.html", est=est, human=vol.human)
 
 
 @bp.route("/yaml")

@@ -954,6 +954,19 @@ def list_config_sets(session, set_name=None):
 
 
 
+_TYPES = {"str": str, "int": int, "float": float, "bool": bool}
+
+
+def _locate_type(name):
+    """Type of a parameter (``"float"``…): a dict lookup (``pydoc.locate``
+    imported modules for every value: 80 ms per project check)."""
+    t = _TYPES.get(name)
+    if t is None:
+        import pydoc
+        t = _TYPES[name] = pydoc.locate(name)
+    return t
+
+
 def get_config_set_details(session, set_name, set_number, format="list"):
     """
     Get details of a specific configuration set.
@@ -981,7 +994,7 @@ def get_config_set_details(session, set_name, set_number, format="list"):
                 attrib_dict[c.name] = ''
             # else: skip — can't convert empty string to int/float/eval
             continue
-        itemtype = pydoc.locate(c.param_type)
+        itemtype = _locate_type(c.param_type)
         if itemtype is bool:
             attrib_dict[c.name] = c.value in [True, 'True', 'true', 'Y', 'y', '1', 1]
             continue
