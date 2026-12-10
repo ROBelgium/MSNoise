@@ -788,6 +788,13 @@ Running
   ``±stretching_max`` on more than 10 % of the days now logs a warning (the
   values are NaN; a dv/v beyond the range was silent). Axial Seamount,
   2015 eruption: +4 to +8 % at 1–2 Hz, all NaN with the default 2 %.
+- CC step, large arrays: with a linear daily stack and no ``keep_all``, the
+  day's windows are summed as they come (one running sum per pair) instead of
+  kept until the end of the day; the pair index is built once per channel set
+  instead of for every window and filter (and the pair lookup is a set).
+  Same CCFs. Synthetic 1-day array, 20 Hz: N = 50 stations, peak memory
+  2.8 → 0.8 GB; N = 100 (4 950 pairs) ran out of memory on 8 GB, now
+  1.6 GB.
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

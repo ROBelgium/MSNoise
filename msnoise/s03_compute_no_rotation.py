@@ -428,6 +428,54 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
     raise ValueError(f"cc_type {cc_type!r} is not implemented (CC or PCC)")
 
 
+def _pair_indexes(names, pairs, params, filt):
+    """``(cc_index, ac_index, sc_index)`` of the window's channels *names*
+    (``(net, sta, loc, chan)`` rows of the data array) for the batch's
+    *pairs* (a set of ``"N.S.L:N.S.L"``) and the filter's CC/AC/SC flags:
+    ``[[ccf_id, i, j], ...]``. Depends only on the channel set, so the CC
+    step caches it per set (usually once per batch, not per window and
+    filter: at N = 1000 that is 0.5 M pairs each time)."""
+    names_idx = {tuple(n): i for i, n in enumerate(names)}
+    cc_index, ac_index, sc_index = [], [], []
+    if filt.CC and len(params.cc.components_to_compute):
+        for sta1, sta2 in itertools.combinations(names, 2):
+            n1, s1, l1, c1 = sta1
+            n2, s2, l2, c2 = sta2
+            if n1 == n2 and s1 == s2 and l1 == l2:
+                continue
+            if "%s.%s.%s:%s.%s.%s" % (n1, s1, l1, n2, s2, l2) not in pairs:
+                continue
+            comp = "%s%s" % (c1[-1], c2[-1])
+            if comp in params.cc.components_to_compute:
+                cc_index.append(
+                    ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp),
+                     names_idx[tuple(sta1)], names_idx[tuple(sta2)]])
+    if len(params.cc.components_to_compute_single_station):
+        for sta1, sta2 in itertools.combinations_with_replacement(names, 2):
+            n1, s1, l1, c1 = sta1
+            n2, s2, l2, c2 = sta2
+            if n1 != n2 or s1 != s2:
+                continue
+            if "%s.%s.%s:%s.%s.%s" % (n1, s1, l1, n2, s2, l2) not in pairs:
+                continue
+            comp = "%s%s" % (c1[-1], c2[-1])
+            if comp in params.cc.components_to_compute_single_station:
+                if filt.AC and c1[-1] == c2[-1]:
+                    ac_index.append(
+                        ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp),
+                         names_idx[tuple(sta1)], names_idx[tuple(sta2)]])
+                elif filt.SC:
+                    sc_index.append(
+                        ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp),
+                         names_idx[tuple(sta1)], names_idx[tuple(sta2)]])
+            if comp[::-1] in params.cc.components_to_compute_single_station:
+                if filt.SC and c1[-1] != c2[-1]:
+                    sc_index.append(
+                        ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp[::-1]),
+                         names_idx[tuple(sta2)], names_idx[tuple(sta1)]])
+    return cc_index, ac_index, sc_index
+
+
 def _preprocess_stored(params):
     """False when :confval:`preprocess.preprocess_store` is N: the day is
     preprocessed here, in memory, instead of read from the preprocess step's
@@ -552,7 +600,11 @@ def main(loglevel="INFO", chunk_size=0):
         _tapers = {}    # cosine taper per window length
         logger.debug("Starting slides")
         start_processing = time.time()
-        allcorr = {}
+        allcorr = {}     # per-window CCFs: pws/tfpws stacks or keep_all only
+        acc = {}         # linear daily stack: {ccfid: [sum, n] or None}
+        _running = (params.cc.stack_method == "linear" and not params.cc.keep_all)
+        _index_cache = {}
+        pairs_set = set(pairs)
         # windows of exactly corr_duration * fs samples (a window ending at
         # t0 + corr_duration had one sample more than the data period, and
         # the last window of the day was lost for every station without the
@@ -707,63 +759,17 @@ def main(loglevel="INFO", chunk_size=0):
 
             # freq_vec depends only on nfft/dt — constant across filters.
             freq_vec = sf.fftfreq(nfft, d=dt)[:nfft // 2]
-            # O(1) station index lookup — replaces O(n_stations) names.index()
-            names_idx = {tuple(n): i for i, n in enumerate(names)}
 
             # flow: ? each filter
             for filter_name, filter in filters:
-                # Standard operator for CC
-                cc_index = []
                 # flow: List the pairs: between stations (CC), cross-component (SC), auto (AC)
-                if filter.CC:
-                    if len(params.cc.components_to_compute):
-                        for sta1, sta2 in itertools.combinations(names, 2):
-                            n1, s1, l1, c1 = sta1
-                            n2, s2, l2, c2 = sta2
-                            if n1 == n2 and s1 == s2 and l1 == l2:
-                                continue
-                            pair = "%s.%s.%s:%s.%s.%s" % (n1, s1, l1, n2, s2, l2)
-                            if pair not in pairs:
-                                continue
-                            comp = "%s%s" % (c1[-1], c2[-1])
-                            if comp in params.cc.components_to_compute:
-                                cc_index.append(
-                                    ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp),
-                                    names_idx[tuple(sta1)], names_idx[tuple(sta2)]])
-
-                # Different iterator func for single station AC or SC:
-                single_station_pair_index_sc = []
-                single_station_pair_index_ac = []
-
-                if len(params.cc.components_to_compute_single_station):
-                    for sta1, sta2 in itertools.combinations_with_replacement(names, 2):
-                        n1, s1, l1, c1 = sta1
-                        n2, s2, l2, c2 = sta2
-                        if n1 != n2 or s1 != s2:
-                            continue
-                        pair = "%s.%s.%s:%s.%s.%s" % (n1, s1, l1, n2, s2, l2)
-                        if pair not in pairs:
-                            continue
-                        comp = "%s%s" % (c1[-1], c2[-1])
-                        if comp in params.cc.components_to_compute_single_station:
-                            if filter.AC and c1[-1] == c2[-1]:
-                                single_station_pair_index_ac.append(
-                                    ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp),
-                                    names_idx[tuple(sta1)], names_idx[tuple(sta2)]])
-                            elif filter.SC:
-                            # If the components are different, we can just
-                            # process them using the default CC code (should warn)
-                                single_station_pair_index_sc.append(
-                                    ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp),
-                                    names_idx[tuple(sta1)], names_idx[tuple(sta2)]])
-                        if comp[::-1] in params.cc.components_to_compute_single_station:
-                            if filter.SC and c1[-1] != c2[-1]:
-                                # If the components are different, we can just
-                                # process them using the default CC code (should warn)
-                                single_station_pair_index_sc.append(
-                                    ["%s.%s.%s_%s.%s.%s_%s" % (n1, s1, l1, n2, s2, l2, comp[::-1]),
-                                    names_idx[tuple(sta2)], names_idx[tuple(sta1)]])
-
+                _key = (tuple(map(tuple, names)), filter_name)
+                if _key not in _index_cache:
+                    _index_cache.clear()        # channel set changed (gap)
+                if _key not in _index_cache:
+                    _index_cache[_key] = _pair_indexes(names, pairs_set, params, filter)
+                (cc_index, single_station_pair_index_ac,
+                 single_station_pair_index_sc) = _index_cache[_key]
 
                 filterlow = float(filter.freqmin)
                 filterhigh = float(filter.freqmax)
@@ -831,7 +837,20 @@ def main(loglevel="INFO", chunk_size=0):
                                       else None)
                     for key, ccf in corr.items():
                         ccfid = key.replace("_", "+") + "+" + filter_name + "+" + thisdate
-                        allcorr.setdefault(ccfid, {})[thistime] = ccf
+                        if _running:
+                            # linear daily stack without keep_all: running
+                            # sum (windows with NaN skipped, as stack())
+                            if np.isnan(ccf).any():
+                                acc.setdefault(ccfid, None)
+                                continue
+                            a = acc.get(ccfid)
+                            if a is None:
+                                acc[ccfid] = [ccf.astype(np.float64), 1]
+                            else:
+                                a[0] += ccf
+                                a[1] += 1
+                        else:
+                            allcorr.setdefault(ccfid, {})[thistime] = ccf
                     del corr
                 del _data_raw, _data_bp
             del psds
@@ -856,8 +875,26 @@ def main(loglevel="INFO", chunk_size=0):
                     corrs=corrs,
                 )
 
-        # flow: ? keep_days?
-        if params.cc.keep_days:
+        # flow: ? keep_days? (linear: running means)
+        if params.cc.keep_days and _running:
+            for ccfid, a in acc.items():
+                if a is None:
+                    logger.debug("No data to stack.")
+                    continue
+                station1, station2, components, filter_name, date = ccfid.split('+')
+                save_daily_ccf(
+                    root=params.global_.output_folder,
+                    lineage=lineage_names,
+                    step_name=filter_name,
+                    station1=station1,
+                    station2=station2,
+                    components=components,
+                    date=goal_day,
+                    corr=(a[0] / a[1]).astype(np.float32),
+                    taxis=t_axis,
+                )
+        # pws, tfpws, or keep_all
+        elif params.cc.keep_days:
             # flow: Stack the windows of the day (stack_method) and write the daily CCFs
             for ccfid in allcorr.keys():
                 logging.debug("Exporting %s" % ccfid)
@@ -898,5 +935,5 @@ def main(loglevel="INFO", chunk_size=0):
                      "process %.2f s)" % ((time.time() - jt),
                                           start_processing - jt,
                                           time.time() - start_processing))
-        del stream, allcorr
+        del stream, allcorr, acc
     _log.end(logger, 'cc')
