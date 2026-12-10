@@ -1598,9 +1598,32 @@ def massive_insert_job(session, jobs):
 _CLAIMED_REFS: set = set()
 
 
+_TILE_LAYOUT_CACHE = {}
+
+
+def _cc_tile_blocks(session, lineage_id):
+    """``cc.tile_blocks`` if the CC step of *lineage_id* writes the tile
+    layout (``cc.output_layout = tile``), else ``None``."""
+    if lineage_id in _TILE_LAYOUT_CACHE:
+        return _TILE_LAYOUT_CACHE[lineage_id]
+    import re
+    B = None
+    m = re.search(r"(?:^|/)cc_(\d+)(?:/|$)", _lineage_str_from_id(session, lineage_id) or "")
+    if m:
+        cfg = get_config_set_details(session, "cc", int(m.group(1)), format="AttribDict")
+        if cfg and str(cfg.get("output_layout", "pair")).lower() == "tile":
+            B = int(cfg.get("tile_blocks", 16))
+    _TILE_LAYOUT_CACHE[lineage_id] = B
+    return B
+
+
 def claimed_batches(db, category, **kwargs):
     """Claim (mark In progress) and yield the batches of *category* until no
-    job is left To do; *kwargs* go to :func:`get_next_lineage_batch`."""
+    job is left To do; *kwargs* go to :func:`get_next_lineage_batch`.
+
+    A ``pair_lineage`` batch of several pairs (tile layout: one tile) is
+    yielded pair by pair; :func:`finish_batch` marks each Done. If a pair
+    raises, the pairs not done yet are marked Failed with it."""
     import random
     import time
     while is_next_job_for_step(db, step_category=category):
@@ -1608,7 +1631,19 @@ def claimed_batches(db, category, **kwargs):
         if batch is None:  # another worker claimed them first
             time.sleep(random.random())
             continue
-        yield batch
+        if kwargs.get("group_by", "pair_lineage") != "pair_lineage" or \
+                len({j.pair for j in batch["jobs"]}) == 1:
+            yield batch
+            continue
+        from .io import tile_cache_size
+        tile_cache_size(1000)     # the days of a moving window / reference
+        by_pair = {}
+        for j in batch["jobs"]:
+            by_pair.setdefault(j.pair, []).append(j)
+        for pair, jobs in by_pair.items():
+            sub = dict(batch, jobs=jobs, pair=pair, refs=[j.ref for j in jobs],
+                       days=[j.day for j in jobs])
+            yield sub
 
 
 def finish_batch(db, batch):
@@ -1884,10 +1919,24 @@ def get_next_job_for_step(
         batch_q = batch_q.filter(Job.pair == seed_job.pair)
         batch_q = batch_q.order_by(Job.day.asc(), Job.lineage_id.asc())
     elif group_by == "pair_lineage":
-        batch_q = batch_q.filter(Job.pair == seed_job.pair).filter(Job.lineage_id == seed_job.lineage_id)
-        batch_q = batch_q.order_by(Job.day.asc())
-        if limit_days is not None:
-            batch_q = batch_q.limit(int(limit_days))
+        batch_q = batch_q.filter(Job.lineage_id == seed_job.lineage_id)
+        _tile_B = (_cc_tile_blocks(session, seed_job.lineage_id)
+                   if step_category in ("stack", "refstack") else None)
+        if _tile_B:
+            # cc.output_layout = tile: every pair of the seed's tile (the
+            # worker then reads each tile-day file once for all its pairs;
+            # claimed_batches yields them pair by pair)
+            from .io import pair_tile
+            want = pair_tile(seed_job.pair, _tile_B)
+            refs = [r for r, p in batch_q.with_entities(Job.ref, Job.pair).all()
+                    if pair_tile(p, _tile_B) == want]
+            batch_q = (session.query(Job).filter(Job.ref.in_(refs))
+                       .order_by(Job.pair.asc(), Job.day.asc()))
+        else:
+            batch_q = batch_q.filter(Job.pair == seed_job.pair)
+            batch_q = batch_q.order_by(Job.day.asc())
+            if limit_days is not None:
+                batch_q = batch_q.limit(int(limit_days))
     elif group_by == "day_lineage":
         batch_q = batch_q.filter(Job.day == seed_job.day).filter(Job.lineage_id == seed_job.lineage_id)
         batch_q = batch_q.order_by(Job.pair.asc())
