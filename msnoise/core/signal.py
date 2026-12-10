@@ -1477,7 +1477,7 @@ def preload_instrument_responses(session, return_format="dataframe"):
                         try:
                             resp = inv.get_response(seed_id, cha.start_date + 10)
                             polezerostage = resp.get_paz()
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001 (logged)
                             logger.warning(
                                 'Failed to get PAZ for SEED ID "%s", this '
                                 'SEED ID will have an empty dictionary '
@@ -1505,7 +1505,7 @@ def preload_instrument_responses(session, return_format="dataframe"):
                                          cha.end_date or UTCDateTime(),
                                          pzdict, lat, lon, elevation])
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 (logged)
             logger.error('Failed to process file %s: %s' % (file, str(e)))
 
 

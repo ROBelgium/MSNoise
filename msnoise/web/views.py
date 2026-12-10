@@ -6,6 +6,7 @@ Every action here calls the same core function as the CLI
 """
 import glob
 import json
+import logging
 import os
 from collections import OrderedDict
 
@@ -399,6 +400,7 @@ def step_page(step_name, posted=None, errors=None):
     try:
         issues = _issues_for(step, check_project(db(), overrides=overrides))
     except Exception:
+        logging.getLogger("msnoise.web").exception("project checks failed")
         issues = []
     figs = pv.previews_for(step.category, p, _context(step, p, names))
     siblings = [(x.step_name, band_label(x)) for x in sorted(
@@ -503,6 +505,7 @@ def parameters():
     try:
         issues = check_project(s)
     except Exception:
+        logging.getLogger("msnoise.web").exception("project checks failed")
         issues = []
     counts = get_workflow_job_counts(s, by_step=True) or {}
     steps = {x.step_name: x for x in _steps()}

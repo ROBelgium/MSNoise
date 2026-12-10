@@ -32,6 +32,6 @@ def defaults(category):
         for row in csv.DictReader(fh):
             try:
                 out[row["name"]] = cast_config_value(row["default"], row["type"])
-            except Exception:
+            except (ValueError, TypeError, SyntaxError):
                 out[row["name"]] = row["default"]
     return out

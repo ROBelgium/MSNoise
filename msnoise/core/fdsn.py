@@ -256,7 +256,7 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
             return Stream()
     except FDSNConnectionError:
         raise  # let caller invalidate the client cache and rebuild
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 (logged)
         if "401" in str(exc) or "403" in str(exc) or "Unauthorized" in str(exc):
             log.error(
                 f"Auth failure for DataSource {ds.name!r}. "

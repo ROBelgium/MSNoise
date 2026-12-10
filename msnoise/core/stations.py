@@ -672,7 +672,7 @@ def import_stationxml(session, path_or_url, data_source_id=None,
                 inv.write(dest, format="STATIONXML")
                 saved_path = dest
                 logger.info(f"Inventory saved to {dest!r}")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 (logged)
             logger.warning(
                 f"Could not save inventory to response_path: {exc}"
             )
@@ -724,7 +724,7 @@ def read_waveforms_from_availability(session, da_records, t_start, t_end, logger
     for fpath in paths:
         try:
             st += _obspy.read(fpath, starttime=t_start, endtime=t_end)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 (logged)
             _log.debug(f"Could not read {fpath}: {exc}")
     return st
 
@@ -807,7 +807,7 @@ def populate_stations(db, loglevel="INFO"):
             sys.path.insert(0, os.getcwd())
             from custom import populate  # noqa: PLC0415
             stationdict = populate(data_folder)
-        except Exception:
+        except Exception:  # noqa: BLE001 (logged)
             traceback.print_exc()
             _logging.error("No custom.py found in %s" % os.getcwd())
             return False

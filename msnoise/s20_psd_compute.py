@@ -256,7 +256,7 @@ def main(loglevel="INFO", chunk_size=0):
             # Normalise and merge
             try:
                 st.merge()
-            except Exception:
+            except Exception:  # noqa: BLE001 (logged)
                 logger.warning(f"Stream merge failed for {job.pair} {job.day}:")
                 traceback.print_exc()
                 failed_jobs.append(job)
@@ -304,7 +304,7 @@ def main(loglevel="INFO", chunk_size=0):
                 )
                 try:
                     ppsd.add(st)
-                except Exception:
+                except Exception:  # noqa: BLE001 (logged)
                     logger.warning(f"PPSD.add failed for {job.pair} {comp}")
                     traceback.print_exc()
                     continue
@@ -323,7 +323,7 @@ def main(loglevel="INFO", chunk_size=0):
                     xr_save_psd(output_folder, lineage, step_name,
                                 seed_id, job.day, ds_nc)
                     logger.debug(f"Saved PSD NC for {seed_id} {job.day}")
-                except Exception:
+                except Exception:  # noqa: BLE001 (logged)
                     logger.error(f"Failed saving PSD NC for {seed_id} {job.day}")
                     traceback.print_exc()
                     job_failed = True
@@ -333,7 +333,7 @@ def main(loglevel="INFO", chunk_size=0):
                     pngout = os.path.join(output_folder, "PSD", "PNG", out)
                     os.makedirs(os.path.dirname(pngout), exist_ok=True)
                     ppsd.plot(pngout + ".png")
-                except Exception:
+                except Exception:  # noqa: BLE001 (logged)
                     logger.debug("Error saving PNG image")
 
                 del ppsd

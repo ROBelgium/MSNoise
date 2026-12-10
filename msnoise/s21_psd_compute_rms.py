@@ -201,7 +201,7 @@ def main(loglevel="INFO"):
             try:
                 # flow: RMS in each band of psd_rms_frequency_ranges (psd_rms_type)
                 rms = psd_df_rms(data, freqs=rms_freq_ranges, output=rms_type)
-            except Exception:
+            except Exception:  # noqa: BLE001 (logged)
                 logger.error(f"psd_df_rms failed for {seed_id}")
                 traceback.print_exc()
                 failed = True
@@ -214,7 +214,7 @@ def main(loglevel="INFO"):
                     f"Saved RMS NC for {seed_id} under "
                     f"{psd_step_name}/{step_name}/"
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001 (logged)
                 logger.error(f"Failed saving RMS NC for {seed_id}")
                 traceback.print_exc()
                 failed = True

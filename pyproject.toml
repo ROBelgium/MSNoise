@@ -117,6 +117,10 @@ convention = "pep257"
 "msnoise/demo/*" = ["T201"]
 "msnoise/core/project_io.py" = ["T201"]
 "msnoise/results.py" = ["T201"]
+# a page, a preview or a plot decoration must never break on a bad value
+"msnoise/web/*" = ["BLE001"]
+"msnoise/plots/*" = ["BLE001"]
+"msnoise/msnoise_admin.py" = ["BLE001"]
 "msnoise/test/*" = ["BLE001", "S110", "T201", "D"]
 "tests/*" = ["D", "T201"]
 "**/__init__.py" = ["F401"]
