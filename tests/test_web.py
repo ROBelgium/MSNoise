@@ -15,7 +15,7 @@ def client(project):  # noqa: F811
 
 def test_pages_render(client, project):  # noqa: F811
     from msnoise.msnoise_table_def import WorkflowStep
-    urls = ["/", "/parameters", "/workflow", "/jobs", "/jobs?flag=all", "/data", "/results", "/api/check"]
+    urls = ["/", "/parameters", "/workflow", "/jobs", "/jobs?flag=all", "/data", "/results", "/api/check", "/yaml"]
     urls += [f"/step/{s.step_name}" for s in project.query(WorkflowStep).all()]
     for u in urls:
         r = client.get(u)
@@ -104,3 +104,13 @@ def test_unused_params_greyed(client, project):  # noqa: F811
                        ).status_code == 302
     r = client.get("/step/stack_1")
     assert b'class="param" data-param="pws_power"' in r.data
+
+
+def test_project_yaml_view_and_download(client, project):  # noqa: F811
+    import yaml
+    r = client.get("/yaml")
+    assert r.status_code == 200 and b"msnoise_project_version" in r.data
+    r = client.get("/project.yaml?all=1")
+    assert r.status_code == 200 and "attachment" in r.headers["Content-Disposition"]
+    doc = yaml.safe_load(r.data)
+    assert doc["msnoise_project_version"] == 1

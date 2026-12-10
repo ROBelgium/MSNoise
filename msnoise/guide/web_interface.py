@@ -45,7 +45,9 @@ Pages
     units, defaults and help, with checks and previews as you type. A
     parameter with no effect for the current values (e.g. ``pws_power`` with
     ``stack_method`` = linear) is greyed out with the reason, updated while
-    typing. Its help says when it is used.
+    typing. Its help says when it is used. *Project YAML* shows the project
+    as ``msnoise db export-yaml`` writes it (changed or all values), with a
+    download, to create a new project with ``msnoise db init --from-yaml``.
 
     .. figure:: /.static/web_parameters.png
        :width: 100%

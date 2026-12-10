@@ -1,0 +1,16 @@
+{% extends "web/base.html" %}
+{% block title %}Project YAML{% endblock %}
+{% block content %}
+<div class="crumb"><a href="{{ url_for('web.parameters') }}">Parameters</a> › Project YAML</div>
+<div class="page-head"><h1>Project YAML</h1>
+  <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="Values shown">
+    <a class="btn btn-outline-secondary {{ 'active' if not all_values }}" href="{{ url_for('web.project_yaml') }}">Changed values</a>
+    <a class="btn btn-outline-secondary {{ 'active' if all_values }}" href="{{ url_for('web.project_yaml', all=1) }}">All values</a>
+  </div>
+  <a class="btn btn-sm btn-primary" href="{{ url_for('web.project_yaml_download', all=1 if all_values else None) }}"><i class="bi bi-download"></i> Download</a>
+</div>
+<p class="lead-what">Workflow steps, parameter sets, links, data sources and stations, as
+<code>msnoise db export-yaml</code> writes them. A new project is created from it with
+<code>msnoise db init --from-yaml project.yaml</code>.</p>
+<div class="panel"><pre class="mono small mb-0" style="white-space: pre; overflow-x: auto; max-height: 75vh">{{ text }}</pre></div>
+{% endblock %}

@@ -793,6 +793,34 @@ def data():
                            fig=fig, avail=avail, page="data")
 
 
+def _project_yaml(all_values=False):
+    """The project as ``msnoise db export-yaml`` writes it (text)."""
+    import tempfile
+    from ..core.config import export_project_to_yaml
+    with tempfile.TemporaryDirectory() as d:
+        fn = export_project_to_yaml(db(), os.path.join(d, "project.yaml"),
+                                    only_non_defaults=not all_values)
+        with open(fn) as f:
+            return f.read()
+
+
+@bp.route("/yaml")
+def project_yaml():
+    """The project YAML (``msnoise db export-yaml``): view and download."""
+    all_values = request.args.get("all") == "1"
+    return render_template("web/yaml.html", text=_project_yaml(all_values),
+                           all_values=all_values, page="parameters")
+
+
+@bp.route("/project.yaml")
+def project_yaml_download():
+    """Download of the project YAML (``?all=1``: every value)."""
+    from flask import Response
+    text = _project_yaml(request.args.get("all") == "1")
+    return Response(text, mimetype="application/x-yaml", headers={
+        "Content-Disposition": "attachment; filename=project.yaml"})
+
+
 @bp.route("/results")
 def results():
     """Network dv/v of every dv/v step, marked when not up to date."""
