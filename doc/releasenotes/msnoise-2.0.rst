@@ -859,6 +859,24 @@ Running
   were missing, with a warning per pair, unless rotate was run by hand).
 - PSD step: a channel without instrument response gives one warning and no
   PSD (it gave one ObsPy warning per hour of data).
+- Red-team fixes (large arrays, tile layout, FDSN):
+
+  - stack/refstack tile claims: at most 5000 jobs per batch and ``IN`` lists
+    in chunks (a tile's pairs x days exceeded SQLite's 32766 variables);
+    tile and station-tile claims re-check ``flag = T`` under the lock (a
+    worker that lost the race took Done jobs again).
+  - A CC write in the other layout than the files present is refused
+    (tile <-> pair switch served stale tiles or hid the pair files).
+  - ``preprocess --chunk-size``: each chunk creates / re-queues only the CC
+    pairs with one of its stations (it re-queued every CC job of the day,
+    Done ones included, and upserted N²/2 pairs per chunk).
+  - FDSN: a server error after the retries fails the batch (it returned
+    nothing and the stations' day was marked Done without data).
+  - Volume estimate: CC counts every filter; UTM distances in metres;
+    ``new-jobs --init`` compares what is still to write (not the total) with
+    the free space.
+  - ``config check``: an unparsable ``wavelet.wavelet_type`` is an error
+    (each WCT batch failed on it).
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

@@ -423,6 +423,7 @@ def xr_save_ccf_daily(root, lineage, step_name, station1, station2, components, 
     :param taxis: 1-D lag-time axis array.
     :param date: ``datetime.date`` or ISO string ``"YYYY-MM-DD"``.
     """
+    _refuse_pair_write(os.path.join(root, *lineage, step_name, "_output"))
     path = os.path.join(root, *lineage, step_name, "_output",
                         "daily", components,
                         f"{station1}_{station2}")
@@ -845,6 +846,7 @@ def xr_save_ccf_all(root, lineage, step_name, station1, station2,
     :param taxis: 1-D lag-time axis array — the ``taxis`` dimension.
     :param corrs: 2-D numpy array ``(n_windows, n_taxis)`` of CCF data.
     """
+    _refuse_pair_write(os.path.join(root, *lineage, step_name, "_output"))
     path = os.path.join(root, *lineage, step_name, "_output",
                         "all", components,
                         f"{station1}_{station2}")
@@ -942,10 +944,10 @@ def pair_tile(pair, blocks):
 
 
 def _atomic_netcdf(ds, fn, encoding):
-    """Write *ds* to a temp file next to *fn*, then rename it to *fn* (atomic.
+    """Write *ds* to a temp file next to *fn*, then rename it to *fn*.
 
-    Readers see the old file or the complete new one, a killed writer leaves
-    only the temp file).
+    Atomic: readers see the old file or the complete new one; a killed writer
+    leaves only the temp file.
     """
     import time
     os.makedirs(os.path.dirname(fn), exist_ok=True)
@@ -969,16 +971,31 @@ def tile_blocks(base):
 
     *base*: ``<cc>/<filter>/_output``; ``None`` for the pair layout.
     """
-    if base in _LAYOUT_CACHE:
-        return _LAYOUT_CACHE[base]
     import json
     fn = os.path.join(base, "tiles", "layout.json")
+    if base in _LAYOUT_CACHE:
+        if os.path.isfile(fn):       # removed since (the documented reset)
+            return _LAYOUT_CACHE[base]
+        del _LAYOUT_CACHE[base]
     B = None
     if os.path.isfile(fn):
         with open(fn) as f:
             B = int(json.load(f)["blocks"])
         _LAYOUT_CACHE[base] = B      # only cached once found
     return B
+
+
+def _refuse_pair_write(base):
+    """Refuse a pair-layout CC write into a folder that holds tiles.
+
+    The readers would keep serving the tiles (old data) and never see the
+    new files.
+    """
+    if tile_blocks(base) is not None:
+        raise ValueError(
+            f"{base} holds CCFs in the tile layout (tiles/layout.json) but "
+            f"cc.output_layout is pair: reset the CC step and remove the "
+            f"tiles folder, or set output_layout back to tile")
 
 
 def write_tile_layout(base, blocks):
@@ -996,6 +1013,13 @@ def write_tile_layout(base, blocks):
                 f"{blocks}: set it back, or reset the CC step and remove "
                 f"the folder")
         return
+    for kind in ("daily", "all"):
+        d = os.path.join(base, kind)
+        if os.path.isdir(d) and any(os.scandir(d)):
+            raise ValueError(
+                f"{d} holds CCFs in the pair layout; cc.output_layout = tile "
+                f"would hide them: reset the CC step and remove the folder, or "
+                f"set output_layout back to pair")
     fn = os.path.join(base, "tiles", "layout.json")
     os.makedirs(os.path.dirname(fn), exist_ok=True)
     tmp = f"{fn}.tmp-{os.getpid()}"
@@ -1048,9 +1072,10 @@ def xr_save_ccf_tile(root, lineage, step_name, components, tile, date,
 
 
 def _remove_stale_tmp(d, age_s=6 * 3600):
-    """Remove the temp files of killed writers in *d* (older than *age_s*.
+    """Remove the temp files of killed writers in *d*.
 
-    A running writer's temp file is never that old).
+    Only those older than *age_s*: a running writer's temp file is never
+    that old.
     """
     import time
     now = time.time()
@@ -1078,7 +1103,7 @@ def _tile_parts(d, date=None):
     try:
         mt = os.stat(d).st_mtime_ns
     except FileNotFoundError:
-        return []
+        return {} if date is None else []
     hit = _PARTS_CACHE.get(d)
     if hit is None or hit[0] != mt:
         names = {}
@@ -1138,7 +1163,9 @@ def _prune_parts(d, date, keep, pairs):
             continue
         if old <= pairs:
             _close_tile(fn)
-            with contextlib.suppress(FileNotFoundError):
+            # removed by another writer, or open elsewhere (Windows): a
+            # superseded part left behind only costs space
+            with contextlib.suppress(OSError):
                 os.remove(fn)
 
 

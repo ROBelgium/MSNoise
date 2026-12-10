@@ -142,11 +142,13 @@ def fetch_waveforms_bulk(client, bulk_request, retries=3):
     :param client: ObsPy FDSN/EIDA client.
     :param bulk_request: List of ``(net, sta, loc, chan, t1, t2)`` tuples.
     :param retries: Number of retry attempts for transient errors.
-    :returns: :class:`~obspy.core.stream.Stream` (may be empty on failure).
-    :raises: Re-raises auth errors and no-data exceptions immediately.
+    :returns: :class:`~obspy.core.stream.Stream`.
+    :raises: auth errors and no-data exceptions immediately;
+        :class:`FDSNConnectionError` or the last error after *retries*
+        attempts (it returned an empty Stream: the day was then marked
+        Done without data after a transient server error).
     """
     from obspy.clients.fdsn.header import FDSNNoDataException
-    from obspy import Stream
 
     last_exc = None
     last_is_conn = False
@@ -174,7 +176,7 @@ def fetch_waveforms_bulk(client, bulk_request, retries=3):
             f"FDSN connection lost after {retries} attempts: {last_exc}"
         ) from last_exc
     logger.error(f"FDSN bulk request failed after {retries} attempts: {last_exc}")
-    return Stream()
+    raise last_exc
 
 
 # High-level: fetch + optional raw cache + per-station result
@@ -183,8 +185,11 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
                         client=None, components=None):
     """Raw waveforms of the stations of *jobs* for *goal_day*.
 
-    One DataSource, one ``get_waveforms_bulk`` request; cached on disk with
-    ``fdsn_keep_raw``.
+    One DataSource; ``get_waveforms_bulk`` requests of at most
+    ``global.fdsn_bulk_channels`` channels; cached on disk with
+    ``fdsn_keep_raw``. No data: empty Stream. Any other server error raises
+    (the batch is marked Failed and can be retried), instead of returning
+    an empty Stream that marked the stations' day Done without data.
 
     :param t_start, t_end: window (default: the day).
     :param components: component letters to fetch (``"Z"``, ``["E", "N", "Z"]``);
@@ -256,7 +261,7 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
             return Stream()
     except FDSNConnectionError:
         raise  # let caller invalidate the client cache and rebuild
-    except Exception as exc:  # noqa: BLE001 (logged)
+    except Exception as exc:  # noqa: BLE001 (logged, re-raised)
         if "401" in str(exc) or "403" in str(exc) or "Unauthorized" in str(exc):
             log.error(
                 f"Auth failure for DataSource {ds.name!r}. "
@@ -265,7 +270,7 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
             )
         else:
             log.error(f"FDSN raw fetch failed for {ds.name!r} on {goal_day}: {exc}")
-        return Stream()
+        raise
 
     if fdsn_keep_raw in ("Y", "y", True):
         _write_raw_cache(raw_stream, output_folder, step_name, goal_day)

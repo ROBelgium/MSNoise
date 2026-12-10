@@ -628,9 +628,9 @@ def mwcs_window_overlap(window_length, step):
 
 
 def _band_power(a, win):
-    """Power spectrum *a* (last axis.
+    """Power spectrum *a* smoothed by *win* within the band only.
 
-    The band bins) smoothed by *win* within the band only: :math:`\\sum_j
+    *a*: the band bins on the last axis. Smoothing: :math:`\\sum_j
     g_{k-j} a_j / \\sum_j g_{k-j}` over the band bins (no smoothing: the band
     mean).
     """

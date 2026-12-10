@@ -1378,6 +1378,14 @@ def propagate_downstream(session, batch: dict) -> int:
         _redo = set(batch.get("days") or [])
         cc_jobs, n_cc = create_cc_jobs_from_preprocess(session,
                                                        days=sorted(_redo) or None)
+        # Only the pairs with a station of this batch: the others were
+        # created (or re-queued) by the batch that completed them. With
+        # preprocess --chunk-size, each chunk re-queued every CC job of the
+        # day (Done ones included) and upserted all N²/2 pairs.
+        _sta = {j.pair for j in batch.get("jobs") or []}
+        if _sta:
+            cc_jobs = [j for j in cc_jobs
+                       if not _sta.isdisjoint(j["pair"].split(":"))]
         # Two workers finishing preprocess batches at the same time can both
         # insert the same CC job (check-then-insert): the second commit then
         # fails on the unique key. Roll back and redo the upserts, which now
@@ -1629,6 +1637,11 @@ _CLAIMED_REFS: set = set()
 
 
 _TILE_LAYOUT_CACHE = {}
+# A tile claim (stack/refstack: all days of the tile's pairs) can hold more
+# jobs than SQLite accepts in one IN (...) (32766 variables): batches are
+# capped, and IN lists sent in chunks.
+_MAX_BATCH_REFS = 5000
+_SQL_IN_CHUNK = 900
 
 
 def _cc_tile_blocks(session, lineage_id):
@@ -1636,8 +1649,9 @@ def _cc_tile_blocks(session, lineage_id):
 
     ``None`` unless ``cc.output_layout = tile``.
     """
-    if lineage_id in _TILE_LAYOUT_CACHE:
-        return _TILE_LAYOUT_CACHE[lineage_id]
+    key = (str(session.get_bind().url), lineage_id)
+    if key in _TILE_LAYOUT_CACHE:
+        return _TILE_LAYOUT_CACHE[key]
     import re
     B = None
     m = re.search(r"(?:^|/)cc_(\d+)(?:/|$)", _lineage_str_from_id(session, lineage_id) or "")
@@ -1645,7 +1659,7 @@ def _cc_tile_blocks(session, lineage_id):
         cfg = get_config_set_details(session, "cc", int(m.group(1)), format="AttribDict")
         if cfg and str(cfg.get("output_layout", "pair")).lower() == "tile":
             B = int(cfg.get("tile_blocks", 16))
-    _TILE_LAYOUT_CACHE[lineage_id] = B
+    _TILE_LAYOUT_CACHE[key] = B
     return B
 
 
@@ -1716,8 +1730,9 @@ def resilient_worker(fn):
                 try:
                     from .db import connect
                     _s = connect()
-                    _s.query(Job).filter(Job.ref.in_(refs)).update(
-                        {"flag": "F"}, synchronize_session=False)
+                    for k in range(0, len(refs), _SQL_IN_CHUNK):
+                        _s.query(Job).filter(Job.ref.in_(refs[k:k + _SQL_IN_CHUNK])).update(
+                            {"flag": "F"}, synchronize_session=False)
                     _s.commit()
                     _s.close()
                 except Exception:
@@ -1912,9 +1927,9 @@ def get_next_job_for_step(
         limit_days=None,
         chunk_size=0,
 ):
-    """Claim a batch of jobs of *step_category* (most callers.
+    """Claim a batch of jobs of *step_category*.
 
-    :func:`get_next_lineage_batch`).
+    Most callers use :func:`get_next_lineage_batch`.
 
     :param group_by: jobs of one ``(step, day)`` (``"day"``), ``(step, pair)``
         (``"pair"``), or the same with the lineage (``"day_lineage"``,
@@ -1967,9 +1982,11 @@ def get_next_job_for_step(
             # claimed_batches yields them pair by pair)
             from .io import pair_tile
             want = pair_tile(seed_job.pair, _tile_B)
-            refs = [r for r, p in batch_q.with_entities(Job.ref, Job.pair).all()
-                    if pair_tile(p, _tile_B) == want]
+            refs = [r for r, p, _d in batch_q.with_entities(Job.ref, Job.pair, Job.day)
+                    .order_by(Job.pair.asc(), Job.day.asc()).all()
+                    if pair_tile(p, _tile_B) == want][:_MAX_BATCH_REFS]
             batch_q = (session.query(Job).filter(Job.ref.in_(refs))
+                       .filter(Job.flag == flag)
                        .order_by(Job.pair.asc(), Job.day.asc()))
         else:
             batch_q = batch_q.filter(Job.pair == seed_job.pair)
@@ -1992,8 +2009,9 @@ def get_next_job_for_step(
             from .io import pair_tile
             want = pair_tile(seed_job.pair, _tile_B)
             refs = [r for r, p in batch_q.with_entities(Job.ref, Job.pair).all()
-                    if pair_tile(p, _tile_B) == want]
-            batch_q = session.query(Job).filter(Job.ref.in_(refs)).order_by(Job.pair.asc())
+                    if pair_tile(p, _tile_B) == want][:_MAX_BATCH_REFS]
+            batch_q = (session.query(Job).filter(Job.ref.in_(refs))
+                       .filter(Job.flag == flag).order_by(Job.pair.asc()))
         elif chunk_size > 0 and step_category == "cc":
             # Station tile: the pairs whose two stations fall in blocks I
             # and J of ~sqrt(chunk_size) stations (ranked over all the day's
@@ -2014,8 +2032,9 @@ def get_next_job_for_step(
                 return tuple(sorted((block[a], block[b])))
             want = _tile(seed_job.pair)
             refs = [r for r, p in batch_q.with_entities(Job.ref, Job.pair).all()
-                    if _tile(p) == want]
-            batch_q = session.query(Job).filter(Job.ref.in_(refs)).order_by(Job.pair.asc())
+                    if _tile(p) == want][:_MAX_BATCH_REFS]
+            batch_q = (session.query(Job).filter(Job.ref.in_(refs))
+                       .filter(Job.flag == flag).order_by(Job.pair.asc()))
         elif chunk_size > 0:
             # Claim at most chunk_size jobs for this day.  The seed job is
             # included in the count, so we limit to chunk_size total.
@@ -2033,13 +2052,12 @@ def get_next_job_for_step(
     # scoped to exactly these rows — critical for chunk_size correctness.
     claimed_refs = [j.ref for j in jobs]
 
-    upd = (
-        update(Job)
-        .where(Job.ref.in_(claimed_refs))
-        .values(flag="I")
-        .execution_options(synchronize_session=False)
-    )
-    session.execute(upd)
+    for k in range(0, len(claimed_refs), _SQL_IN_CHUNK):
+        session.execute(
+            update(Job)
+            .where(Job.ref.in_(claimed_refs[k:k + _SQL_IN_CHUNK]))
+            .values(flag="I")
+            .execution_options(synchronize_session=False))
     session.commit()
     _CLAIMED_REFS.clear()
     _CLAIMED_REFS.update(claimed_refs)

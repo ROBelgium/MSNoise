@@ -918,9 +918,10 @@ def apply_wct(ref_wct_data, trace_current):
 def xwt(trace_ref, trace_current, fs, ns=0.6, nt=0.25, vpo=8,
         freqmin=0.1, freqmax=8.0, wavelet_type=("Morlet", 6.), return_kappa=False,
         return_lagmap=False):
-    """Wavelet coherence transform of two traces (:footcite:t:`Grinsted2004`; delays.
+    """Wavelet coherence transform of two traces.
 
-    :footcite:t:`Mao2020`): :func:`prepare_ref_wct` + :func:`apply_wct` (call
+    :footcite:t:`Grinsted2004`; delays: :footcite:t:`Mao2020`.
+    :func:`prepare_ref_wct` + :func:`apply_wct` (call
     those in loops over a fixed reference).
 
     :param ns: scale smoothing (octaves).

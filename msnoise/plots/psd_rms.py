@@ -86,10 +86,10 @@ _WRAPPER = textwrap.TextWrapper(width=15, break_long_words=False)
 
 @dataclass
 class DayNightWindow:
-    """Local daytime hours (*day_start*–*day_end*, decimal hours, may wrap midnight.
+    """Local daytime hours and the day/night shading of every plot.
 
-    22–6) and the colours and alphas of the day/night shading used by every
-    plot. ``DayNightWindow(0, 24)``: no shading.
+    *day_start*–*day_end* in decimal hours, may wrap midnight (22–6); the
+    colours and alphas of the shading. ``DayNightWindow(0, 24)``: no shading.
     """
 
     day_start: float = 7.0
