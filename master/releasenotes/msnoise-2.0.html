@@ -972,7 +972,9 @@ so each file has a single writer (any number of workers or HPC nodes, no
 locks). Files are written to a temp file then renamed (a killed worker
 leaves no partial file); a re-run writes a new part, the newest holding a
 pair wins. The stack, reference and results readers find the pairs in
-either layout. Same CCFs.</p></li>
+either layout. The stack and reference steps claim one tile at a time
+(each tile-day file opened once for all its pairs, kept open while the
+batch runs); their outputs stay one file per pair. Same CCFs and stacks.</p></li>
 <li><p>New <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_store</span></code></a> (Y default). N: the preprocessed
 days are not written; the CC step preprocesses each day in memory (local
 archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
@@ -1133,7 +1135,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 12:20.
+      <span class="lastupdated">Last updated on 2026-12-10 13:07.
       </span></p>
   </div>
 

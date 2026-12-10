@@ -90,6 +90,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#compute-only-the-power-spectral-densities">Compute only the power spectral densities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#the-shortest-complete-run">The shortest complete run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#run-the-whole-workflow">Run the whole workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#large-arrays-hundreds-of-stations-nodes">Large arrays (hundreds of stations, nodes)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#run-msnoise-on-many-cores-of-an-hpc-cluster">Run MSNoise on many cores of an HPC cluster</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#reprocess-data">Reprocess data</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#define-your-own-archive-structure">Define your own archive structure</a></li>
@@ -227,6 +228,55 @@ submit to an HPC scheduler or to share with colleagues.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>--hpc<span class="w"> </span>-t<span class="w"> </span><span class="m">20</span>
 </pre></div>
 </div>
+</section>
+<section id="large-arrays-hundreds-of-stations-nodes">
+<h2>Large arrays (hundreds of stations, nodes)<a class="headerlink" href="#large-arrays-hundreds-of-stations-nodes" title="Link to this heading"></a></h2>
+<p>The pairs grow as N²: 100 stations give 4 950 pairs, 1 000 give ~500 000.
+In order of impact:</p>
+<ul class="simple">
+<li><p>Fewer pairs: <a class="reference internal" href="config_reference.html#confval-cc.max_distance"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.max_distance</span></code></a> / <a class="reference internal" href="config_reference.html#confval-cc.min_distance"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.min_distance</span></code></a> (km)
+or <a class="reference internal" href="config_reference.html#confval-cc.virtual_sources"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.virtual_sources</span></code></a> (one-to-all), applied when the CC jobs
+are created.</p></li>
+<li><p>Linear daily stacks (<a class="reference internal" href="config_reference.html#confval-cc.stack_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.stack_method</span></code></a> linear, <code class="docutils literal notranslate"><span class="pre">cc_type</span></code> CC,
+<a class="reference internal" href="config_reference.html#confval-cc.cc_normalisation"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_normalisation</span></code></a> NO or POW, no <code class="docutils literal notranslate"><span class="pre">keep_all</span></code>): the day’s
+cross-spectra are summed, one inverse FFT per pair (automatic).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--chunk-size</span></code> (pair layout): a CC day is split into station tiles,
+so a worker reads and FFTs two blocks of stations, not the whole array.</p></li>
+<li><p><a class="reference internal" href="config_reference.html#confval-cc.output_layout"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.output_layout</span></code></a> = <code class="docutils literal notranslate"><span class="pre">tile</span></code>: one file per tile of stations and
+day instead of one per pair and day.</p></li>
+</ul>
+<section id="tile-layout">
+<h3>Tile layout<a class="headerlink" href="#tile-layout" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.output_layout<span class="w"> </span>tile
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>cc.tile_blocks<span class="w"> </span><span class="m">16</span>
+</pre></div>
+</div>
+<p>Set it before the first CC run. Stations are hashed into
+<a class="reference internal" href="config_reference.html#confval-cc.tile_blocks"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.tile_blocks</span></code></a> blocks (B); a tile holds every pair between two
+blocks: B(B+1)/2 tiles, each a CC batch of one day and one file per
+component and filter:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">filter_N</span><span class="o">/</span><span class="n">_output</span><span class="o">/</span><span class="n">tiles</span><span class="o">/&lt;</span><span class="n">daily</span><span class="o">|</span><span class="nb">all</span><span class="o">&gt;/&lt;</span><span class="n">comp</span><span class="o">&gt;/</span><span class="n">T</span><span class="o">&lt;</span><span class="n">bi</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">bj</span><span class="o">&gt;/&lt;</span><span class="n">YYYY</span><span class="o">-</span><span class="n">MM</span><span class="o">-</span><span class="n">DD</span><span class="o">&gt;</span><span class="n">__</span><span class="o">&lt;</span><span class="n">part</span><span class="o">&gt;.</span><span class="n">nc</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Files</strong>: 1 000 stations, B = 16: 136 files per day instead of 500 000.</p></li>
+<li><p><strong>Workers</strong>: each file has a single writer (one tile per batch), so any
+number of workers or HPC nodes can run at once, without locks.</p></li>
+<li><p><strong>Crash safety</strong>: a file is written to a temp file, then renamed; a killed
+worker leaves no partial file (its temp file is removed later). A re-run
+of some pairs writes a new part; the newest part holding a pair wins.</p></li>
+<li><p><strong>Stack and reference</strong>: they claim one tile at a time and read each
+tile-day file once for all its pairs. Their outputs (and everything after)
+stay one file per pair. Results and plots read either layout.</p></li>
+<li><p><strong>Choosing B</strong>: about N/B stations per block, N²/(2B²) pairs per tile.
+Each station is read in B batches per day: use the tile layout with stored
+preprocessed days (<a class="reference internal" href="config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_store</span></code></a> = Y). B = 16
+suits a few hundred to a thousand stations; a larger B gives smaller
+batches (less memory per worker, more parallel jobs).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tile_blocks</span></code> cannot change once tiles are written (the stations would
+be looked up in the wrong tiles): reset the CC step and remove the folder.</p></li>
+</ul>
+</section>
 </section>
 <section id="run-msnoise-on-many-cores-of-an-hpc-cluster">
 <h2>Run MSNoise on many cores of an HPC cluster<a class="headerlink" href="#run-msnoise-on-many-cores-of-an-hpc-cluster" title="Link to this heading"></a></h2>
@@ -735,7 +785,7 @@ No other config set is needed:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 12:20.
+      <span class="lastupdated">Last updated on 2026-12-10 13:07.
       </span></p>
   </div>
 

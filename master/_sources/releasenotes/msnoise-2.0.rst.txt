@@ -818,7 +818,9 @@ Running
   locks). Files are written to a temp file then renamed (a killed worker
   leaves no partial file); a re-run writes a new part, the newest holding a
   pair wins. The stack, reference and results readers find the pairs in
-  either layout. Same CCFs.
+  either layout. The stack and reference steps claim one tile at a time
+  (each tile-day file opened once for all its pairs, kept open while the
+  batch runs); their outputs stay one file per pair. Same CCFs and stacks.
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
