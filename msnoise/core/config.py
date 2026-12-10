@@ -980,7 +980,6 @@ def get_config_set_details(session, set_name, set_number, format="list"):
         return [{'name': c.name, 'value': c.value, 'description': c.description}
                 for c in configs]
     from obspy.core import AttribDict
-    import pydoc
     attrib_dict = AttribDict()
     for c in configs:
         if c.value is None or c.value == '':
