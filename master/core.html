@@ -944,8 +944,8 @@ and <em>max_paths</em> guard against cycles and explosion.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.get_next_job_for_step">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_next_job_for_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'preprocess'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'T'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'day'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit_days</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_next_job_for_step" title="Link to this definition"></a></dt>
-<dd><p>Claim a batch of jobs of <em>step_category</em> (most callers.</p>
-<p><a class="reference internal" href="#msnoise.core.workflow.get_next_lineage_batch" title="msnoise.core.workflow.get_next_lineage_batch"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_next_lineage_batch()</span></code></a>).</p>
+<dd><p>Claim a batch of jobs of <em>step_category</em>.</p>
+<p>Most callers use <a class="reference internal" href="#msnoise.core.workflow.get_next_lineage_batch" title="msnoise.core.workflow.get_next_lineage_batch"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_next_lineage_batch()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2414,8 +2414,9 @@ or the <code class="docutils literal notranslate"><span class="pre">rfft</span><
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.xwt">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">xwt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trace_ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trace_current</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vpo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('Morlet',</span> <span class="pre">6.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_kappa</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_lagmap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.xwt" title="Link to this definition"></a></dt>
-<dd><p>Wavelet coherence transform of two traces (Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>; delays.</p>
-<p>Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>): <a class="reference internal" href="#msnoise.core.signal.prepare_ref_wct" title="msnoise.core.signal.prepare_ref_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_ref_wct()</span></code></a> + <a class="reference internal" href="#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_wct()</span></code></a> (call
+<dd><p>Wavelet coherence transform of two traces.</p>
+<p>Grinsted <em>et al.</em><a class="footnote-reference brackets" href="#footcite-grinsted2004" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>; delays: Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-mao2020" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.
+<a class="reference internal" href="#msnoise.core.signal.prepare_ref_wct" title="msnoise.core.signal.prepare_ref_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_ref_wct()</span></code></a> + <a class="reference internal" href="#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_wct()</span></code></a> (call
 those in loops over a fixed reference).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2627,8 +2628,11 @@ transform comes first).</p></li>
 <dd><p>Whiten a batch of FFTs in place, in the filter band (<a class="reference internal" href="config_reference.html#confval-cc.whitening_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.whitening_type</span></code></a>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">brutal</span></code>: unit amplitude with cosine tapers; <code class="docutils literal notranslate"><span class="pre">HANN</span></code>: unit amplitude
 times a Hann window over the band; <code class="docutils literal notranslate"><span class="pre">PSD</span></code>: divided by the smoothed
-amplitude spectrum <em>psds</em>, bins beyond the 5–95 % range clipped
-(Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>). Hermitian symmetry is restored afterwards.</p>
+amplitude spectrum <em>psds</em>, then every bin above the RMS of the 5–95 %
+magnitudes is scaled down to it (Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>). On white
+noise that clips about 40 % of the bins (Rayleigh magnitudes), so PSD
+whitening sits between a pure 1/PSD division and the brutal mode.
+Hermitian symmetry is restored afterwards.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -3397,8 +3401,11 @@ preprocessed traces for all successfully fetched stations.</p>
 <dt class="sig sig-object py" id="msnoise.core.fdsn.fetch_raw_waveforms">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.fdsn.</span></span><span class="sig-name descname"><span class="pre">fetch_raw_waveforms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal_day</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.fdsn.fetch_raw_waveforms" title="Link to this definition"></a></dt>
 <dd><p>Raw waveforms of the stations of <em>jobs</em> for <em>goal_day</em>.</p>
-<p>One DataSource, one <code class="docutils literal notranslate"><span class="pre">get_waveforms_bulk</span></code> request; cached on disk with
-<code class="docutils literal notranslate"><span class="pre">fdsn_keep_raw</span></code>.</p>
+<p>One DataSource; <code class="docutils literal notranslate"><span class="pre">get_waveforms_bulk</span></code> requests of at most
+<code class="docutils literal notranslate"><span class="pre">global.fdsn_bulk_channels</span></code> channels; cached on disk with
+<code class="docutils literal notranslate"><span class="pre">fdsn_keep_raw</span></code>. No data: empty Stream. Any other server error raises
+(the batch is marked Failed and can be retried), instead of returning
+an empty Stream that marked the stations’ day Done without data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -3426,10 +3433,13 @@ preprocessed traces for all successfully fetched stations.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.stream.Stream.html#obspy.core.stream.Stream" title="(in ObsPy v1.5.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stream</span></code></a> (may be empty on failure).</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.obspy.org/packages/autogen/obspy.core.stream.Stream.html#obspy.core.stream.Stream" title="(in ObsPy v1.5.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stream</span></code></a>.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Re-raises auth errors and no-data exceptions immediately.</p>
+<dd class="field-odd"><p>auth errors and no-data exceptions immediately;
+<a class="reference internal" href="#msnoise.core.fdsn.FDSNConnectionError" title="msnoise.core.fdsn.FDSNConnectionError"><code class="xref py py-class docutils literal notranslate"><span class="pre">FDSNConnectionError</span></code></a> or the last error after <em>retries</em>
+attempts (it returned an empty Stream: the day was then marked
+Done without data after a transient server error).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -4341,7 +4351,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 22:00.
+      <span class="lastupdated">Last updated on 2026-12-10 23:13.
       </span></p>
   </div>
 

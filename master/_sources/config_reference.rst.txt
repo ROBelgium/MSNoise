@@ -469,7 +469,7 @@ Configuration set category: ``cc``
 
    str
 
-   Rotated component CCFs produced by 'msnoise cc rotate' and picked up by downstream steps; empty (default) = no rotated components. Set e.g. 'ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT' to enable them
+   Rotated component CCFs produced by 'msnoise cc rotate' and picked up by downstream steps; empty (default) = no rotated components. Set e.g. 'ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT' to enable them. Needs Z/E/N channels: Z12 (unoriented 1/2) components cannot be rotated
 
 .. _param-cc-rotation_azimuth_single_station:
 
@@ -939,7 +939,7 @@ Configuration set category: ``mwcs_dtt_dvv``
 
    bool · default ``Y`` · one of ``Y/N`` · essential
 
-   Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.
+   Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station and different components (e.g. ZE); AC=autocorrelation.
 
 .. _param-mwcs_dtt_dvv-dvv_split_components:
 
@@ -963,7 +963,7 @@ Configuration set category: ``mwcs_dtt_dvv``
 
    str · default ``m0`` · one of ``m/m0``
 
-   dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected.
+   dv/v column for SC (same station and different components) pairs. m0 recommended: no clock error expected.
 
 .. _param-mwcs_dtt_dvv-dvv_ac_value:
 
@@ -1157,7 +1157,7 @@ Configuration set category: ``stretching_dvv``
 
    bool · default ``Y`` · one of ``Y/N``
 
-   Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.
+   Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station and different components (e.g. ZE); AC=autocorrelation.
 
 .. _param-stretching_dvv-dvv_split_components:
 
@@ -1407,7 +1407,7 @@ Configuration set category: ``wavelet_dtt``
 
    0–1 · float · default ``0.0`` · essential
 
-   Points with a lower wavelet coherence are left out of the dt/t fit (0–1).
+   Points with a lower wavelet coherence (squared coherence R²) are left out of the dt/t fit (0–1).
 
 .. _param-wavelet_dtt-wct_maxdtt:
 
@@ -1495,7 +1495,7 @@ Configuration set category: ``wavelet_dtt_dvv``
 
    0–1 · float · default ``0.0``
 
-   Minimum wavelet coherence (coh) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter.
+   Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter.
 
 .. _param-wavelet_dtt_dvv-dvv_split_pair_type:
 
@@ -1503,7 +1503,7 @@ Configuration set category: ``wavelet_dtt_dvv``
 
    bool · default ``Y`` · one of ``Y/N``
 
-   Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.
+   Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station and different components (e.g. ZE); AC=autocorrelation.
 
 .. _param-wavelet_dtt_dvv-dvv_split_components:
 

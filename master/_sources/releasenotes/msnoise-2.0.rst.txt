@@ -854,6 +854,49 @@ Running
   19 ms instead of 165 ms to write, 16 ms instead of 21 ms to read, 10.1 MB
   instead of 8.5 MB. Opt-in lossy :confval:`global.netcdf_bitround` (16 bits:
   relative error < 1e-5, 8.7 MB). Results bundles stay zlib (portable).
+- ``run-workflow`` runs ``msnoise cc rotate`` between the stacks and the dv/v
+  steps when :confval:`cc.rotation_components` is set (the R/T components
+  were missing, with a warning per pair, unless rotate was run by hand).
+- PSD step: a channel without instrument response gives one warning and no
+  PSD (it gave one ObsPy warning per hour of data).
+- Red-team fixes (large arrays, tile layout, FDSN):
+
+  - stack/refstack tile claims: at most 5000 jobs per batch and ``IN`` lists
+    in chunks (a tile's pairs x days exceeded SQLite's 32766 variables);
+    tile and station-tile claims re-check ``flag = T`` under the lock (a
+    worker that lost the race took Done jobs again).
+  - A CC write in the other layout than the files present is refused
+    (tile <-> pair switch served stale tiles or hid the pair files).
+  - ``preprocess --chunk-size``: each chunk creates / re-queues only the CC
+    pairs with one of its stations (it re-queued every CC job of the day,
+    Done ones included, and upserted N²/2 pairs per chunk).
+  - FDSN: a server error after the retries fails the batch (it returned
+    nothing and the stations' day was marked Done without data).
+  - Volume estimate: CC counts every filter; UTM distances in metres;
+    ``new-jobs --init`` compares what is still to write (not the total) with
+    the free space.
+  - ``config check``: an unparsable ``wavelet.wavelet_type`` is an error
+    (each WCT batch failed on it).
+- Math/physics red-team fixes:
+
+  - **IMPACT** Autocorrelation components with :confval:`filter.AC` N and
+    :confval:`filter.SC` Y were computed as cross-components (whitened);
+    they are now skipped.
+  - **IMPACT** WCT dv/v error: the number of independent frequencies is
+    capped by the frequencies actually measured (a time with one valid
+    frequency had its error divided by up to 3), and a median over
+    frequency carries the sqrt(pi/2) factor of a median's standard error.
+  - **IMPACT** Network dv/v: single-station ZE and EZ (the same measurement)
+    count once when pooling components.
+  - PWS: a time gate longer than the CCF no longer fails; edges use the
+    nearest coherence instead of a zero-padded boxcar.
+  - ``config check``: a sub-day moving stack with :confval:`cc.keep_all` N
+    is an error (only one CCF per day is stored).
+  - MWCS step rounded to the nearest sample (was truncated).
+  - Docs: SC means same station and different components; WCT coherence is
+    the squared coherence; PSD whitening clips ~40 % of the bins; stretching
+    :math:`\varepsilon` vs :math:`\varepsilon/(1+\varepsilon)`; Weaver
+    error at low ``Coeff``; Z12 cannot be rotated.
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on

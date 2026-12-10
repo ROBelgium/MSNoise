@@ -558,7 +558,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.rotation_components">
 <span class="sig-name descname"><span class="pre">cc.rotation_components</span></span><a class="headerlink" href="#confval-cc.rotation_components" title="Link to this definition"></a></dt>
 <dd><p>str</p>
-<p>Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them</p>
+<p>Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them. Needs Z/E/N channels: Z12 (unoriented 1/2) components cannot be rotated</p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-rotation-azimuth-single-station">
@@ -937,7 +937,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_split_pair_type">
 <span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_split_pair_type</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_split_pair_type" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code> · essential</p>
-<p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.</p>
+<p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station and different components (e.g. ZE); AC=autocorrelation.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dvv-dvv-split-components">
@@ -958,7 +958,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs_dtt_dvv.dvv_sc_value">
 <span class="sig-name descname"><span class="pre">mwcs_dtt_dvv.dvv_sc_value</span></span><a class="headerlink" href="#confval-mwcs_dtt_dvv.dvv_sc_value" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">m0</span></code> · one of <code class="docutils literal notranslate"><span class="pre">m/m0</span></code></p>
-<p>dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected.</p>
+<p>dv/v column for SC (same station and different components) pairs. m0 recommended: no clock error expected.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-dtt-dvv-dvv-ac-value">
@@ -1118,7 +1118,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-stretching_dvv.dvv_split_pair_type">
 <span class="sig-name descname"><span class="pre">stretching_dvv.dvv_split_pair_type</span></span><a class="headerlink" href="#confval-stretching_dvv.dvv_split_pair_type" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.</p>
+<p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station and different components (e.g. ZE); AC=autocorrelation.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-stretching-dvv-dvv-split-components">
@@ -1327,7 +1327,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_mincoh">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_mincoh</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_mincoh" title="Link to this definition"></a></dt>
 <dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code> · essential</p>
-<p>Points with a lower wavelet coherence are left out of the dt/t fit (0–1).</p>
+<p>Points with a lower wavelet coherence (squared coherence R²) are left out of the dt/t fit (0–1).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-wct-maxdtt">
@@ -1401,14 +1401,14 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_quality_min">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_quality_min</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_quality_min" title="Link to this definition"></a></dt>
 <dd><p>0–1 · float · default <code class="docutils literal notranslate"><span class="pre">0.0</span></code></p>
-<p>Minimum wavelet coherence (coh) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter.</p>
+<p>Minimum wavelet coherence (coh = squared coherence R²) to include a time-frequency cell before frequency averaging. Cells below this threshold are masked. 0 (default): no mask. At low SNR a mask keeps the frequencies with high coherence by chance and adds scatter.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-split-pair-type">
 <dt class="sig sig-object std" id="confval-wavelet_dtt_dvv.dvv_split_pair_type">
 <span class="sig-name descname"><span class="pre">wavelet_dtt_dvv.dvv_split_pair_type</span></span><a class="headerlink" href="#confval-wavelet_dtt_dvv.dvv_split_pair_type" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.</p>
+<p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station and different components (e.g. ZE); AC=autocorrelation.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-dvv-dvv-split-components">
@@ -1563,7 +1563,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 22:00.
+      <span class="lastupdated">Last updated on 2026-12-10 23:13.
       </span></p>
   </div>
 

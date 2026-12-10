@@ -281,7 +281,7 @@ Truth +0.2 %; measured +0.190 ± 0.030 %, <code class="docutils literal notransl
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-47eea365bdd85d30c762e94e2f2f61a5da5a8f7b.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-546050e7049e38837ee4cb988250c7007b32b576.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s10_stretching.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Lag window: stretching_minlag (or after the direct wave), stretching_width; fixed reference?; Read the REF; Whiten it (stretching_whiten); stretch it within ±stretching_max; lag window; each moving stack; Read the batch's stacks; keep the lag window (stretching_whiten); rolling reference?; Reference of each stack: mean of earlier stacks (stacks without one are dropped); Stretch each stack's own reference, correlate (stretching_measure); Correlate each stack with the stretched REF: best stretch, coefficient, error; Write Delta, Coeff, Error; fixed REF missing?; Mark the batch Failed; Mark Done, create the dv/v aggregate jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -328,7 +328,14 @@ the two sides (<code class="xref py py-func docutils literal notranslate"><span 
 falls with a later, longer window, a higher frequency and a higher
 correlation. On synthetic coda the reported error is 0.8–1.7 times the
 actual scatter (about 1.2: slightly conservative). It is the weight of each
-pair in <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_weighted_mean</span></code></a>.</p>
+pair in <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_weighted_mean"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_weighted_mean</span></code></a>. Weaver’s formula is a
+small-perturbation result: at low <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> (below about 0.5) the
+<span class="math notranslate nohighlight">\(CC(\varepsilon)\)</span> peak is broad and noisy and the error is a lower
+bound; <a class="reference internal" href="../config_reference.html#confval-stretching_dvv.dvv_quality_min"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_quality_min</span></code></a> leaves those days out.</p>
+<p>The reference is stretched by <span class="math notranslate nohighlight">\(1+\varepsilon\)</span> and <code class="docutils literal notranslate"><span class="pre">Delta</span> <span class="pre">−</span> <span class="pre">1</span></code>
+reads as dv/v. The exact relation is
+<span class="math notranslate nohighlight">\(dv/v = \varepsilon/(1+\varepsilon)\)</span>: the difference is
+<span class="math notranslate nohighlight">\(\varepsilon^2\)</span>, below 0.04 % of dv/v at 2 % — negligible.</p>
 <p>On synthetic codas (dv/v 0.1 %, 0.1–8 Hz, SNR 0.5–5, the same noise for
 +dv/v and −dv/v) stretching recovered 1.00 of the dv/v, also with a noisy
 reference (SNR 2–10). The error includes the reference noise, but that
@@ -431,7 +438,7 @@ the search gives NaN delta and error.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 22:00.
+      <span class="lastupdated">Last updated on 2026-12-10 23:13.
       </span></p>
   </div>
 

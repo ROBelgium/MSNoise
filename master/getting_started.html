@@ -293,14 +293,9 @@ rebuild it elsewhere with
 (<a class="reference external" href="http://127.0.0.1:5000">http://127.0.0.1:5000</a>, see <a class="reference internal" href="web_interface.html"><span class="doc">The web interface</span></a>).</p></li>
 <li><p>Radial / transverse components (R, T): compute the 9 Z/E/N combinations
 (<code class="docutils literal notranslate"><span class="pre">cc.components_to_compute</span> <span class="pre">ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN</span></code>), list the
-rotated ones in <code class="docutils literal notranslate"><span class="pre">cc.rotation_components</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">RR,TT</span></code>), and rotate
-the stacked CCFs between the stack and dv/v steps (<code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">rotate</span></code> is not
-run by <code class="docutils literal notranslate"><span class="pre">run-workflow</span></code>):</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>--until<span class="w"> </span>refstack
-msnoise<span class="w"> </span>cc<span class="w"> </span>rotate<span class="w">                    </span><span class="c1"># every filter/stack branch</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>--from<span class="w"> </span>mwcs
-</pre></div>
-</div>
+rotated ones in <code class="docutils literal notranslate"><span class="pre">cc.rotation_components</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">RR,TT</span></code>):
+<code class="docutils literal notranslate"><span class="pre">run-workflow</span></code> then runs <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> (every filter/stack
+branch) between the stack and dv/v steps.</p>
 <p>See the rotation pitfalls in <a class="reference internal" href="migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a> (amplitude-changing
 options such as whitening are refused).</p>
 </li>
@@ -328,7 +323,7 @@ the case studies.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 22:00.
+      <span class="lastupdated">Last updated on 2026-12-10 23:13.
       </span></p>
   </div>
 

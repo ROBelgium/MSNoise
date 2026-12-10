@@ -409,6 +409,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — Moving stack … every … is shorter than a day, but cc.keep_all=N only keeps one daily CCF. <em>Fix:</em> Set cc.keep_all=Y, or use windows and steps ≥ 1D.</p></li>
 <li><p><strong>error</strong> — mov_stack entry … is not a (window, step) pair of durations. <em>Fix:</em> Use e.g. ((‘1D’,’1D’),(‘10D’,’1D’)).</p></li>
 <li><p><strong>warning</strong> — Moving stack … every …: the window is shorter than the step, days between windows are skipped. <em>Fix:</em> Use a window ≥ the step, e.g. (’…’,’…’).</p></li>
 <li><p><strong>warning</strong> — Moving-stack step … is shorter than corr_duration (… s): most windows are empty. <em>Fix:</em> Use a step ≥ corr_duration.</p></li>
@@ -445,6 +446,10 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet.nt</span></code></dt><dd><ul class="simple">
 <li><p><strong>warning</strong> — wct_nt …: time smoothing of σ = √(2·nt) = … wavelet scales mixes lags with different dt and pulls dv/v towards 0 (values from before the 0.25 default?). <em>Fix:</em> Use wct_nt = 0.25.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">wavelet.wavelet_type</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — wavelet_type … is not a tuple like (‘Morlet’, 6.). <em>Fix:</em> Set e.g. (‘Morlet’, 6.), or leave it empty (Morlet 6).</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">wavelet_dtt.band</span></code></dt><dd><ul class="simple">
@@ -591,7 +596,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 22:00.
+      <span class="lastupdated">Last updated on 2026-12-10 23:13.
       </span></p>
   </div>
 

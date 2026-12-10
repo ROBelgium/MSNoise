@@ -25,6 +25,8 @@
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../_static/copybutton.js?v=0b7bc765"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
       <script src="../_static/versions.js?v=4dba8bf9"></script>
       <script src="../_static/a11y.js?v=6303b8b7"></script>
     <script src="../_static/js/theme.js"></script>
@@ -1008,6 +1010,53 @@ compressed too: a daily CCF file is 34 kB instead of 64 kB, the lag axis
 19 ms instead of 165 ms to write, 16 ms instead of 21 ms to read, 10.1 MB
 instead of 8.5 MB. Opt-in lossy <a class="reference internal" href="../config_reference.html#confval-global.netcdf_bitround"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.netcdf_bitround</span></code></a> (16 bits:
 relative error &lt; 1e-5, 8.7 MB). Results bundles stay zlib (portable).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">run-workflow</span></code> runs <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> between the stacks and the dv/v
+steps when <a class="reference internal" href="../config_reference.html#confval-cc.rotation_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.rotation_components</span></code></a> is set (the R/T components
+were missing, with a warning per pair, unless rotate was run by hand).</p></li>
+<li><p>PSD step: a channel without instrument response gives one warning and no
+PSD (it gave one ObsPy warning per hour of data).</p></li>
+<li><p>Red-team fixes (large arrays, tile layout, FDSN):</p>
+<ul>
+<li><p>stack/refstack tile claims: at most 5000 jobs per batch and <code class="docutils literal notranslate"><span class="pre">IN</span></code> lists
+in chunks (a tile’s pairs x days exceeded SQLite’s 32766 variables);
+tile and station-tile claims re-check <code class="docutils literal notranslate"><span class="pre">flag</span> <span class="pre">=</span> <span class="pre">T</span></code> under the lock (a
+worker that lost the race took Done jobs again).</p></li>
+<li><p>A CC write in the other layout than the files present is refused
+(tile &lt;-&gt; pair switch served stale tiles or hid the pair files).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">preprocess</span> <span class="pre">--chunk-size</span></code>: each chunk creates / re-queues only the CC
+pairs with one of its stations (it re-queued every CC job of the day,
+Done ones included, and upserted N²/2 pairs per chunk).</p></li>
+<li><p>FDSN: a server error after the retries fails the batch (it returned
+nothing and the stations’ day was marked Done without data).</p></li>
+<li><p>Volume estimate: CC counts every filter; UTM distances in metres;
+<code class="docutils literal notranslate"><span class="pre">new-jobs</span> <span class="pre">--init</span></code> compares what is still to write (not the total) with
+the free space.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">check</span></code>: an unparsable <code class="docutils literal notranslate"><span class="pre">wavelet.wavelet_type</span></code> is an error
+(each WCT batch failed on it).</p></li>
+</ul>
+</li>
+<li><p>Math/physics red-team fixes:</p>
+<ul>
+<li><p><strong>IMPACT</strong> Autocorrelation components with <a class="reference internal" href="../config_reference.html#confval-filter.AC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.AC</span></code></a> N and
+<a class="reference internal" href="../config_reference.html#confval-filter.SC"><code class="xref std std-confval docutils literal notranslate"><span class="pre">filter.SC</span></code></a> Y were computed as cross-components (whitened);
+they are now skipped.</p></li>
+<li><p><strong>IMPACT</strong> WCT dv/v error: the number of independent frequencies is
+capped by the frequencies actually measured (a time with one valid
+frequency had its error divided by up to 3), and a median over
+frequency carries the sqrt(pi/2) factor of a median’s standard error.</p></li>
+<li><p><strong>IMPACT</strong> Network dv/v: single-station ZE and EZ (the same measurement)
+count once when pooling components.</p></li>
+<li><p>PWS: a time gate longer than the CCF no longer fails; edges use the
+nearest coherence instead of a zero-padded boxcar.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">config</span> <span class="pre">check</span></code>: a sub-day moving stack with <a class="reference internal" href="../config_reference.html#confval-cc.keep_all"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.keep_all</span></code></a> N
+is an error (only one CCF per day is stored).</p></li>
+<li><p>MWCS step rounded to the nearest sample (was truncated).</p></li>
+<li><p>Docs: SC means same station and different components; WCT coherence is
+the squared coherence; PSD whitening clips ~40 % of the bins; stretching
+<span class="math notranslate nohighlight">\(\varepsilon\)</span> vs <span class="math notranslate nohighlight">\(\varepsilon/(1+\varepsilon)\)</span>; Weaver
+error at low <code class="docutils literal notranslate"><span class="pre">Coeff</span></code>; Z12 cannot be rotated.</p></li>
+</ul>
+</li>
 <li><p>New <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_store</span></code></a> (Y default). N: the preprocessed
 days are not written; the CC step preprocesses each day in memory (local
 archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
@@ -1168,7 +1217,7 @@ Hong-Mao Huang.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 22:00.
+      <span class="lastupdated">Last updated on 2026-12-10 23:13.
       </span></p>
   </div>
 

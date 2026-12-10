@@ -184,7 +184,7 @@ frequency band.</p>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_split_pair_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_split_pair_type</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
-<td><p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station different location; AC=autocorrelation.</p></td>
+<td><p>Split dv/v by pair type (CC/SC/AC) separately. CC=inter-station; SC=same station and different components (e.g. ZE); AC=autocorrelation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_split_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_split_components</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
@@ -232,7 +232,7 @@ frequency band.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_sc_value"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_sc_value</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">m0</span></code></p></td>
-<td><p>dv/v column for SC (single-station different location) pairs. m0 recommended: no clock error expected.</p></td>
+<td><p>dv/v column for SC (same station and different components) pairs. m0 recommended: no clock error expected.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_ac_value"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_ac_value</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">m0</span></code></p></td>
@@ -332,7 +332,7 @@ rolling reference the first 6 days have no measurement.</span><a class="headerli
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id6">
-<div class="graphviz"><object data="../_images/graphviz-e32bbfaa3cebea12798a67192f51e9e011d361cb.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-1cd4e8974adb9a0a6b94a94a39ead1ab0b558b78.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done (Failed if a file could not be written)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -433,7 +433,7 @@ data there is anchored on its own series (warning). See
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-10 22:00.
+      <span class="lastupdated">Last updated on 2026-12-10 23:13.
       </span></p>
   </div>
 
