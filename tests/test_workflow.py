@@ -114,3 +114,29 @@ def test_preprocess_propagation_survives_concurrent_insert(project, monkeypatch)
     wf.propagate_downstream(project, {"step": type("S", (), {"category": "preprocess"})(),
                                       "days": ["2020-01-01"]})
     assert calls["n"] >= 2
+
+
+def test_cc_chunks_are_station_tiles(project):
+    """chunk_size on CC claims the pairs of two station blocks, not
+    consecutive pairs (which need most of the array)."""
+    from msnoise.core import workflow as wf
+    from msnoise.msnoise_table_def import Job, WorkflowStep
+    step = project.query(WorkflowStep).filter_by(step_name="cc_1").first()
+    lin = wf._get_or_create_lineage_id(project, "preprocess_1/cc_1")
+    stas = [f"XX.S{i:02d}.--" for i in range(16)]
+    pairs = [f"{a}:{b}" for k, a in enumerate(stas) for b in stas[k + 1:]]
+    project.query(Job).delete()
+    for p in pairs:
+        project.add(Job(day="2020-01-01", pair=p, jobtype="cc_1", flag="T",
+                        step_id=step.step_id, lineage_id=lin, priority=0))
+    project.commit()
+    seen = set()
+    while True:
+        jobs, _ = wf.get_next_job_for_step(project, step_category="cc",
+                                           group_by="day_lineage", chunk_size=16)
+        if not jobs:
+            break
+        used = {s for j in jobs for s in j.pair.split(":")}
+        assert len(used) <= 8          # two blocks of 4 of the 16 stations
+        seen |= {j.pair for j in jobs}
+    assert seen == set(pairs)

@@ -805,6 +805,11 @@ Running
   CC jobs are created. For dense arrays (nodes, DAS) they cut the jobs, files
   and computation before anything is correlated (synthetic 25-station grid:
   300 pairs → 105 within 0.5 km, 24 for one virtual source).
+- ``cc compute-cc --chunk-size``: a day is split into station tiles (the pairs
+  between two blocks of ~sqrt(chunk size) stations) instead of runs of
+  consecutive pairs, which needed most of the array in every batch. Same
+  CCFs. Synthetic 100-station day, chunks of 300 pairs: CPU 321 → 273 s,
+  peak memory 1.6 → 0.7 GB.
 - New :confval:`preprocess.preprocess_store` (Y default). N: the preprocessed
   days are not written; the CC step preprocesses each day in memory (local
   archive or FDSN/EIDA, same code), like 1.x. Same CCFs (bit-identical on
