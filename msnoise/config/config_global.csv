@@ -7,6 +7,8 @@ plugins,,Comma separated list of plugin names. Plugins names should be importabl
 hpc,N,Y: workers do not create the jobs of the next step; run ``msnoise new-jobs --after <category>`` between steps (``run-workflow --hpc`` does it). For schedulers that run each step as a separate job.,bool,Y/N,,advanced,
 output_folder,OUTPUT,Folder in which all the results will be output (base of the folder structure),str,,,essential,
 fdsn_retries,3,Number of retry attempts for transient FDSN/EIDA network errors (timeout etc),int,,,advanced,
+netcdf_compression,zstd,"Compression of the NetCDF outputs: zstd (level 1, fast; zlib when the HDF5 zstd plugin is missing), zlib (level 1, readable by every NetCDF/HDF5 tool) or none. Lossless.",str,zstd/zlib/none,,advanced,
+netcdf_bitround,0,"Lossy: keep this many mantissa bits of the float32 outputs before compression (BitRound). 0: lossless. 16: relative error below 1e-5, files about 15 % smaller.",int,,,advanced,
 fdsn_bulk_channels,60,At most this many channels per FDSN/EIDA bulk request (the stations of a preprocess batch are fetched in several requests): servers limit the request size; large arrays (hundreds of stations). 0: one request.,int,,,advanced,
 fdsn_min_coverage,0.5,Minimum fraction of the requested time window that must be returned by FDSN/EIDA for the job to succeed (0.0-1.0),float,,fraction,advanced,
 fdsn_keep_raw,N,Y: cache raw fetched waveforms to _output/raw/<date>/ for re-use by other preprocess configsets without re-fetching,bool,Y/N,,advanced,
