@@ -877,6 +877,12 @@ Running
     the free space.
   - ``config check``: an unparsable ``wavelet.wavelet_type`` is an error
     (each WCT batch failed on it).
+- **IMPACT** CC with :confval:`cc.keep_all` N crashed (broadcast error) on a
+  day where every station stops in the middle of a window (common
+  digitizer gap): the shorter window has another FFT length. Its
+  cross-spectra are now summed apart and the CCFs averaged by number of
+  windows (same daily CCF as with keep_all Y). Found on the Salton Sea
+  (EN) data.
 - Math/physics red-team fixes:
 
   - **IMPACT** Autocorrelation components with :confval:`filter.AC` N and
