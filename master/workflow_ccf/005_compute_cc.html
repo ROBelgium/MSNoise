@@ -370,7 +370,7 @@ with PCC.</span><a class="headerlink" href="#id22" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id23">
-<div class="graphviz"><object data="../_images/graphviz-b064315760940ad5e8c7b8efbd033d06fc81e318.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-185727d7e09c27ff724a6e29d724084b84862ad3.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; preprocess_store = N?; Preprocess the day in memory (local archive or FDSN), nothing written; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Normalise in time (time_norm_before_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); linear CC with NO/POW normalisation (no keep_all)?; Sum the cross-spectra of the day (one inverse FFT per pair at the end); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF, one file per tile; Write every window's CCF; keep_days? (linear: running means); Stack the windows of the day (stack_method) and write the daily CCFs; tile layout?; Write the daily CCFs, one file per tile; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -500,6 +500,10 @@ stronger than the signal).</p>
 30-min windows and a 120-s <code class="docutils literal notranslate"><span class="pre">maxlag</span></code>, zero padding changed the
 signal-to-noise ratio of a stacked arrival at 100 s by less than 1.5 %, so
 the FFTs are not padded (as in MSNoise 1.x).</p>
+<p>The windows sit on a grid from 00:00 (<code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> long, every
+<code class="docutils literal notranslate"><span class="pre">corr_duration</span> <span class="pre">·</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">overlap)</span></code>) and are labelled by the end of their grid
+slot. A window cut by the start or the end of the data is correlated only if
+it holds at least 90 % of its samples; it then weighs as one window.</p>
 <p>Without whitening (<a class="reference internal" href="../config_reference.html#confval-cc.whitening"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.whitening</span></code></a> = <code class="docutils literal notranslate"><span class="pre">N</span></code>), the cross-spectrum is
 <span class="math notranslate nohighlight">\(C_{ij}[k] = X_i^*[k]\, X_j[k]\)</span> with <span class="math notranslate nohighlight">\(X_i\)</span> the spectrum of the
 band-passed trace. With whitening, the spectrum of the unfiltered trace is
@@ -692,7 +696,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 07:20.
+      <span class="lastupdated">Last updated on 2026-12-11 16:39.
       </span></p>
   </div>
 

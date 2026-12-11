@@ -353,6 +353,8 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">preprocess.response</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — remove_response=Y but the response folder ‘…’ is missing or empty. <em>Fix:</em> msnoise utils import-stationxml FILES, or set remove_response N.</p></li>
+<li><p><strong>error</strong> — remove_response=Y but … channel response(s) cannot be evaluated: ……. Every preprocess job of these channels will fail. <em>Fix:</em> Import a StationXML with full responses (poles and zeros), or set remove_response N.</p></li>
+<li><p><strong>warning</strong> — No response for used station(s) ……. <em>Fix:</em> msnoise utils import-stationxml FILES</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">preprocess.response_prefilt</span></code></dt><dd><ul class="simple">
@@ -596,7 +598,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 07:20.
+      <span class="lastupdated">Last updated on 2026-12-11 16:39.
       </span></p>
   </div>
 

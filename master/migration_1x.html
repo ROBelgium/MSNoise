@@ -63,6 +63,7 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Coming from MSNoise 1.x</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#what-changed-in-five-points">What changed, in five points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#command-map">Command map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-computes-differently">What computes differently</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
 </ul>
 </li>
@@ -320,6 +321,49 @@ suggests close 2.x names). Parameters are set with
 <code class="docutils literal notranslate"><span class="pre">name=value</span></code> is no longer accepted. Negative values need no quoting
 (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">refstack.ref_begin</span> <span class="pre">-5</span></code>).</p>
 </section>
+<section id="what-computes-differently">
+<h2>What computes differently<a class="headerlink" href="#what-computes-differently" title="Link to this heading"></a></h2>
+<p>A line-by-line review of the 1.x (pre-alec) and 2.0 processing code, with
+both versions run on the same inputs, found the maths unchanged wherever
+the method was kept: cross-correlation, the brutal and Hann whitening, the
+clipping and one-bit normalisation, linear stacks, the stretched references
+and the CWT agree to rounding (<code class="docutils literal notranslate"><span class="pre">tests/test_legacy_1x.py</span></code>). What differs on
+purpose:</p>
+<ul class="simple">
+<li><p><strong>PCC</strong> is PCC2 (Ventosa et al. 2019), not the ν = 1 phase
+cross-correlation of the <code class="docutils literal notranslate"><span class="pre">phasecorr</span></code> package; the lag sign follows CC
+(1.x PCC was mirrored, which only mattered for station pairs).
+Autocorrelations default to PCC.</p></li>
+<li><p><strong>Band-pass</strong> for autocorrelations and <code class="docutils literal notranslate"><span class="pre">whitening</span> <span class="pre">N</span></code>: Butterworth order 4
+(1.x: order 8, which rang into the coda).</p></li>
+<li><p><strong>Windows</strong> sit on a grid from midnight and are labelled by the end of
+their slot; a window cut by the start or end of the data needs 90 % of
+its samples. <strong>Normalisation</strong> runs at two stages, RAMN after whitening by
+default.</p></li>
+<li><p><strong>PSD whitening</strong> clips the spectral magnitude; 1.x clipped the complex
+spectrum on its real part, which erased the phase of the clipped bins.</p></li>
+<li><p><strong>Lanczos resampling</strong> uses <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">20</span></code> (1.x: <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">1</span></code>, a low-pass that
+removed ~20 % of the power at 1–4 Hz for 125 → 20 Hz).</p></li>
+<li><p><strong>MWCS</strong> finds the delay by a coherent search (1.x unwrapped the phase from
+0 Hz, wrong beyond half a period), smooths the coherence over 7
+independent frequencies, and reports errors that account for correlated
+frequency bins. <strong>dt/t</strong> keeps only windows entirely inside the lag
+window, rejects by <code class="docutils literal notranslate"><span class="pre">dtt_maxerr_cycles</span></code> and <code class="docutils literal notranslate"><span class="pre">dtt_maxdtt</span></code> (1.x
+<code class="docutils literal notranslate"><span class="pre">dtt_maxdt</span></code> was never applied) and fits robustly (Huber). On synthetics
+1.x dt/t was biased low at low SNR and its errors 1.3–1.7× too small.</p></li>
+<li><p><strong>Stretching</strong> errors are in dv/v (Weaver); 1.x wrote the half width of
+the correlation peak in stretch steps. 1.x did not mask the current trace’s
+negative lags beyond the window.</p></li>
+<li><p><strong>WCT</strong>: 1.x smoothed each frequency with the next frequency’s scale and
+wrapped the time smoothing around the lag axis; its dv/v was ~13 % low on
+synthetics.</p></li>
+<li><p><strong>Wiener filter</strong> splits at data gaps (1.x never did) and uses an odd box.
+<strong>PWS</strong> no longer halves the coherence near ±maxlag.</p></li>
+<li><p><strong>Network dv/v</strong>: the weighted mean uses 1/err² (1.x: 1/err), the trimmed
+mean trims (1.x: no trimming), pair types are kept apart, the sign is dv/v.
+Plots lead with the median, robust to single bad pairs.</p></li>
+</ul>
+</section>
 <section id="pitfalls">
 <h2>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -371,7 +415,7 @@ open files by path (see <a class="reference internal" href="results.html"><span 
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 07:20.
+      <span class="lastupdated">Last updated on 2026-12-11 16:39.
       </span></p>
   </div>
 
