@@ -8,7 +8,6 @@ __all__ = [
     "myCorr2",
     "pcc_xcorr",
     "smooth",
-    "whiten",
     "whiten2",
     "compute_wct_dtt_batch",
     "resolve_wct_lag_min",
@@ -218,98 +217,6 @@ def pcc_xcorr(data, maxlag, energy, index, plot=False, nfft=None,
         corr[ccf_id] = ccf
 
     return corr
-
-def whiten(data, Nfft, delta, freqmin, freqmax, plot=False, returntime=False):
-    """Whiten one trace in ``[freqmin, freqmax]``.
-
-    Brutal: unit amplitude, 100-sample cosine tapers
-    (:footcite:t:`Bensen2007`).
-
-    :param delta: sampling interval (s).
-    :param returntime: return the whitened time series instead of the FFT.
-    """
-    if plot:
-        import matplotlib.pyplot as plt
-        plt.subplot(411)
-        plt.plot(np.arange(len(data)) * delta, data)
-        plt.xlim(0, len(data) * delta)
-        plt.title('Input trace')
-
-    Napod = 100
-    Nfft = int(Nfft)
-    # Positive-frequency bins are 0 … (Nfft-1)//2 — which is Nfft//2 - 1 for
-    # even Nfft but Nfft//2 for odd Nfft (next_fast_len can return 9, 15, 25,
-    # 27, 45, 75, 81, 125 …), hence (Nfft - 1) // 2 + 1 rather than Nfft // 2.
-    freqVec = sf.fftfreq(Nfft, d=delta)[:(Nfft - 1) // 2 + 1]
-    J = np.where((freqVec >= freqmin) & (freqVec <= freqmax))[0]
-    if J.size == 0:
-        raise ValueError(
-            f"whiten: no FFT bin falls inside the [{freqmin:g}, {freqmax:g}] Hz "
-            f"passband (Nfft={Nfft}, delta={delta:g} s → bin width "
-            f"{1.0 / (Nfft * delta):g} Hz, Nyquist {0.5 / delta:g} Hz)")
-    low = J[0] - Napod
-    if low <= 0:
-        low = 1
-
-    porte1 = J[0]
-    porte2 = J[-1]
-    high = J[-1] + Napod
-    if high > Nfft / 2:
-        high = int(Nfft // 2)
-
-    FFTRawSign = sf.fft(data, Nfft)
-
-    if plot:
-        plt.subplot(412)
-        axis = np.arange(len(FFTRawSign))
-        plt.plot(axis[1:], np.abs(FFTRawSign[1:]))
-        plt.xlim(0, max(axis))
-        plt.title('FFTRawSign')
-
-    # Left tapering:
-    FFTRawSign[0:low] *= 0
-    FFTRawSign[low:porte1] = np.cos(
-        np.linspace(np.pi / 2., np.pi, porte1 - low)) ** 2 * np.exp(
-        1j * np.angle(FFTRawSign[low:porte1]))
-    # Pass band:
-    FFTRawSign[porte1:porte2] = np.exp(1j * np.angle(FFTRawSign[porte1:porte2]))
-    # Right tapering:
-    FFTRawSign[porte2:high] = np.cos(
-        np.linspace(0., np.pi / 2., high - porte2)) ** 2 * np.exp(
-        1j * np.angle(FFTRawSign[porte2:high]))
-    FFTRawSign[high:] *= 0
-
-    # Hermitian symmetry (because the input is real): X[Nfft-k] = conj(X[k])
-    # for k = 1 … (Nfft-1)//2.  Writing it in terms of (Nfft-1)//2 rather than
-    # Nfft//2 keeps it correct for odd Nfft, where the old slice left the
-    # first negative-frequency bin untouched.
-    nneg = (Nfft - 1) // 2
-    FFTRawSign[Nfft - nneg:] = FFTRawSign[1:nneg + 1].conjugate()[::-1]
-
-    if plot:
-        plt.subplot(413)
-        axis = np.arange(len(FFTRawSign))
-        plt.axvline(low, c='g')
-        plt.axvline(porte1, c='g')
-        plt.axvline(porte2, c='r')
-        plt.axvline(high, c='r')
-
-        plt.axvline(Nfft - high, c='r')
-        plt.axvline(Nfft - porte2, c='r')
-        plt.axvline(Nfft - porte1, c='g')
-        plt.axvline(Nfft - low, c='g')
-
-        plt.plot(axis, np.abs(FFTRawSign))
-        plt.xlim(0, max(axis))
-
-        wdata = np.real(sf.ifft(FFTRawSign, Nfft))
-        plt.subplot(414)
-        plt.plot(np.arange(len(wdata)) * delta, wdata)
-        plt.xlim(0, len(wdata) * delta)
-        plt.show()
-    if returntime:
-        return np.real(sf.ifft(FFTRawSign, Nfft))[:len(data)]
-    return FFTRawSign
 
 def cross_spectra(data, energy, index, nfft, b0, b1):
     """Cross-spectra ``conj(X_i) X_j`` of the pairs of *index*.

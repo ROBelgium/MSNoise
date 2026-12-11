@@ -344,7 +344,6 @@ Key columns on `Config`: `name`, `category`, `set_number`, `value` (always strin
 - `params.step_name` — name of the innermost step
 - `params.lineage_names` — full list of step names in this lineage
 - `params.categories` — list of all loaded category names
-- `params.as_flat_dict()` — all params flattened (later layers win on name collision)
 - `params.to_yaml(path)` / `MSNoiseParams.from_yaml(path)` — serialization
 
 **NOT** `params.hpc` — that's `params.global_.hpc`.
