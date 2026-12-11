@@ -387,7 +387,6 @@ def _rms_from_rfft(F, n):
     return np.sqrt(s) / n
 
 
-@resilient_worker
 def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
                nfft, band, ramn_s=None, ffts=None, fkey=None, as_cross=False):
     """Correlate the pairs of *index* in one window and filter band.
@@ -527,6 +526,7 @@ def _write_tiles(params, lineage_names, day, t_axis, out, blocks, windows=False)
                              window_times=times, valid=valid, blocks=blocks)
 
 
+@resilient_worker
 def main(loglevel="INFO", chunk_size=0):
     """Worker of ``msnoise cc compute-cc``: claims CC batches (one day, all pairs), correlates every window for every filter of the CC step, writes daily (and, with ``keep_all``, per-window) CCFs, then creates the stack and reference jobs of that day.
 
