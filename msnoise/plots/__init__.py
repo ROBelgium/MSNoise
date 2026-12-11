@@ -26,17 +26,22 @@ def find_result(db, category, steps, refstackid=None):
 def dvv_timeseries(result, mov_stacks, components, pair_type, title, logger,
                    stack_index=None):
     """Network dv/v of a ``*_dvv`` result against time, one subplot per moving
-    stack: weighted mean (solid), other means and median (faded), 5–95 %
-    (light), in percent. Raises :class:`NothingToPlot` without data."""
+    stack: median (solid), means (faded), 5–95 % (light), in percent. The
+    median leads: a few pairs with a bad day swing the mean and the
+    weighted mean by far more than the network signal (Salton Sea, 28 pairs:
+    ±4 % against ~0.1 %). The y axis is set by the median and the trimmed
+    mean. Raises :class:`NothingToPlot` without data."""
     import matplotlib.pyplot as plt
     from matplotlib.dates import DateFormatter
-    styles = [("weighted_mean", 1.0), ("mean", 0.6), ("median", 0.6),
-              ("trimmed_mean", 0.6), ("q05", 0.3), ("q95", 0.3)]
+    import numpy as np
+    styles = [("median", 1.0), ("trimmed_mean", 0.6), ("weighted_mean", 0.6),
+              ("mean", 0.4), ("q05", 0.3), ("q95", 0.3)]
     fig, axes = plt.subplots(len(mov_stacks), 1, sharex=True, figsize=(12, 9),
                              squeeze=False)
     fig.subplots_adjust(bottom=0.06, hspace=0.3)
     n_plotted = 0
     for i, (ax, ms) in enumerate(zip(axes[:, 0], mov_stacks)):
+        robust = []
         for comp in components:
             try:
                 ds = result.get_dvv(pair_type=pair_type, components=comp,
@@ -52,6 +57,14 @@ def dvv_timeseries(result, mov_stacks, components, pair_type, title, logger,
                 if stat in ds:
                     ax.plot(ds["times"].values, ds[stat].values * scale,
                             label=f"{comp}: {stat}", alpha=alpha)
+                    if stat in ("median", "trimmed_mean"):
+                        robust.append(np.asarray(ds[stat].values, float) * scale)
+        vals = np.concatenate(robust) if robust else np.array([])
+        vals = vals[np.isfinite(vals)]
+        if vals.size > 1:
+            lo, hi = np.percentile(vals, [0.5, 99.5])
+            pad = 0.2 * (hi - lo) or 0.01
+            ax.set_ylim(lo - pad, hi + pad)
         ax.set_ylabel("dv/v (%)")
         ax.grid(True)
         ax.xaxis.set_major_formatter(DateFormatter("%Y-%m-%d %H:%M"))
