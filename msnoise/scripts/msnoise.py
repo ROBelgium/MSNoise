@@ -306,19 +306,11 @@ def info_jobs(db):
 
 
 def info_plugins(db):
-    """Show information about configured plugins."""
+    """Show the configured plugins."""
     plugins = get_config(db, "plugins")
-    if not plugins:
-        return
-    plugins = plugins.split(",")
-    from importlib.metadata import entry_points
-    for ep in list(entry_points(group='msnoise.plugins.jobtypes')):
-        module_name = ep.value.split(".")[0]
-        if module_name in plugins:
-            click.echo('')
-            click.echo('Plugin: %s' % module_name)
-            for row in ep.load()():
-                click.echo(' %s' % row["name"])
+    if plugins:
+        click.echo('')
+        click.echo('Plugins: %s' % plugins)
 
 
 

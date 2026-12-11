@@ -8,12 +8,13 @@ Extending MSNoise with plugins
 ==============================
 
 .. versionadded:: 1.4
-.. versionchanged:: 2.0 New entry point groups for workflow topology, config sets,
-   and job types. Stable import surface via :mod:`msnoise.plugins`.
+.. versionchanged:: 2.0 Stable import surface via :mod:`msnoise.plugins`.
+   The workflow topology is fixed; the 1.x job-type entry point is gone.
 
-MSNoise supports plugins — external Python packages that extend the default
-``preprocess → CC → stack → mwcs/stretching/wavelet → dv/v`` workflow with
-new processing steps, new job types, or new web-admin pages.
+MSNoise supports plugins — external Python packages that add ``msnoise
+plugin`` commands and their own config table. Plugins work on the outputs of
+the built-in ``preprocess → CC → stack → mwcs/stretching/wavelet → dv/v``
+workflow; they cannot add workflow categories.
 
 .. contents::
     :local:
@@ -51,15 +52,6 @@ Declare all entry points in your ``pyproject.toml``:
     [project.entry-points."msnoise.plugins.commands"]
     myplugin = "myplugin.cli:cli"
 
-    [project.entry-points."msnoise.plugins.jobtypes"]
-    myplugin = "myplugin.jobs:get_jobtypes"
-
-    [project.entry-points."msnoise.plugins.workflow_chains"]
-    myplugin = "myplugin.workflow:get_chains"
-
-    [project.entry-points."msnoise.plugins.workflow_order"]
-    myplugin = "myplugin.workflow:get_order"
-
     [project.entry-points."msnoise.plugins.table_def"]
     myplugin = "myplugin.tabledef:MyPluginConfig"
 
@@ -69,9 +61,6 @@ Alternatively, using the legacy ``setup.py`` format:
 
     entry_points = {
         "msnoise.plugins.commands":       ["myplugin = myplugin.cli:cli"],
-        "msnoise.plugins.jobtypes":       ["myplugin = myplugin.jobs:get_jobtypes"],
-        "msnoise.plugins.workflow_chains":["myplugin = myplugin.workflow:get_chains"],
-        "msnoise.plugins.workflow_order": ["myplugin = myplugin.workflow:get_order"],
         "msnoise.plugins.table_def":      ["myplugin = myplugin.tabledef:MyPluginConfig"],
     }
 
@@ -104,78 +93,6 @@ the package is installed, the command appears under ``msnoise plugin``:
 .. code-block:: sh
 
     $ msnoise plugin myplugin compute
-
-
-msnoise.plugins.jobtypes
-~~~~~~~~~~~~~~~~~~~~~~~~
-
-Registers custom job types that are created during ``msnoise new-jobs``.
-The callable must return a list of dicts with ``name`` and ``after`` keys:
-
-.. code-block:: python
-
-    # myplugin/jobs.py
-    def get_jobtypes():
-        return [
-            {"name": "MYPLUGIN", "after": "scan_archive"},
-        ]
-
-Supported ``after`` values: ``"scan_archive"``, ``"new_files"``.
-
-
-msnoise.plugins.workflow_chains
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Adds new categories to the workflow DAG.  The callable must return a dict
-with the same schema as ``msnoise.core.workflow._BUILTIN_WORKFLOW_CHAINS``.
-Once registered, the category is automatically valid in ``msnoise new-jobs
---after``, in job propagation, ``MSNoiseResult``, and
-``msnoise utils run-workflow``:
-
-.. code-block:: python
-
-    # myplugin/workflow.py
-    def get_chains():
-        return {
-            "my_dtt": {
-                "next_steps":    ["my_dtt_dvv"],
-                "is_entry_point": False,
-                "is_terminal":   False,
-                "abbrev":        "mdtt",
-                "display_name":  "My dt/t",
-                "level":         7,
-                "cli":           ["plugin", "myplugin", "compute_dtt"],  # ← required for run_workflow
-            },
-            "my_dtt_dvv": {
-                "next_steps":    [],
-                "is_entry_point": False,
-                "is_terminal":   True,
-                "abbrev":        "mdvv",
-                "display_name":  "My dv/v Aggregate",
-                "level":         8,
-                "cli":           ["plugin", "myplugin", "compute_dvv"],  # ← required for run_workflow
-            },
-        }
-
-.. note::
-
-    The ``"cli"`` key maps the category to the ``msnoise`` sub-command token
-    list used by ``msnoise utils run-workflow``.  Pass-through categories
-    (no worker, no jobs) should use ``"cli": None``.  If omitted, the category
-    is silently skipped by ``run-workflow``.
-
-
-msnoise.plugins.workflow_order
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Appends new category names to the canonical display order used by the
-admin UI and ``msnoise config list``:
-
-.. code-block:: python
-
-    # myplugin/workflow.py
-    def get_order():
-        return ["my_dtt", "my_dtt_dvv"]
 
 
 msnoise.plugins.table_def
@@ -223,8 +140,7 @@ project's ``plugins`` global configuration key (comma-separated, no spaces):
     # or for multiple plugins:
     $ msnoise config set plugins myplugin,anotherplugin
 
-The plugin will then appear in ``msnoise plugin`` and its workflow categories
-will be available in ``msnoise new-jobs --after``.
+The plugin will then appear in ``msnoise plugin``.
 
 
 Minimal plugin structure
@@ -238,7 +154,5 @@ Minimal plugin structure
         ├── __init__.py
         ├── cli.py        ← click commands
         ├── compute.py    ← worker main()
-        ├── jobs.py       ← get_jobtypes()
-        ├── tabledef.py   ← SQLAlchemy config table
-        └── workflow.py   ← get_chains(), get_order()
+        └── tabledef.py   ← SQLAlchemy config table
 '''
