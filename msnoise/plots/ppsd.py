@@ -47,7 +47,9 @@ def load_psd(seed_id, psd_id=1):
     if not days:
         return None
     parts = [ds["PSD"].load() for _, ds in sorted(days.items())]
+    units = {str(ds.attrs.get("psd_unit", "acceleration")) for ds in days.values()}
     da = xr.concat(parts, dim="times").sortby("times")
+    da.attrs["psd_unit"] = units.pop() if len(units) == 1 else "mixed"
     # daily files overlap by half a window at midnight: keep the first copy
     _, idx = np.unique(da["times"].values, return_index=True)
     return da.isel(times=np.sort(idx))
@@ -76,7 +78,13 @@ def main(seed_id, psd_id=1, period_lim=None, cmap="viridis",
     q05, q50, q95 = np.nanpercentile(psd, [5, 50, 95], axis=0)
     ax1.fill_between(periods, q05, q95, color="0.8", label="5–95 %")
     ax1.semilogx(periods, q50, "k", lw=1.5, label="median")
+    unit = da.attrs.get("psd_unit", "acceleration")
+    if unit == "mixed":
+        logger.warning(f"{seed_id}: PSDs in counts and in acceleration "
+                       "(psd_response = auto): not comparable on one plot")
     try:
+        if unit != "acceleration":
+            raise ImportError       # noise models are in acceleration only
         from obspy.signal.spectral_estimation import get_nlnm, get_nhnm
         p, nlnm = get_nlnm()
         ax1.semilogx(p, nlnm, "0.4", ls="--", lw=1, label="NLNM / NHNM")
@@ -86,7 +94,8 @@ def main(seed_id, psd_id=1, period_lim=None, cmap="viridis",
         pass
     ax1.set_xlim(*period_lim)
     ax1.set_xlabel("Period [s]")
-    ax1.set_ylabel("Amplitude [dB re 1 (m/s²)²/Hz]")
+    ax1.set_ylabel("Amplitude [dB re 1 count²/Hz]" if unit == "counts"
+                   else "Amplitude [dB re 1 (m/s²)²/Hz]")
     ax1.grid(True, which="both", alpha=0.3)
     ax1.legend(loc="lower right")
 

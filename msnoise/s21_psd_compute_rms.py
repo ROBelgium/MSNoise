@@ -87,7 +87,7 @@ import xarray as xr
 from .core.db import connect, get_logger
 from .core.stations import get_station
 from .core.workflow import (resilient_worker, massive_update_job, claimed_batches)
-from .core.signal import psd_df_rms
+from .core.signal import psd_df_rms, psd_unit
 from .core.io import xr_load_psd, xr_save_rms
 
 CATEGORY = "psd_rms"
@@ -174,6 +174,15 @@ def main(loglevel="INFO"):
                 logger.warning(f"No PSD data found for {seed_id}")
                 continue
 
+            # days in counts and in acceleration (psd_response = auto, with a
+            # response for part of the period) cannot be integrated together
+            units = {psd_unit(ds) for ds in daily_datasets}
+            if len(units) > 1:
+                logger.warning(f"{seed_id}: PSDs in counts and in acceleration "
+                               f"(psd_response = auto, response for part of the "
+                               f"days): RMS of the acceleration days only")
+                daily_datasets = [ds for ds in daily_datasets
+                                  if psd_unit(ds) == "acceleration"]
             data = xr.concat(daily_datasets, dim="times")
             del daily_datasets  # release N lazy PSD file handles after concat
             # consecutive daily files overlap around midnight (each day starts

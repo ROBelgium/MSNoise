@@ -91,6 +91,29 @@ and reported by ``msnoise config check``). With the defaults (3600 s, 1/8
 octave) :math:`P_{max}` is about 70 s at 20 Hz and 57 s at 100 Hz
 (:func:`~msnoise.core.signal.ppsd_max_period`).
 
+Without an instrument response
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:confval:`psd.psd_response` says what to do when a channel has no usable
+response (none in ``response_path``, or one that cannot be evaluated, e.g. a
+StationXML with gain stages only): ``remove`` skips the channel, ``counts``
+never removes the response, ``auto`` (default) removes it where it can and
+falls back to counts, with a warning. A PSD in counts is the same Welch
+estimate of the raw samples (no response, no conversion to acceleration),
+in dB relative to 1 count²/Hz; the unit is stored with the file
+(``psd_unit``), the noise models are not drawn and ``psd_rms`` integrates
+counts.
+
+What a PSD in counts can be used for:
+
+- one channel over time (noise cycles, gain jumps, dead or clipped
+  channels): its response does not change;
+- the components of one station against each other, when they share the
+  same response (one three-component sensor and digitizer): H/V, in which
+  the response cancels (:doc:`/notebooks/nb_hvsr_psd`);
+- stations against each other relative to their own median spectrum (the
+  response cancels in the ratio), not in absolute level.
+
 .. footbibliography::
 """
 
@@ -145,6 +168,60 @@ def _use_fast_psd():
 
 CATEGORY = "psd"
 
+#: dB bins of the PPSD histogram for PSDs in counts (dB re 1 count²/Hz)
+COUNTS_DB_BINS = (-50.0, 250.0, 1.0)
+UNITS = {"acceleration": "dB re 1 (m/s^2)^2/Hz", "counts": "dB re 1 count^2/Hz"}
+
+
+def response_usable(responses, stats, cache=None):
+    """True if the response of the channel of *stats* can be evaluated.
+
+    Present in *responses* at the trace start and evaluable at 1 Hz (a
+    StationXML with only gain stages is read, but evalresp fails on it).
+    *cache*: dict of earlier answers by SEED id.
+    """
+    key = stats.get("network", ""), stats.get("station", ""), stats.get("location", ""), stats.get("channel", "")
+    if cache is not None and key in cache:
+        return cache[key]
+    ok = False
+    if responses is not None:
+        sel = responses.select(network=key[0], station=key[1], location=key[2],
+                               channel=key[3], time=stats.starttime)
+        try:
+            resp = sel[0][0][0].response
+            resp.get_evalresp_response_for_frequencies([1.0], output="VEL")
+            ok = True
+        except Exception:  # noqa: BLE001 (no channel, or not evaluable)
+            ok = False
+    if cache is not None:
+        cache[key] = ok
+    return ok
+
+
+def make_ppsd(stats, mode, responses, **kw):
+    """PPSD of one channel and the unit of its PSDs.
+
+    :param mode: ``psd.psd_response``: ``remove``, ``counts`` or ``auto``.
+    :returns: ``(ppsd, unit)`` with *unit* ``"acceleration"`` or ``"counts"``,
+        or ``(None, None)`` when ``remove`` and no usable response.
+
+    Counts: ObsPy's ``special_handling="ringlaser"`` with a sensitivity of 1,
+    i.e. the Welch PSD of the raw samples, no response and no differentiation.
+    """
+    mode = str(mode or "auto").lower()
+    if mode not in ("remove", "counts", "auto"):
+        raise ValueError(f"psd_response must be remove, counts or auto, not {mode!r}")
+    cache = kw.pop("cache", None)
+    usable = mode != "counts" and response_usable(responses, stats, cache)
+    if usable:
+        return PPSD(stats, metadata=responses, **kw), "acceleration"
+    if mode == "remove":
+        return None, None
+    kw["db_bins"] = COUNTS_DB_BINS
+    return PPSD(stats, metadata={"poles": [], "zeros": [], "gain": 1.0, "sensitivity": 1.0},
+                special_handling="ringlaser",
+                **kw), "counts"
+
 
 @resilient_worker
 def main(loglevel="INFO", chunk_size=0):
@@ -163,6 +240,7 @@ def main(loglevel="INFO", chunk_size=0):
     db = connect()
     responses = preload_instrument_responses(db, return_format="inventory")
     _no_resp = set()     # channels warned about (no instrument response)
+    _resp_ok = {}        # usable response per channel
 
     if chunk_size > 0:
         logger.info(f"PSD chunk_size={chunk_size}: each worker claims up to {chunk_size} stations per day")
@@ -185,6 +263,7 @@ def main(loglevel="INFO", chunk_size=0):
         period_step    = params.psd.psd_ppsd_period_step_octaves
         period_limits  = params.psd.psd_ppsd_period_limits
         db_bins        = params.psd.psd_ppsd_db_bins
+        psd_mode       = str(params.psd.get("psd_response", "auto") or "auto").lower()
 
         # PSD is a root step (global → psd); there is no upstream lineage.
         lineage = []
@@ -292,24 +371,9 @@ def main(loglevel="INFO", chunk_size=0):
                         f"{period_smooth:g}-octave smoothing; using {pmax:.1f} s.")
                     limits = (limits[0], pmax)
 
-                # flow: ? instrument response of the channel?
-                if responses is None or not len(responses.select(
-                        network=tr.stats.network, station=tr.stats.station,
-                        location=tr.stats.location, channel=tr.stats.channel,
-                        time=tr.stats.starttime)):
-                    # PPSD skips every window without it (one ObsPy warning
-                    # per hour); warn once per channel, no PSD (``config
-                    # check`` warns before the run)
-                    if tr.id not in _no_resp:
-                        _no_resp.add(tr.id)
-                        logger.warning(f"{tr.id}: no instrument response, no PSD "
-                                       f"(msnoise utils import-stationxml, or "
-                                       f"response_path)")
-                    continue
-                # flow: PPSD of every psd_ppsd_length window (ObsPy)
-                ppsd = PPSD(
-                    tr.stats,
-                    metadata=responses,
+                # flow: PPSD per window (ObsPy): response removed or counts (psd_response)
+                ppsd, unit = make_ppsd(
+                    tr.stats, psd_mode, responses, cache=_resp_ok,
                     ppsd_length=ppsd_length,
                     overlap=ppsd_overlap,
                     period_smoothing_width_octaves=period_smooth,
@@ -317,6 +381,17 @@ def main(loglevel="INFO", chunk_size=0):
                     period_limits=limits,
                     db_bins=db_bins,
                 )
+                # warn once per channel (``config check`` warns before the run)
+                # flow: ? no usable response?
+                if ppsd is None or (unit == "counts" and psd_mode == "auto"):
+                    if tr.id not in _no_resp:
+                        _no_resp.add(tr.id)
+                        logger.warning(
+                            f"{tr.id}: no usable instrument response, "
+                            + ("no PSD (psd_response = remove)" if ppsd is None
+                               else "PSD in counts (psd_response = auto)"))
+                    if ppsd is None:
+                        continue
                 try:
                     ppsd.add(st)
                 except Exception:  # noqa: BLE001 (logged)
@@ -330,6 +405,8 @@ def main(loglevel="INFO", chunk_size=0):
                     continue
 
                 ds_nc = psd_ppsd_to_dataset(ppsd)
+                ds_nc.attrs["psd_unit"] = unit
+                ds_nc["PSD"].attrs["units"] = UNITS[unit]
                 seed_id = (f"{tr.stats.network}.{tr.stats.station}"
                            f".{tr.stats.location}.{tr.stats.channel}")
 
@@ -347,7 +424,7 @@ def main(loglevel="INFO", chunk_size=0):
                     out = to_sds(tr.stats, gd.year, int(gd.strftime("%j")))
                     pngout = os.path.join(output_folder, "PSD", "PNG", out)
                     os.makedirs(os.path.dirname(pngout), exist_ok=True)
-                    ppsd.plot(pngout + ".png")
+                    ppsd.plot(pngout + ".png", show_noise_models=unit != "counts")
                 except Exception:  # noqa: BLE001 (logged)
                     logger.debug("Error saving PNG image")
 
