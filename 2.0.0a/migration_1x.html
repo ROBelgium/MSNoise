@@ -1,0 +1,465 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coming from MSNoise 1.x &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Project initialisation" href="workflow_000/0000_intro.html" />
+    <link rel="prev" title="The web interface" href="web_interface.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Coming from MSNoise 1.x</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#what-changed-in-five-points">What changed, in five points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#command-map">Command map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-computes-differently">What computes differently</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pitfalls">Pitfalls</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Coming from MSNoise 1.x</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/migration_1x.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="coming-from-msnoise-1-x">
+<span id="migration-1x"></span><h1>Coming from MSNoise 1.x<a class="headerlink" href="#coming-from-msnoise-1-x" title="Link to this heading"></a></h1>
+<p>MSNoise 2.x keeps the same science (cross-correlations, stacks, MWCS,
+stretching, dv/v) but organises a project differently. This page maps the
+1.x habits to 2.x. For a complete first run see <a class="reference internal" href="getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a>.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>A 1.x database cannot be upgraded in place: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> only
+upgrades 2.x projects. Create a new project in a new folder
+(<a class="reference internal" href="getting_started.html"><span class="doc">Getting started: a first project in 10 steps</span></a>), set the same parameters with
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span></code> (table below) and import the stations again. Keep
+the 1.x folder to compare results.</p>
+<p><a class="reference internal" href="comparison.html"><span class="doc">Comparison with MSNoise 1.x</span></a> shows what to expect: the same long-term dv/v, NaN
+where 1.x reported noise (decorrelated days), and day labels one day
+later than 1.6.5 (2.0 labels a stack by the end of its window).</p>
+</div>
+<section id="what-changed-in-five-points">
+<h2>What changed, in five points<a class="headerlink" href="#what-changed-in-five-points" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Config sets instead of one config table + a filters table.</strong> Every
+step category has numbered parameter sets: <code class="docutils literal notranslate"><span class="pre">cc_1</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_1</span></code>,
+<code class="docutils literal notranslate"><span class="pre">filter_2</span></code>, <code class="docutils literal notranslate"><span class="pre">stack_1</span></code>, <code class="docutils literal notranslate"><span class="pre">mwcs_1</span></code>… A second frequency band is a new
+branch (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span> <span class="pre">FMIN</span> <span class="pre">FMAX</span></code>), not a row in
+a <code class="docutils literal notranslate"><span class="pre">filters</span></code> table.</p></li>
+<li><p><strong>A workflow graph.</strong> Steps are linked (<code class="docutils literal notranslate"><span class="pre">preprocess_1</span> <span class="pre">→</span> <span class="pre">cc_1</span> <span class="pre">→</span>
+<span class="pre">filter_1</span> <span class="pre">→</span> <span class="pre">stack_1</span> <span class="pre">/</span> <span class="pre">refstack_1</span> <span class="pre">→</span> <span class="pre">mwcs_1</span> <span class="pre">→</span> <span class="pre">…</span></code>); results are stored per
+<em>lineage</em> (the path through the graph), so several parameter branches
+coexist without overwriting each other.
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">show-workflow-graph</span></code> prints the graph.</p></li>
+<li><p><strong>Preprocessing is its own step</strong> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code>), before
+the cross-correlation.</p></li>
+<li><p><strong>Reference stacks are a separate step, run after the moving stacks</strong>:
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code> then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">refstack</span></code> (the REF is built
+from the Done stack days).</p></li>
+<li><p><strong>One command runs everything in order</strong>: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>
+(<code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> to preview, <code class="docutils literal notranslate"><span class="pre">--from</span></code>/<code class="docutils literal notranslate"><span class="pre">--until</span></code> to run a part).</p></li>
+</ol>
+</section>
+<section id="command-map">
+<h2>Command map<a class="headerlink" href="#command-map" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 45.0%" />
+<col style="width: 25.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>1.x</p></th>
+<th class="head"><p>2.x</p></th>
+<th class="head"><p>Note</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">install</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span></code> (<code class="docutils literal notranslate"><span class="pre">--tech</span> <span class="pre">1</span> <span class="pre">-y</span></code> for SQLite)</p></td>
+<td><p>creates the default workflow</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">upgrade-db</span></code></p></td>
+<td><p>new project (see above)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">upgrade</span></code> is for 2.x projects</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">key=value</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">[category[.N].]name</span> <span class="pre">VALUE</span></code></p></td>
+<td><p>e.g. <code class="docutils literal notranslate"><span class="pre">filter.2.freqmin</span> <span class="pre">1.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">gui</span></code> / <code class="docutils literal notranslate"><span class="pre">admin</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code></p></td>
+<td><p>local only; <code class="docutils literal notranslate"><span class="pre">--host</span> <span class="pre">0.0.0.0</span></code> to share</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">data_folder</span></code> / <code class="docutils literal notranslate"><span class="pre">data_structure</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">datasource</span> <span class="pre">set</span> <span class="pre">local</span> <span class="pre">--uri</span> <span class="pre">PATH</span> <span class="pre">--structure</span> <span class="pre">SDS</span></code></p></td>
+<td><p>local SDS, FDSN or EIDA</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">populate</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">import-stationxml</span> <span class="pre">FILES…</span></code></p></td>
+<td><p>or <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">populate</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan-archive</span> <span class="pre">--init</span></code></p></td>
+<td><p>same</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--init</span></code></p></td>
+<td><p>same</p></td>
+<td><p>creates preprocess (+ PSD) jobs</p></td>
+</tr>
+<tr class="row-even"><td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">preprocess</span></code></p></td>
+<td><p>new step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_cc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stack</span> <span class="pre">-m</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stack</span> <span class="pre">-r</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">refstack</span></code></p></td>
+<td><p>after <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">stack</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_mwcs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-mwcs</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_dtt</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-mwcs-dtt</span></code></p></td>
+<td><p>then <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">compute-mwcs-dtt-dvv</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_stretching</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-stretching</span></code></p></td>
+<td><p>then <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">compute-stretching-dvv</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-wct</span></code></p></td>
+<td><p>wavelet method</p></td>
+</tr>
+<tr class="row-even"><td><p>all of the above</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code></p></td>
+<td><p>recommended</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">insert</span> <span class="pre">into</span> <span class="pre">filters</span> <span class="pre">…</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span> <span class="pre">FMIN</span> <span class="pre">FMAX</span></code></p></td>
+<td><p>filter, MWCS band and all steps after them</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mov_stack=1,5</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">stack.mov_stack</span> <span class="pre">&quot;(('1D','1D'),('5D','1D'))&quot;</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">CC</span> <span class="pre">--all</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">cc</span> <span class="pre">-a</span></code> (<code class="docutils literal notranslate"><span class="pre">-d</span></code> = also downstream)</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">dvv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">mwcs-dvv</span></code></p></td>
+<td><p>also <code class="docutils literal notranslate"><span class="pre">stretching-dvv</span></code>, <code class="docutils literal notranslate"><span class="pre">wavelet-dvv</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">ccftime</span> <span class="pre">A</span> <span class="pre">B</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">ccftime</span> <span class="pre">NET.STA.LOC</span> <span class="pre">NET.STA.LOC</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">interferogram</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">distance</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">distance</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">mwcs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">dtt</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs-dtt-day</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">plot</span> <span class="pre">timing</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs-dtt-timing</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">compute_cc_rot</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> (on stacked CCFs)</p></td>
+<td><p>9 Z/E/N components, see pitfalls</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">bugreport</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">bugreport</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">N</span> <span class="pre">compute_cc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">-t</span> <span class="pre">N</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code></p></td>
+<td><p>parallel workers need PostgreSQL/MySQL</p></td>
+</tr>
+</tbody>
+</table>
+<p>The 1.x command names are gone: use the table above (an unknown command
+suggests close 2.x names). Parameters are set with
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">NAME</span> <span class="pre">VALUE</span></code>, where NAME is <code class="docutils literal notranslate"><span class="pre">name</span></code>,
+<code class="docutils literal notranslate"><span class="pre">category.name</span></code> or <code class="docutils literal notranslate"><span class="pre">category.N.name</span></code> (config set N); the 1.x form
+<code class="docutils literal notranslate"><span class="pre">name=value</span></code> is no longer accepted. Negative values need no quoting
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">refstack.ref_begin</span> <span class="pre">-5</span></code>).</p>
+</section>
+<section id="what-computes-differently">
+<h2>What computes differently<a class="headerlink" href="#what-computes-differently" title="Link to this heading"></a></h2>
+<p>A line-by-line review of the 1.x (pre-alec) and 2.0 processing code, with
+both versions run on the same inputs, found the maths unchanged wherever
+the method was kept: cross-correlation, the brutal and Hann whitening, the
+clipping and one-bit normalisation, linear stacks, the stretched references
+and the CWT agree to rounding (<code class="docutils literal notranslate"><span class="pre">tests/test_legacy_1x.py</span></code>). What differs on
+purpose:</p>
+<ul class="simple">
+<li><p><strong>PCC</strong> is PCC2 (Ventosa et al. 2019), not the ν = 1 phase
+cross-correlation of the <code class="docutils literal notranslate"><span class="pre">phasecorr</span></code> package; the lag sign follows CC
+(1.x PCC was mirrored, which only mattered for station pairs).
+Autocorrelations default to PCC.</p></li>
+<li><p><strong>Band-pass</strong> for autocorrelations and <code class="docutils literal notranslate"><span class="pre">whitening</span> <span class="pre">N</span></code>: Butterworth order 4
+(1.x: order 8, which rang into the coda).</p></li>
+<li><p><strong>Windows</strong> sit on a grid from midnight and are labelled by the end of
+their slot; a window cut by the start or end of the data needs 90 % of
+its samples. <strong>Normalisation</strong> runs at two stages, RAMN after whitening by
+default.</p></li>
+<li><p><strong>PSD whitening</strong> clips the spectral magnitude; 1.x clipped the complex
+spectrum on its real part, which erased the phase of the clipped bins.</p></li>
+<li><p><strong>Lanczos resampling</strong> uses <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">20</span></code> (1.x: <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">1</span></code>, a low-pass that
+removed ~20 % of the power at 1–4 Hz for 125 → 20 Hz).</p></li>
+<li><p><strong>MWCS</strong> finds the delay by a coherent search (1.x unwrapped the phase from
+0 Hz, wrong beyond half a period), smooths the coherence over 7
+independent frequencies, and reports errors that account for correlated
+frequency bins. <strong>dt/t</strong> keeps only windows entirely inside the lag
+window, rejects by <code class="docutils literal notranslate"><span class="pre">dtt_maxerr_cycles</span></code> and <code class="docutils literal notranslate"><span class="pre">dtt_maxdtt</span></code> (1.x
+<code class="docutils literal notranslate"><span class="pre">dtt_maxdt</span></code> was never applied) and fits robustly (Huber). On synthetics
+1.x dt/t was biased low at low SNR and its errors 1.3–1.7× too small.</p></li>
+<li><p><strong>Stretching</strong> errors are in dv/v (Weaver); 1.x wrote the half width of
+the correlation peak in stretch steps. 1.x did not mask the current trace’s
+negative lags beyond the window.</p></li>
+<li><p><strong>WCT</strong>: 1.x smoothed each frequency with the next frequency’s scale and
+wrapped the time smoothing around the lag axis; its dv/v was ~13 % low on
+synthetics.</p></li>
+<li><p><strong>Wiener filter</strong> splits at data gaps (1.x never did) and uses an odd box.
+<strong>PWS</strong> no longer halves the coherence near ±maxlag.</p></li>
+<li><p><strong>Network dv/v</strong>: the weighted mean uses 1/err² (1.x: 1/err), the trimmed
+mean trims (1.x: no trimming), pair types are kept apart, the sign is dv/v.
+Plots lead with the median, robust to single bad pairs.</p></li>
+</ul>
+</section>
+<section id="pitfalls">
+<h2>Pitfalls<a class="headerlink" href="#pitfalls" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Station pair names</strong> now include the location code:
+<code class="docutils literal notranslate"><span class="pre">NET.STA.LOC:NET.STA.LOC</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">BE.UCC.00:BE.MEM.00</span></code>).</p></li>
+<li><p><strong>dv/v units:</strong> the aggregated dv/v is in percent by default
+(<code class="docutils literal notranslate"><span class="pre">dvv_output_percent</span> <span class="pre">=</span> <span class="pre">Y</span></code>); per-pair dt/t and stretching files stay
+fractions. The dv/v plots always display percent.</p></li>
+<li><p><strong>Moving stacks are labelled at the end of their window:</strong> the stack of
+the window ending on day D is stamped D+1 00:00 (1.x stamped D). Compare
+1.x and 2.x curves with a one-day shift.</p></li>
+<li><p><strong>Relative reference periods:</strong> in 1.x <code class="docutils literal notranslate"><span class="pre">ref_begin</span> <span class="pre">=</span> <span class="pre">-100</span></code> meant “a fixed
+REF over the last 100 days”. In 2.x a negative <code class="docutils literal notranslate"><span class="pre">ref_begin</span></code>/<code class="docutils literal notranslate"><span class="pre">ref_end</span></code>
+is a <em>rolling</em> reference: each window gets the mean of the
+<code class="docutils literal notranslate"><span class="pre">ref_begin</span></code>..``ref_end`` previous windows (<code class="docutils literal notranslate"><span class="pre">ref_end</span> <span class="pre">=</span> <span class="pre">-1</span></code>: up to the
+previous one). For a fixed REF use dates.</p></li>
+<li><p><strong>Rotation (R/T components)</strong> is done on the stacked Z/E/N tensor and is
+only valid when the processing keeps the relative amplitudes of Z, E and
+N: <code class="docutils literal notranslate"><span class="pre">cc.whitening</span> <span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span> <span class="pre">0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">cc_normalisation</span> <span class="pre">NO</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cc_type</span> <span class="pre">CC</span></code>, linear stacks, no Wiener filter, and responses removed
+(<code class="docutils literal notranslate"><span class="pre">preprocess.remove_response</span> <span class="pre">Y</span></code>) when E and N gains differ.
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">rotate</span></code> lists what is wrong and refuses otherwise
+(<code class="docutils literal notranslate"><span class="pre">--force</span></code> to run anyway).</p></li>
+<li><p><strong>Time-domain normalisation:</strong> 1.x <code class="docutils literal notranslate"><span class="pre">windsorizing</span></code> is
+<code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code> (same values: k &gt; 0 clip at k σ, -1
+one-bit, -2 RAMN, 0 none). <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code> normalises again
+per filter, after the whitening (or the band-pass for autocorrelations).</p></li>
+<li><p><strong>run_workflow</strong> reports jobs that end Failed (e.g. a pair without
+reference) and carries on with the other pairs; it exits 1 at the end.</p></li>
+<li><p><strong>Changing which pairs exist</strong> (enabling autocorrelations with
+<code class="docutils literal notranslate"><span class="pre">filter.AC</span></code>, or new components) requires recreating the cross-correlation
+jobs from the preprocessing: <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">preprocess</span> <span class="pre">-a</span> <span class="pre">-d</span></code>.</p></li>
+<li><p><strong>Reading results:</strong> use <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>, do not
+open files by path (see <a class="reference internal" href="results.html"><span class="doc">Reading outputs with MSNoiseResult</span></a>).</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="web_interface.html" class="btn btn-neutral float-left" title="The web interface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="workflow_000/0000_intro.html" class="btn btn-neutral float-right" title="Project initialisation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-11 23:18.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
