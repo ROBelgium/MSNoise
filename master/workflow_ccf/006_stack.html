@@ -218,15 +218,19 @@ for the new days.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">24h</span></code> timedelta</p></td>
 <td><p>Wiener smoothing length along the dates (time delta, e.g. 24h).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-stack.wiener_nlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wiener_nlen</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-stack.wiener_maxgap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wiener_maxgap</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p>Missing CCFs (windows, or days without keep_all) that the Wiener filter bridges; a longer gap splits the image, each block filtered on its own. 0: any missing CCF splits.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-stack.wiener_nlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wiener_nlen</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.5s</span></code> timedelta</p></td>
 <td><p>Wiener smoothing length along the lags (time delta, e.g. 0.5s).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-stack.tfpws_nscales"><code class="xref std std-confval docutils literal notranslate"><span class="pre">tfpws_nscales</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-stack.tfpws_nscales"><code class="xref std std-confval docutils literal notranslate"><span class="pre">tfpws_nscales</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
 <td><p>Number of log-spaced CWT scales spanning freqmin–freqmax for tf-PWS stacking (<code class="docutils literal notranslate"><span class="pre">stack_method</span></code> = tfpws only)</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-stack.wiener_mode"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wiener_mode</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-stack.wiener_mode"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wiener_mode</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">adaptive</span></code></p></td>
 <td><p>Wiener filter implementation: adaptive (centred odd box, reflected edges, timestamp-aware gap segmentation) or scipy (MSNoise 1.x: an even box shifts the output by half a cell, +0.025 s and 15 min with the defaults; zero-padded edges)</p></td>
 </tr>
@@ -273,7 +277,7 @@ label is the end of the window: the 1-day stack labelled 2024-01-03 holds
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id11">
-<div class="graphviz"><object data="../_images/graphviz-84828b6b63ff15444fdb6ee5c7c578bb95eaa189.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-47534b551cec0913ff78649663f081c03b2574e6.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_mov.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Add the earlier days the longest window needs (and Wiener filter margins); each component; Read the daily (or per-window, keep_all) CCFs; wienerfilt?; Wiener filter on the CCFs (lag × day); each moving stack (window, step); window = step?; Mean over consecutive windows; Rolling stack over the window (stack_method), sampled every step; Drop the labels of the added days; Write the stacks; Mark Done, create the reference and dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -301,10 +305,11 @@ filter over a box of <span class="math notranslate nohighlight">\(M \times N\)</
 <p>with <span class="math notranslate nohighlight">\(\mu\)</span> and <span class="math notranslate nohighlight">\(\sigma^2\)</span> the local mean and variance in the box
 and <span class="math notranslate nohighlight">\(\nu^2\)</span> the noise variance (the mean of the local variances). Where
 the local variance is close to the noise, the CCF is replaced by its local
-mean; where a coherent arrival stands out, it is kept. Each contiguous
-block of CCFs is filtered on its own: one missing window (or day) splits
-the image, so CCFs on both sides of a gap are never mixed. Missing rows stay
-missing; a row with some NaN values is left unfiltered.
+mean; where a coherent arrival stands out, it is kept. Up to
+<a class="reference internal" href="../config_reference.html#confval-stack.wiener_maxgap"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wiener_maxgap</span></code></a> missing windows (or days) are bridged; a
+longer gap splits the image, and each block is filtered on its own, so CCFs
+on both sides of a long gap are never mixed. Missing rows stay missing; a
+row with some NaN values is left unfiltered.
 <a class="reference internal" href="../config_reference.html#confval-stack.wiener_mode"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wiener_mode</span></code></a> <code class="docutils literal notranslate"><span class="pre">adaptive</span></code> (default) uses a centred odd box
 with reflected edges (<a class="reference internal" href="../core.html#msnoise.core.signal.wiener2d" title="msnoise.core.signal.wiener2d"><code class="xref py py-func docutils literal notranslate"><span class="pre">wiener2d()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">scipy</span></code>
 (MSNoise 1.x) uses <code class="docutils literal notranslate"><span class="pre">scipy.signal.wiener</span></code>, whose even boxes (the default
@@ -482,7 +487,7 @@ sampling, with memory and computing time in proportion. The memory is
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 17:22.
+      <span class="lastupdated">Last updated on 2026-12-11 19:39.
       </span></p>
   </div>
 

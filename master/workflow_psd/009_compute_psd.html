@@ -184,8 +184,8 @@ those of Peterson<a class="footnote-reference brackets" href="#footcite-peterson
 <td><p>Length of data segments passed to psd in seconds. In the paper by McNamara et al (2004) a value of 3600 (1 hour) was chosen. Longer segments increase the upper limit of analyzed periods but decrease the number of analyzed segments.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-psd.psd_ppsd_period_limits"><code class="xref std std-confval docutils literal notranslate"><span class="pre">psd_ppsd_period_limits</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(0.01,100)</span></code> s</p></td>
-<td><p>Set custom lower and upper end of period range (e.g. <code class="docutils literal notranslate"><span class="pre">(0.01,</span> <span class="pre">100)</span></code> seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. The upper end is limited to (2^(w/2) − 2^(−w/2)) × T_seg, with w the smoothing width (octaves) and T_seg ≈ psd_ppsd_length/4 to /8 (ObsPy’s FFT segments): beyond, no FFT bin falls in the smoothing interval (~70 s for the defaults at 20 Hz). The PSD step uses the smaller of the two.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(0.01,30)</span></code> s</p></td>
+<td><p>Set custom lower and upper end of period range (e.g. <code class="docutils literal notranslate"><span class="pre">(0.01,</span> <span class="pre">30)</span></code> seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. The upper end is limited to (2^(w/2) − 2^(−w/2)) × T_seg, with w the smoothing width (octaves) and T_seg ≈ psd_ppsd_length/4 to /8 (ObsPy’s FFT segments): beyond, no FFT bin falls in the smoothing interval (~70 s for the defaults at 20 Hz). The PSD step uses the smaller of the two.</p></td>
 </tr>
 </tbody>
 </table>
@@ -341,7 +341,7 @@ response cancels in the ratio), not in absolute level.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 17:22.
+      <span class="lastupdated">Last updated on 2026-12-11 19:39.
       </span></p>
   </div>
 

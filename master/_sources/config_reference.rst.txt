@@ -609,6 +609,16 @@ Configuration set category: ``stack``
 
    *Used when wienerfilt = Y.*
 
+.. _param-stack-wiener_maxgap:
+
+.. confval:: stack.wiener_maxgap
+
+   int · default ``2``
+
+   Missing CCFs (windows, or days without keep_all) that the Wiener filter bridges; a longer gap splits the image, each block filtered on its own. 0: any missing CCF splits.
+
+   *Used when wienerfilt = Y.*
+
 .. _param-stack-wiener_nlen:
 
 .. confval:: stack.wiener_nlen
@@ -710,6 +720,16 @@ Configuration set category: ``refstack``
    timedelta · str · default ``24h``
 
    Wiener smoothing along date axis (time delta, e.g. 24h)
+
+   *Used when wienerfilt = Y.*
+
+.. _param-refstack-wiener_maxgap:
+
+.. confval:: refstack.wiener_maxgap
+
+   int · default ``2``
+
+   Missing CCFs (windows, or days without keep_all) that the Wiener filter bridges; a longer gap splits the image, each block filtered on its own. 0: any missing CCF splits.
 
    *Used when wienerfilt = Y.*
 
@@ -1643,9 +1663,9 @@ Configuration set category: ``psd``
 
 .. confval:: psd.psd_ppsd_period_limits
 
-   s · eval · default ``(0.01,100)`` · essential
+   s · eval · default ``(0.01,30)`` · essential
 
-   Set custom lower and upper end of period range (e.g. ``(0.01, 100)`` seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. The upper end is limited to (2^(w/2) − 2^(−w/2)) × T_seg, with w the smoothing width (octaves) and T_seg ≈ psd_ppsd_length/4 to /8 (ObsPy's FFT segments): beyond, no FFT bin falls in the smoothing interval (~70 s for the defaults at 20 Hz). The PSD step uses the smaller of the two.
+   Set custom lower and upper end of period range (e.g. ``(0.01, 30)`` seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. The upper end is limited to (2^(w/2) − 2^(−w/2)) × T_seg, with w the smoothing width (octaves) and T_seg ≈ psd_ppsd_length/4 to /8 (ObsPy's FFT segments): beyond, no FFT bin falls in the smoothing interval (~70 s for the defaults at 20 Hz). The PSD step uses the smaller of the two.
 
 .. _param-psd-psd_ppsd_db_bins:
 

@@ -4051,8 +4051,10 @@ gives a single-station (auto-correlation-like) function.</p>
 <span class="sig-prename descclassname"><span class="pre">msnoise.demo.synth.</span></span><span class="sig-name descname"><span class="pre">stretch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dvv</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.demo.synth.stretch" title="Link to this definition"></a></dt>
 <dd><p>Homogeneous velocity change of <em>dvv</em> percent: <code class="docutils literal notranslate"><span class="pre">x(t</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">dvv/100))</span></code>.</p>
 <p>A velocity increase (<code class="docutils literal notranslate"><span class="pre">dvv</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>) makes every arrival earlier by
-<code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">·</span> <span class="pre">dv/v</span></code>. Cubic-spline interpolation; works on 1-D (one trace) or
-2-D arrays (one row per trace, <em>dvv</em> scalar or one value per row).</p>
+<code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">·</span> <span class="pre">dv/v</span></code>. Fourier interpolation (×8) then a cubic spline: exact to
+~1e-4 up to 0.4·fs (a cubic spline alone loses 12 % at 0.3·fs). Works on
+1-D (one trace) or 2-D arrays (one row per trace, <em>dvv</em> scalar or one
+value per row).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -4351,7 +4353,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 17:22.
+      <span class="lastupdated">Last updated on 2026-12-11 19:39.
       </span></p>
   </div>
 
