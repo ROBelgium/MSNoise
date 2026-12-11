@@ -852,7 +852,7 @@ def xr_save_ccf_all(root, lineage, step_name, station1, station2,
                         f"{station1}_{station2}")
     os.makedirs(path, exist_ok=True)
     fn = os.path.join(path, f"{date}.nc")
-    times = pd.to_datetime(window_times)
+    times = pd.to_datetime(window_times, format="ISO8601")
     da = xr.DataArray(
         corrs,
         coords=[times, taxis],
@@ -1057,7 +1057,7 @@ def xr_save_ccf_tile(root, lineage, step_name, components, tile, date,
         ds = xr.Dataset({"CCF": (["pair", "taxis"], np.asarray(data, np.float32))},
                         coords=coords)
     else:
-        coords["times"] = pd.to_datetime(window_times)
+        coords["times"] = pd.to_datetime(window_times, format="ISO8601")
         ds = xr.Dataset({"CCF": (["pair", "times", "taxis"], np.asarray(data, np.float32)),
                          "VALID": (["pair", "times"], np.asarray(valid, np.uint8))},
                         coords=coords)

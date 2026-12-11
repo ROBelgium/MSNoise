@@ -353,3 +353,32 @@ def test_mwcs_effective_lags_remove_window_centre_bias(band, wlen, decay):
             rec[eff].append(-m * 100 / dvv)
     assert np.mean(rec[False]) < 0.97
     assert np.mean(rec[True]) == pytest.approx(1.0, abs=0.005)
+
+
+def test_day_windows_grid_start_and_coverage_rule():
+    """Partial windows carry their grid start (the label is t0 + corr_duration,
+    not trace start + corr_duration); s03 skips those under 90 % coverage."""
+    from obspy import Stream, UTCDateTime
+    from msnoise.core.signal import day_windows
+    from msnoise.s03_compute_no_rotation import WINDOW_MIN_COVERAGE
+    fs = 20.0
+    tr = _trace(np.zeros(int(3600 * fs), dtype=np.float32), 0, fs, "A")
+    tr.stats.starttime = UTCDateTime("2020-01-01T03:02:00")
+    w = list(day_windows(Stream([tr]), "2020-01-01", 1800.0, 0.0, 1 / fs, with_start=True))
+    t0s = [t0 for t0, _ in w]
+    assert t0s[0] == UTCDateTime("2020-01-01T03:00:00")      # grid, not 03:02
+    n = [ws[0].stats.npts for _, ws in w]
+    kept = [k for k in n if k >= WINDOW_MIN_COVERAGE * 36000]
+    assert n[0] == 33600 and n[0] in kept                    # 93 %: kept, labelled 03:30
+    assert n[-1] == 2400 and n[-1] not in kept               # 7 %: skipped
+
+
+def test_ccf_all_mixed_label_formats(tmp_path):
+    """keep_all labels with and without microseconds in one day: pandas
+    inferred the format from the first label and failed on the others."""
+    from msnoise.core.io import xr_save_ccf_all
+    taxis = np.linspace(-1, 1, 41)
+    xr_save_ccf_all(root=str(tmp_path), lineage=["preprocess_1", "cc_1"], step_name="filter_1",
+                    station1="XX.A.00", station2="XX.B.00", components="ZZ", date="2015-01-15",
+                    window_times=["2015-01-15 23:10:00", "2015-01-15 23:40:00.610000"],
+                    taxis=taxis, corrs=np.zeros((2, 41)))
