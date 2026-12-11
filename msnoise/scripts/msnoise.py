@@ -375,7 +375,7 @@ def admin(port, host, debug):
     """Start the web interface (http://127.0.0.1:5000 by default).
 
     Step pages with live checks and previews of the parameters, workflow,
-    jobs, stations and results; raw tables under /admin/. Run it from the
+    jobs, stations and results. Run it from the
     project folder (where db.ini is).
     """
     from ..msnoise_admin import main

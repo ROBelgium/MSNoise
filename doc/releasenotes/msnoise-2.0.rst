@@ -728,11 +728,9 @@ Running
   removed (Ridgecrest demo: in-band shape unchanged, correlation ≥ 0.998;
   out-of-band power 21 → 13 %, one-bit 32 → 18 %; on 130 days of 5 stations
   the dv/v scatter is equal or lower). Other CCFs are bit-identical.
-- ``/admin/`` keeps only the raw table editors (stations, data sources,
-  availability, workflow steps and links, jobs, config rows). Its custom
-  pages (configuration sets, workflow builder, StationXML import,
-  dashboard, JSON job routes) are removed: the web interface (``/``) and the
-  CLI cover them. ``flask-admin>=2`` is required.
+- The Flask-Admin table editors (``/admin/``) are removed: the web
+  interface (``/``) and the CLI cover every edit. flask-admin, flask-babel,
+  flask-wtf and wtforms are no longer needed.
 - The hidden 1.x command stubs (``msnoise compute_cc``, ``plot dvv``,
   ``config gui``, ``cc compute_cc_rot``…) and ``cc stack -m/-r/-s`` are
   removed (``cc stack`` computes the moving stacks), as is the deprecated

@@ -86,9 +86,8 @@ Pages
 
        Network dv/v of the MWCS and stretching steps, one curve per moving stack.
 
-**Tables** (link at the bottom, ``/admin/``)
-    The raw database tables, for expert edits (stations used or unused,
-    single links, steps on or off).
+Stations, data sources and single workflow links are edited with the CLI
+(``msnoise station set``, ``msnoise datasource set``, ``msnoise config link``).
 
 Checks and previews while you type
 ----------------------------------
