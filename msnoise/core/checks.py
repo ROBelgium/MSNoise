@@ -1071,7 +1071,7 @@ def _rule_psd(p, names, ctx):
     lay = _layer(p, "psd")
     if lay is not None:
         try:
-            a, b = ast.literal_eval(str(_s(lay, "psd_ppsd_period_limits", "(0.01,100)")))
+            a, b = ast.literal_eval(str(_s(lay, "psd_ppsd_period_limits", "(0.01,30)")))
             if a >= b:
                 out.append(Issue("error", "psd.periods", f"psd_ppsd_period_limits ({a:g}, {b:g}): "
                                  f"the first period must be the shortest.", "Swap them.",
