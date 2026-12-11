@@ -1,36 +1,19 @@
 """
-Fast-failing smoke test suite for MSNoise workflow machinery.
+Fast-failing smoke tests for the MSNoise workflow machinery.
 
-Purpose
--------
-Verify the complete job lifecycle using *stub* compute functions that write
-minimal valid NetCDF files.  Two suites are provided:
+Stub compute functions write minimal valid NetCDF files; the tests check the
+job lifecycle around them:
 
-hpc=False (default, tests 01-33)
-    Worker stubs call ``propagate_downstream`` inline — no manual
-    ``new-jobs --after X`` calls needed.  This matches the default user
-    experience.
+* workflow step and link creation;
+* direct job seeding (preprocess and PSD jobs without a DA scan);
+* job T → I → D transitions through the stubs;
+* ``propagate_downstream``: filter pass-through, multi-branch fan-out, DVV
+  sentinels; calling it twice is a no-op;
+* lineage normalisation (no NULL lineage_ids, no duplicate Lineage rows);
+* ``MSNoiseResult.list()`` finds results after the dv/v aggregation;
+* a second day only creates downstream jobs for that day.
 
-hpc=True  (tests 40-60, class ``TestSmokeHPC``)
-    Worker stubs do NOT call ``propagate_downstream``.  The test explicitly
-    calls ``new-jobs --after X`` at each step, matching HPC cluster usage.
-
-What is tested
---------------
-* Workflow step and link creation.
-* Direct job seeding (preprocess + PSD T jobs created without DA scan).
-* Job T→I→D transitions through stubs.
-* ``propagate_downstream``: filter_N pass-through, multi-branch fan-out,
-  DVV sentinel creation.
-* Lineage normalisation: no NULL lineage_ids, no duplicate Lineage rows.
-* ``MSNoiseResult.list()`` finds results after DVV aggregation.
-* Second-day: adding new jobs only creates downstream T jobs for the new day.
-* Idempotency: calling ``propagate_downstream`` twice is a no-op.
-* HPC path: ``new-jobs --after X`` creates the right T jobs (hpc=True only).
-
-Speed target
-------------
-< 40 seconds total (both suites combined).
+Runs in a few seconds (``msnoise utils test --fast``).
 """
 from __future__ import annotations
 

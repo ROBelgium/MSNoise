@@ -3113,37 +3113,25 @@ def utils_bugreport(ctx, sys, modules, env, all):
 
 @utils.command(name="test")
 @click.option('-p', '--prefix', default="", help='Prefix for tables')
-@click.option('--tech', default=1, help='Test using (1) SQLite or (2) MariaDB')
-@click.option('-c', '--content', default=False, is_flag=True,
-              help='Run content tests instead of standard tests')
 @click.option('--fast', default=False, is_flag=True,
               help='Run the fast smoke test suite (no real data needed)')
-def utils_test(prefix, tech, content, fast):
+def utils_test(prefix, fast):
     """Run the test suite in a temporary folder.
 
-    Use --fast for a quick smoke test that exercises the full workflow
-    lifecycle using stub compute functions (no seismic data required,
-    completes in < 30 seconds).
+    --fast: the workflow smoke tests with stub compute functions (no data,
+    a few seconds).
     """
     import matplotlib.pyplot as plt
     import pytest
     plt.switch_backend("agg")
 
     os.environ["PREFIX"] = prefix
-    os.environ["TECH"] = str(tech)
-
     test_dir = os.path.join(os.path.dirname(__file__), '..', 'test')
-
     if fast:
-        test_path = os.path.join(test_dir, 'test_smoke.py')
-        args = ['-s', '-v', '--log-cli-level=WARNING', test_path]
-    elif content:
-        test_path = os.path.join(test_dir, 'content_tests.py')
-        args = ['-s', test_path]
+        args = ['-s', '-v', '--log-cli-level=WARNING',
+                os.path.join(test_dir, 'test_smoke.py')]
     else:
-        test_path = os.path.join(test_dir, 'tests.py')
-        args = ['-s', '--log-cli-level=WARNING', test_path]
-
+        args = ['-s', '--log-cli-level=WARNING', os.path.join(test_dir, 'tests.py')]
     exit_code = pytest.main(args)
     if exit_code != 0:
         print("Tests failed.")
