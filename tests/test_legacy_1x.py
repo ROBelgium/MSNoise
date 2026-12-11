@@ -76,7 +76,14 @@ def test_winsorizing(ref, k):
     np.testing.assert_allclose(winsorizing(x.copy(), k), ref[f"wins_t_{k}"], rtol=1e-12, atol=1e-14)
     G = sf.fftn(x, [NFFT_EVEN], axes=[1])
     out = winsorizing(G.copy(), k, input="fft", nfft=NFFT_EVEN)
-    np.testing.assert_allclose(np.real(sf.ifft(out, axis=1)), ref[f"wins_f_{k}"], rtol=1e-10, atol=1e-13)
+    got, exp = np.real(sf.ifft(out, axis=1)), ref[f"wins_f_{k}"]
+    if k == -1:
+        # one-bit of ifft(fft(x)): samples at round-off level (zero padding)
+        # take a platform-dependent sign
+        x0 = np.abs(np.real(sf.ifft(G, axis=1)))
+        keep = x0 > 1e-9 * x0.max()
+        got, exp = got[keep], exp[keep]
+    np.testing.assert_allclose(got, exp, rtol=1e-10, atol=1e-13)
 
 
 def test_stacks(ref):
