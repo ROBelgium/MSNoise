@@ -227,3 +227,19 @@ def test_distance_zero_uses_ac_minlag(monkeypatch):
     dvv.stretching(ref, cur, taxis, distance=20.0)
     assert seen[:2] == [5.0, 5.0]           # *_ac_minlag default
     assert np.isclose(seen[2], 20.0)        # 20 km / 1 km/s + 0
+
+
+def test_stretch_exact_near_nyquist():
+    """synth.stretch matches the analytic stretch up to 0.4·fs."""
+    from msnoise.demo.synth import stretch
+    fs = 20.0
+    t = np.arange(-120, 120 + 1 / fs / 2, 1 / fs)
+    m = np.abs(t) < 100
+    for ffs in (0.05, 0.24, 0.31, 0.40):
+        f0 = ffs * fs
+        x = np.exp(-np.abs(t) / 40) * np.cos(2 * np.pi * f0 * t + 1.0)
+        tt = t * 1.005
+        ex = np.exp(-np.abs(tt) / 40) * np.cos(2 * np.pi * f0 * tt + 1.0)
+        y = stretch(x, t, 0.5)
+        err = np.sqrt(np.mean((y[m] - ex[m]) ** 2) / np.mean(ex[m] ** 2))
+        assert err < 1e-3, (ffs, err)
