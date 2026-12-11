@@ -26,21 +26,6 @@ All three paths converge on the same API::
         ds = result.get_ccf()
 
 
-Project archives vs result bundles
-------------------------------------
-
-Two distinct archive types exist in MSNoise 2.x:
-
-* **Project archive** (``.tar.zst``) — full multi-lineage project at a given
-  *entry level*, containing all filter / stack branches.  Produced by
-  ``msnoise project export``, consumed by ``msnoise project import`` or
-  :meth:`MSNoiseProject.from_archive`.
-
-* **Result bundle** (directory or ``.zip``) — single-lineage portable export:
-  ``params.yaml`` + ``_output/``.  Produced and consumed by
-  :meth:`~msnoise.results.MSNoiseResult.export_bundle` /
-  :meth:`~msnoise.results.MSNoiseResult.from_bundle`.
-
 Entry levels
 ------------
 
