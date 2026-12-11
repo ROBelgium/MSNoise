@@ -1262,6 +1262,9 @@ def _project_rules(session, gparams, ctx):
                              "msnoise utils import-stationxml FILES, or set "
                              "remove_response N.", (), ("global.response_path",
                                                          "preprocess.remove_response")))
+        else:
+            used = session.query(Station).filter(Station.used == True).all()  # noqa: E712
+            out.extend(_response_issues(rp, [(s.net, s.sta) for s in used]))
     # workflow wiring
     steps = session.query(WorkflowStep).all()
     links = session.query(WorkflowLink).all()
@@ -1559,3 +1562,56 @@ def catalog():
                                       if i["level"] in ("error", "warning", "info",
                                                         "error / warning", "warning / info")
                                       else 9))
+
+def _response_issues(response_path, stations, max_listed=5):
+    """Evaluate one response per channel of the used stations.
+
+    A StationXML without poles and zeros (only a gain stage) is read fine,
+    but ``remove_response`` fails on it at preprocessing, for every job. Each
+    channel's first epoch is evaluated at 1 Hz (ObsPy evalresp).
+    """
+    import glob as _glob
+    from obspy import read_inventory
+    from obspy.core.inventory import Inventory
+    inv = Inventory()
+    for fn in sorted(_glob.glob(os.path.join(response_path, "*"))):
+        try:
+            inv += read_inventory(fn)
+        except Exception:  # noqa: BLE001 (not an inventory file)
+            continue
+    bad, missing = [], []
+    for net, sta in stations:
+        sel = inv.select(network=net, station=sta)
+        chans = [(n.code, s.code, c) for n in sel for s in n for c in s]
+        if not chans:
+            missing.append(f"{net}.{sta}")
+            continue
+        seen = set()
+        for n, st, c in chans:
+            key = (n, st, c.location_code, c.code)
+            if key in seen:
+                continue
+            seen.add(key)
+            try:
+                if c.response is None:
+                    raise ValueError("no response")
+                c.response.get_evalresp_response_for_frequencies([1.0], output="VEL")
+            except Exception as exc:  # noqa: BLE001 (reported)
+                bad.append(f"{'.'.join(key)} ({str(exc).splitlines()[0][:60]})")
+    out = []
+    if bad:
+        more = f" and {len(bad) - max_listed} more" if len(bad) > max_listed else ""
+        out.append(Issue("error", "preprocess.response",
+                         f"remove_response=Y but {len(bad)} channel response(s) "
+                         f"cannot be evaluated: {'; '.join(bad[:max_listed])}{more}. "
+                         f"Every preprocess job of these channels will fail.",
+                         "Import a StationXML with full responses (poles and zeros), "
+                         "or set remove_response N.", (),
+                         ("global.response_path", "preprocess.remove_response")))
+    if missing:
+        more = f" and {len(missing) - max_listed} more" if len(missing) > max_listed else ""
+        out.append(Issue("warning", "preprocess.response",
+                         f"No response for used station(s) {', '.join(missing[:max_listed])}{more}.",
+                         "msnoise utils import-stationxml FILES", (),
+                         ("global.response_path",)))
+    return out
