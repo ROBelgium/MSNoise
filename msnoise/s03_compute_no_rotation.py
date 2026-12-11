@@ -214,6 +214,11 @@ The correlation in the frequency domain is circular: lags near
 signal-to-noise ratio of a stacked arrival at 100 s by less than 1.5 %, so
 the FFTs are not padded (as in MSNoise 1.x).
 
+The windows sit on a grid from 00:00 (``corr_duration`` long, every
+``corr_duration · (1 - overlap)``) and are labelled by the end of their grid
+slot. A window cut by the start or the end of the data is correlated only if
+it holds at least 90 % of its samples; it then weighs as one window.
+
 Without whitening (:confval:`cc.whitening` = ``N``), the cross-spectrum is
 :math:`C_{ij}[k] = X_i^*[k]\, X_j[k]` with :math:`X_i` the spectrum of the
 band-passed trace. With whitening, the spectrum of the unfiltered trace is
@@ -375,6 +380,12 @@ import scipy.fft as sf
 from scipy.fft import next_fast_len
 from .core.signal import day_windows
 from scipy.signal import iirfilter as _iirfilter, zpk2sos as _zpk2sos, sosfilt as _sosfilt
+
+
+#: Fraction of a window's samples needed to correlate it (the rest of a
+#: window cut by the start or end of the data is lost; above it, the window is
+#: labelled by its grid slot and weighs as one window).
+WINDOW_MIN_COVERAGE = 0.9
 
 
 def _rms_from_rfft(F, n):
@@ -643,6 +654,7 @@ def main(loglevel="INFO", chunk_size=0):
         _tapers = {}    # cosine taper per window length
         logger.debug("Starting slides")
         start_processing = time.time()
+        _full_n = int(round(params.cc.corr_duration / dt))
         allcorr = {}     # per-window CCFs: pws/tfpws stacks or keep_all only
         acc = {}         # linear daily stack: {ccfid: [sum, n] or None}
         accx = {}        # same, as summed cross-spectra: {(ccfid, nfft): [sum, n, b0, nfft]}
@@ -655,8 +667,8 @@ def main(loglevel="INFO", chunk_size=0):
         # the last window of the day was lost for every station without the
         # next day's 00:00:00 sample; traces of unequal length are dropped)
         # flow: ? each corr_duration window (overlap), on a grid from 00:00
-        for tmp in day_windows(stream, goal_day, params.cc.corr_duration,
-                               params.cc.overlap, dt):
+        for win_t0, tmp in day_windows(stream, goal_day, params.cc.corr_duration,
+                                       params.cc.overlap, dt, with_start=True):
             logger.log(_log.TRACE, "Processing %s - %s", tmp[0].stats.starttime,
                                                  tmp[0].stats.endtime)
             # the slice's traces are views on the day: read-only below (the
@@ -683,6 +695,13 @@ def main(loglevel="INFO", chunk_size=0):
                 continue
 
             base = np.amax([tr.stats.npts for tr in tmp])
+            # a window with less than WINDOW_MIN_COVERAGE of its samples
+            # (data starting or ending inside it) is skipped: it would count
+            # as a full window in the daily stack
+            if base < WINDOW_MIN_COVERAGE * _full_n:
+                logger.log(_log.TRACE, "Window %s: %i of %i samples, skipped",
+                           win_t0, base, _full_n)
+                continue
             if base <= (params.cc.maxlag*params.cc.cc_sampling_rate*2+1):
                 logger.debug("All traces shorter are too short to export"
                               " +-maxlag")
@@ -799,7 +818,7 @@ def main(loglevel="INFO", chunk_size=0):
             # labelled L holds the windows ending in (L - step, L]. (The
             # trimmed endtime was used: 00:30:00 or 00:29:59.95 depending
             # on whether slide kept the boundary sample.)
-            thistime = (tmp[0].stats.starttime + params.cc.corr_duration
+            thistime = (win_t0 + params.cc.corr_duration
                         ).datetime.isoformat(sep=" ")
 
             # freq_vec depends only on nfft/dt — constant across filters.

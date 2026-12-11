@@ -392,7 +392,7 @@ def _ramn(trace, params, eqfilt=True, half_s=None):
     return trace / r
 
 
-def day_windows(stream, day, corr_duration, overlap, dt):
+def day_windows(stream, day, corr_duration, overlap, dt, with_start=False):
     """Windows of the CC step.
 
     ``corr_duration`` s (exactly ``corr_duration / dt`` samples), every
@@ -402,6 +402,9 @@ def day_windows(stream, day, corr_duration, overlap, dt):
     :meth:`obspy.core.stream.Stream.slide` starts at the first sample: a day
     whose data start at 03:17 (or at 00:00:00.05) had every window and
     label shifted. Windows without data are skipped.
+
+    :param with_start: yield ``(t0, window)``, *t0* the start of the window
+        on the grid (the data may start later in it).
     """
     from obspy import UTCDateTime
     day0 = UTCDateTime(str(day))
@@ -411,7 +414,7 @@ def day_windows(stream, day, corr_duration, overlap, dt):
         t0 = day0 + k * step
         w = stream.slice(t0, t0 + corr_duration - dt, nearest_sample=False)
         if len(w):
-            yield w
+            yield (t0, w) if with_start else w
 
 
 def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
