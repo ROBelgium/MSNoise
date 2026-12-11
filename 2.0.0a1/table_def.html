@@ -1,0 +1,353 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Table definitions &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Extending MSNoise with plugins" href="plugins.html" />
+    <link rel="prev" title="MSNoise API" href="api.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Table definitions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#job">Job</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#station">Station</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#config">Config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#dataavailability">DataAvailability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#datasource">DataSource</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#lineage">Lineage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#workflowstep">WorkflowStep</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#workflowlink">WorkflowLink</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Table definitions</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/table_def.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="table-definitions">
+<h1>Table definitions<a class="headerlink" href="#table-definitions" title="Link to this heading"></a></h1>
+<p>These SQLAlchemy ORM classes define the MSNoise database tables. Each class
+describes its columns.</p>
+<section id="job">
+<h2>Job<a class="headerlink" href="#job" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Job">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">Job</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">day</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jobtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lastmod</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Job" title="Link to this definition"></a></dt>
+<dd><p>One unit of work.</p>
+<p>A step (<code class="docutils literal notranslate"><span class="pre">step_id</span></code>; <code class="docutils literal notranslate"><span class="pre">jobtype</span></code> = its step name) for a <code class="docutils literal notranslate"><span class="pre">day</span></code>
+(<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>), a <code class="docutils literal notranslate"><span class="pre">pair</span></code> (<code class="docutils literal notranslate"><span class="pre">NET.STA.LOC:NET.STA.LOC</span></code>, or a
+station) and a lineage (<code class="docutils literal notranslate"><span class="pre">lineage_id</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">flag</span></code>: <code class="docutils literal notranslate"><span class="pre">T</span></code> (to do), <code class="docutils literal notranslate"><span class="pre">I</span></code> (in progress), <code class="docutils literal notranslate"><span class="pre">D</span></code> (done), <code class="docutils literal notranslate"><span class="pre">F</span></code> (failed);
+<code class="docutils literal notranslate"><span class="pre">priority</span></code>: higher first; <code class="docutils literal notranslate"><span class="pre">lastmod</span></code>: last change.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Job.config_category">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">config_category</span></span><a class="headerlink" href="#msnoise.msnoise_table_def.Job.config_category" title="Link to this definition"></a></dt>
+<dd><p>Get the config category for this job.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Job.config_set_number">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">config_set_number</span></span><a class="headerlink" href="#msnoise.msnoise_table_def.Job.config_set_number" title="Link to this definition"></a></dt>
+<dd><p>Get the config set number for this job.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Job.lineage">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lineage</span></span><a class="headerlink" href="#msnoise.msnoise_table_def.Job.lineage" title="Link to this definition"></a></dt>
+<dd><p>The lineage string, resolved through the Lineage FK.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Job.step_name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">step_name</span></span><a class="headerlink" href="#msnoise.msnoise_table_def.Job.step_name" title="Link to this definition"></a></dt>
+<dd><p>Get the step name for this job.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="station">
+<h2>Station<a class="headerlink" href="#station" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Station">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">Station</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">net</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">X</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">altitude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">used</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_source_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Station" title="Link to this definition"></a></dt>
+<dd><p>A station.</p>
+<p><code class="docutils literal notranslate"><span class="pre">net</span></code>, <code class="docutils literal notranslate"><span class="pre">sta</span></code>, coordinates <code class="docutils literal notranslate"><span class="pre">X</span></code>, <code class="docutils literal notranslate"><span class="pre">Y</span></code>, <code class="docutils literal notranslate"><span class="pre">altitude</span></code> in the system
+<code class="docutils literal notranslate"><span class="pre">coordinates</span></code> (<code class="docutils literal notranslate"><span class="pre">DEG</span></code>: WGS84 degrees; <code class="docutils literal notranslate"><span class="pre">UTM</span></code>: metres), <code class="docutils literal notranslate"><span class="pre">used</span></code> in
+the computations, and its data source (<code class="docutils literal notranslate"><span class="pre">data_source_id</span></code>).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Station.chans">
+<span class="sig-name descname"><span class="pre">chans</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Station.chans" title="Link to this definition"></a></dt>
+<dd><p>Get list of channel names.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Station.locs">
+<span class="sig-name descname"><span class="pre">locs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Station.locs" title="Link to this definition"></a></dt>
+<dd><p>Get list of location codes.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="config">
+<h2>Config<a class="headerlink" href="#config" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Config">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">Config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'global'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">set_number</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'str'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Config" title="Link to this definition"></a></dt>
+<dd><p>One configuration parameter of a set.</p>
+<p><code class="docutils literal notranslate"><span class="pre">category</span></code>, <code class="docutils literal notranslate"><span class="pre">set_number</span></code>; global: set 1.</p>
+<p>Columns: <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">value</span></code> and <code class="docutils literal notranslate"><span class="pre">default_value</span></code> (strings), <code class="docutils literal notranslate"><span class="pre">param_type</span></code>
+(<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">eval</span></code>…), <code class="docutils literal notranslate"><span class="pre">description</span></code>,
+<code class="docutils literal notranslate"><span class="pre">units</span></code>, <code class="docutils literal notranslate"><span class="pre">possible_values</span></code> (slash-separated).</p>
+</dd></dl>
+
+</section>
+<section id="dataavailability">
+<h2>DataAvailability<a class="headerlink" href="#dataavailability" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.DataAvailability">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">DataAvailability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">net</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chan</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starttime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">endtime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gaps_duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">samplerate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_source_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.DataAvailability" title="Link to this definition"></a></dt>
+<dd><p>One waveform file found by <code class="docutils literal notranslate"><span class="pre">scan-archive</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">net</span></code>, <code class="docutils literal notranslate"><span class="pre">sta</span></code>, <code class="docutils literal notranslate"><span class="pre">loc</span></code>, <code class="docutils literal notranslate"><span class="pre">chan</span></code>, <code class="docutils literal notranslate"><span class="pre">path</span></code> and <code class="docutils literal notranslate"><span class="pre">file</span></code>,
+<code class="docutils literal notranslate"><span class="pre">starttime</span></code>, <code class="docutils literal notranslate"><span class="pre">endtime</span></code>, <code class="docutils literal notranslate"><span class="pre">data_duration</span></code> and <code class="docutils literal notranslate"><span class="pre">gaps_duration</span></code>
+(s), <code class="docutils literal notranslate"><span class="pre">samplerate</span></code> (Hz).</p>
+<p><code class="docutils literal notranslate"><span class="pre">flag</span></code>: <code class="docutils literal notranslate"><span class="pre">N</span></code> (new), <code class="docutils literal notranslate"><span class="pre">M</span></code> (modified) or <code class="docutils literal notranslate"><span class="pre">A</span></code> (archived: jobs made).</p>
+</dd></dl>
+
+</section>
+<section id="datasource">
+<h2>DataSource<a class="headerlink" href="#datasource" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.DataSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">DataSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uri</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_structure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SDS'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auth_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'MSNOISE'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">archive_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">network_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'*'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'*'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.DataSource" title="Link to this definition"></a></dt>
+<dd><p>Where raw waveforms come from.</p>
+<p><code class="docutils literal notranslate"><span class="pre">uri</span></code> is a local path (or <code class="docutils literal notranslate"><span class="pre">sds:///path</span></code>), <code class="docutils literal notranslate"><span class="pre">fdsn://http://...</span></code> or
+<code class="docutils literal notranslate"><span class="pre">eida://http://...</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">data_structure</span></code>: SDS sub-path format of a local source (ignored for
+FDSN/EIDA); <code class="docutils literal notranslate"><span class="pre">auth_env</span></code>: prefix of the credential variables
+(<code class="docutils literal notranslate"><span class="pre">{auth_env}_FDSN_USER</span></code>, <code class="docutils literal notranslate"><span class="pre">_PASSWORD</span></code>, <code class="docutils literal notranslate"><span class="pre">_TOKEN</span></code>; default <code class="docutils literal notranslate"><span class="pre">MSNOISE</span></code>).</p>
+</dd></dl>
+
+</section>
+<section id="lineage">
+<h2>Lineage<a class="headerlink" href="#lineage" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.Lineage">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">Lineage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lineage_str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.Lineage" title="Link to this definition"></a></dt>
+<dd><p>Normalised lineage-string table.</p>
+<p>Each distinct lineage path (e.g.
+<code class="docutils literal notranslate"><span class="pre">&quot;preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1&quot;</span></code> (mwcs lineage encodes both stack and refstack parents))
+is stored exactly once.  <a class="reference internal" href="#msnoise.msnoise_table_def.Job" title="msnoise.msnoise_table_def.Job"><code class="xref py py-class docutils literal notranslate"><span class="pre">Job</span></code></a> rows reference it via a small
+integer foreign key instead of repeating the full string across
+potentially millions of rows (~20× storage saving for the column).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Attr lineage_id<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Auto-incremented primary key.</p>
+</dd>
+<dt class="field-even">Attr lineage_str<span class="colon">:</span></dt>
+<dd class="field-even"><p>Slash-separated step-name path, unique.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="workflowstep">
+<h2>WorkflowStep<a class="headerlink" href="#workflowstep" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.WorkflowStep">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">WorkflowStep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.WorkflowStep" title="Link to this definition"></a></dt>
+<dd><p>Simple workflow step container - just wraps a config category+set_number.</p>
+</dd></dl>
+
+</section>
+<section id="workflowlink">
+<h2>WorkflowLink<a class="headerlink" href="#workflowlink" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="msnoise.msnoise_table_def.WorkflowLink">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.msnoise_table_def.</span></span><span class="sig-name descname"><span class="pre">WorkflowLink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.msnoise_table_def.WorkflowLink" title="Link to this definition"></a></dt>
+<dd><p>Links between workflow steps - supports all relationship types.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="api.html" class="btn btn-neutral float-left" title="MSNoise API" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="plugins.html" class="btn btn-neutral float-right" title="Extending MSNoise with plugins" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-11 23:14.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
