@@ -179,7 +179,7 @@ def follow(db_factory, categories=None, interval=2.0, console=None,
 #: worker module → step category (``msnoise <step>`` commands)
 MODULE_CATEGORY = {
     "s02_preprocessing": "preprocess", "s03_compute_no_rotation": "cc",
-    "s04_stack_mov": "stack", "s04_stack_refstack": "refstack",
+    "s04_stack_mov": "stack", "s04_refstack": "refstack",
     "s05_compute_mwcs": "mwcs", "s06_compute_mwcs_dtt": "mwcs_dtt",
     "s08_compute_wct": "wavelet", "s09_compute_wct_dtt": "wavelet_dtt",
     "s10_stretching": "stretching", "s20_psd_compute": "psd",

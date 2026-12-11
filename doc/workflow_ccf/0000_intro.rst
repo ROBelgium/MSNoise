@@ -16,6 +16,6 @@ order.
    005_compute_cc
    005b_plot_ccftime
    006_stack
-   006c_stack_refstack
+   006c_refstack
    006d_rotate
    006b_plot_distance

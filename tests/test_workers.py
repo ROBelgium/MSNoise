@@ -85,7 +85,7 @@ def test_step_mains_are_resilient():
     """
     import importlib
     names = ["s02_preprocessing", "s03_compute_no_rotation", "s04_stack_mov",
-             "s04_stack_refstack", "s05_compute_mwcs", "s06_compute_mwcs_dtt",
+             "s04_refstack", "s05_compute_mwcs", "s06_compute_mwcs_dtt",
              "s07_compute_dvv", "s08_compute_wct", "s09_compute_wct_dtt",
              "s10_stretching", "s20_psd_compute", "s21_psd_compute_rms"]
     for name in names:

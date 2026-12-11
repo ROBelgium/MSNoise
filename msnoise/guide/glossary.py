@@ -78,7 +78,7 @@ with ``:term:`CCF```.
    REF
    reference
       The CCF every moving stack is compared with
-      (:mod:`msnoise.s04_stack_refstack`). See :term:`fixed reference`,
+      (:mod:`msnoise.s04_refstack`). See :term:`fixed reference`,
       :term:`rolling reference`.
 
    fixed reference

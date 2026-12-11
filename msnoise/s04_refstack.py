@@ -78,7 +78,7 @@ Check
 How it works
 ------------
 
-.. msnoise-flow:: msnoise.s04_stack_refstack.main
+.. msnoise-flow:: msnoise.s04_refstack.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
       (:mod:`msnoise.core.flowchart`).
 

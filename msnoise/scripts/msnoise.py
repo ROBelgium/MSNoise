@@ -2404,9 +2404,9 @@ def cc_refstack(ctx):
     - Negative integer (e.g. -5)  -> Mode B: no file written; rolling reference
       computed on-the-fly inside the MWCS/stretching/WCT workers.
 
-    Documentation: https://docs.msnoise.org/latest/workflow_ccf/006c_stack_refstack.html
+    Documentation: https://docs.msnoise.org/latest/workflow_ccf/006c_refstack.html
     """
-    from ..s04_stack_refstack import main
+    from ..s04_refstack import main
     run_threaded(main, ctx)
 
 

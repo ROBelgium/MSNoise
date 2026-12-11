@@ -421,7 +421,7 @@ Steps: :mod:`msnoise.s03_compute_no_rotation`, :mod:`msnoise.s04_rotate`.
 Stacking and reference
 ----------------------
 
-Steps: :mod:`msnoise.s04_stack_mov`, :mod:`msnoise.s04_stack_refstack`.
+Steps: :mod:`msnoise.s04_stack_mov`, :mod:`msnoise.s04_refstack`.
 
 - Moving stacks are ``(window, step)`` pairs, e.g. ``('5D','1D')`` or
   ``('6h','1h')`` (:confval:`stack.mov_stack`). Labels: see
