@@ -1488,6 +1488,13 @@ Grouped by workflow category in pipeline order.</p>
 <p>Components to process for PSD, defaults to [E,N,Z], but can be any comma separated list (e.g. ‘Z,E,N’)</p>
 </dd></dl>
 
+<dl class="std confval" id="param-psd-psd-response">
+<dt class="sig sig-object std" id="confval-psd.psd_response">
+<span class="sig-name descname"><span class="pre">psd.psd_response</span></span><a class="headerlink" href="#confval-psd.psd_response" title="Link to this definition"></a></dt>
+<dd><p>str · default <code class="docutils literal notranslate"><span class="pre">auto</span></code> · one of <code class="docutils literal notranslate"><span class="pre">remove/counts/auto</span></code> · essential</p>
+<p>Instrument response of the PSDs: remove (acceleration, dB re 1 (m/s²)²/Hz; channels without a usable response are skipped), counts (never removed: PSD of the raw counts, dB re 1 count²/Hz), auto (remove where the response can be evaluated, counts otherwise, with a warning). Counts PSDs compare a station with itself over time, its components with each other (H/V) and stations relative to their own median spectra.</p>
+</dd></dl>
+
 <dl class="std confval" id="param-psd-psd-ppsd-length">
 <dt class="sig sig-object std" id="confval-psd.psd_ppsd_length">
 <span class="sig-name descname"><span class="pre">psd.psd_ppsd_length</span></span><a class="headerlink" href="#confval-psd.psd_ppsd_length" title="Link to this definition"></a></dt>
@@ -1563,7 +1570,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 16:39.
+      <span class="lastupdated">Last updated on 2026-12-11 17:22.
       </span></p>
   </div>
 

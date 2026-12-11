@@ -1599,6 +1599,14 @@ Configuration set category: ``psd``
 
    Components to process for PSD, defaults to [E,N,Z], but can be any comma separated list (e.g. 'Z,E,N')
 
+.. _param-psd-psd_response:
+
+.. confval:: psd.psd_response
+
+   str · default ``auto`` · one of ``remove/counts/auto`` · essential
+
+   Instrument response of the PSDs: remove (acceleration, dB re 1 (m/s²)²/Hz; channels without a usable response are skipped), counts (never removed: PSD of the raw counts, dB re 1 count²/Hz), auto (remove where the response can be evaluated, counts otherwise, with a warning). Counts PSDs compare a station with itself over time, its components with each other (H/V) and stations relative to their own median spectra.
+
 .. _param-psd-psd_ppsd_length:
 
 .. confval:: psd.psd_ppsd_length

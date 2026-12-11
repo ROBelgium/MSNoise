@@ -1,0 +1,531 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>H/V from the PSDs, with or without the instrument response &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Results: plotting a project" href="nb_results_plots.html" />
+    <link rel="prev" title="Case study: clustering correlation functions, Ridgecrest 2019" href="nb_clustering_ridgecrest.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Example notebooks</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#tutorials">Tutorials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#benchmarks">Benchmarks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#methods">Methods</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#case-studies">Case studies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#results-and-reproducible-papers">Results and reproducible papers</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Example notebooks</a></li>
+      <li class="breadcrumb-item active">H/V from the PSDs, with or without the instrument response</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/notebooks/nb_hvsr_psd.pct.py.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="H/V-from-the-PSDs,-with-or-without-the-instrument-response">
+<h1>H/V from the PSDs, with or without the instrument response<a class="headerlink" href="#H/V-from-the-PSDs,-with-or-without-the-instrument-response" title="Link to this heading"></a></h1>
+<p>The H/V spectral ratio of ambient noise, from the PSDs of the <code class="docutils literal notranslate"><span class="pre">psd</span></code> step. With the diffuse-field definition (Sánchez-Sesma et al., 2011, <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2011.05064.x">https://doi.org/10.1111/j.1365-246X.2011.05064.x</a>) the horizontal powers are summed:</p>
+<div class="math notranslate nohighlight">
+\[H/V(f) = \sqrt{\frac{P_E(f) + P_N(f)}{P_Z(f)}}\]</div>
+<p>When the three components share one instrument response (one three-component sensor and digitizer), the response multiplies the three powers by the same factor and cancels in the ratio. The PSDs then need no response: <code class="docutils literal notranslate"><span class="pre">psd.psd_response</span> <span class="pre">=</span> <span class="pre">counts</span></code> (or <code class="docutils literal notranslate"><span class="pre">auto</span></code>, the default, which falls back to counts where no response can be evaluated) computes them on the raw counts, in dB relative to 1 count²/Hz.</p>
+<p>This notebook computes the PSDs twice, with the response removed and in counts, gathers them per station, and checks that both give the same H/V. Then the H/V curves, the peak frequency against time, and a comparison of stations in counts relative to their own median spectrum.</p>
+<ul class="simple">
+<li><p><strong>Data:</strong> the “3C” test dataset of MSNoise: network PF (Piton de la Fournaise), stations CSS, FJS and FOR, channels HHE, HHN, HHZ at 20 Hz, 3 days (2014-06-20 to 06-22), with StationXML responses. About 180 MB, downloaded once and cached.</p></li>
+<li><p><strong>MSNoise:</strong> only the <code class="docutils literal notranslate"><span class="pre">psd</span></code> step, two parameter sets. About 2 minutes.</p></li>
+</ul>
+<p>Three days show the method, not a site response: H/V needs weeks of data and a selection of the windows where the wavefield is diffuse (here the eruption tremor of June 20–21 is not).</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="k">matplotlib</span> inline
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">NullFormatter</span><span class="p">,</span> <span class="n">ScalarFormatter</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_testdata</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
+<span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MSNOISE_NB_WORK"</span><span class="p">,</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">())</span>
+<span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"msnoise_nb_hvsr_psd"</span><span class="p">)</span>
+<span class="n">data</span><span class="p">,</span> <span class="n">resp</span> <span class="o">=</span> <span class="n">fetch_testdata</span><span class="p">(</span><span class="s2">"3C"</span><span class="p">)</span>     <span class="c1"># cached after the first run</span>
+</pre></div>
+</div>
+</div>
+<section id="The-project:-two-PSD-sets">
+<h2>The project: two PSD sets<a class="headerlink" href="#The-project:-two-PSD-sets" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">psd_1</span></code> removes the response (acceleration, the default when a response is available); <code class="docutils literal notranslate"><span class="pre">psd_2</span></code> is a copy with <code class="docutils literal notranslate"><span class="pre">psd_response</span> <span class="pre">=</span> <span class="pre">counts</span></code>. Everything else of the workflow is removed: only the PSDs are needed.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"project"</span><span class="p">),</span> <span class="n">data</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="s2">"SDS"</span><span class="p">,</span>
+    <span class="n">stationxml</span><span class="o">=</span><span class="nb">sorted</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"*.xml"</span><span class="p">))),</span>
+    <span class="n">startdate</span><span class="o">=</span><span class="s2">"2014-06-20"</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="s2">"2014-06-22"</span><span class="p">,</span>
+    <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"psd.psd_response"</span><span class="p">:</span> <span class="s2">"remove"</span><span class="p">})</span>
+<span class="k">for</span> <span class="n">category</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"psd_rms"</span><span class="p">,</span> <span class="s2">"mwcs_dtt_dvv"</span><span class="p">,</span> <span class="s2">"mwcs_dtt"</span><span class="p">,</span> <span class="s2">"mwcs"</span><span class="p">,</span> <span class="s2">"stretching_dvv"</span><span class="p">,</span>
+                 <span class="s2">"stretching"</span><span class="p">,</span> <span class="s2">"wavelet_dtt_dvv"</span><span class="p">,</span> <span class="s2">"wavelet_dtt"</span><span class="p">,</span> <span class="s2">"wavelet"</span><span class="p">,</span>
+                 <span class="s2">"refstack"</span><span class="p">,</span> <span class="s2">"stack"</span><span class="p">,</span> <span class="s2">"filter"</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="s2">"preprocess"</span><span class="p">):</span>
+    <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"delete-set"</span><span class="p">,</span> <span class="n">category</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"--confirm"</span><span class="p">,</span> <span class="s2">"--cascade"</span><span class="p">,</span>
+                    <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"copy-set"</span><span class="p">,</span> <span class="s2">"psd"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"psd"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"set"</span><span class="p">,</span> <span class="s2">"psd.2.psd_response"</span><span class="p">,</span> <span class="s2">"counts"</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"utils"</span><span class="p">,</span> <span class="s2">"create-jobs"</span><span class="p">,</span> <span class="s2">"psd"</span><span class="p">,</span> <span class="s2">"--date-range"</span><span class="p">,</span> <span class="s2">"2014-06-20"</span><span class="p">,</span> <span class="s2">"2014-06-22"</span><span class="p">,</span>
+                <span class="s2">"--set-number"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"qc"</span><span class="p">,</span> <span class="s2">"compute-psd"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"info"</span><span class="p">,</span> <span class="s2">"-j"</span><span class="p">))</span>
+<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Jobs:
+  Todo: 0
+  In Progress: 0
+  Done: 18
+  Failed: 0
+
+  step                      Todo  InProg    Done  Failed
+  psd_1                        0       0       9       0
+  psd_2                        0       0       9       0
+
+</pre></div></div>
+</div>
+</section>
+<section id="Gather-the-PSDs">
+<h2>Gather the PSDs<a class="headerlink" href="#Gather-the-PSDs" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_psd</span></code> of a <code class="docutils literal notranslate"><span class="pre">psd</span></code> result returns one Dataset per day (dimensions <code class="docutils literal notranslate"><span class="pre">times</span></code>, the PSD windows, and <code class="docutils literal notranslate"><span class="pre">periods</span></code>). The unit is in its attributes (<code class="docutils literal notranslate"><span class="pre">psd_unit</span></code>: <code class="docutils literal notranslate"><span class="pre">acceleration</span></code> or <code class="docutils literal notranslate"><span class="pre">counts</span></code>). For H/V, the three components of a station are put on the same windows and converted from dB to power.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>
+
+<span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
+<span class="n">STATIONS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"PF.CSS.00"</span><span class="p">,</span> <span class="s2">"PF.FJS.00"</span><span class="p">,</span> <span class="s2">"PF.FOR.00"</span><span class="p">]</span>
+<span class="n">FMIN</span><span class="p">,</span> <span class="n">FMAX</span> <span class="o">=</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">8.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gather</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">sta</span><span class="p">,</span> <span class="n">chan</span><span class="o">=</span><span class="s2">"HH"</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Power (linear) of the three components of *sta* on common windows.</span>
+
+<span class="sd">    :returns: ``{"Z": DataFrame, "E": ..., "N": ...}`` (windows x Hz) and the unit.</span>
+<span class="sd">    """</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">units</span> <span class="o">=</span> <span class="p">{},</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="s2">"ZEN"</span><span class="p">:</span>
+        <span class="n">days</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get_psd</span><span class="p">(</span><span class="n">seed_id</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">chan</span><span class="si">}{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">units</span> <span class="o">|=</span> <span class="p">{</span><span class="n">days</span><span class="p">[</span><span class="n">d</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"psd_unit"</span><span class="p">,</span> <span class="s2">"acceleration"</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">days</span><span class="p">}</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">days</span><span class="p">[</span><span class="n">d</span><span class="p">]</span><span class="o">.</span><span class="n">PSD</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">days</span><span class="p">)])</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="o">~</span><span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()]</span>          <span class="c1"># days overlap at midnight</span>
+        <span class="n">df</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span>            <span class="c1"># periods (s) to Hz</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">**</span> <span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">sort_index</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="n">common</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"E"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"N"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">common</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span> <span class="n">units</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">hv</span><span class="p">(</span><span class="n">P</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""H/V per window (diffuse field: E and N powers summed)."""</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">P</span><span class="p">[</span><span class="s2">"E"</span><span class="p">]</span> <span class="o">+</span> <span class="n">P</span><span class="p">[</span><span class="s2">"N"</span><span class="p">])</span> <span class="o">/</span> <span class="n">P</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span> <span class="o">&gt;=</span> <span class="n">FMIN</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span> <span class="o">&lt;=</span> <span class="n">FMAX</span><span class="p">)]</span>
+
+
+<span class="n">psd_acc</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">psd</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">psd_cnt</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">psd</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">HV</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">sta</span> <span class="ow">in</span> <span class="n">STATIONS</span><span class="p">:</span>
+    <span class="n">Pa</span><span class="p">,</span> <span class="n">ua</span> <span class="o">=</span> <span class="n">gather</span><span class="p">(</span><span class="n">psd_acc</span><span class="p">,</span> <span class="n">sta</span><span class="p">)</span>
+    <span class="n">Pc</span><span class="p">,</span> <span class="n">uc</span> <span class="o">=</span> <span class="n">gather</span><span class="p">(</span><span class="n">psd_cnt</span><span class="p">,</span> <span class="n">sta</span><span class="p">)</span>
+    <span class="n">HV</span><span class="p">[</span><span class="n">sta</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">ua</span><span class="p">:</span> <span class="n">hv</span><span class="p">(</span><span class="n">Pa</span><span class="p">),</span> <span class="n">uc</span><span class="p">:</span> <span class="n">hv</span><span class="p">(</span><span class="n">Pc</span><span class="p">)}</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">sta</span><span class="p">,</span> <span class="n">ua</span><span class="p">,</span> <span class="n">uc</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">Pa</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">]),</span> <span class="s2">"windows"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+PF.CSS.00 acceleration counts 73 windows
+PF.FJS.00 acceleration counts 74 windows
+PF.FOR.00 acceleration counts 73 windows
+</pre></div></div>
+</div>
+</section>
+<section id="Same-H/V-with-and-without-the-response">
+<h2>Same H/V with and without the response<a class="headerlink" href="#Same-H/V-with-and-without-the-response" title="Link to this heading"></a></h2>
+<p>The ratio of the two H/V estimates, window by window: in counts and with the response removed. It is not exactly 1: the three channels have the same sensor model but their calibrated sensitivities differ by up to 1–2 % (StationXML). The sensitivity is the one part of the response that does not cancel; it is often in the StationXML even when the poles and zeros are not. Dividing each counts PSD by its channel’s sensitivity squared removes it.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">obspy</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTCDateTime</span><span class="p">,</span> <span class="n">read_inventory</span>
+
+<span class="n">inv</span> <span class="o">=</span> <span class="n">read_inventory</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"*.xml"</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sensitivity</span><span class="p">(</span><span class="n">seed_id</span><span class="p">):</span>
+    <span class="n">net</span><span class="p">,</span> <span class="n">sta</span><span class="p">,</span> <span class="n">loc</span><span class="p">,</span> <span class="n">cha</span> <span class="o">=</span> <span class="n">seed_id</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">inv</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">network</span><span class="o">=</span><span class="n">net</span><span class="p">,</span> <span class="n">station</span><span class="o">=</span><span class="n">sta</span><span class="p">,</span> <span class="n">location</span><span class="o">=</span><span class="n">loc</span><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="n">cha</span><span class="p">,</span>
+                      <span class="n">time</span><span class="o">=</span><span class="n">UTCDateTime</span><span class="p">(</span><span class="s2">"2014-06-21"</span><span class="p">))[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">instrument_sensitivity</span><span class="o">.</span><span class="n">value</span>
+
+
+<span class="k">for</span> <span class="n">sta</span> <span class="ow">in</span> <span class="n">STATIONS</span><span class="p">:</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">HV</span><span class="p">[</span><span class="n">sta</span><span class="p">][</span><span class="s2">"acceleration"</span><span class="p">],</span> <span class="n">HV</span><span class="p">[</span><span class="n">sta</span><span class="p">][</span><span class="s2">"counts"</span><span class="p">]</span>
+    <span class="n">Pc</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">gather</span><span class="p">(</span><span class="n">psd_cnt</span><span class="p">,</span> <span class="n">sta</span><span class="p">)</span>
+    <span class="n">Pg</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="o">/</span> <span class="n">sensitivity</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">.HH</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">Pc</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">HV</span><span class="p">[</span><span class="n">sta</span><span class="p">][</span><span class="s2">"counts, sensitivity"</span><span class="p">]</span> <span class="o">=</span> <span class="n">hv</span><span class="p">(</span><span class="n">Pg</span><span class="p">)</span>
+    <span class="n">q</span><span class="p">,</span> <span class="n">qg</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span> <span class="o">/</span> <span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="p">(</span><span class="n">hv</span><span class="p">(</span><span class="n">Pg</span><span class="p">)</span> <span class="o">/</span> <span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">: counts / response removed: median </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">nanmedian</span><span class="p">(</span><span class="n">q</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">; "</span>
+          <span class="sa">f</span><span class="s2">"with the sensitivities: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">nanmedian</span><span class="p">(</span><span class="n">qg</span><span class="p">)</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2"> "</span>
+          <span class="sa">f</span><span class="s2">"(1-99 % </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">nanpercentile</span><span class="p">(</span><span class="n">qg</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">nanpercentile</span><span class="p">(</span><span class="n">qg</span><span class="p">,</span><span class="w"> </span><span class="mi">99</span><span class="p">)</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">log_freq_axis</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">ticks</span><span class="o">=</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">ticks</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">ScalarFormatter</span><span class="p">())</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_minor_formatter</span><span class="p">(</span><span class="n">NullFormatter</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+PF.CSS.00: counts / response removed: median 1.0041; with the sensitivities: 1.00000 (1-99 % 1.00000-1.00000)
+PF.FJS.00: counts / response removed: median 0.9995; with the sensitivities: 1.00000 (1-99 % 1.00000-1.00000)
+PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.00000 (1-99 % 1.00000-1.00000)
+</pre></div></div>
+</div>
+</section>
+<section id="H/V-curves">
+<h2>H/V curves<a class="headerlink" href="#H/V-curves" title="Link to this heading"></a></h2>
+<p>The median over the windows and its 5–95 % range (the robust estimate of the site H/V), from the counts corrected by the sensitivities; the dashed line is the same from the response-removed PSDs. The peak frequency <span class="math notranslate nohighlight">\(f_0\)</span> is the maximum of the median curve.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">f0</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">sta</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">STATIONS</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">HV</span><span class="p">[</span><span class="n">sta</span><span class="p">][</span><span class="s2">"counts, sensitivity"</span><span class="p">]</span>
+    <span class="n">q05</span><span class="p">,</span> <span class="n">q50</span><span class="p">,</span> <span class="n">q95</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">quantile</span><span class="p">([</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])</span><span class="o">.</span><span class="n">values</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">q05</span><span class="p">,</span> <span class="n">q95</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.85"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"5–95 %"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">q50</span><span class="p">,</span> <span class="s2">"k"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"median, counts / sensitivity"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">HV</span><span class="p">[</span><span class="n">sta</span><span class="p">][</span><span class="s2">"acceleration"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="s2">"C3--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+            <span class="n">label</span><span class="o">=</span><span class="s2">"median, response removed"</span><span class="p">)</span>
+    <span class="n">f0</span><span class="p">[</span><span class="n">sta</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">q50</span><span class="p">)]</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">f0</span><span class="p">[</span><span class="n">sta</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C0"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">   f0 = </span><span class="si">{</span><span class="n">f0</span><span class="p">[</span><span class="n">sta</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> Hz"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+    <span class="n">log_freq_axis</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"frequency (Hz)"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"H/V"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;matplotlib.legend.Legend at 0x738b67656ab0&gt;
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_hvsr_psd_9_1.png" src="../_images/notebooks_nb_hvsr_psd_9_1.png" />
+</div>
+</div>
+</section>
+<section id="H/V-against-time">
+<h2>H/V against time<a class="headerlink" href="#H/V-against-time" title="Link to this heading"></a></h2>
+<p>One ratio per window gives a time-frequency map, and the peak of each window a time series of <span class="math notranslate nohighlight">\(f_0\)</span>. During the tremor (evening of June 20 to the afternoon of June 21) a strong localised source dominates: the wavefield is not diffuse, and H/V there says more about the source than about the site. With weeks of data, such windows are removed before taking the median (e.g. by their PSD level, or by the spread of H/V).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="s2">"col"</span><span class="p">,</span>
+                         <span class="n">gridspec_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"height_ratios"</span><span class="p">:</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]})</span>
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">sta</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">STATIONS</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">HV</span><span class="p">[</span><span class="n">sta</span><span class="p">][</span><span class="s2">"counts"</span><span class="p">]</span>
+    <span class="n">im</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+                               <span class="n">shading</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span> <span class="n">rasterized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">log_freq_axis</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">k</span><span class="p">])</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">sta</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">peak</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"frequency (Hz)"</span><span class="p">)</span>
+    <span class="n">log_freq_axis</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">])</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"time (UTC)"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"time of the</span><span class="se">\n</span><span class="s2">window peak"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"H/V"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;matplotlib.colorbar.Colorbar at 0x738b64433410&gt;
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_hvsr_psd_11_1.png" src="../_images/notebooks_nb_hvsr_psd_11_1.png" />
+</div>
+</div>
+</section>
+<section id="Stations-compared-without-responses">
+<h2>Stations compared without responses<a class="headerlink" href="#Stations-compared-without-responses" title="Link to this heading"></a></h2>
+<p>In counts, the absolute PSD of two stations is comparable only if they have the same sensor and gain. Relative to its own median spectrum, each station’s PSD is in decibels of change, and the response cancels: here the vertical component of each station, hour by hour, relative to its 3-day median. The tremor stands out the same way at the three stations.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">sta</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">STATIONS</span><span class="p">):</span>
+    <span class="n">Pc</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">gather</span><span class="p">(</span><span class="n">psd_cnt</span><span class="p">,</span> <span class="n">sta</span><span class="p">)</span>
+    <span class="n">db_rel</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">Pc</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">]</span> <span class="o">/</span> <span class="n">Pc</span><span class="p">[</span><span class="s2">"Z"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
+    <span class="n">band</span> <span class="o">=</span> <span class="p">(</span><span class="n">db_rel</span><span class="o">.</span><span class="n">columns</span> <span class="o">&gt;=</span> <span class="mf">0.05</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">db_rel</span><span class="o">.</span><span class="n">columns</span> <span class="o">&lt;=</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">db_rel</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="n">band</span><span class="p">],</span> <span class="n">db_rel</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">db_rel</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="n">band</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+                       <span class="n">vmin</span><span class="o">=-</span><span class="mi">15</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdBu_r"</span><span class="p">,</span> <span class="n">shading</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span> <span class="n">rasterized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">log_freq_axis</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sta</span><span class="si">}</span><span class="s2">.HHZ"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"frequency (Hz)"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"time (UTC)"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"PSD relative to the median (dB)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;matplotlib.colorbar.Colorbar at 0x738b6420bcb0&gt;
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_nb_hvsr_psd_13_1.png" src="../_images/notebooks_nb_hvsr_psd_13_1.png" />
+</div>
+</div>
+</section>
+<section id="Notes">
+<h2>Notes<a class="headerlink" href="#Notes" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Same response on the three components</strong> is what makes the counts H/V valid. Here the sensitivities of the components differ by up to 2 %: H/V in raw counts is off by up to 0.7 %, and correcting by the sensitivities of the StationXML (often present even when the poles and zeros are not) removes it. Different sensor models per component need the full responses.</p></li>
+<li><p><strong>Diffuse-field H/V</strong> (powers summed) is √2 larger than the quadratic-mean convention <span class="math notranslate nohighlight">\(\sqrt{(P_E+P_N)/2P_Z}\)</span>; the peak frequency is the same.</p></li>
+<li><p>The PSD windows (<code class="docutils literal notranslate"><span class="pre">psd.psd_ppsd_length</span></code>, 1 h) are each the mean of 13 overlapping segments, smoothed over 1/8 octave (<code class="docutils literal notranslate"><span class="pre">psd.psd_ppsd_period_smoothing_width_octaves</span></code>), close to the Konno–Ohmachi smoothing used for H/V.</p></li>
+<li><p>The same ratio from the autocorrelations: the notebook “Case study: three-component records”.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nb_clustering_ridgecrest.html" class="btn btn-neutral float-left" title="Case study: clustering correlation functions, Ridgecrest 2019" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_results_plots.html" class="btn btn-neutral float-right" title="Results: plotting a project" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-11 17:22.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>
