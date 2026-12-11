@@ -31,7 +31,7 @@ The questions, for MSNoiseDB:
     Hostname [localhost:5099]: localhost:5099
     Database name [msnoise]: msnoise_myproject
     Username [msnoise]: msnoise
-    Password: msnoise
+    Password: (the password chosen at "msnoisedb setup")
 
 Options: ``--tech``, ``-y`` (accept the defaults), ``--auto-workflow`` (create
 the default config sets, steps and links without asking), ``--from-yaml``
@@ -39,8 +39,9 @@ the default config sets, steps and links without asking), ``--from-yaml``
 
 .. warning::
 
-   The credentials are saved in plain text in ``db.ini``. Keep it private if
-   the server is reachable from the network.
+   The credentials are saved in plain text in ``db.ini``. Keep the project
+   folder private (Linux/macOS: ``chmod 700``): the ``msnoise`` password
+   gives access to every database of the server.
 
 .. warning::
 

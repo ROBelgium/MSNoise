@@ -87,8 +87,8 @@ Step 2: set up a database with MSNoiseDB
 ========================================
 
 Setting up MySQL or PostgreSQL from scratch takes time. MSNoiseDB is a
-PostgreSQL server that you run as a normal user: no system privileges, no
-passwords and no server administration.
+PostgreSQL server that you run as a normal user: no system privileges and no
+server administration.
 
 .. note::
 
@@ -99,61 +99,80 @@ passwords and no server administration.
 Install MSNoiseDB
 -----------------
 
+MSNoiseDB (0.2 or later) needs the PostgreSQL binaries (``initdb``,
+``pg_ctl``, ``psql``) on the ``PATH``. The easiest is conda-forge:
+
 .. code-block:: sh
 
+    conda install -c conda-forge postgresql
     pip install msnoisedb
 
-or via conda-forge (once available):
-
-.. code-block:: sh
-
-    conda install -c conda-forge msnoisedb
-
-See `github.com/ROBelgium/msnoise-db <https://github.com/ROBelgium/msnoise-db>`_
+A system PostgreSQL works too, with its ``bin`` folder on the ``PATH``. See
+`github.com/ROBelgium/msnoise-db <https://github.com/ROBelgium/msnoise-db>`_
 for the full documentation.
 
-Start the database server
--------------------------
-
-.. important::
-
-   MSNoiseDB creates its database files in the current working directory
-   the first time it starts. Always start it from the same folder. If you
-   start it from another folder, it creates a new, empty database there.
+Set up the server (once)
+------------------------
 
 Choose a permanent folder for MSNoiseDB, separate from your MSNoise
-projects:
+projects, and run ``setup`` in it:
 
 .. code-block:: sh
 
     mkdir ~/msnoisedb
     cd ~/msnoisedb
-    msnoisedb start
+    msnoisedb setup
 
-The first run creates the PostgreSQL cluster in ``~/msnoisedb/``. Later
-runs only start the server. The command prints the connection details, for
-example:
+It asks for the data directory, the port, a password for the ``msnoise``
+user and which machines may connect, then starts the server:
 
 .. code-block:: text
 
+    Data directory [/home/me/msnoisedb/postgres_data]:
+    Port [5099]:
+    Password for the 'msnoise' user:
+    Repeat for confirmation:
+    Accept connections from:
+     [1] this machine only
+     [2] the network of this node (10.1.2.0/24), e.g. HPC compute nodes
+     [3] another network
+    Choice [1]:
     MSNoiseDB started.
-    Host : localhost
-    Port : 5099
+    Host     : localhost:5099
+    User     : msnoise
 
-Keep this terminal open (or run it in the background) while MSNoise is
-processing. To stop the server:
+Keep ``postgres_data`` on a local disk, not on a network file system (NFS,
+GPFS, Lustre).
+
+Start and stop
+--------------
 
 .. code-block:: sh
 
-    cd ~/msnoisedb
+    msnoisedb start
+    msnoisedb status
     msnoisedb stop
 
-You can list or create databases at any time with:
+These work from any folder (MSNoiseDB remembers the data directory). The
+server does not restart by itself after a reboot: run ``msnoisedb start``.
+``msnoisedb password`` changes the ``msnoise`` password; then update the
+``db.ini`` of your projects.
+
+HPC: workers on compute nodes connect to the server on the login node. Allow
+their network with ``msnoisedb start --allow node`` (this node's /24) or
+``--allow 10.1.0.0/16`` (ask your admins which network), and give the login
+node's name as the hostname in ``msnoise db init`` (e.g. ``login01:5099``).
+
+Databases
+---------
+
+One database per MSNoise project:
 
 .. code-block:: sh
 
-    msnoisedb list-db
     msnoisedb create-db msnoise_myproject
+    msnoisedb list-db
+    msnoisedb dump msnoise_myproject backup.dump
 
 Creating the database and initialising the project folder are covered in
 :doc:`/workflow_000/000_installer`.
