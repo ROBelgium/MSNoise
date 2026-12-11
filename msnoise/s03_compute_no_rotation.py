@@ -645,7 +645,7 @@ def main(loglevel="INFO", chunk_size=0):
         start_processing = time.time()
         allcorr = {}     # per-window CCFs: pws/tfpws stacks or keep_all only
         acc = {}         # linear daily stack: {ccfid: [sum, n] or None}
-        accx = {}        # same, as summed cross-spectra: {ccfid: [sum, n, b0, nfft] or None}
+        accx = {}        # same, as summed cross-spectra: {(ccfid, nfft): [sum, n, b0, nfft]}
         _xnorm = str(params.cc.cc_normalisation).upper() in ("NO", "POW", "FALSE", "")
         _running = (params.cc.stack_method == "linear" and not params.cc.keep_all)
         _index_cache = {}
@@ -886,11 +886,13 @@ def main(loglevel="INFO", chunk_size=0):
                         for k, item in enumerate(index):
                             ccfid = item[0].replace("_", "+") + "+" + filter_name + "+" + thisdate
                             if bad[k]:
-                                accx.setdefault(ccfid, None)
                                 continue
-                            a = accx.get(ccfid)
+                            # a shorter window (gap, end of data) has another
+                            # nfft: its cross-spectra are summed apart
+                            key = (ccfid, nfft)
+                            a = accx.get(key)
                             if a is None:
-                                accx[ccfid] = [cross[k].copy(), 1, b0, nfft]
+                                accx[key] = [cross[k].copy(), 1, b0, nfft]
                             else:
                                 a[0] += cross[k]
                                 a[1] += 1
@@ -958,20 +960,26 @@ def main(loglevel="INFO", chunk_size=0):
             # summed cross-spectra -> CCFs, one inverse FFT per pair
             maxlag_s = np.round(params.cc.maxlag / dt)
             groups_x = {}
-            for ccfid, a in accx.items():
-                if a is None:
-                    continue
-                groups_x.setdefault((a[2], a[3], a[0].size), []).append(ccfid)
+            for key, a in accx.items():
+                groups_x.setdefault((a[2], a[3], a[0].size), []).append(key)
             for (b0, nfft_x, _nb), ids_x in groups_x.items():
                 for c0 in range(0, len(ids_x), 1024):
                     chunk = ids_x[c0:c0 + 1024]
+                    n_x = [accx[c][1] for c in chunk]
                     mean_x = np.array([accx[c][0] / accx[c][1] for c in chunk])
                     for c in chunk:
                         accx[c] = None
                     ccfs = ccf_from_cross(mean_x, b0, nfft_x, maxlag_s)
                     del mean_x
-                    for c, ccf in zip(chunk, ccfs):
-                        acc[c] = [ccf, 1]
+                    # windows of different lengths: mean of the CCFs,
+                    # weighted by their number of windows
+                    for (c, _nf), n, ccf in zip(chunk, n_x, ccfs):
+                        prev = acc.get(c)
+                        if prev is None:
+                            acc[c] = [ccf * n, n]
+                        else:
+                            prev[0] = prev[0] + ccf * n
+                            prev[1] += n
                     del ccfs
             for ccfid, a in acc.items():
                 if a is None:
