@@ -353,13 +353,15 @@ def main(loglevel="INFO"):
                 # raw CCF rows: missing windows are absent (not NaN), so
                 # segments are split on the timestamps in both modes
                 # (rows are one CC step apart: corr_duration * (1 - overlap));
-                # one missing row splits the blocks, filtered on their own
+                # up to wiener_maxgap missing rows are bridged, a longer gap
+                # splits the blocks, filtered on their own
                 _row_s = (params.cc.corr_duration
                           * (1.0 - params.cc.overlap)
                           if params.cc.keep_all else 86400.0)
                 _M = max(1, int(round(pd.to_timedelta(
                     params.refstack.wiener_mlen).total_seconds() / _row_s)))
-                c = wiener_filt(c, _M, wiener_N, None,
+                c = wiener_filt(c, _M, wiener_N,
+                                pd.to_timedelta((params.refstack.wiener_maxgap + 0.5) * _row_s, unit="s"),
                                 mode=wiener_mode,
                                 row_spacing=pd.to_timedelta(_row_s, unit="s"),
                                 segment_by_time=True)

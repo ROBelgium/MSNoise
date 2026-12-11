@@ -98,10 +98,11 @@ filter over a box of :math:`M \times N` samples
 with :math:`\mu` and :math:`\sigma^2` the local mean and variance in the box
 and :math:`\nu^2` the noise variance (the mean of the local variances). Where
 the local variance is close to the noise, the CCF is replaced by its local
-mean; where a coherent arrival stands out, it is kept. Each contiguous
-block of CCFs is filtered on its own: one missing window (or day) splits
-the image, so CCFs on both sides of a gap are never mixed. Missing rows stay
-missing; a row with some NaN values is left unfiltered.
+mean; where a coherent arrival stands out, it is kept. Up to
+:confval:`stack.wiener_maxgap` missing windows (or days) are bridged; a
+longer gap splits the image, and each block is filtered on its own, so CCFs
+on both sides of a long gap are never mixed. Missing rows stay missing; a
+row with some NaN values is left unfiltered.
 :confval:`stack.wiener_mode` ``adaptive`` (default) uses a centred odd box
 with reflected edges (:func:`~msnoise.core.signal.wiener2d`); ``scipy``
 (MSNoise 1.x) uses ``scipy.signal.wiener``, whose even boxes (the default
@@ -519,13 +520,15 @@ def main(stype, loglevel="INFO"):
             if wienerfilt:
                 # flow: Wiener filter on the CCFs (lag × day)
                 _t0 = time.time()
-                # rows are corr_duration windows (keep_all) or days: the
-                # time window M is counted in rows of that spacing
-                _row_s = params.cc.corr_duration if params.cc.keep_all else 86400.0
+                # rows are CC windows, one CC step apart (keep_all), or
+                # days: the time window M is counted in rows of that spacing
+                _row_s = (params.cc.corr_duration * (1.0 - params.cc.overlap)
+                          if params.cc.keep_all else 86400.0)
                 _M = max(1, int(round(pd.to_timedelta(wiener_mlen).total_seconds() / _row_s)))
-                # each contiguous block of rows is filtered on its own: one
-                # missing (NaN) row splits, so no CCFs across a gap are mixed
-                dr = wiener_filt(dr, _M, wiener_N, None,
+                # up to wiener_maxgap missing rows are bridged; a longer gap
+                # splits, each block filtered on its own
+                dr = wiener_filt(dr, _M, wiener_N,
+                                 pd.to_timedelta((params.stack.wiener_maxgap + 0.5) * _row_s, unit="s"),
                                  mode=wiener_mode,
                                  row_spacing=pd.to_timedelta(_row_s, unit="s"),
                                  segment_by_time=True)

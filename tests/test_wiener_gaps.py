@@ -82,3 +82,31 @@ def test_wiener2d_adaptive_mode():
     # default scipy mode unchanged
     r2 = wiener_filt(ds, 3, 5, 2, mode="scipy")
     assert np.isfinite(r2["CCF"].values).all()
+
+
+@pytest.mark.parametrize("nmiss,split", [(1, False), (2, False), (3, True)])
+def test_maxgap_bridges_short_gaps(nmiss, split):
+    """stack.wiener_maxgap = 2: 1-2 missing windows bridged, 3 split."""
+    t = pd.date_range("2020-01-01", periods=96, freq="30min")
+    v = 0.1 * np.random.default_rng(1).standard_normal((96, 41))
+    v[40:40 + nmiss] = np.nan
+    ds = xr.Dataset({"CCF": (("times", "taxis"), v)},
+                    coords={"times": t, "taxis": np.arange(41.0)})
+    thr = pd.Timedelta("30min") * 2.5          # as s04: (maxgap + 0.5) rows
+    out = wiener_filt(ds, 9, 5, thr, mode="adaptive",
+                      row_spacing=pd.Timedelta("30min"))["CCF"].values
+    keep = np.r_[0:40, 40 + nmiss:96]
+    whole = wiener_filt(ds.isel(times=keep), 9, 5, pd.Timedelta("1D"),
+                        mode="adaptive",
+                        row_spacing=pd.Timedelta("30min"))["CCF"].values
+    assert np.isnan(out[40:40 + nmiss]).all()
+    assert np.allclose(out[keep], whole) != split
+
+
+def test_wiener_maxgap_config():
+    import csv, os
+    import msnoise
+    root = os.path.join(os.path.dirname(msnoise.__file__), "config")
+    for f in ("config_stack.csv", "config_refstack.csv"):
+        names = {r["name"]: r for r in csv.DictReader(open(os.path.join(root, f)))}
+        assert names["wiener_maxgap"]["default"] == "2"
