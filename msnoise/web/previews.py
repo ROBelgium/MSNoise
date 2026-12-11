@@ -669,9 +669,9 @@ def preview_psd(p, ctx):
     lay = _layer(p, "psd")
     import ast
     try:
-        pl = ast.literal_eval(str(_s(lay, "psd_ppsd_period_limits", "(0.01,100)")))
+        pl = ast.literal_eval(str(_s(lay, "psd_ppsd_period_limits", "(0.01,30)")))
     except Exception:
-        pl = (0.01, 100)
+        pl = (0.01, 30)
     L = _f(lay, "psd_ppsd_length", 3600.0)
     sr = ctx.get("raw_sampling_rate") or 100.0
     per = np.logspace(-3, 4, 300)
