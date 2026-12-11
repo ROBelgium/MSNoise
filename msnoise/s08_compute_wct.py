@@ -248,7 +248,6 @@ def main(loglevel="INFO"):
         lineage_str = batch["lineage_str"]
         step = batch["step"]
         missing_ref = False
-        failed = False   # an unexpected error in the batch: mark it Failed
         root = params.global_.output_folder
 
         logger.debug(f"New WCT Job: pair={pair} n_days={len(days)} lineage={lineage_str}")
@@ -292,14 +291,8 @@ def main(loglevel="INFO"):
                 if dtt_step.category != "wavelet_dtt":
                     continue
                 dtt_lineage = batch["lineage_names"] + [dtt_step.step_name]
-                try:
-                    _, _, dtt_params = resolve_lineage_params(db, dtt_lineage)
-                    dtt_configs.append((dtt_step, dtt_params, dtt_lineage))
-                except Exception as e:  # noqa: BLE001 (logged)
-                    logger.warning(
-                        f"Could not resolve params for {dtt_step.step_name}: {e}; "
-                        "will fall back to storing WCT files."
-                    )
+                _, _, dtt_params = resolve_lineage_params(db, dtt_lineage)
+                dtt_configs.append((dtt_step, dtt_params, dtt_lineage))
             if dtt_configs:
                 logger.debug(
                     f"Fused mode: computing DTT inline for "
@@ -322,18 +315,13 @@ def main(loglevel="INFO"):
                 str(d[1].wavelet_dtt.wct_lag or "static") == "dynamic"
                 for d in dtt_configs
             )
-            if _needs_dist:
-                try:
-                    from .core.stations import get_station, get_interstation_distance
-                    n1, s1_, l1 = station1.split(".")
-                    n2, s2_, l2 = station2.split(".")
-                    _sta1 = get_station(db, n1, s1_)
-                    _sta2 = get_station(db, n2, s2_)
-                    if _sta1 and _sta2 and station1 != station2:
-                        _dist = get_interstation_distance(
-                            _sta1, _sta2, _sta1.coordinates)
-                except Exception as _e:  # noqa: BLE001 (logged)
-                    logger.debug(f"Could not compute interstation distance: {_e}")
+            if _needs_dist and station1 != station2:
+                from .core.stations import get_station, get_interstation_distance
+                n1, s1_, _ = station1.split(".")
+                n2, s2_, _ = station2.split(".")
+                _sta1 = get_station(db, n1, s1_)
+                _sta2 = get_station(db, n2, s2_)
+                _dist = get_interstation_distance(_sta1, _sta2, _sta1.coordinates)
 
         # whitening (wct_whiten) in the wavelet band; single-station pairs:
         # mute the lags before the earliest WCT lag window (zero-lag peak)
@@ -366,17 +354,13 @@ def main(loglevel="INFO"):
                                              station2, component, taxis, params,
                                              "the wavelet step", logger,
                                              ignore_network=True)
-                        if ref is not None and _whiten is not None:
-                            ref = whiten_ccf(ref, **_whiten)
-                        if ref is not None:
-                            ori_waveform = ref / ref.max() if wct_norm else ref
                     except MissingReference:
                         missing_ref = True
                         continue
-                    except Exception as e:  # noqa: BLE001 (logged)
-                        logger.error(f"Error getting reference waveform: {str(e)}")
-                        failed = True
-                        continue
+                    if ref is not None and _whiten is not None:
+                        ref = whiten_ccf(ref, **_whiten)
+                    if ref is not None:
+                        ori_waveform = ref / ref.max() if wct_norm else ref
                     if ref is None:
                         continue
 
@@ -386,18 +370,12 @@ def main(loglevel="INFO"):
                 # Pre-compute CWT + smoothed power of the reference ONCE.
                 # In Mode A the reference never changes, so we avoid repeating
                 # this O(N·S) computation for every day in the time loop.
-                try:
-                    ref_wct_data = prepare_ref_wct(
-                        ori_waveform, goal_sampling_rate,
-                        ns, float(nt), int(vpo),
-                        freqmin, freqmax, mother
-                    )
-                    # Extract freqs/coi for Dataset construction later
-                    # (index, not fixed-width unpack: the tuple is opaque)
-                    freqs, coi = ref_wct_data[3], ref_wct_data[4]
-                except Exception as e:  # noqa: BLE001 (logged)
-                    logger.error(f"Error preparing ref WCT: {str(e)}, falling back to xwt()")
-                    ref_wct_data = None
+                ref_wct_data = prepare_ref_wct(
+                    ori_waveform, goal_sampling_rate,
+                    ns, float(nt), int(vpo),
+                    freqmin, freqmax, mother
+                )
+                freqs, coi = ref_wct_data[3], ref_wct_data[4]
             # Mode B: ori_waveform and ref_wct_data set per time-step below
 
             # flow: ? each moving stack
@@ -446,64 +424,52 @@ def main(loglevel="INFO"):
                     else:
                         cur_ref_data = ref_wct_data
 
-                    try:
-                        # flow: Wavelet coherence with the reference: amplitude, coherence, delay (apply_wct)
-                        if cur_ref_data is not None:
-                            # Mode A fast path: ref CWT already computed
-                            WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = apply_wct(
-                                cur_ref_data, new_waveform
+                    # flow: Wavelet coherence with the reference: amplitude, coherence, delay (apply_wct)
+                    if cur_ref_data is not None:
+                        # Mode A fast path: ref CWT already computed
+                        WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi = apply_wct(
+                            cur_ref_data, new_waveform
+                        )
+                        kappa = wct_kappa(cur_ref_data)
+                        teff = wct_lagmap(cur_ref_data)
+                    else:
+                        # Mode B or fallback: full xwt each call
+                        WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi, kappa, teff = xwt(
+                            ori_waveform, new_waveform, goal_sampling_rate,
+                            ns, float(nt), int(vpo),
+                            freqmin, freqmax, wavelet_type, return_kappa=True,
+                            return_lagmap=True
+                        )
+                    # flow: ? fused mode?
+                    if compute_dtt_inline and dtt_configs:
+                        # Fused: compute DTT for each downstream config now,
+                        # while WXamp/Wcoh/WXdt are hot in memory
+                        # flow: dt/t per frequency for each wavelet_dtt set (compute_wct_dtt)
+                        for dtt_step, dtt_params, _dtt_lin in dtt_configs:
+                            sname = dtt_step.step_name
+                            acc   = dtt_accum[sname]
+                            dtt_row, err_row, coh_row, freqs_sub = compute_wct_dtt_batch(
+                                freqs, taxis, WXamp, Wcoh, WXdt,
+                                dtt_params, dist=_dist, kappa=kappa, lagmap=teff,
+                                autocorrelation=(station1 == station2
+                                                 and component[0] == component[-1]),
+                                single_station=(station1 == station2),
                             )
-                            kappa = wct_kappa(cur_ref_data)
-                            teff = wct_lagmap(cur_ref_data)
-                        else:
-                            # Mode B or fallback: full xwt each call
-                            WXamp, WXspec, WXangle, Wcoh, WXdt, freqs, coi, kappa, teff = xwt(
-                                ori_waveform, new_waveform, goal_sampling_rate,
-                                ns, float(nt), int(vpo),
-                                freqmin, freqmax, wavelet_type, return_kappa=True,
-                                return_lagmap=True
-                            )
-                        # flow: ? fused mode?
-                        if compute_dtt_inline and dtt_configs:
-                            # Fused: compute DTT for each downstream config now,
-                            # while WXamp/Wcoh/WXdt are hot in memory
-                            # flow: dt/t per frequency for each wavelet_dtt set (compute_wct_dtt)
-                            for dtt_step, dtt_params, _dtt_lin in dtt_configs:
-                                sname = dtt_step.step_name
-                                acc   = dtt_accum[sname]
-                                try:
-                                    dtt_row, err_row, coh_row, freqs_sub = compute_wct_dtt_batch(
-                                        freqs, taxis, WXamp, Wcoh, WXdt,
-                                        dtt_params, dist=_dist, kappa=kappa, lagmap=teff,
-                                        autocorrelation=(station1 == station2
-                                                         and component[0] == component[-1]),
-                                        single_station=(station1 == station2),
-                                    )
-                                    acc["dtt"].append(dtt_row)
-                                    acc["err"].append(err_row)
-                                    acc["coh"].append(coh_row)
-                                    if acc["freqs_subset"] is None:
-                                        acc["freqs_subset"] = freqs_sub
-                                except Exception as e_dtt:  # noqa: BLE001 (logged)
-                                    logger.error(
-                                        f"Fused DTT error for {sname}/{date}: {e_dtt}"
-                                    )
-                                    failed = True
-                            dates_list.append(date)
-                        else:
-                            # flow: Keep the WCT arrays
-                            # Standard mode: accumulate WCT arrays for file storage
-                            WXamp_list.append(WXamp)
-                            WXcoh_list.append(Wcoh)
-                            WXdt_list.append(WXdt)
-                            kappa_list.append(kappa)
-                            teff_list.append(teff)
-                            dates_list.append(date)
-                    except Exception as e:  # noqa: BLE001 (logged)
-                        logger.error(f"Error in WCT for {date}: {str(e)}")
-                        failed = True
-                        continue
-
+                            acc["dtt"].append(dtt_row)
+                            acc["err"].append(err_row)
+                            acc["coh"].append(coh_row)
+                            if acc["freqs_subset"] is None:
+                                acc["freqs_subset"] = freqs_sub
+                        dates_list.append(date)
+                    else:
+                        # flow: Keep the WCT arrays
+                        # Standard mode: accumulate WCT arrays for file storage
+                        WXamp_list.append(WXamp)
+                        WXcoh_list.append(Wcoh)
+                        WXdt_list.append(WXdt)
+                        kappa_list.append(kappa)
+                        teff_list.append(teff)
+                        dates_list.append(date)
                 if not dates_list:
                     continue
 
@@ -526,75 +492,62 @@ def main(loglevel="INFO"):
                             dates_list, acc["dtt"], acc["err"], acc["coh"],
                             acc["freqs_subset"],
                         )
-                        try:
-                            # Write to the wavelet_dtt step's own output path,
-                            # using the upstream lineage (without wavelet_dtt_N)
-                            # so the path matches what s09 / wavelet_dtt_dvv expects.
-                            xr_save_wct_dtt(
-                                root, batch["lineage_names"], sname,
-                                station1, station2, component, mov_stack,
-                                taxis, ds_dtt,
-                            )
-                            logger.debug(
-                                f"Fused DTT saved: {sname}/{station1}:{station2}"
-                                f"/{component}/{mov_stack}"
-                            )
-                        except Exception as e:  # noqa: BLE001 (logged)
-                            logger.error(
-                                f"Error saving fused DTT for {sname}: {e}"
-                            )
-                            failed = True
+                        # Write to the wavelet_dtt step's own output path,
+                        # using the upstream lineage (without wavelet_dtt_N)
+                        # so the path matches what s09 / wavelet_dtt_dvv expects.
+                        xr_save_wct_dtt(
+                            root, batch["lineage_names"], sname,
+                            station1, station2, component, mov_stack,
+                            taxis, ds_dtt,
+                        )
+                        logger.debug(
+                            f"Fused DTT saved: {sname}/{station1}:{station2}"
+                            f"/{component}/{mov_stack}"
+                        )
                 else:
                     # flow: Write WXamp, Wcoh, WXdt
                     # Standard mode: store full WCT arrays
-                    try:
-                        wct_ds = xr.Dataset({
-                            "WXamp": xr.DataArray(
-                                np.array(WXamp_list).real,
-                                dims=["times", "freqs", "taxis"],
-                                coords={"times": dates_list, "freqs": freqs, "taxis": taxis},
-                            ),
-                            "Wcoh": xr.DataArray(
-                                np.array(WXcoh_list).real,
-                                dims=["times", "freqs", "taxis"],
-                                coords={"times": dates_list, "freqs": freqs, "taxis": taxis},
-                            ),
-                            "WXdt": xr.DataArray(
-                                np.array(WXdt_list).real,
-                                dims=["times", "freqs", "taxis"],
-                                coords={"times": dates_list, "freqs": freqs, "taxis": taxis},
-                            ),
-                        })
-                        # delay calibration of the reference: one map for a
-                        # fixed reference, one per stack for a rolling one
-                        if rolling_mode:
-                            wct_ds["KAPPA"] = xr.DataArray(
-                                np.array(kappa_list, dtype=np.float32),
-                                dims=["times", "freqs", "taxis"],
-                                coords={"times": dates_list, "freqs": freqs, "taxis": taxis})
-                            wct_ds["TEFF"] = xr.DataArray(
-                                np.array(teff_list, dtype=np.float32),
-                                dims=["times", "freqs", "taxis"],
-                                coords={"times": dates_list, "freqs": freqs, "taxis": taxis})
-                        else:
-                            wct_ds["KAPPA"] = xr.DataArray(
-                                np.asarray(kappa_list[0], dtype=np.float32),
-                                dims=["freqs", "taxis"],
-                                coords={"freqs": freqs, "taxis": taxis})
-                            wct_ds["TEFF"] = xr.DataArray(
-                                np.asarray(teff_list[0], dtype=np.float32),
-                                dims=["freqs", "taxis"],
-                                coords={"freqs": freqs, "taxis": taxis})
-                        xr_save_wct(root, lineage_names, step.step_name,
-                                    station1, station2, component, mov_stack,
-                                    wct_ds)
-                    except Exception as e:  # noqa: BLE001 (logged)
-                        logger.error(f"Error saving WCT: {str(e)}")
-                        failed = True
-
-        if missing_ref or failed:
-            if failed:
-                logger.error("Errors in this batch (above): its jobs are marked Failed.")
+                    wct_ds = xr.Dataset({
+                        "WXamp": xr.DataArray(
+                            np.array(WXamp_list).real,
+                            dims=["times", "freqs", "taxis"],
+                            coords={"times": dates_list, "freqs": freqs, "taxis": taxis},
+                        ),
+                        "Wcoh": xr.DataArray(
+                            np.array(WXcoh_list).real,
+                            dims=["times", "freqs", "taxis"],
+                            coords={"times": dates_list, "freqs": freqs, "taxis": taxis},
+                        ),
+                        "WXdt": xr.DataArray(
+                            np.array(WXdt_list).real,
+                            dims=["times", "freqs", "taxis"],
+                            coords={"times": dates_list, "freqs": freqs, "taxis": taxis},
+                        ),
+                    })
+                    # delay calibration of the reference: one map for a
+                    # fixed reference, one per stack for a rolling one
+                    if rolling_mode:
+                        wct_ds["KAPPA"] = xr.DataArray(
+                            np.array(kappa_list, dtype=np.float32),
+                            dims=["times", "freqs", "taxis"],
+                            coords={"times": dates_list, "freqs": freqs, "taxis": taxis})
+                        wct_ds["TEFF"] = xr.DataArray(
+                            np.array(teff_list, dtype=np.float32),
+                            dims=["times", "freqs", "taxis"],
+                            coords={"times": dates_list, "freqs": freqs, "taxis": taxis})
+                    else:
+                        wct_ds["KAPPA"] = xr.DataArray(
+                            np.asarray(kappa_list[0], dtype=np.float32),
+                            dims=["freqs", "taxis"],
+                            coords={"freqs": freqs, "taxis": taxis})
+                        wct_ds["TEFF"] = xr.DataArray(
+                            np.asarray(teff_list[0], dtype=np.float32),
+                            dims=["freqs", "taxis"],
+                            coords={"freqs": freqs, "taxis": taxis})
+                    xr_save_wct(root, lineage_names, step.step_name,
+                                station1, station2, component, mov_stack,
+                                wct_ds)
+        if missing_ref:
             massive_update_job(db, jobs, "F")
             continue
         # flow: Mark Done, create the next jobs
