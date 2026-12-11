@@ -245,6 +245,18 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
     MULTIPLEX_files = {}
     db = connect()
     gd = datetime.datetime.strptime(goal_day, '%Y-%m-%d')
+    # ObsPy format of each data source (DataSource.archive_format, as
+    # scan-archive); None: autodetect
+    _fmt = {}
+
+    def source_format(file):
+        if file.data_source_id not in _fmt:
+            from .stations import get_data_source, get_default_data_source
+            ds = (get_data_source(db, id=file.data_source_id)
+                  if file.data_source_id is not None else get_default_data_source(db))
+            _fmt[file.data_source_id] = (ds.archive_format or None) if ds else None
+        return _fmt[file.data_source_id]
+
     for station in stations:
         datafiles[station] = {}
         net, sta, loc = station.split('.')
@@ -257,7 +269,7 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                 if file.chan[-1] not in comps:
                     continue
                 fullpath = get_waveform_path(db, file)
-                datafiles[station][file.chan[-1]].append(fullpath)
+                datafiles[station][file.chan[-1]].append((fullpath, source_format(file)))
             else:
                 logger.debug("Mutliplex mode, reading the files")
                 fullpath = get_waveform_path(db, file)
@@ -267,7 +279,7 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                         if fn in MULTIPLEX_files:
                             _ = MULTIPLEX_files[fn]
                         else:
-                            _ = read(fn, format=getattr(params.global_, 'archive_format', None) or None)
+                            _ = read(fn, format=source_format(file))
                             traces = []
                             for tr in _:
                                 # stations are NET.STA.LOC: compare the NET.STA. prefix
@@ -293,12 +305,13 @@ def preprocess(stations, comps, goal_day, params, responses=None, loglevel="INFO
                     if isinstance(file, Stream):
                         st = file.select(network=net, station=sta, component=comp).copy()
                     else:
+                        file, fmt = file
                         try:
                             st = read(file,
                                       starttime=UTCDateTime(gd),
                                       endtime=UTCDateTime(gd)+86400,
                                       station=sta,
-                                      format=getattr(params.global_, 'archive_format', None) or None)
+                                      format=fmt)
                         except Exception:  # noqa: BLE001 (logged)
                             logger.debug("ERROR reading file %s" % file)
                             traceback.print_exc()
