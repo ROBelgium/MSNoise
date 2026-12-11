@@ -631,7 +631,10 @@ Steps: :mod:`msnoise.s07_compute_dvv`; rolling references:
   or none, when the filter was changed).
 - **IMPACT — WCT coherence mask and frequency average.**
   :confval:`wavelet_dtt_dvv.dvv_quality_min` default 0 (was 0.5);
-  :confval:`wavelet_dtt_dvv.dvv_freq_agg` default ``median``. Real data
+  :confval:`wavelet_dtt_dvv.dvv_freq_agg` default ``wmedian`` (1/ERR²
+  weighted median; 1-day stacks, 0.1–1 Hz: scatter 0.126 % against 0.163 %
+  with the plain median, which let the noisy frequencies below 0.3 Hz
+  dominate). Plain median against the mean, real data
   (5 stations, 2019, California), 1-day stacks, agreement with
   stretching: correlation 0.65 and rms 0.027 % over 0.5–2 Hz, against 0.1
   over 0.5–1 Hz. The 0.5 mask did not improve it but raised the scatter on
