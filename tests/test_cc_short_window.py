@@ -1,5 +1,6 @@
 """CC with keep_all=N on a day where every station stops mid-window."""
 import glob
+import os
 
 import numpy as np
 import pytest
@@ -31,7 +32,7 @@ def _daily(folder):
     for f in sorted(glob.glob(f"{folder}/OUTPUT/**/daily/ZZ/*/2025-01-01.nc",
                               recursive=True)):
         with xr.open_dataset(f) as ds:
-            out[f.split("/")[-2]] = ds[list(ds.data_vars)[0]].values.squeeze()
+            out[os.path.basename(os.path.dirname(f))] = ds[list(ds.data_vars)[0]].values.squeeze()
     return out
 
 
