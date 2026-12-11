@@ -160,9 +160,9 @@
 <li><p><a class="reference internal" href="#msnoise-cc-plot-interferogram" id="id4">msnoise cc plot interferogram</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-cc-plot-spectime" id="id5">msnoise cc plot spectime</a></p></li>
 <li><p><a class="reference internal" href="#msnoise-cc-preprocess" id="id6">msnoise cc preprocess</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-rotate" id="id7">msnoise cc rotate</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-stack" id="id8">msnoise cc stack</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-cc-stack-refstack" id="id9">msnoise cc stack-refstack</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-refstack" id="id7">msnoise cc refstack</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-rotate" id="id8">msnoise cc rotate</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-cc-stack" id="id9">msnoise cc stack</a></p></li>
 </ul>
 </nav>
 <section id="msnoise-cc-compute-cc">
@@ -337,8 +337,31 @@ Options:
 </pre></div>
 </div>
 </section>
+<section id="msnoise-cc-refstack">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise cc refstack</a><a class="headerlink" href="#msnoise-cc-refstack" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc refstack --help
+
+Usage: msnoise cc refstack [OPTIONS]
+
+  Compute REF stacks for all pending refstack configset jobs.
+
+  Reads ref_begin/ref_end from the refstack configset:
+
+  - Absolute date / 1970-01-01  -&gt; Mode A: writes a mean REF file to disk.
+
+  - Negative integer (e.g. -5)  -&gt; Mode B: no file written; rolling reference
+  computed on-the-fly inside the MWCS/stretching/WCT workers.
+
+  Documentation:
+  https://docs.msnoise.org/latest/workflow_ccf/006c_refstack.html
+
+Options:
+  --help  Show this message and exit.
+</pre></div>
+</div>
+</section>
 <section id="msnoise-cc-rotate">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise cc rotate</a><a class="headerlink" href="#msnoise-cc-rotate" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise cc rotate</a><a class="headerlink" href="#msnoise-cc-rotate" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc rotate --help
 
 Usage: msnoise cc rotate [OPTIONS]
@@ -364,39 +387,16 @@ Options:
 </div>
 </section>
 <section id="msnoise-cc-stack">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">msnoise cc stack</a><a class="headerlink" href="#msnoise-cc-stack" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise cc stack</a><a class="headerlink" href="#msnoise-cc-stack" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc stack --help
 
 Usage: msnoise cc stack [OPTIONS]
 
   Compute the moving stacks (stack_N jobs).
 
-  Reference stacks are computed by 'msnoise cc stack-refstack', which must run
-  AFTER this command (it reads the Done stack days). Documentation:
+  Reference stacks are computed by 'msnoise cc refstack', which must run AFTER
+  this command (it reads the Done stack days). Documentation:
   https://docs.msnoise.org/latest/workflow_ccf/006_stack.html
-
-Options:
-  --help  Show this message and exit.
-</pre></div>
-</div>
-</section>
-<section id="msnoise-cc-stack-refstack">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">msnoise cc stack-refstack</a><a class="headerlink" href="#msnoise-cc-stack-refstack" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise cc stack-refstack --help
-
-Usage: msnoise cc stack-refstack [OPTIONS]
-
-  Compute REF stacks for all pending refstack configset jobs.
-
-  Reads ref_begin/ref_end from the refstack configset:
-
-  - Absolute date / 1970-01-01  -&gt; Mode A: writes a mean REF file to disk.
-
-  - Negative integer (e.g. -5)  -&gt; Mode B: no file written; rolling reference
-  computed on-the-fly inside the MWCS/stretching/WCT workers.
-
-  Documentation:
-  https://docs.msnoise.org/latest/workflow_ccf/006c_stack_refstack.html
 
 Options:
   --help  Show this message and exit.
@@ -417,7 +417,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 19:39.
+      <span class="lastupdated">Last updated on 2026-12-11 20:51.
       </span></p>
   </div>
 

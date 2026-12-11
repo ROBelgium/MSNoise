@@ -32,7 +32,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Reference stack" href="006c_stack_refstack.html" />
+    <link rel="next" title="Reference stack" href="006c_refstack.html" />
     <link rel="prev" title="Plots of the CCFs" href="005b_plot_ccftime.html" /> 
 </head>
 
@@ -72,7 +72,7 @@
 <li class="toctree-l2"><a class="reference internal" href="005_compute_cc.html">Cross-correlation: daily CCFs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="005b_plot_ccftime.html">Plots of the CCFs</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Moving stacks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="006c_stack_refstack.html">Reference stack</a></li>
+<li class="toctree-l2"><a class="reference internal" href="006c_refstack.html">Reference stack</a></li>
 <li class="toctree-l2"><a class="reference internal" href="006d_rotate.html">Rotation to radial and transverse</a></li>
 <li class="toctree-l2"><a class="reference internal" href="006b_plot_distance.html">Plot: references against distance</a></li>
 </ul>
@@ -150,7 +150,7 @@
 <p>Averages the daily <a class="reference internal" href="../glossary.html#term-CCF"><span class="xref std std-term">CCFs</span></a> over moving windows: for each <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code> in
 <a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_stack</span></code></a>, e.g. <code class="docutils literal notranslate"><span class="pre">('7D',</span> <span class="pre">'1D')</span></code>, a 7-day stack every day.
 These stacks are what the dv/v steps compare with the reference (built by
-<a class="reference internal" href="006c_stack_refstack.html#module-msnoise.s04_stack_refstack" title="msnoise.s04_stack_refstack"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_stack_refstack</span></code></a>, a sibling step).</p>
+<a class="reference internal" href="006c_refstack.html#module-msnoise.s04_refstack" title="msnoise.s04_refstack"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s04_refstack</span></code></a>, a sibling step).</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>stack<span class="w">                     </span><span class="c1"># msnoise -t 4 cc stack: 4 workers</span>
@@ -480,14 +480,14 @@ sampling, with memory and computing time in proportion. The memory is
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="005b_plot_ccftime.html" class="btn btn-neutral float-left" title="Plots of the CCFs" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="006c_stack_refstack.html" class="btn btn-neutral float-right" title="Reference stack" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="006c_refstack.html" class="btn btn-neutral float-right" title="Reference stack" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 19:39.
+      <span class="lastupdated">Last updated on 2026-12-11 20:51.
       </span></p>
   </div>
 

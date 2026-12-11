@@ -279,8 +279,8 @@ frequency band.</p>
 <td><p>Upper frequency bound (Hz) for dv/v extraction. Empty (default): wct_dtt_freqmax. Multiple wavelet_dtt_dvv configsets with different freqmin/freqmax can be linked to the same wct_dtt step.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">dvv_freq_agg</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">median</span></code></p></td>
-<td><p>How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): the median is less sensitive to them.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">wmedian</span></code></p></td>
+<td><p>How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians.</p></td>
 </tr>
 </tbody>
 </table>
@@ -332,7 +332,7 @@ rolling reference the first 6 days have no measurement.</span><a class="headerli
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id6">
-<div class="graphviz"><object data="../_images/graphviz-1cd4e8974adb9a0a6b94a94a39ead1ab0b558b78.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-35f496528d2e22e87b9225de22515bfb7fd4ecc0.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s07_compute_dvv.main: next job To do (one per moving stack set); Claim the job; List the station pairs and components; Group by pair type (dvv_split_pair_type) and component (dvv_split_components); each moving stack, pair type, component group; msnoise.core.io.aggregate_dvv_pairs; Write the statistics and the per-pair series; Mark Done (Failed if a file could not be written)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -341,7 +341,8 @@ rolling reference the first 6 days have no measurement.</span><a class="headerli
 </figure>
 <p><strong>Per-pair values.</strong> MWCS: <code class="docutils literal notranslate"><span class="pre">-m</span></code> or <code class="docutils literal notranslate"><span class="pre">-m0</span></code> per pair type
 (<a class="reference internal" href="../config_reference.html#confval-mwcs_dtt_dvv.dvv_cc_value"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt_dvv.dvv_cc_value</span></code></a> …); stretching: <code class="docutils literal notranslate"><span class="pre">Delta</span> <span class="pre">−</span> <span class="pre">1</span></code>; wavelet:
-mean or median (<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code></a>) of the dv/v between
+weighted median (default), weighted mean, median or mean
+(<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code></a>) of the dv/v between
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmin</span></code></a> and
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freqmax</span></code></a> (empty by default: the band of the
 WCT dt/t step). Values with quality below
@@ -433,7 +434,7 @@ data there is anchored on its own series (warning). See
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 19:39.
+      <span class="lastupdated">Last updated on 2026-12-11 20:51.
       </span></p>
   </div>
 

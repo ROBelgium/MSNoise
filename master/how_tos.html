@@ -196,7 +196,7 @@ msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow
 msnoise<span class="w"> </span>cc<span class="w"> </span>preprocess
 msnoise<span class="w"> </span>cc<span class="w"> </span>compute-cc
 msnoise<span class="w"> </span>cc<span class="w"> </span>stack
-msnoise<span class="w"> </span>cc<span class="w"> </span>stack-refstack
+msnoise<span class="w"> </span>cc<span class="w"> </span>refstack
 msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute-mwcs
 msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>compute-mwcs-dtt
 msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>compute-mwcs-dtt-dvv
@@ -354,7 +354,7 @@ INSERT queries: you create the next jobs with one command instead.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code>: processes the CC jobs and creates the STACK and
 REF jobs</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code>: processes the STACK jobs</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack-refstack</span></code>: computes the references (after the stacks)
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">refstack</span></code>: computes the references (after the stacks)
 and creates the MWCS / stretching / wavelet jobs</p></li>
 <li><p>etc…</p></li>
 </ul>
@@ -371,7 +371,7 @@ creates the CC jobs</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">cc</span></code>: creates
 the STACK + REF jobs</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">stack</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">stack-refstack</span></code> (after the stacks), then
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">refstack</span></code> (after the stacks), then
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">refstack</span></code>: creates the MWCS / stretching /
 wavelet jobs</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-mwcs</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">mwcs</span></code>…</p></li>
@@ -844,7 +844,7 @@ No other config set is needed:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 19:39.
+      <span class="lastupdated">Last updated on 2026-12-11 20:51.
       </span></p>
   </div>
 

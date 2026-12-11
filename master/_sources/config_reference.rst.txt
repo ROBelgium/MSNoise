@@ -1505,9 +1505,9 @@ Configuration set category: ``wavelet_dtt_dvv``
 
 .. confval:: wavelet_dtt_dvv.dvv_freq_agg
 
-   str · default ``median`` · one of ``mean/median`` · essential
+   str · default ``wmedian`` · one of ``wmedian/wmean/median/mean`` · essential
 
-   How to collapse the frequency dimension to a scalar dv/v time series: median (default) or mean over the selected band. The per-frequency dv/v of noisy stacks has heavy tails (a few frequencies far off): the median is less sensitive to them.
+   How to collapse the frequency dimension to a scalar dv/v time series: wmedian (default) or wmean, weighted by 1/ERR², or median, mean. On the log grid half of 0.1-1 Hz is below 0.3 Hz, where the errors are large: unweighted, those frequencies dominate the band value. Heavy tails (a few frequencies far off) favour the medians.
 
 .. _param-wavelet_dtt_dvv-dvv_quality_min:
 

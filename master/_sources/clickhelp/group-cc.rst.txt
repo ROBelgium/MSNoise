@@ -187,6 +187,30 @@ msnoise cc preprocess
       --help                Show this message and exit.
 
 
+msnoise cc refstack
+-------------------
+.. code-block:: text
+
+    msnoise cc refstack --help
+
+    Usage: msnoise cc refstack [OPTIONS]
+    
+      Compute REF stacks for all pending refstack configset jobs.
+    
+      Reads ref_begin/ref_end from the refstack configset:
+    
+      - Absolute date / 1970-01-01  -> Mode A: writes a mean REF file to disk.
+    
+      - Negative integer (e.g. -5)  -> Mode B: no file written; rolling reference
+      computed on-the-fly inside the MWCS/stretching/WCT workers.
+    
+      Documentation:
+      https://docs.msnoise.org/latest/workflow_ccf/006c_refstack.html
+    
+    Options:
+      --help  Show this message and exit.
+
+
 msnoise cc rotate
 -----------------
 .. code-block:: text
@@ -224,33 +248,9 @@ msnoise cc stack
     
       Compute the moving stacks (stack_N jobs).
     
-      Reference stacks are computed by 'msnoise cc stack-refstack', which must run
-      AFTER this command (it reads the Done stack days). Documentation:
+      Reference stacks are computed by 'msnoise cc refstack', which must run AFTER
+      this command (it reads the Done stack days). Documentation:
       https://docs.msnoise.org/latest/workflow_ccf/006_stack.html
-    
-    Options:
-      --help  Show this message and exit.
-
-
-msnoise cc stack-refstack
--------------------------
-.. code-block:: text
-
-    msnoise cc stack-refstack --help
-
-    Usage: msnoise cc stack-refstack [OPTIONS]
-    
-      Compute REF stacks for all pending refstack configset jobs.
-    
-      Reads ref_begin/ref_end from the refstack configset:
-    
-      - Absolute date / 1970-01-01  -> Mode A: writes a mean REF file to disk.
-    
-      - Negative integer (e.g. -5)  -> Mode B: no file written; rolling reference
-      computed on-the-fly inside the MWCS/stretching/WCT workers.
-    
-      Documentation:
-      https://docs.msnoise.org/latest/workflow_ccf/006c_stack_refstack.html
     
     Options:
       --help  Show this message and exit.

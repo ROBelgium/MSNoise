@@ -137,7 +137,7 @@
           <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: cross-correlations</a></li>
       <li class="breadcrumb-item active">Reference stack</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/workflow_ccf/006c_stack_refstack.rst.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/workflow_ccf/006c_refstack.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -146,7 +146,7 @@
            <div itemprop="articleBody">
              
   <section id="reference-stack">
-<span id="step-refstack"></span><span id="module-msnoise.s04_stack_refstack"></span><h1>Reference stack<a class="headerlink" href="#reference-stack" title="Link to this heading"></a></h1>
+<span id="step-refstack"></span><span id="module-msnoise.s04_refstack"></span><h1>Reference stack<a class="headerlink" href="#reference-stack" title="Link to this heading"></a></h1>
 <p>Builds the <a class="reference internal" href="../glossary.html#term-REF"><span class="xref std std-term">reference</span></a> CCF each <a class="reference internal" href="../glossary.html#term-moving-stack"><span class="xref std std-term">moving stack</span></a> is compared with. Two kinds, set
 by <a class="reference internal" href="../config_reference.html#confval-refstack.ref_begin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code></a>:</p>
 <ul class="simple">
@@ -165,7 +165,7 @@ reconstructs dv/v (<a class="reference internal" href="../workflow_dvv/012_rolli
 <code class="docutils literal notranslate"><span class="pre">filter</span></code>); the dv/v jobs start once both are done for a pair.</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>stack-refstack<span class="w">            </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>refstack<span class="w">                  </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
 </pre></div>
 </div>
 </section>
@@ -290,8 +290,8 @@ waveform that dv/v is measured on.</span><a class="headerlink" href="#id3" title
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id4">
-<div class="graphviz"><object data="../_images/graphviz-b3f8735a6778ec5727daaec489519c8be8dff676.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">Flow chart of msnoise.s04_stack_refstack.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; rolling reference?; Nothing to write: mark Done, create the dv/v jobs; no new day inside ref_begin…ref_end (REF already written)?; Mark Done (REF unchanged); each component; Linear stack: running sum of the CCFs, 30 days at a time; Read the daily (or per-window) CCFs between ref_begin and ref_end; wienerfilt?; Wiener filter on the CCFs (lag × day); Stack them (stack_method: linear, pws, tfpws); Write the REF; no valid data for any component?; Mark the batch Failed; Mark Done, create the dv/v jobs</p></object></div>
+<div class="graphviz"><object data="../_images/graphviz-9155130c0100c149241f873d17b354713354afb0.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Flow chart of msnoise.s04_refstack.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; rolling reference?; Nothing to write: mark Done, create the dv/v jobs; no new day inside ref_begin…ref_end (REF already written)?; Mark Done (REF unchanged); each component; Linear stack: running sum of the CCFs, 30 days at a time; Read the daily (or per-window) CCFs between ref_begin and ref_end; wienerfilt?; Wiener filter on the CCFs (lag × day); Stack them (stack_method: linear, pws, tfpws); Write the REF; no valid data for any component?; Mark the batch Failed; Mark Done, create the dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
 (<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
@@ -385,7 +385,7 @@ aggregate step reconstructs dv/v.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 19:39.
+      <span class="lastupdated">Last updated on 2026-12-11 20:51.
       </span></p>
   </div>
 
