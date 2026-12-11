@@ -497,7 +497,7 @@ def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_netw
         s1_parts = station1.split('.')
         s2_parts = station2.split('.')
 
-        available_files = glob.glob(os.path.join(path, "*.%s.%s_*.%s.%s.nc" % (s1_parts[1],s1_parts[2], s2_parts[1], s1_parts[2])))
+        available_files = glob.glob(os.path.join(path, "*.%s.%s_*.%s.%s.nc" % (s1_parts[1], s1_parts[2], s2_parts[1], s2_parts[2])))
 
         if available_files:
             # Use the first available reference file
