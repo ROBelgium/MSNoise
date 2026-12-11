@@ -57,7 +57,7 @@ version):
     msnoise cc preprocess
     msnoise cc compute-cc
     msnoise cc stack
-    msnoise cc stack-refstack
+    msnoise cc refstack
     msnoise cc dtt compute-mwcs
     msnoise cc dtt compute-mwcs-dtt
     msnoise cc dtt dvv compute-mwcs-dtt-dvv
@@ -206,7 +206,7 @@ Commands and actions with ``hpc`` = N :
 * ``msnoise cc compute-cc``: processes the CC jobs and creates the STACK and
   REF jobs
 * ``msnoise cc stack``: processes the STACK jobs
-* ``msnoise cc stack-refstack``: computes the references (after the stacks)
+* ``msnoise cc refstack``: computes the references (after the stacks)
   and creates the MWCS / stretching / wavelet jobs
 * etc…
 
@@ -223,7 +223,7 @@ Commands and actions with ``hpc`` = Y :
 * ``msnoise cc compute-cc``, then ``msnoise new-jobs --after cc``: creates
   the STACK + REF jobs
 * ``msnoise cc stack``, then ``msnoise new-jobs --after stack``
-* ``msnoise cc stack-refstack`` (after the stacks), then
+* ``msnoise cc refstack`` (after the stacks), then
   ``msnoise new-jobs --after refstack``: creates the MWCS / stretching /
   wavelet jobs
 * ``msnoise cc dtt compute-mwcs``, then ``msnoise new-jobs --after mwcs``…

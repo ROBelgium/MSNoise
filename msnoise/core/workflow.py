@@ -143,7 +143,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
         "next_steps": ["mwcs", "stretching", "wavelet"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "ref", "display_name": "Reference Stacks", "level": 4,
-        "cli": ["cc", "stack-refstack"],
+        "cli": ["cc", "refstack"],
     },
     "mwcs": {
         "next_steps": ["mwcs_dtt"],
@@ -2735,7 +2735,7 @@ def read_fixed_ref(root, lineage, station1, station2, comp, taxis, params,
                         "rotate'; it needs the full Z/E/N tensor of the "
                         "pair); skipped." % (station1, station2, comp))
             return None
-        log.error("No reference stack %s: run 'msnoise cc stack-refstack' "
+        log.error("No reference stack %s: run 'msnoise cc refstack' "
                   "(after 'msnoise cc stack') before %s; these jobs are "
                   "marked Failed." % (fp, step_label))
         raise MissingReference(str(fp))

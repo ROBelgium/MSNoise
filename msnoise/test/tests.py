@@ -1396,7 +1396,7 @@ def test_400_run_manually(setup_environment):
     run("cc dtt dvv compute-mwcs-dtt-dvv")
 
     # The other workers: dispatch only (their jobs stay Done)
-    for args in ("cc stack", "cc stack-refstack", "cc dtt compute-stretching",
+    for args in ("cc stack", "cc refstack", "cc dtt compute-stretching",
                  "cc dtt dvv compute-stretching-dvv", "cc dtt compute-wct",
                  "cc dtt compute-wct-dtt", "cc dtt dvv compute-wavelet-dtt-dvv",
                  "qc compute-psd", "qc compute-psd-rms"):
