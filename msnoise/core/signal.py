@@ -1666,6 +1666,11 @@ def psd_df_rms(d, freqs, output="VEL"):
     """
     import xarray as xr_mod
     da = d.PSD.load()  # materialise — we need numpy ops
+    # PSDs in counts (psd_response counts/auto): no physical unit, so no
+    # integration to velocity or displacement; the RMS is in counts
+    counts = psd_unit(d) == "counts"
+    if counts:
+        output = "COUNTS"
     periods = da.coords["periods"].values.astype(float)
     times   = da.coords["times"].values
 
@@ -1687,7 +1692,7 @@ def psd_df_rms(d, freqs, output="VEL"):
         fq    = fq[order]
         w2f   = 2.0 * np.pi * fq
         amp   = 10.0 ** (da.values[:, ix][:, order] / 10.0)   # (times, n_freq)
-        if output == "ACC":
+        if output in ("ACC", "COUNTS"):
             vals = np.sqrt(np.trapezoid(amp, fq, axis=1))
         elif output == "VEL":
             vamp = amp / w2f ** 2
@@ -1708,7 +1713,16 @@ def psd_df_rms(d, freqs, output="VEL"):
     da_rms = xr_mod.DataArray(
         data, coords=[times, bands], dims=["times", "bands"], name="RMS"
     )
-    return da_rms.to_dataset()
+    out = da_rms.to_dataset()
+    out.attrs["rms_unit"] = "counts" if counts else {"ACC": "m/s^2", "VEL": "m/s", "DISP": "m"}.get(output, output)
+    return out
+
+
+def psd_unit(ds):
+    """Unit of a PSD Dataset of the psd step: ``"acceleration"`` (response
+    removed, dB re 1 (m/s²)²/Hz) or ``"counts"`` (dB re 1 count²/Hz).
+    Files written before ``psd_response`` existed are acceleration."""
+    return str(getattr(ds, "attrs", {}).get("psd_unit", "acceleration"))
 
 
 

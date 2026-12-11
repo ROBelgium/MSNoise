@@ -62,6 +62,7 @@ MSNoise on real records, from the data to a result.
 
    nb_case_three_components
    nb_clustering_ridgecrest
+   nb_hvsr_psd
 
 Results and reproducible papers
 -------------------------------
