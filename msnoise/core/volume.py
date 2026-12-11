@@ -249,19 +249,6 @@ def disk_status(path):
             "network": fstype.lower() in _NETWORK_FS or fstype.lower().startswith("nfs")}
 
 
-def used_bytes(path, limit=200000):
-    """Bytes of the files under *path* (stops after *limit* files: ``None``)."""
-    tot, n = 0, 0
-    for root, _, files in os.walk(path):
-        for f in files:
-            with contextlib.suppress(OSError):
-                tot += os.path.getsize(os.path.join(root, f))
-            n += 1
-            if n > limit:
-                return None
-    return tot
-
-
 def human(n):
     """``1.2 GB``-style size."""
     if n is None:

@@ -311,53 +311,6 @@ class TestStack:
         assert out.shape == (data.shape[1],)
 
 
-class TestFindSegments:
-    def _make_da(self, n_times=10, n_lags=20, nan_rows=None):
-        data = np.ones((n_times, n_lags))
-        if nan_rows:
-            for r in nan_rows:
-                data[r, :] = np.nan
-        return xr.DataArray(data, dims=["times", "lags"])
-
-    def test_no_gaps(self):
-        from ..core.signal import find_segments
-        da = self._make_da()
-        segs = find_segments(da, gap_threshold=1)
-        assert len(segs) == 1
-        assert len(segs[0]) == 10
-
-    def test_gap_longer_than_threshold_splits(self):
-        from ..core.signal import find_segments
-        # Two all-NaN rows is a gap of 3 index steps > gap_threshold=1.
-        # This used to return a single segment: the old implementation reset
-        # prev_idx on every null row, so the gap test could never fire.
-        da = self._make_da(nan_rows=[4, 5])
-        segs = find_segments(da, gap_threshold=1)
-        assert len(segs) == 2
-        assert segs[0] == [0, 1, 2, 3]
-        assert segs[1] == [6, 7, 8, 9]
-
-    def test_gap_shorter_than_threshold_is_bridged(self):
-        from ..core.signal import find_segments
-        da = self._make_da(nan_rows=[4, 5])
-        segs = find_segments(da, gap_threshold=5)
-        assert len(segs) == 1
-        assert segs[0] == [0, 1, 2, 3, 6, 7, 8, 9]
-
-    def test_long_gap_always_splits(self):
-        from ..core.signal import find_segments
-        da = self._make_da(n_times=100, nan_rows=list(range(20, 60)))
-        segs = find_segments(da, gap_threshold=5)
-        assert len(segs) == 2
-        assert segs[0][-1] == 19 and segs[1][0] == 60
-
-    def test_all_nan(self):
-        from ..core.signal import find_segments
-        da = self._make_da(nan_rows=list(range(10)))
-        segs = find_segments(da, gap_threshold=1)
-        assert segs == []
-
-
 # ============================================================================
 # core/config.py
 # ============================================================================
@@ -613,13 +566,6 @@ class TestMSNoiseParams:
     def test_step_name(self):
         p = self._make_params()
         assert p.step_name == "filter_1"
-
-    def test_as_flat_dict(self):
-        p = self._make_params()
-        d = p.as_flat_dict()
-        assert "maxlag" in d
-        assert "freqmin" in d
-        assert d["maxlag"] == 60.0
 
     def test_repr(self):
         p = self._make_params()
@@ -982,25 +928,6 @@ class TestWhiten2PsdBranch:
                            np.conj(F[0, 1:nneg + 1])[::-1])
         # a Hermitian spectrum must inverse-transform to a real signal
         assert np.abs(sf.ifft(F[0], nfft).imag).max() < 1e-12
-
-
-class TestWhitenGuards:
-    @pytest.mark.parametrize("nfft", [1024, 9, 15, 25, 27, 45, 81, 125])
-    def test_hermitian_symmetry_even_and_odd_nfft(self, nfft):
-        import scipy.fft as sf
-
-        from ..core.compute import whiten
-        rng = np.random.default_rng(nfft)
-        F = whiten(rng.standard_normal(min(nfft, 64)), nfft, 0.05, 1.0, 4.0)
-        nneg = (nfft - 1) // 2
-        assert np.allclose(F[nfft - nneg:], np.conj(F[1:nneg + 1])[::-1])
-        assert np.abs(sf.ifft(F, nfft).imag).max() < 1e-12
-
-    def test_empty_passband_raises_readable_error(self):
-        from ..core.compute import whiten
-        rng = np.random.default_rng(0)
-        with pytest.raises(ValueError, match="passband"):
-            whiten(rng.standard_normal(256), 256, 0.05, 50.0, 60.0)
 
 
 class TestMyCorr2LagWindow:

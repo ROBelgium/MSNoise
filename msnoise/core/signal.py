@@ -4,7 +4,6 @@ __all__ = [
     "check_and_phase_shift",
     "compute_wct_dtt",
     "wct_independent_frequencies",
-    "find_segments",
     "find_segments_times",
     "getCoherence",
     "getGaps",
@@ -1839,39 +1838,6 @@ def stack(data, stack_method="linear", pws_timegate=10.0, pws_power=2,
 
 # Wiener filter helpers (moved from msnoise/wiener.py)
 
-def find_segments(data, gap_threshold):
-    """Identify continuous non-NaN segments in an xarray DataArray.
-
-    :param data: 2-D xarray DataArray (times × lags).
-    :param gap_threshold: Maximum index gap before treating as a new segment.
-        A run of ``>= gap_threshold`` consecutive all-NaN rows starts a new
-        segment; shorter runs are bridged.
-    :returns: List of lists of row indices forming each continuous segment.
-    """
-    current_segment = []
-    continuous_segments = []
-    prev_idx = None
-
-    for i in range(data.shape[0]):
-        if not data[i, :].isnull().all():
-            # NOTE: an ``else: prev_idx = None`` branch used to reset the
-            # tracker on every all-NaN row.  Because ``i`` is a contiguous
-            # range, ``i - prev_idx`` was then always 1 on the next valid row
-            # and the gap test could never fire — find_segments always
-            # returned a single segment and wiener_filt smeared straight
-            # across data gaps, which is exactly what it exists to prevent.
-            if prev_idx is not None and (i - prev_idx > gap_threshold):
-                continuous_segments.append(current_segment)
-                current_segment = []
-            current_segment.append(i)
-            prev_idx = i
-
-    if current_segment:
-        continuous_segments.append(current_segment)
-
-    return continuous_segments
-
-
 def odd_window(n):
     """Nearest odd window length >= 1 (an even box is not centred)."""
     n = max(1, int(round(n)))
@@ -1881,7 +1847,7 @@ def odd_window(n):
 def find_segments_times(times, row_spacing, gap_threshold):
     """Split row indices into continuous segments based on actual timestamps.
 
-    Unlike :func:`find_segments` (index-based), this uses the real time axis:
+    Splits on the real time axis:
     a missing span of at least *gap_threshold* between two data rows starts a
     new segment; shorter spans are bridged.
 

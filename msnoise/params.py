@@ -120,17 +120,6 @@ class MSNoiseParams:
     # Inspection / serialisation helpers
     # ------------------------------------------------------------------
 
-    def as_flat_dict(self) -> dict:
-        """Return a flat merged dict (innermost layer wins on collision).
-
-        Use only for legacy compatibility or debugging.  Prefer explicit
-        ``params.<category>.<key>`` access in all production code.
-        """
-        merged = {}
-        for layer in object.__getattribute__(self, "_layers").values():
-            merged.update(dict(layer))
-        return merged
-
     def to_yaml_string(self) -> str:
         """Serialise the full lineage config chain to a YAML string."""
         import yaml

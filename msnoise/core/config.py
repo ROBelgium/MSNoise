@@ -9,7 +9,6 @@ __all__ = [
     "get_config",
     "get_config_categories_definition",
     "get_config_set_details",
-    "get_config_sets_organized",
     "get_merged_params_for_lineage",
     "get_params",
     "lineage_to_plot_tag",
@@ -1028,65 +1027,6 @@ def get_config_categories_definition():
         for d in get_category_display_info()
     ]
 
-
-
-def get_config_sets_organized(session):
-    """Get configuration sets organized by category in the standard order."""
-    from sqlalchemy import func
-    from .. import msnoise_table_def as schema
-
-    # Get category definitions
-    category_order = get_config_categories_definition()
-
-    # Get all config sets grouped by category and set_number
-    all_sets = session.query(
-        schema.Config.category,
-        schema.Config.set_number,
-        func.count(schema.Config.ref).label('param_count')
-    ).group_by(
-        schema.Config.category,
-        schema.Config.set_number
-    ).all()
-
-    # Group sets by category
-    sets_by_category = {}
-    for category, set_number, param_count in all_sets:
-        if set_number is None:
-            continue
-        if category not in sets_by_category:
-            sets_by_category[category] = []
-        sets_by_category[category].append({
-            'category': category,
-            'set_number': set_number,
-            'param_count': param_count
-        })
-
-    # Sort sets within each category by set_number
-    for category in sets_by_category:
-        sets_by_category[category].sort(key=lambda x: x['set_number'])
-
-    # Create ordered list of categories with their sets
-    ordered_categories = []
-    for category_key, display_name, level in category_order:
-        if category_key in sets_by_category:
-            ordered_categories.append({
-                'category': category_key,
-                'display_name': display_name,
-                'level': level,
-                'sets': sets_by_category[category_key]
-            })
-
-    # Add any additional categories not in the predefined order
-    for category in sets_by_category:
-        if category not in [cat[0] for cat in category_order]:
-            ordered_categories.append({
-                'category': category,
-                'display_name': category.title(),
-                'level': 0,
-                'sets': sets_by_category[category]
-            })
-
-    return ordered_categories
 
 
 # Parameters
