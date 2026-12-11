@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77", "wheel", "setuptools_scm[toml]>=7"]
+requires = ["setuptools>=77", "wheel", "setuptools_scm[toml]>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -88,7 +88,7 @@ include = ["msnoise", "msnoise.*"]
 
 [tool.setuptools_scm]
 fallback_version = "0.0.0"
-write_to = "msnoise/_version.py"
+version_file = "msnoise/_version.py"
 # Lint rules (CI job "lint", warnings only): no blind or silent except, no
 # commented-out code, no prints in library code, short docstrings, complexity
 # caps. Docstring length: tools/check_doc_length.py.

@@ -4,7 +4,7 @@ name: Build Documentation
 # "build_doc" (slow, and rarely looked at otherwise); publishes them to the gh-pages
 # branch (GitHub Pages, custom domain in DOCS_DOMAIN):
 #   push to master        → /master/
-#   published release     → /<tag>/ and, for stable tags vN.N.N, /latest/
+#   published release     → /<tag>/ and, for stable tags N.N.N (no "v"), /latest/
 #   PR from a repo branch → /pr-<n>/ + a comment with the link
 #                           (removed when the PR closes: docs_pr_cleanup.yml)
 #   PR from a fork        → artifact only (no write token)
@@ -140,7 +140,7 @@ jobs:
             push)         echo "dir=master" >> "$GITHUB_OUTPUT" ;;
             release)      tag="${{ github.event.release.tag_name }}"
                           echo "dir=$tag" >> "$GITHUB_OUTPUT"
-                          if [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                          if [[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
                             echo "latest=true" >> "$GITHUB_OUTPUT"; fi ;;
             pull_request) echo "dir=pr-${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT" ;;
           esac
