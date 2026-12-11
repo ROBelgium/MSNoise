@@ -86,7 +86,8 @@ How it works
 
 **Per-pair values.** MWCS: ``-m`` or ``-m0`` per pair type
 (:confval:`mwcs_dtt_dvv.dvv_cc_value` …); stretching: ``Delta − 1``; wavelet:
-mean or median (:confval:`wavelet_dtt_dvv.dvv_freq_agg`) of the dv/v between
+weighted median (default), weighted mean, median or mean
+(:confval:`wavelet_dtt_dvv.dvv_freq_agg`) of the dv/v between
 :confval:`wavelet_dtt_dvv.dvv_freqmin` and
 :confval:`wavelet_dtt_dvv.dvv_freqmax` (empty by default: the band of the
 WCT dt/t step). Values with quality below

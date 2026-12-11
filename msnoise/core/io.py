@@ -1311,12 +1311,23 @@ def _wct_ns(params):
     return 0.6
 
 
+def _weighted_median(d, w):
+    """Weighted median of each row of *d* (weights *w*, 0 = unused); NaN if none."""
+    o = np.argsort(np.where(w > 0, d, np.inf), axis=1)
+    ds_ = np.take_along_axis(d, o, axis=1)
+    c = np.cumsum(np.take_along_axis(w, o, axis=1), axis=1)
+    half = c[:, -1:] / 2.0
+    k = np.minimum((c < half).sum(axis=1), d.shape[1] - 1)
+    out = ds_[np.arange(d.shape[0]), k]
+    return np.where(c[:, -1] > 0, out, np.nan)
+
+
 def _freq_average_wct(ds, freqmin: float, freqmax: float,
                        quality_min: float, freq_agg: str = "mean", ns: float = 0.0):
     """Collapse WCT dt/t ``(times, frequency)`` to time series.
 
-    Band ``[freqmin, freqmax]``, ``COH < quality_min`` masked, *freq_agg* (mean
-    or median) over frequency. The error is divided by the square root of the
+    Band ``[freqmin, freqmax]``, ``COH < quality_min`` masked, *freq_agg* over
+    frequency: ``wmedian`` / ``wmean`` (1/ERR² weights), ``median``, ``mean``. The error is divided by the square root of the
     number of independent frequencies
     (:func:`~msnoise.core.signal.wct_independent_frequencies`, *ns*).
 
@@ -1348,7 +1359,26 @@ def _freq_average_wct(ds, freqmin: float, freqmax: float,
     err_sel = err_sel.where(~bad)
 
     # Collapse frequency axis
-    if freq_agg == "median":
+    if freq_agg in ("wmedian", "wmean"):
+        # 1/ERR² weights: on a log grid the low frequencies (few cycles in
+        # the window, large errors) are half of 0.1-1 Hz; unweighted they
+        # dominate the band value
+        d = dtt_sel.transpose("times", "frequency").values
+        w = 1.0 / err_sel.transpose("times", "frequency").values ** 2
+        w = np.where(np.isfinite(d) & np.isfinite(w), w, 0.0)
+        sw = w.sum(axis=1)
+        if freq_agg == "wmean":
+            dv = np.divide((np.nan_to_num(d) * w).sum(axis=1), sw,
+                           out=np.full(sw.shape, np.nan), where=sw > 0)
+        else:
+            dv = _weighted_median(d, w)
+        # 1/sqrt(sum w) for independent values; the frequencies are
+        # correlated: times sqrt(n measured / n independent), below
+        err = np.divide(1.0, np.sqrt(sw), out=np.full(sw.shape, np.nan),
+                        where=sw > 0) * np.sqrt(np.maximum((w > 0).sum(axis=1), 1))
+        dims = {"dims": "times", "coords": {"times": dtt_sel["times"]}}
+        dv_da, err_da = xr.DataArray(dv, **dims), xr.DataArray(err, **dims)
+    elif freq_agg == "median":
         dv_da  = dtt_sel.median(dim="frequency")
         err_da = err_sel.median(dim="frequency")
     else:
@@ -1366,7 +1396,7 @@ def _freq_average_wct(ds, freqmin: float, freqmax: float,
                                         np.where(ok.any(1), f_hi, 1.0), ns)
     # Never more independent values than frequencies actually measured.
     n_ind = np.minimum(n_ind, np.maximum(ok.sum(axis=1), 1))
-    if freq_agg == "median":
+    if freq_agg in ("median", "wmedian"):
         # Standard error of a median is sqrt(pi/2) that of a mean.
         n_ind = n_ind / (np.pi / 2)
     err_da = err_da / np.sqrt(xr.DataArray(n_ind, dims="times",

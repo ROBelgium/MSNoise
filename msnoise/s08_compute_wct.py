@@ -173,12 +173,15 @@ of 0.25 or 0.6 octave; 8 per octave is 4–7× faster and 4–6× smaller than t
 100-point linear grid of earlier versions (whose lower scatter at high SNR
 came from weighting the high frequencies, not from more information).
 
-The band dv/v (aggregate step) is the median (default) or mean over the grid
-(:confval:`wavelet_dtt_dvv.dvv_freq_agg`): on a log grid, every octave counts
-the same. The per-frequency dv/v of noisy stacks has heavy tails (a few
-frequencies far off), so the median is the default: on real 1-day stacks
-with a known dv/v added (:ref:`test data <test_data>`), the error of the
-median was a third of that of the mean.
+The band dv/v (aggregate step) is the weighted median (default), weighted
+mean, median or mean over the grid (:confval:`wavelet_dtt_dvv.dvv_freq_agg`),
+weights 1/ERR². On a log grid every octave has the same number of
+frequencies: half of 0.1–1 Hz is below 0.3 Hz, where the window holds few
+cycles and the errors are large. Unweighted, those frequencies dominate:
+on 1-day stacks (De Plaen et al. 2016 data, 0.3 % injected) the scatter of
+the 0.1–1 Hz dv/v is 0.163 % with the median, 0.126 % with the weighted
+median (0.5–1 Hz: 0.131 and 0.128 %). The medians resist heavy tails (a few
+frequencies far off).
 
 **Phase wrap.** The delay is unambiguous while :math:`|\delta t| =
 |dv/v|\, t < 1/(2f)`: at high frequency and late lag a moderate dv/v wraps

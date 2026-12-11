@@ -51,3 +51,29 @@ def test_wct_median_error_larger_than_mean():
     _, e_med = _freq_average_wct(ds, 1.0, 2.0, 0.0, "median", ns=0.0)
     np.testing.assert_allclose(e_med.values / e_mean.values,
                                np.sqrt(np.pi / 2), rtol=1e-6)
+
+
+def test_freq_agg_weighted():
+    """wmedian / wmean: 1/ERR² weights; a noisy frequency barely moves them."""
+    import pandas as pd
+    import xarray as xr
+    f = np.array([1.0, 0.8, 0.6, 0.4, 0.2])
+    d = np.tile([0.01, 0.01, 0.01, 0.05, -0.08], (3, 1))
+    e = np.tile([0.001, 0.001, 0.001, 0.05, 0.05], (3, 1))
+    ds = xr.Dataset({"DTT": (("times", "frequency"), d), "ERR": (("times", "frequency"), e),
+                     "COH": (("times", "frequency"), np.ones_like(d))},
+                    coords={"times": pd.date_range("2020", periods=3), "frequency": f})
+    for agg in ("wmedian", "wmean"):
+        dv, err = _freq_average_wct(ds, 0.1, 1.0, 0.0, agg, ns=0.0)
+        assert np.allclose(dv.values, -0.01, atol=2e-4), agg
+        assert np.all(np.isfinite(err.values)) and np.all(err.values > 0)
+    dv, _ = _freq_average_wct(ds, 0.1, 1.0, 0.0, "mean", ns=0.0)
+    assert not np.allclose(dv.values, -0.01, atol=2e-3)
+
+
+def test_weighted_median():
+    from msnoise.core.io import _weighted_median
+    d = np.array([[1.0, 2.0, 3.0, np.nan], [5.0, 1.0, 9.0, 2.0]])
+    w = np.array([[1.0, 1.0, 5.0, 0.0], [0.0, 0.0, 0.0, 0.0]])
+    out = _weighted_median(d, w)
+    assert out[0] == 3.0 and np.isnan(out[1])
