@@ -46,12 +46,7 @@ dependencies = [
     "click",
     "pymysql",
     "flask",
-    "flask-admin>=2",
-    "flask-sqlalchemy",   # flask-admin 2.x contrib.sqla imports T_SESSION from flask_sqlalchemy
-    "flask_babel",
-    "flask-wtf",
     "folium",
-    "wtforms",
     "jinja2",
     "xarray",
     "pooch",
@@ -120,7 +115,6 @@ convention = "pep257"
 "msnoise/results.py" = ["T201"]
 # a page, a preview or a plot decoration must never break on a bad value
 "msnoise/web/*" = ["BLE001"]
-"msnoise/msnoise_admin.py" = ["BLE001"]
 "msnoise/test/*" = ["BLE001", "S110", "T201", "D"]
 "tests/*" = ["D", "T201"]
 "**/__init__.py" = ["F401"]

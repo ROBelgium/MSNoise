@@ -922,5 +922,5 @@ def tojson_fig(fig):
 
 
 def register(app):
-    """Attach the web interface to *app* (the msnoise admin Flask app)."""
+    """Attach the web interface to *app* (:mod:`msnoise.msnoise_admin`)."""
     app.register_blueprint(bp)

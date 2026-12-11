@@ -17,7 +17,7 @@
       {% for s in sources %}
       <div class="mb-2"><b>{{ s.name }}</b> <span class="muted small">{{ s.data_structure }}</span><br><code>{{ s.uri or '(no location)' }}</code></div>
       {% else %}<p class="muted">No data source. Add one with <code>msnoise datasource set local --uri /path/to/SDS --structure SDS</code>.</p>{% endfor %}
-      <a class="small" href="/admin/data_sources/">Edit data sources</a>
+      <span class="small muted">Edit: <code>msnoise datasource set NAME key=value</code></span>
     </div>
     <div class="panel">
       <h2>Station list</h2>
@@ -26,7 +26,7 @@
         <td class="small">{{ '%.4f'|format(st.X) if st.X is not none }} / {{ '%.4f'|format(st.Y) if st.Y is not none }}</td>
         <td>{{ 'yes' if st.used else 'no' }}</td></tr>{% endfor %}
       </tbody></table>
-      <a class="small" href="/admin/station/">Edit stations</a>
+      <span class="small muted">Edit: <code>msnoise station set PATTERN key=value</code></span>
     </div>
   </div>
 </div>

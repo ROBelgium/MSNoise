@@ -6,10 +6,8 @@ import pytest
 @pytest.fixture
 def client(project):  # noqa: F811
     import msnoise.msnoise_admin as adm
-    from msnoise.core.db import connect
-    adm.db_session = connect()
     app = adm.get_app()
-    app.config.update(TESTING=True, WTF_CSRF_ENABLED=False)
+    app.config.update(TESTING=True, CSRF_ENABLED=False)
     return app.test_client()
 
 

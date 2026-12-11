@@ -1405,40 +1405,12 @@ def test_400_run_manually(setup_environment):
 
 @pytest.mark.order(100000)
 def test_100000_msnoise_admin():
+    """The web interface serves its pages on the test project."""
     from ..msnoise_admin import get_app
-    """
-    GIVEN a Flask application configured for testing
-    WHEN the '/' page is requested (GET)
-    THEN check that the response is valid
-    """
-    # Set the Testing configuration prior to creating the Flask application
-    os.environ['CONFIG_TYPE'] = 'config.TestingConfig'
-    flask_app = get_app()
-
-    # Create a test client using the Flask application configured for testing
-    with flask_app.test_client() as test_client:
-        response = test_client.get('admin/')
-        assert response.status_code == 200, "Error following route admin/"
-        assert b"MSNoise Admin" in response.data
-        for route in ["admin/config/","admin/station/",
-                      "admin/dataavailability/", "admin/job/"]:
-            response = test_client.get(route)
-            assert response.status_code == 200, f"Error following route {route}"
-
-        route = "admin/station/new/?url=/admin/station/"
-        response = test_client.get(route)
-        assert response.status_code == 200, f"Error following route {route}"
-        #
-        for route in ["admin/station/edit/?id=1&",
-                      "admin/dataavailability/edit/?id=3"]:
-            response = test_client.get(route, follow_redirects=True)
-            assert response.status_code == 200, f"Error following route {route}"
-
-        # ModelView list pages
-        for route in ["admin/data_sources/", "admin/workflowstep/",
-                      "admin/workflowlink/"]:
-            response = test_client.get(route)
-            assert response.status_code == 200, f"Error following route {route}"
+    with get_app().test_client() as c:
+        for route in ["/", "/parameters", "/workflow", "/jobs", "/data", "/results"]:
+            r = c.get(route)
+            assert r.status_code == 200, f"Error following route {route}"
 
 
 
@@ -1742,35 +1714,22 @@ def test_120020_msnoise_result_get_ccf_xarray():
 
 @pytest.mark.order(100001)
 def test_100001_msnoise_admin_posts():
-    """Admin POST paths: CSRF, shared validation."""
+    """POSTs need the session CSRF token; an invalid value saves nothing."""
     import re
     from ..msnoise_admin import get_app
-    from ..core.db import connect
-    from ..msnoise_table_def import Config
+    from ..core.config import get_config
     app = get_app()
     db = connect()
-
-    def token(client, url):
-        html = client.get(url).get_data(as_text=True)
-        m = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', html) or \
-            re.search(r'id="csrf_token"[^>]*value="([^"]+)"', html)
-        assert m, f"no CSRF token in {url}"
-        return m.group(1)
-
     with app.test_client() as c:
-        # POST without CSRF token is refused
-        r = c.post("admin/station/new/?url=/admin/station/", data={"net": "XX"})
+        r = c.post("/step/cc_1/save", data={"cc_normalisation": "POW"})
         assert r.status_code == 400
-
-        # invalid value is rejected and nothing is written (atomic)
-        row = db.query(Config).filter(Config.category == "cc", Config.set_number == 1,
-                                      Config.name == "cc_normalisation").first()
-        before = row.value
-        url = "admin/config/edit/?id=%d" % row.ref
-        r = c.post(url, data={"csrf_token": token(c, url), "value": "BOGUS"})
+        html = c.get("/step/cc_1").get_data(as_text=True)
+        tok = re.search(r'name="csrf_token" value="([^"]+)"', html).group(1)
+        before = get_config(db, "cc_normalisation", category="cc", set_number=1)
+        r = c.post("/step/cc_1/save", data={"csrf_token": tok, "cc_normalisation": "BOGUS"})
+        assert r.status_code == 400
         db.expire_all()
-        assert db.get(Config, row.ref).value == before
-
+        assert get_config(db, "cc_normalisation", category="cc", set_number=1) == before
     db.close()
 
 

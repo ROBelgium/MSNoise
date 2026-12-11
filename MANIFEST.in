@@ -1,6 +1,5 @@
 recursive-include msnoise/test *.*
 
-recursive-include msnoise/templates *
 recursive-include msnoise/static *
 recursive-include msnoise/web/templates *
 recursive-include msnoise/web/static *

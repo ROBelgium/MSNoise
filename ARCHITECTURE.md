@@ -109,7 +109,7 @@ msnoise/
   config/                # one config_<category>.csv per workflow category
   plots/                 # one module per plot command
   scripts/msnoise.py     # Click CLI; entry point msnoise = scripts.msnoise:run
-  msnoise_admin.py, web/ # web interface (msnoise admin): Flask views, live checks, previews
+  msnoise_admin.py, web/ # web interface (msnoise admin): Flask app, views, live checks, previews
   test/                  # smoke + integration tests (pytest-order)
   unused/                # dead code kept for reference (not imported)
 tests/                   # unit / regression tests (pytest)
