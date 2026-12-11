@@ -113,6 +113,9 @@ def _compression_opts(portable=False):
     return {}
 
 
+_NO_BITROUND = {"STR"}
+
+
 def _f32_encoding(ds, portable=False):
     """NetCDF encoding of *ds*.
 
@@ -129,7 +132,9 @@ def _f32_encoding(ds, portable=False):
         if da.dtype.kind == "f":
             if var in ds.data_vars:
                 enc[var] = dict(opts, dtype="float32")
-                if br and opts:
+                # STR holds Delta = 1 + dv/v: rounding bits of a number near 1
+                # rounds dv/v (12 bits: steps of 0.012 %), so it stays exact
+                if br and opts and var not in _NO_BITROUND:
                     enc[var].update(quantize_mode="BitRound", significant_digits=br)
             elif da.ndim:          # lag axis, frequencies: keep the dtype
                 enc[var] = dict(opts)

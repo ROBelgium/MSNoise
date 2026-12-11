@@ -48,3 +48,23 @@ def test_zlib_none_bitround_and_portable(tmp_path):
     enc = io._f32_encoding(ds, portable=True)
     assert enc["CCF"]["zlib"] and "quantize_mode" not in enc["CCF"]
     io.configure_compression("zstd", 0)
+
+
+def test_bitround_spares_stretching(tmp_path):
+    """STR (Delta = 1 + dv/v) is not bit-rounded: 12 bits would round dv/v
+    to 0.012 % steps."""
+    import pandas as pd
+    t = pd.date_range("2020", periods=50)
+    delta = 1 + np.linspace(-1e-3, 1e-3, 50)
+    ds = xr.Dataset({"STR": (("times", "keys"), np.c_[delta, np.full(50, 0.9), np.full(50, 1e-4)])},
+                    coords={"times": t, "keys": ["Delta", "Coeff", "Error"]})
+    io.configure_compression("zstd", 12)
+    try:
+        assert "quantize_mode" not in io._f32_encoding(ds)["STR"]
+        fn = str(tmp_path / "s.nc")
+        io._xr_save_and_close(ds, fn)
+        back = xr.load_dataset(fn).STR.sel(keys="Delta").values
+        assert np.unique(back).size == 50
+        assert np.max(np.abs(back - delta.astype(np.float32))) == 0
+    finally:
+        io.configure_compression("zstd", 0)
