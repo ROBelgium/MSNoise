@@ -554,7 +554,7 @@ msnoise cc compute-cc --chunk-size 50   # claim 50 pairs/day (large networks, â‰
 msnoise -t 8 cc compute-cc --chunk-size 50  # 8 parallel workers Ã— 50 pairs each
 msnoise qc compute-psd --chunk-size 20  # claim 20 stations/day for PSD
 msnoise cc stack                         # moving stack
-msnoise cc stack-refstack                # reference stack
+msnoise cc refstack                # reference stack
 msnoise cc dtt compute-mwcs             # MWCS
 msnoise cc dtt compute-mwcs-dtt         # MWCS DTT
 msnoise cc dtt dvv compute-mwcs-dtt-dvv # MWCS DVV aggregate

@@ -109,7 +109,7 @@ Each step runs until it has no job left. A step marked ⚠ finished with
 Failed jobs: the worker log says why; fix the cause, then
 ``msnoise reset <step>`` and run again. Step by step equivalents:
 ``msnoise cc preprocess``, ``msnoise cc compute-cc``, ``msnoise cc stack``,
-``msnoise cc stack-refstack``, ``msnoise cc dtt compute-mwcs``, …
+``msnoise cc refstack``, ``msnoise cc dtt compute-mwcs``, …
 
 8. Where the outputs are
 ------------------------

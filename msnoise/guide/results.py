@@ -80,7 +80,7 @@ Available get_* methods
      - Moving-stacked CCFs written by ``stack``
    * - ``get_ref``
      - ``refstack``
-     - Reference stacks written by ``stack-refstack``
+     - Reference stacks written by ``refstack``
    * - ``get_mwcs``
      - ``mwcs``
      - MWCS results written by ``compute-mwcs``

@@ -37,7 +37,7 @@ What changed, in five points
 3. **Preprocessing is its own step** (``msnoise cc preprocess``), before
    the cross-correlation.
 4. **Reference stacks are a separate step, run after the moving stacks**:
-   ``msnoise cc stack`` then ``msnoise cc stack-refstack`` (the REF is built
+   ``msnoise cc stack`` then ``msnoise cc refstack`` (the REF is built
    from the Done stack days).
 5. **One command runs everything in order**: ``msnoise utils run-workflow``
    (``--dry-run`` to preview, ``--from``/``--until`` to run a part).
@@ -86,7 +86,7 @@ Command map
      - ``msnoise cc stack``
      -
    * - ``msnoise stack -r``
-     - ``msnoise cc stack-refstack``
+     - ``msnoise cc refstack``
      - after ``cc stack``
    * - ``msnoise compute_mwcs``
      - ``msnoise cc dtt compute-mwcs``

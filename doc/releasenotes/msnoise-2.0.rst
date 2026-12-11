@@ -310,7 +310,7 @@ Workflow
 - Preprocessing is its own step (``msnoise cc preprocess``), before the
   cross-correlation.
 - The reference stack is a separate step, run **after** the moving stacks
-  (``msnoise cc stack``, then ``msnoise cc stack-refstack``).
+  (``msnoise cc stack``, then ``msnoise cc refstack``).
 - ``msnoise utils run-workflow`` runs every step in order. It is the
   recommended way to process a project (:ref:`run_workflow`).
 - Changing which pairs exist (autocorrelations, new components) needs the

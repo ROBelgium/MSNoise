@@ -157,7 +157,7 @@ def test_run_workflow_plan_and_errors(proj):
     run("config", "set", "cc.components_to_compute", "ZZ,ZE,ZN,EZ,EE,EN,NZ,NE,NN")
     run("config", "set", "cc.rotation_components", "RR,TT")
     out = run("utils", "run-workflow", "--dry-run", "--no-check").output
-    i_rot, i_ref, i_mwcs = (out.index("cc rotate"), out.index("stack-refstack"),
+    i_rot, i_ref, i_mwcs = (out.index("cc rotate"), out.index("cc refstack"),
                             out.index("compute-mwcs"))
     assert i_ref < i_rot < i_mwcs
 

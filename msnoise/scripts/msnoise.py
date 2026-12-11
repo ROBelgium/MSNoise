@@ -2384,7 +2384,7 @@ def cc_compute_cc(ctx, chunk_size):
 def cc_stack(ctx):
     """Compute the moving stacks (stack_N jobs).
 
-    Reference stacks are computed by 'msnoise cc stack-refstack', which
+    Reference stacks are computed by 'msnoise cc refstack', which
     must run AFTER this command (it reads the Done stack days).
     Documentation: https://docs.msnoise.org/latest/workflow_ccf/006_stack.html
     """
@@ -2392,9 +2392,9 @@ def cc_stack(ctx):
     run_threaded(main, ctx, 'mov')
 
 
-@cc.command(name="stack-refstack")
+@cc.command(name="refstack")
 @click.pass_context
-def cc_stack_refstack(ctx):
+def cc_refstack(ctx):
     """Compute REF stacks for all pending refstack configset jobs.
 
     Reads ref_begin/ref_end from the refstack configset:
