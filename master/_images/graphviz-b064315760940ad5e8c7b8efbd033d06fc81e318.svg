@@ -191,7 +191,7 @@
 <!-- n19 -->
 <g id="node21" class="node">
 <title>n19</title>
-<g id="a_node21"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:927&#39;)">
+<g id="a_node21"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:929&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="416.4,-788.45 364.44,-770.45 416.4,-752.45 468.36,-770.45 416.4,-788.45"/>
 <text xml:space="preserve" text-anchor="middle" x="416.4" y="-767.32" font-family="Helvetica,sans-Serif" font-size="10.00">keep_all?</text>
 </a>
@@ -359,7 +359,7 @@
 <!-- n18 -->
 <g id="node20" class="node">
 <title>n18</title>
-<g id="a_node20"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:899&#39;)">
+<g id="a_node20"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:901&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M388.66,-103.76C388.66,-103.76 288.13,-103.76 288.13,-103.76 282.13,-103.76 276.13,-97.76 276.13,-91.76 276.13,-91.76 276.13,-59 276.13,-59 276.13,-53 282.13,-47 288.13,-47 288.13,-47 388.66,-47 388.66,-47 394.66,-47 400.66,-53 400.66,-59 400.66,-59 400.66,-91.76 400.66,-91.76 400.66,-97.76 394.66,-103.76 388.66,-103.76"/>
 <text xml:space="preserve" text-anchor="middle" x="338.4" y="-91.38" font-family="Helvetica,sans-Serif" font-size="10.00">Correlate: CC (whiten,</text>
 <text xml:space="preserve" text-anchor="middle" x="338.4" y="-78.63" font-family="Helvetica,sans-Serif" font-size="10.00">clip, band&#45;limit,</text>
@@ -390,7 +390,7 @@
 <!-- n20 -->
 <g id="node22" class="node">
 <title>n20</title>
-<g id="a_node22"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:929&#39;)">
+<g id="a_node22"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:931&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M465.91,-715.19C465.91,-715.19 366.88,-715.19 366.88,-715.19 360.88,-715.19 354.88,-709.19 354.88,-703.19 354.88,-703.19 354.88,-691.19 354.88,-691.19 354.88,-685.19 360.88,-679.19 366.88,-679.19 366.88,-679.19 465.91,-679.19 465.91,-679.19 471.91,-679.19 477.91,-685.19 477.91,-691.19 477.91,-691.19 477.91,-703.19 477.91,-703.19 477.91,-709.19 471.91,-715.19 465.91,-715.19"/>
 <text xml:space="preserve" text-anchor="middle" x="416.4" y="-700.44" font-family="Helvetica,sans-Serif" font-size="10.00">Write every window&#39;s</text>
 <text xml:space="preserve" text-anchor="middle" x="416.4" y="-687.69" font-family="Helvetica,sans-Serif" font-size="10.00">CCF, one file per tile</text>
@@ -407,7 +407,7 @@
 <!-- n21 -->
 <g id="node23" class="node">
 <title>n21</title>
-<g id="a_node23"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:938&#39;)">
+<g id="a_node23"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:940&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M633.16,-715.19C633.16,-715.19 511.63,-715.19 511.63,-715.19 505.63,-715.19 499.63,-709.19 499.63,-703.19 499.63,-703.19 499.63,-691.19 499.63,-691.19 499.63,-685.19 505.63,-679.19 511.63,-679.19 511.63,-679.19 633.16,-679.19 633.16,-679.19 639.16,-679.19 645.16,-685.19 645.16,-691.19 645.16,-691.19 645.16,-703.19 645.16,-703.19 645.16,-709.19 639.16,-715.19 633.16,-715.19"/>
 <text xml:space="preserve" text-anchor="middle" x="572.4" y="-694.07" font-family="Helvetica,sans-Serif" font-size="10.00">Write every window&#39;s CCF</text>
 </a>
@@ -423,7 +423,7 @@
 <!-- n22 -->
 <g id="node24" class="node">
 <title>n22</title>
-<g id="a_node24"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:956&#39;)">
+<g id="a_node24"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:958&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="492.4,-652.19 380.62,-620.93 492.4,-589.67 604.18,-620.93 492.4,-652.19"/>
 <text xml:space="preserve" text-anchor="middle" x="492.4" y="-624.18" font-family="Helvetica,sans-Serif" font-size="10.00">keep_days? (linear:</text>
 <text xml:space="preserve" text-anchor="middle" x="492.4" y="-611.43" font-family="Helvetica,sans-Serif" font-size="10.00">running means)</text>
@@ -445,7 +445,7 @@
 <!-- n23 -->
 <g id="node25" class="node">
 <title>n23</title>
-<g id="a_node25"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:998&#39;)">
+<g id="a_node25"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:1006&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M483.54,-556.42C483.54,-556.42 367.26,-556.42 367.26,-556.42 361.26,-556.42 355.26,-550.42 355.26,-544.42 355.26,-544.42 355.26,-524.41 355.26,-524.41 355.26,-518.41 361.26,-512.41 367.26,-512.41 367.26,-512.41 483.54,-512.41 483.54,-512.41 489.54,-512.41 495.54,-518.41 495.54,-524.41 495.54,-524.41 495.54,-544.42 495.54,-544.42 495.54,-550.42 489.54,-556.42 483.54,-556.42"/>
 <text xml:space="preserve" text-anchor="middle" x="425.4" y="-544.04" font-family="Helvetica,sans-Serif" font-size="10.00">Stack the windows of the</text>
 <text xml:space="preserve" text-anchor="middle" x="425.4" y="-531.29" font-family="Helvetica,sans-Serif" font-size="10.00">day (stack_method) and</text>
@@ -463,7 +463,7 @@
 <!-- n24 -->
 <g id="node26" class="node">
 <title>n24</title>
-<g id="a_node26"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:1033&#39;)">
+<g id="a_node26"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:1041&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="521.4,-468.78 462.02,-450.78 521.4,-432.78 580.78,-450.78 521.4,-468.78"/>
 <text xml:space="preserve" text-anchor="middle" x="521.4" y="-447.65" font-family="Helvetica,sans-Serif" font-size="10.00">tile layout?</text>
 </a>
@@ -485,7 +485,7 @@
 <!-- n25 -->
 <g id="node27" class="node">
 <title>n25</title>
-<g id="a_node27"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:1035&#39;)">
+<g id="a_node27"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:1043&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M495.41,-389.15C495.41,-389.15 399.38,-389.15 399.38,-389.15 393.38,-389.15 387.38,-383.15 387.38,-377.15 387.38,-377.15 387.38,-365.15 387.38,-365.15 387.38,-359.15 393.38,-353.15 399.38,-353.15 399.38,-353.15 495.41,-353.15 495.41,-353.15 501.41,-353.15 507.41,-359.15 507.41,-365.15 507.41,-365.15 507.41,-377.15 507.41,-377.15 507.41,-383.15 501.41,-389.15 495.41,-389.15"/>
 <text xml:space="preserve" text-anchor="middle" x="447.4" y="-374.4" font-family="Helvetica,sans-Serif" font-size="10.00">Write the daily CCFs,</text>
 <text xml:space="preserve" text-anchor="middle" x="447.4" y="-361.65" font-family="Helvetica,sans-Serif" font-size="10.00">one file per tile</text>
@@ -502,7 +502,7 @@
 <!-- n26 -->
 <g id="node28" class="node">
 <title>n26</title>
-<g id="a_node28"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:1040&#39;)">
+<g id="a_node28"><a xlink:title="(None, &#39;s03_compute_no_rotation.py:1048&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M536.41,-312.21C536.41,-312.21 434.38,-312.21 434.38,-312.21 428.38,-312.21 422.38,-306.21 422.38,-300.21 422.38,-300.21 422.38,-288.21 422.38,-288.21 422.38,-282.21 428.38,-276.21 434.38,-276.21 434.38,-276.21 536.41,-276.21 536.41,-276.21 542.41,-276.21 548.41,-282.21 548.41,-288.21 548.41,-288.21 548.41,-300.21 548.41,-300.21 548.41,-306.21 542.41,-312.21 536.41,-312.21"/>
 <text xml:space="preserve" text-anchor="middle" x="485.4" y="-297.46" font-family="Helvetica,sans-Serif" font-size="10.00">Mark Done, create the</text>
 <text xml:space="preserve" text-anchor="middle" x="485.4" y="-284.71" font-family="Helvetica,sans-Serif" font-size="10.00">stack jobs</text>
