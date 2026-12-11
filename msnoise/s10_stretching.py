@@ -167,7 +167,6 @@ from .core.signal import whiten_ccf
 from .core.rotation import pair_components
 
 import sys
-import time
 
 import numpy as np
 import xarray as xr
@@ -400,7 +399,6 @@ def main(loglevel="INFO"):
     _log.start(logger, 'stretching')
 
     db = connect()
-    time.sleep(np.random.random() * 5)
 
     # flow: ? next batch To do (one pair, a set of days)
     for batch in claimed_batches(db, "stretching",
