@@ -150,6 +150,49 @@ suggests close 2.x names). Parameters are set with
 ``name=value`` is no longer accepted. Negative values need no quoting
 (``msnoise config set refstack.ref_begin -5``).
 
+What computes differently
+-------------------------
+
+A line-by-line review of the 1.x (pre-alec) and 2.0 processing code, with
+both versions run on the same inputs, found the maths unchanged wherever
+the method was kept: cross-correlation, the brutal and Hann whitening, the
+clipping and one-bit normalisation, linear stacks, the stretched references
+and the CWT agree to rounding (``tests/test_legacy_1x.py``). What differs on
+purpose:
+
+* **PCC** is PCC2 (Ventosa et al. 2019), not the ν = 1 phase
+  cross-correlation of the ``phasecorr`` package; the lag sign follows CC
+  (1.x PCC was mirrored, which only mattered for station pairs).
+  Autocorrelations default to PCC.
+* **Band-pass** for autocorrelations and ``whitening N``: Butterworth order 4
+  (1.x: order 8, which rang into the coda).
+* **Windows** sit on a grid from midnight and are labelled by the end of
+  their slot; a window cut by the start or end of the data needs 90 % of
+  its samples. **Normalisation** runs at two stages, RAMN after whitening by
+  default.
+* **PSD whitening** clips the spectral magnitude; 1.x clipped the complex
+  spectrum on its real part, which erased the phase of the clipped bins.
+* **Lanczos resampling** uses ``a = 20`` (1.x: ``a = 1``, a low-pass that
+  removed ~20 % of the power at 1–4 Hz for 125 → 20 Hz).
+* **MWCS** finds the delay by a coherent search (1.x unwrapped the phase from
+  0 Hz, wrong beyond half a period), smooths the coherence over 7
+  independent frequencies, and reports errors that account for correlated
+  frequency bins. **dt/t** keeps only windows entirely inside the lag
+  window, rejects by ``dtt_maxerr_cycles`` and ``dtt_maxdtt`` (1.x
+  ``dtt_maxdt`` was never applied) and fits robustly (Huber). On synthetics
+  1.x dt/t was biased low at low SNR and its errors 1.3–1.7× too small.
+* **Stretching** errors are in dv/v (Weaver); 1.x wrote the half width of
+  the correlation peak in stretch steps. 1.x did not mask the current trace's
+  negative lags beyond the window.
+* **WCT**: 1.x smoothed each frequency with the next frequency's scale and
+  wrapped the time smoothing around the lag axis; its dv/v was ~13 % low on
+  synthetics.
+* **Wiener filter** splits at data gaps (1.x never did) and uses an odd box.
+  **PWS** no longer halves the coherence near ±maxlag.
+* **Network dv/v**: the weighted mean uses 1/err² (1.x: 1/err), the trimmed
+  mean trims (1.x: no trimming), pair types are kept apart, the sign is dv/v.
+  Plots lead with the median, robust to single bad pairs.
+
 Pitfalls
 --------
 

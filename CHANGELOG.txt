@@ -8,6 +8,12 @@ MSNoise 2.0 is a rewrite of the processing model. 1.x projects are not
 upgraded in place: create a 2.x project and import the stations (see the
 documentation, "Migrating from 1.x", for the command map and pitfalls).
 
+* What computes differently from 1.x (PCC estimator, band-pass order, window
+  grid, PSD whitening phase, Lanczos, MWCS delays and errors, dt/t window and
+  fit, stretching and WCT errors, Wiener, PWS, dv/v weighting): see
+  "Coming from MSNoise 1.x", "What computes differently". Where the method
+  was kept, tests/test_legacy_1x.py checks 2.0 against stored 1.x outputs.
+
 * Config sets and a workflow graph replace the single config table and the
   filters table. Every step category (preprocess, cc, filter, stack,
   refstack, mwcs, mwcs_dtt, stretching, wavelet, wavelet_dtt, *_dvv, psd,
