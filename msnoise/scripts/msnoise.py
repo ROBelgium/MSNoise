@@ -3959,6 +3959,13 @@ def project_import(pointer, levels, project_dir, with_jobs):
 
 def run():
     """Console entry point: run the CLI, log MSNoiseError without a traceback."""
+    # a pipe on Windows uses the locale code page (cp1252): replace the
+    # characters it cannot encode (✓, ✗, —) instead of crashing
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     try:
         cli(obj={})
     except MSNoiseError as e:

@@ -27,8 +27,10 @@ def msnoise(folder, *args, check=True, quiet=True):
 
     :param check: raise ``RuntimeError`` (with the output) on failure.
     """
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
     r = subprocess.run([_bin(), *map(str, args)], cwd=str(folder),
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", env=env)
     out = r.stdout + r.stderr
     if check and r.returncode != 0:
         raise RuntimeError(f"msnoise {' '.join(map(str, args))} failed:\n{out}")
