@@ -173,7 +173,7 @@ After the M7.1: when dv/v cannot be measured
   - WCT: the phase-consistency test (:confval:`wavelet_dtt.wct_pmax`).
 
 - **A rolling reference does not help**
-  (:mod:`~msnoise.s04_stack_refstack`). Tried with the 10 to 5 and the 3 to 1 days before each
+  (:mod:`~msnoise.s04_refstack`). Tried with the 10 to 5 and the 3 to 1 days before each
   day: consecutive post-event days do not correlate in this band either.
 - **Conclusion:** at these stations and at 0.5–2 Hz, the coseismic change is
   not measurable from 1-day stacks against the pre-event reference. A

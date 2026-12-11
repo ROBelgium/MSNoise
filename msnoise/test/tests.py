@@ -45,7 +45,7 @@ from ..msnoise_table_def import DataAvailability
 from ..s02_new_jobs import main as new_jobs_main
 from ..s03_compute_no_rotation import main as compute_cc_main
 from ..s04_stack_mov import main as stack_mov
-from ..s04_stack_refstack import main as stack_refstack_main
+from ..s04_refstack import main as refstack_main
 from ..s05_compute_mwcs import main as compute_mwcs_main
 from ..s06_compute_mwcs_dtt import main as compute_dtt_main
 from ..s07_compute_dvv import main as compute_dvv_main
@@ -674,9 +674,9 @@ def test_023d_new_jobs_after_stack_and_refstack():
     # refstack T jobs should already exist from the cc propagation step
     _assert_min_jobs(db, 'refstack_1', 'T', 1, 'refstack T jobs must exist (created by --after cc)')
     db.close()
-    stack_refstack_main()
+    refstack_main()
     db = connect()
-    _assert_min_jobs(db, 'refstack_1', 'D', 1, 'refstack_1 must be Done after stack_refstack')
+    _assert_min_jobs(db, 'refstack_1', 'D', 1, 'refstack_1 must be Done after refstack')
     db.close()
 
 
@@ -693,12 +693,12 @@ def test_023_stack():
     # Test Wiener filter — Wiener params now live on refstack configset
     update_config(db, 'wienerfilt', 'Y', category='refstack', set_number=1)
     reset_jobs(db, "refstack_1", alljobs=True)
-    stack_refstack_main()
+    refstack_main()
 
     # Revert Wiener for downstream tests
     update_config(db, 'wienerfilt', 'N', category='refstack', set_number=1)
     reset_jobs(db, "refstack_1", alljobs=True)
-    stack_refstack_main()
+    refstack_main()
     db.close()
 
 
@@ -904,7 +904,7 @@ def test_033b_compute_second_day():
     reset_jobs(db, 'refstack_1', alljobs=True)
     db.close()
     new_jobs_main(after='stack')
-    stack_refstack_main()
+    refstack_main()
 
     # ── MWCS day 2 ───────────────────────────────────────────────────────────
     new_jobs_main(after='refstack')

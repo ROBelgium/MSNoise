@@ -471,7 +471,7 @@ def xr_save_ref(root, lineage, step_name, station1, station2, components, taxis,
         dr = _xr_insert_or_update(dr, new)
         _xr_save_and_close(dr, fullpath)
         # _xr_save_and_close closes and deletes dr; callers never used the
-        # return value (xr_save_ref is write-only from s04_stack_refstack).
+        # return value (xr_save_ref is write-only from s04_refstack).
 
 
 
@@ -506,7 +506,7 @@ def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_netw
         if not os.path.isfile(fullpath):
             raise FileNotFoundError(fullpath)
     ds = _xr_create_or_open(fullpath, taxis, name="REF", lazy=True)
-    # xr_save_ref (writer: s04_stack_refstack) and xr_get_ref (readers: s05/s08/s10)
+    # xr_save_ref (writer: s04_refstack) and xr_get_ref (readers: s05/s08/s10)
     # operate on strictly disjoint workflow steps — no concurrent access, lazy is safe.
     # Returns DataArray directly: all callers immediately do .REF.values anyway.
     return ds.REF

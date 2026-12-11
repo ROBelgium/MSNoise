@@ -96,7 +96,7 @@ msnoise/
   s02_preprocessing.py   # preprocess worker
   s03_compute_no_rotation.py  # CC worker
   s04_stack_mov.py       # moving stacks
-  s04_stack_refstack.py  # reference stacks (fixed / rolling)
+  s04_refstack.py  # reference stacks (fixed / rolling)
   s04_rotate.py          # msnoise cc rotate (R/T components from the stacked tensor)
   s05_compute_mwcs.py    # MWCS
   s06_compute_mwcs_dtt.py # MWCS dt/t
@@ -282,7 +282,7 @@ The common observatory case (new days outside `ref_begin..ref_end`):
 
 ## 7. The REF Sentinel — When It Computes vs Skips
 
-`s04_stack_refstack` checks on every REF job using `refstack_needs_recompute()` from `core/workflow.py`:
+`s04_refstack` checks on every REF job using `refstack_needs_recompute()` from `core/workflow.py`:
 
 ```python
 if not refstack_is_rolling(params):
@@ -735,7 +735,7 @@ repository variable); weekly link check.
 
 | Item | Reason |
 |------|--------|
-| `pandas` in `s02_new_jobs`, `s04_stack_mov`, `s04_stack_refstack` | `pd.to_timedelta` / `pd.date_range` handle the full ISO 8601 / pandas offset string space. Stdlib replacement would be fragile for edge-case duration strings. |
+| `pandas` in `s02_new_jobs`, `s04_stack_mov`, `s04_refstack` | `pd.to_timedelta` / `pd.date_range` handle the full ISO 8601 / pandas offset string space. Stdlib replacement would be fragile for edge-case duration strings. |
 | `s02_preprocessing.py` at top level | Contains the full preprocessing worker loop (~100 lines). Moving to `core/` would rename the CLI entrypoint. Fine as-is. |
 
 ---
