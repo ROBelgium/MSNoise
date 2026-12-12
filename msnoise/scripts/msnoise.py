@@ -2248,8 +2248,9 @@ def new_jobs(init, nocc, after="", force=False):
             est, free = st["estimate"], st["output"]["free"]
             click.echo(f"Estimate: {est['stations']} stations, {est['pairs']} pairs, "
                        f"{est['days']} days: outputs up to {vol.human(est['bytes'])} "
-                       f"(uncompressed), {est['rows']:,} jobs (~{vol.human(est['db_bytes'])} "
-                       f"of database); {vol.human(free)} free on {st['output']['mount']} "
+                       f"(uncompressed) in ~{est.get('files', 0):,} CC files, {est['rows']:,} jobs "
+                       f"(~{vol.human(est['db_bytes'])} of database); "
+                       f"{vol.human(free)} free on {st['output']['mount']} "
                        f"({st['output']['fstype'] or '?'}).")
             for r in est["steps"]:
                 if r["bytes"] > 0.01 * max(est["bytes"], 1):

@@ -400,3 +400,14 @@ def test_decimate_non_integer_rate(project):
                                  gaps_duration=0, samplerate=125.0, flag="A"))
     project.commit()
     assert "preprocess.decimate" in _codes(project, "error")
+
+
+def test_file_count_warning(project):
+    from msnoise.core import volume as vol
+    from msnoise.core.checks import _disk_issues
+    from msnoise.core.config import get_params
+    est = vol.estimate(project, n_stations=200, days=365)
+    assert est["files"] > 1_000_000
+    st = vol.project_status(project, get_params(project).global_.output_folder)
+    st["estimate"] = est
+    assert "global.files" in {i.code for i in _disk_issues(project, None, st=st)}

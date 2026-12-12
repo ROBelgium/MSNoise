@@ -440,7 +440,7 @@ def test_new_jobs_init_checks_disk(proj, monkeypatch):
     run("config", "set", "global.enddate", "2020-12-31")
     monkeypatch.setattr(vol, "estimate", lambda db, **k: {
         "stations": 1000, "pairs": 499500, "days": 366, "bytes": 10**15,
-        "rows": 10**8, "db_bytes": 10**10,
+        "rows": 10**8, "db_bytes": 10**10, "files": 10**6,
         "steps": [{"step": "cc_9", "category": "cc", "bytes": 10**15, "rows": 1}]})
     res = run("new-jobs", "--init", ok=False)
     assert "do not fit" in res.output
