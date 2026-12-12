@@ -36,3 +36,11 @@ def test_virtual_sources(grid):
     assert sorted(kept) == ["XX.S0.--:XX.S1.--", "XX.S1.--:XX.S2.--", "XX.S1.--:XX.S3.--"]
     kept = select_pairs(None, grid, cfg(virtual_sources="XX.S1.--", max_distance=1.5))
     assert sorted(kept) == ["XX.S0.--:XX.S1.--", "XX.S1.--:XX.S2.--"]
+
+
+def test_mixed_coordinates_left_out(monkeypatch):
+    """A station in degrees against one in metres: no distance, not kept by its order."""
+    sta = {"S0": types.SimpleNamespace(X=4.0, Y=50.0, coordinates="DEG"),
+           "S1": types.SimpleNamespace(X=1000.0, Y=0.0, coordinates="UTM")}
+    monkeypatch.setattr(stations, "get_station", lambda session, net, s: sta.get(s))
+    assert select_pairs(None, ["XX.S0.--:XX.S1.--"], cfg(max_distance=5000.0)) == []

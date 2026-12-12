@@ -411,3 +411,9 @@ def test_file_count_warning(project):
     st = vol.project_status(project, get_params(project).global_.output_folder)
     st["estimate"] = est
     assert "global.files" in {i.code for i in _disk_issues(project, None, st=st)}
+def test_mixed_coordinates(project):
+    from msnoise.msnoise_table_def import Station
+    st = project.query(Station).filter(Station.used == True).first()  # noqa: E712
+    st.coordinates = "UTM"
+    project.commit()
+    assert "data.coordinates" in _codes(project, "warning")
