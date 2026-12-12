@@ -298,7 +298,7 @@ def fetch_and_preprocess(
         preprocessed traces for all successfully fetched stations.
     """
     from obspy import UTCDateTime, Stream
-    from .preprocessing import apply_preprocessing_to_stream
+    from .preprocessing import apply_preprocessing_to_stream, one_channel
 
     log = logging.getLogger("msnoise.fdsn.fetch")
 
@@ -334,6 +334,17 @@ def fetch_and_preprocess(
             log.warning(f"Station {sid} absent from FDSN bulk response — marking Failed")
             failed_jobs.append(job)
             continue
+        # one channel per component (HHZ and BHZ would overwrite each other)
+        kept = Stream()
+        for comp in sorted({tr.stats.channel[-1] for tr in sta_stream}):
+            part, chans, best = one_channel(Stream(
+                [tr for tr in sta_stream if tr.stats.channel[-1] == comp]))
+            if len(chans) > 1:
+                log.warning(f"{sid} {comp}: several channels ({','.join(chans)}), "
+                            f"using {best} only. Set the data source's channels "
+                            f"to choose.")
+            kept += part
+        sta_stream = kept
 
         # Coverage check
         total = sum(tr.stats.delta * tr.stats.npts for tr in sta_stream)

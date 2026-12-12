@@ -1187,6 +1187,40 @@ def _disk_issues(session, g, st=None):
     return out
 
 
+def _decimate_issues(session):
+    """Decimate needs an integer factor: other rates are skipped every day."""
+    from ..msnoise_table_def import Config, DataAvailability, Station
+    used = {(s.net, s.sta) for s in session.query(Station).filter(Station.used == True)}  # noqa: E712
+    rates = sorted({r for n, st, r in session.query(
+        DataAvailability.net, DataAvailability.sta, DataAvailability.samplerate).distinct()
+        if r and (n, st) in used})
+    if not rates:
+        return []
+    cfg = {}
+    for c in session.query(Config).filter(Config.category == "preprocess"):
+        cfg.setdefault(c.set_number, {})[c.name] = c.value
+    out = []
+    for n, v in sorted(cfg.items()):
+        if (v.get("resampling_method") or "Decimate") != "Decimate":
+            continue
+        try:
+            target = float(v.get("cc_sampling_rate") or 20)
+        except ValueError:
+            continue
+        bad = [r for r in rates
+               if abs(r / target - round(r / target)) > 1e-4 * r / target]
+        if bad:
+            out.append(Issue("error", "preprocess.decimate",
+                             f"preprocess_{n}: Decimate to {target:g} Hz needs an "
+                             f"integer factor; data at {', '.join(f'{r:g}' for r in bad)} "
+                             f"Hz would be skipped every day.",
+                             "resampling_method = Lanczos (or Resample), or a "
+                             "cc_sampling_rate that divides every rate.",
+                             (f"preprocess_{n}",), ("preprocess.resampling_method",
+                                                    "preprocess.cc_sampling_rate")))
+    return out
+
+
 def _project_rules(session, gparams, ctx):
     from ..msnoise_table_def import (DataSource, Station, WorkflowStep,
                                      WorkflowLink, Config)
@@ -1209,6 +1243,7 @@ def _project_rules(session, gparams, ctx):
                          "Change global.startdate/enddate, or scan the archive "
                          "(msnoise scan-archive --init).",
                          ("global_1",), ("global.startdate", "global.enddate")))
+    out.extend(_decimate_issues(session))
     srcs = session.query(DataSource).all()
     if not srcs:
         out.append(Issue("error", "data.source", "No data source is defined.",
