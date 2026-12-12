@@ -80,7 +80,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s08_compute_wct.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 **Wavelet transform.** Each trace :math:`x(t)` (reference :math:`r`,
 current stack :math:`c`) is transformed with a Morlet wavelet

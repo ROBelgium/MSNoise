@@ -746,7 +746,7 @@ The documentation lives in the Python files; `doc/*.rst` are stubs (`.. automodu
 - Step pages = step module docstrings, one template: purpose · Run · Parameters · Outputs · Check · How it works (equations from the code, citations from `doc/refs.bib`).
 - Guides = `msnoise/guide/*.py` (docstring only); physics background = `msnoise.guide.physics`; glossary = `msnoise.guide.glossary`.
 - Parameters: config CSVs → `confval` objects; `.. msnoise-params:: <category>` lists them; `|cat.name|` substitutions link to them.
-- Flow charts: `# flow:` comments in the workers (`# flow: text`, `# flow: ? text` above if/for/while, `# flow: > module.function`), drawn by `.. msnoise-flow:: module.function` (`core/flowchart.py`). Keep them true when changing a worker: a misplaced comment fails `tests/test_flowchart.py`.
+- Flow charts: `# flow:` comments in the workers (`# flow: text`, `# flow: ? text` above if/for/while, `# flow: > module.function`), drawn by `.. msnoise-flow:: module.function` (`doc/_ext/msnoise_flowchart.py`). Keep them true when changing a worker: a misplaced comment fails `tests/test_flowchart.py`.
 - Checks catalogue: `.. msnoise-checks::` from `core/checks.py` (`catalog()`), stable issue codes.
 - CLI reference: generated per command group from the click help; worker commands link to their page.
 - Benchmarks: `doc/notebooks/nb_unit_*.pct.py` use `msnoise.demo` and the same kernels as the steps (known input → known output). MRP notebooks are not executed in CI (large downloads).

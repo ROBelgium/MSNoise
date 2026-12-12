@@ -112,7 +112,7 @@ redone by each CC step that reads this preprocess set.
 
 .. msnoise-flow:: msnoise.s02_preprocessing.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 .. msnoise-flow:: msnoise.core.preprocessing.apply_preprocessing_to_stream
    :title: traces of one station

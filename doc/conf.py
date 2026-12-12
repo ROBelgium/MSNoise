@@ -13,6 +13,7 @@
 import os
 
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '_ext'))
 
 import matplotlib
 matplotlib.use('Agg')  # headless-safe backend for CI
@@ -672,7 +673,7 @@ class _ParamsDirective(_Directive):
 
 # ── `.. msnoise-flow:: <module.function>` ───────────────────────────────────
 # Flow chart drawn from the `# flow:` comments of a function
-# (msnoise.core.flowchart). Options: :title: (start box), :caption:.
+# (doc/_ext/msnoise_flowchart.py). Options: :title: (start box), :caption:.
 from docutils.parsers.rst import directives as _directives
 
 
@@ -681,7 +682,7 @@ class _FlowDirective(_Directive):
     option_spec = {"title": _directives.unchanged, "caption": _directives.unchanged}
 
     def run(self):
-        from msnoise.core.flowchart import flow_dot, flow_comments, _resolve
+        from msnoise_flowchart import flow_dot, flow_comments, _resolve
         qual = self.arguments[0]
         dot = flow_dot(qual, self.options.get("title"))
         _, marks = flow_comments(_resolve(qual))

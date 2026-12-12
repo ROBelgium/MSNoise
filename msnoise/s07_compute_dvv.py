@@ -82,7 +82,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s07_compute_dvv.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 **Per-pair values.** MWCS: ``-m`` or ``-m0`` per pair type
 (:confval:`mwcs_dtt_dvv.dvv_cc_value` …); stretching: ``Delta − 1``; wavelet:

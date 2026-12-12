@@ -48,7 +48,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s21_psd_compute_rms.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 For each band :math:`[f_1, f_2]` of :confval:`psd_rms.psd_rms_frequency_ranges`
 the PSD, stored in dB relative to 1 (m/s²)²/Hz, is converted to linear

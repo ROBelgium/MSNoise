@@ -68,7 +68,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s04_stack_mov.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 For each window, the daily CCFs (or the per-window CCFs with
 :confval:`cc.keep_all`) falling in it are stacked with

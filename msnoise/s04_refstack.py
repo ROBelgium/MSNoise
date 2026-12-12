@@ -80,7 +80,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s04_refstack.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 **Fixed reference.** The daily CCFs :math:`d_j` with
 :math:`t_j \in` [:confval:`refstack.ref_begin`, :confval:`refstack.ref_end`]
