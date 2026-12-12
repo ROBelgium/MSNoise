@@ -476,6 +476,9 @@ def test_run_workflow_creates_downstream_after_a_crash(proj, monkeypatch):
         calls.append([str(a) for a in argv])
         return types.SimpleNamespace(returncode=1 if "stack" in argv else 0)
     monkeypatch.setattr(subprocess, "run", fake_run)
+    import msnoise.s02_new_jobs as s02
+    monkeypatch.setattr(s02, "main", lambda init, nocc, after: calls.append(
+        ["new-jobs", "--after", after]))   # run in-process
     run("utils", "run-workflow", "--no-check", "--from", "stack", "--until", "stack",
         ok=None)
     assert any(c[-3:] == ["new-jobs", "--after", "stack"] for c in calls), calls

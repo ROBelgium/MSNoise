@@ -1210,6 +1210,155 @@ def create_station_pairs(stations):
     return pairs
 
 
+def _propagate_after(db, after):
+    """``new-jobs --after <category>``: the next jobs from the Done ones."""
+    source_category = str(after).strip().lower()
+
+    params = get_params(db)
+    # flow: Create the next step's jobs from the Done jobs of that category, then stop
+    if not params.global_.hpc:
+        logger.debug(
+            f"new-jobs --after {source_category}: hpc=False, propagation is "
+            "normally handled inline by worker scripts via propagate_downstream(). "
+            "Running anyway for compatibility (e.g. manual re-runs, tests)."
+        )
+        # Fall through — run the propagation. In hpc=False mode this is
+        # a reconciliation pass; inline workers already handle the hot path.
+
+    # Optional validation: ensure it's a known config-set type/category
+    allowed_categories = set(get_workflow_order())
+    if source_category not in allowed_categories:
+        raise ValueError(
+            f"Invalid --after value '{after}'. Expected a config set type/category, "
+            f"one of: {sorted(allowed_categories)}"
+        )
+
+    if source_category == "cc":
+        # cc → stack jobs AND refstack REF sentinels (siblings under filter)
+        created  = propagate_stack_jobs_from_cc_done(session=db)
+        created += propagate_refstack_jobs_from_cc_done(session=db)
+        logger.info(f'Propagation from category "cc" created/updated {created} STACK+REFSTACK job(s)')
+        return
+
+    if source_category == "stack":
+        # stack Done → mwcs via refstack (join-gated)
+        created = propagate_mwcs_jobs_from_refstack_done(session=db)
+        logger.info(f'Propagation from category "stack" created {created} MWCS/stretching/wavelet job(s)')
+        return
+
+    # preprocess→cc is a fan-out: one single-station job → many station-pair jobs.
+    # propagate_first_runnable_from_category can't handle that (it assumes pair format
+    # is preserved), so we use the dedicated function instead.
+    if source_category == "preprocess":
+        cc_jobs, _ = create_cc_jobs_from_preprocess(session=db)
+        created = 0
+        if cc_jobs:
+            Job = _Job
+            now = datetime.datetime.now(datetime.timezone.utc)
+
+            # Resolve all unique lineage strings → IDs in one batch,
+            # then filter against existing jobs (handles re-runs).
+            unique_lineages = {j['lineage'] for j in cc_jobs}
+            lineage_id_map  = {
+                ls: _get_or_create_lineage_id(db, ls)
+                for ls in unique_lineages
+            }
+
+            # Build desired key set for dedup check
+            cc_step_ids = list({j['step_id'] for j in cc_jobs})
+            desired_days = list({j['day'] for j in cc_jobs})
+            existing = set()
+            existing_rows = (
+                db.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
+                         Job.flag, Job.lastmod)
+                .filter(Job.step_id.in_(cc_step_ids))
+                .filter(Job.day.in_(desired_days))
+                .all()
+            )
+            # Done CC jobs whose station data were preprocessed again
+            # after them (cron: modified data) are queued again
+            pre_time = {}
+            for r in (db.query(Job.day, Job.pair, Job.lastmod)
+                      .join(_WorkflowStep, Job.step_id == _WorkflowStep.step_id)
+                      .filter(_WorkflowStep.category == "preprocess")
+                      .filter(Job.flag == "D")
+                      .filter(Job.day.in_(desired_days))):
+                t = _naive(r.lastmod)
+                k = (r.day, r.pair)
+                if t and (k not in pre_time or t > pre_time[k]):
+                    pre_time[k] = t
+            to_bump = []
+            for r in existing_rows:
+                existing.add((r.step_id, r.day, r.pair, r.lineage_id))
+                t_cc = _naive(r.lastmod)
+                if r.flag == "D" and t_cc and ":" in r.pair:
+                    s1, s2 = r.pair.split(":", 1)
+                    ts = [t for t in (pre_time.get((r.day, s1)),
+                                      pre_time.get((r.day, s2))) if t]
+                    if ts and max(ts) > t_cc:
+                        to_bump.append(r.ref)
+
+            to_insert = []
+            for j in cc_jobs:
+                lid = lineage_id_map[j['lineage']]
+                key = (j['step_id'], j['day'], j['pair'], lid)
+                if key not in existing:
+                    to_insert.append({
+                        'day':        j['day'],
+                        'pair':       j['pair'],
+                        'jobtype':    j['jobtype'],
+                        'step_id':    j['step_id'],
+                        'priority':   j.get('priority', 0),
+                        'flag':       'T',
+                        'lastmod':    now,
+                        'lineage_id': lid,
+                    })
+
+            created, bumped = bulk_upsert_jobs(db, to_insert, to_bump, now)
+            db.commit()
+            created += bumped
+        logger.info(f'Propagation from category "preprocess" created or '
+                    f'queued again {created} CC job(s)')
+        return
+
+    if source_category == "psd":
+        created = propagate_psd_rms_jobs_from_psd_done(session=db)
+        logger.info(f'Propagation from category "psd" created {created} PSD_RMS job(s)')
+        return
+
+
+
+    if source_category == "refstack":
+        created = propagate_mwcs_jobs_from_refstack_done(session=db)
+        logger.info(f'Propagation from category "refstack" created {created} MWCS/stretching/wavelet job(s)')
+        return
+
+    # Fire DVV propagation for any DTT-like category whose next step is terminal
+    _chains = get_workflow_chains()
+    _dtt_categories = {
+        cat for cat, meta in _chains.items()
+        if not meta.get("is_terminal", False)
+        and any(_chains.get(n, {}).get("is_terminal", False)
+                for n in meta.get("next_steps", []))
+    }
+    if source_category in _dtt_categories:
+        created = propagate_dvv_jobs_from_dtt_done(session=db,
+                                                    source_category=source_category)
+        logger.info(
+            f'Propagation from category "{source_category}" '
+            f'created {created} DVV aggregate job(s)'
+        )
+        return
+
+    created = propagate_first_runnable_from_category(
+        session=db,
+        source_category=source_category,
+        skip_categories={"filter"},
+    )
+    logger.info(f"HPC propagation from category \"{source_category}\" created {created} job(s)")
+    return
+
+
 def main(init=False, nocc=False, after=False):
     """Create jobs from the DataAvailability table (``msnoise new-jobs``).
 
@@ -1223,151 +1372,10 @@ def main(init=False, nocc=False, after=False):
 
     # flow: ? --after <category> (hpc mode)?
     if after:
-        source_category = str(after).strip().lower()
-
-        params = get_params(db)
-        # flow: Create the next step's jobs from the Done jobs of that category, then stop
-        if not params.global_.hpc:
-            logger.debug(
-                f"new-jobs --after {source_category}: hpc=False, propagation is "
-                "normally handled inline by worker scripts via propagate_downstream(). "
-                "Running anyway for compatibility (e.g. manual re-runs, tests)."
-            )
-            # Fall through — run the propagation. In hpc=False mode this is
-            # a reconciliation pass; inline workers already handle the hot path.
-
-        # Optional validation: ensure it's a known config-set type/category
-        allowed_categories = set(get_workflow_order())
-        if source_category not in allowed_categories:
-            raise ValueError(
-                f"Invalid --after value '{after}'. Expected a config set type/category, "
-                f"one of: {sorted(allowed_categories)}"
-            )
-
-        if source_category == "cc":
-            # cc → stack jobs AND refstack REF sentinels (siblings under filter)
-            created  = propagate_stack_jobs_from_cc_done(session=db)
-            created += propagate_refstack_jobs_from_cc_done(session=db)
-            logger.info(f'Propagation from category "cc" created/updated {created} STACK+REFSTACK job(s)')
-            return
-
-        if source_category == "stack":
-            # stack Done → mwcs via refstack (join-gated)
-            created = propagate_mwcs_jobs_from_refstack_done(session=db)
-            logger.info(f'Propagation from category "stack" created {created} MWCS/stretching/wavelet job(s)')
-            return
-
-        # preprocess→cc is a fan-out: one single-station job → many station-pair jobs.
-        # propagate_first_runnable_from_category can't handle that (it assumes pair format
-        # is preserved), so we use the dedicated function instead.
-        if source_category == "preprocess":
-            cc_jobs, _ = create_cc_jobs_from_preprocess(session=db)
-            created = 0
-            if cc_jobs:
-                Job = _Job
-                now = datetime.datetime.now(datetime.timezone.utc)
-
-                # Resolve all unique lineage strings → IDs in one batch,
-                # then filter against existing jobs (handles re-runs).
-                unique_lineages = {j['lineage'] for j in cc_jobs}
-                lineage_id_map  = {
-                    ls: _get_or_create_lineage_id(db, ls)
-                    for ls in unique_lineages
-                }
-
-                # Build desired key set for dedup check
-                cc_step_ids = list({j['step_id'] for j in cc_jobs})
-                desired_days = list({j['day'] for j in cc_jobs})
-                existing = set()
-                existing_rows = (
-                    db.query(Job.ref, Job.step_id, Job.day, Job.pair, Job.lineage_id,
-                             Job.flag, Job.lastmod)
-                    .filter(Job.step_id.in_(cc_step_ids))
-                    .filter(Job.day.in_(desired_days))
-                    .all()
-                )
-                # Done CC jobs whose station data were preprocessed again
-                # after them (cron: modified data) are queued again
-                pre_time = {}
-                for r in (db.query(Job.day, Job.pair, Job.lastmod)
-                          .join(_WorkflowStep, Job.step_id == _WorkflowStep.step_id)
-                          .filter(_WorkflowStep.category == "preprocess")
-                          .filter(Job.flag == "D")
-                          .filter(Job.day.in_(desired_days))):
-                    t = _naive(r.lastmod)
-                    k = (r.day, r.pair)
-                    if t and (k not in pre_time or t > pre_time[k]):
-                        pre_time[k] = t
-                to_bump = []
-                for r in existing_rows:
-                    existing.add((r.step_id, r.day, r.pair, r.lineage_id))
-                    t_cc = _naive(r.lastmod)
-                    if r.flag == "D" and t_cc and ":" in r.pair:
-                        s1, s2 = r.pair.split(":", 1)
-                        ts = [t for t in (pre_time.get((r.day, s1)),
-                                          pre_time.get((r.day, s2))) if t]
-                        if ts and max(ts) > t_cc:
-                            to_bump.append(r.ref)
-
-                to_insert = []
-                for j in cc_jobs:
-                    lid = lineage_id_map[j['lineage']]
-                    key = (j['step_id'], j['day'], j['pair'], lid)
-                    if key not in existing:
-                        to_insert.append({
-                            'day':        j['day'],
-                            'pair':       j['pair'],
-                            'jobtype':    j['jobtype'],
-                            'step_id':    j['step_id'],
-                            'priority':   j.get('priority', 0),
-                            'flag':       'T',
-                            'lastmod':    now,
-                            'lineage_id': lid,
-                        })
-
-                created, bumped = bulk_upsert_jobs(db, to_insert, to_bump, now)
-                db.commit()
-                created += bumped
-            logger.info(f'Propagation from category "preprocess" created or '
-                        f'queued again {created} CC job(s)')
-            return
-
-        if source_category == "psd":
-            created = propagate_psd_rms_jobs_from_psd_done(session=db)
-            logger.info(f'Propagation from category "psd" created {created} PSD_RMS job(s)')
-            return
-
-
-
-        if source_category == "refstack":
-            created = propagate_mwcs_jobs_from_refstack_done(session=db)
-            logger.info(f'Propagation from category "refstack" created {created} MWCS/stretching/wavelet job(s)')
-            return
-
-        # Fire DVV propagation for any DTT-like category whose next step is terminal
-        _chains = get_workflow_chains()
-        _dtt_categories = {
-            cat for cat, meta in _chains.items()
-            if not meta.get("is_terminal", False)
-            and any(_chains.get(n, {}).get("is_terminal", False)
-                    for n in meta.get("next_steps", []))
-        }
-        if source_category in _dtt_categories:
-            created = propagate_dvv_jobs_from_dtt_done(session=db,
-                                                        source_category=source_category)
-            logger.info(
-                f'Propagation from category "{source_category}" '
-                f'created {created} DVV aggregate job(s)'
-            )
-            return
-
-        created = propagate_first_runnable_from_category(
-            session=db,
-            source_category=source_category,
-            skip_categories={"filter"},
-        )
-        logger.info(f"HPC propagation from category \"{source_category}\" created {created} job(s)")
-        return
+        try:
+            return _propagate_after(db, after)
+        finally:
+            db.close()
 
     # Get all workflow steps with category "preprocess"
     workflow_steps = get_workflow_steps(db)
