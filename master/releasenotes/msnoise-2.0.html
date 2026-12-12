@@ -164,19 +164,38 @@ run through 1.6.5, the last pre-2.0 version and 2.0 are compared in
 <a class="reference internal" href="../comparison.html"><span class="doc">Comparison with MSNoise 1.x</span></a>.</p>
 <p>1.x projects are not upgraded in place: create a 2.x project and follow
 <a class="reference internal" href="../migration_1x.html"><span class="doc">Coming from MSNoise 1.x</span></a>. <strong>IMPACT</strong> marks a change of computed values.</p>
+<figure class="align-center" id="id1">
+<div class="graphviz"><object data="../_images/graphviz-acb314f65e5e241b59bcfcee6c918274cc0654ef.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Six boxes in one line: scan_archive, new_jobs, compute_cc, stack,
+compute_mwcs, compute_dtt.</p></object></div>
+<figcaption>
+<p><span class="caption-text">1.x ran one chain of commands with one set of parameters.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<div class="graphviz"><object data="../_images/graphviz-0346cda681938cd1d6b6c991eea498c75c7ee1bb.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">A graph from global, preprocess and cc to two filters, each with moving
+stacks and two references, each reference feeding MWCS, stretching
+and wavelet coherence, each ending in a dv/v step; a PSD branch.</p></object></div>
+<figcaption>
+<p><span class="caption-text">2.0: a workflow graph. Here two bands, two references (before and
+after an event) and three dv/v methods give twelve lineages, each
+computed and stored on its own; PSD runs next to it.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <nav class="contents local" id="contents">
 <ul class="simple">
-<li><p><a class="reference internal" href="#highlights" id="id1">Highlights</a></p></li>
-<li><p><a class="reference internal" href="#upgrading-from-1-x" id="id2">Upgrading from 1.x</a></p></li>
-<li><p><a class="reference internal" href="#results-that-differ-from-1-x" id="id3">Results that differ from 1.x</a></p></li>
-<li><p><a class="reference internal" href="#changes-per-step" id="id4">Changes per step</a></p></li>
-<li><p><a class="reference internal" href="#workflow-cli-and-web-interface" id="id5">Workflow, CLI and web interface</a></p></li>
-<li><p><a class="reference internal" href="#removed-renamed" id="id6">Removed / renamed</a></p></li>
-<li><p><a class="reference internal" href="#contributors" id="id7">Contributors</a></p></li>
+<li><p><a class="reference internal" href="#highlights" id="id3">Highlights</a></p></li>
+<li><p><a class="reference internal" href="#upgrading-from-1-x" id="id4">Upgrading from 1.x</a></p></li>
+<li><p><a class="reference internal" href="#results-that-differ-from-1-x" id="id5">Results that differ from 1.x</a></p></li>
+<li><p><a class="reference internal" href="#changes-per-step" id="id6">Changes per step</a></p></li>
+<li><p><a class="reference internal" href="#workflow-cli-and-web-interface" id="id7">Workflow, CLI and web interface</a></p></li>
+<li><p><a class="reference internal" href="#removed-renamed" id="id8">Removed / renamed</a></p></li>
+<li><p><a class="reference internal" href="#contributors" id="id9">Contributors</a></p></li>
 </ul>
 </nav>
 <section id="highlights">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">Highlights</a><a class="headerlink" href="#highlights" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Highlights</a><a class="headerlink" href="#highlights" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><strong>Config sets and a workflow graph.</strong> Bands, moving stacks, references
 and dv/v methods in one project (<a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow concepts</span></a>).</p></li>
@@ -205,7 +224,7 @@ circle, and the errors of all methods are calibrated standard deviations
 </ul>
 </section>
 <section id="upgrading-from-1-x">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">Upgrading from 1.x</a><a class="headerlink" href="#upgrading-from-1-x" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Upgrading from 1.x</a><a class="headerlink" href="#upgrading-from-1-x" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>A 1.x database cannot be upgraded: create a new project in a new folder,
 set the parameters and import the stations again; keep the 1.x folder to
@@ -227,7 +246,7 @@ default.</p></li>
 </ul>
 </section>
 <section id="results-that-differ-from-1-x">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Results that differ from 1.x</a><a class="headerlink" href="#results-that-differ-from-1-x" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Results that differ from 1.x</a><a class="headerlink" href="#results-that-differ-from-1-x" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><strong>Time labels.</strong> A moving stack is labelled at the end of its window: the
 daily stack of 2024-01-01 is labelled 2024-01-02 (1.x: 2024-01-01), so 2.0
@@ -251,7 +270,7 @@ autocorrelations use PCC and an order-4 band-pass.</p></li>
 </ul>
 </section>
 <section id="changes-per-step">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">Changes per step</a><a class="headerlink" href="#changes-per-step" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Changes per step</a><a class="headerlink" href="#changes-per-step" title="Link to this heading"></a></h2>
 <p>One line per change; the step pages give the method, the defaults and how
 each was tested.</p>
 <ul class="simple">
@@ -292,7 +311,7 @@ independent of the CC pipeline.</p></li>
 </ul>
 </section>
 <section id="workflow-cli-and-web-interface">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Workflow, CLI and web interface</a><a class="headerlink" href="#workflow-cli-and-web-interface" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Workflow, CLI and web interface</a><a class="headerlink" href="#workflow-cli-and-web-interface" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><strong>Config sets, lineages, link scopes</strong> (<a class="reference internal" href="../workflow_concepts.html#workflow-concepts"><span class="std std-ref">Workflow concepts</span></a>):
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">list-sets</span> <span class="pre">|</span> <span class="pre">create-set</span> <span class="pre">|</span> <span class="pre">copy-set</span> <span class="pre">|</span> <span class="pre">delete-set</span> <span class="pre">|</span>
@@ -313,7 +332,7 @@ table; import from <a class="reference internal" href="../plugins.html#module-ms
 </ul>
 </section>
 <section id="removed-renamed">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">Removed / renamed</a><a class="headerlink" href="#removed-renamed" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Removed / renamed</a><a class="headerlink" href="#removed-renamed" title="Link to this heading"></a></h2>
 <p>Parameters (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> removes the old ones from a 2.x project
 and prints their values):</p>
 <ul class="simple">
@@ -350,7 +369,7 @@ removed: use <code class="docutils literal notranslate"><span class="pre">msnois
 with <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> and plot them yourself.</p>
 </section>
 <section id="contributors">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">Contributors</a><a class="headerlink" href="#contributors" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Contributors</a><a class="headerlink" href="#contributors" title="Link to this heading"></a></h2>
 <p>Code contributors since 1.6: Thomas Lecocq, Alec Yates, Laure Brenot,
 Hong-Mao Huang, Dylan Pulver, Jannik Kuehn, Omry Volk.</p>
 <p>Thanks to Laure Brenot, Corentin Caudron and Raphaël De Plaen, and to
@@ -370,7 +389,7 @@ everyone who tested the development versions and reported problems.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 19:15.
+      <span class="lastupdated">Last updated on 2026-12-12 20:47.
       </span></p>
   </div>
 
