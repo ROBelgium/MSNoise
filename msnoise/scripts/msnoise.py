@@ -3294,6 +3294,17 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     def _hpc_argv(category):
         return msnoise_exe + ["new-jobs", "--after", category]
 
+    def _propagate(category):
+        """``new-jobs --after category`` in this process (no Python start-up
+        per step); 0 if it worked."""
+        from ..s02_new_jobs import main as _new_jobs
+        try:
+            _new_jobs(False, False, category)
+            return 0
+        except Exception:  # noqa: BLE001 - logged; the caller reports it
+            logger.exception(f"new-jobs --after {category} failed")
+            return 1
+
     # Dry-run / export-script mode
     def _fmt_cmd(argv):
         """Human-readable command: replace the full msnoise path with 'msnoise'."""
@@ -3354,6 +3365,9 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         _view = _progress.ProgressView(
             list(dict.fromkeys(s_.category for s_ in plan)), baseline=_base)
         _view.__enter__()
+        # in-process steps (new-jobs --after) log to the file, not over the bars
+        from ..core import log as _log
+        _log.setup(ctx.obj.get("MSNOISE_verbosity", "INFO"), stream=_logfh)
 
         def _say(msg, err=False):
             _logfh.write(msg + "\n")
@@ -3369,7 +3383,10 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                                   stderr=subprocess.STDOUT, env=env)
             while p_.poll() is None:
                 _progress._refresh(_view, _tail)
-                time.sleep(1.0)
+                try:
+                    p_.wait(timeout=1.0)   # returns as soon as it ends
+                except subprocess.TimeoutExpired:
+                    pass
             return p_
     else:
         def _say(msg, err=False):
@@ -3437,7 +3454,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                     # their downstream jobs: create them now (a rerun needs them)
                     _argv = _hpc_argv(step.category)
                     _say(f"      → {_fmt_cmd(_argv)}  [downstream jobs of the batches done]")
-                    if _run(_argv).returncode != 0:
+                    if _propagate(step.category) != 0:
                         failed_cats.append(f"new-jobs --after {step.category}")
                 if on_failure == "stop":
                     _say("      Stopping (--on-failure=stop).", err=True)
@@ -3448,8 +3465,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                                or on_failure == "continue"):
             hpc_argv = _hpc_argv(step.category)
             _say(f"      → {_fmt_cmd(hpc_argv)}  [HPC propagation]")
-            hpc_result = _run(hpc_argv)
-            if hpc_result.returncode != 0:
+            if _propagate(step.category) != 0:
                 _say(f"      ✗ new-jobs --after {step.category} failed", err=True)
                 failed_cats.append(f"new-jobs --after {step.category}")
 
