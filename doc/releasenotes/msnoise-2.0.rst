@@ -201,6 +201,5 @@ Contributors
 Code contributors since 1.6: Thomas Lecocq, Alec Yates, Laure Brenot,
 Hong-Mao Huang, Dylan Pulver, Jannik Kuehn, Omry Volk.
 
-Thanks to the co-authors of the MSNoise 2.0 paper, Laure Brenot, Corentin
-Caudron, Raphaël De Plaen and Alec Yates, and to everyone who tested the
-development versions and reported problems.
+Thanks to everyone who tested the development versions and reported
+problems.
