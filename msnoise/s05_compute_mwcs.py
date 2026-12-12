@@ -271,13 +271,10 @@ def main(loglevel="INFO"):
             continue
         # flow: ? each component
         for components in components_to_compute:
-            # No REF when lineage has no refstack (direct stack→mwcs)
             # flow: Read the fixed REF (fixed reference)
-            rolling_mode = lineage_names_ref is not None and refstack_is_rolling(params)
+            rolling_mode = refstack_is_rolling(params)
             ref = ref_rolling = None    # set below by the mode in use
-            if lineage_names_ref is None:
-                ref = None  # no reference correction for direct stack→mwcs topology
-            elif not rolling_mode:
+            if not rolling_mode:
                 # Mode A: load fixed REF from disk (under refstack_M folder)
                 try:
                     ref = read_fixed_ref(params.global_.output_folder,

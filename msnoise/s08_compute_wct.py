@@ -332,25 +332,20 @@ def main(loglevel="INFO"):
 
             # flow: ? fixed reference?
             if not rolling_mode:
-                # Mode A: load fixed REF from disk (skip if no refstack in lineage)
+                # Mode A: load fixed REF from disk
                 # flow: Read the REF (whitened if wct_whiten), precompute its wavelet transform
-                if lineage_names_ref is None:
-                    ref = None
-                    ori_waveform = None
-                else:
-                    try:
-                        ref = read_fixed_ref(root, lineage_names_ref, station1,
-                                             station2, component, taxis, params,
-                                             "the wavelet step", logger)
-                    except MissingReference:
-                        missing_ref = True
-                        continue
-                    if ref is not None and _whiten is not None:
-                        ref = whiten_ccf(ref, **_whiten)
-                    if ref is not None:
-                        ori_waveform = ref / ref.max() if wct_norm else ref
-                    if ref is None:
-                        continue
+                try:
+                    ref = read_fixed_ref(root, lineage_names_ref, station1,
+                                         station2, component, taxis, params,
+                                         "the wavelet step", logger)
+                except MissingReference:
+                    missing_ref = True
+                    continue
+                if ref is None:
+                    continue
+                if _whiten is not None:
+                    ref = whiten_ccf(ref, **_whiten)
+                ori_waveform = ref / ref.max() if wct_norm else ref
 
                 if not len(ref):
                     continue

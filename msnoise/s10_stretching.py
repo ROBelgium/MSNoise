@@ -462,21 +462,18 @@ def main(loglevel="INFO"):
 
             # flow: ? fixed reference?
             if not rolling_mode:
-                # Mode A: load fixed REF from disk (skip if no refstack)
+                # Mode A: load fixed REF from disk
                 # flow: Read the REF
-                if lineage_names_ref is None:
-                    ref = None
-                else:
-                    try:
-                        ref = read_fixed_ref(root, lineage_names_ref, station1,
-                                             station2, components, taxis, params,
-                                             "stretching", logger)
-                    except MissingReference:
-                        missing_ref = True
-                        continue
-                    if ref is None:
-                        continue
-                    ref = ref.copy()
+                try:
+                    ref = read_fixed_ref(root, lineage_names_ref, station1,
+                                         station2, components, taxis, params,
+                                         "stretching", logger)
+                except MissingReference:
+                    missing_ref = True
+                    continue
+                if ref is None:
+                    continue
+                ref = ref.copy()
 
                 # Stretch the FULL reference, then keep the lag window on
                 # every stretched row (as on the current CCFs).  Masking

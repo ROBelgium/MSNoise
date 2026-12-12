@@ -269,7 +269,7 @@ The common observatory case (new days outside `ref_begin..ref_end`):
 |---|---|---|
 | `preprocess` | `create_cc_jobs_from_preprocess` | Fan-out: 1 station → N pairs |
 | `cc` | `propagate_stack_jobs_from_cc_done` + `propagate_refstack_jobs_from_cc_done` | Creates both stack T jobs AND refstack REF sentinels (siblings) |
-| `stack` | `propagate_mwcs_jobs_from_refstack_done` + `propagate_mwcs_jobs_from_stack_done` | Join-gated via refstack (default) OR direct stack→mwcs if no refstack link |
+| `stack` | `propagate_mwcs_jobs_from_refstack_done` | Join-gated via refstack (a dv/v step needs a reference) |
 | `refstack` | `propagate_mwcs_jobs_from_refstack_done` | Join-gated: creates mwcs for all Done stack days × this REF |
 | `mwcs_dtt`/`stretching`/`wavelet_dtt` | `propagate_dvv_jobs_from_dtt_done` | Creates `day="DVV", pair="ALL"` sentinel |
 | `psd` | `propagate_psd_rms_jobs_from_psd_done` | Single-station passthrough |
