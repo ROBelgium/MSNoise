@@ -69,17 +69,14 @@ def get_engine(inifile=None):
             path = os.path.join(os.path.dirname(os.path.abspath(inifile)), path)
         engine = create_engine('sqlite:///%s' % path, echo=False,
                                connect_args={'check_same_thread': False})
-    elif dbini.tech == 2:
-        engine = create_engine('mysql+pymysql://%s:%s@%s/%s'
-                               % (dbini.username, dbini.password,
-                                  dbini.hostname, dbini.database),
-                               echo=False, poolclass=NullPool,
-                               connect_args={'connect_timeout': 15})
-    elif dbini.tech == 3:
-        engine = create_engine('postgresql+psycopg2://%s:%s@%s/%s'
-                               % (dbini.username, dbini.password,
-                                  dbini.hostname, dbini.database),
-                               echo=False, poolclass=NullPool,
+    elif dbini.tech in (2, 3):
+        from sqlalchemy.engine import URL
+        host, _, port = str(dbini.hostname).partition(":")
+        url = URL.create("mysql+pymysql" if dbini.tech == 2 else "postgresql+psycopg2",
+                         username=dbini.username, password=dbini.password,
+                         host=host, port=int(port) if port else None,
+                         database=dbini.database)   # quoted: '@' or ':' in a password is safe
+        engine = create_engine(url, echo=False, poolclass=NullPool,
                                connect_args={'connect_timeout': 15})
     else:
         raise ValueError("tech value must be 1, 2 or 3")

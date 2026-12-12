@@ -40,12 +40,12 @@ as the data you want to read::
     # ----- read stacked CCFs and everything downstream -----
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,
                                stack=1, refstack=1)
-    da = r.get_ccf("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ", ("1D", "1D"))
+    da = r.get_ccf("BE.UCC.--:BE.MEM.--", "ZZ", ("1D", "1D"))
 
     # ----- read raw (pre-stack) CC outputs only -----
     # Initialise only to filter level — get_ccf_raw is still available.
     r_cc = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)
-    da = r_cc.get_ccf_raw("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ",
+    da = r_cc.get_ccf_raw("BE.UCC.--:BE.MEM.--", "ZZ",
                            date="2023-01-01", kind="all")
 
     # ----- read all the way to dv/v -----
@@ -88,10 +88,10 @@ Available get_* methods
      - Stretching results written by ``compute-stretching``
    * - ``get_wct``
      - ``wavelet``
-     - Wavelet coherence results written by ``compute_wavelet``
+     - Wavelet coherence results written by ``compute-wct``
    * - ``get_wct_dtt``
      - ``wavelet_dtt``
-     - WCT dt/t results written by ``compute_wavelet_dtt``
+     - WCT dt/t results written by ``compute-wct-dtt``
    * - ``get_dvv``
      - any dvv step
      - Aggregated dv/v written by ``compute_<method>_dvv``
@@ -119,11 +119,11 @@ filter-level result without needing ``stack`` or anything further::
     r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)
 
     # Single day — per-window DataArray with dims (times, taxis)
-    da = r.get_ccf_raw("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ",
+    da = r.get_ccf_raw("BE.UCC.--:BE.MEM.--", "ZZ",
                         date="2023-01-01", kind="all")
 
     # All days for one pair, daily stacks — dict keyed by date string
-    d = r.get_ccf_raw("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ", kind="daily")
+    d = r.get_ccf_raw("BE.UCC.--:BE.MEM.--", "ZZ", kind="daily")
 
     # Concatenate all days into a single DataArray (times, taxis)
     import xarray as xr
@@ -152,7 +152,7 @@ Iterating over all completed results
 exists in the given category::
 
     for r in MSNoiseResult.list(db, "mwcs_dtt"):
-        ds = r.get_mwcs_dtt("BE.UCC..HHZ:BE.MEM..HHZ", "ZZ", ("1D", "1D"))
+        ds = r.get_mwcs_dtt("BE.UCC.--:BE.MEM.--", "ZZ", ("1D", "1D"))
 
 Exporting dv/v with provenance
 --------------------------------
