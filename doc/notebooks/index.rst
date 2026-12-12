@@ -69,11 +69,13 @@ Results and reproducible papers
 
 Reading the results of a project, an archive or a published paper
 (:doc:`../project`, :doc:`../papers`). The first one plots a small
-synthetic project; the two others download small result archives from the
-MSNoise Reproducible Papers registry (cached).
+synthetic project; the others download small result archives from the
+MSNoise Reproducible Papers registry (cached). Per-pair dv/v (one pair,
+groups, seasonal removal, virtual sources): ``nb_dvv_pairs``.
 
 .. nbgallery::
 
    nb_results_plots
+   nb_dvv_pairs
    nb_mrp_analysis
    nb_mrp_2014_lecocq

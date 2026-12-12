@@ -182,10 +182,14 @@ class MSNoiseResult:
         from pathlib import Path
         from obspy.core.util.attribdict import AttribDict
 
-        yaml_path = Path(self.output_folder) / "project.yaml"
-        if not yaml_path.exists():
+        # project.yaml sits next to the output folder in an archive
+        # (<project>/project.yaml, <project>/OUTPUT/...)
+        candidates = [Path(self.output_folder) / "project.yaml",
+                      Path(self.output_folder).parent / "project.yaml"]
+        yaml_path = next((c for c in candidates if c.exists()), None)
+        if yaml_path is None:
             raise FileNotFoundError(
-                f"project.yaml not found in {self.output_folder}. "
+                f"project.yaml not found in {self.output_folder} or its parent. "
                 "Cannot resolve station coordinates without a DB."
             )
         with open(yaml_path, encoding="utf-8") as fh:
