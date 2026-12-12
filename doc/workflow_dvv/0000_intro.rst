@@ -49,4 +49,5 @@ same stacks.
 
    009_compute_dvv
    009b_plot_dvv
+   009c_plot_virtual_source
    012_rolling_reference

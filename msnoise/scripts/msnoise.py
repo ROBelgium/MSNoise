@@ -2449,8 +2449,8 @@ dtt_lineage_options = common_options(
               help='Refilter CCFs before plotting (e.g. 4:8 for filtering CCFs '
                    'between 4.0 and 8.0 Hz. This will update the plot title.')
 @click.option('--virtual-source', default=None,
-              help='Use only pairs including this station. Format must be '
-                   'NET.STA')
+              help='Virtual-source gather: only the pairs of this station '
+                   '(STA, NET.STA or NET.STA.LOC), positive lags = from it')
 @click.argument('extra_args', nargs=-1, type=click.UNPROCESSED,
                 callback=parse_extra_args)
 @click.pass_context
