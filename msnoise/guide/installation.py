@@ -38,7 +38,7 @@ same plus the test tools):
       - numpy>=2.3
       - scipy>=1.15
       - rich
-      - obspy>=1.5
+      - obspy>=1.5.2
       - sqlalchemy
       - sqlalchemy-utils
       - flask>=3.1
@@ -316,8 +316,9 @@ what SPEC 0 allows on its release date. Minimums for MSNoise 2.0:
      - 2025.1
      -
    * - ObsPy
-     - 1.5
-     - Not a SPEC 0 core package; first release with NumPy 2 support.
+     - 1.5.2
+     - Not a SPEC 0 core package. 1.5.2 fixes a security issue (PICKLE
+       files read through format autodetection could run code).
 
 Other dependencies have no minimum unless MSNoise needs a given feature
 (e.g. ``flask>=3.1``). To compute the SPEC 0 minimums for a date (from PyPI):

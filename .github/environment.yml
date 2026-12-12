@@ -6,7 +6,7 @@ dependencies:
   - numpy>=2.3
   - scipy>=1.15
   - rich
-  - obspy>=1.5
+  - obspy>=1.5.2
   - sqlalchemy
   - flask>=3.1
   - click
