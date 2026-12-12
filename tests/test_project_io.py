@@ -309,3 +309,11 @@ class TestSafeExtract:
         dest = tmp_path / "dest"
         extract_archive(arc, dest)
         assert (dest / "sub" / "ok.txt").read_bytes() == b"hello"
+
+
+@pytest.mark.parametrize("v, want", [("2.0.0a2.dev39+g84bada7d1.d20261212", "2.0.0"),
+                                     ("2.0.1", "2.0.1"), ("2.1.0rc1", "2.1.0")])
+def test_bundle_pointer_version_is_a_release(v, want):
+    """bundle_pointer.yaml gets N.N.N (the MRP schema), not a dev version."""
+    from msnoise.core.project_io import _release
+    assert _release(v) == want

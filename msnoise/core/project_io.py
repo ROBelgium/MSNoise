@@ -587,7 +587,9 @@ def export_project_levels(
 
     from .._version import version as msnoise_version  # type: ignore
     pointer: dict = {
-        "msnoise_version_min": msnoise_version.split("+")[0],
+        # plain release number (2.0.0, not 2.0.0a2.dev39): the MRP registry
+        # schema takes N.N.N
+        "msnoise_version_min": _release(msnoise_version),
         "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
         "levels": {},
     }
@@ -685,3 +687,14 @@ def import_project_archive(
         tmp_path.unlink(missing_ok=True)
 
     return root
+
+
+def _release(version: str) -> str:
+    """``2.0.0a2.dev39+g1234`` → ``2.0.0``."""
+    try:
+        from packaging.version import Version
+        return Version(version).base_version
+    except Exception:  # noqa: BLE001 - unparsable: digits before the first letter
+        import re
+        m = re.match(r"\d+(\.\d+)*", version)
+        return m.group(0) if m else version
