@@ -180,7 +180,7 @@ for the new days.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-stack.mov_stack"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mov_stack</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(('1D','1D'))</span></code> timedelta</p></td>
-<td><p>A list of two parameters: the time to “roll” over (default 1 day) and the granularity (step) of the resulting stacked CCFs (default 1 day) to stack for the Moving-window stacks. This can be a list of tuples, e.g. ((‘1d’,’1d’),(‘2d’,’1d’)) corresponds to the MSNoise 1.6 “1,2” before. Time deltas can be anything pandas can interpret (“d”, “min”, “sec”, etc).</p></td>
+<td><p>Moving stacks: a list of (window, step) pairs, e.g. ((‘1D’,’1D’),(‘5D’,’1D’)). Any pandas time span (‘12h’, ‘30min’, ‘2D’).</p></td>
 </tr>
 </tbody>
 </table>
@@ -277,7 +277,7 @@ label is the end of the window: the 1-day stack labelled 2024-01-03 holds
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id11">
-<div class="graphviz"><object data="../_images/graphviz-36409ad24dfcfefd6815c90a0543d31ef04d284c.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-9ecf40d4d9bf766ffa163d52f794f6216dd9f79f.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s04_stack_mov.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Add the earlier days the longest window needs (and Wiener filter margins); each component; Read the daily (or per-window, keep_all) CCFs; wienerfilt?; Wiener filter on the CCFs (lag × day); each moving stack (window, step); window = step?; Mean over consecutive windows; Rolling stack over the window (stack_method), sampled every step; Drop the labels of the added days; Write the stacks; Mark Done, create the reference and dv/v jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -294,7 +294,10 @@ label <span class="math notranslate nohighlight">\(t\)</span> is</p>
 every step. By default a stack needs one CCF only: a <code class="docutils literal notranslate"><span class="pre">30D</span></code> stack after a
 long gap may rest on a single day, with the noise of one day.
 <a class="reference internal" href="../config_reference.html#confval-stack.mov_min_coverage"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.mov_min_coverage</span></code></a> sets the fraction of the windows (or days)
-a stack needs to be kept, e.g. 0.5.</p>
+a stack needs to be kept, e.g. 0.5.
+Stacks are labelled on days with CCFs only: a window that ends on a day
+without data (inside a gap) gives no stack, even if earlier days of the
+window have CCFs. The first stack after a gap ends on its first day of data.</p>
 <p><strong>Wiener filter</strong> (<a class="reference internal" href="../config_reference.html#confval-stack.wienerfilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stack.wienerfilt</span></code></a>, Hadziioannou <em>et al.</em><a class="footnote-reference brackets" href="#footcite-hadziioannou2011" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>;
 related: the SVD-based filter of Moreau <em>et al.</em><a class="footnote-reference brackets" href="#footcite-moreau2017" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, not implemented). Before stacking, the image of the CCFs
 <span class="math notranslate nohighlight">\(d(t_j, \tau)\)</span> (date × lag) is filtered with an adaptive 2-D Wiener
@@ -487,7 +490,7 @@ sampling, with memory and computing time in proportion. The memory is
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

@@ -217,10 +217,9 @@ UnderVolc: the 2014 result
 Computing time
 --------------
 
-CPU seconds on one core. 1.x computed 3 moving stacks, 2.0 computed 5, so the
-dv/v steps are given per moving stack.
+CPU seconds on one core, each version with its own defaults.
 
-.. list-table:: UnderVolc, 8 stations, 16 months
+.. list-table:: Ridgecrest, 5 stations, 31 days, ZZ + AC, 1-day and 5-day stacks (December 2026)
    :header-rows: 1
 
    * - step
@@ -228,37 +227,37 @@ dv/v steps are given per moving stack.
      - pre-2.0
      - 2.0
    * - preprocessing + CC
-     - 1 315
-     - 2 339
-     - **1 122**
-   * - MWCS + dt/t + dv/v, per moving stack
-     - 510
-     - 183
-     - **35**
-   * - stretching, per moving stack
-     - 1 211
-     - 45
-     - **9**
-   * - WCT, per moving stack
+     - 178
+     - 194
+     - **125**
+   * - stacks + reference
+     - 5
+     - 65
+     - 7
+   * - MWCS + dt/t + dv/v
+     - 69
+     - 28
+     - **17**
+   * - stretching + dv/v
+     - 110
+     - 19
+     - **5**
+   * - WCT + dt/t + dv/v
      - —
-     - 8 234
-     - **≈ 1 000**
+     - 558
+     - **53**
+   * - total without WCT
+     - 362
+     - 307
+     - **155**
+
+2.0 with :confval:`cc.keep_all` N (daily CCFs only, as 1.x). On the UnderVolc
+subset (8 stations, 16 months) the dv/v steps per moving stack took 510 / 183
+/ 35 s (MWCS) and 1 211 / 45 / 9 s (stretching) for 1.6.5 / pre-2.0 / 2.0.
 
 .. figure:: /.static/comparison/rc_timing.png
    :width: 70%
 
-   Ridgecrest CPU time per step.
-
-- **Storage:** 2.0 writes the preprocessed waveforms (float32): about 7 MB per
-  station-day at 20 Hz.
-
-Bugs found by this comparison
------------------------------
-
-- MWCS with a rolling reference failed every job (fixed in #541).
-- Stretching with a rolling reference was 30 times slower than with a fixed
-  one; it now computes the coda window only (#542).
-- Preprocessing spent half of its time in a polynomial fit; it is now done in
-  closed form (#543).
+   Ridgecrest CPU time per step (run of 8 December 2026).
 
 .. footbibliography::

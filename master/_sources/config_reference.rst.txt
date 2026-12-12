@@ -137,7 +137,7 @@ Configuration set category: ``preprocess``
 
    Hz · float · default ``20.0`` · essential
 
-   Sampling Rate for the CrossCorrelation (in Hz)
+   Sampling rate the data are brought to (Hz), the rate of the cross-correlation.
 
 .. _param-preprocess-resampling_method:
 
@@ -211,7 +211,7 @@ Configuration set category: ``preprocess``
 
    bool · default ``Y`` · one of ``Y/N``
 
-   Y: write the preprocessed days (one MiniSEED per station and day, float32, ~7 MB per station-day at 20 Hz), read by the CC and other steps. N: write nothing; the CC step preprocesses each day in memory (local archive or FDSN, as this step would). N saves the disk space and the write/read; the preprocessing is redone by each CC step reading this preprocess set.
+   Y: write the preprocessed days (one float32 MiniSEED per station and day, about 7 MB at 20 Hz), read by the CC step. N: write nothing; each CC step preprocesses its days in memory.
 
 
 .. _cc_params:
@@ -227,7 +227,7 @@ Configuration set category: ``cc``
 
    Hz · float · default ``20.0``
 
-   Sampling Rate for the CrossCorrelation (in Hz)
+   Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate.
 
 .. _param-cc-cc_normalisation:
 
@@ -235,7 +235,7 @@ Configuration set category: ``cc``
 
    str · default ``NO`` · one of ``NO/POW/MAX/ABSMAX`` · essential
 
-   Normalisation method for individual `corr_duration`) CCFs, default is not normalized (NO), but can be normalized based on the power of the two traces (POW), or by the maximum (MAX) or absolute maximum (ABSMAX) of the CCF
+   Normalisation of each window CCF: NO (none), POW (by the power of the two traces), MAX (by its maximum) or ABSMAX (by its absolute maximum).
 
 .. _param-cc-maxlag:
 
@@ -275,7 +275,7 @@ Configuration set category: ``cc``
 
    × RMS · float · default ``-2.0`` · essential
 
-   Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Default -2 (RAMN, window ramn_window): with the clip before, the most robust choice on Ridgecrest, Axial Seamount and glitch-injected records. One-bit or RAMN belong here rather than before: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).
+   Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening), then band-limited again; same values as time_norm_before_whiten. Default -2 (RAMN). One-bit and RAMN belong here, not before the whitening (see the CC step page).
 
 .. _param-cc-ramn_window:
 
@@ -589,7 +589,7 @@ Configuration set category: ``stack``
 
    timedelta · eval · default ``(('1D','1D'))`` · essential
 
-   A list of two parameters: the time to "roll" over (default 1 day) and the granularity (step) of the resulting stacked CCFs (default 1 day) to stack for the Moving-window stacks. This can be a list of tuples, e.g. (('1d','1d'),('2d','1d')) corresponds to the MSNoise 1.6 "1,2" before. Time deltas can be anything pandas can interpret ("d", "min", "sec", etc).
+   Moving stacks: a list of (window, step) pairs, e.g. (('1D','1D'),('5D','1D')). Any pandas time span ('12h', '30min', '2D').
 
 .. _param-stack-wienerfilt:
 
@@ -837,7 +837,7 @@ Configuration set category: ``mwcs``
 
    × 1/wlen · float · default ``7.0``
 
-   Half-width of the coherence smoothing, in independent frequencies (``1 / mwcs_wlen`` Hz each). With 7, pure noise gives a coherence of 0.4 on average (95 % below 0.63), so :confval:`mwcs_dtt.dtt_mincoh` = 0.65 keeps the windows above the noise. 0: the 5-bin smoothing of the phase (MSNoise < 2.0: pure noise has a coherence of about 0.8, its windows pass and dv/v is underestimated at low SNR).
+   Half-width of the coherence smoothing, in independent frequencies (1 / mwcs_wlen Hz each). 7: pure noise gives a coherence of about 0.4, below mwcs_dtt.dtt_mincoh. 0: the 5-bin phase smoothing (MSNoise < 2.0).
 
 .. _param-mwcs-mwcs_delay:
 
@@ -1467,7 +1467,7 @@ Configuration set category: ``wavelet_dtt``
 
    str · default ``phasor`` · one of ``auto/phasor/huber/ls``
 
-   Fit of the delays against lag at each frequency: phasor (default: fit on the phase circle; a delay beyond half a period still fits, and noise that wraps the phases does not pull dv/v to zero), auto (phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once abs(dv/v)·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).
+   Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares).
 
 .. _param-wavelet_dtt-wct_pmax:
 
@@ -1665,7 +1665,7 @@ Configuration set category: ``psd``
 
    s · eval · default ``(0.01,30)`` · essential
 
-   Set custom lower and upper end of period range (e.g. ``(0.01, 30)`` seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. The upper end is limited to (2^(w/2) − 2^(−w/2)) × T_seg, with w the smoothing width (octaves) and T_seg ≈ psd_ppsd_length/4 to /8 (ObsPy's FFT segments): beyond, no FFT bin falls in the smoothing interval (~70 s for the defaults at 20 Hz). The PSD step uses the smaller of the two.
+   Period range of the PSD bins, (shortest, longest) in seconds. The longest period is also limited by the PPSD segment length and smoothing (about 70 s with the defaults at 20 Hz): the smaller of the two is used.
 
 .. _param-psd-psd_ppsd_db_bins:
 

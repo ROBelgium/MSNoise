@@ -147,14 +147,7 @@
   <section id="Benchmark-05:-MWCS-and-dt/t-on-a-known-delay">
 <h1>Benchmark 05: MWCS and dt/t on a known delay<a class="headerlink" href="#Benchmark-05:-MWCS-and-dt/t-on-a-known-delay" title="Link to this heading"></a></h1>
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">mwcs</span></code> (delay in moving windows) → <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> (dt/t from the delays). <strong>Functions used</strong> (the ones the steps run): <code class="docutils literal notranslate"><span class="pre">msnoise.core.compute.mwcs</span></code> and <code class="docutils literal notranslate"><span class="pre">msnoise.core.compute.mwcs_dtt_fit</span></code>.</p>
-<section id="What-the-step-does">
-<h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
-<ol class="arabic simple">
-<li><p><strong>MWCS.</strong> The reference and the current CCF are cut in windows of <code class="docutils literal notranslate"><span class="pre">mwcs_wlen</span></code> seconds every <code class="docutils literal notranslate"><span class="pre">mwcs_step</span></code> seconds. In each window, the cross-spectrum <span class="math notranslate nohighlight">\(X(\nu) = F_{ref}(\nu)\,F^*_{cur}(\nu)\)</span> is smoothed and the delay is the slope of <span class="math notranslate nohighlight">\(\phi(\nu) = 2\pi\,\delta t\,\nu\)</span> in <code class="docutils literal notranslate"><span class="pre">[freqmin,</span> <span class="pre">freqmax]</span></code>, found as the delay that best aligns the weighted phases (<code class="docutils literal notranslate"><span class="pre">mwcs_delay</span> <span class="pre">=</span> <span class="pre">coherent</span></code>). The coherence is smoothed over <code class="docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span></code> independent frequencies. Each window gives
-<span class="math notranslate nohighlight">\(\delta t\)</span>, its error and the mean coherence.</p></li>
-<li><p><strong>dt/t.</strong> The windows lying entirely inside the lag window (start <code class="docutils literal notranslate"><span class="pre">=</span> <span class="pre">distance/dtt_v</span> <span class="pre">+</span> <span class="pre">dtt_minlag</span></code>, length <code class="docutils literal notranslate"><span class="pre">dtt_width</span></code>, both sides) and with enough coherence are kept, and <span class="math notranslate nohighlight">\(\delta t(t)\)</span> is fitted by a weighted, robust (<code class="docutils literal notranslate"><span class="pre">dtt_fit</span> <span class="pre">=</span> <span class="pre">huber</span></code>) line, with an intercept (<span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(a\)</span>) and through the origin (<span class="math notranslate nohighlight">\(m_0\)</span>).</p></li>
-</ol>
-</section>
+<p>What the step does, with its equations: the <a class="reference internal" href="../workflow_dvv/007_compute_mwcs.html"><span class="doc">MWCS</span></a> and <a class="reference internal" href="../workflow_dvv/008_compute_dtt.html"><span class="doc">dt/t</span></a> steps.</p>
 <section id="The-known-answer">
 <h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
 <p>A homogeneous velocity change <span class="math notranslate nohighlight">\(\varepsilon\)</span> = dv/v delays every arrival by <span class="math notranslate nohighlight">\(\delta t = -\varepsilon\,t\)</span>; a clock error <span class="math notranslate nohighlight">\(\tau\)</span> adds <span class="math notranslate nohighlight">\(\tau\)</span> at every lag:</p>
@@ -513,7 +506,7 @@ lag 15–35 s: dv/v = +0.2009 % (truth 0.2), a = +0.0505 s (truth 0.05)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

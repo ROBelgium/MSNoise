@@ -147,13 +147,7 @@
   <section id="Benchmark-10:-PSD-and-RMS-of-a-known-signal">
 <h1>Benchmark 10: PSD and RMS of a known signal<a class="headerlink" href="#Benchmark-10:-PSD-and-RMS-of-a-known-signal" title="Link to this heading"></a></h1>
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">psd</span></code> (ObsPy PPSD, McNamara &amp; Buland 2004) → <code class="docutils literal notranslate"><span class="pre">psd_rms</span></code> (RMS in frequency bands). <strong>Functions used:</strong> <code class="docutils literal notranslate"><span class="pre">obspy.signal.PPSD</span></code> with the parameters of the <code class="docutils literal notranslate"><span class="pre">psd</span></code> step, <code class="docutils literal notranslate"><span class="pre">msnoise.core.io.psd_ppsd_to_dataset</span></code> and <code class="docutils literal notranslate"><span class="pre">msnoise.core.signal.psd_df_rms</span></code>, as in the steps.</p>
-<section id="What-the-step-does">
-<h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p>The PPSD cuts the day in windows of <code class="docutils literal notranslate"><span class="pre">psd_ppsd_length</span></code> seconds, removes the instrument response and returns the <strong>acceleration</strong> power spectral density in dB re 1 (m/s²)²/Hz, smoothed over <code class="docutils literal notranslate"><span class="pre">psd_ppsd_period_smoothing_width_octaves</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">psd_rms</span></code> integrates the PSD over each band of <code class="docutils literal notranslate"><span class="pre">psd_rms_frequency_ranges</span></code> after converting to <code class="docutils literal notranslate"><span class="pre">psd_rms_type</span></code> (DISP, VEL or ACC): <span class="math notranslate nohighlight">\(\text{rms}^2 = \int S(f)\,df\)</span>, <span class="math notranslate nohighlight">\(S_{vel} = S_{acc}/(2\pi f)^2\)</span>.</p></li>
-</ul>
-</section>
+<p>What the step does, with its equations: the <a class="reference internal" href="../workflow_psd/009_compute_psd.html"><span class="doc">PSD step</span></a>.</p>
 <section id="The-known-answer">
 <h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
 <p>A day of velocity (instrument = flat response, 1 count = 1 m/s): white noise of standard deviation <span class="math notranslate nohighlight">\(\sigma\)</span> plus a 2-Hz sine of amplitude <span class="math notranslate nohighlight">\(A\)</span>.</p>
@@ -309,7 +303,7 @@ from ~25 % to ~35 % of the true RMS).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

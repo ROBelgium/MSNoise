@@ -159,7 +159,7 @@ everywhere.</p>
 </li>
 <li><p><a class="reference internal" href="#workflow-steps-and-links" id="id10">Workflow steps and links</a></p>
 <ul>
-<li><p><a class="reference internal" href="#lineages-and-link-scopes" id="id11">Lineages and link scopes</a></p></li>
+<li><p><a class="reference internal" href="#link-scopes" id="id11">Link scopes</a></p></li>
 <li><p><a class="reference internal" href="#pass-through-categories" id="id12">Pass-through categories</a></p></li>
 </ul>
 </li>
@@ -171,7 +171,7 @@ everywhere.</p>
 <li><p><a class="reference internal" href="#jobs" id="id15">Jobs</a></p>
 <ul>
 <li><p><a class="reference internal" href="#job-life-cycle" id="id16">Job life cycle</a></p></li>
-<li><p><a class="reference internal" href="#hpc-mode" id="id17">HPC mode</a></p></li>
+<li><p><a class="reference internal" href="#running" id="id17">Running</a></p></li>
 </ul>
 </li>
 <li><p><a class="reference internal" href="#output-paths" id="id18">Output paths</a></p></li>
@@ -263,12 +263,10 @@ filter: the reference is built once per filter and shared. The link from
 stacks of stack_N with the reference of refstack_M”. The dv/v steps then
 work on that pair, and their results are stored under
 <code class="docutils literal notranslate"><span class="pre">…/filter_1/stack_1/refstack_1/mwcs_1/…</span></code>.</p>
-<section id="lineages-and-link-scopes">
-<h3><a class="toc-backref" href="#id11" role="doc-backlink">Lineages and link scopes</a><a class="headerlink" href="#lineages-and-link-scopes" title="Link to this heading"></a></h3>
-<p>A <em>lineage</em> is one path through the graph, e.g.
-<code class="docutils literal notranslate"><span class="pre">preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1</span></code>. Results
-are stored per lineage, so branches never overwrite each other.</p>
-<p>By default every link is used by every lineage that reaches it, so the number
+<section id="link-scopes">
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">Link scopes</a><a class="headerlink" href="#link-scopes" title="Link to this heading"></a></h3>
+<p>Results are stored per lineage, one path through the graph
+(<a class="reference internal" href="#concepts-lineages"><span class="std std-ref">Lineages</span></a>). By default every link is used by every lineage that reaches it, so the number
 of results is the product of the branches: 2 stacks × 2 <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span></code> sets
 give 4 dv/v. When only some combinations make sense, give the link a
 <em>scope</em>: it is then used only by lineages that go through one of the scope
@@ -375,23 +373,14 @@ msnoise reset cc_1 --all  -&gt;  all cc_1 jobs to T, also D
 msnoise reset cc -a -d    -&gt;  cc_1 and every step after it
 </pre></div>
 </div>
-<section id="run-the-whole-workflow">
-<h4>Run the whole workflow<a class="headerlink" href="#run-the-whole-workflow" title="Link to this heading"></a></h4>
-<p>After creating the jobs, run every step in order with one command:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w">              </span><span class="c1"># sequential, 1 worker</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>-t<span class="w"> </span><span class="m">8</span><span class="w">         </span><span class="c1"># 8 parallel workers per step</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>--dry-run<span class="w">    </span><span class="c1"># show the plan, run nothing</span>
-msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>--export-script<span class="w"> </span>run.sh<span class="w">   </span><span class="c1"># write a shell script</span>
-</pre></div>
-</div>
-<p>See <a class="reference internal" href="how_tos.html#run-workflow"><span class="std std-ref">Run the whole workflow</span></a> in the how-to recipes for all options.</p>
 </section>
-</section>
-<section id="hpc-mode">
-<h3><a class="toc-backref" href="#id17" role="doc-backlink">HPC mode</a><a class="headerlink" href="#hpc-mode" title="Link to this heading"></a></h3>
-<p>When <a class="reference internal" href="config_reference.html#confval-global.hpc"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.hpc</span></code></a> is <code class="docutils literal notranslate"><span class="pre">Y</span></code>, the workers do not create the jobs of
-the next step. You run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">X</span></code> between steps instead.
-<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span> <span class="pre">--hpc</span></code> does this for you.</p>
+<section id="running">
+<h3><a class="toc-backref" href="#id17" role="doc-backlink">Running</a><a class="headerlink" href="#running" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> runs every step in order (<code class="docutils literal notranslate"><span class="pre">-t</span> <span class="pre">N</span></code> workers,
+<code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>, <code class="docutils literal notranslate"><span class="pre">--export-script</span></code>); with <a class="reference internal" href="config_reference.html#confval-global.hpc"><code class="xref std std-confval docutils literal notranslate"><span class="pre">global.hpc</span></code></a> = <code class="docutils literal notranslate"><span class="pre">Y</span></code> the
+workers do not create the next jobs and <code class="docutils literal notranslate"><span class="pre">run-workflow</span> <span class="pre">--hpc</span></code> inserts
+<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">X</span></code> between steps. All options:
+<a class="reference internal" href="how_tos.html#run-workflow"><span class="std std-ref">Run the whole workflow</span></a>.</p>
 </section>
 </section>
 <section id="output-paths">
@@ -496,21 +485,6 @@ weight: keep the band where the correlations have signal. Cross-correlations
 are often whitened already at the CC step (<code class="docutils literal notranslate"><span class="pre">whitening</span></code>); whitening the
 stacks again keeps them flat after stacking and is needed for
 autocorrelations, which are never whitened at the CC step.</p>
-<p><em>Low signal-to-noise.</em> Where the coda is below the noise, an MWCS window
-holds a random delay of zero mean. If such windows pass
-<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a>, they pull the dt/t fit towards 0, most with
-long lag windows, whose late windows have the largest weight. Before 2.0 the
-coherence of pure noise was about 0.8 (smoothed over about one independent
-frequency): dv/v was underestimated at low SNR (synthetic coda, true dv/v
-0.3 %, 15–95 s lag window: 68 % recovered at SNR 1, 37 % at SNR 0.5; on real
-one-day stacks, about 65 %). The defaults now measure the
-coherence over 7 independent frequencies (<a class="reference internal" href="config_reference.html#confval-mwcs.mwcs_coh_smoothing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_coh_smoothing</span></code></a>;
-noise ≈ 0.4), the delay without unwrapping (<a class="reference internal" href="config_reference.html#confval-mwcs.mwcs_delay"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span></code></a>) and
-fit robustly (<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_fit"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_fit</span></code></a>): 94 % at SNR 1, 82 % at SNR 0.5
-in the same test (<a class="reference internal" href="workflow_dvv/007_compute_mwcs.html#step-mwcs"><span class="std std-ref">MWCS: delays between moving stacks and the reference</span></a>). The gain is there when the lag window
-reaches the noise level; with a lag window in good coda (the default 30 s)
-the old and new settings give the same result. Stretching stays unbiased at
-these SNRs. At very low SNR, stack longer.</p>
 <div class="docutils container" id="id4">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-zhan2013" role="doc-footnote">
@@ -559,7 +533,7 @@ other values. The synthetic tests are in the notebooks of the documentation.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

@@ -177,7 +177,7 @@ by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-preprocess.cc_sampling_rate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20.0</span></code> Hz</p></td>
-<td><p>Sampling Rate for the CrossCorrelation (in Hz)</p></td>
+<td><p>Sampling rate the data are brought to (Hz), the rate of the cross-correlation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-preprocess.resampling_method"><code class="xref std std-confval docutils literal notranslate"><span class="pre">resampling_method</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Decimate</span></code></p></td>
@@ -229,7 +229,7 @@ by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess_store</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Y</span></code></p></td>
-<td><p>Y: write the preprocessed days (one MiniSEED per station and day, float32, ~7 MB per station-day at 20 Hz), read by the CC and other steps. N: write nothing; the CC step preprocesses each day in memory (local archive or FDSN, as this step would). N saves the disk space and the write/read; the preprocessing is redone by each CC step reading this preprocess set.</p></td>
+<td><p>Y: write the preprocessed days (one float32 MiniSEED per station and day, about 7 MB at 20 Hz), read by the CC step. N: write nothing; each CC step preprocesses its days in memory.</p></td>
 </tr>
 </tbody>
 </table>
@@ -349,7 +349,7 @@ traces of the day.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

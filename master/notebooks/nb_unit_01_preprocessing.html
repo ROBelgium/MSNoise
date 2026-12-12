@@ -147,16 +147,7 @@
   <section id="Benchmark-01:-preprocessing,-alignment,-gaps-and-resampling">
 <h1>Benchmark 01: preprocessing, alignment, gaps and resampling<a class="headerlink" href="#Benchmark-01:-preprocessing,-alignment,-gaps-and-resampling" title="Link to this heading"></a></h1>
 <p><strong>Step:</strong> <code class="docutils literal notranslate"><span class="pre">preprocess</span></code>. <strong>Function used:</strong> <code class="docutils literal notranslate"><span class="pre">msnoise.core.preprocessing.apply_preprocessing_to_stream</span></code>, the function the step applies to every station-day.</p>
-<section id="What-the-step-does">
-<h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
-<ol class="arabic simple">
-<li><p><strong>Sub-sample alignment</strong> (<code class="docutils literal notranslate"><span class="pre">check_and_phase_shift</span></code>): samples that do not fall on the grid of the CC sampling rate are moved onto it (Fourier phase shift), so that two stations sample the same instants.</p></li>
-<li><p><strong>Gaps</strong> shorter than <code class="docutils literal notranslate"><span class="pre">preprocess_max_gap</span></code> seconds are interpolated; longer ones split the trace.</p></li>
-<li><p>Detrend, taper (<code class="docutils literal notranslate"><span class="pre">preprocess_taper_length</span></code>), high-pass (<code class="docutils literal notranslate"><span class="pre">preprocess_highpass</span></code>) and anti-alias low-pass (<code class="docutils literal notranslate"><span class="pre">preprocess_lowpass</span></code>).</p></li>
-<li><p><strong>Resampling</strong> to <code class="docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code> (<code class="docutils literal notranslate"><span class="pre">resampling_method</span></code>: Decimate, an integer factor, or Lanczos), then alignment again.</p></li>
-<li><p>(Instrument response removal, <code class="docutils literal notranslate"><span class="pre">remove_response</span></code>, not shown here.)</p></li>
-</ol>
-</section>
+<p>What the step does, with its equations: the <a class="reference internal" href="../workflow_ccf/004b_preprocess.html"><span class="doc">pre-processing step</span></a>.</p>
 <section id="The-known-answer">
 <h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
 <p>Two stations record <strong>the same</strong> ground motion (a sum of sines at 0.2, 0.5 and 2 Hz, plus noise) at 100 Hz; station B’s first sample is 13 ms late and B has a 4-s gap. After preprocessing, both must be on the same 20 Hz grid, with <strong>zero</strong> delay between them and the in-band amplitudes unchanged.</p>
@@ -385,7 +376,7 @@ preprocess_max_gap 10.0 s: station B in 1 piece(s)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

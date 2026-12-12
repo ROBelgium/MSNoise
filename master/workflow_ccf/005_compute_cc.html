@@ -178,7 +178,7 @@ jobs.</p>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_normalisation"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_normalisation</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">NO</span></code></p></td>
-<td><p>Normalisation method for individual <cite>corr_duration</cite>) CCFs, default is not normalized (NO), but can be normalized based on the power of the two traces (POW), or by the maximum (MAX) or absolute maximum (ABSMAX) of the CCF</p></td>
+<td><p>Normalisation of each window CCF: NO (none), POW (by the power of the two traces), MAX (by its maximum) or ABSMAX (by its absolute maximum).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.maxlag"><code class="xref std std-confval docutils literal notranslate"><span class="pre">maxlag</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">120.0</span></code> s</p></td>
@@ -198,7 +198,7 @@ jobs.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">time_norm_after_whiten</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">-2.0</span></code> × RMS</p></td>
-<td><p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Default -2 (RAMN, window ramn_window): with the clip before, the most robust choice on Ridgecrest, Axial Seamount and glitch-injected records. One-bit or RAMN belong here rather than before: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p></td>
+<td><p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening), then band-limited again; same values as time_norm_before_whiten. Default -2 (RAMN). One-bit and RAMN belong here, not before the whitening (see the CC step page).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.whitening"><code class="xref std std-confval docutils literal notranslate"><span class="pre">whitening</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">A</span></code></p></td>
@@ -242,7 +242,7 @@ jobs.</p>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.cc_sampling_rate"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc_sampling_rate</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20.0</span></code> Hz</p></td>
-<td><p>Sampling Rate for the CrossCorrelation (in Hz)</p></td>
+<td><p>Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-cc.ramn_window"><code class="xref std std-confval docutils literal notranslate"><span class="pre">ramn_window</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> s</p></td>
@@ -370,7 +370,7 @@ with PCC.</span><a class="headerlink" href="#id22" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id23">
-<div class="graphviz"><object data="../_images/graphviz-185727d7e09c27ff724a6e29d724084b84862ad3.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-14258e792e8d5c77750479a93718c1f6701294e2.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s03_compute_no_rotation.main: next day with jobs To do; Claim the day's jobs (all pairs), mark them In progress; preprocess_store = N?; Preprocess the day in memory (local archive or FDSN), nothing written; Read the preprocessed traces of the day; no data?; Mark the jobs Failed; each corr_duration window (overlap), on a grid from 00:00; Drop traces with gaps, too short or constant; Normalise in time (time_norm_before_whiten), taper, FFT; Spectra for PSD whitening, shared between components (whitening_psd_share); each filter; List the pairs: between stations (CC), cross-component (SC), auto (AC); Band-pass copy of the data; each group of pairs (CC by whitening; AC, never whitened; SC); linear CC with NO/POW normalisation (no keep_all)?; Sum the cross-spectra of the day (one inverse FFT per pair at the end); Correlate: CC (whiten, clip, band-limit, myCorr2) or PCC (pcc_xcorr); keep_all?; Write every window's CCF, one file per tile; Write every window's CCF; keep_days? (linear: running means); Stack the windows of the day (stack_method) and write the daily CCFs; tile layout?; Write the daily CCFs, one file per tile; Mark Done, create the stack jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -419,56 +419,32 @@ trace, or its copy band-passed in the earthquake band
 <dt>0</dt><dd><p>none.</p>
 </dd>
 </dl>
-<p>One-bit and RAMN act on the broadband trace, before the band-pass: if the
-microseism dominates the record, they shape the window after it, and a
-higher band loses signal-to-noise ratio. This is the order of
-Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> and NoisePy (a broad band-pass, the normalisation,
-then the whitening) and of MSNoise 1.x, with one normalisation for all the
-filters. On synthetics (a coherent 1–5 Hz signal, whitened in that band, 24
-windows of 30 min), with a microseism 3, 10 and 30 times stronger than the
-signal, one-bit gave a stacked SNR 2, 7 and 24 times lower than one-bit
-after a 1–5 Hz band-pass; RAMN 1.1–1.2 times lower. Clipping at 3σ (the
-default) lost nothing, and one-bit as <a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a>
-did as well as one-bit after the band-pass. For bands far
-above the microseism, use one of these, or raise
-<a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_highpass"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_highpass</span></code></a> (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> flags
-the case).</p>
-<p>Strong normalisations also <em>ring</em>. For Gaussian noise, the correlation of
-two one-bit records is <span class="math notranslate nohighlight">\(\frac{2}{\pi}\arcsin\rho(\tau)\)</span>, with
-<span class="math notranslate nohighlight">\(\rho\)</span> the correlation of the records that were normalised
+<p><strong>Order of the operations.</strong> Frequency-local operations (whitening,
+band-pass) first, amplitude operations (one-bit, RAMN, clipping, PCC) after,
+never on a record that one band dominates. One-bit or RAMN on the broadband
+trace (the order of Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, NoisePy and MSNoise 1.x) lets
+the strongest band, usually the microseism, set the window of every filter:
+a higher band loses signal-to-noise ratio, and where the records are
+strongly correlated (same or close stations) the arcsine law copies that
+band to <span class="math notranslate nohighlight">\(3f_0, 5f_0, \dots\)</span> with its lags
 (Van Vleck and Middleton<a class="footnote-reference brackets" href="#footcite-vanvleckmiddleton1966" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>; Hanasoge and Branicki<a class="footnote-reference brackets" href="#footcite-hanasogebranicki2013" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>).
-Where <span class="math notranslate nohighlight">\(|\rho|\)</span> is small (most station pairs) this is
-<span class="math notranslate nohighlight">\(\frac{2}{\pi}\rho\)</span>: one-bit changes nothing but the cost in data.
-Where <span class="math notranslate nohighlight">\(|\rho|\)</span> is large, the odd powers of the series
-(<span class="math notranslate nohighlight">\(\rho^3/6\)</span>, …) copy the strongest band <span class="math notranslate nohighlight">\(f_0\)</span> to
-<span class="math notranslate nohighlight">\(3f_0, 5f_0, \dots\)</span> <em>with its lags</em>: a coherent microseism (same
-station, close stations) puts its own arrivals into a band above it. The
-whitening, the filters and the stacks that follow are linear and cannot
-remove them. On Ridgecrest records (CI.JRC2, 0.5–2 Hz), the one-bit
-autocorrelation of the broadband trace was, at lags 5–10 s, mostly the
-harmonics of the microseism (4–5 times the true autocorrelation); with the
-normalisation after the band-pass, nothing. Clipping at 3σ creates no
-measurable harmonics (<span class="math notranslate nohighlight">\(10^{-4}\)</span> of the power; 3 % at
-<span class="math notranslate nohighlight">\(1\sigma\)</span>). Rule: frequency-local operations (whitening, band-pass)
-first, amplitude operations (one-bit, RAMN, clipping, PCC) after, never on
-a record that one band dominates. Then the window is tapered
-(cosine, <a class="reference internal" href="../config_reference.html#confval-cc.cc_taper_fraction"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_taper_fraction</span></code></a> of its length at each end) and
-band-passed once per filter (Butterworth, order 4). After the whitening,
-<a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a> normalises the trace of each band and
-the result is limited to the band again (one-bit spreads about a quarter of
-the power into odd harmonics outside the band).</p>
-<p>Doing both is the default: a light clip before (3σ) keeps a transient from
-setting the whitening of its window (the whitening is a long filter in
-time: it spreads a spike over the window, where no later clip can find it),
-and RAMN after equalises the amplitudes in the band. On Ridgecrest (0.5–2 Hz,
-before and after the M7.1), Axial Seamount (1–2 Hz, 2015 eruption) and
-Ridgecrest records with injected spikes and bursts, this pair gave the
-daily CCFs closest to the reference, the most MWCS measurements, and lost
-the least to the glitches; one-bit on the broadband trace was the worst
-(CCF similarity halved). The RAMN window (0.5–5 s at 0.5–2 Hz) changed
-little; <code class="docutils literal notranslate"><span class="pre">ramn_window</span> <span class="pre">=</span> <span class="pre">0</span></code> takes a quarter of the longest period of each
-band.
-One-bit or RAMN at both stages is redundant (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns).</p>
+The whitening, filters and stacks that follow are linear and cannot remove
+them. Clipping at 3σ creates no measurable harmonics. Evidence (synthetics,
+Ridgecrest, Axial Seamount): <a class="reference internal" href="../notebooks/nb_tutorial_onebit.html"><span class="doc">Tutorial 4: one-bit normalisation and its ringing</span></a> and
+<a class="reference internal" href="../checks.html#project-checks"><span class="std std-ref">Project checks</span></a> (<code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code>).</p>
+<p>Then the window is tapered (cosine, <a class="reference internal" href="../config_reference.html#confval-cc.cc_taper_fraction"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.cc_taper_fraction</span></code></a> of its
+length at each end) and band-passed once per filter (Butterworth, order 4).
+After the whitening, <a class="reference internal" href="../config_reference.html#confval-cc.time_norm_after_whiten"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code></a> normalises the
+trace of each band and the result is limited to the band again (one-bit
+spreads about a quarter of the power into odd harmonics outside the band).</p>
+<p>The default does both: a light clip before (3σ) keeps a transient from
+setting the whitening of its window (the whitening spreads a spike over the
+window, where no later clip can find it), and RAMN after equalises the
+amplitudes in the band (<code class="docutils literal notranslate"><span class="pre">ramn_window</span> <span class="pre">=</span> <span class="pre">0</span></code>: a quarter of the longest period
+of each band). On real data with and without earthquakes and glitches this
+pair gave the daily CCFs closest to the reference and the most MWCS
+measurements. One-bit or RAMN at both stages is redundant
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> warns).</p>
 <p>Order of the steps, per filter, for each kind of pair:</p>
 <table class="docutils align-default">
 <thead>
@@ -696,7 +672,7 @@ PWS and tf-PWS have not been validated for daily stacks: use them with care.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

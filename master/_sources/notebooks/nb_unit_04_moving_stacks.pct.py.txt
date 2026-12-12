@@ -19,15 +19,7 @@ r"""
 **Steps:** `cc` (windows of `corr_duration`) → `stack` (moving stacks,
 `stack.mov_stack`), run by MSNoise on a synthetic archive.
 
-## What the step does
-
-- Each CC window of `corr_duration` seconds is labelled by its **end**.
-- A moving stack `(window, step)` is computed every `step`; the stack
-  labelled $L$ holds the CC windows ending in $(L - \text{window}, L]$
-  (right-closed bins, `origin="epoch"`).
-- So the stack of 2024-01-03 with `('1D','1D')` holds 2024-01-02
-  (00:00 → 24:00), and dv/v plotted at a label describes the period
-  **before** it (centroid at $L - \text{window}/2$).
+What the step does, with its equations: the [moving-stack step](../workflow_ccf/006_stack.rst).
 
 ## The known answer
 

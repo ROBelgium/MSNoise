@@ -20,21 +20,7 @@ r"""
 `stretch_mat_creation`, `apply_coda_mask` and `stretching_measure` from
 `msnoise.s10_stretching`.
 
-## What the step does
-
-1. The reference is resampled on dilated time axes,
-   $s_k(t) = s_{ref}(t/(1+\varepsilon_k))$, for `stretching_nsteps` values of
-   $\varepsilon_k$ in $\pm$ `stretching_max` (`stretch_mat_creation`).
-2. Everything outside the coda window ($t_0 \le |t| \le t_0 + w$, with
-   $t_0$ = distance/`stretching_v` + `stretching_minlag`, $w$ =
-   `stretching_width`) is set to zero in the stretched references and in
-   the current CCF (`apply_coda_mask`).
-3. Each stretched reference is correlated with the current CCF (zero-mean,
-   unit-variance); the best $\varepsilon_k$ gives
-   `Delta` $= 1 + $ dv/v and its correlation coefficient `Coeff`
-   (`stretching_measure`); the error `Error` (dv/v units) is the standard
-   error of Weaver et al. (2011), from `Coeff`, the band and the lag window
-   (`weaver_error`).
+What the step does, with its equations: the [stretching step](../workflow_dvv/011_compute_stretching.rst).
 
 ## The known answer
 

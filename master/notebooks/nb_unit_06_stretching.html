@@ -147,14 +147,7 @@
   <section id="Benchmark-06:-stretching-on-a-known-dilation">
 <h1>Benchmark 06: stretching on a known dilation<a class="headerlink" href="#Benchmark-06:-stretching-on-a-known-dilation" title="Link to this heading"></a></h1>
 <p><strong>Step:</strong> <code class="docutils literal notranslate"><span class="pre">stretching</span></code>. <strong>Functions used</strong> (the ones the step runs): <code class="docutils literal notranslate"><span class="pre">stretch_mat_creation</span></code>, <code class="docutils literal notranslate"><span class="pre">apply_coda_mask</span></code> and <code class="docutils literal notranslate"><span class="pre">stretching_measure</span></code> from <code class="docutils literal notranslate"><span class="pre">msnoise.s10_stretching</span></code>.</p>
-<section id="What-the-step-does">
-<h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
-<ol class="arabic simple">
-<li><p>The reference is resampled on dilated time axes, <span class="math notranslate nohighlight">\(s_k(t) = s_{ref}(t/(1+\varepsilon_k))\)</span>, for <code class="docutils literal notranslate"><span class="pre">stretching_nsteps</span></code> values of <span class="math notranslate nohighlight">\(\varepsilon_k\)</span> in <span class="math notranslate nohighlight">\(\pm\)</span> <code class="docutils literal notranslate"><span class="pre">stretching_max</span></code> (<code class="docutils literal notranslate"><span class="pre">stretch_mat_creation</span></code>).</p></li>
-<li><p>Everything outside the coda window (<span class="math notranslate nohighlight">\(t_0 \le |t| \le t_0 + w\)</span>, with <span class="math notranslate nohighlight">\(t_0\)</span> = distance/<code class="docutils literal notranslate"><span class="pre">stretching_v</span></code> + <code class="docutils literal notranslate"><span class="pre">stretching_minlag</span></code>, <span class="math notranslate nohighlight">\(w\)</span> = <code class="docutils literal notranslate"><span class="pre">stretching_width</span></code>) is set to zero in the stretched references and in the current CCF (<code class="docutils literal notranslate"><span class="pre">apply_coda_mask</span></code>).</p></li>
-<li><p>Each stretched reference is correlated with the current CCF (zero-mean, unit-variance); the best <span class="math notranslate nohighlight">\(\varepsilon_k\)</span> gives <code class="docutils literal notranslate"><span class="pre">Delta</span></code> $= 1 + $ dv/v and its correlation coefficient <code class="docutils literal notranslate"><span class="pre">Coeff</span></code> (<code class="docutils literal notranslate"><span class="pre">stretching_measure</span></code>); the error <code class="docutils literal notranslate"><span class="pre">Error</span></code> (dv/v units) is the standard error of Weaver et al. (2011), from <code class="docutils literal notranslate"><span class="pre">Coeff</span></code>, the band and the lag window (<code class="docutils literal notranslate"><span class="pre">weaver_error</span></code>).</p></li>
-</ol>
-</section>
+<p>What the step does, with its equations: the <a class="reference internal" href="../workflow_dvv/011_compute_stretching.html"><span class="doc">stretching step</span></a>.</p>
 <section id="The-known-answer">
 <h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
 <p>The current CCF is the reference after a homogeneous velocity change: <span class="math notranslate nohighlight">\(s_{cur}(t) = s_{ref}(t\,(1+\text{dv/v}))\)</span>, here dv/v = +0.2 %.</p>
@@ -404,7 +397,7 @@ window 15–35 s: slope 1.01  RMS 0.019 %
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

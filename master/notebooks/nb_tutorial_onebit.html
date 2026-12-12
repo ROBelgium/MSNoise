@@ -149,12 +149,7 @@
 <p>One-bit normalisation is often found to give “more stable” CCFs. Is that because the non-linearity creates harmonics (“ringing”) and those harmonics are what we then measure? This tutorial answers with the theory, synthetics and Ridgecrest records (CI.JRC2, CI.TOW2), following <a class="reference internal" href="nb_tutorial_preprocessing.html"><span class="doc">Tutorial 1</span></a> (what each normalisation does to a record).</p>
 <p><strong>Short answer.</strong> It depends on one number: <span class="math notranslate nohighlight">\(a\)</span>, the peak correlation between the two <em>broadband</em> records in one window, in the band of the strongest source. Small <span class="math notranslate nohighlight">\(a\)</span> (most cross-correlations): one-bit is linear, nothing rings, it only costs data. Large <span class="math notranslate nohighlight">\(a\)</span> (autocorrelations at short lags; a strong, coherent, narrow-band source such as the microseism at close stations): one-bit applied to the broadband record copies that source into the analysis band at
 <span class="math notranslate nohighlight">\(3f_0, 5f_0, \dots\)</span>, <em>with its lags</em>. The CCF then looks stable, and its dv/v is that of the strong source.</p>
-<p><strong>Prior art.</strong></p>
-<ul class="simple">
-<li><p>Van Vleck &amp; Middleton (1966; Harvard RRL report 51, 1943): for Gaussian noise the correlation after extreme clipping is <span class="math notranslate nohighlight">\(\frac{2}{\pi}\arcsin r\)</span>; for a narrow-band record 19 % of the power goes into harmonics; clipping above ~2 × RMS barely changes the spectrum. Scope: the spectrum of one clipped signal.</p></li>
-<li><p>Hanasoge &amp; Branicki (2013): the same law for seismic noise cross-correlations, its inverse <span class="math notranslate nohighlight">\(\rho = \sin(\pi\rho^1/2)\)</span>, and one-bit’s robustness to earthquakes. Scope: one band-limited process, filtered before one-bit.</p></li>
-<li><p>Not covered by either: a strong source <em>outside</em> the analysis band, the lags carried by its harmonics, the order of filtering and one-bit, and the consequences for dv/v. That is what this notebook shows.</p></li>
-</ul>
+<p><strong>Background.</strong> Van Vleck &amp; Middleton (1966) give the correlation after clipping, <span class="math notranslate nohighlight">\(\frac{2}{\pi}\arcsin r\)</span>, and the harmonics of one clipped narrow-band record; Hanasoge &amp; Branicki (2013) apply it to seismic noise CCFs. This notebook adds a strong source outside the analysis band, the lags of its harmonics, the order of filtering and one-bit, and the effect on dv/v.</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -958,7 +953,7 @@ one_bit_on                 analysis
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

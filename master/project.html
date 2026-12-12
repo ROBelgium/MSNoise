@@ -261,13 +261,8 @@ the pipeline can be resumed immediately afterwards:</p>
 </section>
 <section id="resuming-the-pipeline">
 <h2>Resuming the pipeline<a class="headerlink" href="#resuming-the-pipeline" title="Link to this heading"></a></h2>
-<p>To continue running the pipeline after importing an archive:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># via CLI (recommended)</span>
-<span class="n">msnoise</span> <span class="n">project</span> <span class="kn">import</span><span class="w"> </span><span class="o">--</span><span class="kn">from</span><span class="w"> </span><span class="nn">bundle_pointer.yaml</span> <span class="o">--</span><span class="n">level</span> <span class="n">stack</span> \
-    <span class="o">--</span><span class="n">project</span><span class="o">-</span><span class="nb">dir</span> <span class="o">./</span><span class="n">my_project</span> <span class="o">--</span><span class="k">with</span><span class="o">-</span><span class="n">jobs</span>
-
-<span class="c1"># via Python</span>
-<span class="n">project</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">from_archive</span><span class="p">(</span><span class="s2">"level_stack.tar.zst"</span><span class="p">,</span>
+<p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">project</span> <span class="pre">import</span> <span class="pre">--with-jobs</span></code> (above) is the CLI way. In Python:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">project</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">from_archive</span><span class="p">(</span><span class="s2">"level_stack.tar.zst"</span><span class="p">,</span>
                                       <span class="n">project_dir</span><span class="o">=</span><span class="s2">"./my_project"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">init_db</span><span class="p">(</span><span class="n">with_jobs</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">db</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">db</span>   <span class="c1"># SQLAlchemy session now available</span>
@@ -447,7 +442,7 @@ Papers (MRP) registry.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

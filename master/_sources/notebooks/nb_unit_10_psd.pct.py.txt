@@ -21,15 +21,7 @@ frequency bands). **Functions used:** `obspy.signal.PPSD` with the
 parameters of the `psd` step, `msnoise.core.io.psd_ppsd_to_dataset` and
 `msnoise.core.signal.psd_df_rms`, as in the steps.
 
-## What the step does
-
-- The PPSD cuts the day in windows of `psd_ppsd_length` seconds, removes the
-  instrument response and returns the **acceleration** power spectral
-  density in dB re 1 (m/s²)²/Hz, smoothed over
-  `psd_ppsd_period_smoothing_width_octaves`.
-- `psd_rms` integrates the PSD over each band of `psd_rms_frequency_ranges`
-  after converting to `psd_rms_type` (DISP, VEL or ACC):
-  $\text{rms}^2 = \int S(f)\,df$, $S_{vel} = S_{acc}/(2\pi f)^2$.
+What the step does, with its equations: the [PSD step](../workflow_psd/009_compute_psd.rst).
 
 ## The known answer
 

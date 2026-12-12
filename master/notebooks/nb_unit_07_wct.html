@@ -147,15 +147,7 @@
   <section id="Benchmark-07:-wavelet-coherence-(WCT),-dv/v-per-frequency">
 <h1>Benchmark 07: wavelet coherence (WCT), dv/v per frequency<a class="headerlink" href="#Benchmark-07:-wavelet-coherence-(WCT),-dv/v-per-frequency" title="Link to this heading"></a></h1>
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">wavelet</span></code> (cross-wavelet transform) → <code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code> (dt/t per frequency; fused into <code class="docutils literal notranslate"><span class="pre">wavelet</span></code> by default). <strong>Functions used:</strong> <code class="docutils literal notranslate"><span class="pre">msnoise.core.signal.xwt</span></code> and <code class="docutils literal notranslate"><span class="pre">msnoise.core.compute.compute_wct_dtt_batch</span></code> (which calls <code class="docutils literal notranslate"><span class="pre">compute_wct_dtt</span></code>), as in the steps.</p>
-<section id="What-the-step-does">
-<h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
-<ol class="arabic simple">
-<li><p>Continuous wavelet transforms of the reference and the current CCF (Morlet), their cross-spectrum <span class="math notranslate nohighlight">\(W_{xy}(f, t)\)</span> and the coherence <span class="math notranslate nohighlight">\(C(f, t)\)</span> after smoothing in scale (<code class="docutils literal notranslate"><span class="pre">wct_ns_octaves</span></code>, in octaves) and time (<code class="docutils literal notranslate"><span class="pre">wct_nt</span></code>, in wavelet scales), on a grid of <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> frequencies per octave.</p></li>
-<li><p>The phase of <span class="math notranslate nohighlight">\(W_{xy}\)</span> gives a delay <span class="math notranslate nohighlight">\(\delta t(f, t) = \phi / (2\pi f)\)</span>.</p></li>
-<li><p>For each frequency, <span class="math notranslate nohighlight">\(\delta t(t)\)</span> is fitted by <span class="math notranslate nohighlight">\(-\text{dv/v}\cdot t\)</span> over the coda window: it starts one period after <code class="docutils literal notranslate"><span class="pre">distance/wct_v</span> <span class="pre">+</span> <span class="pre">wct_minlag</span></code> and lasts <code class="docutils literal notranslate"><span class="pre">wct_codacycles</span></code> periods (Mao et al., 2020).</p></li>
-<li><p>The dv/v aggregation step averages dv/v over <code class="docutils literal notranslate"><span class="pre">dvv_freqmin–dvv_freqmax</span></code>.</p></li>
-</ol>
-</section>
+<p>What the step does, with its equations: the <a class="reference internal" href="../workflow_dvv/010_compute_wct.html"><span class="doc">WCT</span></a> and <a class="reference internal" href="../workflow_dvv/010b_compute_wct_dtt.html"><span class="doc">WCT dt/t</span></a> steps.</p>
 <section id="The-known-answer">
 <h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
 <p>dv/v = +0.2 % at every frequency.</p>
@@ -377,12 +369,12 @@ codacycles 10, nt 5.00: slope 1.11   RMS 0.182 %
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-vpo  8, ns 0.25 octave:  28 frequencies,   778 ms/trace, slope 1.18, RMS 0.188 %
-vpo  8, ns 0.60 octave:  28 frequencies,   781 ms/trace, slope 1.19, RMS 0.180 %
-vpo 12, ns 0.25 octave:  41 frequencies,  1146 ms/trace, slope 1.19, RMS 0.186 %
-vpo 12, ns 0.60 octave:  41 frequencies,  1154 ms/trace, slope 1.19, RMS 0.179 %
-vpo 24, ns 0.25 octave:  81 frequencies,  2314 ms/trace, slope 1.18, RMS 0.186 %
-vpo 24, ns 0.60 octave:  81 frequencies,  2417 ms/trace, slope 1.19, RMS 0.177 %
+vpo  8, ns 0.25 octave:  28 frequencies,   518 ms/trace, slope 1.18, RMS 0.188 %
+vpo  8, ns 0.60 octave:  28 frequencies,   520 ms/trace, slope 1.19, RMS 0.180 %
+vpo 12, ns 0.25 octave:  41 frequencies,   771 ms/trace, slope 1.19, RMS 0.186 %
+vpo 12, ns 0.60 octave:  41 frequencies,   785 ms/trace, slope 1.19, RMS 0.179 %
+vpo 24, ns 0.25 octave:  81 frequencies,  1602 ms/trace, slope 1.18, RMS 0.186 %
+vpo 24, ns 0.60 octave:  81 frequencies,  1738 ms/trace, slope 1.19, RMS 0.177 %
 </pre></div></div>
 </div>
 <p>Slope and RMS do not change with <code class="docutils literal notranslate"><span class="pre">wct_vpo</span></code> (beyond the noise): the band holds about <span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.46\)</span> independent frequencies whatever the grid, and more points per octave only cost time and storage. A wider scale smoothing gives a smoother dv/v(f) with fewer independent frequencies. Earlier versions used a 100-point linear grid: as accurate, 4–7× slower, and its band average weighted the high frequencies (more points per octave there), which lowered the scatter at high SNR; on
@@ -474,7 +466,7 @@ decorrelate. Below, dv/v = 3 % over a 40-period window (<code class="docutils li
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

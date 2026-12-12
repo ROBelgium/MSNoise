@@ -147,14 +147,7 @@
   <section id="Benchmark-03:-stacking,-linear-and-phase-weighted">
 <h1>Benchmark 03: stacking, linear and phase-weighted<a class="headerlink" href="#Benchmark-03:-stacking,-linear-and-phase-weighted" title="Link to this heading"></a></h1>
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">stack</span></code> (moving stacks, <code class="docutils literal notranslate"><span class="pre">stack.stack_method</span></code>) and <code class="docutils literal notranslate"><span class="pre">refstack</span></code> (reference, <code class="docutils literal notranslate"><span class="pre">refstack.stack_method</span></code>). <strong>Function used:</strong> <code class="docutils literal notranslate"><span class="pre">msnoise.core.signal.stack</span></code>, as in both steps.</p>
-<section id="What-the-step-does">
-<h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><strong>linear</strong>: <span class="math notranslate nohighlight">\(s(t) = \frac{1}{N}\sum_j d_j(t)\)</span>. Incoherent noise decreases as <span class="math notranslate nohighlight">\(1/\sqrt{N}\)</span>; the waveform is unchanged.</p></li>
-<li><p><strong>pws</strong> (Schimmel &amp; Paulssen, 1997): the linear stack is multiplied by the phase coherence of the traces, <span class="math notranslate nohighlight">\(c(t)^{\nu}\)</span>, with <span class="math notranslate nohighlight">\(c(t) = |\frac{1}{N}\sum_j e^{i\phi_j(t)}|\)</span> smoothed over <code class="docutils literal notranslate"><span class="pre">pws_timegate</span></code> seconds, <span class="math notranslate nohighlight">\(\nu\)</span> = <code class="docutils literal notranslate"><span class="pre">pws_power</span></code>. Incoherent parts are suppressed more than <span class="math notranslate nohighlight">\(1/\sqrt{N}\)</span>, but the amplitudes are no longer linear.</p></li>
-<li><p><strong>tfpws</strong>: the coherence is computed per scale of a wavelet transform and averaged over scales (an approximation of Schimmel et al., 2011).</p></li>
-</ul>
-</section>
+<p>What the step does, with its equations: the <a class="reference internal" href="../workflow_ccf/006c_refstack.html"><span class="doc">reference step</span></a>.</p>
 <section id="The-known-answer">
 <h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
 <p><span class="math notranslate nohighlight">\(N\)</span> CCFs = the same Green’s function + independent noise (SNR 0.5 each). The stack should look like the Green’s function: we measure the SNR of the stack (coda window vs noise) and its correlation with the truth, as a function of <span class="math notranslate nohighlight">\(N\)</span>.</p>
@@ -328,7 +321,7 @@ tfpws  : correlation with truth 0.446 (without the transient 0.848)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

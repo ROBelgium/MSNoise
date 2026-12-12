@@ -278,7 +278,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-preprocess.cc_sampling_rate">
 <span class="sig-name descname"><span class="pre">preprocess.cc_sampling_rate</span></span><a class="headerlink" href="#confval-preprocess.cc_sampling_rate" title="Link to this definition"></a></dt>
 <dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">20.0</span></code> · essential</p>
-<p>Sampling Rate for the CrossCorrelation (in Hz)</p>
+<p>Sampling rate the data are brought to (Hz), the rate of the cross-correlation.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-preprocess-resampling-method">
@@ -342,7 +342,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-preprocess.preprocess_store">
 <span class="sig-name descname"><span class="pre">preprocess.preprocess_store</span></span><a class="headerlink" href="#confval-preprocess.preprocess_store" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">Y</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Y: write the preprocessed days (one MiniSEED per station and day, float32, ~7 MB per station-day at 20 Hz), read by the CC and other steps. N: write nothing; the CC step preprocesses each day in memory (local archive or FDSN, as this step would). N saves the disk space and the write/read; the preprocessing is redone by each CC step reading this preprocess set.</p>
+<p>Y: write the preprocessed days (one float32 MiniSEED per station and day, about 7 MB at 20 Hz), read by the CC step. N: write nothing; each CC step preprocesses its days in memory.</p>
 </dd></dl>
 
 </section>
@@ -353,14 +353,14 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.cc_sampling_rate">
 <span class="sig-name descname"><span class="pre">cc.cc_sampling_rate</span></span><a class="headerlink" href="#confval-cc.cc_sampling_rate" title="Link to this definition"></a></dt>
 <dd><p>Hz · float · default <code class="docutils literal notranslate"><span class="pre">20.0</span></code></p>
-<p>Sampling Rate for the CrossCorrelation (in Hz)</p>
+<p>Sampling rate of the cross-correlation (Hz). Must equal preprocess.cc_sampling_rate.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-cc-normalisation">
 <dt class="sig sig-object std" id="confval-cc.cc_normalisation">
 <span class="sig-name descname"><span class="pre">cc.cc_normalisation</span></span><a class="headerlink" href="#confval-cc.cc_normalisation" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">NO</span></code> · one of <code class="docutils literal notranslate"><span class="pre">NO/POW/MAX/ABSMAX</span></code> · essential</p>
-<p>Normalisation method for individual <cite>corr_duration</cite>) CCFs, default is not normalized (NO), but can be normalized based on the power of the two traces (POW), or by the maximum (MAX) or absolute maximum (ABSMAX) of the CCF</p>
+<p>Normalisation of each window CCF: NO (none), POW (by the power of the two traces), MAX (by its maximum) or ABSMAX (by its absolute maximum).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-maxlag">
@@ -395,7 +395,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.time_norm_after_whiten">
 <span class="sig-name descname"><span class="pre">cc.time_norm_after_whiten</span></span><a class="headerlink" href="#confval-cc.time_norm_after_whiten" title="Link to this definition"></a></dt>
 <dd><p>× RMS · float · default <code class="docutils literal notranslate"><span class="pre">-2.0</span></code> · essential</p>
-<p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening: autocorrelations, whitening N), then band-limited again; same values as time_norm_before_whiten. Default -2 (RAMN, window ramn_window): with the clip before, the most robust choice on Ridgecrest, Axial Seamount and glitch-injected records. One-bit or RAMN belong here rather than before: on the broadband trace they lose signal-to-noise ratio and copy the microseism into the band as harmonics, at its lags (worst for autocorrelations).</p>
+<p>Time-domain normalisation per filter, after the whitening in that band (or after the band-pass when there is no whitening), then band-limited again; same values as time_norm_before_whiten. Default -2 (RAMN). One-bit and RAMN belong here, not before the whitening (see the CC step page).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-ramn-window">
@@ -654,7 +654,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-stack.mov_stack">
 <span class="sig-name descname"><span class="pre">stack.mov_stack</span></span><a class="headerlink" href="#confval-stack.mov_stack" title="Link to this definition"></a></dt>
 <dd><p>timedelta · eval · default <code class="docutils literal notranslate"><span class="pre">(('1D','1D'))</span></code> · essential</p>
-<p>A list of two parameters: the time to “roll” over (default 1 day) and the granularity (step) of the resulting stacked CCFs (default 1 day) to stack for the Moving-window stacks. This can be a list of tuples, e.g. ((‘1d’,’1d’),(‘2d’,’1d’)) corresponds to the MSNoise 1.6 “1,2” before. Time deltas can be anything pandas can interpret (“d”, “min”, “sec”, etc).</p>
+<p>Moving stacks: a list of (window, step) pairs, e.g. ((‘1D’,’1D’),(‘5D’,’1D’)). Any pandas time span (‘12h’, ‘30min’, ‘2D’).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-stack-wienerfilt">
@@ -853,7 +853,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-mwcs.mwcs_coh_smoothing">
 <span class="sig-name descname"><span class="pre">mwcs.mwcs_coh_smoothing</span></span><a class="headerlink" href="#confval-mwcs.mwcs_coh_smoothing" title="Link to this definition"></a></dt>
 <dd><p>× 1/wlen · float · default <code class="docutils literal notranslate"><span class="pre">7.0</span></code></p>
-<p>Half-width of the coherence smoothing, in independent frequencies (<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">mwcs_wlen</span></code> Hz each). With 7, pure noise gives a coherence of 0.4 on average (95 % below 0.63), so <a class="reference internal" href="#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> = 0.65 keeps the windows above the noise. 0: the 5-bin smoothing of the phase (MSNoise &lt; 2.0: pure noise has a coherence of about 0.8, its windows pass and dv/v is underestimated at low SNR).</p>
+<p>Half-width of the coherence smoothing, in independent frequencies (1 / mwcs_wlen Hz each). 7: pure noise gives a coherence of about 0.4, below mwcs_dtt.dtt_mincoh. 0: the 5-bin phase smoothing (MSNoise &lt; 2.0).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-mwcs-mwcs-delay">
@@ -1378,7 +1378,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-wavelet_dtt.wct_fit">
 <span class="sig-name descname"><span class="pre">wavelet_dtt.wct_fit</span></span><a class="headerlink" href="#confval-wavelet_dtt.wct_fit" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">phasor</span></code> · one of <code class="docutils literal notranslate"><span class="pre">auto/phasor/huber/ls</span></code></p>
-<p>Fit of the delays against lag at each frequency: phasor (default: fit on the phase circle; a delay beyond half a period still fits, and noise that wraps the phases does not pull dv/v to zero), auto (phasor where a delay within wct_maxdtt can exceed half a period, maxdtt·t·f ≥ 0.5, huber elsewhere), huber (robust straight-line fit) or ls (weighted least squares). Straight-line fits fail once abs(dv/v)·t exceeds half a period. The weights combine the log-amplitude (Mao et al. 2020) and the coherence, sqrt(R²/(1−R²)).</p>
+<p>Fit of the delays against lag at each frequency: phasor (default: on the phase circle, so a delay beyond half a period and noise that wraps the phases do not bias dv/v), auto (phasor only where a delay within wct_maxdtt can wrap), huber (robust line) or ls (least squares).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-wavelet-dtt-wct-pmax">
@@ -1543,7 +1543,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-psd.psd_ppsd_period_limits">
 <span class="sig-name descname"><span class="pre">psd.psd_ppsd_period_limits</span></span><a class="headerlink" href="#confval-psd.psd_ppsd_period_limits" title="Link to this definition"></a></dt>
 <dd><p>s · eval · default <code class="docutils literal notranslate"><span class="pre">(0.01,30)</span></code> · essential</p>
-<p>Set custom lower and upper end of period range (e.g. <code class="docutils literal notranslate"><span class="pre">(0.01,</span> <span class="pre">30)</span></code> seconds). The specified lower end of period range will be set as the central period of the first bin (geometric mean of left/right edges of smoothing interval). At the upper end of the specified period range, no more additional bins will be added after the bin whose center frequency exceeds the given upper end for the first time. The upper end is limited to (2^(w/2) − 2^(−w/2)) × T_seg, with w the smoothing width (octaves) and T_seg ≈ psd_ppsd_length/4 to /8 (ObsPy’s FFT segments): beyond, no FFT bin falls in the smoothing interval (~70 s for the defaults at 20 Hz). The PSD step uses the smaller of the two.</p>
+<p>Period range of the PSD bins, (shortest, longest) in seconds. The longest period is also limited by the PPSD segment length and smoothing (about 70 s with the defaults at 20 Hz): the smaller of the two is used.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-psd-psd-ppsd-db-bins">
@@ -1586,7 +1586,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

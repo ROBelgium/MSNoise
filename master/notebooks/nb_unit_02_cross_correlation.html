@@ -147,11 +147,7 @@
   <section id="Benchmark-02:-cross-correlation-of-known-records">
 <h1>Benchmark 02: cross-correlation of known records<a class="headerlink" href="#Benchmark-02:-cross-correlation-of-known-records" title="Link to this heading"></a></h1>
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">preprocess</span></code> → <code class="docutils literal notranslate"><span class="pre">cc</span></code> → <code class="docutils literal notranslate"><span class="pre">stack</span></code>, run by MSNoise itself on a synthetic archive (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>). Four <code class="docutils literal notranslate"><span class="pre">cc</span></code> config sets are compared in <strong>one</strong> project (one lineage each).</p>
-<section id="What-the-step-does">
-<h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
-<p>For every window of <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> seconds and every station pair: temporal normalisation of the broadband trace (<code class="docutils literal notranslate"><span class="pre">time_norm_before_whiten</span></code>: clip at N × RMS, −1 = one-bit, −2 = running-mean normalisation), taper, spectral whitening (<code class="docutils literal notranslate"><span class="pre">whitening</span></code>, <code class="docutils literal notranslate"><span class="pre">whitening_type</span></code>) in the filter band, temporal normalisation again (<code class="docutils literal notranslate"><span class="pre">time_norm_after_whiten</span></code>, same values), then the cross-correlation <span class="math notranslate nohighlight">\(C_{ab}(\tau) = \sum_t r_a(t)\, r_b(t+\tau)\)</span> (<code class="docutils literal notranslate"><span class="pre">cc_type=CC</span></code>) or the phase cross-correlation
-(<code class="docutils literal notranslate"><span class="pre">PCC</span></code>); windows are stacked per day.</p>
-</section>
+<p>What the step does, with its equations: the <a class="reference internal" href="../workflow_ccf/005_compute_cc.html"><span class="doc">cross-correlation step</span></a>.</p>
 <section id="The-known-answer">
 <h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">msnoise.demo.synth.ambient_records</span></code> builds the records so that the cross-correlation of stations <em>a</em> and <em>b</em> converges to a chosen two-sided Green’s function <span class="math notranslate nohighlight">\(h_{ab}\)</span> (direct waves at <span class="math notranslate nohighlight">\(\pm d/v\)</span>, exponential coda): each pair has its own noise source, recorded at <em>a</em> directly and at <em>b</em> through <span class="math notranslate nohighlight">\(h_{ab}\)</span>. The records also carry large transients (“earthquakes”, 4 per day, 50× the noise) and incoherent local noise.</p>
@@ -258,7 +254,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 7.4s: 3 ✓  0 ✗  0 skipped
+ Run complete in 6.4s: 3 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 </section>
@@ -404,7 +400,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

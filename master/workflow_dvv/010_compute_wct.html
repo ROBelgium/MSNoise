@@ -292,7 +292,7 @@ frequency.</span><a class="headerlink" href="#id11" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id12">
-<div class="graphviz"><object data="../_images/graphviz-5eb4c262a0eacbf1f89503e90197c0119906ba4a.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-be6123af30bb8ebf8e4367a2de2bd0b693d61503.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s08_compute_wct.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets; each component; fixed reference?; Read the REF (whitened if wct_whiten), precompute its wavelet transform; each moving stack; Read the batch's stacks; rolling ref: mean of earlier stacks; each stack; Wavelet coherence with the reference: amplitude, coherence, delay (apply_wct); fused mode?; dt/t per frequency for each wavelet_dtt set (compute_wct_dtt); Keep the WCT arrays; fused mode?; Write DTT, ERR, COH of each wavelet_dtt set; Write WXamp, Wcoh, WXdt; Mark Done, create the next jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -339,13 +339,10 @@ least-squares ratio over about 10 periods of lag
 (<code class="xref py py-func docutils literal notranslate"><span class="pre">wct_kappa()</span></code>). The dt/t fit uses <span class="math notranslate nohighlight">\(t/\kappa\)</span>
 as the lag, so <code class="docutils literal notranslate"><span class="pre">WXdt</span></code> stays a phase over <span class="math notranslate nohighlight">\(2\pi f\)</span> and wraps every
 <span class="math notranslate nohighlight">\(1/f\)</span>, as the phase-circle fit expects. Noise-free synthetics then
-give the dv/v within 2–4 % at every frequency (was up to 16 %) and 1 % for
-the band, for delays below about one period. A ratio per sample was exact
-on noise-free data but doubled the scatter on real 1-day stacks: it follows
-details of the reference that a noisy day does not share. It is kept as
-<code class="docutils literal notranslate"><span class="pre">TEFF</span></code> (<code class="xref py py-func docutils literal notranslate"><span class="pre">wct_lagmap()</span></code>): the departure of the
-delays from <span class="math notranslate nohighlight">\(t/\kappa\)</span> is a misfit proportional to dv/v, the same for
-every day, that the dt/t errors leave out (<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>). A phase is only defined within
+give the dv/v within 2–4 % at every frequency and 1 % for the band, for
+delays below about one period. The ratio per sample is kept as <code class="docutils literal notranslate"><span class="pre">TEFF</span></code>
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">wct_lagmap()</span></code>), for the misfit
+(<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>). A phase is only defined within
 <span class="math notranslate nohighlight">\(\pm\pi\)</span>: the delay is unambiguous for <span class="math notranslate nohighlight">\(|\delta t| &lt; 1/(2f)\)</span>. Kernel:
 <a class="reference internal" href="../core.html#msnoise.core.signal.apply_wct" title="msnoise.core.signal.apply_wct"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.apply_wct()</span></code></a>; smoothing:
 <a class="reference internal" href="../core.html#msnoise.core.signal.smoothCFS" title="msnoise.core.signal.smoothCFS"><code class="xref py py-func docutils literal notranslate"><span class="pre">msnoise.core.signal.smoothCFS()</span></code></a>.</p>
@@ -359,9 +356,7 @@ and Mao <em>et al.</em><a class="footnote-reference brackets" href="#footcite-ma
 <li><p><strong>scale smoothing</strong>: <a class="reference internal" href="../config_reference.html#confval-wavelet.wct_ns_octaves"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_ns_octaves</span></code></a> octaves at every
 frequency;</p></li>
 <li><p><strong>time smoothing</strong>: <span class="math notranslate nohighlight">\(\sqrt{2\,n_t}\times\)</span> scale, <span class="math notranslate nohighlight">\(n_t\)</span> =
-<a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code></a> (0.25, the MATLAB value; on synthetic CCFs the
-earlier default 5 underestimated dv/v by about 20 %: the smoothing mixes
-neighbouring lags);</p></li>
+<a class="reference internal" href="../config_reference.html#confval-wavelet.wct_nt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet.wct_nt</span></code></a> (0.25, the MATLAB value);</p></li>
 <li><p><strong>lag window</strong>: <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_width"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_width</span></code></a> seconds, at least
 <a class="reference internal" href="../config_reference.html#confval-wavelet_dtt.wct_codacycles"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_codacycles</span></code></a> periods
 (<a class="reference internal" href="010b_compute_wct_dtt.html#module-msnoise.s09_compute_wct_dtt" title="msnoise.s09_compute_wct_dtt"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s09_compute_wct_dtt</span></code></a>); errors from the decorrelation time
@@ -371,20 +366,14 @@ in periods.</p></li>
 <span class="math notranslate nohighlight">\(\ln(f_{max}/f_{min})/0.46\)</span> independent frequencies (3 for 0.5–2 Hz,
 5 for 0.1–1 Hz: the wavelet bandwidth and the scale smoothing set it), the
 same with 8 or 24 frequencies per octave; more frequencies cost time and
-storage, not information. On synthetic CCFs (0.02–8 Hz, SNR 0.5–10, 60
-realisations, <a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Benchmark 07: wavelet coherence (WCT), dv/v per frequency</span></a>) the band dv/v has the same
-bias and scatter with 8, 12 or 24 frequencies per octave and with a smoothing
-of 0.25 or 0.6 octave; 8 per octave is 4–7× faster and 4–6× smaller than the
-100-point linear grid of earlier versions (whose lower scatter at high SNR
-came from weighting the high frequencies, not from more information).</p>
+storage, not information (<a class="reference internal" href="../notebooks/nb_unit_07_wct.html"><span class="doc">Benchmark 07: wavelet coherence (WCT), dv/v per frequency</span></a>).</p>
 <p>The band dv/v (aggregate step) is the weighted median (default), weighted
 mean, median or mean over the grid (<a class="reference internal" href="../config_reference.html#confval-wavelet_dtt_dvv.dvv_freq_agg"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt_dvv.dvv_freq_agg</span></code></a>),
 weights 1/ERR². On a log grid every octave has the same number of
 frequencies: half of 0.1–1 Hz is below 0.3 Hz, where the window holds few
-cycles and the errors are large. Unweighted, those frequencies dominate:
-on 1-day stacks (De Plaen et al. 2016 data, 0.3 % injected) the scatter of
-the 0.1–1 Hz dv/v is 0.163 % with the median, 0.126 % with the weighted
-median (0.5–1 Hz: 0.131 and 0.128 %). The medians resist heavy tails (a few
+cycles and the errors are large. Unweighted, those frequencies dominate
+(on 1-day stacks, 0.1–1 Hz: scatter 0.163 % with the median, 0.126 % with
+the weighted median). The medians resist heavy tails (a few
 frequencies far off).</p>
 <p><strong>Phase wrap.</strong> The delay is unambiguous while <span class="math notranslate nohighlight">\(|\delta t| =
 |dv/v|\, t &lt; 1/(2f)\)</span>: at high frequency and late lag a moderate dv/v wraps
@@ -440,7 +429,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../work
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

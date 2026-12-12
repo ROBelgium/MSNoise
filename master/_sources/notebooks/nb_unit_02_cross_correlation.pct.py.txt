@@ -20,16 +20,7 @@ r"""
 synthetic archive (`msnoise utils run-workflow`). Four `cc` config sets
 are compared in **one** project (one lineage each).
 
-## What the step does
-
-For every window of `corr_duration` seconds and every station pair:
-temporal normalisation of the broadband trace (`time_norm_before_whiten`:
-clip at N × RMS, −1 = one-bit, −2 = running-mean normalisation), taper,
-spectral whitening (`whitening`, `whitening_type`) in the filter band,
-temporal normalisation again (`time_norm_after_whiten`, same values), then
-the cross-correlation
-$C_{ab}(\tau) = \sum_t r_a(t)\, r_b(t+\tau)$ (`cc_type=CC`) or the phase
-cross-correlation (`PCC`); windows are stacked per day.
+What the step does, with its equations: the [cross-correlation step](../workflow_ccf/005_compute_cc.rst).
 
 ## The known answer
 

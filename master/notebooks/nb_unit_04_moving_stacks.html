@@ -147,14 +147,7 @@
   <section id="Benchmark-04:-moving-stacks,-which-data-and-which-time-label">
 <h1>Benchmark 04: moving stacks, which data and which time label<a class="headerlink" href="#Benchmark-04:-moving-stacks,-which-data-and-which-time-label" title="Link to this heading"></a></h1>
 <p><strong>Steps:</strong> <code class="docutils literal notranslate"><span class="pre">cc</span></code> (windows of <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code>) → <code class="docutils literal notranslate"><span class="pre">stack</span></code> (moving stacks, <code class="docutils literal notranslate"><span class="pre">stack.mov_stack</span></code>), run by MSNoise on a synthetic archive.</p>
-<section id="What-the-step-does">
-<h2>What the step does<a class="headerlink" href="#What-the-step-does" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p>Each CC window of <code class="docutils literal notranslate"><span class="pre">corr_duration</span></code> seconds is labelled by its <strong>end</strong>.</p></li>
-<li><p>A moving stack <code class="docutils literal notranslate"><span class="pre">(window,</span> <span class="pre">step)</span></code> is computed every <code class="docutils literal notranslate"><span class="pre">step</span></code>; the stack labelled <span class="math notranslate nohighlight">\(L\)</span> holds the CC windows ending in <span class="math notranslate nohighlight">\((L - \text{window}, L]\)</span> (right-closed bins, <code class="docutils literal notranslate"><span class="pre">origin=&quot;epoch&quot;</span></code>).</p></li>
-<li><p>So the stack of 2024-01-03 with <code class="docutils literal notranslate"><span class="pre">('1D','1D')</span></code> holds 2024-01-02 (00:00 → 24:00), and dv/v plotted at a label describes the period <strong>before</strong> it (centroid at <span class="math notranslate nohighlight">\(L - \text{window}/2\)</span>).</p></li>
-</ul>
-</section>
+<p>What the step does, with its equations: the <a class="reference internal" href="../workflow_ccf/006_stack.html"><span class="doc">moving-stack step</span></a>.</p>
 <section id="The-known-answer">
 <h2>The known answer<a class="headerlink" href="#The-known-answer" title="Link to this heading"></a></h2>
 <p>Every day has its own dv/v (constant within the day). The dv/v of a moving stack must be the time-weighted mean of the daily values over <span class="math notranslate nohighlight">\((L - \text{window}, L]\)</span>. We measure each stack by stretching against the reference stack of the project (the mean of all days, as MSNoise builds it): the reference itself has the mean dv/v of the 6 days, so the expected value is the window mean minus that mean.</p>
@@ -196,7 +189,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 7.0s: 4 ✓  0 ✗  0 skipped
+ Run complete in 6.1s: 4 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 </section>
@@ -338,7 +331,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

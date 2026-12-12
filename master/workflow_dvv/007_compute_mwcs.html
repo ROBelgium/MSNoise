@@ -231,7 +231,7 @@ the <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_coh_smoothing"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_coh_smoothing</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">7.0</span></code> × 1/wlen</p></td>
-<td><p>Half-width of the coherence smoothing, in independent frequencies (<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">mwcs_wlen</span></code> Hz each). With 7, pure noise gives a coherence of 0.4 on average (95 % below 0.63), so <a class="reference internal" href="../config_reference.html#confval-mwcs_dtt.dtt_mincoh"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_mincoh</span></code></a> = 0.65 keeps the windows above the noise. 0: the 5-bin smoothing of the phase (MSNoise &lt; 2.0: pure noise has a coherence of about 0.8, its windows pass and dv/v is underestimated at low SNR).</p></td>
+<td><p>Half-width of the coherence smoothing, in independent frequencies (1 / mwcs_wlen Hz each). 7: pure noise gives a coherence of about 0.4, below mwcs_dtt.dtt_mincoh. 0: the 5-bin phase smoothing (MSNoise &lt; 2.0).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_delay"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_delay</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">coherent</span></code></p></td>
@@ -250,7 +250,7 @@ the <code class="docutils literal notranslate"><span class="pre">mwcs_dtt</span>
 </pre></div>
 </div>
 <p>Variable <code class="docutils literal notranslate"><span class="pre">MWCS</span></code> with dimensions <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">taxis,</span> <span class="pre">keys)</span></code>: <code class="docutils literal notranslate"><span class="pre">taxis</span></code> is the
-effective lag of each window (s), <code class="docutils literal notranslate"><span class="pre">keys</span></code> are <code class="docutils literal notranslate"><span class="pre">M</span></code> (delay, s), <code class="docutils literal notranslate"><span class="pre">EM</span></code> (its
+effective lag of each window (s; How it works, 4), <code class="docutils literal notranslate"><span class="pre">keys</span></code> are <code class="docutils literal notranslate"><span class="pre">M</span></code> (delay, s), <code class="docutils literal notranslate"><span class="pre">EM</span></code> (its
 error, s) and <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> (mean coherence in the band). <code class="docutils literal notranslate"><span class="pre">times</span></code> are the moving
 stack labels (<a class="reference internal" href="../workflow_concepts.html#concepts-time-labels"><span class="std std-ref">Time labels and lag windows</span></a>). With a rolling reference, the
 first stacks (no reference yet) are not written.</p>
@@ -264,15 +264,6 @@ smoothing) and <code class="docutils literal notranslate"><span class="pre">MW_W
 (window, FFT length and step in samples, sampling rate, power factor).
 About 18 kB per row at 0.5–2 Hz with 12-s windows on a ±120 s lag axis
 (6.5 MB per pair and year of daily stacks, before compression).</p>
-<p><strong>Effective lag of a window.</strong> The delay measured in a window is that of
-the lags where its energy is, not of its centre: in a coda the energy within
-a window is uneven. On synthetics the delay of a dv/v was 0.95–1.08 of the
-delay at the window centre, 0.99 on average, so the dv/v came out 1–2 %
-low. <code class="docutils literal notranslate"><span class="pre">taxis</span></code> is therefore the lag at which the window measures a dv/v: the
-delay of the reference stretched by 0.01 %, divided by 0.01 %
-(<a class="reference internal" href="../core.html#msnoise.core.compute.mwcs_windows" title="msnoise.core.compute.mwcs_windows"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_windows()</span></code></a>; with a rolling reference, of
-the mean reference). Noise-free synthetics then give the dv/v within
-0.1–0.8 %. A constant delay (clock error) is measured the same either way.</p>
 <p>In Python (<a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>
 <span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -305,7 +296,7 @@ coherent windows inside the lag window (green).</span><a class="headerlink" href
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id7">
-<div class="graphviz"><object data="../_images/graphviz-5ff1b346406ca033ca50b756b959788f701e333a.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-7c411540d4f0ae073efd360f7fb4703cb0f03c0d.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the batch's stacks; rolling ref: mean of earlier stacks; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH and the coherencies; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -375,11 +366,9 @@ over <span class="math notranslate nohighlight">\(4h/3\)</span> bins (the bandwi
 residuals of correlated bins underestimate their variance by
 <span class="math notranslate nohighlight">\((n-B)/(n-1)\)</span>
 (<code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_bin_correlation()</span></code>,
-<code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_error_inflation()</span></code>; Monte Carlo,
-windows 4–30 s, <span class="math notranslate nohighlight">\(h\)</span> 0–20, <span class="math notranslate nohighlight">\(p\)</span> 2–10: mean reported /
-actual variance 1.04, 0.55–1.28; without <span class="math notranslate nohighlight">\(B'\)</span> the
-error was 3–4 times too small). <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> is the mean of <span class="math notranslate nohighlight">\(\gamma\)</span>
-in the band.</p>
+<code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_error_inflation()</span></code>; calibration:
+<a class="reference internal" href="../methods_errors.html#methods-errors"><span class="std std-ref">Error bars</span></a>). <code class="docutils literal notranslate"><span class="pre">MCOH</span></code> is the mean of <span class="math notranslate nohighlight">\(\gamma\)</span> in the
+band.</p>
 </li>
 <li><p><strong>Lag of each window.</strong> The delay of a window is that of the lags where
 its energy is, not of its centre (in a coda the energy is uneven): the
@@ -434,7 +423,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 

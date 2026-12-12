@@ -2855,11 +2855,13 @@ archive (SDS or another structure) or an FDSN/EIDA service.
 <dt class="sig sig-object py" id="msnoise.core.stations.pair_distance">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">pair_distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.pair_distance" title="Link to this definition"></a></dt>
 <dd><p>Interstation distance (km) of a job pair <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC:NET.STA.LOC</span></code>.</p>
-<p>0 for two channels of one station.
-:raises ValueError: a station is not in the project, or the two use</p>
-<blockquote>
-<div><p>different coordinate systems.</p>
-</div></blockquote>
+<p>0 for two channels of one station.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – a station is not in the project, or the two use
+different coordinate systems.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py data">
@@ -3641,25 +3643,7 @@ OUTPUT/&lt;lineage&gt;/_output/...   ← outputs of the level's steps
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">url</span></code> must be a plain HTTPS URL; <code class="docutils literal notranslate"><span class="pre">sha256</span></code> is the hash of the
 <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> file itself (printed by <a class="reference internal" href="#msnoise.core.project_io.export_project" title="msnoise.core.project_io.export_project"><code class="xref py py-func docutils literal notranslate"><span class="pre">export_project()</span></code></a> on completion).</p>
-</section>
-<section id="typical-workflow">
-<h3>Typical workflow<a class="headerlink" href="#typical-workflow" title="Link to this heading"></a></h3>
-<p>Export:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.project_io</span><span class="w"> </span><span class="kn">import</span> <span class="n">export_project</span>
-<span class="n">sha</span> <span class="o">=</span> <span class="n">export_project</span><span class="p">(</span><span class="s2">"/path/to/project"</span><span class="p">,</span> <span class="s2">"stack"</span><span class="p">,</span> <span class="s2">"/data/level_stack.tar.zst"</span><span class="p">)</span>
-<span class="c1"># prints sha256 — paste into bundle_pointer.yaml</span>
-</pre></div>
-</div>
-<p>Import (Python):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.project_io</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_project_archive</span>
-<span class="n">root</span> <span class="o">=</span> <span class="n">import_project_archive</span><span class="p">(</span><span class="s2">"bundle_pointer.yaml"</span><span class="p">,</span> <span class="s2">"stack"</span><span class="p">,</span> <span class="s2">"./my_project"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Import (CLI):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">msnoise</span> <span class="n">project</span> <span class="kn">import</span><span class="w"> </span><span class="o">--</span><span class="kn">from</span><span class="w"> </span><span class="nn">bundle_pointer.yaml</span> <span class="o">--</span><span class="n">level</span> <span class="n">stack</span> \
-    <span class="o">--</span><span class="n">project</span><span class="o">-</span><span class="nb">dir</span> <span class="o">./</span><span class="n">my_project</span> <span class="o">--</span><span class="k">with</span><span class="o">-</span><span class="n">jobs</span>
-</pre></div>
-</div>
+<p>Export and import, CLI and Python: <a class="reference internal" href="project.html"><span class="doc">Unified project access (MSNoiseProject)</span></a>.</p>
 </section>
 <p id="module-msnoise.core.project_io">Export and import a project’s configuration and results.</p>
 <dl class="py function">
@@ -4304,7 +4288,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 03:18.
+      <span class="lastupdated">Last updated on 2026-12-12 09:19.
       </span></p>
   </div>
 
