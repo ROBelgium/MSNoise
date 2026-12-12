@@ -11,7 +11,7 @@ license = "EUPL-1.1"
 authors = [
     { name = "Thomas Lecocq & MSNoise dev team", email = "Thomas.Lecocq@seismology.be" }
 ]
-requires-python = ">=3.13"  # SPEC 0, see tools/spec0.py
+requires-python = ">=3.14"  # latest Python only (stricter than SPEC 0)
 
 keywords = [
     "noise", "monitoring", "seismic", "velocity", "change",
@@ -26,7 +26,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics"

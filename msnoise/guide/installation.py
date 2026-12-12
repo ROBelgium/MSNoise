@@ -6,7 +6,7 @@ r'''.. _installation:
 Installation
 ************
 
-MSNoise requires Python 3.13 or later (see :ref:`supported_versions`) and a database: SQLite for quick
+MSNoise requires Python 3.14 or later (see :ref:`supported_versions`) and a database: SQLite for quick
 tests, PostgreSQL or MariaDB for real processing. This page follows the path
 we recommend, conda-forge and MSNoiseDB. The last sections are for users who
 run their own database server.
@@ -281,9 +281,9 @@ Supported versions (SPEC 0)
 ===========================
 
 MSNoise follows `SPEC 0 <https://scientific-python.org/specs/spec-0000/>`_,
-like ObsPy:
+like ObsPy, with one exception: it requires the **latest Python** release
+only, not the last 3 years of releases.
 
-- a Python version is supported for **3 years** after its release;
 - a core dependency (NumPy, SciPy, Matplotlib, pandas, xarray) is supported
   for **2 years** after its feature release (e.g. NumPy 2.3.0).
 
@@ -298,8 +298,8 @@ what SPEC 0 allows on its release date. Minimums for MSNoise 2.0:
      - Minimum
      - Note
    * - Python
-     - 3.13
-     - 3.12 (Oct 2023) dropped in Q4 2026
+     - 3.14
+     - Latest release only (SPEC 0 would allow 3.13)
    * - NumPy
      - 2.3
      -
