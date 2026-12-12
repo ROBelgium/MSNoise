@@ -110,3 +110,14 @@ def test_wiener_maxgap_config():
     for f in ("config_stack.csv", "config_refstack.csv"):
         names = {r["name"]: r for r in csv.DictReader(open(os.path.join(root, f)))}
         assert names["wiener_maxgap"]["default"] == "2"
+
+
+def test_row_spacing_ignores_cc_overlap():
+    """The stack bins windows to corr_duration: overlap 0.5 must not halve the spacing."""
+    import types
+    from msnoise.s04_stack_mov import wiener_row_seconds
+    p = types.SimpleNamespace(cc=types.SimpleNamespace(corr_duration=1800.0, overlap=0.5,
+                                                       keep_all=True))
+    assert wiener_row_seconds(p) == 1800.0
+    p.cc.keep_all = False
+    assert wiener_row_seconds(p) == 86400.0

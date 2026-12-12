@@ -401,6 +401,15 @@ def _padded_days(days, mov_stacks, wienerfilt, wiener_mlen):
     return days, all_days, excess_days
 
 
+
+def wiener_row_seconds(params):
+    """Spacing (s) of the rows the Wiener filter sees.
+
+    keep_all: the CC windows binned to ``corr_duration`` (resample_mean),
+    whatever the CC ``overlap``; otherwise days.
+    """
+    return float(params.cc.corr_duration) if params.cc.keep_all else 86400.0
+
 @resilient_worker
 def main(stype, loglevel="INFO"):
     """Computes the REF/MOV stacks.
@@ -520,10 +529,8 @@ def main(stype, loglevel="INFO"):
             if wienerfilt:
                 # flow: Wiener filter on the CCFs (lag × day)
                 _t0 = time.time()
-                # rows are CC windows, one CC step apart (keep_all), or
-                # days: the time window M is counted in rows of that spacing
-                _row_s = (params.cc.corr_duration * (1.0 - params.cc.overlap)
-                          if params.cc.keep_all else 86400.0)
+                # the time window M is counted in rows of that spacing
+                _row_s = wiener_row_seconds(params)
                 _M = max(1, int(round(pd.to_timedelta(wiener_mlen).total_seconds() / _row_s)))
                 # up to wiener_maxgap missing rows are bridged; a longer gap
                 # splits, each block filtered on its own
