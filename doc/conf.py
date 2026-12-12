@@ -711,7 +711,7 @@ def _rst_esc(t):
 
 class _ChecksDirective(_Directive):
     def run(self):
-        from msnoise.core.checks import catalog
+        from msnoise_checks_catalog import catalog
         groups = {}
         for i in catalog():
             groups.setdefault(i["code"], []).append(i)
