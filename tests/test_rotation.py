@@ -174,7 +174,7 @@ def test_rotation_physics_love_and_rayleigh(az):
 def test_rotation_guard_accepts_amplitude_preserving_config():
     from types import SimpleNamespace as NS
     from msnoise.core.rotation import rotation_config_issues
-    ok = NS(cc=NS(whitening="N", whitening_type="B", cc_normalisation="NO",
+    ok = NS(cc=NS(keep_all=True, whitening="N", whitening_type="B", cc_normalisation="NO",
                   cc_type="CC", time_norm_before_whiten=0,
                   time_norm_after_whiten=0, stack_method="linear",
                   cc_type_single_station_AC="CC",

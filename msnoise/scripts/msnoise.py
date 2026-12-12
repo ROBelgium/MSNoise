@@ -1859,68 +1859,6 @@ def copy_set(old_set_name, old_set_number, new_set_name, new_set_number, no_wire
     except ValueError as e:
         click.echo(f"Error: {e}", err=True)
 
-_DEFAULT_CATEGORIES = [
-    'preprocess', 'cc', 'filter', 'stack', 'refstack',
-    'mwcs', 'mwcs_dtt', 'mwcs_dtt_dvv', 'stretching', 'stretching_dvv',
-    'wavelet', 'wavelet_dtt', 'wavelet_dtt_dvv', 'psd', 'psd_rms',
-]
-
-
-@config.command()
-@click.option('--force', is_flag=True,
-              help='Also add a new set to categories that already have one.')
-@click.option('--dry-run', is_flag=True,
-              help='Show what would be created without creating it.')
-def create_all_sets(force, dry_run):
-    """Create a config set (and its step) for every category that has none.
-
-    All categories with --force.
-    """
-    from ..core.config import create_config_set
-    from ..core.workflow import add_step_like
-    from ..msnoise_table_def import Config
-    db = project_db()
-    have = {c for (c,) in db.query(Config.category).distinct()}
-    todo = [c for c in _DEFAULT_CATEGORIES if force or c not in have]
-    if not todo:
-        click.echo("Every category already has a config set.")
-        return
-    for cat in todo:
-        if dry_run:
-            click.echo(f"would create a {cat} set")
-            continue
-        n = create_config_set(db, cat)
-        if n is None:
-            raise click.ClickException(f"No config_{cat}.csv.")
-        add_step_like(db, cat, n)
-        click.echo(f"✓ {cat}_{n}")
-    if not dry_run:
-        click.echo("Check the result with 'msnoise config check'.")
-
-
-
-@config.command()
-@click.pass_context
-def list_workflow_steps(ctx):
-    """List all workflow steps."""
-    from ..core.workflow import get_workflow_steps
-
-    session = project_db()
-    steps = get_workflow_steps(session)
-
-    if not steps:
-        click.echo('No workflow steps found.')
-        return
-
-    from ..core.workflow import get_workflow_order
-    order = {c: i for i, c in enumerate(get_workflow_order())}
-    steps = sorted(steps, key=lambda s: (order.get(s.category, 99), s.set_number or 0))
-    click.echo('Workflow steps (in run order):')
-    for step in steps:
-        off = "" if getattr(step, "is_active", True) else "  [inactive]"
-        click.echo(f'  {step.step_name:<22} {step.category}, set {step.set_number}'
-                   f'  (id {step.step_id}){off}')
-
 @config.command()
 @click.pass_context
 def show_workflow_graph(ctx):
@@ -1973,37 +1911,6 @@ def show_workflow_graph(ctx):
     for n in graph['nodes']:
         if n["id"] not in has_parent:
             _walk(n["id"], 0)
-
-@config.command()
-@click.option('--verbose', '-v', is_flag=True, help='Show detailed output')
-@click.option('--all', 'all_to_all', is_flag=True,
-              help='Link every step to every step of the next category (all '
-                   'bands with all bands: only for a project with one set per '
-                   'step).')
-def create_workflow_links(verbose, all_to_all):
-    """Link workflow steps that have no link yet.
-
-    Steps that already have links are left as they are. To add a frequency
-    band use 'msnoise config add-band'; to limit a link to some lineages
-    use 'msnoise config link'.
-    """
-    from ..core.workflow import create_workflow_links_from_steps
-    from ..msnoise_table_def import WorkflowStep, WorkflowLink
-    db = project_db()
-    if all_to_all:
-        ids = None
-    else:
-        linked = ({l.from_step_id for l in db.query(WorkflowLink)}
-                  | {l.to_step_id for l in db.query(WorkflowLink)})
-        ids = [s.step_id for s in db.query(WorkflowStep) if s.step_id not in linked]
-        if not ids:
-            click.echo("Every step already has links: nothing to do.")
-            return
-    created, existing = create_workflow_links_from_steps(db, step_ids=ids)
-    click.echo(f"✓ Created {created} workflow link(s)."
-               + (" Check them with 'msnoise config check'." if created else ""))
-    if verbose:
-        click.echo(f"{existing} link(s) already existed.")
 
 @cli.command()
 @click.argument('jobtype')
@@ -2562,73 +2469,47 @@ def dtt():
     """Commands for the "Delay Time / dt/t" Workflow."""
 
 
-@dtt.command(name='compute-mwcs')
-@click.pass_context
-def dtt_compute_mwcs(ctx):
-    """Compute the MWCS jobs (mwcs_N).
-
-    Delay, error and coherence between each moving stack and the reference,
-    in sliding lag windows (mwcs_wlen, mwcs_step) between mwcs freqmin and
-    freqmax. Next: 'msnoise cc dtt compute-mwcs-dtt'.
-    Documentation: https://docs.msnoise.org/latest/workflow_dvv/007_compute_mwcs.html
-    """
-    from ..s05_compute_mwcs import main
-    run_threaded(main, ctx)
+def _step_command(group, name, module, help, category=None):
+    """Register ``msnoise … <name>``: run the step *module* (``main``) with ``-t``."""
+    @group.command(name=name, help=help)
+    @click.pass_context
+    def _cmd(ctx):
+        import importlib
+        main = importlib.import_module(f"msnoise.{module}").main
+        run_threaded(main, ctx, *([category] if category else []))
+    _cmd.__name__ = f"{group.name}_{name}".replace("-", "_")
+    return _cmd
 
 
-@dtt.command(name='compute-mwcs-dtt')
-@click.pass_context
-def dtt_compute_dtt(ctx):
-    """Compute dt/t from the MWCS results (mwcs_dtt_N).
-
-    Weighted fits of the MWCS delays against lag in the coda window
-    (dtt_minlag, dtt_width; limits dtt_mincoh, dtt_maxerr_cycles, dtt_maxdtt), with
-    and without intercept. Next: 'msnoise cc dtt dvv compute-mwcs-dtt-dvv'.
-    Documentation: https://docs.msnoise.org/latest/workflow_dvv/008_compute_dtt.html
-    """
-    from ..s06_compute_mwcs_dtt import main
-    run_threaded(main, ctx)
-
-
-@dtt.command(name='compute-stretching')
-@click.pass_context
-def dtt_compute_stretching2(ctx):
-    """Compute the stretching jobs (stretching_N).
-
-    dv/v of each moving stack from the stretch of the reference coda that
-    best matches it (stretching_max, stretching_nsteps, lag window).
-    Next: 'msnoise cc dtt dvv compute-stretching-dvv'.
-    Documentation: https://docs.msnoise.org/latest/workflow_dvv/011_compute_stretching.html
-    """
-    from ..s10_stretching import main
-    run_threaded(main, ctx)
-
-
-@dtt.command(name='compute-wct')
-@click.pass_context
-def dtt_compute_wct(ctx):
-    """Compute the wavelet coherence jobs (wavelet_N).
-
-    Wavelet coherence between each moving stack and the reference: delay per
-    frequency and lag. With wct_compute_dtt = Y (default) also the dt/t of
-    every wavelet_dtt set, in the same pass.
-    Next: 'msnoise cc dtt dvv compute-wavelet-dtt-dvv'.
-    Documentation: https://docs.msnoise.org/latest/workflow_dvv/010_compute_wct.html
-    """
-    from ..s08_compute_wct import main
-    run_threaded(main, ctx)
-
-@dtt.command(name='compute-wct-dtt')
-@click.pass_context
-def dtt_compute_wct_dtt(ctx):
-    """Compute dt/t from the wavelet results (wavelet_dtt_N).
-
-    Only needed when wct_compute_dtt = N (the wavelet step stored the WCT
-    arrays): dt/t per frequency in the coda window.
-    Documentation: https://docs.msnoise.org/latest/workflow_dvv/010b_compute_wct_dtt.html
-    """
-    from ..s09_compute_wct_dtt import main
-    run_threaded(main, ctx)
+_DVV_DOC = "https://docs.msnoise.org/latest/workflow_dvv/"
+for _name, _module, _help in (
+        ("compute-mwcs", "s05_compute_mwcs",
+         "Compute the MWCS jobs (mwcs_N).\n\nDelay, error and coherence between "
+         "each moving stack and the reference, in sliding lag windows (mwcs_wlen, "
+         "mwcs_step) between mwcs freqmin and freqmax. Next: 'msnoise cc dtt "
+         "compute-mwcs-dtt'.\nDocumentation: " + _DVV_DOC + "007_compute_mwcs.html"),
+        ("compute-mwcs-dtt", "s06_compute_mwcs_dtt",
+         "Compute dt/t from the MWCS results (mwcs_dtt_N).\n\nWeighted fits of the "
+         "MWCS delays against lag in the coda window (dtt_minlag, dtt_width; limits "
+         "dtt_mincoh, dtt_maxerr_cycles, dtt_maxdtt), with and without intercept. "
+         "Next: 'msnoise cc dtt dvv compute-mwcs-dtt-dvv'.\nDocumentation: "
+         + _DVV_DOC + "008_compute_dtt.html"),
+        ("compute-stretching", "s10_stretching",
+         "Compute the stretching jobs (stretching_N).\n\ndv/v of each moving stack "
+         "from the stretch of the reference coda that best matches it "
+         "(stretching_max, stretching_nsteps, lag window). Next: 'msnoise cc dtt dvv "
+         "compute-stretching-dvv'.\nDocumentation: " + _DVV_DOC + "011_compute_stretching.html"),
+        ("compute-wct", "s08_compute_wct",
+         "Compute the wavelet coherence jobs (wavelet_N).\n\nWavelet coherence "
+         "between each moving stack and the reference: delay per frequency and lag. "
+         "With wct_compute_dtt = Y (default) also the dt/t of every wavelet_dtt set, "
+         "in the same pass. Next: 'msnoise cc dtt dvv compute-wavelet-dtt-dvv'.\n"
+         "Documentation: " + _DVV_DOC + "010_compute_wct.html"),
+        ("compute-wct-dtt", "s09_compute_wct_dtt",
+         "Compute dt/t from the wavelet results (wavelet_dtt_N).\n\nOnly needed when "
+         "wct_compute_dtt = N (the wavelet step stored the WCT arrays): dt/t per "
+         "frequency in the coda window.\nDocumentation: " + _DVV_DOC + "010b_compute_wct_dtt.html")):
+    _step_command(dtt, _name, _module, _help)
 
 @dtt.group(name="plot", cls=SuggestGroup)
 def dtt_plot():
@@ -2640,38 +2521,13 @@ def dtt_dvv():
     """Commands for dv/v aggregation across station pairs."""
 
 
-@dtt_dvv.command(name='compute-mwcs-dtt-dvv')
-@click.pass_context
-def dtt_dvv_compute_mwcs(ctx):
-    """Aggregate MWCS dv/v across station pairs (mwcs_dtt_dvv step).
-
-    Documentation: https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
-    """
-    from ..s07_compute_dvv import main
-    run_threaded(main, ctx, "mwcs_dtt_dvv")
-
-
-@dtt_dvv.command(name='compute-stretching-dvv')
-@click.pass_context
-def dtt_dvv_compute_stretching(ctx):
-    """Aggregate Stretching dv/v across station pairs (stretching_dvv step).
-
-    Documentation: https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
-    """
-    from ..s07_compute_dvv import main
-    run_threaded(main, ctx, "stretching_dvv")
-
-
-@dtt_dvv.command(name='compute-wavelet-dtt-dvv')
-@click.pass_context
-def dtt_dvv_compute_wct(ctx):
-    """Aggregate WCT dv/v across station pairs (wavelet_dtt_dvv step).
-
-    The dv/v of each pair is the mean or median over dvv_freqmin…dvv_freqmax.
-    Documentation: https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
-    """
-    from ..s07_compute_dvv import main
-    run_threaded(main, ctx, "wavelet_dtt_dvv")
+for _cat, _label, _extra in (
+        ("mwcs_dtt_dvv", "MWCS", ""), ("stretching_dvv", "Stretching", ""),
+        ("wavelet_dtt_dvv", "WCT", "\n\nThe dv/v of each pair is the mean or median "
+         "over dvv_freqmin…dvv_freqmax.")):
+    _step_command(dtt_dvv, f"compute-{_cat.replace('_', '-')}", "s07_compute_dvv",
+                  f"Aggregate {_label} dv/v across station pairs ({_cat} step).{_extra}"
+                  f"\nDocumentation: {_DVV_DOC}009_compute_dvv.html", category=_cat)
 
 
 @dtt_dvv.group(name="plot", cls=SuggestGroup)
@@ -3384,7 +3240,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     if hpc_mode is None:
         try:
             params = get_params(session)
-            hpc_mode = bool(getattr(getattr(params, "global_", None), "hpc", False))
+            hpc_mode = params.global_.hpc
         except Exception:  # noqa: BLE001 (fallback)
             hpc_mode = False
 

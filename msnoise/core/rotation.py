@@ -93,7 +93,7 @@ def components_with_rotated(params, base):
     From ``cc.rotation_components``, deduplicated, order preserved.
     """
     base = _as_comp_list(base)
-    extra = _as_comp_list(getattr(params.cc, "rotation_components", ""))
+    extra = _as_comp_list(params.cc.rotation_components)
     return base + [c for c in extra if c not in base]
 
 
@@ -121,7 +121,7 @@ def rotation_base_comps(params, components_to_compute):
     The stack and reference steps then average only the windows present on
     all nine, so the rotated tensor combines the same time spans.
     """
-    if not _as_comp_list(getattr(params.cc, "rotation_components", "")):
+    if not _as_comp_list(params.cc.rotation_components):
         return []
     base = [a + b for a in BASE_COMPS for b in BASE_COMPS]
     have = set(_as_comp_list(components_to_compute))
@@ -139,7 +139,7 @@ def is_rotated_only(params, component):
     """
     base = set(_as_comp_list(params.cc.components_to_compute)) | set(
         _as_comp_list(params.cc.components_to_compute_single_station))
-    return component in _as_comp_list(getattr(params.cc, "rotation_components", "")) \
+    return component in _as_comp_list(params.cc.rotation_components) \
         and component not in base
 
 
@@ -153,56 +153,52 @@ def rotation_config_issues(params):
     """
     issues = []
     cc = params.cc
-    if str(getattr(cc, "keep_all", "Y")).upper() in ("N", "FALSE", "0"):
+    if not cc.keep_all:
         issues.append("cc.keep_all=N: the daily stacks of the CC step average each "
                       "component's own windows, so the nine Z/E/N components can "
                       "cover different time spans (use keep_all=Y: the stack step "
                       "then keeps the windows common to all nine)")
-    w = str(getattr(cc, "whitening", "N")).upper()
-    wt = str(getattr(cc, "whitening_type", "B")).upper()
+    w = cc.whitening.upper()
+    wt = cc.whitening_type.upper()
     if w != "N" and wt != "PSD":
         issues.append(f"cc.whitening={w} with whitening_type={wt} normalises "
                       f"each component's spectrum (use whitening=N, or "
                       f"whitening_type=PSD with whitening_psd_share=ZEN)")
     if w != "N" and wt == "PSD":
-        if str(getattr(cc, "whitening_psd_share", "ZEN")).upper() != "ZEN":
+        if cc.whitening_psd_share.upper() != "ZEN":
             issues.append("PSD whitening must share one PSD across Z, E and N "
                           "(cc.whitening_psd_share=ZEN)")
         else:
             issues.append("PSD whitening (share=ZEN) still clips each "
                           "component at its own RMS: a few % error after "
                           "rotation (use whitening=N, or --force to accept)")
-    if str(getattr(cc, "cc_normalisation", "NO")).upper() not in ("NO", "N", ""):
+    if cc.cc_normalisation.upper() not in ("NO", "N", ""):
         issues.append(f"cc.cc_normalisation={cc.cc_normalisation} scales each "
                       f"CCF separately (use NO)")
-    if str(getattr(cc, "cc_type", "CC")).upper() != "CC":
+    if cc.cc_type.upper() != "CC":
         issues.append(f"cc.cc_type={cc.cc_type} discards amplitude (use CC)")
     for key in ("time_norm_before_whiten", "time_norm_after_whiten"):
-        try:
-            wz = float(getattr(cc, key, 0) or 0)
-        except (TypeError, ValueError):
-            continue
+        wz = float(getattr(cc, key))
         if wz < 0:
             issues.append(f"cc.{key} < 0 (1-bit / RAMN) discards amplitude")
         elif wz > 0:
             issues.append(f"cc.{key}={wz:g} clips each component at its "
                           f"own RMS (use 0)")
     for key in ("cc_type_single_station_AC", "cc_type_single_station_SC"):
-        v = str(getattr(cc, key, "CC")).upper()
+        v = getattr(cc, key).upper()
         if v != "CC":
             issues.append(f"cc.{key}={v} discards amplitude (use CC)")
-    csm = str(getattr(cc, "stack_method", "linear")).lower()
+    csm = cc.stack_method.lower()
     if csm != "linear":
         issues.append(f"cc.stack_method={csm} is not linear")
     for cat in ("stack", "refstack"):
         layer = getattr(params, cat, None)
         if layer is None:
             continue
-        sm = str(getattr(layer, "stack_method", "linear")).lower()
+        sm = layer.stack_method.lower()
         if sm != "linear":
             issues.append(f"{cat}.stack_method={sm} is not linear")
-        wf = getattr(layer, "wienerfilt", False)
-        if wf is True or str(wf).upper() in ("Y", "TRUE"):
+        if layer.wienerfilt:
             issues.append(f"{cat}.wienerfilt is an adaptive filter applied "
                           f"to each component separately (use N)")
     return issues

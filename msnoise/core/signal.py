@@ -347,7 +347,7 @@ def _ramn(trace, params, eqfilt=True, half_s=None):
     half_win = int(round(float(half_s if half_s is not None
                                else params.cc.ramn_window) * fs))
     src = trace
-    eqfilt = str(getattr(params.cc, "ramn_eqfilt", "") or "") if eqfilt else ""
+    eqfilt = params.cc.ramn_eqfilt if eqfilt else ""
     if eqfilt.count(",") == 1:
         fmin, fmax = (float(v) for v in eqfilt.split(","))
         if 0.0 < fmin < fmax < 0.5 * fs:

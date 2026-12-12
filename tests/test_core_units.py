@@ -114,7 +114,8 @@ class TestSmooth:
 
 class TestResolveWctLagMin:
     def _make_params(self, lag_type="static", v=1.0, minlag=5.0):
-        wdt = types.SimpleNamespace(wct_lag=lag_type, wct_v=v, wct_minlag=minlag)
+        wdt = types.SimpleNamespace(wct_lag=lag_type, wct_v=v, wct_minlag=minlag,
+                                    wct_ac_minlag=5.0)
         return types.SimpleNamespace(wavelet_dtt=wdt)
 
     def test_static_returns_minlag(self):

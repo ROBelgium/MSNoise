@@ -167,7 +167,7 @@ def main(preprocess=1, cc=1, filter=1, stack=1, loglevel="INFO", force=False):
             logger.error("Refusing to rotate (use --force to rotate anyway).")
             return False
 
-    out_comps = _as_comp_list(getattr(params.cc, "rotation_components", ""))
+    out_comps = _as_comp_list(params.cc.rotation_components)
     if not out_comps:
         out_comps = list(ROTATED_COMPS)
     # ZZ is unchanged by rotation: never overwrite the base ZZ file

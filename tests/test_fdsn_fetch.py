@@ -83,7 +83,7 @@ def test_fetch_raw_waveforms_bulk_and_cache(project, tmp_path):
                                              channel="HHZ", sampling_rate=1.0))
     client = FakeClient(st=Stream([tr]))
     params = types.SimpleNamespace(
-        global_=types.SimpleNamespace(fdsn_keep_raw=True, fdsn_retries=2,
+        global_=types.SimpleNamespace(fdsn_keep_raw=True, fdsn_retries=2, fdsn_bulk_channels=0,
                                       output_folder=str(tmp_path / "OUT")),
         step_name="preprocess_1")
     jobs = [types.SimpleNamespace(pair="XX.AAA.--")]

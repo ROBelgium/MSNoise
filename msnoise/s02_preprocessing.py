@@ -138,7 +138,7 @@ CATEGORY = "preprocess"
 def _store(params):
     """False when :confval:`preprocess.preprocess_store` is N: the CC step
     preprocesses each day in memory and nothing is written here."""
-    return str(getattr(params.preprocess, "preprocess_store", "Y")).upper() not in ("N", "FALSE", "0")
+    return params.preprocess.preprocess_store
 
 
 @resilient_worker

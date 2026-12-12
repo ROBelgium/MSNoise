@@ -245,7 +245,7 @@ def fetch_raw_waveforms(db, jobs, goal_day, params, t_start=None, t_end=None,
         f"day={goal_day}, source={ds.name!r}, window={t1}–{t2}"
     )
 
-    nmax = int(getattr(params.global_, "fdsn_bulk_channels", 0) or 0)
+    nmax = params.global_.fdsn_bulk_channels
     parts = [bulk[i:i + nmax] for i in range(0, len(bulk), nmax)] if nmax > 0 else [bulk]
     try:
         if client is None:
