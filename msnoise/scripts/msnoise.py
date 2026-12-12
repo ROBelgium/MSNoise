@@ -3278,11 +3278,12 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         _msnoise_bin = str(pathlib.Path(sys.executable).parent / "msnoise")
     msnoise_exe = [_msnoise_bin]
 
-    def _step_argv(step):
+    def _step_argv(step, n_threads=None):
         """Full argv for a RunStep.  -t N and verbosity flags are top-level msnoise options."""
         base = msnoise_exe[:]
-        if threads != 1:
-            base += ["-t", str(threads)]
+        n_threads = threads if n_threads is None else n_threads
+        if n_threads != 1:
+            base += ["-t", str(n_threads)]
         verbosity = ctx.obj.get("MSNOISE_verbosity", "INFO")
         if verbosity == "DEBUG":
             base += ["-v"]
@@ -3384,54 +3385,67 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                      else " (jobs come from the previous steps)")
         _say(f"\n[{i:02d}/{n:02d}] {step.category}{jobs_hint}")
 
-        argv = _step_argv(step)
-        _say(f"      → {_fmt_cmd(argv)}")
+        # the previous steps are finished: this is the real number of jobs
+        todo = _flag_count(step.category, "T")
+        if todo == 0:
+            # no worker to start (32 workers starting and finding nothing
+            # takes a while)
+            _say("      ✓ nothing to do")
+            if _bars:
+                _view.begin(step.category)
+                _view.finish(step.category, ok=True)
+                _progress._refresh(_view, _tail)
+            results.append((step.category, "ok", 0.0, None))
+        if todo:
+            # never more workers than jobs
+            argv = _step_argv(step, min(threads, todo) if threads > 1 else threads)
+            _say(f"      → {_fmt_cmd(argv)}")
+            failed_before = _failed_jobs(step.category)
+            t0 = time.time()
+            result = _run(argv, step.category)
+            elapsed = time.time() - t0
+            if _bars:
+                _view.finish(step.category, ok=result.returncode == 0)
+                _progress._refresh(_view, _tail)
+                _progress._flush_hidden(_view, _tail)
+            new_failed = _failed_jobs(step.category) - failed_before
 
-        failed_before = _failed_jobs(step.category)
-        t0 = time.time()
-        result = _run(argv, step.category)
-        elapsed = time.time() - t0
-        if _bars:
-            _view.finish(step.category, ok=result.returncode == 0)
-            _progress._refresh(_view, _tail)
-            _progress._flush_hidden(_view, _tail)
-        new_failed = _failed_jobs(step.category) - failed_before
-
-        if result.returncode == 0 and new_failed > 0:
-            # some jobs failed (e.g. a pair without REF), the step itself
-            # ran: keep going for the other pairs, report at the end
-            detail = f"{new_failed} job(s) Failed"
-            _say(f"      ⚠ done in {elapsed:.1f}s — {detail} "
-                       f"(inspect with 'msnoise info -j', retry with "
-                       f"'msnoise reset {step.category}')", err=True)
-            results.append((step.category, "fail", elapsed, detail))
-            failed_cats.append(step.category)
-        elif result.returncode == 0:
-            _say(f"      ✓ done in {elapsed:.1f}s")
-            results.append((step.category, "ok", elapsed, None))
-        else:
-            detail = f"exit {result.returncode}"
-            _say(f"      ✗ FAILED ({detail}) in {elapsed:.1f}s", err=True)
-            _stuck = _flag_count(step.category, "I")
-            if _stuck:
-                _say(f"      {_stuck} job(s) left In progress: after fixing the "
-                           f"cause, 'msnoise reset {step.category}' puts them (and "
-                           f"the Failed ones) back to To do.", err=True)
-            results.append((step.category, "fail", elapsed, detail))
-            failed_cats.append(step.category)
-            if not step.hpc_after and not is_terminal_category(step.category):
-                # batches marked Done before the crash may not have created
-                # their downstream jobs: create them now (a rerun needs them)
-                _argv = _hpc_argv(step.category)
-                _say(f"      → {_fmt_cmd(_argv)}  [downstream jobs of the batches done]")
-                if _run(_argv).returncode != 0:
-                    failed_cats.append(f"new-jobs --after {step.category}")
-            if on_failure == "stop":
-                _say("      Stopping (--on-failure=stop).", err=True)
-                break
+            if result.returncode == 0 and new_failed > 0:
+                # some jobs failed (e.g. a pair without REF), the step itself
+                # ran: keep going for the other pairs, report at the end
+                detail = f"{new_failed} job(s) Failed"
+                _say(f"      ⚠ done in {elapsed:.1f}s — {detail} "
+                           f"(inspect with 'msnoise info -j', retry with "
+                           f"'msnoise reset {step.category}')", err=True)
+                results.append((step.category, "fail", elapsed, detail))
+                failed_cats.append(step.category)
+            elif result.returncode == 0:
+                _say(f"      ✓ done in {elapsed:.1f}s")
+                results.append((step.category, "ok", elapsed, None))
+            else:
+                detail = f"exit {result.returncode}"
+                _say(f"      ✗ FAILED ({detail}) in {elapsed:.1f}s", err=True)
+                _stuck = _flag_count(step.category, "I")
+                if _stuck:
+                    _say(f"      {_stuck} job(s) left In progress: after fixing the "
+                               f"cause, 'msnoise reset {step.category}' puts them (and "
+                               f"the Failed ones) back to To do.", err=True)
+                results.append((step.category, "fail", elapsed, detail))
+                failed_cats.append(step.category)
+                if not step.hpc_after and not is_terminal_category(step.category):
+                    # batches marked Done before the crash may not have created
+                    # their downstream jobs: create them now (a rerun needs them)
+                    _argv = _hpc_argv(step.category)
+                    _say(f"      → {_fmt_cmd(_argv)}  [downstream jobs of the batches done]")
+                    if _run(_argv).returncode != 0:
+                        failed_cats.append(f"new-jobs --after {step.category}")
+                if on_failure == "stop":
+                    _say("      Stopping (--on-failure=stop).", err=True)
+                    break
 
         # HPC propagation step
-        if step.hpc_after and (result.returncode == 0 or on_failure == "continue"):
+        if step.hpc_after and (not todo or result.returncode == 0
+                               or on_failure == "continue"):
             hpc_argv = _hpc_argv(step.category)
             _say(f"      → {_fmt_cmd(hpc_argv)}  [HPC propagation]")
             hpc_result = _run(hpc_argv)

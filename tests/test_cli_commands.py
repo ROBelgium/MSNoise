@@ -242,6 +242,13 @@ def test_config_set_validates_components_and_sets(proj):
     assert "filter_9 does not exist" in res.output
 
 
+
+def test_run_workflow_hpc_skips_empty_steps(proj):
+    # no job To do: no worker is started, the steps only create the next jobs
+    out = run("-t", "4", "utils", "run-workflow", "--hpc", "--no-check").output
+    assert "nothing to do" in out
+    assert "compute-cc" not in out and "new-jobs --after" in out
+
 def test_run_workflow_from_until_is_graph_closure(proj):
     res = run("utils", "run-workflow", "--dry-run", "--no-check", "--until", "psd_rms")
     assert "compute-psd" in res.output and "compute-cc" not in res.output
