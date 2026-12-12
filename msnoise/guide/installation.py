@@ -45,7 +45,7 @@ same plus the test tools):
       - jinja2
       - click
       - pandas>=2.3
-      - matplotlib>=3.11
+      - matplotlib>=3.10
       - folium
       - pymysql
       - xarray>=2025.1
@@ -307,8 +307,9 @@ what SPEC 0 allows on its release date. Minimums for MSNoise 2.0:
      - 1.15
      -
    * - Matplotlib
-     - 3.11
-     -
+     - 3.10
+     - Kept one release longer: the conda 3.11 build on macOS fails to
+       render text.
    * - pandas
      - 2.3
      -

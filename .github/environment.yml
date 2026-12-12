@@ -23,7 +23,7 @@ dependencies:
   - coverage
   - pyyaml
   - netCDF4
-  - matplotlib>=3.11
+  - matplotlib>=3.10
   - jinja2
   - zstandard
   - platformdirs

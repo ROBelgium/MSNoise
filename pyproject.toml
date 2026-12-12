@@ -37,7 +37,7 @@ dependencies = [
     "scipy>=1.15",
     "rich",               # progress bars (msnoise.core.progress)
     "pandas>=2.3",
-    "matplotlib>=3.11",
+    "matplotlib>=3.10",   # 3.11 from conda breaks text rendering on macOS (CI)
     "sqlalchemy",
     "sqlalchemy-utils",
     "obspy>=1.5.2",       # 1.5.2: pickle autodetection security fix
