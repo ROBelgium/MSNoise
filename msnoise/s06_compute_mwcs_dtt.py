@@ -268,7 +268,7 @@ The test assumes no clock error: a constant delay :math:`a` turns the phases
 by :math:`2\pi f a`, so a clock error of a sizeable fraction of a period can
 make a valid day fail.
 
-Kernel: :func:`msnoise.core.compute.mwcs_dtt_fit`.
+Kernel: :func:`msnoise.core.compute.mwcs_dtt_fit` (per lag axis: :func:`~msnoise.core.compute.mwcs_dtt_fit_rows`).
 
 .. footbibliography::
 """
@@ -281,7 +281,7 @@ from .core.db import connect, get_logger
 from .core.stations import pair_distance
 from .core.workflow import (resilient_worker, labels_for_days, massive_update_job, claimed_batches, finish_batch)
 from .core.io import xr_get_mwcs, xr_save_dtt, mwcs_phase_from_dataset
-from .core.compute import coda_lag_start, mwcs_dtt_fit, lag_sides
+from .core.compute import coda_lag_start, mwcs_dtt_fit_rows, lag_sides
 from .core.rotation import pair_components, is_rotated_only
 
 
@@ -358,6 +358,8 @@ def main(loglevel="INFO"):
                 tArray = da.coords["taxis"].values        # (taxis,)
                 times  = ds.coords["times"].values
                 phase = mwcs_phase_from_dataset(ds)
+                # rolling reference: effective lags stored per row
+                teff = ds["TEFF"].values if "TEFF" in ds else None
                 ds.close()  # release lazy file handle — all needed data is now in numpy
 
                 # Lag window + weighted regressions (core kernel)
@@ -372,8 +374,8 @@ def main(loglevel="INFO"):
                 # period at the centre of the MWCS band (a phase error)
                 _fc = 0.5 * (float(params.mwcs.freqmin) + float(params.mwcs.freqmax))
                 maxerr_s = float(params.mwcs_dtt.dtt_maxerr_cycles) / _fc
-                fit = mwcs_dtt_fit(
-                    M, EM, MCOH, tArray, start=start,
+                fit_kw = dict(
+                    start=start,
                     width=params.mwcs_dtt.dtt_width,
                     wlen=float(params.mwcs.mwcs_wlen),
                     sides=lag_sides(params.mwcs_dtt.dtt_sides, station1,
@@ -382,8 +384,8 @@ def main(loglevel="INFO"):
                     maxerr=maxerr_s,
                     maxdtt=params.mwcs_dtt.dtt_maxdtt,
                     fit=params.mwcs_dtt.dtt_fit,
-                    gamma=phase,
                     pmax=params.mwcs_dtt.dtt_pmax)
+                fit = mwcs_dtt_fit_rows(M, EM, MCOH, tArray, teff, phase, **fit_kw)
                 good = fit["good"]
                 m_all, em_all = fit["m"], fit["em"]
                 a_all, ea_all = fit["a"], fit["ea"]
