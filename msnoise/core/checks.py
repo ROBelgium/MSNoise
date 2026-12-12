@@ -1177,6 +1177,16 @@ def _disk_issues(session, g, st=None):
                          "pairs: cc.max_distance). msnoise admin shows the "
                          "estimate per step.",
                          ("global_1",), ("global.output_folder",)))
+    nfiles = st["estimate"].get("files", 0)
+    if nfiles > 1_000_000:
+        out.append(Issue("warning", "global.files",
+                         f"The CC step will write about {nfiles / 1e6:.1f} million "
+                         f"files: above inode quotas on many HPC file systems, and "
+                         f"slow to list or back up.",
+                         "cc.output_layout = tile (one file per block of stations), "
+                         "keep_all = N, or fewer pairs.",
+                         ("global_1",), ("cc.output_layout", "cc.keep_all",
+                                         "cc.keep_days")))
     if st["db"] is not None and st["db"]["network"]:
         out.append(Issue("warning", "global.db_network",
                          f"The SQLite database is on a network file system "

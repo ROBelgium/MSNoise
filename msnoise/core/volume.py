@@ -102,8 +102,8 @@ def estimate(session, overrides=None, n_stations=None, days=None):
     :param days: simulate this many days instead of the processing period.
 
     :returns: dict ``days``, ``stations``, ``pairs``, ``steps`` (list of
-        ``{"step", "category", "bytes", "rows"}``), ``bytes``, ``rows``,
-        ``db_bytes``.
+        ``{"step", "category", "bytes", "rows", "files"}``), ``bytes``,
+        ``rows``, ``db_bytes``, ``files`` (CC files: the bulk of the count).
     """
     from .config import get_params, get_merged_params_for_lineage, cast_config_value
     from .workflow import get_lineages_to_step_id
@@ -123,7 +123,7 @@ def estimate(session, overrides=None, n_stations=None, days=None):
                .order_by(WorkflowStep.step_id)):
         if st.category in ("global", "filter"):
             continue
-        total_b = total_r = 0.0
+        total_b = total_r = total_f = 0.0
         paths = get_lineages_to_step_id(session, st.step_id, include_self=True, max_paths=200) or []
         # a path contained in a longer one is the same jobs (stack -> mwcs and
         # stack -> refstack -> mwcs: the jobs carry the longer lineage)
@@ -140,6 +140,8 @@ def estimate(session, overrides=None, n_stations=None, days=None):
             pairs_seen = max(pairs_seen, npairs)
             total_b += b
             total_r += r
+            if st.category == "cc":
+                total_f += _cc_files(p, D, stas, N)
         if st.category == "cc":
             # one set of CCFs per filter after this CC step (the lineages
             # end at cc: no filter in them)
@@ -147,12 +149,34 @@ def estimate(session, overrides=None, n_stations=None, days=None):
             nflt = sum(1 for x in get_step_successors(session, st.step_id)
                        if x.category == "filter")
             total_b *= max(nflt, 1)
+            total_f *= max(nflt, 1)
         steps.append({"step": st.step_name, "category": st.category,
-                      "bytes": int(total_b), "rows": int(total_r)})
+                      "bytes": int(total_b), "rows": int(total_r),
+                      "files": int(total_f)})
     rows = sum(s["rows"] for s in steps)
     return {"days": D, "stations": N, "pairs": pairs_seen, "steps": steps,
             "bytes": sum(s["bytes"] for s in steps), "rows": rows,
-            "db_bytes": int(rows * _ROW)}
+            "db_bytes": int(rows * _ROW),
+            "files": sum(s["files"] for s in steps)}
+
+
+def _cc_files(p, D, stas, N):
+    """Daily CC files (``keep_days``, ``keep_all``) of one lineage: the
+    file count that matters (inode quotas); the other steps write a few per
+    pair."""
+    cc = getattr(p, "cc", None)
+    if cc is None:
+        return 0
+    P = _n_pairs(stas, cc)
+    comps = _comps(getattr(cc, "components_to_compute", "ZZ"))
+    single = _comps(getattr(cc, "components_to_compute_single_station", ""))
+    nser = P * len(comps) + N * len(single)
+    tile = str(getattr(cc, "output_layout", "pair")).lower() == "tile"
+    B = int(getattr(cc, "tile_blocks", 16) or 16)
+    per_day = min(B * (B + 1) // 2, nser) * (len(comps) or 1) if tile else nser
+    kinds = sum(str(getattr(cc, k, "N")).upper() in ("Y", "TRUE", "1")
+                for k in ("keep_days", "keep_all"))
+    return per_day * D * kinds
 
 
 def _subseq(a, b):
