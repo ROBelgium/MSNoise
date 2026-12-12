@@ -446,3 +446,29 @@ def test_new_jobs_init_checks_disk(proj, monkeypatch):
     assert "do not fit" in res.output
     res = run("new-jobs", "--init", "--force")
     assert "Estimate: 1000 stations" in res.output
+
+
+def test_run_workflow_creates_downstream_after_a_crash(proj, monkeypatch):
+    """A crashed worker may leave Done batches without downstream jobs:
+    run-workflow runs new-jobs --after for that step before stopping."""
+    import datetime
+    import subprocess
+    import types
+    from msnoise.core.db import connect
+    from msnoise.msnoise_table_def import Job, WorkflowStep
+    db = connect()
+    st = db.query(WorkflowStep).filter(WorkflowStep.category == "stack").first()
+    db.add(Job(day="2020-01-01", pair="XX.A.--:XX.B.--", jobtype=st.step_name,
+               step_id=st.step_id, flag="T", lastmod=datetime.datetime(2020, 1, 1),
+               priority=0))
+    db.commit()
+    db.close()
+    calls = []
+
+    def fake_run(argv, cwd=None):
+        calls.append([str(a) for a in argv])
+        return types.SimpleNamespace(returncode=1 if "stack" in argv else 0)
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    run("utils", "run-workflow", "--no-check", "--from", "stack", "--until", "stack",
+        ok=None)
+    assert any(c[-3:] == ["new-jobs", "--after", "stack"] for c in calls), calls
