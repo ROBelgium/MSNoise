@@ -121,6 +121,8 @@ If you use MSNoise for your research, please cite :footcite:t:`Lecocq2014`.
     :caption: Methods and benchmarks
 
     physics
+    choose_dvv_method
+    result_quality
     methods
     benchmarks
     comparison

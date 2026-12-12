@@ -52,7 +52,7 @@ The notebooks
        functions, with transients and local noise
      - CCF against the Green's function for 4 ``cc`` set-ups
        (normalisation, whitening, PCC)
-   * - 03
+   * - 03 (:doc:`Tutorial 2 </notebooks/nb_tutorial_stacking>`, section 1b)
      - ``stack``, ``refstack`` (``stack_method``)
      - N noisy copies of a Green's function
      - SNR and fidelity against N, a transient
