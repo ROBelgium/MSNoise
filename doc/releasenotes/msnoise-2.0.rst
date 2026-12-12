@@ -179,6 +179,13 @@ and prints their values):
 
 Modules and classes:
 
+- ``msnoise/api.py`` (one file in 1.x) → ``msnoise/core/``, one module per
+  topic: ``db``, ``config``, ``workflow``, ``stations``, ``io``, ``signal``,
+  ``compute``, ``preprocessing``, ``rotation``, ``fdsn``, ``checks``, … (see
+  :doc:`../core`). ``from msnoise.api import …`` still works (it re-exports
+  ``msnoise.core``), but many functions changed: they take the database
+  session first, and config sets or lineages instead of single parameters.
+  Read results with ``MSNoiseResult`` rather than the ``core.io`` functions.
 - ``msnoise/move2obspy.py`` → ``msnoise/core/compute.py``
 - ``msnoise/preprocessing.py`` → ``msnoise/core/preprocessing.py``
 - ``msnoise/default.py`` → per-category CSV files in ``msnoise/config/``
