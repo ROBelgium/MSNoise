@@ -20,17 +20,7 @@ r"""
 (reference, `refstack.stack_method`). **Function used:**
 `msnoise.core.signal.stack`, as in both steps.
 
-## What the step does
-
-- **linear**: $s(t) = \frac{1}{N}\sum_j d_j(t)$. Incoherent noise decreases
-  as $1/\sqrt{N}$; the waveform is unchanged.
-- **pws** (Schimmel & Paulssen, 1997): the linear stack is multiplied by the
-  phase coherence of the traces, $c(t)^{\nu}$, with
-  $c(t) = |\frac{1}{N}\sum_j e^{i\phi_j(t)}|$ smoothed over `pws_timegate`
-  seconds, $\nu$ = `pws_power`. Incoherent parts are suppressed more than
-  $1/\sqrt{N}$, but the amplitudes are no longer linear.
-- **tfpws**: the coherence is computed per scale of a wavelet transform and
-  averaged over scales (an approximation of Schimmel et al., 2011).
+What the step does, with its equations: the [reference step](../workflow_ccf/006c_refstack.rst).
 
 ## The known answer
 

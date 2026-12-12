@@ -20,21 +20,7 @@ r"""
 delays).  **Functions used** (the ones the steps run):
 `msnoise.core.compute.mwcs` and `msnoise.core.compute.mwcs_dtt_fit`.
 
-## What the step does
-
-1. **MWCS.** The reference and the current CCF are cut in windows of
-   `mwcs_wlen` seconds every `mwcs_step` seconds. In each window, the
-   cross-spectrum $X(\nu) = F_{ref}(\nu)\,F^*_{cur}(\nu)$ is smoothed and
-   the delay is the slope of $\phi(\nu) = 2\pi\,\delta t\,\nu$ in
-   `[freqmin, freqmax]`, found as the delay that best aligns the weighted
-   phases (`mwcs_delay = coherent`). The coherence is smoothed over
-   `mwcs_coh_smoothing` independent frequencies. Each window gives
-   $\delta t$, its error and the mean coherence.
-2. **dt/t.** The windows lying entirely inside the lag window (start
-   `= distance/dtt_v + dtt_minlag`, length `dtt_width`, both sides) and with
-   enough coherence are kept, and $\delta t(t)$ is fitted by a weighted,
-   robust (`dtt_fit = huber`) line, with an intercept ($m$, $a$) and through
-   the origin ($m_0$).
+What the step does, with its equations: the [MWCS](../workflow_dvv/007_compute_mwcs.rst) and [dt/t](../workflow_dvv/008_compute_dtt.rst) steps.
 
 ## The known answer
 

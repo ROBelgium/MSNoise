@@ -20,18 +20,7 @@ r"""
 `msnoise.core.preprocessing.apply_preprocessing_to_stream`, the function the
 step applies to every station-day.
 
-## What the step does
-
-1. **Sub-sample alignment** (`check_and_phase_shift`): samples that do not
-   fall on the grid of the CC sampling rate are moved onto it (Fourier phase
-   shift), so that two stations sample the same instants.
-2. **Gaps** shorter than `preprocess_max_gap` seconds are interpolated;
-   longer ones split the trace.
-3. Detrend, taper (`preprocess_taper_length`), high-pass
-   (`preprocess_highpass`) and anti-alias low-pass (`preprocess_lowpass`).
-4. **Resampling** to `cc_sampling_rate` (`resampling_method`: Decimate, an
-   integer factor, or Lanczos), then alignment again.
-5. (Instrument response removal, `remove_response`, not shown here.)
+What the step does, with its equations: the [pre-processing step](../workflow_ccf/004b_preprocess.rst).
 
 ## The known answer
 
