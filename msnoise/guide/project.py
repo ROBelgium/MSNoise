@@ -99,13 +99,8 @@ Reading results without a database
 Resuming the pipeline
 ----------------------
 
-To continue running the pipeline after importing an archive::
+``msnoise project import --with-jobs`` (above) is the CLI way. In Python::
 
-    # via CLI (recommended)
-    msnoise project import --from bundle_pointer.yaml --level stack \
-        --project-dir ./my_project --with-jobs
-
-    # via Python
     project = MSNoiseProject.from_archive("level_stack.tar.zst",
                                           project_dir="./my_project")
     project.init_db(with_jobs=True)

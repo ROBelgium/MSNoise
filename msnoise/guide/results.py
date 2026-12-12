@@ -42,21 +42,14 @@ as the data you want to read::
                                stack=1, refstack=1)
     da = r.get_ccf("BE.UCC.--:BE.MEM.--", "ZZ", ("1D", "1D"))
 
-    # ----- read raw (pre-stack) CC outputs only -----
-    # Initialise only to filter level — get_ccf_raw is still available.
-    r_cc = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)
-    da = r_cc.get_ccf_raw("BE.UCC.--:BE.MEM.--", "ZZ",
-                           date="2023-01-01", kind="all")
-
     # ----- read all the way to dv/v -----
     r_dvv = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,
                                    stack=1, refstack=1,
                                    mwcs=1, mwcs_dtt=1, mwcs_dtt_dvv=1)
     ds = r_dvv.get_dvv(pair_type="CC", components="ZZ", mov_stack=("1D", "1D"))
 
-    # Only methods valid for this lineage are visible
-    r_cc.get_ccf(...)      # AttributeError — 'stack' not in lineage
-    r_cc.get_ccf_raw(...)  # works — 'cc' is in lineage
+    # Only methods valid for this lineage are visible: on a lineage
+    # ending at filter, get_ccf raises AttributeError, get_ccf_raw works.
 
 Available get_* methods
 ------------------------
