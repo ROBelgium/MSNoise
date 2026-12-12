@@ -20,8 +20,7 @@ msnoise admin
       Start the web interface (http://127.0.0.1:5000 by default).
     
       Step pages with live checks and previews of the parameters, workflow, jobs,
-      stations and results; raw tables under /admin/. Run it from the project
-      folder (where db.ini is).
+      stations and results. Run it from the project folder (where db.ini is).
     
     Options:
       -p, --port INTEGER  Port to open  [default: 5000]

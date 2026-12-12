@@ -292,11 +292,11 @@ frequency.</span><a class="headerlink" href="#id11" title="Link to this image">�
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id12">
-<div class="graphviz"><object data="../_images/graphviz-9e56d3967da8fe0482f3b63aa1562e1fb163d2e5.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-4ef21ee4ddb5b944fda2c3bb4218264451035042.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s08_compute_wct.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; Fused mode (wct_compute_dtt): find the downstream wavelet_dtt config sets; each component; fixed reference?; Read the REF (whitened if wct_whiten), precompute its wavelet transform; each moving stack; Read the batch's stacks; rolling ref: mean of earlier stacks; each stack; Wavelet coherence with the reference: amplitude, coherence, delay (apply_wct); fused mode?; dt/t per frequency for each wavelet_dtt set (compute_wct_dtt); Keep the WCT arrays; fused mode?; Write DTT, ERR, COH of each wavelet_dtt set; Write WXamp, Wcoh, WXdt; Mark Done, create the next jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
-(<a class="reference internal" href="../core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>).</span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
+(<a class="reference internal" href="../writing_docs.html#flow-charts"><span class="std std-ref">Flow charts</span></a>).</span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><strong>Wavelet transform.</strong> Each trace <span class="math notranslate nohighlight">\(x(t)\)</span> (reference <span class="math notranslate nohighlight">\(r\)</span>,
@@ -440,7 +440,7 @@ by their smoothed amplitude spectra (<a class="reference internal" href="../work
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 20:51.
+      <span class="lastupdated">Last updated on 2026-12-12 00:52.
       </span></p>
   </div>
 

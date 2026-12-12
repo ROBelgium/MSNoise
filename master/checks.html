@@ -93,6 +93,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Project checks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#background">Background</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#catalogue">Catalogue</a></li>
 </ul>
 </li>
@@ -152,9 +153,32 @@ msnoise<span class="w"> </span>config<span class="w"> </span>check<span class="w
 <p>Levels: <code class="docutils literal notranslate"><span class="pre">error</span></code> — the run would fail or give wrong results; <code class="docutils literal notranslate"><span class="pre">warning</span></code> —
 probably not what you want; <code class="docutils literal notranslate"><span class="pre">info</span></code> — a remark. Each issue has a stable
 <code class="docutils literal notranslate"><span class="pre">code</span></code> (below), the steps and parameters involved, and a fix.</p>
+<section id="background">
+<h2>Background<a class="headerlink" href="#background" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code>, <code class="docutils literal notranslate"><span class="pre">cc.normalisation_single</span></code></dt><dd><p>One-bit, RAMN and clipping act on the time series: the strongest band of
+the record (usually the secondary microseism, 0.1–0.3 Hz) sets them.
+Applied to the pre-processed trace (<code class="docutils literal notranslate"><span class="pre">time_norm_before_whiten</span></code>), they
+lower the signal-to-noise ratio of a filter band above it, and copy the
+strong band into it as odd harmonics (3f₀, 5f₀, …) that keep its lags
+(arcsine law, Van Vleck &amp; Middleton 1966). Whitening, filtering and
+stacking afterwards are linear and cannot remove them. On Ridgecrest,
+0.5–2 Hz: the daily CCFs with one-bit before the band-pass correlate 0.5
+with the classical ones, 0.92 with one-bit after it. Same-station pairs
+are the worst case: the microseism correlation is close to 1 at short
+lags; at JRC2 (lags 5–10 s) the harmonics are 4–5 times the true
+autocorrelation, and autocorrelations are never whitened.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cc.pcc_band</span></code></dt><dd><p>PCC keeps the phase of the band-passed trace only. Without whitening, in
+a band holding the microseism and frequencies well above it, the
+microseism sets the phase almost everywhere: the effect of one-bit, with
+weaker harmonics.</p>
+</dd>
+</dl>
+</section>
 <section id="catalogue">
 <h2>Catalogue<a class="headerlink" href="#catalogue" title="Link to this heading"></a></h2>
-<p>Generated from the code (<a class="reference internal" href="#msnoise.core.checks.catalog" title="msnoise.core.checks.catalog"><code class="xref py py-func docutils literal notranslate"><span class="pre">catalog()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">…</span></code> stands for values filled in
+<p>Generated from the code of <a class="reference internal" href="#module-msnoise.core.checks" title="msnoise.core.checks"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.checks</span></code></a>; <code class="docutils literal notranslate"><span class="pre">…</span></code> stands for values filled in
 at run time.</p>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.positive</span></code></dt><dd><ul class="simple">
@@ -187,11 +211,11 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.normalisation_band</span></code></dt><dd><ul class="simple">
-<li><p><strong>…</strong> — … normalises the pre-processed trace (… Hz and up) before the …–… Hz band-pass: the strongest band of the record (usually the microseism) sets it, and this band loses signal-to-noise ratio (Ridgecrest, 0.5–2 Hz: the daily CCFs correlate 0.5 with the classical ones, 0.92 with one-bit after the band-pass). A coherent strong source also leaves harmonics in the band, at its own lags.… <em>Fix:</em> Move it after the whitening: time_norm_before_whiten = 3 (clip) and time_norm_after_whiten = ….</p></li>
+<li><p><strong>…</strong> — … normalises the pre-processed trace (… Hz and up) before the …–… Hz band-pass: the strongest band (usually the microseism) sets it; this band loses signal-to-noise ratio and gets its harmonics.… <em>Fix:</em> Move it after the whitening: time_norm_before_whiten = 3 (clip) and time_norm_after_whiten = ….</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.normalisation_single</span></code></dt><dd><ul class="simple">
-<li><p><strong>…</strong> — … on the pre-processed trace, for …: at a single station the microseism correlation is close to 1 at short lags, and … copies it into the …–… Hz band as harmonics (3f₀, 5f₀) that dominate the first seconds of the CCF (Ridgecrest JRC2, 0.5–2 Hz, lags 5–10 s: 4–5 times the true autocorrelation). Autocorrelations are never whitened: nothing removes them. <em>Fix:</em> Move it after the band-pass: time_norm_before_whiten = 3 (clip) and time_norm_after_whiten = ….</p></li>
+<li><p><strong>…</strong> — … on the pre-processed trace, for …: … copies the microseism into the …–… Hz band as harmonics that dominate the first seconds of the CCF. <em>Fix:</em> Move it after the band-pass: time_norm_before_whiten = 3 (clip) and time_norm_after_whiten = ….</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.output_layout_preprocess</span></code></dt><dd><ul class="simple">
@@ -203,7 +227,7 @@ at run time.</p>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.pcc_band</span></code></dt><dd><ul class="simple">
-<li><p><strong>info</strong> — PCC without whitening (…) on …–… Hz: the band holds the microseism and frequencies well above it; the phase of the band-passed trace then follows the microseism almost everywhere, and the upper part of the band loses signal-to-noise ratio (the effect of one-bit, with weaker harmonics). <em>Fix:</em> Use two filters, one around the microseism and one above it (or whitening for inter-station PCC).</p></li>
+<li><p><strong>info</strong> — PCC without whitening (…) on …–… Hz: the phase follows the microseism almost everywhere; the upper part of the band loses signal-to-noise ratio. <em>Fix:</em> Use two filters, one around the microseism and one above it (or whitening for inter-station PCC).</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.ramn_window</span></code></dt><dd><ul class="simple">
@@ -572,19 +596,6 @@ disk space (counts the jobs: not for live checks); a dict from
 </dl>
 </dd></dl>
 
-<dl class="py function">
-<dt class="sig sig-object py" id="msnoise.core.checks.catalog">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.checks.</span></span><span class="sig-name descname"><span class="pre">catalog</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.checks.catalog" title="Link to this definition"></a></dt>
-<dd><p>Every issue this module can report, read from its source code.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>list of dicts <code class="docutils literal notranslate"><span class="pre">{code,</span> <span class="pre">level,</span> <span class="pre">message,</span> <span class="pre">fix,</span> <span class="pre">rule}</span></code>; parts of
-messages computed at run time are shown as <code class="docutils literal notranslate"><span class="pre">…</span></code>. Used to document
-the checks (<code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">msnoise-checks::</span></code>).</p>
-</dd>
-</dl>
-</dd></dl>
-
 
 
            </div>
@@ -598,7 +609,7 @@ the checks (<code class="docutils literal notranslate"><span class="pre">..</spa
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 20:51.
+      <span class="lastupdated">Last updated on 2026-12-12 00:52.
       </span></p>
   </div>
 

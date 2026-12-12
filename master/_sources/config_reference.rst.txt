@@ -97,7 +97,7 @@ Configuration set category: ``global``
 
    int · default ``0``
 
-   Lossy: keep this many mantissa bits of the float32 outputs before compression (BitRound). 0: lossless. 16: relative error below 1e-5, files about 15 % smaller.
+   Lossy: keep this many mantissa bits of the float32 outputs before compression (BitRound). 0: lossless. 16: relative error below 1e-5, files about 15 % smaller. Not applied to the stretching output (Delta = 1 + dv/v, near 1).
 
 .. _param-global-fdsn_bulk_channels:
 

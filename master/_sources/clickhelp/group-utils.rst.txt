@@ -258,14 +258,11 @@ msnoise utils test
     
       Run the test suite in a temporary folder.
     
-      Use --fast for a quick smoke test that exercises the full workflow lifecycle
-      using stub compute functions (no seismic data required, completes in < 30
+      --fast: the workflow smoke tests with stub compute functions (no data, a few
       seconds).
     
     Options:
       -p, --prefix TEXT  Prefix for tables
-      --tech INTEGER     Test using (1) SQLite or (2) MariaDB
-      -c, --content      Run content tests instead of standard tests
       --fast             Run the fast smoke test suite (no real data needed)
       --help             Show this message and exit.
 

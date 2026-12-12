@@ -74,7 +74,6 @@
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Unified project access (MSNoiseProject)</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#project-archives-vs-result-bundles">Project archives vs result bundles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#entry-levels">Entry levels</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#exporting-a-project-archive">Exporting a project archive</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#importing-a-project-archive">Importing a project archive</a></li>
@@ -164,20 +163,6 @@ on disk, or a paper from the MSNoise Reproducible Papers registry.</p>
     <span class="n">ds</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">()</span>
 </pre></div>
 </div>
-<section id="project-archives-vs-result-bundles">
-<h2>Project archives vs result bundles<a class="headerlink" href="#project-archives-vs-result-bundles" title="Link to this heading"></a></h2>
-<p>Two distinct archive types exist in MSNoise 2.x:</p>
-<ul class="simple">
-<li><p><strong>Project archive</strong> (<code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code>) — full multi-lineage project at a given
-<em>entry level</em>, containing all filter / stack branches.  Produced by
-<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">project</span> <span class="pre">export</span></code>, consumed by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">project</span> <span class="pre">import</span></code> or
-<a class="reference internal" href="#msnoise.project.MSNoiseProject.from_archive" title="msnoise.project.MSNoiseProject.from_archive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseProject.from_archive()</span></code></a>.</p></li>
-<li><p><strong>Result bundle</strong> (directory or <code class="docutils literal notranslate"><span class="pre">.zip</span></code>) — single-lineage portable export:
-<code class="docutils literal notranslate"><span class="pre">params.yaml</span></code> + <code class="docutils literal notranslate"><span class="pre">_output/</span></code>.  Produced and consumed by
-<a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.export_bundle" title="msnoise.results.MSNoiseResult.export_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_bundle()</span></code></a> /
-<a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.from_bundle" title="msnoise.results.MSNoiseResult.from_bundle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_bundle()</span></code></a>.</p></li>
-</ul>
-</section>
 <section id="entry-levels">
 <h2>Entry levels<a class="headerlink" href="#entry-levels" title="Link to this heading"></a></h2>
 <p>A project archive is created at a specific <em>entry level</em> — the lowest
@@ -462,7 +447,7 @@ Papers (MRP) registry.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 20:51.
+      <span class="lastupdated">Last updated on 2026-12-12 00:52.
       </span></p>
   </div>
 

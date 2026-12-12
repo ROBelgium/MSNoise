@@ -294,8 +294,9 @@ workflow link: no other links are created, and you do not edit links by hand.</p
   <span class="n">dtt_width</span><span class="p">:</span>  <span class="mf">30.0</span>
 </pre></div>
 </div>
-<p>List only the values that differ from the defaults. An unknown key gives a
-warning, to catch typos.</p>
+<p>List only the values that differ from the defaults. The whole file is checked
+before anything is created: an unknown key, an invalid value or an <code class="docutils literal notranslate"><span class="pre">after</span></code>
+missing from the file stops <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span></code> with the list of problems.</p>
 <p>A link can be limited to some lineages with <code class="docutils literal notranslate"><span class="pre">via:</span></code> (see
 <a class="reference internal" href="../workflow_concepts.html#concepts-steps-links"><span class="std std-ref">link scopes</span></a>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mwcs_dtt_2</span><span class="p">:</span>
@@ -386,7 +387,7 @@ or skip. If the dates keep their defaults (<code class="docutils literal notrans
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 20:51.
+      <span class="lastupdated">Last updated on 2026-12-12 00:52.
       </span></p>
   </div>
 

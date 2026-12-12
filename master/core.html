@@ -109,7 +109,6 @@
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_stations">Stations and data sources</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_fdsn">FDSN and EIDA data access</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_rotation">Rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.api_flowchart">Flow charts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-msnoise.guide.project_io">Project archive I/O</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#benchmarks-and-synthetics-msnoise-demo">Benchmarks and synthetics (<code class="docutils literal notranslate"><span class="pre">msnoise.demo</span></code>)</a></li>
 </ul>
@@ -303,18 +302,36 @@ defaults, the workflow <code class="docutils literal notranslate"><span class="p
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.config.check_project_yaml">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">check_project_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.check_project_yaml" title="Link to this definition"></a></dt>
+<dd><p>Every problem of a project YAML document, before anything is written.</p>
+<p>Checks the <code class="docutils literal notranslate"><span class="pre">category_N</span></code> keys, the parameter names and values, the
+<code class="docutils literal notranslate"><span class="pre">after</span></code> parents (present in the file, upstream in the workflow) and the
+<code class="docutils literal notranslate"><span class="pre">via</span></code> parents.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>doc</strong> – the parsed YAML (dict).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>list of error strings (empty when the file is valid).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.config.create_project_from_yaml">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">create_project_from_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">yaml_path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.create_project_from_yaml" title="Link to this definition"></a></dt>
 <dd><p>Seed a fresh database from a project YAML.</p>
 <p><code class="docutils literal notranslate"><span class="pre">category_N</span></code> keys, <code class="docutils literal notranslate"><span class="pre">after:</span></code> parents (<a class="reference internal" href="workflow_000/005_configsets.html#workflow-project-yaml"><span class="std std-ref">Initialising from a project YAML</span></a>).
-Missing <code class="docutils literal notranslate"><span class="pre">after</span></code> targets give a warning, not an error.</p>
+The whole file is checked first (<a class="reference internal" href="#msnoise.core.config.check_project_yaml" title="msnoise.core.config.check_project_yaml"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_project_yaml()</span></code></a>); nothing is
+written when it has an error.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(created_steps,</span> <span class="pre">warnings)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> – no <code class="docutils literal notranslate"><span class="pre">msnoise_project_version</span></code>, or a key not in
-<code class="docutils literal notranslate"><span class="pre">category_N</span></code> form.</p>
+<dd class="field-even"><p><strong>ValueError</strong> – listing every problem of the file, or a failed
+<code class="docutils literal notranslate"><span class="pre">station_endpoint</span></code> fetch.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -419,12 +436,6 @@ rendering (CC branch first, PSD branch at end).</p>
 <dd class="field-even"><p>List of config entries in the set</p>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="msnoise.core.config.get_config_sets_organized">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.config.</span></span><span class="sig-name descname"><span class="pre">get_config_sets_organized</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.config.get_config_sets_organized" title="Link to this definition"></a></dt>
-<dd><p>Get configuration sets organized by category in the standard order.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -571,14 +582,6 @@ at runtime.</p>
 <dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.categories">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">categories</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.categories" title="Link to this definition"></a></dt>
 <dd><p>Ordered list of all category names in this params object.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.as_flat_dict">
-<span class="sig-name descname"><span class="pre">as_flat_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/stdtypes.html#dict" title="(in Python v2.7)"><span class="pre">dict</span></a></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.as_flat_dict" title="Link to this definition"></a></dt>
-<dd><p>Return a flat merged dict (innermost layer wins on collision).</p>
-<p>Use only for legacy compatibility or debugging.  Prefer explicit
-<code class="docutils literal notranslate"><span class="pre">params.&lt;category&gt;.&lt;key&gt;</span></code> access in all production code.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1217,31 +1220,20 @@ is computed on-the-fly at MWCS/stretching/WCT time via
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.get_workflow_chains">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_workflow_chains</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_workflow_chains" title="Link to this definition"></a></dt>
-<dd><p>Workflow adjacency map.</p>
-<p>The built-in topology updated by the callables of the
-<code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_chains</span></code> entry points (in load order, later ones
-override), each returning the same schema: <code class="docutils literal notranslate"><span class="pre">{&quot;my_step&quot;:</span> <span class="pre">{&quot;next_steps&quot;:</span>
-<span class="pre">[...],</span> <span class="pre">&quot;is_entry_point&quot;:</span> <span class="pre">False,</span> <span class="pre">&quot;is_terminal&quot;:</span> <span class="pre">False}}</span></code>.</p>
+<dd><p>Workflow adjacency map (a copy of the built-in topology).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.get_workflow_order">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_workflow_order</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_workflow_order" title="Link to this definition"></a></dt>
-<dd><p>Return the canonical category display order, including plugin extensions.</p>
-<p>Merges the built-in order with any extra categories registered via the
-<code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_order</span></code> entry point group.  Each registered
-callable must return a list of category name strings in the desired
-insertion order (appended after the built-in list).</p>
+<dd><p>Return the canonical category order (a copy of the built-in list).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.get_step_abbrevs">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_step_abbrevs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_step_abbrevs" title="Link to this definition"></a></dt>
 <dd><p>Return a mapping of workflow category → short plot-filename abbreviation.</p>
-<p>Merges the built-in abbreviations (from <code class="xref py py-data docutils literal notranslate"><span class="pre">_BUILTIN_WORKFLOW_CHAINS</span></code>)
-with any <code class="docutils literal notranslate"><span class="pre">abbrev</span></code> keys provided by plugin entry points via
-<code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_chains</span></code>.  Falls back to the raw category name
-for any category without an <code class="docutils literal notranslate"><span class="pre">abbrev</span></code> entry.</p>
+<p>Falls back to the raw category name when no <code class="docutils literal notranslate"><span class="pre">abbrev</span></code> is set.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1251,7 +1243,7 @@ for any category without an <code class="docutils literal notranslate"><span cla
 <p>Each entry is a dict with keys <code class="docutils literal notranslate"><span class="pre">category</span></code>, <code class="docutils literal notranslate"><span class="pre">display_name</span></code>, <code class="docutils literal notranslate"><span class="pre">level</span></code>
 (DAG depth: global=0, preprocess/psd=1, cc=2, …).  Ordered for UI
 rendering: the main CC branch first (preprocess→cc→…→dvv), then the
-PSD branch (psd→psd_rms).  Plugin categories are appended at the end.</p>
+PSD branch (psd→psd_rms).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1333,9 +1325,6 @@ value are bumped.  Pass <code class="docutils literal notranslate"><span class="
 <p>Reads the <code class="docutils literal notranslate"><span class="pre">&quot;cli&quot;</span></code> key from <a class="reference internal" href="#msnoise.core.workflow.get_workflow_chains" title="msnoise.core.workflow.get_workflow_chains"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_workflow_chains()</span></code></a> so that the
 mapping stays in the single source of truth.  <code class="docutils literal notranslate"><span class="pre">None</span></code> means the category
 is a pass-through (no worker, no jobs).</p>
-<p>Plugin packages extend the mapping by adding a <code class="docutils literal notranslate"><span class="pre">&quot;cli&quot;</span></code> key to the dict
-returned by their <code class="docutils literal notranslate"><span class="pre">msnoise.plugins.workflow_chains</span></code> entry point — no
-separate entry point is needed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>category</strong> – Workflow category string (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;cc&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;stack&quot;</span></code>).</p>
@@ -2076,29 +2065,10 @@ scale smoothing over <em>ns</em> octaves (<code class="docutils literal notransl
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="msnoise.core.signal.find_segments">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">find_segments</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.find_segments" title="Link to this definition"></a></dt>
-<dd><p>Identify continuous non-NaN segments in an xarray DataArray.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>data</strong> – 2-D xarray DataArray (times × lags).</p></li>
-<li><p><strong>gap_threshold</strong> – Maximum index gap before treating as a new segment.
-A run of <code class="docutils literal notranslate"><span class="pre">&gt;=</span> <span class="pre">gap_threshold</span></code> consecutive all-NaN rows starts a new
-segment; shorter runs are bridged.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>List of lists of row indices forming each continuous segment.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.find_segments_times">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">find_segments_times</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row_spacing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.find_segments_times" title="Link to this definition"></a></dt>
 <dd><p>Split row indices into continuous segments based on actual timestamps.</p>
-<p>Unlike <a class="reference internal" href="#msnoise.core.signal.find_segments" title="msnoise.core.signal.find_segments"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_segments()</span></code></a> (index-based), this uses the real time axis:
+<p>Splits on the real time axis:
 a missing span of at least <em>gap_threshold</em> between two data rows starts a
 new segment; shorter spans are bridged.</p>
 <dl class="field-list simple">
@@ -2607,29 +2577,13 @@ transform comes first).</p></li>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="msnoise.core.compute.whiten">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">whiten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nfft</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">returntime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.whiten" title="Link to this definition"></a></dt>
-<dd><p>Whiten one trace in <code class="docutils literal notranslate"><span class="pre">[freqmin,</span> <span class="pre">freqmax]</span></code>.</p>
-<p>Brutal: unit amplitude, 100-sample cosine tapers
-(Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>delta</strong> – sampling interval (s).</p></li>
-<li><p><strong>returntime</strong> – return the whitened time series instead of the FFT.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.compute.whiten2">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">whiten2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fft</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nfft</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">high</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">porte1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">porte2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">whiten_type</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.whiten2" title="Link to this definition"></a></dt>
 <dd><p>Whiten a batch of FFTs in place, in the filter band (<a class="reference internal" href="config_reference.html#confval-cc.whitening_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.whitening_type</span></code></a>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">brutal</span></code>: unit amplitude with cosine tapers; <code class="docutils literal notranslate"><span class="pre">HANN</span></code>: unit amplitude
 times a Hann window over the band; <code class="docutils literal notranslate"><span class="pre">PSD</span></code>: divided by the smoothed
 amplitude spectrum <em>psds</em>, then every bin above the RMS of the 5–95 %
-magnitudes is scaled down to it (Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>). On white
+magnitudes is scaled down to it (Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>). On white
 noise that clips about 40 % of the bins (Rayleigh magnitudes), so PSD
 whitening sits between a pure 1/PSD division and the brutal mode.
 Hermitian symmetry is restored afterwards.</p>
@@ -2792,7 +2746,7 @@ reference, Rice formula, no fitted constant; <a class="reference internal" href=
 </section>
 <section id="preprocessing">
 <h2>Preprocessing<a class="headerlink" href="#preprocessing" title="Link to this heading"></a></h2>
-<div class="docutils container" id="id16">
+<div class="docutils container" id="id15">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-mao2020" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
@@ -2822,7 +2776,7 @@ reference, Rice formula, no fitted constant; <a class="reference internal" href=
 </aside>
 <aside class="footnote brackets" id="footcite-bensen2007" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id12">1</a>,<a role="doc-backlink" href="#id14">2</a>,<a role="doc-backlink" href="#id15">3</a>)</span>
+<span class="backrefs">(<a role="doc-backlink" href="#id12">1</a>,<a role="doc-backlink" href="#id14">2</a>)</span>
 <p>G. D. Bensen, M. H. Ritzwoller, M. P. Barmin, A. L. Levshin, F. Lin, M. P. Moschetti, N. M. Shapiro, and Y. Yang. Processing seismic ambient noise data to obtain reliable broad-band surface wave dispersion measurements. <em>Geophysical Journal International</em>, 169(3):1239–1260, 2007. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2007.03374.x">doi:10.1111/j.1365-246X.2007.03374.x</a>.</p>
 </aside>
 <aside class="footnote brackets" id="footcite-ventosa2019" role="doc-footnote">
@@ -3538,11 +3492,11 @@ along the great circle from A toward B (azimuth A-&gt;B at A, back-azimuth
 + 180 deg at B; identical on a flat Earth).  For a single-station pair A:A both sides use the same
 reference azimuth (config <code class="docutils literal notranslate"><span class="pre">cc.rotation_azimuth_single_station</span></code>).
 This is the convention used for the ambient-noise correlation tensor by
-Lin <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lin2008" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a> (Z, R, T with R along the inter-station great circle).</p>
-<div class="docutils container" id="id18">
+Lin <em>et al.</em><a class="footnote-reference brackets" href="#footcite-lin2008" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a> (Z, R, T with R along the inter-station great circle).</p>
+<div class="docutils container" id="id17">
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="footcite-lin2008" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">9</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">9</a><span class="fn-bracket">]</span></span>
 <p>Fan-Chi Lin, Morgan P. Moschetti, and Michael H. Ritzwoller. Surface wave tomography of the western United States from ambient seismic noise: Rayleigh and Love wave phase velocity maps. <em>Geophysical Journal International</em>, 173(1):281–298, 2008. <a class="reference external" href="https://doi.org/10.1111/j.1365-246X.2008.03720.x">doi:10.1111/j.1365-246X.2008.03720.x</a>.</p>
 </aside>
 </aside>
@@ -3614,48 +3568,11 @@ all nine, so the rotated tensor combines the same time spans.</p>
 </dd></dl>
 
 </section>
-<section id="module-msnoise.guide.api_flowchart">
-<span id="flow-charts"></span><h2>Flow charts<a class="headerlink" href="#module-msnoise.guide.api_flowchart" title="Link to this heading"></a></h2>
-<p>Flow charts of the workflow steps, drawn from <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code.</p>
-<p>The documentation of each step shows how its worker runs. The chart is not
-drawn by hand: short comments in the code mark the boxes, and the Python
-structure around them (<code class="docutils literal notranslate"><span class="pre">if</span></code>, <code class="docutils literal notranslate"><span class="pre">for</span></code>, <code class="docutils literal notranslate"><span class="pre">while</span></code>, <code class="docutils literal notranslate"><span class="pre">continue</span></code>…) gives the
-arrows. The chart therefore changes with the code.</p>
-<p>Comment syntax (one per line, anywhere inside the function):</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">Read</span> <span class="pre">the</span> <span class="pre">files</span></code></dt><dd><p>A step (box). It is placed where the comment stands.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">?</span> <span class="pre">Gaps</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">trace?</span></code></dt><dd><p>A decision (diamond), on the line just above an <code class="docutils literal notranslate"><span class="pre">if</span></code>. The <code class="docutils literal notranslate"><span class="pre">if</span></code> body
-is the “yes” branch, the <code class="docutils literal notranslate"><span class="pre">else</span></code> body the “no” branch (put its comments
-below the <code class="docutils literal notranslate"><span class="pre">else:</span></code> line).</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">?</span> <span class="pre">each</span> <span class="pre">station</span></code></dt><dd><p>A loop (hexagon), on the line just above a <code class="docutils literal notranslate"><span class="pre">for</span></code> or <code class="docutils literal notranslate"><span class="pre">while</span></code>. Its body
-is repeated; <code class="docutils literal notranslate"><span class="pre">continue</span></code> returns to it, <code class="docutils literal notranslate"><span class="pre">break</span></code> leaves it.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">&gt;</span> <span class="pre">msnoise.core.preprocessing.preprocess</span></code></dt><dd><p>Draws the flow of another function here, in a frame (one level deep; draw
-deeper functions in a chart of their own).</p>
-</dd>
-</dl>
-<p>Statements with no comment are not drawn. An unmarked <code class="docutils literal notranslate"><span class="pre">if</span></code>, <code class="docutils literal notranslate"><span class="pre">for</span></code>,
-<code class="docutils literal notranslate"><span class="pre">with</span></code> or <code class="docutils literal notranslate"><span class="pre">try</span></code> is transparent: the comments inside it are drawn in
-sequence. <code class="docutils literal notranslate"><span class="pre">continue</span></code>, <code class="docutils literal notranslate"><span class="pre">break</span></code> and <code class="docutils literal notranslate"><span class="pre">return</span></code> are followed only in the
-branches of a marked decision or loop.</p>
-<p>In the documentation: <code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">msnoise-flow::</span> <span class="pre">msnoise.s02_preprocessing.main</span></code>.</p>
-<p id="module-msnoise.core.flowchart">Flow charts of the steps, drawn from <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments.</p>
-<dl class="py function">
-<dt class="sig sig-object py" id="msnoise.core.flowchart.flow_dot">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.flowchart.</span></span><span class="sig-name descname"><span class="pre">flow_dot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qualname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.flowchart.flow_dot" title="Link to this definition"></a></dt>
-<dd><p>DOT source of the flow chart of the function <em>qualname</em>.</p>
-</dd></dl>
-
-</section>
 <section id="module-msnoise.guide.project_io">
 <span id="project-archive-i-o"></span><h2>Project archive I/O<a class="headerlink" href="#module-msnoise.guide.project_io" title="Link to this heading"></a></h2>
 <p>Low-level I/O helpers for MSNoise project archives.</p>
 <p>A <em>project archive</em> is a <code class="docutils literal notranslate"><span class="pre">.tar.zst</span></code> file containing a full MSNoise project
-at a given pipeline level (preprocess / cc / stack / dvv …).  It is distinct
-from an <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a> <em>result bundle</em> (single
-lineage, <code class="docutils literal notranslate"><span class="pre">params.yaml</span></code> + <code class="docutils literal notranslate"><span class="pre">_output/</span></code>).</p>
+at a given pipeline level (preprocess / cc / stack / dvv …).</p>
 <p>This module handles filesystem operations (extract, export, checksum, job
 reconstruction).  Higher-level logic lives in <a class="reference internal" href="project.html#module-msnoise.project" title="msnoise.project"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.project</span></code></a>.</p>
 <section id="archive-format">
@@ -4353,7 +4270,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 20:51.
+      <span class="lastupdated">Last updated on 2026-12-12 00:52.
       </span></p>
   </div>
 

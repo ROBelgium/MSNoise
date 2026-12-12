@@ -405,14 +405,11 @@ Usage: msnoise utils test [OPTIONS]
 
   Run the test suite in a temporary folder.
 
-  Use --fast for a quick smoke test that exercises the full workflow lifecycle
-  using stub compute functions (no seismic data required, completes in &lt; 30
+  --fast: the workflow smoke tests with stub compute functions (no data, a few
   seconds).
 
 Options:
   -p, --prefix TEXT  Prefix for tables
-  --tech INTEGER     Test using (1) SQLite or (2) MariaDB
-  -c, --content      Run content tests instead of standard tests
   --fast             Run the fast smoke test suite (no real data needed)
   --help             Show this message and exit.
 </pre></div>
@@ -452,7 +449,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 20:51.
+      <span class="lastupdated">Last updated on 2026-12-12 00:52.
       </span></p>
   </div>
 

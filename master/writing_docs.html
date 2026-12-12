@@ -107,6 +107,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#step-page-template">Step page template</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#directives-and-roles">Directives and roles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#style">Style</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#flow-charts">Flow charts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#building">Building</a></li>
 </ul>
 </li>
@@ -227,7 +228,7 @@ links to their definitions; essential ones first. <code class="docutils literal 
 some.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">msnoise-flow::</span> <span class="pre">&lt;module.function&gt;</span></code></dt><dd><p>Draws the flow chart of a function from its <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments
-(<a class="reference internal" href="core.html#module-msnoise.core.flowchart" title="msnoise.core.flowchart"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.core.flowchart</span></code></a>): <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">text</span></code> is a box,
+(<code class="docutils literal notranslate"><span class="pre">doc/_ext/msnoise_flowchart.py</span></code>, see <a class="reference internal" href="#flow-charts"><span class="std std-ref">Flow charts</span></a>): <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">text</span></code> is a box,
 <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">?</span> <span class="pre">text</span></code> just above an <code class="docutils literal notranslate"><span class="pre">if</span></code> / <code class="docutils literal notranslate"><span class="pre">for</span></code> / <code class="docutils literal notranslate"><span class="pre">while</span></code> is a
 decision or a loop, <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">&gt;</span> <span class="pre">module.function</span></code> draws another function
 inside a frame. Options: <code class="docutils literal notranslate"><span class="pre">:title:</span></code> (start box), <code class="docutils literal notranslate"><span class="pre">:caption:</span></code>. A
@@ -294,6 +295,33 @@ configset — no extra configuration is needed” becomes “<code class="docuti
 <code class="docutils literal notranslate"><span class="pre">freqmax</span></code> come from the filter set above this stack.”</p></li>
 </ul>
 </section>
+<section id="flow-charts">
+<span id="id1"></span><h2>Flow charts<a class="headerlink" href="#flow-charts" title="Link to this heading"></a></h2>
+<p>The documentation of each step shows how its worker runs. The chart is not
+drawn by hand: short comments in the code mark the boxes, and the Python
+structure around them (<code class="docutils literal notranslate"><span class="pre">if</span></code>, <code class="docutils literal notranslate"><span class="pre">for</span></code>, <code class="docutils literal notranslate"><span class="pre">while</span></code>, <code class="docutils literal notranslate"><span class="pre">continue</span></code>…) gives the
+arrows. The chart therefore changes with the code.</p>
+<p>Comment syntax (one per line, anywhere inside the function):</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">Read</span> <span class="pre">the</span> <span class="pre">files</span></code></dt><dd><p>A step (box). It is placed where the comment stands.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">?</span> <span class="pre">Gaps</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">trace?</span></code></dt><dd><p>A decision (diamond), on the line just above an <code class="docutils literal notranslate"><span class="pre">if</span></code>. The <code class="docutils literal notranslate"><span class="pre">if</span></code> body
+is the “yes” branch, the <code class="docutils literal notranslate"><span class="pre">else</span></code> body the “no” branch (put its comments
+below the <code class="docutils literal notranslate"><span class="pre">else:</span></code> line).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">?</span> <span class="pre">each</span> <span class="pre">station</span></code></dt><dd><p>A loop (hexagon), on the line just above a <code class="docutils literal notranslate"><span class="pre">for</span></code> or <code class="docutils literal notranslate"><span class="pre">while</span></code>. Its body
+is repeated; <code class="docutils literal notranslate"><span class="pre">continue</span></code> returns to it, <code class="docutils literal notranslate"><span class="pre">break</span></code> leaves it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span> <span class="pre">&gt;</span> <span class="pre">msnoise.core.preprocessing.preprocess</span></code></dt><dd><p>Draws the flow of another function here, in a frame (one level deep; draw
+deeper functions in a chart of their own).</p>
+</dd>
+</dl>
+<p>Statements with no comment are not drawn. An unmarked <code class="docutils literal notranslate"><span class="pre">if</span></code>, <code class="docutils literal notranslate"><span class="pre">for</span></code>,
+<code class="docutils literal notranslate"><span class="pre">with</span></code> or <code class="docutils literal notranslate"><span class="pre">try</span></code> is transparent: the comments inside it are drawn in
+sequence. <code class="docutils literal notranslate"><span class="pre">continue</span></code>, <code class="docutils literal notranslate"><span class="pre">break</span></code> and <code class="docutils literal notranslate"><span class="pre">return</span></code> are followed only in the
+branches of a marked decision or loop.</p>
+<p>In the documentation: <code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">msnoise-flow::</span> <span class="pre">msnoise.s02_preprocessing.main</span></code>.</p>
+</section>
 <section id="building">
 <h2>Building<a class="headerlink" href="#building" title="Link to this heading"></a></h2>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>doc/requirements.txt
@@ -320,7 +348,7 @@ sphinx-build<span class="w"> </span>-b<span class="w"> </span>html<span class="w
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-11 20:51.
+      <span class="lastupdated">Last updated on 2026-12-12 00:52.
       </span></p>
   </div>
 
