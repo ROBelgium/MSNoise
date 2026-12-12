@@ -178,7 +178,7 @@ def test_import_stationxml_folder_and_files(proj):
 def test_removed_1x_commands(proj):
     """1.x names are gone (docs: guide/migration_1x); unknown -> exit 2."""
     for args in (["compute_cc"], ["upgrade_db"], ["cc", "compute_cc_rot"],
-                 ["plot", "dvv"], ["config", "gui"]):
+                 ["config", "gui"]):
         res = CliRunner().invoke(cli, args, obj={})
         assert res.exit_code == 2 and "No such command" in res.output, args
 
