@@ -325,6 +325,7 @@ daily stack of 2024-01-01 is labelled 2024-01-02 00:00; the ``('2h','1h')``
 stack labelled 06:00 holds the data of 04:00–06:00. MWCS, stretching, WCT
 and dv/v keep these labels. MSNoise 1.x labelled the daily stack of
 2024-01-01 as 2024-01-01: compared with 1.x, a 2.0 series is one day later.
+The dv/v files say so in their ``time_label`` attribute (``window_end``).
 A job for day ``d`` recomputes every label whose
 window contains part of ``d`` (``d < L < d + 1 day + rolling``).
 
