@@ -214,7 +214,7 @@ def main(tech=None, hostname=None, username=None, password=None,
     if tech != 1:
         # Only needed for server-based DBs; imported lazily so that a broken
         # or SQLAlchemy-2-incompatible sqlalchemy_utils install does not break
-        # sqlite-only setups (it used to be imported at module level).
+        # sqlite-only setups.
         from sqlalchemy_utils import database_exists, create_database
         if not database_exists(engine.url):
             logging.info("Database does not exist. Creating it right away!")

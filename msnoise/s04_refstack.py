@@ -216,9 +216,7 @@ def main(loglevel="INFO"):
 
         sta1, sta2 = pair.split(":")
 
-        # Wiener filter parameters (reuse stack logic if configured)
-        # Wiener params now live on the refstack configset (params.refstack.*),
-        # since refstack is no longer a child of stack and has no stack layer.
+        # Wiener filter parameters: on the refstack config set
         wienerfilt  = params.refstack.wienerfilt
         wiener_mode = params.refstack.wiener_mode
         wiener_N    = None
