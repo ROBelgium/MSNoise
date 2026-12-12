@@ -103,7 +103,8 @@ def estimate(session, overrides=None, n_stations=None, days=None):
 
     :returns: dict ``days``, ``stations``, ``pairs``, ``steps`` (list of
         ``{"step", "category", "bytes", "rows", "files"}``), ``bytes``,
-        ``rows``, ``db_bytes``, ``files`` (CC files: the bulk of the count).
+        ``rows``, ``db_bytes``, ``files`` (CC files: the bulk of the count),
+        ``memory`` (peak memory of the dv/v aggregation, bytes).
     """
     from .config import get_params, get_merged_params_for_lineage, cast_config_value
     from .workflow import get_lineages_to_step_id
@@ -124,6 +125,7 @@ def estimate(session, overrides=None, n_stations=None, days=None):
         if st.category in ("global", "filter"):
             continue
         total_b = total_r = total_f = 0.0
+        mem = 0.0
         paths = get_lineages_to_step_id(session, st.step_id, include_self=True, max_paths=200) or []
         # a path contained in a longer one is the same jobs (stack -> mwcs and
         # stack -> refstack -> mwcs: the jobs carry the longer lineage)
@@ -142,6 +144,8 @@ def estimate(session, overrides=None, n_stations=None, days=None):
             total_r += r
             if st.category == "cc":
                 total_f += _cc_files(p, D, stas, N)
+            if st.category.endswith("_dvv"):
+                mem = max(mem, _dvv_memory(p, D, stas))
         if st.category == "cc":
             # one set of CCFs per filter after this CC step (the lineages
             # end at cc: no filter in them)
@@ -152,9 +156,10 @@ def estimate(session, overrides=None, n_stations=None, days=None):
             total_f *= max(nflt, 1)
         steps.append({"step": st.step_name, "category": st.category,
                       "bytes": int(total_b), "rows": int(total_r),
-                      "files": int(total_f)})
+                      "files": int(total_f), "memory": int(mem)})
     rows = sum(s["rows"] for s in steps)
     return {"days": D, "stations": N, "pairs": pairs_seen, "steps": steps,
+            "memory": max((s["memory"] for s in steps), default=0),
             "bytes": sum(s["bytes"] for s in steps), "rows": rows,
             "db_bytes": int(rows * _ROW),
             "files": sum(s["files"] for s in steps)}
@@ -177,6 +182,25 @@ def _cc_files(p, D, stas, N):
     kinds = sum(str(getattr(cc, k, "N")).upper() in ("Y", "TRUE", "1")
                 for k in ("keep_days", "keep_all"))
     return per_day * D * kinds
+
+
+def _dvv_memory(p, D, stas):
+    """Peak memory of one dv/v aggregation: every pair series of the
+    largest group (one moving stack; all components when they are pooled),
+    dv/v and error held about three times (read, aligned, written), float64."""
+    cc = getattr(p, "cc", None)
+    if cc is None:
+        return 0.0
+    P = _n_pairs(stas, cc)
+    comps = _comps(getattr(cc, "components_to_compute", "ZZ")) or ["ZZ"]
+    try:
+        lay = p.category_layer
+    except Exception:  # noqa: BLE001 (estimate only)
+        lay = None
+    split = str(getattr(lay, "dvv_split_components", "Y")).upper() in ("Y", "TRUE", "1")
+    mov = list(getattr(getattr(p, "stack", None), "mov_stack", []) or [("1D", "1D")])
+    T = max(D * _per_day(m[1]) for m in mov)
+    return P * (1 if split else len(comps)) * T * 2 * 3 * 8.0
 
 
 def _subseq(a, b):

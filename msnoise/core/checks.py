@@ -1187,6 +1187,17 @@ def _disk_issues(session, g, st=None):
                          "keep_all = N, or fewer pairs.",
                          ("global_1",), ("cc.output_layout", "cc.keep_all",
                                          "cc.keep_days")))
+    mem = st["estimate"].get("memory", 0)
+    ram = _physical_memory()
+    if mem > (0.5 * ram if ram else 16e9):
+        out.append(Issue("warning", "global.memory",
+                         f"The dv/v aggregation holds every pair series of a "
+                         f"group in memory: about {vol.human(mem)}"
+                         + (f", {vol.human(ram)} of RAM here." if ram else "."),
+                         "Split the components (dvv_split_components = Y), use "
+                         "coarser moving-stack steps for long periods, or fewer "
+                         "pairs (cc.max_distance).",
+                         ("global_1",), ("stack.mov_stack",)))
     if st["db"] is not None and st["db"]["network"]:
         out.append(Issue("warning", "global.db_network",
                          f"The SQLite database is on a network file system "
@@ -1195,6 +1206,14 @@ def _disk_issues(session, g, st=None):
                          "Keep db.sqlite on a local disk (the outputs can stay on "
                          "the network disk), or use MySQL/PostgreSQL.", (), ()))
     return out
+
+
+def _physical_memory():
+    """Physical memory in bytes, 0 if unknown."""
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (ValueError, OSError, AttributeError):
+        return 0
 
 
 def _decimate_issues(session):
