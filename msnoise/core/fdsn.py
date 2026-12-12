@@ -573,8 +573,19 @@ def mass_download(session, schema, sds_root=None,
     n_sta = sum(len(s) for s in nets.values())
     logger.info("Inventory: %d network(s), %d station(s).", len(nets), n_sta)
 
-    all_chans = ",".join(sorted({c for sta in stations for c in sta.chans()}))
-    logger.info("Channel union: %s", all_chans)
+    # only the components the project preprocesses (a Z-only project
+    # downloaded every channel: 3-6x the files and the time)
+    comps = {c.strip().upper()
+             for (v,) in session.query(schema.Config.value)
+             .filter(schema.Config.category == "preprocess",
+                     schema.Config.name == "preprocess_components")
+             for c in str(v or "").split(",") if c.strip()}
+    chan_set = {c for sta in stations for c in sta.chans() if c}
+    if comps:
+        chan_set = {c for c in chan_set if c[-1].upper() in comps}
+    all_chans = ",".join(sorted(chan_set))
+    logger.info("Channel union: %s (components %s)", all_chans,
+                ",".join(sorted(comps)) or "all")
 
     # single MassDownloader call
     restr = Restrictions(
