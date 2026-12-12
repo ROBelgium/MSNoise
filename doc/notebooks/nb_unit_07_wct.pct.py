@@ -21,18 +21,7 @@ frequency; fused into `wavelet` by default). **Functions used:**
 `msnoise.core.signal.xwt` and `msnoise.core.compute.compute_wct_dtt_batch`
 (which calls `compute_wct_dtt`), as in the steps.
 
-## What the step does
-
-1. Continuous wavelet transforms of the reference and the current CCF
-   (Morlet), their cross-spectrum $W_{xy}(f, t)$ and the coherence
-   $C(f, t)$ after smoothing in scale (`wct_ns_octaves`, in octaves) and
-   time (`wct_nt`, in wavelet scales), on a grid of `wct_vpo` frequencies
-   per octave.
-2. The phase of $W_{xy}$ gives a delay $\delta t(f, t) = \phi / (2\pi f)$.
-3. For each frequency, $\delta t(t)$ is fitted by $-\text{dv/v}\cdot t$ over
-   the coda window: it starts one period after `distance/wct_v +
-   wct_minlag` and lasts `wct_codacycles` periods (Mao et al., 2020).
-4. The dv/v aggregation step averages dv/v over `dvv_freqmin–dvv_freqmax`.
+What the step does, with its equations: the [WCT](../workflow_dvv/010_compute_wct.rst) and [WCT dt/t](../workflow_dvv/010b_compute_wct_dtt.rst) steps.
 
 ## The known answer
 

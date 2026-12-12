@@ -32,20 +32,11 @@ close stations): one-bit applied to the broadband record copies that source
 into the analysis band at $3f_0, 5f_0, \dots$, *with its lags*. The CCF
 then looks stable, and its dv/v is that of the strong source.
 
-**Prior art.**
-
-- Van Vleck & Middleton (1966; Harvard RRL report 51, 1943): for Gaussian
-  noise the correlation after extreme clipping is $\frac{2}{\pi}\arcsin r$;
-  for a narrow-band record 19 % of the power goes into harmonics; clipping
-  above ~2 × RMS barely changes the spectrum. Scope: the spectrum of one
-  clipped signal.
-- Hanasoge & Branicki (2013): the same law for seismic noise
-  cross-correlations, its inverse $\rho = \sin(\pi\rho^1/2)$, and one-bit's
-  robustness to earthquakes. Scope: one band-limited process, filtered
-  before one-bit.
-- Not covered by either: a strong source *outside* the analysis band, the
-  lags carried by its harmonics, the order of filtering and one-bit, and
-  the consequences for dv/v. That is what this notebook shows.
+**Background.** Van Vleck & Middleton (1966) give the correlation after
+clipping, $\frac{2}{\pi}\arcsin r$, and the harmonics of one clipped
+narrow-band record; Hanasoge & Branicki (2013) apply it to seismic noise
+CCFs. This notebook adds a strong source outside the analysis band, the lags
+of its harmonics, the order of filtering and one-bit, and the effect on dv/v.
 """
 
 # %%
