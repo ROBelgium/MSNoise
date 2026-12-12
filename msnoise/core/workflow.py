@@ -84,11 +84,7 @@ WorkflowLink = _schema.WorkflowLink
 WorkflowLinkScope = _schema.WorkflowLinkScope
 Config       = _schema.Config
 
-# Built-in workflow topology
-# Defines the directed adjacency of workflow categories. Plugin packages can
-# extend this via the ``msnoise.plugins.workflow_chains`` entry point group.
-# Each callable registered there must return a dict with the same schema:
-#   { category: { "next_steps": [...], "is_entry_point": bool, "is_terminal": bool } }  # noqa: ERA001
+# Built-in workflow topology: directed adjacency of workflow categories.
 
 _BUILTIN_WORKFLOW_CHAINS = {
     # Keys: next_steps, is_entry_point, is_terminal
@@ -98,9 +94,6 @@ _BUILTIN_WORKFLOW_CHAINS = {
     #                      psd and preprocess are both level=1 (both branch off global)
     #       cli          → ``msnoise`` sub-command token list to run this category's worker
     #                      None for pass-through categories (filter, global) — no jobs
-    #
-    # Plugin packages can add entries via msnoise.plugins.workflow_chains:
-    #   each callable returns a dict with the same schema.
     "global": {
         "next_steps": ["preprocess", "psd"],
         "is_entry_point": True, "is_terminal": False,
@@ -209,9 +202,6 @@ _BUILTIN_WORKFLOW_CHAINS = {
 }
 
 # Canonical display order for UI sorting and config-set creation.
-# Plugin packages can append extra categories via the
-# ``msnoise.plugins.workflow_order`` entry point group.  Each callable must
-# return a list of category name strings in the desired insertion order.
 _BUILTIN_WORKFLOW_ORDER = [
     "global", "preprocess", "cc", "psd", "psd_rms",
     "filter", "stack", "refstack",
@@ -221,50 +211,13 @@ _BUILTIN_WORKFLOW_ORDER = [
 ]
 
 def get_workflow_chains():
-    """Workflow adjacency map.
-
-    The built-in topology updated by the callables of the
-    ``msnoise.plugins.workflow_chains`` entry points (in load order, later ones
-    override), each returning the same schema: ``{"my_step": {"next_steps":
-    [...], "is_entry_point": False, "is_terminal": False}}``.
-    """
-    from importlib.metadata import entry_points
-    chains = dict(_BUILTIN_WORKFLOW_CHAINS)
-    for ep in entry_points(group="msnoise.plugins.workflow_chains"):
-        try:
-            addendum = ep.load()()
-            chains.update(addendum)
-        except Exception as exc:  # noqa: BLE001 (logged)
-            import logging
-            logging.getLogger("msnoise.workflow").warning(
-                f"Failed to load workflow_chains plugin {ep.name!r}: {exc}"
-            )
-    return chains
+    """Workflow adjacency map (a copy of the built-in topology)."""
+    return {k: dict(v) for k, v in _BUILTIN_WORKFLOW_CHAINS.items()}
 
 
 def get_workflow_order():
-    """Return the canonical category display order, including plugin extensions.
-
-    Merges the built-in order with any extra categories registered via the
-    ``msnoise.plugins.workflow_order`` entry point group.  Each registered
-    callable must return a list of category name strings in the desired
-    insertion order (appended after the built-in list).
-
-    """
-    from importlib.metadata import entry_points
-    order = list(_BUILTIN_WORKFLOW_ORDER)
-    for ep in entry_points(group="msnoise.plugins.workflow_order"):
-        try:
-            extra = ep.load()()
-            for cat in extra:
-                if cat not in order:
-                    order.append(cat)
-        except Exception as exc:  # noqa: BLE001 (logged)
-            import logging
-            logging.getLogger("msnoise.workflow").warning(
-                f"Failed to load workflow_order plugin {ep.name!r}: {exc}"
-            )
-    return order
+    """Return the canonical category order (a copy of the built-in list)."""
+    return list(_BUILTIN_WORKFLOW_ORDER)
 
 
 def get_category_cli_command(category: str) -> list | None:
@@ -274,17 +227,9 @@ def get_category_cli_command(category: str) -> list | None:
     mapping stays in the single source of truth.  ``None`` means the category
     is a pass-through (no worker, no jobs).
 
-    Plugin packages extend the mapping by adding a ``"cli"`` key to the dict
-    returned by their ``msnoise.plugins.workflow_chains`` entry point — no
-    separate entry point is needed.
-
     :param category: Workflow category string (e.g. ``"cc"``, ``"stack"``).
     """
-    chains = get_workflow_chains()
-    entry = chains.get(category, {})
-    if isinstance(entry, dict):
-        return entry.get("cli", None)
-    return None
+    return _BUILTIN_WORKFLOW_CHAINS.get(category, {}).get("cli")
 
 
 # Named tuple for a single step in the execution plan.
@@ -516,17 +461,10 @@ def _rotation_requested(session):
 def get_step_abbrevs():
     """Return a mapping of workflow category → short plot-filename abbreviation.
 
-    Merges the built-in abbreviations (from :data:`_BUILTIN_WORKFLOW_CHAINS`)
-    with any ``abbrev`` keys provided by plugin entry points via
-    ``msnoise.plugins.workflow_chains``.  Falls back to the raw category name
-    for any category without an ``abbrev`` entry.
-
+    Falls back to the raw category name when no ``abbrev`` is set.
     """
-    chains = get_workflow_chains()
-    return {
-        cat: entry.get("abbrev", cat) if isinstance(entry, dict) else cat
-        for cat, entry in chains.items()
-    }
+    return {cat: entry.get("abbrev", cat)
+            for cat, entry in _BUILTIN_WORKFLOW_CHAINS.items()}
 
 
 def get_category_display_info():
@@ -535,49 +473,23 @@ def get_category_display_info():
     Each entry is a dict with keys ``category``, ``display_name``, ``level``
     (DAG depth: global=0, preprocess/psd=1, cc=2, …).  Ordered for UI
     rendering: the main CC branch first (preprocess→cc→…→dvv), then the
-    PSD branch (psd→psd_rms).  Plugin categories are appended at the end.
-
+    PSD branch (psd→psd_rms).
     """
-    chains = get_workflow_chains()
-
-    # Canonical UI display order: CC branch first, PSD branch at end.
-    # This differs from get_workflow_order() (pipeline/topological order)
-    # but matches the tree structure users see in the admin config-sets page.
+    # UI order (differs from the pipeline order of get_workflow_order()).
     _UI_ORDER = [
         "global",
         "preprocess", "cc", "filter", "stack", "refstack",
         "mwcs", "mwcs_dtt", "mwcs_dtt_dvv",
         "stretching", "stretching_dvv",
         "wavelet", "wavelet_dtt", "wavelet_dtt_dvv",
-        "psd", "psd_rms",  # ← PSD branch: level=1 like preprocess
+        "psd", "psd_rms",
     ]
-
-    result = []
-    seen = set()
-    for cat in _UI_ORDER:
-        if cat not in chains:
-            continue
-        entry = chains[cat]
-        if isinstance(entry, dict):
-            result.append({
-                "category":     cat,
-                "display_name": entry.get("display_name", cat.replace("_", " ").title()),
-                "level":        entry.get("level", 0),
-            })
-        seen.add(cat)
-
-    # Append plugin-added categories not in _UI_ORDER
-    for cat, entry in chains.items():
-        if cat in seen:
-            continue
-        if isinstance(entry, dict):
-            result.append({
-                "category":     cat,
-                "display_name": entry.get("display_name", cat.replace("_", " ").title()),
-                "level":        entry.get("level", 0),
-            })
-
-    return result
+    return [{
+        "category":     cat,
+        "display_name": _BUILTIN_WORKFLOW_CHAINS[cat].get(
+            "display_name", cat.replace("_", " ").title()),
+        "level":        _BUILTIN_WORKFLOW_CHAINS[cat].get("level", 0),
+    } for cat in _UI_ORDER]
 
 
 def is_terminal_category(category):
@@ -588,11 +500,8 @@ def is_terminal_category(category):
 
     :param category: Workflow category string.
     """
-    chains = get_workflow_chains()
-    entry = chains.get(category, {})
-    if isinstance(entry, dict):
-        return entry.get("is_terminal", not entry.get("next_steps", True))
-    return not entry  # flat list format: empty = terminal
+    entry = _BUILTIN_WORKFLOW_CHAINS.get(category, {})
+    return entry.get("is_terminal", not entry.get("next_steps", True))
 
 
 def is_entry_category(category):
@@ -603,11 +512,7 @@ def is_entry_category(category):
 
     :param category: Workflow category string.
     """
-    chains = get_workflow_chains()
-    entry = chains.get(category, {})
-    if isinstance(entry, dict):
-        return entry.get("is_entry_point", False)
-    return False
+    return _BUILTIN_WORKFLOW_CHAINS.get(category, {}).get("is_entry_point", False)
 
 
 
@@ -941,7 +846,7 @@ def create_workflow_links_from_steps(session, step_ids=None):
     existing_count = 0
 
     for source_category, chain_info in get_workflow_chains().items():
-        target_categories = chain_info.get('next_steps', []) if isinstance(chain_info, dict) else chain_info
+        target_categories = chain_info['next_steps']
         if source_category not in steps_by_category:
             continue
         for source_step in steps_by_category[source_category]:
@@ -1520,7 +1425,7 @@ def propagate_downstream(session, batch: dict) -> int:
                             "flag":       "T",
                             "jobtype":    worker_step.step_name,
                             "step_id":    worker_step.step_id,
-                            "priority":   getattr(worker_step, "priority", 0) or 0,
+                            "priority":   0,
                             "lastmod":    now,
                             "lineage_id": downstream_lid,
                         })

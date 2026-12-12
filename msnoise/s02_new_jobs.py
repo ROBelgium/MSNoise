@@ -1552,22 +1552,6 @@ def main(init=False, nocc=False, after=False):
         logger.info(f"HPC propagation from category \"{source_category}\" created {created} job(s)")
         return
 
-    plugins = get_config(db, "plugins", category='global', set_number=1)
-    extra_jobtypes_scan_archive = []
-    extra_jobtypes_new_files = ["PSD"]
-    if plugins:
-        from importlib.metadata import entry_points
-        plugins = plugins.split(",")
-        for ep in entry_points(group='msnoise.plugins.jobtypes'):
-            module_name = ep.value.split(":")[0].split(".")[0]
-            if module_name in plugins:
-                jobtypes = ep.load()()
-                for jobtype in jobtypes:
-                    if jobtype["after"] == "scan_archive":
-                        extra_jobtypes_scan_archive.append(jobtype["name"])
-                    elif jobtype["after"] == "new_files":
-                        extra_jobtypes_new_files.append(jobtype["name"])
-
     # Get all workflow steps with category "preprocess"
     workflow_steps = get_workflow_steps(db)
     # flow: Find the preprocess and psd steps

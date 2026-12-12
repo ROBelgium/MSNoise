@@ -992,12 +992,11 @@ A PSD pipeline, independent of the CC pipeline:
 Plugins
 ~~~~~~~
 
-The plugin system follows the workflow graph (:doc:`../plugins`). Plugins
+Plugins (:doc:`../plugins`)
 can:
 
-- register new workflow categories with the ``msnoise.plugins.workflow_chains``
-  and ``msnoise.plugins.workflow_order`` entry points. New categories work
-  with ``msnoise new-jobs --after``, job propagation and ``MSNoiseResult``;
+- add ``msnoise plugin`` commands and a config table. The workflow topology
+  is fixed: the ``jobtypes`` entry point of 1.x is removed;
 - import from the stable :mod:`msnoise.plugins` module instead of
   ``msnoise.core.*``.
 
