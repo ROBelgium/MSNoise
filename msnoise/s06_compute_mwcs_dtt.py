@@ -79,7 +79,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s06_compute_mwcs_dtt.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 For a homogeneous velocity change the delay grows linearly with lag
 (coda-wave interferometry, :footcite:t:`Snieder2002`, :footcite:t:`Snieder2006`):

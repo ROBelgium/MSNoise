@@ -101,14 +101,6 @@ Rotation
 .. automodule:: msnoise.core.rotation
    :members:
 
-Flow charts
------------
-
-.. automodule:: msnoise.guide.api_flowchart
-
-.. automodule:: msnoise.core.flowchart
-   :members: flow_dot
-
 Project archive I/O
 --------------------
 

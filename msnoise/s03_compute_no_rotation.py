@@ -83,7 +83,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s03_compute_no_rotation.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 Why the correlation of noise gives the waves between two stations, and what
 that assumes: :ref:`physics`.

@@ -103,7 +103,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s05_compute_mwcs.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 Both functions (stack :math:`c`, reference :math:`r`) are cut into windows of
 :confval:`mwcs.mwcs_wlen` seconds every :confval:`mwcs.mwcs_step` seconds.

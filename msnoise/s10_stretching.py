@@ -71,7 +71,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s10_stretching.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 The reference is resampled on dilated time axes,
 

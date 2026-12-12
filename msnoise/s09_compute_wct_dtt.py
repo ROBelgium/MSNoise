@@ -68,7 +68,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s09_compute_wct_dtt.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 **Lag window.** At frequency :math:`f` (period :math:`T = 1/f`), lags
 :math:`t_0 + T \le |t| \le t_0 + T + \max(W, N T)`, with :math:`t_0` =

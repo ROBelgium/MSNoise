@@ -1,14 +1,15 @@
-"""Flow charts drawn from ``# flow:`` comments (msnoise.core.flowchart)."""
+"""Flow charts drawn from ``# flow:`` comments (doc/_ext/msnoise_flowchart.py)."""
 import pathlib
 import re
 import shutil
 import subprocess
+import sys
 
 import pytest
 
-from msnoise.core.flowchart import flow_dot
-
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "doc" / "_ext"))
+from msnoise_flowchart import flow_dot  # noqa: E402
 
 
 def _targets():

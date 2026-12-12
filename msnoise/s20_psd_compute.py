@@ -61,7 +61,7 @@ How it works
 
 .. msnoise-flow:: msnoise.s20_psd_compute.main
    :caption: The worker, drawn from the ``# flow:`` comments in the code
-      (:mod:`msnoise.core.flowchart`).
+      (:ref:`flow_charts`).
 
 **PSD of one window** (Welch's method, as ObsPy's PPSD,
 :footcite:t:`McNamara2004`). Each :confval:`psd.psd_ppsd_length` window
