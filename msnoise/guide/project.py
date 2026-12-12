@@ -6,7 +6,8 @@ MSNoiseProject — unified entry point for accessing MSNoise results.
 
 :class:`MSNoiseProject` is the single entry point for reading MSNoise results
 — regardless of whether data lives in a local live project, a project archive
-on disk, or a paper from the MSNoise Reproducible Papers registry.
+on disk, or a paper from the `MSNoise Reproducible Papers
+registry <https://robelgium.github.io/MSNoise_Reproducible_Papers/>`_.
 
 All three paths converge on the same API::
 

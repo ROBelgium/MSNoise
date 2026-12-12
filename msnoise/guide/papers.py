@@ -4,10 +4,13 @@ r'''.. currentmodule:: msnoise.papers
 
 MSNoise Reproducible Papers (MRP) client.
 
-Provides programmatic access to the `MSNoise Reproducible Papers
-<https://github.com/ROBelgium/MSNoise_Reproducible_Papers>`_ registry — a
-curated collection of ``project.yaml`` files and optional data bundles that
-reproduce published studies using MSNoise.
+Provides programmatic access to the MSNoise Reproducible Papers registry — a
+curated collection of project files and optional data bundles that reproduce
+published studies with MSNoise, plus examples (case studies, small tests,
+tutorial data). Browse the papers, their paper and recommended runs and the
+examples on the `registry site
+<https://robelgium.github.io/MSNoise_Reproducible_Papers/>`_ (source:
+`GitHub <https://github.com/ROBelgium/MSNoise_Reproducible_Papers>`_).
 
 Quick start::
 

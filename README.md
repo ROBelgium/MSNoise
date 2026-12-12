@@ -33,6 +33,7 @@ msnoise admin                             # web interface (opens with the printe
 
 Full walk-through: [Getting started](https://robelgium.github.io/MSNoise/master/getting_started.html).
 Coming from 1.x: [migration guide](https://robelgium.github.io/MSNoise/master/migration_1x.html).
+Published studies to reproduce (project files, results): [MSNoise Reproducible Papers](https://robelgium.github.io/MSNoise_Reproducible_Papers/).
 
 
 History
