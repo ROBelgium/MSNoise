@@ -1,6 +1,7 @@
 """Stations, data sources and data availability."""
 
 __all__ = [
+    "pair_distance",
     "ARCHIVE_STRUCTURES",
     "add_data_source",
     "check_stations_uniqueness",
@@ -249,6 +250,25 @@ def get_interstation_distance(station1, station2, coordinates="DEG"):
         station1.X, station1.Y, station2.X, station2.Y, coordinates
     )
 
+
+
+def pair_distance(session, pair):
+    """Interstation distance (km) of a job pair ``NET.STA.LOC:NET.STA.LOC``.
+
+    0 for two channels of one station.
+    :raises ValueError: a station is not in the project, or the two use
+        different coordinate systems.
+    """
+    a, b = (p.split(".") for p in pair.split(":"))
+    if a[:2] == b[:2]:
+        return 0.0
+    s1, s2 = get_station(session, a[0], a[1]), get_station(session, b[0], b[1])
+    if s1 is None or s2 is None:
+        raise ValueError(f"{pair}: station not in the project, no distance")
+    if s1.coordinates != s2.coordinates:
+        raise ValueError(f"{pair}: {s1.coordinates} and {s2.coordinates} "
+                         f"coordinates, no distance")
+    return get_interstation_distance(s1, s2, s1.coordinates)
 
 
 def update_data_availability(session, net, sta, loc, chan, path, file, starttime,

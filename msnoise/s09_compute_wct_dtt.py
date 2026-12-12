@@ -298,7 +298,7 @@ from .core import log as _log
 import numpy as np
 
 from .core.db import connect, get_logger
-from .core.stations import get_interstation_distance, get_station_pairs
+from .core.stations import pair_distance
 from .core.rotation import pair_components
 from .core.workflow import (resilient_worker, labels_for_days, massive_update_job, claimed_batches, finish_batch)
 from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
@@ -321,25 +321,12 @@ def main(loglevel="INFO"):
     logger = get_logger('msnoise.wavelet_dtt', loglevel, with_pid=True)
     _log.start(logger, 'wavelet_dtt')
 
-    # Pre-compute interstation distances once (needed for dynamic lag)
     db = connect()
-    interstations = {}
-    for sta1, sta2 in get_station_pairs(db):
-        s1 = "%s_%s" % (sta1.net, sta1.sta)
-        s2 = "%s_%s" % (sta2.net, sta2.sta)
-        if s1 == s2:
-            interstations["%s_%s" % (s1, s2)] = 0.0
-        else:
-            interstations["%s_%s" % (s1, s2)] = get_interstation_distance(
-                sta1, sta2, sta1.coordinates
-            )
-
     # flow: ? next batch To do (one pair, a set of days)
     for batch in claimed_batches(db, "wavelet_dtt",
                                  group_by="pair_lineage", loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
         jobs = batch["jobs"]
-        failed = False   # an unexpected error in the batch: mark it Failed
         pair = batch["pair"]
         days = batch["days"]
         params = batch["params"]
@@ -368,11 +355,8 @@ def main(loglevel="INFO"):
         dtt_freqmin = params.wavelet_dtt.wct_dtt_freqmin
         dtt_freqmax = params.wavelet_dtt.wct_dtt_freqmax
 
-        # Resolve interstation distance for dynamic lag
-        n1, s1, _l1 = station1.split(".")
-        n2, s2, _l2 = station2.split(".")
-        dpair = "%s_%s_%s_%s" % (n1, s1, n2, s2)
-        dist = interstations.get(dpair, 0.0)
+        dist = (pair_distance(db, pair) if params.wavelet_dtt.wct_lag == "dynamic"
+                else 0.0)   # dynamic lag window: after the direct wave
 
         # flow: ? each component
         for component in components_to_compute:
@@ -390,12 +374,6 @@ def main(loglevel="INFO"):
                         f"No WCT file for {pair}/{component}/{mov_stack} "
                         f"(dt/t computed by the wavelet step, or no data)"
                     )
-                    continue
-                except Exception as e:  # noqa: BLE001 (logged)
-                    logger.error(
-                        f"Error loading WCT data for {pair}/{component}/{mov_stack}: {e}"
-                    )
-                    failed = True
                     continue
 
                 freqs = ds.coords["freqs"].values
@@ -444,21 +422,14 @@ def main(loglevel="INFO"):
                     teff_i = (None if teff_np is None
                               else teff_np[i] if teff_np.ndim == 3 else teff_np)
 
-                    try:
-                        # flow: dt/t per frequency: weighted fit of the delays in the lag window
-                        dtt, err, coh, freqs_subset = compute_wct_dtt_batch(
-                            freqs, taxis, WXamp_i, Wcoh_i, WXdt_i,
-                            params, dist=dist, kappa=kappa_i, lagmap=teff_i,
-                            autocorrelation=(station1 == station2
-                                             and component[0] == component[-1]),
-                            single_station=(station1 == station2),
-                        )
-                    except Exception as e:  # noqa: BLE001 (logged)
-                        logger.error(
-                            f"DVV computation error for {pair}/{component} at {t}: {e}"
-                        )
-                        failed = True
-                        continue
+                    # flow: dt/t per frequency: weighted fit of the delays in the lag window
+                    dtt, err, coh, freqs_subset = compute_wct_dtt_batch(
+                        freqs, taxis, WXamp_i, Wcoh_i, WXdt_i,
+                        params, dist=dist, kappa=kappa_i, lagmap=teff_i,
+                        autocorrelation=(station1 == station2
+                                         and component[0] == component[-1]),
+                        single_station=(station1 == station2),
+                    )
 
                     dates_out.append(t)
                     dtt_rows.append(dtt)
@@ -477,30 +448,18 @@ def main(loglevel="INFO"):
                     dates_out, dtt_rows, err_rows, coh_rows, freqs_subset,
                 )
 
-                try:
-                    # Output path: root/<lineage_names>/<step.step_name>/_output/...
-                    # e.g. root/preprocess_1/cc_1/filter_1/stack_1/wavelet_1/wavelet_dtt_1/_output/...
-                    # flow: Write DTT, ERR, COH per frequency
-                    xr_save_wct_dtt(
-                        root, lineage_names, step.step_name,
-                        station1, station2, component, mov_stack,
-                        taxis, ds_out,
-                    )
-                    logger.info(
-                        f"Saved WCT DTT for {pair}/{component}/{mov_stack} "
-                        f"({len(dates_out)} time steps)"
-                    )
-                except Exception as e:  # noqa: BLE001 (logged)
-                    logger.error(
-                        f"Error saving WCT DTT for {pair}/{component}/{mov_stack}: {e}"
-                    )
-                    failed = True
+                # flow: Write DTT, ERR, COH per frequency
+                xr_save_wct_dtt(
+                    root, lineage_names, step.step_name,
+                    station1, station2, component, mov_stack,
+                    taxis, ds_out,
+                )
+                logger.info(
+                    f"Saved WCT DTT for {pair}/{component}/{mov_stack} "
+                    f"({len(dates_out)} time steps)"
+                )
 
         # flow: Mark Done, create the dv/v aggregate jobs
-        if failed:
-            logger.error("Errors in this batch (above): its jobs are marked Failed.")
-            massive_update_job(db, jobs, "F")
-            continue
         finish_batch(db, batch)
 
     db.close()

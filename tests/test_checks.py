@@ -379,3 +379,14 @@ def test_subday_mov_stack_needs_keep_all(project):
     assert "stack.mov_stack" in _codes(project, "error")
     _set(project, "cc.keep_all", "Y")
     assert "stack.mov_stack" not in _codes(project, "error")
+
+
+def test_dvv_step_without_reference(project):
+    from msnoise.msnoise_table_def import WorkflowLink, WorkflowStep
+    ids = {s.step_name: s.step_id for s in project.query(WorkflowStep)}
+    project.query(WorkflowLink).filter(
+        WorkflowLink.from_step_id == ids["refstack_1"],
+        WorkflowLink.to_step_id == ids["mwcs_1"]).delete()
+    project.add(WorkflowLink(from_step_id=ids["stack_1"], to_step_id=ids["mwcs_1"]))
+    project.commit()
+    assert "workflow.no_reference" in _codes(project, "error")

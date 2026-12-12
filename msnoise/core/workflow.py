@@ -2621,7 +2621,7 @@ class MissingReference(Exception):
 
 
 def read_fixed_ref(root, lineage, station1, station2, comp, taxis, params,
-                   step_label, log=None, ignore_network=False):
+                   step_label, log=None):
     """Fixed reference of a pair as a numpy array.
 
     :returns: the array, or ``None`` for a missing rotated-only reference
@@ -2632,8 +2632,7 @@ def read_fixed_ref(root, lineage, station1, station2, comp, taxis, params,
     from .rotation import is_rotated_only
     log = log or logger
     try:
-        return xr_get_ref(root, lineage, station1, station2, comp, taxis,
-                          ignore_network=ignore_network).values
+        return xr_get_ref(root, lineage, station1, station2, comp, taxis).values
     except FileNotFoundError as fp:
         if is_rotated_only(params, comp):
             log.warning("%s:%s %s: no rotated reference (run 'msnoise cc "

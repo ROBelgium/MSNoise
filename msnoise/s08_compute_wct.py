@@ -352,8 +352,7 @@ def main(loglevel="INFO"):
                     try:
                         ref = read_fixed_ref(root, lineage_names_ref, station1,
                                              station2, component, taxis, params,
-                                             "the wavelet step", logger,
-                                             ignore_network=True)
+                                             "the wavelet step", logger)
                     except MissingReference:
                         missing_ref = True
                         continue

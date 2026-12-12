@@ -278,7 +278,7 @@ from .core import log as _log
 import numpy as np
 import xarray as xr
 from .core.db import connect, get_logger
-from .core.stations import get_interstation_distance, get_station_pairs
+from .core.stations import pair_distance
 from .core.workflow import (resilient_worker, labels_for_days, massive_update_job, claimed_batches, finish_batch)
 from .core.io import xr_get_mwcs, xr_save_dtt, mwcs_phase_from_dataset
 from .core.compute import coda_lag_start, mwcs_dtt_fit, lag_sides
@@ -297,17 +297,6 @@ def main(loglevel="INFO"):
     _log.start(logger, 'mwcs_dtt')
     db = connect()
 
-
-    interstations = {}
-    for sta1, sta2 in get_station_pairs(db):
-        s1 = "%s_%s" % (sta1.net, sta1.sta)
-        s2 = "%s_%s" % (sta2.net, sta2.sta)
-        if s1 == s2:
-            interstations["%s_%s" % (s1, s2)] = 0.0
-        else:
-            interstations["%s_%s" % (s1, s2)] = get_interstation_distance(sta1,
-                                                                          sta2,
-                                                                          sta1.coordinates)
 
     # flow: ? next batch To do (one pair, a set of days)
     for batch in claimed_batches(db, "mwcs_dtt",
@@ -332,11 +321,8 @@ def main(loglevel="INFO"):
         if not components_to_compute:  # pair type off in the filter
             massive_update_job(db, jobs, "D")
             continue
-        n1, s1, l1 = netsta1.split(".")
-        n2, s2, l2 = netsta2.split(".")
-        # todo, include location code for computing distances?
-        dpair = "%s_%s_%s_%s" % (n1, s1, n2, s2)
-        dist = interstations[dpair] if dpair in interstations else 0.0
+        dist = (pair_distance(db, pair) if params.mwcs_dtt.dtt_lag == "dynamic"
+                else 0.0)   # dynamic lag window: after the direct wave
         logger.debug(
             "There are DTT jobs for some days to recompute for %s" % pair)
         # flow: ? each component

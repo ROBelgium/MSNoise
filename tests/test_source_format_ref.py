@@ -1,5 +1,5 @@
-"""Data source archive_format reaches preprocessing; xr_get_ref(ignore_network)
-uses each station's own location code."""
+"""Data source archive_format reaches preprocessing; xr_get_ref reads the
+reference of the exact pair (network, station and location)."""
 import types
 
 import numpy as np
@@ -22,13 +22,16 @@ def test_preprocess_reads_with_the_data_source_format(monkeypatch):
     assert seen == ["SAC"]
 
 
-def test_get_ref_ignore_network_uses_station2_location(tmp_path):
+def test_get_ref_needs_the_exact_pair(tmp_path):
+    """Same station codes in two networks: each pair reads its own REF."""
+    import pytest
     from msnoise.core.io import xr_get_ref
     taxis = np.linspace(-1, 1, 5)
     d = tmp_path / "lin" / "_output" / "REF" / "ZZ"
     d.mkdir(parents=True)
     xr.Dataset({"REF": (("taxis",), np.ones(5))}, coords={"taxis": taxis}).to_netcdf(
-        d / "AA.STA1.00_AA.STA2.10.nc")
-    ref = xr_get_ref(str(tmp_path), ["lin"], "BB.STA1.00", "BB.STA2.10", "ZZ", taxis,
-                     ignore_network=True)
-    assert ref.values.size == 5
+        d / "ZZ.STA1.00_ZZ.STA2.10.nc")
+    with pytest.raises(FileNotFoundError):
+        xr_get_ref(str(tmp_path), ["lin"], "AA.STA1.00", "AA.STA2.10", "ZZ", taxis)
+    assert xr_get_ref(str(tmp_path), ["lin"], "ZZ.STA1.00", "ZZ.STA2.10", "ZZ",
+                      taxis).values.size == 5
