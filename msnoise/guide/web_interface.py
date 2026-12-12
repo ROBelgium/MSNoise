@@ -5,15 +5,20 @@ r'''.. _web_interface:
 The web interface
 =================
 
-``msnoise admin``, run from the project folder, opens a web page at
-http://127.0.0.1:5000 to set up, check and follow a project. It changes the
-same database as the command line: use whichever is handier, or both.
+``msnoise admin``, run from the project folder, serves a web page to set
+up, check and follow a project. It changes the same database as the command
+line: use whichever is handier, or both.
+
+It prints the address to open, with an access token
+(``http://localhost:5000/?token=…``): other users of the machine reach the
+port too, but not without the token. Set ``MSNOISE_ADMIN_TOKEN`` to choose
+it (a random one otherwise, new at each start).
 
 .. code-block:: sh
 
     msnoise admin                    # this computer only
     msnoise admin --port 5001
-    msnoise admin --host 0.0.0.0     # reachable from other machines: no login, trusted networks only
+    msnoise admin --host 0.0.0.0     # other machines too: plain HTTP, trusted networks only
 
 Pages
 -----

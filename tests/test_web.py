@@ -119,3 +119,15 @@ def test_volume_sim_and_live_disk(client, project):  # noqa: F811
     assert r.status_code == 200 and b"4,950 pairs" in r.data and b"30 days" in r.data
     r = client.post("/step/cc_1/live", data={"keep_all": "Y", "maxlag": "300"})
     assert r.status_code == 200 and b"Disk &amp; jobs" in r.data
+
+
+def test_access_token(project, monkeypatch):  # noqa: F811
+    from msnoise.msnoise_admin import get_app
+    app = get_app()
+    monkeypatch.setitem(app.config, "ACCESS_TOKEN", "s3cret")
+    c = app.test_client()
+    assert c.get("/").status_code == 403
+    assert c.get("/?token=nope").status_code == 403
+    r = c.get("/?token=s3cret&x=1")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/?x=1")
+    assert c.get("/").status_code != 403          # the session remembers it

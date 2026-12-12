@@ -358,15 +358,16 @@ def cli(ctx, threads, delay, no_progress, verbose, quiet):
 @cli.command()
 @click.option('-p', '--port', default=5000, show_default=True, help='Port to open')
 @click.option('--host', default='127.0.0.1', show_default=True,
-              help='Interface to bind. The admin has no authentication: only '
-                   'use 0.0.0.0 on a trusted network.')
+              help='Interface to bind. Plain HTTP (the access token travels '
+                   'in clear): only use 0.0.0.0 on a trusted network.')
 @click.option('--debug', is_flag=True, default=False,
               help='Enable the Flask/Werkzeug debugger (allows code execution; '
                    'never on a shared host).')
 def admin(port, host, debug):
-    """Start the web interface (http://127.0.0.1:5000 by default).
+    """Start the web interface (http://localhost:5000 by default).
 
-    Step pages with live checks and previews of the parameters, workflow,
+    Open the printed URL: it carries the access token (MSNOISE_ADMIN_TOKEN,
+    or random). Step pages with live checks and previews of the parameters, workflow,
     jobs, stations and results. Run it from the
     project folder (where db.ini is).
     """
