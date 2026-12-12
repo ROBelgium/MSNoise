@@ -649,118 +649,6 @@ def propagate_refstack_jobs_from_cc_done(session, days=None):
     return created + bumped
 
 
-def propagate_mwcs_jobs_from_stack_done(session, pairs=None):
-    """
-    Create TODO mwcs/stretching/wavelet jobs directly from Done stack jobs,
-    for the case where stack is linked directly to a dv/v step (no refstack).
-
-    This handles the topology: filter_N -> stack_N -> mwcs_N  (no refstack).
-    Lineage: …/stack_N/mwcs_1  (no refstack_M in the string).
-
-    Called by propagate_downstream when stack Done has direct WorkflowLinks
-    to mwcs/stretching/wavelet categories.
-
-    Performance: fully batched — no per-job DB round-trips.
-    """
-    Job = _Job
-    WorkflowStep = _WorkflowStep
-
-    now = datetime.datetime.now(datetime.timezone.utc)
-    created = 0
-
-    _dvv_cats = set(get_workflow_chains().get("stack", {}).get("next_steps", [])) & \
-                {"mwcs", "stretching", "wavelet"}
-    if not _dvv_cats:
-        return 0
-
-    stack_steps = query_active_steps(session, "stack")
-    if not stack_steps:
-        return 0
-
-    desired: dict = {}
-    up_time: dict = {}
-
-    # Pre-build: for each stack step, find refstack steps linked from it.
-    # Used to exclude dvv steps already reachable via refstack (those are
-    # handled by propagate_mwcs_jobs_from_refstack_done, not here).
-    _refstack_targets_by_stack: dict = {}  # stack_step_id -> set of mwcs step_ids reachable via refstack
-    WFLink = _WorkflowLink
-    for stack_step in stack_steps:
-        via_refstack_mwcs_ids: set = set()
-        refstack_links = (
-            session.query(WorkflowStep)
-            .join(WFLink, WFLink.to_step_id == WorkflowStep.step_id)
-            .filter(WFLink.from_step_id == stack_step.step_id)
-            .filter(WFLink.is_active.is_(True))
-            .filter(WorkflowStep.category == "refstack")
-            .all()
-        )
-        for ref_step in refstack_links:
-            mwcs_via_ref = (
-                session.query(WorkflowStep.step_id)
-                .join(WFLink, WFLink.to_step_id == WorkflowStep.step_id)
-                .filter(WFLink.from_step_id == ref_step.step_id)
-                .filter(WFLink.is_active.is_(True))
-                .filter(WorkflowStep.category.in_(_dvv_cats))
-                .all()
-            )
-            via_refstack_mwcs_ids.update(sid for (sid,) in mwcs_via_ref)
-        _refstack_targets_by_stack[stack_step.step_id] = via_refstack_mwcs_ids
-
-    for stack_step in stack_steps:
-        via_refstack = _refstack_targets_by_stack.get(stack_step.step_id, set())
-        dvv_successors = (
-            session.query(WorkflowStep)
-            .join(WFLink, WFLink.to_step_id == WorkflowStep.step_id)
-            .filter(WFLink.from_step_id == stack_step.step_id)
-            .filter(WFLink.is_active.is_(True))
-            .filter(WorkflowStep.category.in_(_dvv_cats))
-            .all()
-        )
-        # Exclude dvv steps reachable via refstack — handled by the refstack propagator
-        dvv_successors = [s for s in dvv_successors if s.step_id not in via_refstack]
-        if not dvv_successors:
-            continue
-
-        # Fetch Done stack jobs: (pair, day, lineage_id)
-        done_rows = (
-            session.query(Job.pair, Job.day, Job.lineage_id, Job.lastmod)
-            .filter(Job.step_id == stack_step.step_id)
-            .filter(Job.flag == "D")
-            .filter(Job.day != "REF")
-            .filter(Job.pair.in_(pairs) if pairs else True)
-            .all()
-        )
-        if not done_rows:
-            continue
-
-        lid_to_str = resolve_lineage_ids(session, {r.lineage_id for r in done_rows})
-
-        for row in done_rows:
-            stack_lineage = lid_to_str.get(row.lineage_id, "")
-            if not stack_lineage:
-                continue
-            for dvv_step in dvv_successors:
-                dvv_lineage = stack_lineage + "/" + dvv_step.step_name
-                lid = _get_or_create_lineage_id(session, dvv_lineage)
-                key = (dvv_step.step_id, row.day, row.pair, lid)
-                if key not in desired:
-                    desired[key] = (dvv_step.step_name, 0)
-                if _naive(row.lastmod):
-                    up_time[key] = max(up_time.get(key) or _naive(row.lastmod),
-                                       _naive(row.lastmod))
-
-    if not desired:
-        session.commit()
-        return 0
-
-    created, bumped = _upsert_newer(session, desired, up_time, now)
-    session.commit()
-    logger.info(f"[stack->mwcs direct] MWCS/stretching/wavelet jobs created: {created}, "
-                f"queued again (newer stack): {bumped}")
-    return created + bumped
-
-
 def propagate_mwcs_jobs_from_refstack_done(session, pairs=None):
     """Create TODO mwcs/stretching/wavelet jobs when both parents are Done: the
     ``refstack_M`` REF job and the ``stack_N`` day jobs of the pair (same
@@ -1468,9 +1356,8 @@ def main(init=False, nocc=False, after=False):
             return
 
         if source_category == "stack":
-            # stack Done → mwcs via refstack (join-gated) AND/OR directly
-            created  = propagate_mwcs_jobs_from_refstack_done(session=db)
-            created += propagate_mwcs_jobs_from_stack_done(session=db)
+            # stack Done → mwcs via refstack (join-gated)
+            created = propagate_mwcs_jobs_from_refstack_done(session=db)
             logger.info(f'Propagation from category "stack" created {created} MWCS/stretching/wavelet job(s)')
             return
 

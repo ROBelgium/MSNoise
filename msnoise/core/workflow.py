@@ -1328,17 +1328,11 @@ def propagate_downstream(session, batch: dict) -> int:
         return total
 
     if category == "stack":
-        # Stack can feed mwcs either:
-        #   a) via refstack (join gate: both Done stack days + Done refstack REF)
-        #   b) directly (no refstack): stack Done → mwcs T
-        # Both are triggered here; each function checks WorkflowLinks to decide
-        # which paths apply.
-        from ..s02_new_jobs import (propagate_mwcs_jobs_from_refstack_done,
-                                     propagate_mwcs_jobs_from_stack_done)
+        # stack feeds mwcs/stretching/wavelet through refstack (join gate:
+        # Done stack days + Done refstack REF)
+        from ..s02_new_jobs import propagate_mwcs_jobs_from_refstack_done
         _pairs = list({j.pair for j in batch["jobs"]}) or None
-        total  = propagate_mwcs_jobs_from_refstack_done(session, pairs=_pairs)
-        total += propagate_mwcs_jobs_from_stack_done(session, pairs=_pairs)
-        return total
+        return propagate_mwcs_jobs_from_refstack_done(session, pairs=_pairs)
 
     if category == "refstack":
         # REF Done — create mwcs/stretching/wavelet for all (pair, day) combos
@@ -2352,11 +2346,8 @@ def get_next_lineage_batch(
     # Derived lineage lists — no manual slicing needed in callers
     lineage_names_upstream = lineage_names[:-1] if lineage_names else []
     lineage_names_mov = _strip_refstack_from_lineage(lineage_names_upstream)
-    # lineage_names_ref: path to the REF file folder.
-    # - If refstack is in the lineage (convention A1: …/stack_N/refstack_M/mwcs_1):
-    #   strip stack_* → resolves to …/filter_N/refstack_M/_output/REF/
-    # - If no refstack in lineage (direct stack→mwcs: …/stack_N/mwcs_1):
-    #   set to None — workers must skip REF loading for this topology.
+    # lineage_names_ref: the REF folder of the dv/v steps (…/stack_N/refstack_M/…
+    # → …/filter_N/refstack_M); None for the steps without a refstack upstream.
     _has_refstack = any(n.startswith("refstack_") for n in lineage_names_upstream)
     lineage_names_ref = (
         _strip_stack_from_lineage(lineage_names_upstream) if _has_refstack else None
