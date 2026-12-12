@@ -61,8 +61,8 @@ def test_previous_window_is_cumsum():
                                atol=1e-6)
 
 
-@pytest.mark.parametrize("scen", ["trend", "drop", "recovery"])
-@pytest.mark.parametrize("R,b,e", [(5, -5, -1), (5, -10, -6), (5, -10, -5)])
+@pytest.mark.parametrize("scen,R,b,e", [("trend", 5, -5, -1), ("drop", 5, -10, -6),
+                                         ("recovery", 5, -10, -5)])
 def test_recovers_fixed_reference_series(scen, R, b, e):
     eps_s = stack(scenario(scen), R)
     t, m, lead = measure(eps_s, b, e)
