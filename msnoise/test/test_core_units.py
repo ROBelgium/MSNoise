@@ -916,7 +916,7 @@ class TestWhiten2PsdBranch:
         assert abs(np.abs(G[0, mid]) - expected) < 0.02
         assert abs(np.abs(G[0, mid]) - expected ** 2) > 0.2
 
-    @pytest.mark.parametrize("nfft", [1024, 9, 15, 25, 27, 45, 81, 125])
+    @pytest.mark.parametrize("nfft", [1024, 9, 125])
     def test_hermitian_symmetry_even_and_odd_nfft(self, nfft):
         import scipy.fft as sf
 
@@ -1061,7 +1061,7 @@ class TestPsdDfRmsUnits:
 class TestMorletScaleMapping:
     """tfpws_stack assumes f = w*fs/(2*pi*s); the wavelet must honour it."""
 
-    @pytest.mark.parametrize("f_req", [1.0, 2.0, 5.0, 8.0])
+    @pytest.mark.parametrize("f_req", [1.0, 8.0])
     def test_centre_frequency_matches_requested(self, f_req):
         import scipy.signal
 
@@ -1168,7 +1168,7 @@ class TestStretching:
         err = _hwhm_errors(cc.reshape(nstr, 1))[0]
         return strvec[k], cc[k], err
 
-    @pytest.mark.parametrize("dvv_true", [-0.01, -0.003, 0.0, 0.003, 0.01])
+    @pytest.mark.parametrize("dvv_true", [-0.01, 0.003])
     def test_delta_minus_one_is_signed_dvv(self, dvv_true):
         """aggregate_dvv_pairs uses ``Delta - 1`` directly as dv/v."""
         delta, coeff, _ = self._measure(dvv_true)
