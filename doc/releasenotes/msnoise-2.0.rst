@@ -201,5 +201,5 @@ Contributors
 Code contributors since 1.6: Thomas Lecocq, Alec Yates, Laure Brenot,
 Hong-Mao Huang, Dylan Pulver, Jannik Kuehn, Omry Volk.
 
-Thanks to everyone who tested the development versions and reported
-problems.
+Thanks to Laure Brenot, Corentin Caudron and Raphaël De Plaen, and to
+everyone who tested the development versions and reported problems.
