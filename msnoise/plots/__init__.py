@@ -23,6 +23,74 @@ def find_result(db, category, steps, refstackid=None):
         f"{['/'.join(r.lineage_names) for r in results] or 'none (run the step first)'}")
 
 
+def lineage_label(db, names):
+    """Menu label of a lineage: the step names, filters with their band."""
+    from ..core.config import get_config_set_details
+    out = []
+    for n in names:
+        cat, _, num = n.rpartition("_")
+        if cat == "filter":
+            try:
+                f = get_config_set_details(db, "filter", int(num), format="AttribDict")
+                n = f"{n} ({float(f.freqmin):g}–{float(f.freqmax):g} Hz)"
+            except Exception:  # noqa: BLE001 - label only
+                pass
+        if cat not in ("preprocess", "cc"):
+            out.append(n)
+    return "  ".join(out)
+
+
+def resolve_lineage(db, categories, spec=None, interactive=None, echo=print,
+                    ask=input):
+    """The :class:`~msnoise.results.MSNoiseResult` a plot uses.
+
+    :param categories: result categories that fit the plot (e.g. the three
+        dv/v steps).
+    :param spec: ``-l``: a menu number, step names (``filter_2,stretching_1``,
+        all in the lineage) or a full path (``preprocess_1/…/stretching_dvv_1``);
+        ``None``: all.
+    :param interactive: ask in a menu when several match (default: stdin is
+        a terminal); otherwise raise :class:`NothingToPlot` listing them.
+    """
+    import sys
+    from ..results import MSNoiseResult
+    found = [r for c in categories for r in MSNoiseResult.list(db, c)]
+    if not found:
+        raise NothingToPlot(f"No {' / '.join(categories)} result yet (run the step first).")
+    cand = found
+    if spec:
+        spec = str(spec).strip()
+        if spec.isdigit():
+            i = int(spec)
+            if not 1 <= i <= len(found):
+                raise NothingToPlot(f"-l {i}: there are {len(found)} lineages (1–{len(found)}).")
+            cand = [found[i - 1]]
+        elif "/" in spec:
+            cand = [r for r in found if "/".join(r.lineage_names) == spec.strip("/")]
+        else:
+            want = [w.strip() for w in spec.split(",") if w.strip()]
+            cand = [r for r in found if all(w in r.lineage_names for w in want)]
+    if len(cand) == 1:
+        return cand[0]
+    pool = cand or found
+    lines = [f"  {found.index(r) + 1:>2}  {lineage_label(db, r.lineage_names)}" for r in pool]
+    if interactive is None:
+        interactive = sys.stdin.isatty()
+    if not cand:
+        raise NothingToPlot(f"No lineage matches -l {spec}. Lineages:\n" + "\n".join(lines))
+    if not interactive:
+        raise NothingToPlot(f"{len(cand)} lineages match; pass -l with a number "
+                            f"or step names:\n" + "\n".join(lines))
+    echo("Several lineages match. Pick one (or pass -l):")
+    echo("\n".join(lines))
+    nums = [found.index(r) + 1 for r in pool]
+    while True:
+        a = ask(f"Lineage [{nums[0]}–{nums[-1]}]: ").strip()
+        if a.isdigit() and int(a) in nums:
+            return found[int(a) - 1]
+        echo(f"Type one of: {', '.join(map(str, nums))}")
+
+
 def dvv_timeseries(result, mov_stacks, components, pair_type, title, logger,
                    stack_index=None):
     """Network dv/v of a ``*_dvv`` result against time, one subplot per moving

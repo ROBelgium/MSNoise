@@ -2182,6 +2182,69 @@ dvvid_option   = click.option('-D', '--dvvid', default=1,
 
 
 
+@plot.command(name="dvv")
+@click.option("-l", "--lineage", default=None,
+              help="Which result: a number of the menu, step names "
+                   "(filter_2,stretching_1) or the full path. Default: the only "
+                   "one, or a menu.")
+@click.option("-c", "--comp", default="ZZ", show_default=True,
+              help="Components, comma separated.")
+@click.option("-m", "--mov-stack", default=0, show_default=True,
+              help="Moving stack (1-based index; 0: all).")
+@pair_type_option
+@click.option("-v", "--visualize", default="timeseries",
+              type=click.Choice(["timeseries", "heatmap"]),
+              help="WCT only: heatmap of the first pair's dt/t per frequency.")
+@show_option
+@outfile_option
+@click.pass_context
+def plot_dvv(ctx, lineage, comp, mov_stack, pair_type, visualize, show, outfile):
+    """Network dv/v against time (MWCS, stretching or wavelet).
+
+    With several dv/v results, a menu lists them (filter bands shown);
+    -l picks one without the menu (scripts).
+
+    Example::
+
+        msnoise plot dvv
+        msnoise plot dvv -l 2
+        msnoise plot dvv -l filter_2,stretching_1 -o ?.png --no-show
+    """
+    from ..plots import NothingToPlot, resolve_lineage
+    loglevel = ctx.obj['MSNOISE_verbosity']
+    db = project_db()
+    try:
+        r = resolve_lineage(db, ["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"],
+                            lineage, echo=click.echo,
+                            ask=lambda q: click.prompt(q.rstrip(": "), type=str))
+    except NothingToPlot as e:
+        raise click.ClickException(str(e))
+    ids = {n.rpartition("_")[0]: int(n.rpartition("_")[2]) for n in r.lineage_names}
+    click.echo("Lineage: " + "/".join(r.lineage_names))
+    try:
+        if "mwcs_dtt_dvv" in ids:
+            from ..plots.mwcs_dtt_dvv import main
+            main(ids["preprocess"], ids["cc"], ids["filter"], ids["stack"],
+                 mov_stack or None, ids.get("refstack", 1), ids["mwcs"],
+                 ids["mwcs_dtt"], dvvid=ids["mwcs_dtt_dvv"], components=comp,
+                 pair_type=pair_type, show=show, outfile=outfile, loglevel=loglevel)
+        elif "stretching_dvv" in ids:
+            from ..plots.stretching_dvv import main
+            main(mov_stackid=mov_stack, components=comp, filterid=ids["filter"],
+                 refstackid=ids.get("refstack"), stretchingid=ids["stretching"],
+                 dvvid=ids["stretching_dvv"], pair_type=pair_type, show=show,
+                 outfile=outfile, loglevel=loglevel)
+        else:
+            from ..plots.wavelet_dtt_dvv import main
+            main(mov_stackid=mov_stack, components=comp, filterid=ids["filter"],
+                 refstackid=ids.get("refstack"), wctid=ids["wavelet"],
+                 dttid=ids["wavelet_dtt"], dvvid=ids["wavelet_dtt_dvv"],
+                 pair_type=pair_type, visualize=visualize, show=show,
+                 outfile=outfile, loglevel=loglevel)
+    except NothingToPlot as e:
+        raise click.ClickException(str(e))
+
+
 @plot.command(name='data-availability')
 @click.option('-c', '--chan', default="?HZ", help="Channel, you can use the ? wildcard, e.g. '?HZ' (default) or "
                                                   "'HH?', etc.")
