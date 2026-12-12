@@ -752,10 +752,8 @@ _SINGLE_COMPONENTS = ("preprocess_components", "psd_components")
 
 
 def _check_components_and_rates(name, value):
-    """Reject unknown component letters and non-positive rates.
-
-    They used to be stored and only failed at run time.
-    """
+    """Reject unknown component letters and non-positive rates when they
+    are set, not at run time."""
     v = str(value).strip()
     if not v:
         return
@@ -1016,7 +1014,6 @@ def get_config_set_details(session, set_name, set_number, format="list"):
         try:
             attrib_dict[c.name] = itemtype(c.value)
         except (TypeError, ValueError, SyntaxError) as e:
-            # a bad stored value used to empty the whole set silently
             raise ValueError(f"{set_name}_{set_number}.{c.name} = {c.value!r} is not "
                              f"a valid {c.param_type}: {e}") from e
     return attrib_dict

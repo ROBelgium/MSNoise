@@ -230,9 +230,8 @@ def apply_coda_mask(data, mid, minlag, maxlag2, sampling_rate, sides="both"):
     m    = int(round(minlag * sr))
     M    = int(round(maxlag2 * sr))
     # lag index of every sample; keep m <= |k| <= M (mirror-symmetric, both
-    # edges included, like the MWCS and WCT windows). Slicing with
-    # mid - M < 0 (window past maxlag) used to wrap around and zero the
-    # whole trace.
+    # edges included, like the MWCS and WCT windows); a mask, not a slice,
+    # so a window past maxlag cannot wrap around.
     k    = np.arange(data.shape[-1]) - mid
     keep = (np.abs(k) >= m) & (np.abs(k) <= M)
     sides = str(sides).lower()
@@ -512,11 +511,7 @@ def main(loglevel="INFO"):
                     data_values = whiten_ccf(data_values, **_whiten)
                     if rolling_mode:
                         ref_rolling_full = whiten_ccf(ref_rolling_full, **_whiten)
-                # Same mask as the reference above.  This used to be written
-                # out inline and zeroed a SINGLE column instead of the whole
-                # negative-lag tail, so the current CCFs kept every sample
-                # between -maxlag and -maxlag2 while the reference had zeros
-                # there — an asymmetric coda window.
+                # Same mask as the reference above.
                 apply_coda_mask(data_values, mid, minlag, maxlag2,
                                 params.cc.cc_sampling_rate, sides=lag_sides(sides, station1, station2, components))
                 num_days = data_values.shape[0]

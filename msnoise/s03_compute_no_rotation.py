@@ -715,9 +715,8 @@ def main(loglevel="INFO", chunk_size=0):
                 continue
 
             # Width of the cos² taper on each side of the whitening band:
-            # 10 % of the band width (set per filter below). It used to be
-            # max(50, nfft // 200) bins, i.e. sampling_rate / 200 Hz: 0.1 Hz
-            # at 20 Hz but 0.5 Hz at 100 Hz, wider than a 0.1-1 Hz band.
+            # 10 % of the band width (set per filter below), whatever the
+            # sampling rate.
 
             names = [tr.id.split(".") for tr in tmp]
 

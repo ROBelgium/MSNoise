@@ -605,11 +605,6 @@ class _Morlet:
         """e-Folding time (T&C Table 1)."""
         return 1.0 / np.sqrt(2)
 
-    # NOTE: a ``smooth()`` method used to live here.  Nothing called it — the
-    # WCT pipeline uses the standalone :func:`smoothCFS` — and it silently
-    # degraded to a no-op scale smoothing for any f0 != 6, because deltaj0 is
-    # only tabulated for f0 = 6 and is -1 otherwise.  Removed.
-
 
 class _Paul:
     """Paul wavelet of order *m* (:footcite:t:`TorrenceCompo1998`, Table 1, row 2)."""
@@ -1321,18 +1316,8 @@ def compute_wct_dtt(freqs, tvec, WXamp, Wcoh, delta_t, lag_min=5, coda_cycles=20
     # a NetCDF, and s08 reuses its in-memory copy for get_wct_avgcoh.
     delta_t = np.array(delta_t, dtype=float, copy=True)
 
-    # Amplitude weighting, log-scaled and min-max normalised to [0, 1].
-    #
-    # This used to be  w = log|WXamp| / log|WXamp|.max()  followed by
-    # (w + |w.min()|) / w.max().  Dividing by the max of a LOG makes the
-    # result depend on the absolute amplitude scale: when every |WXamp| < 1
-    # (the normal case for CCFs, which run around 1e-12..1e-8) all logs are
-    # negative and the max is the least-negative one, so the ordering flips
-    # and the largest amplitudes receive the SMALLEST weights.  Measured
-    # correlation between log|WXamp| and the weight was -1.000 for CCF-scale
-    # amplitudes and +1.000 for amplitudes above 1.
-    #
-    # Min-max normalising the log is invariant to the amplitude unit (a
+    # Amplitude weighting, log-scaled and min-max normalised to [0, 1]:
+    # invariant to the amplitude unit (a
     # rescale shifts every log by the same constant) and always increasing
     # in amplitude.
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -1792,11 +1777,6 @@ def stack(data, stack_method="linear", pws_timegate=10.0, pws_power=2,
         logger.debug("No data to stack.")
         return []
     data = data[~np.isnan(data).any(axis=1)]
-    # NOTE: a correlation-coefficient "sanitize" block used to sit here behind
-    # a hardcoded ``sanitize = False``.  It was never reachable and its own
-    # TODO flagged that it would wrongly discard stable pairs and
-    # autocorrelations, so it has been removed rather than wired in.
-
     if len(data) == 0:
         return []
     if stack_method == "linear":
