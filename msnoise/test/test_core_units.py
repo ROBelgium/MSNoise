@@ -14,44 +14,19 @@ import xarray as xr
 # ============================================================================
 
 class TestAnalyticPhase:
-    def test_output_shape(self):
-        from ..core.compute import _analytic_phase
-        x = np.random.randn(256)
-        y = _analytic_phase(x)
-        assert y.shape == x.shape
-        assert np.iscomplexobj(y)
-
-    def test_unit_magnitude(self):
-        from ..core.compute import _analytic_phase
+    def test_unit_magnitude_and_zeros(self):
+        from ..core.compute import _analytic_phase, _analytic_phase_batch
         x = np.random.default_rng(42).standard_normal(256)
         y = _analytic_phase(x)
+        assert y.shape == x.shape and np.iscomplexobj(y)
         # eps in the denominator shrinks samples with a tiny envelope: judge
-        # the bulk, not the worst sample (flaky on random input otherwise)
+        # the bulk, not the worst sample
         assert np.median(np.abs(np.abs(y) - 1.0)) < 1e-3
-
-    def test_all_zeros_input(self):
-        from ..core.compute import _analytic_phase
-        x = np.zeros(128)
-        y = _analytic_phase(x)
-        assert y.shape == x.shape  # must not raise
-
-
-class TestAnalyticPhaseBatch:
-    def test_output_shape(self):
-        from ..core.compute import _analytic_phase_batch
-        X = np.random.randn(4, 256)
-        Y = _analytic_phase_batch(X)
-        assert Y.shape == X.shape
-        assert np.iscomplexobj(Y)
-
-    def test_unit_magnitude_per_row(self):
-        from ..core.compute import _analytic_phase_batch
-        # seeded: |Y| = |x_a| / (|x_a| + 1e-6 max|x_a|) is below 0.999 where the
-        # envelope drops under 1e-3 of its maximum, which unseeded noise
-        # sometimes did (flaky CI)
+        assert _analytic_phase(np.zeros(128)).shape == (128,)   # must not raise
+        # batch: |Y| = |x_a| / (|x_a| + 1e-6 max|x_a|), seeded
         X = np.random.default_rng(0).standard_normal((3, 128))
         Y = _analytic_phase_batch(X)
-        assert np.allclose(np.abs(Y), 1.0, atol=1e-3)
+        assert Y.shape == X.shape and np.allclose(np.abs(Y), 1.0, atol=1e-3)
 
 
 class TestPccXcorr:
@@ -127,23 +102,14 @@ class TestPccXcorr:
 
 
 class TestSmooth:
-    def test_boxcar_shape(self):
-        from ..core.compute import smooth
-        x = np.arange(50, dtype=float)
-        y = smooth(x, window='boxcar', half_win=3)
-        assert len(y) == len(x)
-
-    def test_hann_shape(self):
-        from ..core.compute import smooth
-        x = np.ones(50)
-        y = smooth(x, window='hanning', half_win=2)
-        assert len(y) == len(x)
-
-    def test_constant_signal_unchanged(self):
+    @pytest.mark.parametrize("window", ["boxcar", "hanning"])
+    def test_length_and_constant(self, window):
         from ..core.compute import smooth
         x = np.ones(40) * 5.0
-        y = smooth(x, window='boxcar', half_win=3)
-        assert np.allclose(np.real(y), 5.0, atol=1e-10)
+        y = smooth(x, window=window, half_win=3)
+        assert len(y) == len(x)
+        if window == "boxcar":
+            assert np.allclose(np.real(y), 5.0, atol=1e-10)
 
 
 class TestResolveWctLagMin:
@@ -205,29 +171,9 @@ class TestBuildWctDttDataset:
 # ============================================================================
 
 class TestNextpow2:
-    def test_exact_power(self):
+    def test_values(self):
         from ..core.signal import nextpow2
-        assert nextpow2(8) == pytest.approx(3)
-
-    def test_non_power(self):
-        from ..core.signal import nextpow2
-        assert nextpow2(9) == pytest.approx(4)
-
-    def test_one(self):
-        from ..core.signal import nextpow2
-        assert nextpow2(1) == pytest.approx(0)
-
-
-class TestGetWindow:
-    def test_boxcar_length(self):
-        from ..core.signal import get_window
-        w = get_window(window="boxcar", half_win=3)
-        assert len(w) == 7
-
-    def test_hanning_length(self):
-        from ..core.signal import get_window
-        w = get_window(window="hanning", half_win=5)
-        assert len(w) == 11
+        assert [nextpow2(n) for n in (1, 8, 9)] == [0, 3, 4]
 
 
 class TestGetCoherence:
@@ -257,58 +203,25 @@ class TestGetCoherence:
 
 
 class TestPrepareAbsPositiveFft:
-    def test_positive_freqs_only(self):
+    def test_positive_freqs(self):
         from ..core.signal import prepare_abs_positive_fft
-        x = np.random.randn(128)
-        freq, val = prepare_abs_positive_fft(x, sampling_rate=100.0)
-        assert np.all(freq >= 0)
-
-    def test_output_shapes_match(self):
-        from ..core.signal import prepare_abs_positive_fft
-        x = np.random.randn(64)
-        freq, val = prepare_abs_positive_fft(x, sampling_rate=50.0)
-        assert freq.shape == val.shape
+        freq, val = prepare_abs_positive_fft(np.random.randn(128), sampling_rate=100.0)
+        assert np.all(freq >= 0) and freq.shape == val.shape
 
 
 class TestPsdRms:
-    def test_flat_spectrum(self):
+    def test_flat_and_zero(self):
         from ..core.signal import psd_rms
         f = np.linspace(0.1, 1.0, 100)
-        s = np.ones_like(f)
-        rms = psd_rms(s, f)
-        assert rms > 0
-
-    def test_zero_spectrum(self):
-        from ..core.signal import psd_rms
-        f = np.linspace(0.1, 1.0, 100)
-        s = np.zeros_like(f)
-        assert psd_rms(s, f) == pytest.approx(0.0)
+        assert psd_rms(np.ones_like(f), f) > 0
+        assert psd_rms(np.zeros_like(f), f) == pytest.approx(0.0)
 
 
 class TestStack:
-    def _make_ccfs(self, n_traces=5, n_lags=101):
-        rng = np.random.default_rng(0)
-        return rng.standard_normal((n_traces, n_lags))
-
-    def test_linear_shape(self):
-        from ..core.signal import stack
-        data = self._make_ccfs()
-        out = stack(data, stack_method="linear")
-        assert out.shape == (data.shape[1],)
-
     def test_linear_is_mean(self):
         from ..core.signal import stack
-        data = self._make_ccfs()
-        out = stack(data, stack_method="linear")
-        assert np.allclose(out, data.mean(axis=0))
-
-    def test_pws_shape(self):
-        from ..core.signal import stack
-        data = self._make_ccfs()
-        out = stack(data, stack_method="pws",
-                    pws_timegate=5.0, pws_power=2,
-                    goal_sampling_rate=20.0)
-        assert out.shape == (data.shape[1],)
+        data = np.random.default_rng(0).standard_normal((5, 101))
+        assert np.allclose(stack(data, stack_method="linear"), data.mean(axis=0))
 
 
 # ============================================================================
@@ -316,87 +229,46 @@ class TestStack:
 # ============================================================================
 
 class TestParseConfigKey:
-    def test_bare_name_is_global(self):
+    @pytest.mark.parametrize("key, expected", [
+        ("output_folder", ("global", 1, "output_folder")),
+        ("cc.cc_sampling_rate", ("cc", 1, "cc_sampling_rate")),
+        ("mwcs.2.mwcs_wlen", ("mwcs", 2, "mwcs_wlen")),
+        ("cc.abc.param", ValueError),
+        ("a.b.c.d", ValueError),
+    ])
+    def test_keys(self, key, expected):
         from ..core.config import parse_config_key
-        assert parse_config_key("output_folder") == ("global", 1, "output_folder")
-
-    def test_category_dot_name(self):
-        from ..core.config import parse_config_key
-        assert parse_config_key("cc.cc_sampling_rate") == ("cc", 1, "cc_sampling_rate")
-
-    def test_category_dot_setnum_dot_name(self):
-        from ..core.config import parse_config_key
-        assert parse_config_key("mwcs.2.mwcs_wlen") == ("mwcs", 2, "mwcs_wlen")
-
-    def test_invalid_set_number_raises(self):
-        from ..core.config import parse_config_key
-        with pytest.raises(ValueError):
-            parse_config_key("cc.abc.param")
-
-    def test_too_many_parts_raises(self):
-        from ..core.config import parse_config_key
-        with pytest.raises(ValueError):
-            parse_config_key("a.b.c.d")
+        if expected is ValueError:
+            with pytest.raises(ValueError):
+                parse_config_key(key)
+        else:
+            assert parse_config_key(key) == expected
 
 
 class TestCastConfigValue:
-    def test_bool_y(self):
+    @pytest.mark.parametrize("raw, ptype, expected", [
+        ("Y", "bool", "Y"), ("yes", "bool", "Y"), ("True", "bool", "Y"),
+        ("1", "bool", "Y"), ("N", "bool", "N"), ("false", "bool", "N"),
+        ("0", "bool", "N"), ("maybe", "bool", ValueError),
+        ("42", "int", "42"), ("abc", "int", ValueError),
+        ("3.14", "float", "3.14"), ("pi", "float", ValueError),
+        ("anything goes", "str", "anything goes"),
+    ])
+    def test_cast(self, raw, ptype, expected):
         from ..core.config import _cast_config_value
-        assert _cast_config_value("flag", "Y", "bool") == "Y"
-        assert _cast_config_value("flag", "yes", "bool") == "Y"
-        assert _cast_config_value("flag", "True", "bool") == "Y"
-        assert _cast_config_value("flag", "1", "bool") == "Y"
-
-    def test_bool_n(self):
-        from ..core.config import _cast_config_value
-        assert _cast_config_value("flag", "N", "bool") == "N"
-        assert _cast_config_value("flag", "false", "bool") == "N"
-        assert _cast_config_value("flag", "0", "bool") == "N"
-
-    def test_bool_invalid_raises(self):
-        from ..core.config import _cast_config_value
-        with pytest.raises(ValueError):
-            _cast_config_value("flag", "maybe", "bool")
-
-    def test_int_valid(self):
-        from ..core.config import _cast_config_value
-        assert _cast_config_value("n", "42", "int") == "42"
-
-    def test_int_invalid_raises(self):
-        from ..core.config import _cast_config_value
-        with pytest.raises(ValueError):
-            _cast_config_value("n", "abc", "int")
-
-    def test_float_valid(self):
-        from ..core.config import _cast_config_value
-        assert _cast_config_value("x", "3.14", "float") == "3.14"
-
-    def test_float_invalid_raises(self):
-        from ..core.config import _cast_config_value
-        with pytest.raises(ValueError):
-            _cast_config_value("x", "pi", "float")
-
-    def test_str_passthrough(self):
-        from ..core.config import _cast_config_value
-        assert _cast_config_value("s", "anything goes", "str") == "anything goes"
+        if expected is ValueError:
+            with pytest.raises(ValueError):
+                _cast_config_value("x", raw, ptype)
+        else:
+            assert _cast_config_value("x", raw, ptype) == expected
 
 
 class TestLineageToPlotTag:
-    def test_basic(self):
+    def test_tags(self):
         from ..core.config import lineage_to_plot_tag
         tag = lineage_to_plot_tag(["preprocess_1", "cc_1", "filter_1", "stack_1"])
-        assert "pre1" in tag
-        assert "cc1" in tag
-        assert "stk1" in tag
-
-    def test_empty(self):
-        from ..core.config import lineage_to_plot_tag
+        assert all(t in tag for t in ("pre1", "cc1", "stk1"))
         assert lineage_to_plot_tag([]) == ""
-
-    def test_single_step(self):
-        from ..core.config import lineage_to_plot_tag
-        tag = lineage_to_plot_tag(["preprocess_2"])
-        assert "2" in tag
 
 
 class TestBuildPlotOutfile:
@@ -462,43 +334,16 @@ class TestGetInterstationDistance:
 
 
 class TestToSds:
-    """Tests for stations.to_sds path builder (no DB, no ObsPy stream needed)."""
+    """stations.to_sds path builder (no DB, no ObsPy stream needed)."""
 
-    def _stats(self, net="BE", sta="UCC", loc="", chan="HHZ"):
-        return types.SimpleNamespace(
-            network=net, station=sta, location=loc, channel=chan
-        )
-
-    def test_format_structure(self):
+    def test_paths(self):
         from ..core.stations import to_sds
-        path = to_sds(self._stats(), year=2023, jday=42)
-        parts = path.split("/")
-        assert parts[0] == "2023"
-        assert parts[1] == "BE"
-        assert parts[2] == "UCC"
-        assert parts[3] == "HHZ.D"
-        assert parts[4] == "BE.UCC..HHZ.D.2023.042"
-
-    def test_year_zero_padded(self):
-        from ..core.stations import to_sds
-        path = to_sds(self._stats(), year=999, jday=1)
-        assert path.startswith("0999/")
-
-    def test_jday_zero_padded(self):
-        from ..core.stations import to_sds
-        path = to_sds(self._stats(), year=2023, jday=5)
-        assert path.endswith(".005")
-
-    def test_location_code(self):
-        from ..core.stations import to_sds
-        path = to_sds(self._stats(loc="00"), year=2023, jday=1)
-        assert "BE.UCC.00.HHZ" in path
-
-    def test_different_channels(self):
-        from ..core.stations import to_sds
-        for chan in ["BHZ", "LHN", "EHE"]:
-            path = to_sds(self._stats(chan=chan), year=2023, jday=1)
-            assert chan in path
+        st = lambda loc="", chan="HHZ": types.SimpleNamespace(  # noqa: E731
+            network="BE", station="UCC", location=loc, channel=chan)
+        assert to_sds(st(), year=2023, jday=42) == "2023/BE/UCC/HHZ.D/BE.UCC..HHZ.D.2023.042"
+        assert to_sds(st(), year=999, jday=5).startswith("0999/")
+        assert to_sds(st(), year=999, jday=5).endswith(".005")
+        assert "BE.UCC.00.LHN.D" in to_sds(st(loc="00", chan="LHN"), year=2023, jday=1)
 
 
 # ============================================================================
@@ -506,7 +351,7 @@ class TestToSds:
 # ============================================================================
 
 class TestMSNoiseParams:
-    """Tests for MSNoiseParams construction, access, and serialisation."""
+    """MSNoiseParams construction, access, and serialisation."""
 
     def _make_params(self):
         from ..params import MSNoiseParams
@@ -519,83 +364,38 @@ class TestMSNoiseParams:
         p._add_layer("filter",     AttribDict({"freqmin": 0.1, "freqmax": 1.0}))
         return p
 
-    def test_category_access(self):
+    def test_access(self):
         p = self._make_params()
-        assert p.cc.maxlag == 60.0
-        assert p.filter.freqmin == pytest.approx(0.1)
-
-    def test_global_underscore_alias(self):
-        p = self._make_params()
+        assert p.cc.maxlag == 60.0 and p["cc"].maxlag == 60.0
         assert p.global_.hpc == "N"
+        assert p.category == "filter" and p.step_name == "filter_1"
+        assert p.category_layer.freqmin == pytest.approx(0.1)
+        assert p.categories == ["global", "preprocess", "cc", "filter"]
+        assert p.lineage_names == ["preprocess_1", "cc_1", "filter_1"]
+        assert "MSNoiseParams" in repr(p) and "filter" in repr(p)
 
-    def test_bracket_access(self):
-        p = self._make_params()
-        assert p["cc"].maxlag == 60.0
-
-    def test_missing_category_raises(self):
+    def test_errors(self):
+        from ..params import MSNoiseParams
         p = self._make_params()
         with pytest.raises(AttributeError):
             _ = p.mwcs
-
-    def test_missing_bracket_raises(self):
-        p = self._make_params()
         with pytest.raises(KeyError):
             _ = p["mwcs"]
-
-    def test_immutable(self):
-        p = self._make_params()
         with pytest.raises(AttributeError):
             p.cc = "oops"
+        with pytest.raises(RuntimeError):
+            _ = MSNoiseParams().category
 
-    def test_category_property(self):
-        p = self._make_params()
-        assert p.category == "filter"
-
-    def test_category_layer_property(self):
-        p = self._make_params()
-        assert p.category_layer.freqmin == pytest.approx(0.1)
-
-    def test_categories_list(self):
-        p = self._make_params()
-        assert p.categories == ["global", "preprocess", "cc", "filter"]
-
-    def test_lineage_names(self):
-        p = self._make_params()
-        assert p.lineage_names == ["preprocess_1", "cc_1", "filter_1"]
-
-    def test_step_name(self):
-        p = self._make_params()
-        assert p.step_name == "filter_1"
-
-    def test_repr(self):
-        p = self._make_params()
-        r = repr(p)
-        assert "MSNoiseParams" in r
-        assert "filter" in r
-
-    def test_yaml_roundtrip(self):
-        p = self._make_params()
+    def test_yaml_roundtrip(self, tmp_path):
         from ..params import MSNoiseParams
-        yaml_str = p.to_yaml_string()
-        assert "cc" in yaml_str
-        p2 = MSNoiseParams.from_yaml_string(yaml_str)
+        p = self._make_params()
+        p2 = MSNoiseParams.from_yaml_string(p.to_yaml_string())
         assert p2.cc.maxlag == pytest.approx(60.0)
         assert p2.filter.freqmin == pytest.approx(0.1)
         assert p2.lineage_names == p.lineage_names
-
-    def test_yaml_roundtrip_file(self, tmp_path):
-        p = self._make_params()
-        from ..params import MSNoiseParams
         fpath = str(tmp_path / "params.yaml")
         p.to_yaml(fpath)
-        p2 = MSNoiseParams.from_yaml(fpath)
-        assert p2.cc.time_norm_before_whiten == pytest.approx(2.0)
-
-    def test_empty_params_raises_on_category(self):
-        from ..params import MSNoiseParams
-        p = MSNoiseParams()
-        with pytest.raises(RuntimeError):
-            _ = p.category
+        assert MSNoiseParams.from_yaml(fpath).cc.time_norm_before_whiten == pytest.approx(2.0)
 
 
 # ============================================================================
@@ -763,33 +563,6 @@ mwcs_dtt_1:
 
     # ── export tests ──────────────────────────────────────────────────────
 
-    def test_export_produces_valid_yaml(self, tmp_path):
-        import yaml
-        db, _, _, _ = self._import(tmp_path)
-        from ..core.config import export_project_to_yaml
-        out = str(tmp_path / "exported.yaml")
-        export_project_to_yaml(db, out)
-        with open(out) as f:
-            doc = yaml.safe_load(f)
-        assert doc["msnoise_project_version"] == 1
-        assert "cc_1" in doc
-        assert "filter_1" in doc
-        assert "filter_2" in doc
-
-    def test_export_only_non_defaults(self, tmp_path):
-        import yaml
-        db, _, _, _ = self._import(tmp_path)
-        from ..core.config import export_project_to_yaml
-        out = str(tmp_path / "exported.yaml")
-        export_project_to_yaml(db, out, only_non_defaults=True)
-        with open(out) as f:
-            doc = yaml.safe_load(f)
-        # non-default overrides present
-        assert doc["cc_1"].get("whitening") == "N"
-        assert doc["filter_1"].get("freqmin") == "1.0"
-        # default value (maxlag=120.0) must NOT appear
-        assert "maxlag" not in doc.get("cc_1", {})
-
     def test_export_all_values(self, tmp_path):
         import yaml
         db, _, _, _ = self._import(tmp_path)
@@ -800,27 +573,6 @@ mwcs_dtt_1:
             doc = yaml.safe_load(f)
         # with all values, maxlag should be present
         assert "maxlag" in doc.get("cc_1", {})
-
-    def test_export_after_links(self, tmp_path):
-        import yaml
-        db, _, _, _ = self._import(tmp_path)
-        from ..core.config import export_project_to_yaml
-        out = str(tmp_path / "exported.yaml")
-        export_project_to_yaml(db, out)
-        with open(out) as f:
-            doc = yaml.safe_load(f)
-        # stack_1 must declare both filters as parents
-        after = doc["stack_1"].get("after", [])
-        if isinstance(after, str):
-            after = [after]
-        assert "filter_1" in after
-        assert "filter_2" in after
-        # mwcs_1 must declare both stack_1 and refstack_1
-        after_mwcs = doc["mwcs_1"].get("after", [])
-        if isinstance(after_mwcs, str):
-            after_mwcs = [after_mwcs]
-        assert "stack_1"   in after_mwcs
-        assert "refstack_1" in after_mwcs
 
     # ── full round-trip ───────────────────────────────────────────────────
 

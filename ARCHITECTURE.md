@@ -638,12 +638,11 @@ python -m pytest msnoise/test/test_smoke.py    # lifecycle smoke tests (ordered;
 python -m pytest msnoise/test/tests.py msnoise/test/test_core_units.py msnoise/test/test_fdsn.py
                                                # integration (needs test data, MSNOISE_DATA_DIR)
 msnoise utils test --fast                      # same smoke suite from a project folder
-MSNOISE_TEST_NOTEBOOKS=1 pytest tests/test_notebooks.py   # executes the benchmark notebooks
 ```
 
 Doc tests: `tests/test_docs.py` (every `msnoise …` command shown in docs exists,
 `--help` links point to pages), `tests/test_flowchart.py` (flow charts).
-Docs: `cd doc && sphinx-build -b html -D nbsphinx_execute=never . .build/html` (fast).
+Docs: `cd doc && sphinx-build -b html -D nbsphinx_execute=never . .build/html` (fast); without `-D nbsphinx_execute=never` the build runs the notebooks.
 
 CI: full tests on Linux/macOS/Windows × Python 3.13/3.14; docs built and published to
 gh-pages (`/master/`, `/pr-<n>/`, `/<tag>/`, `/latest/`; domain from the `DOCS_DOMAIN`
