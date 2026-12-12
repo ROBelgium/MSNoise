@@ -140,14 +140,11 @@ stacks of stack_N with the reference of refstack_M". The dv/v steps then
 work on that pair, and their results are stored under
 ``…/filter_1/stack_1/refstack_1/mwcs_1/…``.
 
-Lineages and link scopes
-------------------------
+Link scopes
+-----------
 
-A *lineage* is one path through the graph, e.g.
-``preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1``. Results
-are stored per lineage, so branches never overwrite each other.
-
-By default every link is used by every lineage that reaches it, so the number
+Results are stored per lineage, one path through the graph
+(:ref:`concepts_lineages`). By default every link is used by every lineage that reaches it, so the number
 of results is the product of the branches: 2 stacks × 2 ``mwcs_dtt`` sets
 give 4 dv/v. When only some combinations make sense, give the link a
 *scope*: it is then used only by lineages that go through one of the scope
@@ -260,26 +257,14 @@ Job life cycle
     msnoise reset cc_1 --all  ->  all cc_1 jobs to T, also D
     msnoise reset cc -a -d    ->  cc_1 and every step after it
 
-Run the whole workflow
-~~~~~~~~~~~~~~~~~~~~~~
+Running
+-------
 
-After creating the jobs, run every step in order with one command:
-
-.. code-block:: sh
-
-    msnoise utils run-workflow              # sequential, 1 worker
-    msnoise utils run-workflow -t 8         # 8 parallel workers per step
-    msnoise utils run-workflow --dry-run    # show the plan, run nothing
-    msnoise utils run-workflow --export-script run.sh   # write a shell script
-
-See :ref:`run_workflow` in the how-to recipes for all options.
-
-HPC mode
---------
-
-When :confval:`global.hpc` is ``Y``, the workers do not create the jobs of
-the next step. You run ``msnoise new-jobs --after X`` between steps instead.
-``msnoise utils run-workflow --hpc`` does this for you.
+``msnoise utils run-workflow`` runs every step in order (``-t N`` workers,
+``--dry-run``, ``--export-script``); with :confval:`global.hpc` = ``Y`` the
+workers do not create the next jobs and ``run-workflow --hpc`` inserts
+``msnoise new-jobs --after X`` between steps. All options:
+:ref:`run_workflow`.
 
 
 .. _concepts_output_paths:
@@ -405,22 +390,6 @@ weight: keep the band where the correlations have signal. Cross-correlations
 are often whitened already at the CC step (``whitening``); whitening the
 stacks again keeps them flat after stacking and is needed for
 autocorrelations, which are never whitened at the CC step.
-
-*Low signal-to-noise.* Where the coda is below the noise, an MWCS window
-holds a random delay of zero mean. If such windows pass
-:confval:`mwcs_dtt.dtt_mincoh`, they pull the dt/t fit towards 0, most with
-long lag windows, whose late windows have the largest weight. Before 2.0 the
-coherence of pure noise was about 0.8 (smoothed over about one independent
-frequency): dv/v was underestimated at low SNR (synthetic coda, true dv/v
-0.3 %, 15–95 s lag window: 68 % recovered at SNR 1, 37 % at SNR 0.5; on real
-one-day stacks, about 65 %). The defaults now measure the
-coherence over 7 independent frequencies (:confval:`mwcs.mwcs_coh_smoothing`;
-noise ≈ 0.4), the delay without unwrapping (:confval:`mwcs.mwcs_delay`) and
-fit robustly (:confval:`mwcs_dtt.dtt_fit`): 94 % at SNR 1, 82 % at SNR 0.5
-in the same test (:ref:`step_mwcs`). The gain is there when the lag window
-reaches the noise level; with a lag window in good coda (the default 30 s)
-the old and new settings give the same result. Stretching stays unbiased at
-these SNRs. At very low SNR, stack longer.
 
 .. footbibliography::
 

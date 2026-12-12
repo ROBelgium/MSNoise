@@ -31,37 +31,8 @@ The PSD results are read with
 The shortest complete run
 -------------------------
 
-A quick first look at the data (see :doc:`getting_started` for the explained
-version):
-
-.. code-block:: sh
-
-    msnoise db init --tech 1 -y
-    msnoise datasource set local --uri /path/to/archive --structure SDS
-    msnoise utils import-stationxml /path/to/stationxml/*.xml
-
-    msnoise config set global.startdate 2019-01-01
-    msnoise config set global.enddate 2019-02-01
-    msnoise config set cc.overlap 0.5
-    msnoise config set stack.mov_stack "(('1D','1D'),('5D','1D'),('10D','1D'))"
-    msnoise config set filter.freqmin 0.1
-    msnoise config set filter.freqmax 1.0
-
-    msnoise scan-archive --init
-    msnoise new-jobs --init
-
-    # Option A: run all steps automatically (recommended)
-    msnoise utils run-workflow
-
-    # Option B: step by step (this order)
-    msnoise cc preprocess
-    msnoise cc compute-cc
-    msnoise cc stack
-    msnoise cc refstack
-    msnoise cc dtt compute-mwcs
-    msnoise cc dtt compute-mwcs-dtt
-    msnoise cc dtt dvv compute-mwcs-dtt-dvv
-    msnoise cc dtt dvv plot mwcs-dvv
+:doc:`getting_started` gives the commands, from ``db init`` to the dv/v
+plot; :ref:`run_workflow` runs all the steps.
 
 
 .. _run_workflow:
@@ -472,49 +443,22 @@ Paste its output when you report an issue.
 One-bit or RAMN normalisation
 -----------------------------
 
-MSNoise normalises in time at two stages: ``cc.time_norm_before_whiten``
-on the pre-processed broadband trace, once for all the filters (default:
-clip at 3σ), and ``cc.time_norm_after_whiten`` per filter, after the
-whitening or the band-pass (default: RAMN, ``-2``). Both take ``-1``
-(one-bit), ``-2`` (RAMN), ``k > 0`` (clip at k σ) or 0. If the microseism
-dominates the record and the filter is above it (e.g. 1–5 Hz), one-bit on
-the broadband trace keeps the sign of the microseism, not of the signal of
-the band. Keep the clip before and put one-bit after, if one-bit is
-wanted:
+Time normalisation runs at two stages: ``cc.time_norm_before_whiten``
+(broadband, default clip at 3σ) and ``cc.time_norm_after_whiten`` (per
+filter, default RAMN). For one-bit, keep the clip before and put one-bit
+after:
 
 .. code-block:: sh
 
     msnoise config set cc.time_norm_before_whiten 3
     msnoise config set cc.time_norm_after_whiten -1
 
-On synthetics (1–5 Hz signal, microseism 3, 10 and 30 times stronger), the
-stacked SNR with one-bit on the broadband trace was 2, 7 and 24 times
-lower; with one-bit after the whitening it was as good as with one-bit
-after a band-pass. RAMN lost 1.1–1.2 times, clipping at 3σ (the default)
-nothing. On the Axial Seamount OBS records (1–2 Hz), MWCS measured 749
-of 750 days with one-bit after the whitening, 396 with one-bit on the
-broadband trace. For RAMN, ``ramn_window`` then follows the band
-(:ref:`recipe_band`); ``ramn_eqfilt`` applies to the broadband stage only.
-One-bit on the broadband trace also *rings*: it copies the microseism
-into the band above it as harmonics (3f₀, 5f₀, …), at the microseism's
-lags. For station pairs far apart this is small; for autocorrelations,
-same-station cross-components and close stations it dominates the first
-seconds of the CCF, and these CCFs look *more* stable from day to day
-while their dv/v is that of the microseism. One-bit after the band-pass
-removes it (autocorrelations are not whitened: their "after" stage
-follows the band-pass). The same holds for one-bit after a band-pass that
-still holds the microseism (e.g. 0.1–2 Hz) when the filter is above it.
-
-The clip before the whitening still matters with one-bit after it: the
-whitening is a long filter in time, and spreads a spike or an earthquake
-over its window, where the later one-bit no longer sees it as an outlier.
-
-``msnoise config check`` flags these cases (``cc.normalisation_band``,
-``cc.normalisation_single``, ``cc.time_norm_low``, ``cc.time_norm_twice``,
-``cc.pcc_band``). The
-effect, in time and frequency, on synthetics and on Ridgecrest records:
-:doc:`notebooks/nb_tutorial_preprocessing`; the ringing, its theory and its
-effect on dv/v: :doc:`notebooks/nb_tutorial_onebit`.
+One-bit on the broadband trace keeps the sign of the microseism and rings
+into the band above it. Why, with synthetics and real data:
+:mod:`~msnoise.s03_compute_no_rotation`,
+:doc:`notebooks/nb_tutorial_preprocessing` and
+:doc:`notebooks/nb_tutorial_onebit`. ``msnoise config check`` flags these
+cases.
 
 .. _recipe_band:
 
