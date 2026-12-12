@@ -874,23 +874,9 @@ def xr_get_ccf_all(root, lineage, step_name, station1, station2,
 
 def save_daily_ccf(root, lineage, step_name, station1, station2,
                    components, date, corr, taxis):
-    """Save a daily-stacked CCF to NetCDF using :func:`xr_save_ccf_daily`.
-
-    Replaces the legacy :func:`add_corr` / ``_export_mseed`` / ``_export_sac``
-    pipeline.  Output lives at::
-
-        <root>/<lineage>/<step_name>/_output/daily/<components>/<sta1>_<sta2>/<date>.nc
-
-    :param root: Output folder (``params.global_.output_folder``).
-    :param lineage: List of step-name strings for the lineage path.
-    :param step_name: Current step name (e.g. ``"cc_1"``).
-    :param station1: First station SEED id ``NET.STA.LOC``.
-    :param station2: Second station SEED id ``NET.STA.LOC``.
-    :param components: Component pair string e.g. ``"ZZ"``.
-    :param date: Calendar date (``datetime.date`` or ISO string).
-    :param corr: 1-D numpy array, the stacked CCF.
-    :param taxis: 1-D lag-time axis array.
-    """
+    """Save a daily-stacked CCF *corr* (lag axis *taxis*) of one pair and
+    day at ``<root>/<lineage>/<step_name>/_output/daily/<components>/<sta1>_<sta2>/<date>.nc``
+    (:func:`xr_save_ccf_daily`)."""
     xr_save_ccf_daily(root, lineage, step_name, station1, station2,
                       components, date, taxis, corr)
 
