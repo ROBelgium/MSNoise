@@ -417,3 +417,15 @@ def test_mixed_coordinates(project):
     st.coordinates = "UTM"
     project.commit()
     assert "data.coordinates" in _codes(project, "warning")
+
+
+def test_dvv_memory_warning(project):
+    from msnoise.core import volume as vol
+    from msnoise.core.checks import _disk_issues
+    from msnoise.core.config import get_params
+    small = vol.estimate(project, n_stations=10, days=365)["memory"]
+    est = vol.estimate(project, n_stations=1000, days=3650)
+    assert est["memory"] > 1000 * small          # pairs x times
+    st = vol.project_status(project, get_params(project).global_.output_folder)
+    st["estimate"] = est
+    assert "global.memory" in {i.code for i in _disk_issues(project, None, st=st)}

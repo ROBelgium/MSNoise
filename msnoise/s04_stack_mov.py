@@ -84,6 +84,9 @@ every step. By default a stack needs one CCF only: a ``30D`` stack after a
 long gap may rest on a single day, with the noise of one day.
 :confval:`stack.mov_min_coverage` sets the fraction of the windows (or days)
 a stack needs to be kept, e.g. 0.5.
+Stacks are labelled on days with CCFs only: a window that ends on a day
+without data (inside a gap) gives no stack, even if earlier days of the
+window have CCFs. The first stack after a gap ends on its first day of data.
 
 **Wiener filter** (:confval:`stack.wienerfilt`, :footcite:t:`Hadziioannou2011`;
 related: the SVD-based filter of :footcite:t:`Moreau2017`, not implemented). Before stacking, the image of the CCFs
