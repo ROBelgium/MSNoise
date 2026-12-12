@@ -61,7 +61,7 @@ msnoise/
     config.py            # get_config, update_config, create_config_set, get_params,
                          # get_merged_params_for_lineage, build_plot_outfile, lineage_to_plot_tag
     param_docs.py        # parameter metadata (unit, level, depends) from the config CSVs
-    checks.py            # check_project(): cross-parameter rules (Issue objects), catalog()
+    checks.py            # check_project(): cross-parameter rules (Issue objects)
                          #   ← msnoise config check, run_workflow, web interface
     actions.py           # shared actions behind CLI/web (reset --clear: step_output_dirs, …)
     stations.py          # stations, data sources, data availability, StationXML import, to_sds
@@ -747,6 +747,6 @@ The documentation lives in the Python files; `doc/*.rst` are stubs (`.. automodu
 - Guides = `msnoise/guide/*.py` (docstring only); physics background = `msnoise.guide.physics`; glossary = `msnoise.guide.glossary`.
 - Parameters: config CSVs → `confval` objects; `.. msnoise-params:: <category>` lists them; `|cat.name|` substitutions link to them.
 - Flow charts: `# flow:` comments in the workers (`# flow: text`, `# flow: ? text` above if/for/while, `# flow: > module.function`), drawn by `.. msnoise-flow:: module.function` (`doc/_ext/msnoise_flowchart.py`). Keep them true when changing a worker: a misplaced comment fails `tests/test_flowchart.py`.
-- Checks catalogue: `.. msnoise-checks::` from `core/checks.py` (`catalog()`), stable issue codes.
+- Checks catalogue: `.. msnoise-checks::` reads `core/checks.py` (`doc/_ext/msnoise_checks_catalog.py`), stable issue codes.
 - CLI reference: generated per command group from the click help; worker commands link to their page.
 - Benchmarks: `doc/notebooks/nb_unit_*.pct.py` use `msnoise.demo` and the same kernels as the steps (known input → known output). MRP notebooks are not executed in CI (large downloads).
