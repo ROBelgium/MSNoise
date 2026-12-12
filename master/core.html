@@ -615,26 +615,9 @@ reproducibility checks.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.params.MSNoiseParams.from_yaml_string">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_yaml_string</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><span class="pre">MSNoiseParams</span></a></span></span><a class="headerlink" href="#msnoise.params.MSNoiseParams.from_yaml_string" title="Link to this definition"></a></dt>
-<dd><p>Reconstruct a <a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a> from a YAML string.</p>
-<p>Equivalent to <a class="reference internal" href="#msnoise.params.MSNoiseParams.from_yaml" title="msnoise.params.MSNoiseParams.from_yaml"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_yaml()</span></code></a> but reads from a string rather than
-a file.  Useful for loading params embedded in NetCDF <code class="docutils literal notranslate"><span class="pre">attrs</span></code>, e.g.
-the <code class="docutils literal notranslate"><span class="pre">msnoise_params</span></code> attribute written by
+<dd><p>As <a class="reference internal" href="#msnoise.params.MSNoiseParams.from_yaml" title="msnoise.params.MSNoiseParams.from_yaml"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_yaml()</span></code></a>, from a string: e.g. the <code class="docutils literal notranslate"><span class="pre">msnoise_params</span></code>
+attribute of a dv/v file written by
 <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.export_dvv" title="msnoise.results.MSNoiseResult.export_dvv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_dvv()</span></code></a>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>s</strong> – YAML string as produced by <a class="reference internal" href="#msnoise.params.MSNoiseParams.to_yaml_string" title="msnoise.params.MSNoiseParams.to_yaml_string"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_yaml_string()</span></code></a>.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Populated <a class="reference internal" href="#msnoise.params.MSNoiseParams" title="msnoise.params.MSNoiseParams"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseParams</span></code></a>.</p>
-</dd>
-</dl>
-<p>Example:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
-<span class="n">ds</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="s2">"dvv_CC_ZZ__....nc"</span><span class="p">)</span>
-<span class="n">params</span> <span class="o">=</span> <span class="n">MSNoiseParams</span><span class="o">.</span><span class="n">from_yaml_string</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"msnoise_params"</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">params</span><span class="o">.</span><span class="n">mwcs</span><span class="o">.</span><span class="n">mwcs_wlen</span><span class="p">)</span>
-</pre></div>
-</div>
 </dd></dl>
 
 </dd></dl>
@@ -1617,27 +1600,9 @@ round-trip.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.save_daily_ccf">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">save_daily_ccf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">corr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.save_daily_ccf" title="Link to this definition"></a></dt>
-<dd><p>Save a daily-stacked CCF to NetCDF using <a class="reference internal" href="#msnoise.core.io.xr_save_ccf_daily" title="msnoise.core.io.xr_save_ccf_daily"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_ccf_daily()</span></code></a>.</p>
-<p>Replaces the legacy <code class="xref py py-func docutils literal notranslate"><span class="pre">add_corr()</span></code> / <code class="docutils literal notranslate"><span class="pre">_export_mseed</span></code> / <code class="docutils literal notranslate"><span class="pre">_export_sac</span></code>
-pipeline.  Output lives at:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">root</span><span class="o">&gt;/&lt;</span><span class="n">lineage</span><span class="o">&gt;/&lt;</span><span class="n">step_name</span><span class="o">&gt;/</span><span class="n">_output</span><span class="o">/</span><span class="n">daily</span><span class="o">/&lt;</span><span class="n">components</span><span class="o">&gt;/&lt;</span><span class="n">sta1</span><span class="o">&gt;</span><span class="n">_</span><span class="o">&lt;</span><span class="n">sta2</span><span class="o">&gt;/&lt;</span><span class="n">date</span><span class="o">&gt;.</span><span class="n">nc</span>
-</pre></div>
-</div>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>root</strong> – Output folder (<code class="docutils literal notranslate"><span class="pre">params.global_.output_folder</span></code>).</p></li>
-<li><p><strong>lineage</strong> – List of step-name strings for the lineage path.</p></li>
-<li><p><strong>step_name</strong> – Current step name (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;cc_1&quot;</span></code>).</p></li>
-<li><p><strong>station1</strong> – First station SEED id <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code>.</p></li>
-<li><p><strong>station2</strong> – Second station SEED id <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code>.</p></li>
-<li><p><strong>components</strong> – Component pair string e.g. <code class="docutils literal notranslate"><span class="pre">&quot;ZZ&quot;</span></code>.</p></li>
-<li><p><strong>date</strong> – Calendar date (<code class="docutils literal notranslate"><span class="pre">datetime.date</span></code> or ISO string).</p></li>
-<li><p><strong>corr</strong> – 1-D numpy array, the stacked CCF.</p></li>
-<li><p><strong>taxis</strong> – 1-D lag-time axis array.</p></li>
-</ul>
-</dd>
-</dl>
+<dd><p>Save a daily-stacked CCF <em>corr</em> (lag axis <em>taxis</em>) of one pair and
+day at <code class="docutils literal notranslate"><span class="pre">&lt;root&gt;/&lt;lineage&gt;/&lt;step_name&gt;/_output/daily/&lt;components&gt;/&lt;sta1&gt;_&lt;sta2&gt;/&lt;date&gt;.nc</span></code>
+(<a class="reference internal" href="#msnoise.core.io.xr_save_ccf_daily" title="msnoise.core.io.xr_save_ccf_daily"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_ccf_daily()</span></code></a>).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -4288,7 +4253,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 10:35.
+      <span class="lastupdated">Last updated on 2026-12-12 11:09.
       </span></p>
   </div>
 
