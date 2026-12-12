@@ -203,10 +203,10 @@ with ``MSNoiseResult`` and plot them yourself.
 Contributors
 ------------
 
-.. TODO Thomas: confirm the 2.0 contributor list (copied from
-   CONTRIBUTORS.txt) and add the signature.
+.. TODO Thomas: signature.
 
-Xavier Béguin, Laure Brenot, Corentin Caudron, Clare Donaldson, Raphaël De
-Plaen, Robert Green, Damiam Kula, Thomas Lecocq, Aurélien Mordret, Lukas E.
-Preiswerk, Carmelo Sammarco, Arnaud Watlet, Alec Yates, Julien Govoorts,
-Hong-Mao Huang.
+Code contributors since 1.6: Thomas Lecocq, Alec Yates, Laure Brenot,
+Hong-Mao Huang, Dylan Pulver, Jannik Kuehn, Omry Volk.
+
+Thanks to Laure Brenot, Corentin Caudron and Raphaël De Plaen, and to
+everyone who tested the development versions and reported problems.
