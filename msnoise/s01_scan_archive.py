@@ -85,12 +85,7 @@ import re
 import sys
 import traceback
 
-# Use the built-in version of scandir/walk if possible,
-# otherwise use the scandir module version
-try:
-    from os import scandir, walk
-except ImportError:
-    from scandir import scandir, walk
+from os import scandir, walk
 
 import obspy
 

@@ -25,8 +25,9 @@ dedicated conda environment. All dependencies are on conda-forge.
 Create the environment
 ----------------------
 
-Save the following as ``environment.yml``. It is the file used by the
-MSNoise tests on GitHub:
+Save the following as ``environment.yml`` (the dependencies of
+``pyproject.toml``; the tests on GitHub use ``.github/environment.yml``, the
+same plus the test tools):
 
 .. code-block:: yaml
 
@@ -36,19 +37,24 @@ MSNoise tests on GitHub:
     dependencies:
       - numpy
       - scipy
+      - rich
       - obspy>=1.4.1
       - sqlalchemy
       - sqlalchemy-utils
-      - flask
+      - flask>=3.1
+      - jinja2
       - click
-      - pandas
+      - pandas>=2.0
+      - matplotlib
       - folium
       - pymysql
       - xarray
       - netCDF4
       - pooch
+      - pyyaml
+      - zstandard
+      - platformdirs
       - pip
-      - pip:
 
 Then create and activate it:
 

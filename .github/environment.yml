@@ -7,9 +7,7 @@ dependencies:
   - rich
   - obspy>=1.4.1
   - sqlalchemy
-  - flask
-  - scandir
-  - logbook
+  - flask>=3.1
   - click
   - pandas
   - folium
@@ -24,6 +22,10 @@ dependencies:
   - coverage
   - pyyaml
   - netCDF4
+  - matplotlib
+  - jinja2
+  - zstandard
+  - platformdirs
   - pip:
       - click-command-tree
 
