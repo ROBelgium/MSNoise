@@ -219,6 +219,7 @@ def test_aggregate_fixed_reference_untouched(monkeypatch):
     ds, dp = io.aggregate_dvv_pairs(
         "/x", ["a"], "a", "stretching", ("1D", "1D"), "ZZ", "CC",
         [("A.B.00", "C.D.00")], _params(ref_begin="2020-01-01", ref_end="2020-02-01"))
+    assert ds.attrs["time_label"] == dp.attrs["time_label"] == "window_end"
     assert ds.attrs["dvv_reference"].startswith("fixed")
     np.testing.assert_allclose(ds["mean"].values, 0.2)
     assert np.isnan(ds["std"].values).all()        # one pair: no std

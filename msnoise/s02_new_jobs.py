@@ -73,6 +73,31 @@ _WorkflowStep = _schema.WorkflowStep
 _WorkflowLink = _schema.WorkflowLink
 
 
+
+_SPILL = datetime.timedelta(seconds=60)
+
+
+def _file_days(starttime, endtime):
+    """First and last day a data file holds data for.
+
+    A record that spills less than a minute over midnight (the first record
+    of a day file starting just before it, the last ending just after) does
+    not make a job for the neighbour day: that day would be computed again
+    each time the next file arrives.
+    """
+    start, end = starttime, endtime
+    if end - start > 2 * _SPILL:
+        nxt = datetime.datetime.combine(start.date(), datetime.time()) + datetime.timedelta(days=1)
+        if nxt - start < _SPILL:
+            start = nxt
+        mid = datetime.datetime.combine(end.date(), datetime.time())
+        if end - mid < _SPILL:
+            end = mid
+    # a file ending exactly at 00:00:00 holds no sample of that day
+    if end > start and end.time() == datetime.time():
+        end = end - datetime.timedelta(microseconds=1)
+    return start.date(), end.date()
+
 def _naive(t):
     """lastmod as a naive UTC datetime (SQLite returns naive, others aware)."""
     if t is None:
@@ -1588,12 +1613,7 @@ def main(init=False, nocc=False, after=False):
         if tmp not in stations_to_analyse:
             continue
 
-        _end = nf.endtime
-        # a file ending exactly at 00:00:00 holds no sample of that day
-        if (_end is not None and nf.starttime is not None and _end > nf.starttime
-                and (_end.hour, _end.minute, _end.second, _end.microsecond) == (0, 0, 0, 0)):
-            _end = _end - datetime.timedelta(microseconds=1)
-        start, end = nf.starttime.date(), _end.date()
+        start, end = _file_days(nf.starttime, nf.endtime)
         # flow: One job per station and day it covers, for each preprocess and psd step
         for date in pd.date_range(start, end, freq="D"):
             if filter_within_daterange(date.date(), start_date, end_date):

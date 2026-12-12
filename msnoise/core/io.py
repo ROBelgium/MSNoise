@@ -1813,6 +1813,9 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             "mov_stack":       "%s_%s" % (mov_stack[0], mov_stack[1]),
             "dvv_unit":        "percent" if out_percent else "fraction",
             "dvv_reference":   recon_desc,
+            # a time is the END of its moving-stack window
+            # (guide: concepts_time_labels; 1.x: the first day of it)
+            "time_label":      "window_end",
             "created":         str(np.datetime64("now")),
         }
     )
@@ -1840,6 +1843,9 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             "mov_stack":       "%s_%s" % (mov_stack[0], mov_stack[1]),
             "dvv_unit":        "percent" if out_percent else "fraction",
             "dvv_reference":   recon_desc,
+            # a time is the END of its moving-stack window
+            # (guide: concepts_time_labels; 1.x: the first day of it)
+            "time_label":      "window_end",
             "created":         str(np.datetime64("now")),
         },
     )
