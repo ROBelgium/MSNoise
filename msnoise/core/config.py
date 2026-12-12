@@ -966,22 +966,6 @@ def list_config_sets(session, set_name=None):
 
 
 
-_TYPES = {"str": str, "int": int, "float": float, "bool": bool}
-
-
-def _locate_type(name):
-    """Type of a parameter (``"float"``…).
-
-    A dict lookup: ``pydoc.locate`` imported modules for every value (80 ms per
-    project check).
-    """
-    t = _TYPES.get(name)
-    if t is None:
-        import pydoc
-        t = _TYPES[name] = pydoc.locate(name)
-    return t
-
-
 def get_config_set_details(session, set_name, set_number, format="list"):
     """Get details of a specific configuration set.
 
@@ -1002,17 +986,8 @@ def get_config_set_details(session, set_name, set_number, format="list"):
     from obspy.core import AttribDict
     attrib_dict = AttribDict()
     for c in configs:
-        if c.value is None or c.value == '':
-            if c.param_type == 'str':
-                attrib_dict[c.name] = ''
-            # else: skip — can't convert empty string to int/float/eval  # noqa: ERA001
-            continue
-        itemtype = _locate_type(c.param_type)
-        if itemtype is bool:
-            attrib_dict[c.name] = c.value in [True, 'True', 'true', 'Y', 'y', '1', 1]
-            continue
         try:
-            attrib_dict[c.name] = itemtype(c.value)
+            attrib_dict[c.name] = cast_config_value(c.value, c.param_type)
         except (TypeError, ValueError, SyntaxError) as e:
             raise ValueError(f"{set_name}_{set_number}.{c.name} = {c.value!r} is not "
                              f"a valid {c.param_type}: {e}") from e
@@ -1051,32 +1026,9 @@ def get_params(session):
     :func:`get_merged_params_for_lineage` instead.
 
     """
-    from obspy.core.util.attribdict import AttribDict
     from ..params import MSNoiseParams
 
-    _BOOL_TRUE = {"y", "yes", "true", "1"}
-    _TYPE_MAP  = {"int": int, "float": float, "bool": None, "str": str, "eval": str}
-
-    rows = (
-        session.query(Config)
-        .filter(Config.category == "global")
-        .filter(Config.set_number == 1)
-        .all()
-    )
-
-    global_attrib = AttribDict()
-    for row in rows:
-        raw   = row.value if row.value is not None else ""
-        ptype = (row.param_type or "str").lower()
-        if ptype == "bool":
-            global_attrib[row.name] = raw.strip().lower() in _BOOL_TRUE
-        elif ptype in _TYPE_MAP and _TYPE_MAP[ptype] is not None:
-            try:
-                global_attrib[row.name] = _TYPE_MAP[ptype](raw)
-            except (ValueError, TypeError):
-                global_attrib[row.name] = raw
-        else:
-            global_attrib[row.name] = raw
+    global_attrib = get_config_set_details(session, "global", 1, format="AttribDict")
 
     p = MSNoiseParams()
     p._add_layer("global", global_attrib)
@@ -1170,12 +1122,16 @@ def _load_step_config(db, step):
 
 
 def cast_config_value(raw, param_type):
-    """Cast a stored config string like :func:`get_config_set_details` does."""
+    """Python value of a stored config string.
+
+    ``bool``: Y/yes/true/1 (any case) → True. An empty value is ``""`` for a
+    ``str`` parameter and ``None`` for the other types (unset).
+    """
     import ast
     raw = "" if raw is None else str(raw)
     pt = (param_type or "str").lower()
     if pt == "bool":
-        return raw.strip() in ("True", "true", "Y", "y", "1")
+        return raw.strip().lower() in ("y", "yes", "true", "1")
     if raw == "":
         return "" if pt == "str" else None
     if pt == "int":

@@ -147,6 +147,11 @@ def _f32_encoding(ds, portable=False):
 # Core helpers
 
 
+_TEMPLATE_KEYS = {"CCF": None, "REF": None, "MWCS": ["M", "EM", "MCOH"],
+                  "STR": ["Delta", "Coeff", "Error"],
+                  "DTT": ["m", "em", "a", "ea", "m0", "em0"]}
+
+
 def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
     """Open a NetCDF file, or an empty template Dataset.
 
@@ -184,63 +189,26 @@ def _xr_create_or_open(fn, taxis=[], name="CCF", lazy=False):
                 os.remove(fn)
             # Fall through to the empty-template branch below
 
-    # Empty-template branch (file does not exist yet)
-    # times is always empty (0 rows) — the template only carries coordinate
-    # metadata.  np.zeros is used explicitly (not random) to make clear that
-    # these values are never written to disk.
+    # empty template: the coordinates of *name*, zero time steps
     times = pd.DatetimeIndex([])
-
-    if name == "CCF":
-        dr = xr.DataArray(
-            np.zeros((0, len(taxis)), dtype="float32"),
-            coords=[times, taxis], dims=["times", "taxis"],
-        )
-    elif name == "REF":
-        dr = xr.DataArray(
-            np.zeros(len(taxis), dtype="float32"),
-            coords=[taxis], dims=["taxis"],
-        )
-    elif name == "MWCS":
-        keys = ["M", "EM", "MCOH"]
-        dr = xr.DataArray(
-            np.zeros((0, len(taxis), len(keys)), dtype="float32"),
-            coords=[times, taxis, keys], dims=["times", "taxis", "keys"],
-        )
-    elif name == "STR":
-        keys = ["Delta", "Coeff", "Error"]
-        dr = xr.DataArray(
-            np.zeros((0, len(keys)), dtype="float32"),
-            coords=[times, keys], dims=["times", "keys"],
-        )
-    elif name == "DTT":
-        keys = ["m", "em", "a", "ea", "m0", "em0"]
-        dr = xr.DataArray(
-            np.zeros((0, len(keys)), dtype="float32"),
-            coords=[times, keys], dims=["times", "keys"],
-        )
-    elif name == "DVV":
-        level0 = ["m", "em", "a", "ea", "m0", "em0"]
-        level1 = ["10%", "25%", "5%", "50%", "75%", "90%", "95%",
-                  "count", "max", "mean", "min", "std",
-                  "trimmed_mean", "trimmed_std", "weighted_mean", "weighted_std"]
-        dr = xr.DataArray(
-            np.zeros((0, len(level0), len(level1)), dtype="float32"),
-            coords=[times, level0, level1], dims=["times", "level0", "level1"],
-        )
-    elif name == "WCT":
-        # WCT-DTT accumulation file: variables DTT, ERR, COH over (times, frequency)
+    if name == "WCT":   # WCT dt/t: DTT, ERR, COH over (times, frequency)
         empty = np.zeros((0, len(taxis)), dtype="float32")
-        return xr.Dataset({
-            "DTT": xr.DataArray(empty, coords=[times, taxis], dims=["times", "frequency"]),
-            "ERR": xr.DataArray(empty, coords=[times, taxis], dims=["times", "frequency"]),
-            "COH": xr.DataArray(empty, coords=[times, taxis], dims=["times", "frequency"]),
-        })
-    else:
-        raise ValueError(
-            f"_xr_create_or_open: unsupported name={name!r}. "
-            "Expected one of CCF, REF, MWCS, STR, DTT, DVV, WCT."
-        )
-
+        return xr.Dataset({v: xr.DataArray(empty, coords=[times, taxis],
+                                           dims=["times", "frequency"])
+                           for v in ("DTT", "ERR", "COH")})
+    if name not in _TEMPLATE_KEYS:
+        raise ValueError(f"_xr_create_or_open: unsupported name={name!r}. "
+                         f"Expected one of {', '.join(_TEMPLATE_KEYS)}, WCT.")
+    keys = _TEMPLATE_KEYS[name]
+    coords, dims = ([], [])
+    if name != "REF":
+        coords, dims = [times], ["times"]
+    if name in ("CCF", "REF", "MWCS"):
+        coords, dims = coords + [taxis], dims + ["taxis"]
+    if keys:
+        coords, dims = coords + [keys], dims + ["keys"]
+    shape = [len(c) for c in coords]
+    dr = xr.DataArray(np.zeros(shape, dtype="float32"), coords=coords, dims=dims)
     dr.name = name
     return dr.to_dataset()
 
@@ -1539,13 +1507,12 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     # WCT-specific params
     if parent_category == "wavelet_dtt":
         # Empty dvv band: the band of the WCT dt/t step
-        _wd = getattr(params, "wavelet_dtt", None)
-        wct_freqmin  = getattr(params.category_layer, "dvv_freqmin", None)
-        wct_freqmax  = getattr(params.category_layer, "dvv_freqmax", None)
-        if wct_freqmin in (None, ""):
-            wct_freqmin = float(_wd.wct_dtt_freqmin)
-        if wct_freqmax in (None, ""):
-            wct_freqmax = float(_wd.wct_dtt_freqmax)
+        wct_freqmin = params.category_layer.dvv_freqmin
+        wct_freqmax = params.category_layer.dvv_freqmax
+        if wct_freqmin is None:
+            wct_freqmin = float(params.wavelet_dtt.wct_dtt_freqmin)
+        if wct_freqmax is None:
+            wct_freqmax = float(params.wavelet_dtt.wct_dtt_freqmax)
         wct_freq_agg = str(params.category_layer.dvv_freq_agg)
 
     # 1. Collect per-pair 1-D time series
@@ -1675,17 +1642,13 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
     n_t = len(all_times_sorted)
     n_p = len(pair_dvv)
 
-    time_idx = {t: i for i, t in enumerate(all_times_sorted)}
-
     def _to_mat(series):
         dm = np.full((n_p, n_t), np.nan)
         em = np.full((n_p, n_t), np.nan)
         for p, (times, dv, err) in enumerate(series):
-            for ti, t in enumerate(times):
-                j = time_idx.get(np.datetime64(t, "ns"))
-                if j is not None:
-                    dm[p, j] = dv[ti]
-                    em[p, j] = err[ti]
+            j = np.searchsorted(all_times_sorted, np.asarray(times, dtype="datetime64[ns]"))
+            dm[p, j] = dv
+            em[p, j] = err
         return dm, em
 
     dv_mat, err_mat = _to_mat(pair_dvv)

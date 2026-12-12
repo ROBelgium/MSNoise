@@ -1262,10 +1262,8 @@ def resolve_wct_lag_min(dtt_params, dist: float, single: bool = False) -> float:
     :returns: Lag minimum in seconds.
     """
     fp = dtt_params.wavelet_dtt
-    return coda_lag_start(getattr(fp, "wct_lag", None),
-                          getattr(fp, "wct_minlag", 0.0),
-                          getattr(fp, "wct_v", 1.0), dist, single=single,
-                          ac_minlag=getattr(fp, "wct_ac_minlag", 5.0))
+    return coda_lag_start(fp.wct_lag, fp.wct_minlag, fp.wct_v, dist,
+                          single=single, ac_minlag=fp.wct_ac_minlag)
 
 
 def _wct_nt(params, default=0.25):
@@ -1306,8 +1304,8 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
     freqmin = fp.wct_dtt_freqmin
     freqmax = fp.wct_dtt_freqmax
     coda_cycles = int(fp.wct_codacycles)
-    width = float(getattr(fp, "wct_width", 0.0) or 0.0)
-    _sides = str(getattr(fp, "wct_sides", "both") or "both").lower()
+    width = float(fp.wct_width)
+    _sides = fp.wct_sides.lower()
     if autocorrelation and _sides == "both":
         _sides = "right"
 
@@ -1317,16 +1315,16 @@ def compute_wct_dtt_batch(freqs, taxis, WXamp, Wcoh, WXdt, dtt_params, dist: flo
         coda_cycles=coda_cycles,
         width=width,
         mincoh=fp.wct_mincoh,
-        maxdtt=float(getattr(fp, "wct_maxdtt", 0.02) or 0) or None,
+        maxdtt=float(fp.wct_maxdtt) or None,
         min_nonzero=fp.wct_min_nonzero,
         freqmin=freqmin,
         freqmax=freqmax,
         sides=_sides,
         nt=_wct_nt(dtt_params),
-        fit=str(getattr(fp, "wct_fit", "phasor") or "phasor").lower(),
+        fit=fp.wct_fit.lower(),
         kappa=kappa,
         lagmap=lagmap,
-        pmax=float(getattr(fp, "wct_pmax", 0.05) or 0),
+        pmax=float(fp.wct_pmax),
         ns=_wct_ns(dtt_params),
     )
     coh_row = get_wct_avgcoh(

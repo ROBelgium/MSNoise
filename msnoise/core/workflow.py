@@ -275,7 +275,7 @@ def run_workflow_plan(
     # Resolve HPC flag
     if hpc is None:
         params = get_params(session)
-        hpc = bool(getattr(getattr(params, "global_", None), "hpc", False))
+        hpc = params.global_.hpc
 
     # Load active steps and links
     all_steps = get_workflow_steps(session)
@@ -1943,8 +1943,8 @@ def _claim_batch(
         batch_q = batch_q.order_by(Job.pair.asc())
         _tile_B = None
         if step_category == "cc":
-            _cfg = get_config_set_details(session, seed_job.config_category,
-                                          seed_job.config_set_number,
+            _cfg = get_config_set_details(session, seed_job.workflow_step.category,
+                                          seed_job.workflow_step.set_number,
                                           format="AttribDict")
             if str(_cfg.get("output_layout", "pair")).lower() == "tile":
                 _tile_B = int(_cfg.get("tile_blocks", 16))
@@ -2339,8 +2339,8 @@ def get_next_lineage_batch(
     # Load current step config from job row (job carries config_category & config_set_number)
     step_params = get_config_set_details(
         db,
-        jobs[0].config_category,
-        jobs[0].config_set_number,
+        jobs[0].workflow_step.category,
+        jobs[0].workflow_step.set_number,
         format="AttribDict",
     )
 

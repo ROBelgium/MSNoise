@@ -176,76 +176,16 @@ def _build_tables(prefix=None):
             """The lineage string, resolved through the Lineage FK."""
             return self.lineage_ref.lineage_str if self.lineage_ref else None
 
-        @lineage.setter
-        def lineage(self, value):
-            """Set lineage by string.
-
-            If the object is already attached to a session, resolves
-            immediately via ``_get_or_create_lineage_id``.  Otherwise
-            stores the string in ``_pending_lineage_str`` for resolution
-            by the ``before_insert`` event registered at module level.
-            """
-            if value is None:
-                self.lineage_id = None
-                self.lineage_ref = None
-                self._pending_lineage_str = None
-                return
-            from sqlalchemy.orm import object_session
-            session = object_session(self)
-            if session is not None:
-                from msnoise.core.workflow import _get_or_create_lineage_id
-                with session.no_autoflush:
-                    lid = _get_or_create_lineage_id(session, value)
-                if lid is not None:
-                    self.lineage_id = lid
-                else:
-                    self._pending_lineage_str = value
-            else:
-                # Not yet in a session — defer resolution to before_insert
-                self._pending_lineage_str = value
-
-
         __table_args__ = (
             # Updated unique constraint to include workflow context
             Index(f'{tp}job_index', "day", "pair", "step_id", "lineage_id", unique=True),
             Index(f'{tp}job_index2', "flag", "step_id", "priority", unique=False),
         )
 
-        def __init__(self, day=None, pair=None, flag=None,
-                     step_id=None, jobtype=None, priority=0, lastmod=None, **kwargs):
-            """Initialize job with workflow support."""
-            self.day = day
-            self.pair = pair
-            self.flag = flag
-            self.step_id = step_id
-            self.priority = priority
-            self.lastmod = lastmod or datetime.datetime.now(datetime.timezone.utc)
-
-            # Handle jobtype - derive from step if not provided
-            if jobtype is not None:
-                self.jobtype = jobtype
-            elif step_id is not None:
-                # Will be set via property or method once step relationship is loaded
-                self.jobtype = None
-            else:
-                self.jobtype = None
-
-            for key, val in kwargs.items():
-                setattr(self, key, val)
-
-        @property
-        def config_category(self):
-            """Get the config category for this job."""
-            if self.workflow_step:
-                return self.workflow_step.category
-            return None
-
-        @property
-        def config_set_number(self):
-            """Get the config set number for this job."""
-            if self.workflow_step:
-                return self.workflow_step.set_number
-            return None
+        def __init__(self, **kwargs):
+            kwargs.setdefault("priority", 0)
+            kwargs.setdefault("lastmod", datetime.datetime.now(datetime.timezone.utc))
+            super().__init__(**kwargs)
 
         @property
         def step_name(self):
@@ -523,36 +463,6 @@ def _build_tables(prefix=None):
 
         def __repr__(self):
             return f"<WorkflowLinkScope(link {self.link_id} via step {self.step_id})>"
-
-    # Register before_insert on THIS call's Job class so the event
-    # always targets the class actually used by active sessions.
-    from sqlalchemy import event as _event, text as _text
-
-    @_event.listens_for(Job, "before_insert", propagate=True)
-    def _resolve_pending_lineage(mapper, connection, target):
-        """Resolve _pending_lineage_str → lineage_id via raw SQL before INSERT."""
-        pending = getattr(target, "_pending_lineage_str", None)
-        if not pending:
-            return
-        # Determine lineages table name (handles prefix)
-        lin_table = mapper.persist_selectable.metadata.tables.get(
-            f"{tp}lineages")
-        if lin_table is None:
-            return
-        tname = lin_table.name
-        row = connection.execute(
-            _text(f"SELECT lineage_id FROM {tname} WHERE lineage_str = :s"),
-            {"s": pending}
-        ).fetchone()
-        if row is not None:
-            target.lineage_id = row[0]
-        else:
-            result = connection.execute(
-                _text(f"INSERT INTO {tname} (lineage_str) VALUES (:s)"),
-                {"s": pending}
-            )
-            target.lineage_id = result.lastrowid
-        target._pending_lineage_str = None
 
     # Return the schema namedtuple
     return sqlschema(Base, PrefixerBase,
