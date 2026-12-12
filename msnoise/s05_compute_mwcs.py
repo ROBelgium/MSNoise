@@ -42,7 +42,7 @@ One NetCDF file per pair, component and moving stack::
     <output_folder>/<lineage>/mwcs_N/_output/<mov_stack>/<comp>/<sta1>_<sta2>.nc
 
 Variable ``MWCS`` with dimensions ``(times, taxis, keys)``: ``taxis`` is the
-effective lag of each window (s), ``keys`` are ``M`` (delay, s), ``EM`` (its
+effective lag of each window (s; How it works, 4), ``keys`` are ``M`` (delay, s), ``EM`` (its
 error, s) and ``MCOH`` (mean coherence in the band). ``times`` are the moving
 stack labels (:ref:`concepts_time_labels`). With a rolling reference, the
 first stacks (no reference yet) are not written.
@@ -57,16 +57,6 @@ smoothing) and ``MW_WL``, ``MW_PADD``, ``MW_ST``, ``MW_DF``, ``MW_CFAC``
 (window, FFT length and step in samples, sampling rate, power factor).
 About 18 kB per row at 0.5–2 Hz with 12-s windows on a ±120 s lag axis
 (6.5 MB per pair and year of daily stacks, before compression).
-
-**Effective lag of a window.** The delay measured in a window is that of
-the lags where its energy is, not of its centre: in a coda the energy within
-a window is uneven. On synthetics the delay of a dv/v was 0.95–1.08 of the
-delay at the window centre, 0.99 on average, so the dv/v came out 1–2 %
-low. ``taxis`` is therefore the lag at which the window measures a dv/v: the
-delay of the reference stretched by 0.01 %, divided by 0.01 %
-(:func:`~msnoise.core.compute.mwcs_windows`; with a rolling reference, of
-the mean reference). Noise-free synthetics then give the dv/v within
-0.1–0.8 %. A constant delay (clock error) is measured the same either way.
 
 In Python (:ref:`msnoise_result`):
 
@@ -179,11 +169,9 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
    residuals of correlated bins underestimate their variance by
    :math:`(n-B)/(n-1)`
    (:func:`~msnoise.core.compute.mwcs_bin_correlation`,
-   :func:`~msnoise.core.compute.mwcs_error_inflation`; Monte Carlo,
-   windows 4–30 s, :math:`h` 0–20, :math:`p` 2–10: mean reported /
-   actual variance 1.04, 0.55–1.28; without :math:`B'` the
-   error was 3–4 times too small). ``MCOH`` is the mean of :math:`\gamma`
-   in the band.
+   :func:`~msnoise.core.compute.mwcs_error_inflation`; calibration:
+   :ref:`methods_errors`). ``MCOH`` is the mean of :math:`\gamma` in the
+   band.
 
 4. **Lag of each window.** The delay of a window is that of the lags where
    its energy is, not of its centre (in a coda the energy is uneven): the

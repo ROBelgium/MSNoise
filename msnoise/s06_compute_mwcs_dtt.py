@@ -135,8 +135,7 @@ residuals :math:`\chi^2 = \sum_j w_j^2 r_j^2` over :math:`n` windows,
   default 12-s windows every 2 s;
   :func:`~msnoise.core.compute.mwcs_window_overlap`).
 
-Monte Carlo (0.1–8 Hz, SNR 1–10, steps of 1/6 and 1/2 window): reported /
-actual scatter 0.9–1.4 (``huber``); before, 0.4–0.8.
+Calibration of the errors: :ref:`methods_errors`.
 
 A fit needs one degree of freedom: ``m0`` at least 2 valid windows, ``m``
 and ``a`` at least 3; otherwise NaN. With so few windows the residuals say
@@ -162,47 +161,9 @@ line — a late window near the noise level, a cycle slip — loses weight
 instead of pulling the slope; the late windows have the largest lever arm
 :math:`t_j^2`, so with ``ls`` a few of them bias dv/v towards zero at low SNR.
 
-**Low SNR: dv/v slightly attenuated.** Measured / true dv/v with the
-defaults, on synthetic codas (dv/v 0.1 %, noise in the current only, SNR =
-std(coda) / std(noise) in the lag window; 8 codas × 150 traces, the same
-noise for +dv/v and −dv/v; ±0.02 at SNR 0.5, ±0.01 at 1, ±0.004 above):
-
-=========  =======  =====  =====  =====  ========
-band (Hz)  SNR 0.5  1      2      5      no noise
-=========  =======  =====  =====  =====  ========
-0.1–1      0.78     0.97   0.99   0.99   1.00
-0.5–2      0.88     0.97   0.99   0.99   1.00
-2–8        0.95     0.99   1.00   1.00   1.00
-=========  =======  =====  =====  =====  ========
-
-At a given noise, the delay of a window follows a dv/v only partly: its
-coherent maximum is partly held by the noise, which does not move. Paired
-(+/−) response of the windows, against their mean coherence: 0.98–1.0 above
-0.85, 0.92–1.0 at 0.8, 0.8–0.97 at 0.7, 0.64–0.90 at 0.6 (it depends on the
-band) — as the phase of a noisy phasor, which follows a change by
-:math:`1 - e^{-\rho}` on average (:math:`\rho` the signal-to-noise power).
-Over many noise draws the delay is still unbiased, but only through rare
-large jumps (cycle slips, a jump to another noise maximum); the delay search
-(±half a window), ``dtt_maxdtt``, the thresholds and the Huber fit remove
-these jumps, and what is left is biased towards zero. The weights
-:math:`1/e_j^2` put the fit on the coherent windows: with equal weights,
-0.94 at SNR 1 (0.5–2 Hz; 0.84 with ``ls``). A higher ``dtt_mincoh`` does
-not help (0.8: 0.96): a window coherent by chance is one where the noise
-holds the maximum. Looser thresholds (``dtt_maxdtt`` 0.1, no ``maxerr``,
-``mincoh`` 0.5) give 0.87 instead of 0.78 at 0.1–1 Hz, SNR 0.5, with 13 %
-more scatter and errors 0.73 of it. No correction is applied: a factor
-from the coherence depends on the band and the window (above), and a
-coherence lost to a waveform change is not noise. Below SNR 1 (mean window
-coherence below about 0.7), read dv/v amplitudes as 0.8–0.95 of the true
-ones.
-
-**Noisy reference.** With independent noise in the reference too
-(reference SNR 2, 5, 10), the table above holds within 0.01 for reference
-SNR 5 and 10; at 2 it drops by up to 0.01 at SNR 1 and above, 0.01–0.05
-at SNR 0.5 (``m0``; ``m``: 0.03 and 0.07 at 0.1–1 Hz). ``em0`` and ``em`` include the
-reference noise (reported / actual 1.1–2.0, offset included), but the
-reference noise is common to all moving stacks: it shifts the whole dv/v
-curve of the pair (:ref:`step_refstack`, *Noise in the reference*).
+**Low SNR.** Below SNR 1 (mean window coherence below about 0.7), dv/v
+comes out at 0.8–0.95 of the true value; a noisy reference shifts the whole
+dv/v curve of a pair. Tables and causes: :ref:`methods_fits`.
 
 **Physics.** The linear growth of :math:`\delta t` with lag assumes a
 velocity change that is the same everywhere the coda waves travel. A local
@@ -253,16 +214,8 @@ The maximum of :math:`Z/\sigma_Z` over :math:`\epsilon` is tested with the
 Rice formula. Above ``dtt_pmax``, ``m``, ``em``, ``a``, ``ea``, ``m0``,
 ``em0`` are NaN.
 
-Tests. Pure noise, :math:`p \le 0.05`: 2.5–6.2 % of the traces over
-0.1–1, 0.5–2 and 2–8 Hz, ``mwcs_wlen`` 6–30 s, ``mwcs_step`` 1–6 s, phase
-smoothing 1–10 bins, ``mwcs_coh_smoothing`` 0–15 (27 settings, 400 traces
-and 8 references each). Synthetics: SNR 0.5 kept 96–100 %, SNR ≥ 1 and
-noise-free 100 %, with unchanged values. Real data (2019, California,
-0.5–2 Hz, 10 pairs; after the M7.1 the daily stacks are decorrelated from
-the reference): every pre-event day with an MWCS dv/v kept (1-day and
-5-day stacks); 97 % (1-day) and 98 % (5-day) of the post-event days fail
-the test. Cost: about 1 ms per row (0.5–2 Hz, 12-s windows; 7 % of the MWCS
-step), up to 15 ms at 2–8 Hz with 30-s windows.
+Calibration on noise, synthetics and real data: :ref:`methods_tests`
+(cost: about 1 ms per row at 0.5–2 Hz, 7 % of the MWCS step).
 
 The test assumes no clock error: a constant delay :math:`a` turns the phases
 by :math:`2\pi f a`, so a clock error of a sizeable fraction of a period can
