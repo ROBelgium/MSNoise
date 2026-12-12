@@ -1115,11 +1115,10 @@ class TestGetWindowNormalisation:
 
 
 class TestMwcsSlopeError:
-    def test_matches_obspy_std_slope(self):
-        """The manual error used an unweighted residual + a 1/sigma^2 form."""
+    def test_error_well_below_delay(self):
+        """A clean 20 ms delay: measured, with an error far below it."""
         import scipy.fft as sf
         import scipy.signal
-        from obspy.signal.regression import linear_regression
 
         from ..core.compute import mwcs
         fs, n = 20.0, 6000
@@ -1136,7 +1135,6 @@ class TestMwcsSlopeError:
         assert np.median(res[:, 1]) == pytest.approx(0.02, abs=1e-3)
         # sanity: the reported error must be far below the measured delay
         assert np.median(res[:, 2]) < 0.1 * abs(np.median(res[:, 1]))
-        assert linear_regression is not None
 
 
 # ── Batch-4 review: s10_stretching ──────────────────────────────────────────
