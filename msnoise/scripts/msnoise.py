@@ -3358,7 +3358,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         threads = (ctx.obj or {}).get("MSNOISE_threads", 1) or 1
     import subprocess
     import datetime as _dt
-    from ..core.workflow import run_workflow_plan, get_params
+    from ..core.workflow import run_workflow_plan, get_params, is_terminal_category
 
     session = project_db()
 
@@ -3588,6 +3588,13 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                            f"the Failed ones) back to To do.", err=True)
             results.append((step.category, "fail", elapsed, detail))
             failed_cats.append(step.category)
+            if not step.hpc_after and not is_terminal_category(step.category):
+                # batches marked Done before the crash may not have created
+                # their downstream jobs: create them now (a rerun needs them)
+                _argv = _hpc_argv(step.category)
+                _say(f"      → {_fmt_cmd(_argv)}  [downstream jobs of the batches done]")
+                if _run(_argv).returncode != 0:
+                    failed_cats.append(f"new-jobs --after {step.category}")
             if on_failure == "stop":
                 _say("      Stopping (--on-failure=stop).", err=True)
                 break
