@@ -1,0 +1,290 @@
+.. _cli_utils:
+
+msnoise utils
+=============
+
+Command group for smaller tools.
+
+.. contents:: Commands
+   :local:
+   :depth: 1
+
+msnoise utils bugreport
+-----------------------
+.. code-block:: text
+
+    msnoise utils bugreport --help
+
+    Usage: msnoise utils bugreport [OPTIONS]
+    
+      Print system and package information for bug reports.
+    
+    Options:
+      -s, --sys      System Info
+      -m, --modules  Modules Info
+      -e, --env      Environment Info
+      -a, --all      All Info
+      --help         Show this message and exit.
+
+
+msnoise utils create-jobs
+-------------------------
+.. code-block:: text
+
+    msnoise utils create-jobs --help
+
+    Usage: msnoise utils create-jobs [OPTIONS] {preprocess|psd}
+    
+      Create preprocess or psd jobs for dates, without scan_archive.
+    
+      FDSN/EIDA stations get a job for every date (the worker downloads); local
+      archives only where the availability table has files.
+    
+      Examples:
+    
+          msnoise utils create-jobs preprocess --date 2026-03-28
+          msnoise utils create-jobs psd --date-range 2026-01-01 2026-03-28
+    
+    Options:
+      --date TEXT             Single date to create jobs for (YYYY-MM-DD).
+      --date-range START END  Date range: START END (inclusive, YYYY-MM-DD).
+      --set-number INTEGER    Config set number of the step (default 1).
+      --help                  Show this message and exit.
+
+
+msnoise utils download
+----------------------
+.. code-block:: text
+
+    msnoise utils download --help
+
+    Usage: msnoise utils download [OPTIONS]
+    
+      Download waveforms from FDSN/EIDA sources into an SDS archive.
+    
+      Reads remote DataSource entries and the station table from the database,
+      builds an ObsPy Inventory for server-side station gating, and runs ObsPy
+      MassDownloader for the project date range.  Waveforms are written as day-
+      aligned MiniSEED files in SDS layout.
+    
+      The SDS write root is resolved in order: --sds-path → single unambiguous
+      local SDS DataSource → ./SDS (warning).
+    
+      StationXML is stored alongside and never overwritten.  Traces are never
+      discarded for missing instrument response.
+    
+      Example:
+    
+          msnoise utils download
+          msnoise utils download --sds-path /data/SDS
+          msnoise utils download --startdate 2013-06-01 --enddate 2013-06-30
+    
+    Options:
+      --sds-path PATH         SDS archive root to write into.  Auto-detected from
+                              the DataSource table when unambiguous; falls back to
+                              ./SDS.
+      --startdate YYYY-MM-DD  Override project startdate.
+      --enddate YYYY-MM-DD    Override project enddate.
+      --help                  Show this message and exit.
+
+
+msnoise utils export-dvv
+------------------------
+.. code-block:: text
+
+    msnoise utils export-dvv --help
+
+    Usage: msnoise utils export-dvv [OPTIONS]
+    
+      Export dv/v time series as NetCDF with embedded parameter provenance.
+    
+      Each file holds the dv/v statistics (mean, std, median, n_pairs,
+      weighted/trimmed variants) on a ``times`` dimension, with the parameter
+      chain as a global YAML attribute (``msnoise_params``).
+    
+      Examples:
+    
+          msnoise utils export-dvv \
+              -l preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1/mwcs_dtt_1/mwcs_dtt_dvv_1
+    
+          msnoise utils export-dvv \
+              -l preprocess_1/cc_1/filter_1/stack_1/refstack_1/stretching_1/stretching_dvv_1 \
+              --components ZZ --output /data/release/
+    
+    Options:
+      -l, --lineage TEXT  Lineage ending at a dv/v step  [required]
+      --pair-type TEXT    CC (between stations), SC, AC or ALL.  [default: CC]
+      --components TEXT   Component to export (e.g. ZZ). Default: all.
+      --mov-stack TEXT    Moving stack as window_step (e.g. 1D_1D). Default: all.
+      -o, --output TEXT   Output directory (or full .nc path for a single export)
+                          [default: .]
+      --help              Show this message and exit.
+
+
+msnoise utils export-params
+---------------------------
+.. code-block:: text
+
+    msnoise utils export-params --help
+
+    Usage: msnoise utils export-params [OPTIONS]
+    
+      Export the full layered parameter chain for a lineage to YAML.
+    
+      One block per config category in lineage order.
+    
+      Example:
+    
+          msnoise utils export-params -l preprocess_1/cc_1/filter_1/stack_1
+    
+    Options:
+      -l, --lineage TEXT  Lineage, e.g.
+                          "preprocess_1/cc_1/filter_1/stack_1/refstack_1/mwcs_1"
+                          [required]
+      -o, --output TEXT   Output YAML path (default: params_<lineage>.yaml in
+                          current dir)
+      --help              Show this message and exit.
+
+
+msnoise utils import-stationxml
+-------------------------------
+.. code-block:: text
+
+    msnoise utils import-stationxml --help
+
+    Usage: msnoise utils import-stationxml [OPTIONS] SOURCES...
+    
+      Import stations from StationXML files, folders or FDSN URLs.
+    
+      SOURCES: one or more local files, folders (all *.xml inside) or URLs (e.g.
+      an FDSN station web service query with level=response).
+    
+      The parsed inventory is written to the project's ``response_path`` directory
+      by default, making instrument responses immediately available to the
+      preprocessing step.  Use --no-save to skip this.
+    
+      --stations, --channels and --only-existing limit what is imported and saved.
+      A channel/location selection made by hand is kept.
+    
+      Examples:
+        msnoise utils import-stationxml inventory.xml
+        msnoise utils import-stationxml resp/*.xml
+        msnoise utils import-stationxml resp/
+        msnoise utils import-stationxml https://eida.ethz.ch/fdsnws/station/1/query?...
+        msnoise utils import-stationxml inventory.xml --data-source-id 2 --no-save
+        msnoise utils import-stationxml big.xml -s "BE.UCC,BE.M*" -c "HH?"
+        msnoise utils import-stationxml big.xml --only-existing
+    
+    Options:
+      -d, --data-source-id INTEGER  DataSource ID to assign to imported stations
+                                    (default: project default).
+      --no-save                     Do NOT save the inventory to response_path
+                                    after import.
+      -s, --stations TEXT           NET.STA wildcards to import, comma separated
+                                    (e.g. 'BE.UCC,BE.M*'). Default: all.
+      -c, --channels TEXT           Channel wildcard, e.g. 'HH?'. Default: all.
+      --only-existing               Only update stations already in the project
+                                    (e.g. added with 'msnoise station add').
+      --help                        Show this message and exit.
+
+
+msnoise utils jupyter
+---------------------
+.. code-block:: text
+
+    msnoise utils jupyter --help
+
+    Usage: msnoise utils jupyter [OPTIONS]
+    
+      Launch a Jupyter notebook in the current folder.
+    
+    Options:
+      --help  Show this message and exit.
+
+
+msnoise utils run-workflow
+--------------------------
+.. code-block:: text
+
+    msnoise utils run-workflow --help
+
+    Usage: msnoise utils run-workflow [OPTIONS]
+    
+      Run all workflow steps in topological order.
+    
+      Discovers active steps from the database, sorts them by dependency order,
+      and executes the appropriate ``msnoise`` sub-command for each category.
+      Stops (or continues, see --on-failure) if any step fails.
+    
+      Examples:
+    
+        msnoise utils run-workflow                    # run everything, 1 worker
+        msnoise utils run-workflow -t 8               # 8 parallel workers
+        msnoise utils run-workflow --from stack        # resume from stack
+        msnoise utils run-workflow --until mwcs_dtt    # stop after mwcs_dtt
+        msnoise utils run-workflow --dry-run           # preview plan
+        msnoise utils run-workflow --export-script run.sh  # write shell script
+    
+    Options:
+      -t, --threads INTEGER         Number of parallel workers per step (default:
+                                    the top-level 'msnoise -t N', else 1).
+      --hpc                         Force HPC mode: insert 'new-jobs --after'
+                                    between steps (overrides db config).
+      --from CATEGORY               Run this category and the steps that come
+                                    after it in the workflow graph.
+      --until CATEGORY              Run this category and the steps it needs (e.g.
+                                    --until psd_rms runs psd and psd_rms only).
+      --on-failure [stop|continue]  What to do when a step exits non-zero.
+                                    [default: stop]
+      --chunk-size INTEGER          --chunk-size passed to 'cc preprocess' and 'qc
+                                    compute-psd' (stations per batch) and 'cc
+                                    compute-cc' (pairs per batch).  [default: 0]
+      --dry-run                     Print the execution plan without running
+                                    anything.
+      --export-script PATH          Write a shell script to PATH instead of
+                                    executing.
+      --no-check                    Skip the project checks (msnoise config check)
+                                    run first.
+      --help                        Show this message and exit.
+
+
+msnoise utils test
+------------------
+.. code-block:: text
+
+    msnoise utils test --help
+
+    Usage: msnoise utils test [OPTIONS]
+    
+      Run the test suite in a temporary folder.
+    
+      --fast: the workflow smoke tests with stub compute functions (no data, a few
+      seconds).
+    
+    Options:
+      -p, --prefix TEXT  Prefix for tables
+      --fast             Run the fast smoke test suite (no real data needed)
+      --help             Show this message and exit.
+
+
+msnoise utils watch
+-------------------
+.. code-block:: text
+
+    msnoise utils watch --help
+
+    Usage: msnoise utils watch [OPTIONS]
+    
+      Show the progress of the running steps until no job is left to do.
+    
+      Reads the job table: works for any workers, started by run_workflow, by
+      hand, or on other machines sharing the database. Ctrl-C to stop watching
+      (the workers go on).
+    
+    Options:
+      --interval FLOAT  Seconds between two counts of the jobs.  [default: 2.0]
+      --step CATEGORY   Show only these steps (repeat the option); default: all
+                        steps that have jobs.
+      --help            Show this message and exit.
+
+
