@@ -2,18 +2,19 @@ name: test
 channels:
   - conda-forge
 dependencies:
-  - numpy
-  - scipy
+  - python>=3.13
+  - numpy>=2.3
+  - scipy>=1.15
   - rich
-  - obspy>=1.4.1
+  - obspy>=1.5
   - sqlalchemy
   - flask>=3.1
   - click
-  - pandas
+  - pandas>=2.3
   - folium
   - pip
   - pymysql
-  - xarray
+  - xarray>=2025.1
   - sqlalchemy-utils>=0.43.0
   - pooch
   - pytest
@@ -22,7 +23,7 @@ dependencies:
   - coverage
   - pyyaml
   - netCDF4
-  - matplotlib
+  - matplotlib>=3.11
   - jinja2
   - zstandard
   - platformdirs

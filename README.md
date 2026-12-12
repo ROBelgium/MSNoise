@@ -3,6 +3,7 @@ MSNoise
 A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise.
 
 CI Builds: [![Github Action Status](https://github.com/ROBelgium/MSNoise/actions/workflows/test_full.yml/badge.svg)](https://github.com/ROBelgium/MSNoise/actions)
+[![SPEC 0 — Minimum Supported Dependencies](https://img.shields.io/badge/SPEC-0-green?labelColor=%23004811&color=%235CA038)](https://scientific-python.org/specs/spec-0000/)
 [![codecov](https://codecov.io/gh/ROBelgium/MSNoise/branch/master/graph/badge.svg)](https://codecov.io/gh/ROBelgium/MSNoise)
 
 PyPI: [![PyPI version](https://badge.fury.io/py/msnoise.svg)](https://pypi.org/project/msnoise/) [![PyPI downloads](https://img.shields.io/pypi/dm/msnoise.svg)](https://pypi.org/project/msnoise/)

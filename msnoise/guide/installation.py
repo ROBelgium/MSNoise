@@ -6,7 +6,7 @@ r'''.. _installation:
 Installation
 ************
 
-MSNoise requires Python 3.10 or later and a database: SQLite for quick
+MSNoise requires Python 3.13 or later (see :ref:`supported_versions`) and a database: SQLite for quick
 tests, PostgreSQL or MariaDB for real processing. This page follows the path
 we recommend, conda-forge and MSNoiseDB. The last sections are for users who
 run their own database server.
@@ -35,20 +35,20 @@ same plus the test tools):
     channels:
       - conda-forge
     dependencies:
-      - numpy
-      - scipy
+      - numpy>=2.3
+      - scipy>=1.15
       - rich
-      - obspy>=1.4.1
+      - obspy>=1.5
       - sqlalchemy
       - sqlalchemy-utils
       - flask>=3.1
       - jinja2
       - click
-      - pandas>=2.0
-      - matplotlib
+      - pandas>=2.3
+      - matplotlib>=3.11
       - folium
       - pymysql
-      - xarray
+      - xarray>=2025.1
       - netCDF4
       - pooch
       - pyyaml
@@ -273,6 +273,61 @@ in published research, please also cite them:
      - :footcite:t:`McKinney2012`
 
 .. footbibliography::
+
+
+.. _supported_versions:
+
+Supported versions (SPEC 0)
+===========================
+
+MSNoise follows `SPEC 0 <https://scientific-python.org/specs/spec-0000/>`_,
+like ObsPy:
+
+- a Python version is supported for **3 years** after its release;
+- a core dependency (NumPy, SciPy, Matplotlib, pandas, xarray) is supported
+  for **2 years** after its feature release (e.g. NumPy 2.3.0).
+
+Each MSNoise release raises the minimum versions in ``pyproject.toml`` to
+what SPEC 0 allows on its release date. Minimums for MSNoise 2.0:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 20 50
+
+   * - Package
+     - Minimum
+     - Note
+   * - Python
+     - 3.13
+     - 3.12 (Oct 2023) dropped in Q4 2026
+   * - NumPy
+     - 2.3
+     -
+   * - SciPy
+     - 1.15
+     -
+   * - Matplotlib
+     - 3.11
+     -
+   * - pandas
+     - 2.3
+     -
+   * - xarray
+     - 2025.1
+     -
+   * - ObsPy
+     - 1.5
+     - Not a SPEC 0 core package; first release with NumPy 2 support.
+
+Other dependencies have no minimum unless MSNoise needs a given feature
+(e.g. ``flask>=3.1``). To compute the SPEC 0 minimums for a date (from PyPI):
+
+.. code-block:: sh
+
+    python tools/spec0.py                 # today
+    python tools/spec0.py --date 2027-06-01
+
+It also prints the current minimums of ``pyproject.toml`` next to them.
 
 
 Building this documentation
