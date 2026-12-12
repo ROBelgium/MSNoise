@@ -574,7 +574,6 @@ class TestMSNoiseParams:
         assert "filter" in r
 
     def test_yaml_roundtrip(self):
-        pytest.importorskip("yaml")
         p = self._make_params()
         from ..params import MSNoiseParams
         yaml_str = p.to_yaml_string()
@@ -585,7 +584,6 @@ class TestMSNoiseParams:
         assert p2.lineage_names == p.lineage_names
 
     def test_yaml_roundtrip_file(self, tmp_path):
-        pytest.importorskip("yaml")
         p = self._make_params()
         from ..params import MSNoiseParams
         fpath = str(tmp_path / "params.yaml")
@@ -609,10 +607,14 @@ def _make_project_db(tmp_path):
     import os
     from ..core.db import create_database_inifile, connect
     from ..msnoise_table_def import declare_tables
+    cwd = os.getcwd()
     os.chdir(tmp_path)
-    create_database_inifile(tech=1, hostname="proj.sqlite",
-                            database="", username="", password="", prefix="")
-    db = connect()
+    try:
+        create_database_inifile(tech=1, hostname="proj.sqlite",
+                                database="", username="", password="", prefix="")
+    finally:
+        os.chdir(cwd)        # no cwd leak into the next tests
+    db = connect(os.path.join(str(tmp_path), "db.ini"))
     declare_tables().Base.metadata.create_all(db.get_bind())
     return db, tmp_path
 
@@ -676,7 +678,6 @@ mwcs_dtt_1:
 
     def _import(self, tmp_path):
         """Create a DB from YAML_SRC, return (db, yaml_path)."""
-        pytest.importorskip("yaml")
         db, tmp = _make_project_db(tmp_path)
         yaml_path = str(tmp / "project.yaml")
         with open(yaml_path, "w") as f:
@@ -752,7 +753,6 @@ mwcs_dtt_1:
         assert db.query(WorkflowStep).count() == 0
 
     def test_import_wrong_version_raises(self, tmp_path):
-        pytest.importorskip("yaml")
         db, tmp = _make_project_db(tmp_path)
         yaml_path = str(tmp / "bad.yaml")
         with open(yaml_path, "w") as f:
