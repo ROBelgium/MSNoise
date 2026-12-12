@@ -46,22 +46,5 @@ Extracting several levels into the same folder gives one project: their
 ``url`` must be a plain HTTPS URL; ``sha256`` is the hash of the
 ``.tar.zst`` file itself (printed by :func:`export_project` on completion).
 
-Typical workflow
-----------------
-
-Export::
-
-    from msnoise.core.project_io import export_project
-    sha = export_project("/path/to/project", "stack", "/data/level_stack.tar.zst")
-    # prints sha256 — paste into bundle_pointer.yaml
-
-Import (Python)::
-
-    from msnoise.core.project_io import import_project_archive
-    root = import_project_archive("bundle_pointer.yaml", "stack", "./my_project")
-
-Import (CLI)::
-
-    msnoise project import --from bundle_pointer.yaml --level stack \
-        --project-dir ./my_project --with-jobs
+Export and import, CLI and Python: :doc:`/project`.
 '''
