@@ -4,7 +4,7 @@ import hmac
 import os
 import secrets
 
-from flask import Flask, abort, request, session
+from flask import Flask, abort, redirect, request, session
 
 from .core.db import get_logger
 
@@ -27,6 +27,23 @@ def csrf_token():
 
 
 app.jinja_env.globals["csrf_token"] = csrf_token
+
+
+@app.before_request
+def _check_token():
+    # ACCESS_TOKEN (set by main): the start URL carries ?token=…; the browser
+    # session then remembers it. Other users of a shared machine reach the
+    # port too: without the token they get 403.
+    want = app.config.get("ACCESS_TOKEN")
+    if not want or session.get("access_ok"):
+        return
+    sent = request.args.get("token", "")
+    if sent and hmac.compare_digest(sent, want):
+        session["access_ok"] = True
+        from urllib.parse import urlencode
+        args = [(k, v) for k, v in request.args.items(multi=True) if k != "token"]
+        return redirect(request.path + ("?" + urlencode(args) if args else ""))
+    abort(403, "Open the URL printed by 'msnoise admin' (it carries the access token).")
 
 
 @app.before_request
@@ -53,8 +70,10 @@ def main(port=5000, host="127.0.0.1", debug=False):
     """Start the web interface.
 
     :param host: interface to bind. The default ``127.0.0.1`` only accepts
-        connections from this machine. There is **no authentication**: binding
-        another interface exposes the project (and its database) to the network.
+        connections from this machine. Every visitor needs the access token
+        of the printed URL (``MSNOISE_ADMIN_TOKEN`` sets it; random otherwise),
+        but the traffic is plain HTTP: on another interface, anyone on the
+        network path can read it.
     :param debug: Werkzeug debugger (never on a shared host: it allows remote
         code execution).
     """
@@ -62,11 +81,16 @@ def main(port=5000, host="127.0.0.1", debug=False):
         # a page on another site cannot reach us through DNS rebinding
         app.config['TRUSTED_HOSTS'] = ["127.0.0.1", "localhost"]
     elif host != "::1":
-        logger.warning(f"Web interface bound to {host}: it has no authentication; "
-                       f"anyone who can reach this port can change the project.")
+        logger.warning(f"Web interface bound to {host}: plain HTTP, the access "
+                       f"token travels in clear on the network.")
     if debug:
         logger.warning("Debug mode: the Werkzeug debugger allows code execution.")
     get_app()
+    app.config['ACCESS_TOKEN'] = (os.environ.get('MSNOISE_ADMIN_TOKEN')
+                                  or secrets.token_urlsafe(16))
+    shown = "localhost" if host in ("127.0.0.1", "::1") else host
+    print(f"\nMSNoise web interface: http://{shown}:{port}/?token={app.config['ACCESS_TOKEN']}\n",
+          flush=True)
     app.config['TEMPLATES_AUTO_RELOAD'] = True
     app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
     try:
