@@ -733,21 +733,23 @@ mwcs_dtt_1:
         # preprocess_1 → cc_1 (single parent)
         assert (steps["preprocess_1"], steps["cc_1"]) in links
 
-    def test_import_unknown_key_warns(self, tmp_path):
-        pytest.importorskip("yaml")
+    def test_import_bad_file_raises_and_writes_nothing(self, tmp_path):
+        from ..core.config import create_project_from_yaml
+        from ..msnoise_table_def import WorkflowStep
         db, tmp = _make_project_db(tmp_path)
-        src = self.YAML_SRC + "\n  typo_key: bad_value\n"
-        # inject typo into cc_1 block
-        src = src.replace(
-            "cc_type_single_station_AC: CC",
-            "cc_type_single_station_AC: CC\n  not_a_real_key: oops"
-        )
+        src = (self.YAML_SRC
+               .replace("cc_type_single_station_AC: CC",
+                        "cc_type_single_station_AC: CC\n  not_a_real_key: oops")
+               .replace("whitening: \"N\"", "whitening: \"maybe\"")
+               .replace("after: mwcs_1", "after: mwcs_9"))
         yaml_path = str(tmp / "bad.yaml")
         with open(yaml_path, "w") as f:
             f.write(src)
-        from ..core.config import create_project_from_yaml
-        _, warnings = create_project_from_yaml(db, yaml_path)
-        assert any("not_a_real_key" in w for w in warnings)
+        with pytest.raises(ValueError) as e:
+            create_project_from_yaml(db, yaml_path)
+        msg = str(e.value)
+        assert "not_a_real_key" in msg and "whitening" in msg and "mwcs_9" in msg
+        assert db.query(WorkflowStep).count() == 0
 
     def test_import_wrong_version_raises(self, tmp_path):
         pytest.importorskip("yaml")
