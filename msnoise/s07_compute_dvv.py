@@ -169,7 +169,7 @@ import warnings
 from .core.db import connect, get_logger
 from .core.stations import get_station_pairs
 from .core.workflow import (resilient_worker, massive_update_job, claimed_batches)
-from .core.io import aggregate_dvv_pairs, xr_save_dvv_agg, xr_save_dvv_pairs
+from .core.io import NoDvvData, aggregate_dvv_pairs, xr_save_dvv_agg, xr_save_dvv_pairs
 from .core.rotation import components_with_rotated
 
 # Maps DVV step category → parent DTT step category
@@ -293,7 +293,7 @@ def main(step_category: str = "mwcs_dtt_dvv", loglevel: str = "INFO"):
                                 components=all_components,
                                 params=params,
                             )
-                    except ValueError:
+                    except NoDvvData:
                         logger.debug(
                             f"No data for mov_stack={mov_stack} "
                             f"comp={comp} pair_type={pt} — skipping"

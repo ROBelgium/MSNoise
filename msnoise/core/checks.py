@@ -1267,6 +1267,24 @@ def _project_rules(session, gparams, ctx):
             out.append(Issue("info", "workflow.dead_end",
                              f"Step {s.step_name} has no downstream link: its "
                              f"results are not used further.", "", (s.step_name,), ()))
+    # dv/v steps measure against a reference: a direct stack → mwcs link
+    # (no refstack upstream) gives jobs without one, which fail
+    by_id = {s.step_id: s for s in steps}
+    parents = {}
+    for l in links:
+        parents.setdefault(l.to_step_id, set()).add(l.from_step_id)
+    for s in steps:
+        if not s.is_active or s.category not in ("mwcs", "stretching", "wavelet"):
+            continue
+        cats = {by_id[p].category for p in parents.get(s.step_id, ()) if p in by_id}
+        if "stack" in cats and "refstack" not in cats:
+            out.append(Issue("error", "workflow.no_reference",
+                             f"Step {s.step_name} follows a stack without a "
+                             f"reference step (refstack): it has no reference "
+                             f"to measure against.",
+                             f"msnoise config link refstack_1 {s.step_name} "
+                             f"(or remove the stack → {s.step_name} link).",
+                             (s.step_name,), ()))
     # link scopes
     from .workflow import get_link_scopes, get_lineages_to_step_id, lineage_allowed
     try:

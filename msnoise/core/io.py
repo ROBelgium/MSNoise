@@ -1,6 +1,7 @@
 """Reading and writing results (NetCDF via xarray)."""
 
 __all__ = [
+    "NoDvvData",
     "aggregate_dvv_pairs",
     "psd_ppsd_to_dataset",
     "save_daily_ccf",
@@ -32,7 +33,6 @@ __all__ = [
     "xr_save_wct_dtt",
 ]
 
-import glob
 import logging
 import os
 
@@ -480,36 +480,17 @@ def xr_save_ref(root, lineage, step_name, station1, station2, components, taxis,
 
 
 
-def xr_get_ref(root, lineage, station1, station2, components, taxis, ignore_network=False):
+def xr_get_ref(root, lineage, station1, station2, components, taxis):
     """Load the reference CCF of one pair and component.
 
-    :param ignore_network: match the file by station and location only (the
-        wavelet step uses it for references written under another network
-        code).
     :returns: :class:`xarray.DataArray` ``(taxis,)``.
     :raises FileNotFoundError: no reference file (run ``msnoise cc
         refstack`` first, or ``cc rotate`` for R/T components).
     """
-    path = os.path.join(root, *lineage, "_output",
-                        "REF", "%s" % components)
-    # If ignore_network is True, strip the network code from the station names
-    if ignore_network:
-        s1_parts = station1.split('.')
-        s2_parts = station2.split('.')
-
-        available_files = glob.glob(os.path.join(path, "*.%s.%s_*.%s.%s.nc" % (s1_parts[1], s1_parts[2], s2_parts[1], s2_parts[2])))
-
-        if available_files:
-            # Use the first available reference file
-            fullpath = available_files[0]
-        else:
-            raise FileNotFoundError(f"No reference file found for station {s1_parts[1]} and {s2_parts[1]}")
-    else:
-        fn = "%s_%s.nc" % (station1, station2)
-
-        fullpath = os.path.join(path, fn)
-        if not os.path.isfile(fullpath):
-            raise FileNotFoundError(fullpath)
+    fullpath = os.path.join(root, *lineage, "_output", "REF", "%s" % components,
+                            "%s_%s.nc" % (station1, station2))
+    if not os.path.isfile(fullpath):
+        raise FileNotFoundError(fullpath)
     ds = _xr_create_or_open(fullpath, taxis, name="REF", lazy=True)
     # xr_save_ref (writer: s04_refstack) and xr_get_ref (readers: s05/s08/s10)
     # operate on strictly disjoint workflow steps — no concurrent access, lazy is safe.
@@ -1517,6 +1498,10 @@ def _reconstruct_mode(params):
     return None, rolling + ", relative to the rolling reference (not reconstructed)"
 
 
+class NoDvvData(ValueError):
+    """No dt/t result for a dv/v aggregate (nothing to write, not an error)."""
+
+
 def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
                         parent_category: str, mov_stack, component: str,
                         pair_type: str, pairs, params,
@@ -1647,7 +1632,7 @@ def aggregate_dvv_pairs(root, parent_lineage, parent_step_name,
             f"(e.g. {', '.join(_missing[:3])}).")
 
     if not pair_dvv:
-        raise ValueError(
+        raise NoDvvData(
             f"No data found for parent={parent_category} "
             f"step={parent_step_name} mov_stack={mov_stack} "
             f"component={component} pair_type={pair_type} "
