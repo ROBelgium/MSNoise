@@ -129,27 +129,45 @@ class MRP:
                 f"{p.get('network', ''):.<8}  {levels:<30}  {validated}"
             )
 
+    def _examples(self) -> list[dict]:
+        return self._registry.get("examples") or []
+
+    def list_examples(self) -> None:
+        """Pretty-print the examples (case studies, small tests, tutorial data)."""
+        examples = self._examples()
+        if not examples:
+            print("No examples in registry.")
+            return
+        for e in examples:
+            print(f"{e['id']:<40} {e.get('kind', ''):<11} {e.get('short_description', '')}")
+
     def get_paper(self, paper_id: str) -> "MRPPaper":
         """Fetch a paper's metadata and return an :class:`MRPPaper` object.
 
-        Downloads ``project*.yaml``, ``meta.yaml``, and ``bundle_pointer.yaml``
+        Downloads its project files, ``meta.yaml`` and ``bundle_pointer.yaml``
         (if present) from the registry into the local cache.
 
         :param paper_id: Folder name in the registry, e.g.
                          ``"2016_DePlaen_PitonDeLaFournaise"``.
         :raises KeyError: if *paper_id* is not listed in the registry.
         """
-        ids = [p["id"] for p in self._papers()]
-        if paper_id not in ids:
-            raise KeyError(
-                f"Paper {paper_id!r} not in registry.  "
-                f"Available: {ids}"
-            )
+        return self._get("papers", paper_id)
 
-        paper_cache = self.cache_dir / paper_id
+    def get_example(self, example_id: str) -> "MRPPaper":
+        """As :meth:`get_paper`, for an entry of ``examples/`` (case study,
+        small test or tutorial data), e.g. ``"2019_Ridgecrest"``."""
+        return self._get("examples", example_id)
+
+    def _get(self, kind: str, entry_id: str) -> "MRPPaper":
+        entries = self._registry.get(kind) or []
+        ids = [p["id"] for p in entries]
+        if entry_id not in ids:
+            raise KeyError(f"{entry_id!r} not in registry {kind}.  Available: {ids}")
+        entry = next(p for p in entries if p["id"] == entry_id)
+
+        paper_cache = self.cache_dir / entry_id
         paper_cache.mkdir(parents=True, exist_ok=True)
-
-        base = f"{_REGISTRY_BASE}/papers/{paper_id}"
+        base = f"{_REGISTRY_BASE}/{kind}/{entry_id}"
 
         # Always refresh small metadata files
         for fname in ("meta.yaml", "bundle_pointer.yaml"):
@@ -158,21 +176,18 @@ class MRP:
             with contextlib.suppress(OSError):
                 self._download(f"{base}/{fname}", dest)
 
-        # Discover and cache project*.yaml files listed in registry
-        meta_entry = next(p for p in self._papers() if p["id"] == paper_id)
-        project_files: list[str] = meta_entry.get("project_files", ["project.yaml"])
-        for pf in project_files:
+        # project files: the registry's projects list (older registries:
+        # project_files, or project.yaml)
+        runs = entry.get("projects") or []
+        files = ([r["file"] for r in runs] or entry.get("project_files")
+                 or ["project.yaml"])
+        for pf in files:
             dest = paper_cache / pf
             if not dest.exists():
                 with contextlib.suppress(OSError):   # not in the registry
                     self._download(f"{base}/{pf}", dest)
-        # Fallback: always try project.yaml
-        project_yaml = paper_cache / "project.yaml"
-        if not project_yaml.exists():
-            with contextlib.suppress(OSError):
-                self._download(f"{base}/project.yaml", project_yaml)
 
-        return MRPPaper(paper_id, paper_cache, self)
+        return MRPPaper(entry_id, paper_cache, self, runs=runs)
 
     def clear_cache(self, paper_id: Optional[str] = None) -> None:
         """Delete downloaded archives from the local cache.
@@ -189,7 +204,7 @@ class MRP:
         else:
             dirs = [
                 self.cache_dir / p["id"]
-                for p in self._papers()
+                for p in self._papers() + self._examples()
                 if (self.cache_dir / p["id"]).is_dir()
             ]
 
@@ -212,10 +227,12 @@ class MRPPaper:
     Not constructed directly — obtain via :meth:`MRP.get_paper`.
     """
 
-    def __init__(self, paper_id: str, cache_dir: Path, mrp: MRP) -> None:
+    def __init__(self, paper_id: str, cache_dir: Path, mrp: MRP,
+                 runs: Optional[list] = None) -> None:
         self.paper_id = paper_id
         self._cache_dir = cache_dir
         self._mrp = mrp
+        self._runs = list(runs or [])
         self._meta: dict = self._load_yaml("meta.yaml") or {}
         self._pointer: dict = self._load_yaml("bundle_pointer.yaml") or {}
 
@@ -232,35 +249,55 @@ class MRPPaper:
     # ------------------------------------------------------------------
 
     @property
+    def runs(self) -> list[dict]:
+        """Project files in the cache: ``{"file", "variant", "site", "path"}``.
+
+        ``variant`` is ``"paper"`` (the paper's processing 1:1) or
+        ``"recommended"`` (same data, current MSNoise best practice);
+        ``site`` names the dataset of a paper with several (else ``None``).
+        """
+        runs = self._runs
+        if not runs:   # older registry: derive from the file names
+            runs = []
+            for f in sorted(self._cache_dir.glob("project*.yaml")):
+                site = f.stem[len("project_"):] if f.stem != "project" else None
+                runs.append({"file": f.name, "variant": "paper", "site": site})
+        return [dict(r, path=str(self._cache_dir / r["file"])) for r in runs
+                if (self._cache_dir / r["file"]).exists()]
+
+    def project_file(self, site: Optional[str] = None, variant: str = "paper") -> str:
+        """Path of one project file (see :attr:`runs`)."""
+        for r in self.runs:
+            if r["site"] == site and r["variant"] == variant:
+                return r["path"]
+        have = [(r["site"], r["variant"]) for r in self.runs]
+        raise KeyError(f"No {variant!r} project for site {site!r} in "
+                       f"{self.paper_id!r}. Available (site, variant): {have}")
+
+    @property
     def project_yaml(self) -> dict:
-        """The raw parsed ``project.yaml`` for the default project."""
+        """The parsed project file of the default project (see :attr:`projects`)."""
         import yaml
-        path = self._cache_dir / "project.yaml"
-        if not path.exists():
+        projs = self.projects
+        path = projs.get("default") or (next(iter(projs.values())) if len(projs) == 1 else None)
+        if path is None:
             raise FileNotFoundError(
-                f"project.yaml not found in cache for {self.paper_id!r}. "
-                "Try mrp.get_paper() again to refresh."
-            )
+                f"No single default project file in cache for {self.paper_id!r} "
+                f"({list(projs) or 'none'}). Try mrp.get_paper() again to refresh, "
+                "or use project_file(site=...).")
         with open(path, encoding="utf-8") as fh:
             return yaml.safe_load(fh)
 
     @property
     def projects(self) -> dict[str, str]:
-        """Map of project name → absolute path to ``project*.yaml`` in cache.
-
-        A paper with a single ``project.yaml`` has key ``"default"``.
-        Papers with multiple datasets have keys like ``"pdf"``, ``"ruapehu"``,
-        derived from ``project_<name>.yaml`` filenames.
+        """Map of project name → path of its project file: the paper run of
+        each site (the recommended run where there is no paper run, as for
+        examples). A single-site entry has key ``"default"``; papers with
+        several datasets have keys like ``"pdf"``, ``"ruapehu"``.
         """
-        result: dict[str, str] = {}
-        for f in sorted(self._cache_dir.glob("project*.yaml")):
-            stem = f.stem  # e.g. "project" or "project_pdf"
-            if stem == "project":
-                key = "default"
-            else:
-                key = stem[len("project_"):]  # strip "project_" prefix
-            result[key] = str(f)
-        return result
+        runs = self.runs
+        main = [r for r in runs if r["variant"] == "paper"] or runs
+        return {(r["site"] or "default"): r["path"] for r in main}
 
     # ------------------------------------------------------------------
     # Methods

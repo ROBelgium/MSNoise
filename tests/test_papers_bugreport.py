@@ -11,6 +11,14 @@ REGISTRY = {"papers": [
      "levels_available": ["stack"], "validated": True},
     {"id": "2021_B_two", "year": 2021, "network": "YY",
      "project_files": ["project_pdf.yaml", "project_rua.yaml"]},
+    {"id": "2022_C_runs", "year": 2022, "network": "ZZ",
+     "projects": [{"file": "project_paper.yaml", "variant": "paper", "site": None},
+                  {"file": "project_recommended.yaml", "variant": "recommended",
+                   "site": None}]},
+], "examples": [
+    {"id": "2019_Case", "kind": "case_study",
+     "projects": [{"file": "project_recommended.yaml", "variant": "recommended",
+                   "site": None}]},
 ]}
 
 
@@ -74,6 +82,34 @@ def test_paper_without_bundle_pointer(server, tmp_path):
     assert paper.project_yaml == {"a": 1}
     with pytest.raises(FileNotFoundError):
         paper.get_project("stack")
+
+
+def test_paper_and_recommended_runs(server, tmp_path):
+    from msnoise import papers
+    b = _base("2022_C_runs")
+    server[f"{b}/project_paper.yaml"] = b"a: paper\n"
+    server[f"{b}/project_recommended.yaml"] = b"a: rec\n"
+    paper = papers.MRP(cache_dir=tmp_path).get_paper("2022_C_runs")
+    assert [(r["variant"], r["site"]) for r in paper.runs] == [("paper", None),
+                                                               ("recommended", None)]
+    assert paper.projects == {"default": str(tmp_path / "2022_C_runs" / "project_paper.yaml")}
+    assert paper.project_yaml == {"a": "paper"}
+    assert paper.project_file(variant="recommended").endswith("project_recommended.yaml")
+    with pytest.raises(KeyError):
+        paper.project_file(site="x")
+
+
+def test_example(server, tmp_path, capsys):
+    from msnoise import papers
+    base = f"{papers._REGISTRY_BASE}/examples/2019_Case"
+    server[f"{base}/project_recommended.yaml"] = b"a: ex\n"
+    mrp = papers.MRP(cache_dir=tmp_path)
+    mrp.list_examples()
+    assert "2019_Case" in capsys.readouterr().out
+    ex = mrp.get_example("2019_Case")
+    assert ex.project_yaml == {"a": "ex"}            # no paper run: the recommended one
+    with pytest.raises(KeyError):
+        mrp.get_example("2022_C_runs")               # a paper, not an example
 
 
 def test_sha_mismatch_deletes_archive(server, tmp_path):

@@ -53,9 +53,32 @@ Loading a paper
 Papers with multiple datasets (e.g. two volcanoes) expose multiple project
 files.  Pass ``project=`` to disambiguate::
 
-    paper = mrp.get_paper("2023_Yates_PitonRuapehu")
+    paper = mrp.get_paper("2023_Yates_ClusteringCCFs")
     project_pdf     = paper.get_project("dvv", project="pdf")
     project_ruapehu = paper.get_project("dvv", project="ruapehu")
+
+Paper and recommended runs
+--------------------------
+
+A paper has up to two project files per dataset: ``project_paper.yaml``, the
+paper's processing 1:1, and ``project_recommended.yaml``, the same data,
+stations, period and bands with current MSNoise best practice.
+:attr:`MRPPaper.runs` lists them with the MSNoise version they were last run
+with and their result::
+
+    for run in paper.runs:
+        print(run["variant"], run["site"], run.get("result"))
+    path = paper.project_file(variant="recommended")
+    # msnoise db init --from-yaml <path>
+
+Examples
+--------
+
+``examples/`` in the registry holds case studies, small test datasets and
+tutorial data that are not paper reproductions::
+
+    mrp.list_examples()
+    example = mrp.get_example("2019_Ridgecrest")
 
 Cache management
 -----------------
@@ -79,7 +102,8 @@ See the `CONTRIBUTING guide
 in the registry repository.  In brief:
 
 1. Fork the repo, create ``papers/<YYYY_Author_Title>/``
-2. Add ``project.yaml``, ``citation.bib``, ``meta.yaml``, ``README.md``
+2. Add ``project_paper.yaml`` (and optionally ``project_recommended.yaml``),
+   ``citation.bib``, ``meta.yaml`` (with its ``projects:`` list), ``README.md``
 3. Run ``python scripts/update_registry.py && python scripts/update_readme.py``
 4. Open a PR — CI validates schemas and runs ``msnoise db init`` on every
    ``project*.yaml``
