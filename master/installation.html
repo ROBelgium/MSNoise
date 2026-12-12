@@ -63,6 +63,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#sqlite-quick-local-tests-only">SQLite (quick local tests only)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#your-own-mariadb-or-postgresql-server">Your own MariaDB or PostgreSQL server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#citing-the-dependencies">Citing the dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#supported-versions-spec-0">Supported versions (SPEC 0)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#building-this-documentation">Building this documentation</a></li>
 </ul>
 </li>
@@ -146,7 +147,7 @@
              
   <section id="installation">
 <span id="id1"></span><h1>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h1>
-<p>MSNoise requires Python 3.10 or later and a database: SQLite for quick
+<p>MSNoise requires Python 3.14 or later (see <a class="reference internal" href="#supported-versions"><span class="std std-ref">Supported versions (SPEC 0)</span></a>) and a database: SQLite for quick
 tests, PostgreSQL or MariaDB for real processing. This page follows the path
 we recommend, conda-forge and MSNoiseDB. The last sections are for users who
 run their own database server.</p>
@@ -175,7 +176,8 @@ run their own database server.</p>
 </ul>
 </li>
 <li><p><a class="reference internal" href="#citing-the-dependencies" id="id23">Citing the dependencies</a></p></li>
-<li><p><a class="reference internal" href="#building-this-documentation" id="id24">Building this documentation</a></p></li>
+<li><p><a class="reference internal" href="#supported-versions-spec-0" id="id24">Supported versions (SPEC 0)</a></p></li>
+<li><p><a class="reference internal" href="#building-this-documentation" id="id25">Building this documentation</a></p></li>
 </ul>
 </nav>
 <section id="step-1-install-msnoise">
@@ -191,20 +193,20 @@ same plus the test tools):</p>
 <span class="nt">channels</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">conda-forge</span>
 <span class="nt">dependencies</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">numpy</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scipy</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">numpy&gt;=2.3</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scipy&gt;=1.15</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rich</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">obspy&gt;=1.4.1</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">obspy&gt;=1.5.2</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sqlalchemy</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sqlalchemy-utils</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flask&gt;=3.1</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jinja2</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">click</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pandas&gt;=2.0</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">matplotlib</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pandas&gt;=2.3</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">matplotlib&gt;=3.10</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">folium</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pymysql</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">xarray</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">xarray&gt;=2025.1</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">netCDF4</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pooch</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pyyaml</span>
@@ -430,8 +432,72 @@ in published research, please also cite them:</p>
 </aside>
 </div>
 </section>
+<section id="supported-versions-spec-0">
+<span id="supported-versions"></span><h2><a class="toc-backref" href="#id24" role="doc-backlink">Supported versions (SPEC 0)</a><a class="headerlink" href="#supported-versions-spec-0" title="Link to this heading"></a></h2>
+<p>MSNoise follows <a class="reference external" href="https://scientific-python.org/specs/spec-0000/">SPEC 0</a>,
+like ObsPy, with one exception: it requires the <strong>latest Python</strong> release
+only, not the last 3 years of releases.</p>
+<ul class="simple">
+<li><p>a core dependency (NumPy, SciPy, Matplotlib, pandas, xarray) is supported
+for <strong>2 years</strong> after its feature release (e.g. NumPy 2.3.0).</p></li>
+</ul>
+<p>Each MSNoise release raises the minimum versions in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> to
+what SPEC 0 allows on its release date. Minimums for MSNoise 2.0:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 20.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Package</p></th>
+<th class="head"><p>Minimum</p></th>
+<th class="head"><p>Note</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Python</p></td>
+<td><p>3.14</p></td>
+<td><p>Latest release only (SPEC 0 would allow 3.13)</p></td>
+</tr>
+<tr class="row-odd"><td><p>NumPy</p></td>
+<td><p>2.3</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>SciPy</p></td>
+<td><p>1.15</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Matplotlib</p></td>
+<td><p>3.10</p></td>
+<td><p>Kept one release longer: the conda 3.11 build on macOS fails to
+render text.</p></td>
+</tr>
+<tr class="row-even"><td><p>pandas</p></td>
+<td><p>2.3</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>xarray</p></td>
+<td><p>2025.1</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>ObsPy</p></td>
+<td><p>1.5.2</p></td>
+<td><p>Not a SPEC 0 core package. 1.5.2 fixes a security issue (PICKLE
+files read through format autodetection could run code).</p></td>
+</tr>
+</tbody>
+</table>
+<p>Other dependencies have no minimum unless MSNoise needs a given feature
+(e.g. <code class="docutils literal notranslate"><span class="pre">flask&gt;=3.1</span></code>). To compute the SPEC 0 minimums for a date (from PyPI):</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/spec0.py<span class="w">                 </span><span class="c1"># today</span>
+python<span class="w"> </span>tools/spec0.py<span class="w"> </span>--date<span class="w"> </span><span class="m">2027</span>-06-01
+</pre></div>
+</div>
+<p>It also prints the current minimums of <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> next to them.</p>
+</section>
 <section id="building-this-documentation">
-<h2><a class="toc-backref" href="#id24" role="doc-backlink">Building this documentation</a><a class="headerlink" href="#building-this-documentation" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id25" role="doc-backlink">Building this documentation</a><a class="headerlink" href="#building-this-documentation" title="Link to this heading"></a></h2>
 <p>See <a class="reference internal" href="writing_docs.html#writing-docs"><span class="std std-ref">Writing the documentation</span></a>.</p>
 </section>
 </section>
@@ -448,7 +514,7 @@ in published research, please also cite them:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 20:47.
+      <span class="lastupdated">Last updated on 2026-12-12 22:30.
       </span></p>
   </div>
 

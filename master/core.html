@@ -1418,8 +1418,9 @@ stack       ━━━━━━━━━━━━━━━━━━━━━━�
 </div>
 <p>Shown, when the output is a terminal, by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> and
 by every step command (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code>…): the log lines then go to
-<code class="docutils literal notranslate"><span class="pre">logs/&lt;step&gt;_&lt;time&gt;.log</span></code> in the project folder, the warnings and errors
-are printed above the bars. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">watch</span></code> follows the workers of a
+<code class="docutils literal notranslate"><span class="pre">logs/&lt;step&gt;_&lt;time&gt;.log</span></code> in the project folder; errors are printed above
+the bars, warnings are counted (the number is printed at the end of each
+step). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">watch</span></code> follows the workers of a
 project from another terminal. <code class="docutils literal notranslate"><span class="pre">--no-progress</span></code>, <code class="docutils literal notranslate"><span class="pre">-v</span></code> or
 <code class="docutils literal notranslate"><span class="pre">MSNOISE_PROGRESS=0</span></code> print the log lines as before.</p>
 <p id="module-msnoise.core.progress">Progress bars of a run, read from the job table.</p>
@@ -1501,8 +1502,8 @@ nor <code class="docutils literal notranslate"><span class="pre">MSNOISE_PROGRES
 <dt class="sig sig-object py" id="msnoise.core.progress.LogTail">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.core.progress.</span></span><span class="sig-name descname"><span class="pre">LogTail</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.progress.LogTail" title="Link to this definition"></a></dt>
 <dd><p>New lines of a log file.</p>
-<p>The warnings and errors are shown above the bars; everything stays in the
-file.</p>
+<p>Errors are shown above the bars; warnings are only counted (the count is
+printed at the end of the step). Everything stays in the file.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="msnoise.core.progress.LogTail.KEYS">
 <span class="sig-name descname"><span class="pre">KEYS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('</span> <span class="pre">WARNING</span> <span class="pre">',</span> <span class="pre">'</span> <span class="pre">ERROR</span> <span class="pre">',</span> <span class="pre">'</span> <span class="pre">CRITICAL</span> <span class="pre">',</span> <span class="pre">'Traceback',</span> <span class="pre">'Error:')</span></span><a class="headerlink" href="#msnoise.core.progress.LogTail.KEYS" title="Link to this definition"></a></dt>
@@ -1510,7 +1511,7 @@ file.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="msnoise.core.progress.LogTail.MAX_SHOWN">
-<span class="sig-name descname"><span class="pre">MAX_SHOWN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></span><a class="headerlink" href="#msnoise.core.progress.LogTail.MAX_SHOWN" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">MAX_SHOWN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#msnoise.core.progress.LogTail.MAX_SHOWN" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -4255,7 +4256,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 20:47.
+      <span class="lastupdated">Last updated on 2026-12-12 22:30.
       </span></p>
   </div>
 

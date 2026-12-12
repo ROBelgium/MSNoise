@@ -228,7 +228,9 @@ circle, and the errors of all methods are calibrated standard deviations
 <ul class="simple">
 <li><p>A 1.x database cannot be upgraded: create a new project in a new folder,
 set the parameters and import the stations again; keep the 1.x folder to
-compare. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> only upgrades 2.x projects. Python ≥ 3.10.</p></li>
+compare. <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> only upgrades 2.x projects.</p></li>
+<li><p>Python ≥ 3.14. Minimum versions of the core dependencies follow SPEC 0,
+like ObsPy (see <a class="reference internal" href="../installation.html#supported-versions"><span class="std std-ref">Supported versions (SPEC 0)</span></a>).</p></li>
 <li><p>Parameters are grouped in numbered <strong>config sets</strong> per step (<code class="docutils literal notranslate"><span class="pre">cc_1</span></code>,
 <code class="docutils literal notranslate"><span class="pre">filter_1</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_2</span></code>…), set with <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span>
 <span class="pre">category[.N].name</span> <span class="pre">VALUE</span></code>. A second band is <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">add-band</span> <span class="pre">FMIN</span>
@@ -389,7 +391,7 @@ everyone who tested the development versions and reported problems.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 20:47.
+      <span class="lastupdated">Last updated on 2026-12-12 22:30.
       </span></p>
   </div>
 
