@@ -183,23 +183,9 @@ class MSNoiseParams:
 
     @classmethod
     def from_yaml_string(cls, s: str) -> "MSNoiseParams":
-        """Reconstruct a :class:`MSNoiseParams` from a YAML string.
-
-        Equivalent to :meth:`from_yaml` but reads from a string rather than
-        a file.  Useful for loading params embedded in NetCDF ``attrs``, e.g.
-        the ``msnoise_params`` attribute written by
-        :meth:`~msnoise.results.MSNoiseResult.export_dvv`.
-
-        :param s: YAML string as produced by :meth:`to_yaml_string`.
-        :returns: Populated :class:`MSNoiseParams`.
-
-        Example::
-
-            import xarray as xr
-            ds = xr.open_dataset("dvv_CC_ZZ__....nc")
-            params = MSNoiseParams.from_yaml_string(ds.attrs["msnoise_params"])
-            print(params.mwcs.mwcs_wlen)
-        """
+        """As :meth:`from_yaml`, from a string: e.g. the ``msnoise_params``
+        attribute of a dv/v file written by
+        :meth:`~msnoise.results.MSNoiseResult.export_dvv`."""
         import yaml
         doc = yaml.safe_load(s)
         return cls._from_doc(doc)
