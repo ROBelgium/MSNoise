@@ -112,5 +112,90 @@ truth down to SNR 0.7, where least squares with the 1.x settings falls to
 The WCT fits its delays the same way at each frequency, with the phasor fit
 where the delays can wrap (:ref:`methods_phasor`).
 
+MWCS at low SNR
+---------------
+
+**dv/v slightly attenuated.** Measured / true dv/v with the
+defaults, on synthetic codas (dv/v 0.1 %, noise in the current only, SNR =
+std(coda) / std(noise) in the lag window; 8 codas × 150 traces, the same
+noise for +dv/v and −dv/v; ±0.02 at SNR 0.5, ±0.01 at 1, ±0.004 above):
+
+=========  =======  =====  =====  =====  ========
+band (Hz)  SNR 0.5  1      2      5      no noise
+=========  =======  =====  =====  =====  ========
+0.1–1      0.78     0.97   0.99   0.99   1.00
+0.5–2      0.88     0.97   0.99   0.99   1.00
+2–8        0.95     0.99   1.00   1.00   1.00
+=========  =======  =====  =====  =====  ========
+
+At a given noise, the delay of a window follows a dv/v only partly: its
+coherent maximum is partly held by the noise, which does not move. Paired
+(+/−) response of the windows, against their mean coherence: 0.98–1.0 above
+0.85, 0.92–1.0 at 0.8, 0.8–0.97 at 0.7, 0.64–0.90 at 0.6 (it depends on the
+band) — as the phase of a noisy phasor, which follows a change by
+:math:`1 - e^{-\rho}` on average (:math:`\rho` the signal-to-noise power).
+Over many noise draws the delay is still unbiased, but only through rare
+large jumps (cycle slips, a jump to another noise maximum); the delay search
+(±half a window), ``dtt_maxdtt``, the thresholds and the Huber fit remove
+these jumps, and what is left is biased towards zero. The weights
+:math:`1/e_j^2` put the fit on the coherent windows: with equal weights,
+0.94 at SNR 1 (0.5–2 Hz; 0.84 with ``ls``). A higher ``dtt_mincoh`` does
+not help (0.8: 0.96): a window coherent by chance is one where the noise
+holds the maximum. Looser thresholds (``dtt_maxdtt`` 0.1, no ``maxerr``,
+``mincoh`` 0.5) give 0.87 instead of 0.78 at 0.1–1 Hz, SNR 0.5, with 13 %
+more scatter and errors 0.73 of it. No correction is applied: a factor
+from the coherence depends on the band and the window (above), and a
+coherence lost to a waveform change is not noise. Below SNR 1 (mean window
+coherence below about 0.7), read dv/v amplitudes as 0.8–0.95 of the true
+ones.
+
+**Noisy reference.** With independent noise in the reference too
+(reference SNR 2, 5, 10), the table above holds within 0.01 for reference
+SNR 5 and 10; at 2 it drops by up to 0.01 at SNR 1 and above, 0.01–0.05
+at SNR 0.5 (``m0``; ``m``: 0.03 and 0.07 at 0.1–1 Hz). ``em0`` and ``em`` include the
+reference noise (reported / actual 1.1–2.0, offset included), but the
+reference noise is common to all moving stacks: it shifts the whole dv/v
+curve of the pair (:ref:`step_refstack`, *Noise in the reference*).
+
+
+WCT at low SNR
+--------------
+
+Measured / true dv/v with the defaults (``phasor``, band
+median), on synthetic codas (dv/v 0.1 %, noise in the current only, SNR =
+std(coda) / std(noise) in the lag window, the same noise for +dv/v and
+−dv/v; 4–8 codas × 100–150 traces, ±0.01):
+
+=========  =======  =====  =====  =====  ========
+band (Hz)  SNR 0.5  1      2      5      no noise
+=========  =======  =====  =====  =====  ========
+0.1–1      0.89     0.97   0.99   1.00   1.00
+0.5–2      1.00     1.00   1.00   1.00   1.00
+2–8        1.00     1.00   1.00   1.00   1.00
+=========  =======  =====  =====  =====  ========
+
+At a given noise, the phase of a point follows a dv/v only partly (as the
+phase of a noisy phasor, :math:`1 - e^{-\rho}` on average, :math:`\rho` the
+signal-to-noise power): paired (+/−) response 0.99 at :math:`R^2 > 0.9`,
+0.95 at 0.85, 0.79 at 0.75, 0.62 at 0.65, 0.47 at 0.55 (0.5–2 Hz). Over
+many noise draws the phases are still unbiased on the circle, and the
+phasor fit, which needs no unwrapping, keeps that as long as its search
+range is wide compared with the scatter of dt/t. At 0.1–1 Hz it is not:
+at the lowest frequencies the window holds few periods, dt/t scatters by
+about :confval:`wavelet_dtt.wct_maxdtt`, and the maxima beyond it are NaN,
+a cut symmetric about zero, not about the true value. With ``wct_maxdtt``
+0.1: 0.99 and 1.00 at SNR 0.5 and 1, but 28 % and 9 % more scatter and
+errors 0.76 of it. No correction is applied: keep ``wct_maxdtt`` well above
+the expected dv/v, and at SNR below 1 read low-frequency dv/v amplitudes
+as about 0.9 of the true ones. MWCS: above.
+
+**Noisy reference.** With independent noise in the reference too
+(reference SNR 2, 5, 10), the table above holds within 0.01–0.02; at
+reference SNR 2 and 0.1–1 Hz it drops by 0.02 at SNR 1. The error includes
+the reference noise (reported / actual 0.9–2.0, offset included, as with a
+noiseless reference), but the reference noise is common to all moving
+stacks: it shifts the whole dv/v curve of the pair (:ref:`step_refstack`,
+*Noise in the reference*).
+
 .. footbibliography::
 '''

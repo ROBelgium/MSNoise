@@ -134,58 +134,34 @@ take the same values:
 0
     none.
 
-One-bit and RAMN act on the broadband trace, before the band-pass: if the
-microseism dominates the record, they shape the window after it, and a
-higher band loses signal-to-noise ratio. This is the order of
-:footcite:t:`Bensen2007` and NoisePy (a broad band-pass, the normalisation,
-then the whitening) and of MSNoise 1.x, with one normalisation for all the
-filters. On synthetics (a coherent 1–5 Hz signal, whitened in that band, 24
-windows of 30 min), with a microseism 3, 10 and 30 times stronger than the
-signal, one-bit gave a stacked SNR 2, 7 and 24 times lower than one-bit
-after a 1–5 Hz band-pass; RAMN 1.1–1.2 times lower. Clipping at 3σ (the
-default) lost nothing, and one-bit as :confval:`cc.time_norm_after_whiten`
-did as well as one-bit after the band-pass. For bands far
-above the microseism, use one of these, or raise
-:confval:`preprocess.preprocess_highpass` (``msnoise config check`` flags
-the case).
-
-Strong normalisations also *ring*. For Gaussian noise, the correlation of
-two one-bit records is :math:`\frac{2}{\pi}\arcsin\rho(\tau)`, with
-:math:`\rho` the correlation of the records that were normalised
+**Order of the operations.** Frequency-local operations (whitening,
+band-pass) first, amplitude operations (one-bit, RAMN, clipping, PCC) after,
+never on a record that one band dominates. One-bit or RAMN on the broadband
+trace (the order of :footcite:t:`Bensen2007`, NoisePy and MSNoise 1.x) lets
+the strongest band, usually the microseism, set the window of every filter:
+a higher band loses signal-to-noise ratio, and where the records are
+strongly correlated (same or close stations) the arcsine law copies that
+band to :math:`3f_0, 5f_0, \dots` with its lags
 (:footcite:t:`VanVleckMiddleton1966`; :footcite:t:`HanasogeBranicki2013`).
-Where :math:`|\rho|` is small (most station pairs) this is
-:math:`\frac{2}{\pi}\rho`: one-bit changes nothing but the cost in data.
-Where :math:`|\rho|` is large, the odd powers of the series
-(:math:`\rho^3/6`, …) copy the strongest band :math:`f_0` to
-:math:`3f_0, 5f_0, \dots` *with its lags*: a coherent microseism (same
-station, close stations) puts its own arrivals into a band above it. The
-whitening, the filters and the stacks that follow are linear and cannot
-remove them. On Ridgecrest records (CI.JRC2, 0.5–2 Hz), the one-bit
-autocorrelation of the broadband trace was, at lags 5–10 s, mostly the
-harmonics of the microseism (4–5 times the true autocorrelation); with the
-normalisation after the band-pass, nothing. Clipping at 3σ creates no
-measurable harmonics (:math:`10^{-4}` of the power; 3 % at
-:math:`1\sigma`). Rule: frequency-local operations (whitening, band-pass)
-first, amplitude operations (one-bit, RAMN, clipping, PCC) after, never on
-a record that one band dominates. Then the window is tapered
-(cosine, :confval:`cc.cc_taper_fraction` of its length at each end) and
-band-passed once per filter (Butterworth, order 4). After the whitening,
-:confval:`cc.time_norm_after_whiten` normalises the trace of each band and
-the result is limited to the band again (one-bit spreads about a quarter of
-the power into odd harmonics outside the band).
+The whitening, filters and stacks that follow are linear and cannot remove
+them. Clipping at 3σ creates no measurable harmonics. Evidence (synthetics,
+Ridgecrest, Axial Seamount): :doc:`/notebooks/nb_tutorial_onebit` and
+:ref:`project_checks` (``cc.normalisation_band``).
 
-Doing both is the default: a light clip before (3σ) keeps a transient from
-setting the whitening of its window (the whitening is a long filter in
-time: it spreads a spike over the window, where no later clip can find it),
-and RAMN after equalises the amplitudes in the band. On Ridgecrest (0.5–2 Hz,
-before and after the M7.1), Axial Seamount (1–2 Hz, 2015 eruption) and
-Ridgecrest records with injected spikes and bursts, this pair gave the
-daily CCFs closest to the reference, the most MWCS measurements, and lost
-the least to the glitches; one-bit on the broadband trace was the worst
-(CCF similarity halved). The RAMN window (0.5–5 s at 0.5–2 Hz) changed
-little; ``ramn_window = 0`` takes a quarter of the longest period of each
-band.
-One-bit or RAMN at both stages is redundant (``msnoise config check`` warns).
+Then the window is tapered (cosine, :confval:`cc.cc_taper_fraction` of its
+length at each end) and band-passed once per filter (Butterworth, order 4).
+After the whitening, :confval:`cc.time_norm_after_whiten` normalises the
+trace of each band and the result is limited to the band again (one-bit
+spreads about a quarter of the power into odd harmonics outside the band).
+
+The default does both: a light clip before (3σ) keeps a transient from
+setting the whitening of its window (the whitening spreads a spike over the
+window, where no later clip can find it), and RAMN after equalises the
+amplitudes in the band (``ramn_window = 0``: a quarter of the longest period
+of each band). On real data with and without earthquakes and glitches this
+pair gave the daily CCFs closest to the reference and the most MWCS
+measurements. One-bit or RAMN at both stages is redundant
+(``msnoise config check`` warns).
 
 Order of the steps, per filter, for each kind of pair:
 

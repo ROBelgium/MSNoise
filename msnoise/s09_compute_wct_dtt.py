@@ -150,41 +150,10 @@ error is the sandwich estimate (scatter of the score over the curvature of
 :math:`J`). Delays of more than 1–2 periods decorrelate the waveforms: the
 coherence, not the fit, then limits the measurement.
 
-**Low SNR.** Measured / true dv/v with the defaults (``phasor``, band
-median), on synthetic codas (dv/v 0.1 %, noise in the current only, SNR =
-std(coda) / std(noise) in the lag window, the same noise for +dv/v and
-−dv/v; 4–8 codas × 100–150 traces, ±0.01):
-
-=========  =======  =====  =====  =====  ========
-band (Hz)  SNR 0.5  1      2      5      no noise
-=========  =======  =====  =====  =====  ========
-0.1–1      0.89     0.97   0.99   1.00   1.00
-0.5–2      1.00     1.00   1.00   1.00   1.00
-2–8        1.00     1.00   1.00   1.00   1.00
-=========  =======  =====  =====  =====  ========
-
-At a given noise, the phase of a point follows a dv/v only partly (as the
-phase of a noisy phasor, :math:`1 - e^{-\rho}` on average, :math:`\rho` the
-signal-to-noise power): paired (+/−) response 0.99 at :math:`R^2 > 0.9`,
-0.95 at 0.85, 0.79 at 0.75, 0.62 at 0.65, 0.47 at 0.55 (0.5–2 Hz). Over
-many noise draws the phases are still unbiased on the circle, and the
-phasor fit, which needs no unwrapping, keeps that as long as its search
-range is wide compared with the scatter of dt/t. At 0.1–1 Hz it is not:
-at the lowest frequencies the window holds few periods, dt/t scatters by
-about :confval:`wavelet_dtt.wct_maxdtt`, and the maxima beyond it are NaN,
-a cut symmetric about zero, not about the true value. With ``wct_maxdtt``
-0.1: 0.99 and 1.00 at SNR 0.5 and 1, but 28 % and 9 % more scatter and
-errors 0.76 of it. No correction is applied: keep ``wct_maxdtt`` well above
-the expected dv/v, and at SNR below 1 read low-frequency dv/v amplitudes
-as about 0.9 of the true ones. MWCS: :ref:`step_mwcs_dtt`.
-
-**Noisy reference.** With independent noise in the reference too
-(reference SNR 2, 5, 10), the table above holds within 0.01–0.02; at
-reference SNR 2 and 0.1–1 Hz it drops by 0.02 at SNR 1. The error includes
-the reference noise (reported / actual 0.9–2.0, offset included, as with a
-noiseless reference), but the reference noise is common to all moving
-stacks: it shifts the whole dv/v curve of the pair (:ref:`step_refstack`,
-*Noise in the reference*).
+**Low SNR.** The phasor fit keeps the dv/v unbiased down to SNR 0.5 from
+0.5 Hz up; at 0.1–1 Hz and SNR below 1 read amplitudes as about 0.9 of the
+truth, and keep ``wct_maxdtt`` well above the expected dv/v. Tables and
+causes: :ref:`methods_fits`.
 
 **Straight-line fits.** ``huber`` or ``ls``: at each frequency, through the
 origin, with :math:`w` as inverse standard deviations (as the MWCS fit);
