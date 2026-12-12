@@ -644,7 +644,7 @@ Doc tests: `tests/test_docs.py` (every `msnoise …` command shown in docs exist
 `--help` links point to pages), `tests/test_flowchart.py` (flow charts).
 Docs: `cd doc && sphinx-build -b html -D nbsphinx_execute=never . .build/html` (fast); without `-D nbsphinx_execute=never` the build runs the notebooks.
 
-CI: full tests on Linux/macOS/Windows × Python 3.13/3.14; docs built and published to
+CI: full tests on Linux/macOS/Windows × Python 3.14; docs built and published to
 gh-pages (`/master/`, `/pr-<n>/`, `/<tag>/`, `/latest/`; domain from the `DOCS_DOMAIN`
 repository variable); weekly link check.
 

@@ -2,7 +2,7 @@ name: test
 channels:
   - conda-forge
 dependencies:
-  - python>=3.13
+  - python>=3.14
   - numpy>=2.3
   - scipy>=1.15
   - rich
@@ -23,7 +23,7 @@ dependencies:
   - coverage
   - pyyaml
   - netCDF4
-  - matplotlib>=3.11
+  - matplotlib>=3.10
   - jinja2
   - zstandard
   - platformdirs
