@@ -149,9 +149,10 @@
 section). The direct waves line up on straight lines whose slope is the
 apparent velocity: use it to set <code class="docutils literal notranslate"><span class="pre">dtt_v</span></code> / <code class="docutils literal notranslate"><span class="pre">stretching_v</span></code> / <code class="docutils literal notranslate"><span class="pre">wct_v</span></code> and
 the start of the coda window (<code class="docutils literal notranslate"><span class="pre">dynamic</span></code> lag). <code class="docutils literal notranslate"><span class="pre">--virtual-source</span></code> keeps the
-pairs of one station.</p>
+pairs of one station (<code class="docutils literal notranslate"><span class="pre">STA</span></code>, <code class="docutils literal notranslate"><span class="pre">NET.STA</span></code> or <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code>): a virtual-source
+gather, flipped where needed so that positive lags are waves leaving the source.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>cc<span class="w"> </span>plot<span class="w"> </span>distance
-msnoise<span class="w"> </span>cc<span class="w"> </span>plot<span class="w"> </span>distance<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>.1:0.5<span class="w"> </span>--virtual-source<span class="w"> </span>BE.UCC
+msnoise<span class="w"> </span>cc<span class="w"> </span>plot<span class="w"> </span>distance<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>.1:0.5<span class="w"> </span>--virtual-source<span class="w"> </span>UCC
 </pre></div>
 </div>
 <img alt="Example of msnoise cc plot distance: reference CCFs of all pairs against interstation distance" src="../_images/distance.png" />
@@ -175,8 +176,9 @@ Options:
   -r, --refilter TEXT     Refilter CCFs before plotting (e.g. 4:8 for
                           filtering CCFs between 4.0 and 8.0 Hz. This will
                           update the plot title.
-  --virtual-source TEXT   Use only pairs including this station. Format must
-                          be NET.STA
+  --virtual-source TEXT   Virtual-source gather: only the pairs of this
+                          station (STA, NET.STA or NET.STA.LOC), positive lags
+                          = from it
   --help                  Show this message and exit.
 </pre></div>
 </div>
@@ -195,7 +197,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 13:07.
+      <span class="lastupdated">Last updated on 2026-12-12 13:43.
       </span></p>
   </div>
 

@@ -1,0 +1,268 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plot: virtual source &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=30d551ce"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/versions.js?v=4dba8bf9"></script>
+      <script src="../_static/a11y.js?v=6303b8b7"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Rolling references: from relative measurements to dv/v" href="012_rolling_reference.html" />
+    <link rel="prev" title="Plot: dv/v (MWCS)" href="009b_plot_dvv.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            MSNoise
+              <img src="../_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: dv/v</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="007_compute_mwcs.html">MWCS: delays between moving stacks and the reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="007b_plot_mwcs.html">Plot: MWCS delays and coherence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008_compute_dtt.html">MWCS dt/t: dv/v from the MWCS delays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="008b_plot_mwcs_dtt_timing.html">Plots of the MWCS dt/t</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011_compute_stretching.html">Stretching: dv/v from the dilation of the coda</a></li>
+<li class="toctree-l2"><a class="reference internal" href="011b_plot_stretching.html">Plot: dv/v (stretching)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010_compute_wct.html">Wavelet coherence: delays per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010b_compute_wct_dtt.html">Wavelet dt/t: dv/v per frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="010c_plot_wct.html">Plot: dv/v (wavelet coherence)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009_compute_dvv.html">dv/v aggregate: one curve from all pairs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="009b_plot_dvv.html">Plot: dv/v (MWCS)</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Plot: virtual source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html">Rolling references: from relative measurements to dv/v</a></li>
+<li class="toctree-l2"><a class="reference internal" href="012_rolling_reference.html#functions">Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: dv/v</a></li>
+      <li class="breadcrumb-item active">Plot: virtual source</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/workflow_dvv/009c_plot_virtual_source.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="plot-virtual-source">
+<span id="module-msnoise.plots.virtual_source"></span><h1>Plot: virtual source<a class="headerlink" href="#plot-virtual-source" title="Link to this heading"></a></h1>
+<p>dv/v of the pairs of one station, the <em>virtual source</em>: a map with a line to
+every receiver coloured by its dv/v over a period, and the dv/v of each pair
+against time, coloured by distance. <a class="reference internal" href="#msnoise.plots.virtual_source.plot_virtual_sources" title="msnoise.plots.virtual_source.plot_virtual_sources"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_virtual_sources()</span></code></a> draws one
+panel per station (median of its pairs), to see where a change comes from.</p>
+<p>From Python, with a dv/v result <code class="docutils literal notranslate"><span class="pre">r</span></code> (<a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">Reading outputs with MSNoiseResult</span></a>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.plots.virtual_source</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_virtual_source</span><span class="p">,</span> <span class="n">plot_virtual_sources</span>
+<span class="n">plot_virtual_source</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"TOW2"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"5D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">),</span>
+                    <span class="n">period</span><span class="o">=</span><span class="p">(</span><span class="s2">"2019-07-10"</span><span class="p">,</span> <span class="s2">"2019-07-20"</span><span class="p">),</span> <span class="n">max_err</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">plot_virtual_sources</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"5D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+</pre></div>
+</div>
+<img alt="Virtual source LDH at Lassen: map of its pairs coloured by mean dv/v, and their dv/v against time coloured by distance" src="../_images/virtual_source.png" />
+<p>The CCFs of the pairs of one station sorted by distance (a virtual-source
+gather): <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">distance</span> <span class="pre">--virtual-source</span> <span class="pre">STA</span></code>
+(<a class="reference internal" href="../workflow_ccf/006b_plot_distance.html#module-msnoise.plots.distance" title="msnoise.plots.distance"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.distance</span></code></a>).</p>
+<p>Reads the per-pair dv/v (<a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult.get_dvv_pairs" title="msnoise.results.MSNoiseResult.get_dvv_pairs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv_pairs()</span></code></a>);
+station coordinates from the database or, for an archive, <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code>.</p>
+</section>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.plots.virtual_source.plot_virtual_source">
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.virtual_source.</span></span><span class="sig-name descname"><span class="pre">plot_virtual_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ZZ'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('1D',</span> <span class="pre">'1D')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_err</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cmap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'RdBu'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vmax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outfile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.virtual_source.plot_virtual_source" title="Link to this definition"></a></dt>
+<dd><p>Map and time series of the pairs of one station (see module text).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – dv/v <a class="reference internal" href="../results.html#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseResult</span></code></a>.</p></li>
+<li><p><strong>source</strong> – the station, <code class="docutils literal notranslate"><span class="pre">STA</span></code>, <code class="docutils literal notranslate"><span class="pre">NET.STA</span></code> or <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code>.</p></li>
+<li><p><strong>period</strong> – <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> dates averaged for the map colours;
+default: the last 10 % of the record.</p></li>
+<li><p><strong>max_err</strong> – mask values whose error is larger (same unit as dv/v).</p></li>
+<li><p><strong>vmax</strong> – colour limit of the map (default: the largest absolute mean).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the matplotlib Figure.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.plots.virtual_source.plot_virtual_sources">
+<span class="sig-prename descclassname"><span class="pre">msnoise.plots.virtual_source.</span></span><span class="sig-name descname"><span class="pre">plot_virtual_sources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ZZ'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('1D',</span> <span class="pre">'1D')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_err</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outfile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.plots.virtual_source.plot_virtual_sources" title="Link to this definition"></a></dt>
+<dd><p>One panel per station: dv/v of its pairs (grey) and their median (black).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>stations</strong> – stations to draw (default: every station of the file).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the matplotlib Figure.</p>
+</dd>
+</dl>
+</dd></dl>
+
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="009b_plot_dvv.html" class="btn btn-neutral float-left" title="Plot: dv/v (MWCS)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="012_rolling_reference.html" class="btn btn-neutral float-right" title="Rolling references: from relative measurements to dv/v" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-12 13:43.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

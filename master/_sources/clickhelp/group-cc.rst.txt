@@ -95,8 +95,9 @@ msnoise cc plot distance
       -r, --refilter TEXT     Refilter CCFs before plotting (e.g. 4:8 for
                               filtering CCFs between 4.0 and 8.0 Hz. This will
                               update the plot title.
-      --virtual-source TEXT   Use only pairs including this station. Format must
-                              be NET.STA
+      --virtual-source TEXT   Virtual-source gather: only the pairs of this
+                              station (STA, NET.STA or NET.STA.LOC), positive lags
+                              = from it
       --help                  Show this message and exit.
 
 
