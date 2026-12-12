@@ -57,7 +57,7 @@ import pandas as pd
 
 from .core.db import connect, get_logger
 from .core.config import get_config, get_config_set_details, get_params
-from .core.stations import get_new_files, get_stations, mark_data_availability
+from .core.stations import get_new_files, get_stations, mark_data_availability_refs
 from .core.workflow import (build_movstack_datelist, _get_or_create_lineage_id, filter_within_daterange, get_lineages_to_step_id, get_workflow_chains, get_workflow_order, get_workflow_steps, lineage_str_to_step_names, massive_insert_job, update_job, query_active_steps, resolve_lineage_ids, bulk_upsert_jobs)
 
 
@@ -1643,8 +1643,8 @@ def main(init=False, nocc=False, after=False):
     db.commit()
 
     # flow: Flag the files A(rchived)
-    for sta in get_stations(db, all=True):
-        mark_data_availability(db, sta.net, sta.sta, flag='A')
+    # only the rows read above: files scanned meanwhile keep their N/M flag
+    mark_data_availability_refs(db, [nf.ref for nf in nfs], flag='A')
 
     db.commit()
     logger.info("%i preprocess/PSD job(s) created or queued again for new or "

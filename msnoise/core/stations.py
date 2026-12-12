@@ -18,6 +18,7 @@ __all__ = [
     "import_stationxml",
     "list_data_sources",
     "mark_data_availability",
+    "mark_data_availability_refs",
     "read_waveforms_from_availability",
     "resolve_data_source",
     "to_sds",
@@ -390,6 +391,16 @@ def get_data_availability(session, net=None, sta=None, loc=None, chan=None,
                 func.DATE(DataAvailability.endtime) >= starttime.date()).all()
     return data
 
+
+
+def mark_data_availability_refs(session, refs, flag):
+    """Set the flag of the data availability rows *refs* (their ``ref`` ids)."""
+    da = DataAvailability.__table__
+    refs = list(refs)
+    for k in range(0, len(refs), 500):
+        session.execute(da.update().where(da.c.ref.in_(refs[k:k + 500]))
+                        .values(flag=flag))
+    session.commit()
 
 
 def mark_data_availability(session, net, sta, flag):

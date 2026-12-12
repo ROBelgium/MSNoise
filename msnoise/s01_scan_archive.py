@@ -103,10 +103,11 @@ from .core.stations import ARCHIVE_STRUCTURES
 # that are called before main() has a chance to configure a logger.
 logger = api.get_logger('msnoise.scan_archive', loglevel="INFO")
 
-# Module-level DataSource context — set by main() before spawning workers.
-# Workers inherit these via fork so no serialisation needed.
+# Module-level DataSource context — set by main() before spawning workers,
+# passed to them explicitly (spawn_processes).
 _data_source_root = ""   # DataSource.uri (absolute path); used to make DA paths relative
 _data_source_id   = None # DataSource.ref; stored on DA rows
+_warned_locs = set()     # (net, sta, loc) not used: warned once per process
 
 
 def update_availability(db, folder, basename, data):
@@ -228,7 +229,14 @@ def scan_data_files(db, folder, files, startdate, enddate, goal_sampling_rate,
                         location_codes.append("")
                     # flow: ? location not used by the station?
                     if location_codes != ["*"] and loc not in location_codes:
-                        logger.debug("%s not desired, from station configuration" % id)
+                        key = (net, sta, loc)
+                        if key not in _warned_locs:
+                            _warned_locs.add(key)
+                            logger.warning(
+                                "%s.%s: location %r is not in the station's "
+                                "used_location_codes, its files are skipped "
+                                "(msnoise station set %s.%s used_location_codes=…)."
+                                % (net, sta, loc or "--", net, sta))
                         continue
 
 
@@ -415,8 +423,15 @@ def get_data_structure(config_data_st):
     return None
 
 
-def worker(queue, scan_func, scan_args):
-    """Process: scan folder slices from *queue* until a ``None`` sentinel."""
+def worker(queue, scan_func, scan_args, data_source=("", None)):
+    """Process: scan folder slices from *queue* until a ``None`` sentinel.
+
+    *data_source* ``(root, id)`` is set in the process: the module globals
+    are inherited only by forked processes (not on macOS, Windows, or Linux
+    from Python 3.14).
+    """
+    global _data_source_root, _data_source_id
+    _data_source_root, _data_source_id = data_source
     while True:
         folder_slice = queue.get()
         if folder_slice is None:  # Sentinel value to signal the worker to exit
@@ -428,7 +443,9 @@ def spawn_processes(queue, nproc, scan_func, scan_args):
     """Start *nproc* :func:`worker` processes; return them."""
     children = []
     for _ in range(nproc):
-        p = multiprocessing.Process(target=worker, args=(queue, scan_func, scan_args))
+        p = multiprocessing.Process(
+            target=worker, args=(queue, scan_func, scan_args,
+                                 (_data_source_root, _data_source_id)))
         p.start()
         children.append(p)
     return children
@@ -577,8 +594,8 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
     if forced_path is None:
         # Multi-DataSource scan
         # Iterate over ALL local (non-remote) DataSources, not just ref=1.
-        # Workers inherit _data_source_root/_data_source_id at fork time, so
-        # we run scan_archive() once per DataSource sequentially.
+        # Workers get _data_source_root/_data_source_id from spawn_processes,
+        # so we run scan_archive() once per DataSource sequentially.
         from .core.stations import list_data_sources, resolve_data_source
         from .core.fdsn import is_remote_source
 

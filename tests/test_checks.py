@@ -390,3 +390,13 @@ def test_dvv_step_without_reference(project):
     project.add(WorkflowLink(from_step_id=ids["stack_1"], to_step_id=ids["mwcs_1"]))
     project.commit()
     assert "workflow.no_reference" in _codes(project, "error")
+def test_decimate_non_integer_rate(project):
+    import datetime
+    from msnoise.msnoise_table_def import DataAvailability, Station
+    t = datetime.datetime(2020, 1, 1)
+    sta = project.query(Station).filter(Station.used == True).first()  # noqa: E712
+    project.add(DataAvailability(net=sta.net, sta=sta.sta, loc="--", chan="HHZ", path="x",
+                                 file="f", starttime=t, endtime=t, data_duration=1,
+                                 gaps_duration=0, samplerate=125.0, flag="A"))
+    project.commit()
+    assert "preprocess.decimate" in _codes(project, "error")
