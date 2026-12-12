@@ -1711,7 +1711,19 @@ def massive_update_job(session, jobs, flag="D"):
     attempts = 10
     for attempt in range(1, attempts + 1):
         try:
-            session.bulk_update_mappings(Job, mappings)
+            if flag in ("D", "F"):
+                # results of a claimed batch: a job set back to T meanwhile
+                # (new upstream data) keeps its T and is computed again
+                from sqlalchemy import update
+                refs = [m['ref'] for m in mappings]
+                for k in range(0, len(refs), _SQL_IN_CHUNK):
+                    session.execute(update(Job)
+                                    .where(Job.ref.in_(refs[k:k + _SQL_IN_CHUNK]))
+                                    .where(Job.flag == "I")
+                                    .values(flag=flag, lastmod=_now)
+                                    .execution_options(synchronize_session=False))
+            else:
+                session.bulk_update_mappings(Job, mappings)
             session.commit()
             return
         except (OperationalError, PendingRollbackError) as e:
