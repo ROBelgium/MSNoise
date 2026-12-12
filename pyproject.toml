@@ -41,7 +41,7 @@ dependencies = [
     "matplotlib>=3.11",
     "sqlalchemy",
     "sqlalchemy-utils",
-    "obspy>=1.5",         # first release with NumPy 2 support
+    "obspy>=1.5.2",       # 1.5.2: pickle autodetection security fix
     "click",
     "pymysql",
     "flask>=3.1",
