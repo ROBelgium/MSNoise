@@ -14,11 +14,11 @@ import sys
 
 from PIL import Image
 
-# output name: (notebook unit, index of the image output in the notebook, 1-based)
+# output name: (notebook unit or name, index of the image output in the notebook, 1-based)
 FIGURES = {
     "unit_01_gap_spectrum": ("01", 1),
     "unit_02_ccf_vs_truth": ("02", 2),
-    "unit_03_stack_snr": ("03", 2),
+    "unit_03_stack_snr": ("nb_tutorial_stacking", 3),
     "unit_04_labels": ("04", 1),
     "unit_05_mwcs_delays": ("05", 2),
     "unit_05_dtt_fit": ("05", 3),
@@ -41,8 +41,9 @@ MAX_WIDTH = 1100
 
 
 def images(nb_dir, unit):
+    prefix = f"nb_unit_{unit}_" if unit.isdigit() else unit
     fn = next(f for f in os.listdir(nb_dir)
-              if f.startswith(f"nb_unit_{unit}_") and f.endswith(".ipynb"))
+              if f.startswith(prefix) and f.endswith(".ipynb"))
     nb = json.load(open(os.path.join(nb_dir, fn), encoding="utf-8"))
     return [base64.b64decode(o["data"]["image/png"])
             for c in nb["cells"] if c["cell_type"] == "code"

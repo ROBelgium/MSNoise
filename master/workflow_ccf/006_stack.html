@@ -90,6 +90,8 @@
 <p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
@@ -259,9 +261,9 @@ labels (<a class="reference internal" href="../workflow_concepts.html#concepts-t
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span> <span class="pre">STA1</span> <span class="pre">STA2</span></code>: stacks against time; gaps and
 sudden changes show at once (<a class="reference internal" href="005b_plot_ccftime.html#module-msnoise.plots.interferogram" title="msnoise.plots.interferogram"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.interferogram</span></code></a>).</p></li>
 <li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_04_moving_stacks.html"><span class="doc">Benchmark 04: moving stacks, which data and which time label</span></a> (moving windows and
-labels), <a class="reference internal" href="../notebooks/nb_unit_03_stacking.html"><span class="doc">Benchmark 03: stacking, linear and phase-weighted</span></a> (stacking methods).</p></li>
-<li><p>Tutorial on real records: how a CCF converges with the number of windows
-(<a class="reference internal" href="../notebooks/nb_tutorial_stacking.html"><span class="doc">Tutorial 2: stacking, and why more windows give a better CCF</span></a>).</p></li>
+labels).</p></li>
+<li><p>Stacking methods against a known answer, and how a CCF converges with the
+number of windows on real records: <a class="reference internal" href="../notebooks/nb_tutorial_stacking.html"><span class="doc">Tutorial 2: stacking, and why more windows give a better CCF</span></a>.</p></li>
 </ul>
 <figure class="align-default" id="id10">
 <a class="reference internal image-reference" href="../_images/unit_04_labels.png"><img alt="A step-shaped black line of daily dv/v, with markers for the 1-day, 2-day and 12-hour moving stacks placed at the end of their windows." src="../_images/unit_04_labels.png" style="width: 100%;" />
@@ -490,7 +492,7 @@ sampling, with memory and computing time in proportion. The memory is
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 13:43.
+      <span class="lastupdated">Last updated on 2026-12-12 15:06.
       </span></p>
   </div>
 

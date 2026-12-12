@@ -113,9 +113,7 @@ msnoise cc dtt dvv compute-mwcs-dtt-dvv
 
     Usage: msnoise cc dtt dvv compute-mwcs-dtt-dvv [OPTIONS]
     
-      Aggregate MWCS dv/v across station pairs (mwcs_dtt_dvv step).
-    
-      Documentation:
+      Aggregate MWCS dv/v across station pairs (mwcs_dtt_dvv step). Documentation:
       https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
     
     Options:
@@ -131,7 +129,6 @@ msnoise cc dtt dvv compute-stretching-dvv
     Usage: msnoise cc dtt dvv compute-stretching-dvv [OPTIONS]
     
       Aggregate Stretching dv/v across station pairs (stretching_dvv step).
-    
       Documentation:
       https://docs.msnoise.org/latest/workflow_dvv/009_compute_dvv.html
     

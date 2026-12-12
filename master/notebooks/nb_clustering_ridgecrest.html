@@ -34,7 +34,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="H/V from the PSDs, with or without the instrument response" href="nb_hvsr_psd.html" />
-    <link rel="prev" title="Case study: three-component records" href="nb_case_three_components.html" /> 
+    <link rel="prev" title="dv/v across a large earthquake: Ridgecrest 2019" href="nb_case_large_earthquake.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -82,6 +82,8 @@
 <p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
@@ -226,7 +228,7 @@ archive: /home/runner/work/MSNoise/MSNoise/../msnoise_rc_sds
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&#39;2026-12-12 13:17:56 INFO    [cc 3237] start cc\n2026-12-12 13:17:56 INFO    [cc 3237] job cc_1: 2019-06-20, 1 job\n2026-12-12 13:17:57 INFO    [cc 3237] job cc_1: 2019-06-21, 1 job\n2026-12-12 13:17:57 INFO    [cc 3237] job cc_1: 2019-06-22, 1 job\n2026-12-12 13:17:57 INFO    [cc 3237] job cc_1: 2019-06-23, 1 job\n2026-12-12 13:17:57 INFO    [cc 3237] job cc_1: 2019-06-24, 1 job\n2026-12-12 13:17:58 INFO    [cc 3237] job cc_1: 2019-06-25, 1 job\n2026-12-12 13:17:58 INFO    [cc 3237] job cc_1: 2019-06-26, 1 job\n2026-12-12 13:17:58 INFO    [cc 3237] job cc_1: 2019-06-27, 1 job\n2026-12-12 13:17:58 INFO    [cc 3237] job cc_1: 2019-06-28, 1 job\n2026-12-12 13:17:59 INFO    [cc 3237] job cc_1: 2019-06-29, 1 job\n2026-12-12 13:17:59 INFO    [cc 3237] job cc_1: 2019-06-30, 1 job\n2026-12-12 13:17:59 INFO    [cc 3237] job cc_1: 2019-07-01, 1 job\n2026-12-12 13:17:59 INFO    [cc 3237] job cc_1: 2019-07-02, 1 job\n2026-12-12 13:17:59 INFO    [cc 3237] job cc_1: 2019-07-03, 1 job\n2026-12-12 13:18:00 INFO    [cc 3237] job cc_1: 2019-07-04, 1 job\n2026-12-12 13:18:00 INFO    [cc 3237] job cc_1: 2019-07-05, 1 job\n2026-12-12 13:18:00 INFO    [cc 3237] job cc_1: 2019-07-06, 1 job\n2026-12-12 13:18:00 INFO    [cc 3237] job cc_1: 2019-07-07, 1 job\n2026-12-12 13:18:00 INFO    [cc 3237] job cc_1: 2019-07-08, 1 job\n2026-12-12 13:18:01 INFO    [cc 3237] job cc_1: 2019-07-09, 1 job\n2026-12-12 13:18:01 INFO    [cc 3237] job cc_1: 2019-07-10, 1 job\n2026-12-12 13:18:01 INFO    [cc 3237] job cc_1: 2019-07-11, 1 job\n2026-12-12 13:18:01 INFO    [cc 3237] job cc_1: 2019-07-12, 1 job\n2026-12-12 13:18:01 INFO    [cc 3237] job cc_1: 2019-07-13, 1 job\n2026-12-12 13:18:02 INFO    [cc 3237] job cc_1: 2019-07-14, 1 job\n2026-12-12 13:18:02 INFO    [cc 3237] job cc_1: 2019-07-15, 1 job\n2026-12-12 13:18:02 INFO    [cc 3237] job cc_1: 2019-07-16, 1 job\n2026-12-12 13:18:02 INFO    [cc 3237] job cc_1: 2019-07-17, 1 job\n2026-12-12 13:18:02 INFO    [cc 3237] job cc_1: 2019-07-18, 1 job\n2026-12-12 13:18:03 INFO    [cc 3237] job cc_1: 2019-07-19, 1 job\n2026-12-12 13:18:03 INFO    [cc 3237] job cc_1: 2019-07-20, 1 job\n2026-12-12 13:18:03 INFO    [cc 3237] end cc: 31 jobs in 6.7 s\n&#39;
+&#39;2026-12-12 14:41:52 INFO    [cc 3609] start cc\n2026-12-12 14:41:52 INFO    [cc 3609] job cc_1: 2019-06-20, 1 job\n2026-12-12 14:41:53 INFO    [cc 3609] job cc_1: 2019-06-21, 1 job\n2026-12-12 14:41:53 INFO    [cc 3609] job cc_1: 2019-06-22, 1 job\n2026-12-12 14:41:53 INFO    [cc 3609] job cc_1: 2019-06-23, 1 job\n2026-12-12 14:41:53 INFO    [cc 3609] job cc_1: 2019-06-24, 1 job\n2026-12-12 14:41:54 INFO    [cc 3609] job cc_1: 2019-06-25, 1 job\n2026-12-12 14:41:54 INFO    [cc 3609] job cc_1: 2019-06-26, 1 job\n2026-12-12 14:41:54 INFO    [cc 3609] job cc_1: 2019-06-27, 1 job\n2026-12-12 14:41:54 INFO    [cc 3609] job cc_1: 2019-06-28, 1 job\n2026-12-12 14:41:55 INFO    [cc 3609] job cc_1: 2019-06-29, 1 job\n2026-12-12 14:41:55 INFO    [cc 3609] job cc_1: 2019-06-30, 1 job\n2026-12-12 14:41:55 INFO    [cc 3609] job cc_1: 2019-07-01, 1 job\n2026-12-12 14:41:55 INFO    [cc 3609] job cc_1: 2019-07-02, 1 job\n2026-12-12 14:41:55 INFO    [cc 3609] job cc_1: 2019-07-03, 1 job\n2026-12-12 14:41:56 INFO    [cc 3609] job cc_1: 2019-07-04, 1 job\n2026-12-12 14:41:56 INFO    [cc 3609] job cc_1: 2019-07-05, 1 job\n2026-12-12 14:41:56 INFO    [cc 3609] job cc_1: 2019-07-06, 1 job\n2026-12-12 14:41:56 INFO    [cc 3609] job cc_1: 2019-07-07, 1 job\n2026-12-12 14:41:56 INFO    [cc 3609] job cc_1: 2019-07-08, 1 job\n2026-12-12 14:41:57 INFO    [cc 3609] job cc_1: 2019-07-09, 1 job\n2026-12-12 14:41:57 INFO    [cc 3609] job cc_1: 2019-07-10, 1 job\n2026-12-12 14:41:57 INFO    [cc 3609] job cc_1: 2019-07-11, 1 job\n2026-12-12 14:41:57 INFO    [cc 3609] job cc_1: 2019-07-12, 1 job\n2026-12-12 14:41:58 INFO    [cc 3609] job cc_1: 2019-07-13, 1 job\n2026-12-12 14:41:58 INFO    [cc 3609] job cc_1: 2019-07-14, 1 job\n2026-12-12 14:41:58 INFO    [cc 3609] job cc_1: 2019-07-15, 1 job\n2026-12-12 14:41:58 INFO    [cc 3609] job cc_1: 2019-07-16, 1 job\n2026-12-12 14:41:58 INFO    [cc 3609] job cc_1: 2019-07-17, 1 job\n2026-12-12 14:41:59 INFO    [cc 3609] job cc_1: 2019-07-18, 1 job\n2026-12-12 14:41:59 INFO    [cc 3609] job cc_1: 2019-07-19, 1 job\n2026-12-12 14:41:59 INFO    [cc 3609] job cc_1: 2019-07-20, 1 job\n2026-12-12 14:41:59 INFO    [cc 3609] end cc: 31 jobs in 7.3 s\n&#39;
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
@@ -430,7 +432,7 @@ CI.JRC2.--:CI.TOW2.-- (1488, 4801) windows × lags
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="nb_case_three_components.html" class="btn btn-neutral float-left" title="Case study: three-component records" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_case_large_earthquake.html" class="btn btn-neutral float-left" title="dv/v across a large earthquake: Ridgecrest 2019" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="nb_hvsr_psd.html" class="btn btn-neutral float-right" title="H/V from the PSDs, with or without the instrument response" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -438,7 +440,7 @@ CI.JRC2.--:CI.TOW2.-- (1488, 4801) windows × lags
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 13:43.
+      <span class="lastupdated">Last updated on 2026-12-12 15:06.
       </span></p>
   </div>
 

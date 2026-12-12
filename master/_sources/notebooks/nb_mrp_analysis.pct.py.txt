@@ -27,7 +27,8 @@ r"""
 
 The rest is the same whatever the source. Here: De Plaen et al. (2016),
 Piton de la Fournaise, single-station cross-components and autocorrelations
-in 4 bands, at the `stack` (0.24 GB) and `dvv` (1 MB) levels.
+in 4 bands, at the `stack` (0.24 GB) and `dvv` (1 MB) levels; then the
+network dv/v of Lecocq et al. (2014).
 """
 
 # %%
@@ -36,13 +37,13 @@ import os
 import matplotlib.pyplot as plt
 import numpy as np
 
+from msnoise.papers import MRP
 from msnoise.project import MSNoiseProject
 
 local = os.environ.get("MSNOISE_NB_PROJECT")     # a project folder, to test offline
 if local:
     project = MSNoiseProject.from_project_dir(local)
 else:
-    from msnoise.papers import MRP
     paper = MRP().get_paper("2016_DePlaen_PitonDeLaFournaise")
     paper.info()
     project = paper.get_project(["stack", "dvv"])   # downloaded once, then cached
@@ -129,8 +130,56 @@ fig.tight_layout(); plt.show()
 
 # %% [markdown]
 r"""
-More: the reproducible paper of Lecocq et al. (2014)
-([this notebook](nb_mrp_2014_lecocq.ipynb)); the `MSNoiseResult` methods
+## 5 · A second paper: Lecocq et al. (2014), UnderVolc
+
+Lecocq, T., Caudron, C. and Brenguier, F. (2014). MSNoise, a Python package
+for monitoring seismic velocity changes using ambient seismic noise.
+*Seismological Research Letters*, 85(3), 715–726,
+[doi:10.1785/0220130073](https://doi.org/10.1785/0220130073).
+
+The same calls on another paper: the network dv/v of UnderVolc (Piton de la
+Fournaise, ZZ pairs), its `dvv` level only (4 MB). Median over the pairs for
+each moving stack, the 5–95 % range of the pairs for the longest one, and
+the number of pairs per day. The paper's result: an increase from late 2009
+to mid 2010, a decrease in the weeks before the October 2010 eruption, then
+a recovery (about 0.3 % peak to peak).
+"""
+
+# %%
+import matplotlib.dates as mdates
+import pandas as pd
+
+local2 = os.environ.get("MSNOISE_NB_PROJECT2")   # a second project folder, offline
+if local2:
+    uv = MSNoiseProject.from_project_dir(local2)
+else:
+    uv = MRP().get_paper("2014_Lecocq_MSNoiseUndervolc").get_project("dvv")
+dvv = uv.list("mwcs_dtt_dvv")[0].get_dvv(pair_type="CC", components="ZZ")
+keys = sorted(dvv, key=lambda k: pd.Timedelta(k[-1][0]))
+colors = plt.cm.viridis(np.linspace(0.1, 0.85, len(keys)))
+fig, ax = plt.subplots(2, 1, figsize=(12, 6), sharex=True, gridspec_kw=dict(height_ratios=[3, 1]))
+for key, c in zip(keys, colors):
+    ds = dvv[key]
+    k = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+    ax[0].plot(ds.times, ds["median"] * k, color=c, lw=1, label=key[-1][0])
+    ax[1].plot(ds.times, ds["n_pairs"], color=c, lw=0.8)
+ds = dvv[keys[-1]]
+k = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+if "q05" in ds and "q95" in ds:
+    ax[0].fill_between(ds.times, ds["q05"] * k, ds["q95"] * k, color=colors[-1], alpha=0.15)
+ax[0].axhline(0, color="k", lw=0.5)
+ax[0].set(ylabel="dv/v (%)", title="UnderVolc, network dv/v (MWCS)")
+ax[0].legend(title="moving stack", ncol=len(keys), fontsize=8)
+ax[1].set(ylabel="pairs")
+ax[1].xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
+fig.tight_layout(); plt.show()
+
+# %% [markdown]
+r"""
+MSNoise 1.6.5 and 2.0 give the same UnderVolc curve (stretching: correlation
+0.96–1.00; MWCS 0.95–0.97 for 5- and 10-day stacks;
+[comparison](../comparison.rst)). More: the dv/v of each pair
+([per-pair dv/v](nb_dvv_pairs.ipynb)) and the `MSNoiseResult` methods
 (`get_ccf_raw`, `get_dvv_pairs`, `get_mwcs`, `export_dvv`) in
 [the results page](../results.rst).
 """

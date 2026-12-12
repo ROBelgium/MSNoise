@@ -97,6 +97,8 @@
 <p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
@@ -297,7 +299,7 @@ coherent windows inside the lag window (green).</span><a class="headerlink" href
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id7">
-<div class="graphviz"><object data="../_images/graphviz-7c411540d4f0ae073efd360f7fb4703cb0f03c0d.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-087b4c947759b2bba6aaa8a191fe1fcd2ab2ab11.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the batch's stacks; rolling ref: mean of earlier stacks; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH and the coherencies; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -424,7 +426,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 13:43.
+      <span class="lastupdated">Last updated on 2026-12-12 15:06.
       </span></p>
   </div>
 

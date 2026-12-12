@@ -1,0 +1,343 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Which dv/v method? &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/my-styles.css?v=35ed74ea" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.png"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=30d551ce"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=0b7bc765"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="_static/versions.js?v=4dba8bf9"></script>
+      <script src="_static/a11y.js?v=6303b8b7"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Is my result good?" href="result_quality.html" />
+    <link rel="prev" title="From noise to dv/v: the physics" href="physics.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            MSNoise
+              <img src="_static/msnoise.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started: a first project in 10 steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_concepts.html">Workflow concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="web_interface.html">The web interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration_1x.html">Coming from MSNoise 1.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Workflows</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Results</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="project.html">Unified project access (MSNoiseProject)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="papers.html">MSNoise Reproducible Papers (MRP) client</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Which dv/v method?</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#the-short-answer">The short answer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-each-method-measures">What each method measures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-they-compare">How they compare</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#choosing-from-your-data">Choosing from your data</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
+<li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/index.html">Example notebooks</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Recipes and help</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="how_tos.html">How-to recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checks.html">Project checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config_reference.html">Configuration parameter reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="clickhelp/msnoise.html">Command reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">MSNoise API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="table_def.html">Table definitions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plugins.html">Extending MSNoise with plugins</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="writing_docs.html">Writing the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="about_db_performances.html">Databases and performance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributors.html">Contributors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasenotes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">MSNoise</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Which dv/v method?</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/choose_dvv_method.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="which-dv-v-method">
+<span id="choose-dvv-method"></span><h1>Which dv/v method?<a class="headerlink" href="#which-dv-v-method" title="Link to this heading"></a></h1>
+<p>MSNoise measures dv/v with three methods. All three run on the same moving
+stacks and reference, so you can run two or three of them and compare: that
+costs little next to the cross-correlation. This page says what each method
+assumes and where it does well. <a class="reference internal" href="physics.html#physics"><span class="std std-ref">From noise to dv/v: the physics</span></a> explains the measurement;
+<a class="reference internal" href="methods.html#methods"><span class="std std-ref">How dv/v is measured</span></a> gives the statistics.</p>
+<section id="the-short-answer">
+<h2>The short answer<a class="headerlink" href="#the-short-answer" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Start with stretching.</strong> It is the most stable method on real data and
+its error bars are the right size. Use it as the reference that the other
+methods are compared with.</p></li>
+<li><p><strong>Add the WCT</strong> if you need dv/v as a function of frequency (depth), or
+short stacks: it keeps the most days at 1-day stacks.</p></li>
+<li><p><strong>Add MWCS</strong> for the delay against lag time (clock errors, a dv/v that
+depends on lag), or to compare with older studies, most of which used it.</p></li>
+<li><p><strong>Run at least two.</strong> On real data there is no ground truth; agreement
+between methods is the main check (<a class="reference internal" href="result_quality.html#result-quality"><span class="std std-ref">Is my result good?</span></a>).</p></li>
+</ul>
+</section>
+<section id="what-each-method-measures">
+<h2>What each method measures<a class="headerlink" href="#what-each-method-measures" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 16.0%" />
+<col style="width: 28.0%" />
+<col style="width: 28.0%" />
+<col style="width: 28.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>MWCS</p></th>
+<th class="head"><p>Stretching</p></th>
+<th class="head"><p>Wavelet coherence (WCT)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Measures</p></td>
+<td><p>delay in each window (phase against frequency), then dt/t = slope of
+delay against lag</p></td>
+<td><p>the stretch of the reference that best matches the current CCF</p></td>
+<td><p>delay per frequency and lag, then dt/t per frequency</p></td>
+</tr>
+<tr class="row-odd"><td><p>Assumes</p></td>
+<td><p>delay grows linearly with lag; enough independent frequencies per
+window</p></td>
+<td><p>the whole lag window is stretched by one factor</p></td>
+<td><p>delay grows linearly with lag at each frequency</p></td>
+</tr>
+<tr class="row-even"><td><p>Output</p></td>
+<td><p>dt/t over the band; delay per window (clock check: intercept <code class="docutils literal notranslate"><span class="pre">a</span></code>)</p></td>
+<td><p>dt/t over the band and the correlation coefficient</p></td>
+<td><p>dt/t per frequency and its band average</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rejects a day when</p></td>
+<td><p>window coherence, error or dt/t out of range; phase test
+(<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_pmax</span></code></a>)</p></td>
+<td><p>correlation below <a class="reference internal" href="config_reference.html#confval-stretching_dvv.dvv_quality_min"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching_dvv.dvv_quality_min</span></code></a></p></td>
+<td><p>phase-consistency test (<a class="reference internal" href="config_reference.html#confval-wavelet_dtt.wct_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_pmax</span></code></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Cost</p></td>
+<td><p>medium</p></td>
+<td><p>low</p></td>
+<td><p>highest</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="how-they-compare">
+<h2>How they compare<a class="headerlink" href="#how-they-compare" title="Link to this heading"></a></h2>
+<p>On a known dv/v (Ridgecrest 2019 stacks stretched by a 0.3 % sine,
+<a class="reference internal" href="comparison.html#comparison"><span class="std std-ref">Comparison with MSNoise 1.x</span></a>), the share of the injected dv/v recovered, 1-day / 5-day
+stacks:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>pairs</p></th>
+<th class="head"><p>MWCS</p></th>
+<th class="head"><p>stretching</p></th>
+<th class="head"><p>WCT</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>inter-station</p></td>
+<td><p>0.93 / 0.99</p></td>
+<td><p>1.00 / 1.00</p></td>
+<td><p>0.97 / 1.00</p></td>
+</tr>
+<tr class="row-odd"><td><p>autocorrelation</p></td>
+<td><p>0.98 / 0.99</p></td>
+<td><p>1.00 / 1.00</p></td>
+<td><p>0.99 / 0.97</p></td>
+</tr>
+</tbody>
+</table>
+<p>On real data (same stations, before the M6.4):</p>
+<ul class="simple">
+<li><p><strong>Days kept at 1-day stacks:</strong> MWCS 34 %, stretching 29 %, WCT 95 %. The
+gates of MWCS and stretching reject days whose CCF is too far from the
+reference; the WCT keeps the frequencies that pass its test.</p></li>
+<li><p><strong>Agreement with stretching (correlation):</strong> MWCS 0.70, WCT 0.69 at 1-day
+stacks; 0.94–0.98 for MWCS at 5–10-day stacks on UnderVolc.</p></li>
+<li><p><strong>Error bars:</strong> reported error / day-to-day scatter 0.90 (stretching),
+0.86 (WCT), 1.59 (MWCS, conservative at 1 day).</p></li>
+</ul>
+</section>
+<section id="choosing-from-your-data">
+<h2>Choosing from your data<a class="headerlink" href="#choosing-from-your-data" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Short stacks (1–2 days), low SNR:</strong> WCT, then stretching. MWCS needs
+several coherent windows per day.</p></li>
+<li><p><strong>Large changes (above about 1 %):</strong> stretching over a wide enough
+<a class="reference internal" href="config_reference.html#confval-stretching.stretching_max"><code class="xref std std-confval docutils literal notranslate"><span class="pre">stretching.stretching_max</span></code></a>, or MWCS. A change that moves the
+coda by more than half a period is ambiguous for a phase method: check that
+<a class="reference internal" href="config_reference.html#confval-mwcs_dtt.dtt_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs_dtt.dtt_maxdtt</span></code></a> and <a class="reference internal" href="config_reference.html#confval-wavelet_dtt.wct_maxdtt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_maxdtt</span></code></a> cover
+it.</p></li>
+<li><p><strong>Depth dependence:</strong> the WCT (one dt/t per frequency), or several bands
+with any method.</p></li>
+<li><p><strong>A dv/v that changes along the coda</strong>, or a clock error: MWCS, whose
+delay per window shows both (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">plot</span> <span class="pre">mwcs-dtt-day</span></code>).</p></li>
+<li><p><strong>Narrow band or short window:</strong> MWCS needs at least 2.5 independent
+frequencies per window, <span class="math notranslate nohighlight">\((f_{max} - f_{min})\,T\)</span> with <span class="math notranslate nohighlight">\(T\)</span> =
+<a class="reference internal" href="config_reference.html#confval-mwcs.mwcs_wlen"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_wlen</span></code></a>; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code> tells you when the
+band is too narrow.</p></li>
+<li><p><strong>Autocorrelations:</strong> all three, with their single-station defaults (one
+lag side, a window starting after the zero-lag peak).</p></li>
+</ul>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="workflow_dvv/0000_intro.html"><span class="doc">Workflow: dv/v</span></a>: the steps of each method.</p></li>
+<li><p><a class="reference internal" href="benchmarks.html"><span class="doc">Benchmarks: what each step does</span></a>: each step on known inputs.</p></li>
+<li><p><a class="reference internal" href="result_quality.html#result-quality"><span class="std std-ref">Is my result good?</span></a>: how to check the result.</p></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="physics.html" class="btn btn-neutral float-left" title="From noise to dv/v: the physics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="result_quality.html" class="btn btn-neutral float-right" title="Is my result good?" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
+      <span class="lastupdated">Last updated on 2026-12-12 15:06.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+
+
+
+<div id="clear"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+</body>
+</html>

@@ -80,6 +80,8 @@
 <p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../methods.html">How dv/v is measured</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Comparison with MSNoise 1.x</a></li>
@@ -160,7 +162,7 @@ in order.</p>
   <div>Tutorial 1: from noise records to a correlation function</div>
 </a>
 <a class="reference internal" href="nb_tutorial_stacking.html">
-  <div><img alt="" src="../_images/notebooks_nb_tutorial_stacking_10_0.png"></div>
+  <div><img alt="" src="../_images/notebooks_nb_tutorial_stacking_15_0.png"></div>
   <div>Tutorial 2: stacking, and why more windows give a better CCF</div>
 </a>
 <a class="reference internal" href="nb_tutorial_cc_pcc.html">
@@ -188,10 +190,6 @@ summarised in <a class="reference internal" href="../benchmarks.html"><span clas
 <a class="reference internal" href="nb_unit_02_cross_correlation.html">
   <div><img alt="" src="../_images/notebooks_nb_unit_02_cross_correlation_6_0.png"></div>
   <div>Benchmark 02: cross-correlation of known records</div>
-</a>
-<a class="reference internal" href="nb_unit_03_stacking.html">
-  <div><img alt="" src="../_images/notebooks_nb_unit_03_stacking_5_1.png"></div>
-  <div>Benchmark 03: stacking, linear and phase-weighted</div>
 </a>
 <a class="reference internal" href="nb_unit_04_moving_stacks.html">
   <div><img alt="" src="../_images/notebooks_nb_unit_04_moving_stacks_4_0.png"></div>
@@ -254,6 +252,10 @@ tests, on synthetics of known dv/v (pages: <a class="reference internal" href=".
   <div><img alt="" src="../_images/notebooks_nb_case_three_components_25_0.png"></div>
   <div>Case study: three-component records</div>
 </a>
+<a class="reference internal" href="nb_case_large_earthquake.html">
+  <div><img alt="" src="../_images/notebooks_nb_case_large_earthquake_5_0.png"></div>
+  <div>dv/v across a large earthquake: Ridgecrest 2019</div>
+</a>
 <a class="reference internal" href="nb_clustering_ridgecrest.html">
   <div><img alt="" src="../_images/notebooks_nb_clustering_ridgecrest_14_0.png"></div>
   <div>Case study: clustering correlation functions, Ridgecrest 2019</div>
@@ -269,21 +271,22 @@ tests, on synthetics of known dv/v (pages: <a class="reference internal" href=".
 <h2>Results and reproducible papers<a class="headerlink" href="#results-and-reproducible-papers" title="Link to this heading"></a></h2>
 <p>Reading the results of a project, an archive or a published paper
 (<a class="reference internal" href="../project.html"><span class="doc">Unified project access (MSNoiseProject)</span></a>, <a class="reference internal" href="../papers.html"><span class="doc">MSNoise Reproducible Papers (MRP) client</span></a>). The first one plots a small
-synthetic project; the two others download small result archives from the
-MSNoise Reproducible Papers registry (cached).</p>
+synthetic project; the others download small result archives from the
+MSNoise Reproducible Papers registry (cached). Per-pair dv/v (one pair,
+groups, seasonal removal, virtual sources): <code class="docutils literal notranslate"><span class="pre">nb_dvv_pairs</span></code>.</p>
 <div class="toctree-wrapper compound">
 <div class="nbsphinx-gallery">
 <a class="reference internal" href="nb_results_plots.html">
   <div><img alt="" src="../_images/notebooks_nb_results_plots_19_0.png"></div>
   <div>Results: plotting a project</div>
 </a>
-<a class="reference internal" href="nb_mrp_analysis.html">
-  <div><img alt="" src="../_images/notebooks_nb_mrp_analysis_9_0.png"></div>
-  <div>Reading results: a project, an archive or a published paper</div>
+<a class="reference internal" href="nb_dvv_pairs.html">
+  <div><img alt="" src="../_images/notebooks_nb_dvv_pairs_18_0.png"></div>
+  <div>Per-pair dv/v: select, group, compare</div>
 </a>
-<a class="reference internal" href="nb_mrp_2014_lecocq.html">
-  <div><img alt="" src="../_images/notebooks_nb_mrp_2014_lecocq_3_0.png"></div>
-  <div>Reproducible paper: Lecocq et al. (2014), UnderVolc</div>
+<a class="reference internal" href="nb_mrp_analysis.html">
+  <div><img alt="" src="../_images/notebooks_nb_mrp_analysis_11_0.png"></div>
+  <div>Reading results: a project, an archive or a published paper</div>
 </a>
 </div>
 </div>
@@ -302,7 +305,7 @@ MSNoise Reproducible Papers registry (cached).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 13:43.
+      <span class="lastupdated">Last updated on 2026-12-12 15:06.
       </span></p>
   </div>
 

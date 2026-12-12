@@ -72,24 +72,6 @@ msnoise config copy-set
       --help     Show this message and exit.
 
 
-msnoise config create-all-sets
-------------------------------
-.. code-block:: text
-
-    msnoise config create-all-sets --help
-
-    Usage: msnoise config create-all-sets [OPTIONS]
-    
-      Create a config set (and its step) for every category that has none.
-    
-      All categories with --force.
-    
-    Options:
-      --force    Also add a new set to categories that already have one.
-      --dry-run  Show what would be created without creating it.
-      --help     Show this message and exit.
-
-
 msnoise config create-set
 -------------------------
 .. code-block:: text
@@ -117,27 +99,6 @@ msnoise config create-set
       --wire / --no-wire  Also create the workflow step and its links  [default:
                           wire]
       --help              Show this message and exit.
-
-
-msnoise config create-workflow-links
-------------------------------------
-.. code-block:: text
-
-    msnoise config create-workflow-links --help
-
-    Usage: msnoise config create-workflow-links [OPTIONS]
-    
-      Link workflow steps that have no link yet.
-    
-      Steps that already have links are left as they are. To add a frequency band
-      use 'msnoise config add-band'; to limit a link to some lineages use 'msnoise
-      config link'.
-    
-    Options:
-      -v, --verbose  Show detailed output
-      --all          Link every step to every step of the next category (all bands
-                     with all bands: only for a project with one set per step).
-      --help         Show this message and exit.
 
 
 msnoise config delete-set
@@ -279,20 +240,6 @@ msnoise config list-sets
     Options:
       -c, --category TEXT  Filter by category name
       --help               Show this message and exit.
-
-
-msnoise config list-workflow-steps
-----------------------------------
-.. code-block:: text
-
-    msnoise config list-workflow-steps --help
-
-    Usage: msnoise config list-workflow-steps [OPTIONS]
-    
-      List all workflow steps.
-    
-    Options:
-      --help  Show this message and exit.
 
 
 msnoise config remove-band

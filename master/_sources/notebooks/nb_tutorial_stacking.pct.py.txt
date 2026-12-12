@@ -22,14 +22,15 @@ averages the rest away. This tutorial shows the law behind it, then measures
 it on real data, and compares the linear stack with the phase-weighted ones
 (`pws`, `tfpws`).
 
-1. **Synthetic**: the $\sqrt{N}$ law, and what phase-weighted stacking does
-   to it.
+1. **Synthetic**: the $\sqrt{N}$ law, what phase-weighted stacking does
+   to it, and the three stack methods against a known answer.
 2. **Real records** (Ridgecrest 2019, 14 days before the M6.4, 30-minute
    windows): how fast the CCF converges, and which stack gets there first.
 
 Parameters: `stack.stack_method`, `refstack.stack_method`,
-`stack.pws_timegate`, `stack.pws_power`. Benchmark:
-[Benchmark 03](nb_unit_03_stacking.ipynb).
+`stack.pws_timegate`, `stack.pws_power`. Section 1b is the benchmark of the
+`stack` and `refstack` steps (a known answer); the [reference
+step](../workflow_ccf/006c_refstack.rst) gives the equations.
 """
 
 # %%
@@ -122,6 +123,84 @@ settles on the true amplitude. The pws amplitude drops to a few percent of the
 truth and stays there: with a one-window SNR of 0.1 the phases of single
 windows barely agree, so $c(t)$ converges to a small number, not to 1. The
 waveform shape is fine (correlation above), the amplitude is not.
+"""
+
+# %% [markdown]
+r"""
+## 1b · Linear, pws and tfpws against a known answer
+
+$N$ CCFs = the same Green's function + independent noise (SNR 0.5 each, in
+the coda window 10–50 s). The stack should look like the Green's function:
+its SNR (coda against the noise-only lags beyond 90 s) and the correlation of
+its coda with the truth, against $N$, for the three methods of
+`msnoise.core.signal.stack` (used by the `stack` and `refstack` steps).
+"""
+
+# %%
+from msnoise.demo import defaults
+
+pst = defaults("stack")
+print({k: pst[k] for k in ("stack_method", "pws_timegate", "pws_power", "tfpws_nscales")})
+taxis_b = synth.lag_axis(120.0, FS)
+gf = synth.greens_function(taxis_b, distance=20, velocity=2.0, decay=20.0, seed=3)
+coda = (np.abs(taxis_b) > 10) & (np.abs(taxis_b) < 50)
+quiet = np.abs(taxis_b) > 90                     # no signal: noise only
+rng_b = np.random.default_rng(0)
+traces = np.array([synth.add_noise(gf, taxis_b, 0.5, window=(10, 50), seed=rng_b)
+                   for _ in range(200)])
+
+
+def quality(s):
+    return s[coda].std() / s[quiet].std(), np.corrcoef(s[coda], gf[coda])[0, 1]
+
+
+def do_stack(d, method):
+    return stack(d, stack_method=method, pws_timegate=pst.pws_timegate,
+                 pws_power=pst.pws_power, goal_sampling_rate=FS, freqmin=0.1,
+                 freqmax=1.0, tfpws_nscales=int(pst.tfpws_nscales))
+
+
+Nb = [1, 2, 5, 10, 20, 50, 100, 200]
+res = {m: np.array([quality(do_stack(traces[:n], m)) for n in Nb])
+       for m in ("linear", "pws", "tfpws")}
+fig, ax = plt.subplots(1, 2, figsize=(11, 3.5))
+for m, q in res.items():
+    ax[0].loglog(Nb, q[:, 0], "o-", label=m)
+    ax[1].semilogx(Nb, q[:, 1], "o-", label=m)
+ax[0].loglog(Nb, res["linear"][0, 0] * np.sqrt(Nb), "k--", lw=1, label="√N")
+ax[0].set(xlabel="N", ylabel="SNR of the stack")
+ax[1].set(xlabel="N", ylabel="correlation with the truth (coda)")
+ax[0].legend(fontsize=8)
+fig.tight_layout(); plt.show()
+for m, q in res.items():
+    print(f"{m:7s} N=200: SNR {q[-1, 0]:7.1f}, correlation with truth {q[-1, 1]:.3f}")
+
+# %% [markdown]
+r"""
+- The linear stack follows $\sqrt{N}$ and converges to the truth.
+- PWS gives a much higher SNR (the noise-only lags are suppressed), but the
+  waveform is weighted by the coherence: weak, late coda, where the
+  coherence is low, is damped. For dv/v the waveform shape matters: compare
+  the correlations.
+
+**A transient in one trace**: an "earthquake" left in one of 20 CCFs
+(amplitude 50× the noise).
+"""
+
+# %%
+d = traces[:20].copy()
+d[7] += 50 * synth.band_noise(taxis_b.size, FS, (0.1, 1.0), seed=9) * \
+    np.exp(-((taxis_b - 30) / 5) ** 2)
+for m in ("linear", "pws", "tfpws"):
+    print(f"{m:7s}: correlation with truth {quality(do_stack(d, m))[1]:.3f} "
+          f"(without the transient {quality(do_stack(traces[:20], m))[1]:.3f})")
+
+# %% [markdown]
+r"""
+One strong transient spoils every stack: the phase-weighted stacks a little
+less, as the transient is incoherent with the other traces, but none is
+immune. Transients must be removed before stacking, by the temporal
+normalisation of the CC step (`cc.time_norm_before_whiten`).
 """
 
 # %% [markdown]

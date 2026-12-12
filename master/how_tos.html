@@ -31,7 +31,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Troubleshooting" href="troubleshooting.html" />
-    <link rel="prev" title="Reproducible paper: Lecocq et al. (2014), UnderVolc" href="notebooks/nb_mrp_2014_lecocq.html" /> 
+    <link rel="prev" title="Reading results: a project, an archive or a published paper" href="notebooks/nb_mrp_analysis.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -79,6 +79,8 @@
 <p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
@@ -655,83 +657,39 @@ whitening tapers (fractions of the band) and all error estimates.
 </section>
 <section id="dv-v-across-a-large-earthquake">
 <span id="recipe-large-earthquake"></span><h2>dv/v across a large earthquake<a class="headerlink" href="#dv-v-across-a-large-earthquake" title="Link to this heading"></a></h2>
-<p>Example: Ridgecrest 2019 (M6.4 on July 4, M7.1 on July 6), 5 CI stations
-10–50 km from the rupture, 0.5–2 Hz, June to October 2019.</p>
-<p><strong>The aftershocks replace the noise source.</strong> After the M7.1 the daily CCFs
-no longer look like the pre-event reference, in every lag window (direct
-waves included): correlation 0.6–0.8 before, about 0 after. They are stable
-from day to day, with new arrivals: the CCFs of the aftershock wavefield.</p>
-<figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="_images/rc_daily_ccfs.png"><img alt="_images/rc_daily_ccfs.png" src="_images/rc_daily_ccfs.png" style="width: 90%;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Daily CCFs of two pairs. One-bit normalisation after the band-pass
-lifts the match with the pre-event reference from about 0 to 0.1–0.3,
-not more. Stacking methods (pws, tfpws, median, window selection) do
-not change it.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
-</figcaption>
-</figure>
-<ul class="simple">
-<li><p>With the pre-event reference, MSNoise returns NaN for most of these days
-(quality gates of MWCS and stretching, phase-consistency test of the
-WCT): the CCFs are not a stretched version of the reference.</p></li>
-<li><p>The clustering example (<a class="reference internal" href="notebooks/nb_clustering_ridgecrest.html"><span class="doc">Case study: clustering correlation functions, Ridgecrest 2019</span></a>) shows
-the switch from the noise cluster to aftershock clusters, window by
-window.</p></li>
-</ul>
-<p><strong>A reference after the event.</strong> dv/v within the aftershock period is
-measurable against a reference taken in that period (here 07-09 → 07-20,
-<code class="docutils literal notranslate"><span class="pre">refstack.ref_begin</span></code> / <code class="docutils literal notranslate"><span class="pre">ref_end</span></code>). All methods and normalisations then
-agree:</p>
-<figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="_images/rc_post_event_dvv.png"><img alt="_images/rc_post_event_dvv.png" src="_images/rc_post_event_dvv.png" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Network dv/v (median of 10 pairs) against a post-event reference: 5-day
-stacks (solid) and 1-day stacks (dotted), with the default
-normalisation, one-bit and RAMN.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
-</figcaption>
-</figure>
-<p><strong>Two references, “back in time”.</strong> A second reference late after the event
-(here October) is set in a second <code class="docutils literal notranslate"><span class="pre">refstack</span></code> config set, each with its own
-dv/v steps (<a class="reference internal" href="workflow_000/005_configsets.html#workflow-configsets"><span class="std std-ref">Setting up a multi-branch project</span></a>):</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">refstack_1</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">after</span><span class="p">:</span><span class="w"> </span><span class="nv">filter_1</span><span class="p p-Indicator">,</span><span class="nt"> ref_begin</span><span class="p">:</span><span class="w"> </span><span class="s">'2019-06-20'</span><span class="p p-Indicator">,</span><span class="nt"> ref_end</span><span class="p">:</span><span class="w"> </span><span class="s">'2019-07-03'</span><span class="p p-Indicator">}</span>
-<span class="nt">refstack_2</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">after</span><span class="p">:</span><span class="w"> </span><span class="nv">filter_1</span><span class="p p-Indicator">,</span><span class="nt"> ref_begin</span><span class="p">:</span><span class="w"> </span><span class="s">'2019-10-01'</span><span class="p p-Indicator">,</span><span class="nt"> ref_end</span><span class="p">:</span><span class="w"> </span><span class="s">'2019-10-31'</span><span class="p p-Indicator">}</span>
-<span class="nt">wavelet_2</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">after</span><span class="p">:</span><span class="w"> </span><span class="nv">refstack_2</span><span class="p p-Indicator">}</span>
-<span class="nt">wavelet_dtt_2</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">after</span><span class="p">:</span><span class="w"> </span><span class="nv">wavelet_2</span><span class="p p-Indicator">}</span>
-<span class="nt">wavelet_dtt_dvv_2</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">after</span><span class="p">:</span><span class="w"> </span><span class="nv">wavelet_dtt_2</span><span class="p p-Indicator">}</span>
+<p>Worked example: <a class="reference internal" href="notebooks/nb_case_large_earthquake.html"><span class="doc">dv/v across a large earthquake: Ridgecrest 2019</span></a> (Ridgecrest 2019,
+M6.4 and M7.1, 0.5–2 Hz).</p>
+<ul>
+<li><p><strong>The aftershocks replace the noise source.</strong> After a large event the
+daily CCFs may no longer look like the pre-event reference, in every lag
+window: at Ridgecrest the correlation drops from 0.6–0.8 to about 0. Then
+MWCS and stretching return NaN against that reference (quality gates): the
+right answer, not a failure. The WCT keeps the frequencies that pass its
+phase test; right after the event its values scatter widely: check them
+pair by pair. Stacking methods and
+one-bit normalisation do not bring the match back; the clustering example
+(<a class="reference internal" href="notebooks/nb_clustering_ridgecrest.html"><span class="doc">Case study: clustering correlation functions, Ridgecrest 2019</span></a>) shows the switch of wavefield
+window by window.</p></li>
+<li><p><strong>Add a reference after the event</strong> in a second <code class="docutils literal notranslate"><span class="pre">refstack</span></code> config set.
+It is wired like the first one, and every dv/v step then runs once per
+reference (one lineage each):</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>create-set<span class="w"> </span>refstack
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>refstack.2.ref_begin<span class="w"> </span><span class="m">2019</span>-07-21
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>refstack.2.ref_end<span class="w"> </span><span class="m">2019</span>-08-10
 </pre></div>
 </div>
-<figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="_images/rc_two_references.png"><img alt="_images/rc_two_references.png" src="_images/rc_two_references.png" style="width: 90%;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Top: similarity of the 5-day stacks with each reference. Bottom: WCT
-dv/v against each reference, and stretching against the late one.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
-</figcaption>
-</figure>
-<ul class="simple">
-<li><p>Against the late reference, the WCT dv/v drops by 0.7 % after the M7.1
-and recovers over about a month. Stretching gives a similar trend where
-its quality gates pass (from mid-August), with a larger amplitude and a
-jump in late September (not in the WCT): check such features pair by
-pair.</p></li>
-<li><p>The two WCT curves differ by about 0.45 % at every date: the pre-event
-medium was faster than in October. Against the pre-event reference only
-1–4 of the 10 pairs pass the WCT phase test after the M7.1 (3–10 against
-the October one): read <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code> in the dv/v files with the curve.</p></li>
-<li><p>Those WCT values are not false alarms: with the reference of another pair
-(no shared signal) the phase test passes 4 % of the pair-days, as
-expected from <a class="reference internal" href="config_reference.html#confval-wavelet_dtt.wct_pmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">wavelet_dtt.wct_pmax</span></code></a>. They come from the low end
-of the band: after the M7.1, 35 % of the frequency bins pass at 0.5–0.9 Hz,
-16 % at 2 Hz. The low frequencies keep more of the noise wavefield; a lower
-band, or the WCT per frequency (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">wavelet-dvv</span> <span class="pre">-v</span>
-<span class="pre">heatmap</span></code>), sees more. All three methods give 0.25–0.5 %
-between the two references.</p></li>
-<li><p>Even in October the stacks correlate with the pre-event reference at only
-0.1–0.15 (0.6 with the October one): the wavefield has not returned to its
-pre-event state. Compare the two references
-(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">plot</span> <span class="pre">interferogram</span></code>) before trusting the offset.</p></li>
+</li>
+<li><p><strong>Read the two curves together.</strong> Against the post-event reference dv/v
+shows the recovery. The coseismic change is the offset between the two
+references, meaningful only once the stacks resemble the pre-event
+reference again; with 5 Ridgecrest stations and a reference in October
+the offset is 0.25–0.5 % with all three methods, while the stacks still
+correlate with the pre-event reference at only 0.1–0.15.</p></li>
+<li><p><strong>Count the values.</strong> Read <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code> with the network dv/v: right after
+the event few pairs pass the tests (at Ridgecrest 1–4 of 10 against the
+pre-event reference). The low end of the band keeps more of the noise
+wavefield; the WCT per frequency
+(<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">dvv</span> <span class="pre">plot</span> <span class="pre">wavelet-dvv</span> <span class="pre">-v</span> <span class="pre">heatmap</span></code>) shows where.</p></li>
 </ul>
 </section>
 <section id="config-set-recipes">
@@ -783,7 +741,7 @@ No other config set is needed:</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="notebooks/nb_mrp_2014_lecocq.html" class="btn btn-neutral float-left" title="Reproducible paper: Lecocq et al. (2014), UnderVolc" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="notebooks/nb_mrp_analysis.html" class="btn btn-neutral float-left" title="Reading results: a project, an archive or a published paper" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="troubleshooting.html" class="btn btn-neutral float-right" title="Troubleshooting" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -791,7 +749,7 @@ No other config set is needed:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 13:43.
+      <span class="lastupdated">Last updated on 2026-12-12 15:06.
       </span></p>
   </div>
 

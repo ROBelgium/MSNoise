@@ -188,20 +188,6 @@ msnoise utils import-stationxml
       --help                        Show this message and exit.
 
 
-msnoise utils jupyter
----------------------
-.. code-block:: text
-
-    msnoise utils jupyter --help
-
-    Usage: msnoise utils jupyter [OPTIONS]
-    
-      Launch a Jupyter notebook in the current folder.
-    
-    Options:
-      --help  Show this message and exit.
-
-
 msnoise utils run-workflow
 --------------------------
 .. code-block:: text

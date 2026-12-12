@@ -76,6 +76,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#constructing-a-result-object-db-connected">Constructing a result object (DB-connected)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#available-get-methods">Available get_* methods</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#reading-raw-cc-outputs-pre-stack">Reading raw CC outputs (pre-stack)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#per-pair-dv-v">Per-pair dv/v</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#navigating-branches">Navigating branches</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#iterating-over-all-completed-results">Iterating over all completed results</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#exporting-dv-v-with-provenance">Exporting dv/v with provenance</a></li>
@@ -88,6 +89,8 @@
 <p class="caption" role="heading"><span class="caption-text">Methods and benchmarks</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="physics.html">From noise to dv/v: the physics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose_dvv_method.html">Which dv/v method?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="result_quality.html">Is my result good?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="methods.html">How dv/v is measured</a></li>
 <li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmarks: what each step does</a></li>
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">Comparison with MSNoise 1.x</a></li>
@@ -284,6 +287,15 @@ filter-level result without needing <code class="docutils literal notranslate"><
 <span class="n">da_all</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">dim</span><span class="o">=</span><span class="s2">"times"</span><span class="p">)</span><span class="o">.</span><span class="n">sortby</span><span class="p">(</span><span class="s2">"times"</span><span class="p">)</span>
 </pre></div>
 </div>
+</section>
+<section id="per-pair-dv-v">
+<h2>Per-pair dv/v<a class="headerlink" href="#per-pair-dv-v" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">*_dvv</span></code> steps also write the dv/v of every pair. One pair:
+<code class="docutils literal notranslate"><span class="pre">r.get_dvv_pair(&quot;LDH:LME&quot;,</span> <span class="pre">&quot;ZZ&quot;,</span> <span class="pre">(&quot;30D&quot;,</span> <span class="pre">&quot;1D&quot;))</span></code>; the pairs of a station:
+<code class="docutils literal notranslate"><span class="pre">r.get_dvv_pairs(&quot;CC&quot;,</span> <span class="pre">&quot;ZZ&quot;,</span> <span class="pre">(&quot;30D&quot;,</span> <span class="pre">&quot;1D&quot;),</span> <span class="pre">stations=&quot;LRR&quot;)</span></code>; plots by
+virtual source: <a class="reference internal" href="workflow_dvv/009c_plot_virtual_source.html#module-msnoise.plots.virtual_source" title="msnoise.plots.virtual_source"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.virtual_source</span></code></a>. Worked example (close and
+distant pairs, seasonal removal per pair, station effects):
+<a class="reference internal" href="notebooks/nb_dvv_pairs.html"><span class="doc">Per-pair dv/v: select, group, compare</span></a>.</p>
 </section>
 <section id="navigating-branches">
 <h2>Navigating branches<a class="headerlink" href="#navigating-branches" title="Link to this heading"></a></h2>
@@ -643,7 +655,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 13:43.
+      <span class="lastupdated">Last updated on 2026-12-12 15:06.
       </span></p>
   </div>
 
