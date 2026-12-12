@@ -239,6 +239,14 @@ as the data you want to read:</p>
 <td><p>any dvv step</p></td>
 <td><p>Aggregated dv/v written by <code class="docutils literal notranslate"><span class="pre">compute_&lt;method&gt;_dvv</span></code></p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_dvv_pairs</span></code></p></td>
+<td><p>any dvv step</p></td>
+<td><p>dv/v of every pair (<code class="docutils literal notranslate"><span class="pre">pair</span></code>, <code class="docutils literal notranslate"><span class="pre">times</span></code>); <code class="docutils literal notranslate"><span class="pre">pairs=</span></code> / <code class="docutils literal notranslate"><span class="pre">stations=</span></code> select</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_dvv_pair</span></code></p></td>
+<td><p>any dvv step</p></td>
+<td><p>dv/v of one pair, e.g. <code class="docutils literal notranslate"><span class="pre">get_dvv_pair(&quot;JRC2:TOW2&quot;,</span> <span class="pre">&quot;ZZ&quot;,</span> <span class="pre">(&quot;1D&quot;,</span> <span class="pre">&quot;1D&quot;))</span></code></p></td>
+</tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_psd</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">psd</span></code></p></td>
 <td><p>Daily PSD written by <code class="docutils literal notranslate"><span class="pre">psd_compute</span></code></p></td>
@@ -482,14 +490,54 @@ pair type present.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_dvv_pairs">
-<span class="sig-name descname"><span class="pre">get_dvv_pairs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pair_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_dvv_pairs" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_dvv_pairs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pair_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pairs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_dvv_pairs" title="Link to this definition"></a></dt>
 <dd><p>dv/v of every pair in the aggregate.</p>
 <p>Dataset <code class="docutils literal notranslate"><span class="pre">(pair,</span> <span class="pre">times)</span></code> with <code class="docutils literal notranslate"><span class="pre">dvv</span></code> and <code class="docutils literal notranslate"><span class="pre">err</span></code>: per-pair checks and
 selection. Same arguments as <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_dvv" title="msnoise.results.MSNoiseResult.get_dvv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">None</span></code> where the pairs
 file does not exist.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pairs</strong> – keep these pairs only: <code class="docutils literal notranslate"><span class="pre">&quot;JRC2:TOW2&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;CI.JRC2.--:CI.TOW2.--&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">(&quot;JRC2&quot;,</span> <span class="pre">&quot;TOW2&quot;)</span></code> or a list of
+them; a station is <code class="docutils literal notranslate"><span class="pre">STA</span></code>, <code class="docutils literal notranslate"><span class="pre">NET.STA</span></code> or <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC</span></code>; the
+order of the two stations does not matter.</p></li>
+<li><p><strong>stations</strong> – keep the pairs with one of these stations (same
+forms), e.g. <code class="docutils literal notranslate"><span class="pre">stations=&quot;TOW2&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">[&quot;TOW2&quot;,</span> <span class="pre">&quot;CLC&quot;]</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
 <p>Example:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_dvv_pairs</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
 <span class="n">good</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"dvv"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"err"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"pair"</span><span class="p">)</span>
+<span class="n">near</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_dvv_pairs</span><span class="p">(</span><span class="s2">"CC"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">),</span> <span class="n">stations</span><span class="o">=</span><span class="s2">"TOW2"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>One pair, as a <code class="docutils literal notranslate"><span class="pre">times</span></code> Dataset: <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_dvv_pair" title="msnoise.results.MSNoiseResult.get_dvv_pair"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv_pair()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_dvv_pair">
+<span class="sig-name descname"><span class="pre">get_dvv_pair</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pair</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_dvv_pair" title="Link to this definition"></a></dt>
+<dd><p>dv/v of one pair: Dataset <code class="docutils literal notranslate"><span class="pre">(times)</span></code> with <code class="docutils literal notranslate"><span class="pre">dvv</span></code> and <code class="docutils literal notranslate"><span class="pre">err</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pair</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;JRC2:TOW2&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;CI.JRC2.--:CI.TOW2.--&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">(&quot;JRC2&quot;,</span> <span class="pre">&quot;TOW2&quot;)</span></code> (see <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_dvv_pairs" title="msnoise.results.MSNoiseResult.get_dvv_pairs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_dvv_pairs()</span></code></a>).</p></li>
+<li><p><strong>pair_type</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;CC&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;SC&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;AC&quot;</span></code>; default: <code class="docutils literal notranslate"><span class="pre">CC</span></code> for
+two stations, else <code class="docutils literal notranslate"><span class="pre">AC</span></code> when the two components are the same
+letter (<code class="docutils literal notranslate"><span class="pre">&quot;ZZ&quot;</span></code>) and <code class="docutils literal notranslate"><span class="pre">SC</span></code> otherwise.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>KeyError</strong> – if the pair is not in the file (the message lists
+the pairs that are).</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">s</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_dvv_pair</span><span class="p">(</span><span class="s2">"JRC2:TOW2"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+<span class="n">s</span><span class="p">[</span><span class="s2">"dvv"</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -573,6 +621,14 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.results.select_pairs">
+<span class="sig-prename descclassname"><span class="pre">msnoise.results.</span></span><span class="sig-name descname"><span class="pre">select_pairs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pairs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.select_pairs" title="Link to this definition"></a></dt>
+<dd><p>Pairs of a per-pair Dataset (<code class="docutils literal notranslate"><span class="pre">pair</span></code> dimension, labels
+<code class="docutils literal notranslate"><span class="pre">NET.STA.LOC:NET.STA.LOC</span></code>) chosen by pair and/or station names; see
+<a class="reference internal" href="#msnoise.results.MSNoiseResult.get_dvv_pairs" title="msnoise.results.MSNoiseResult.get_dvv_pairs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseResult.get_dvv_pairs()</span></code></a>.</p>
+</dd></dl>
+
 </section>
 
 
@@ -587,7 +643,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 12:00.
+      <span class="lastupdated">Last updated on 2026-12-12 12:42.
       </span></p>
   </div>
 
