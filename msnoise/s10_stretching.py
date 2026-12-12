@@ -136,12 +136,7 @@ reads as dv/v. The exact relation is
 On synthetic codas (dv/v 0.1 %, 0.1–8 Hz, SNR 0.5–5, the same noise for
 +dv/v and −dv/v) stretching recovered 1.00 of the dv/v, also with a noisy
 reference (SNR 2–10). The error includes the reference noise, but that
-noise shifts the whole dv/v curve of the pair (:ref:`step_refstack`,
-*Noise in the reference*).
-
-Before 2.0, ``Error`` was the half-width at half-maximum of the
-:math:`CC(\varepsilon)` peak: a resolution of the grid search, 10–300 times
-the scatter, not an uncertainty.
+noise shifts the whole dv/v curve of the pair (:ref:`methods_errors_reference`).
 
 **Sign and physics.** A velocity decrease delays the coda in proportion to
 lag (:math:`\delta t / t = -dv/v`): the current CCF is a dilated reference.
