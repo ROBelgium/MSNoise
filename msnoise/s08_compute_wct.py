@@ -133,13 +133,10 @@ least-squares ratio over about 10 periods of lag
 (:func:`~msnoise.core.signal.wct_kappa`). The dt/t fit uses :math:`t/\kappa`
 as the lag, so ``WXdt`` stays a phase over :math:`2\pi f` and wraps every
 :math:`1/f`, as the phase-circle fit expects. Noise-free synthetics then
-give the dv/v within 2–4 % at every frequency (was up to 16 %) and 1 % for
-the band, for delays below about one period. A ratio per sample was exact
-on noise-free data but doubled the scatter on real 1-day stacks: it follows
-details of the reference that a noisy day does not share. It is kept as
-``TEFF`` (:func:`~msnoise.core.signal.wct_lagmap`): the departure of the
-delays from :math:`t/\kappa` is a misfit proportional to dv/v, the same for
-every day, that the dt/t errors leave out (:mod:`msnoise.s09_compute_wct_dtt`). A phase is only defined within
+give the dv/v within 2–4 % at every frequency and 1 % for the band, for
+delays below about one period. The ratio per sample is kept as ``TEFF``
+(:func:`~msnoise.core.signal.wct_lagmap`), for the misfit
+(:mod:`msnoise.s09_compute_wct_dtt`). A phase is only defined within
 :math:`\pm\pi`: the delay is unambiguous for :math:`|\delta t| < 1/(2f)`. Kernel:
 :func:`msnoise.core.signal.apply_wct`; smoothing:
 :func:`msnoise.core.signal.smoothCFS`.
@@ -154,9 +151,7 @@ results do not depend on the band, the sampling rate or the grid density:
 - **scale smoothing**: :confval:`wavelet.wct_ns_octaves` octaves at every
   frequency;
 - **time smoothing**: :math:`\sqrt{2\,n_t}\times` scale, :math:`n_t` =
-  :confval:`wavelet.wct_nt` (0.25, the MATLAB value; on synthetic CCFs the
-  earlier default 5 underestimated dv/v by about 20 %: the smoothing mixes
-  neighbouring lags);
+  :confval:`wavelet.wct_nt` (0.25, the MATLAB value);
 - **lag window**: :confval:`wavelet_dtt.wct_width` seconds, at least
   :confval:`wavelet_dtt.wct_codacycles` periods
   (:mod:`msnoise.s09_compute_wct_dtt`); errors from the decorrelation time
@@ -166,21 +161,15 @@ The grid only samples the transform. A band holds about
 :math:`\ln(f_{max}/f_{min})/0.46` independent frequencies (3 for 0.5–2 Hz,
 5 for 0.1–1 Hz: the wavelet bandwidth and the scale smoothing set it), the
 same with 8 or 24 frequencies per octave; more frequencies cost time and
-storage, not information. On synthetic CCFs (0.02–8 Hz, SNR 0.5–10, 60
-realisations, :doc:`/notebooks/nb_unit_07_wct`) the band dv/v has the same
-bias and scatter with 8, 12 or 24 frequencies per octave and with a smoothing
-of 0.25 or 0.6 octave; 8 per octave is 4–7× faster and 4–6× smaller than the
-100-point linear grid of earlier versions (whose lower scatter at high SNR
-came from weighting the high frequencies, not from more information).
+storage, not information (:doc:`/notebooks/nb_unit_07_wct`).
 
 The band dv/v (aggregate step) is the weighted median (default), weighted
 mean, median or mean over the grid (:confval:`wavelet_dtt_dvv.dvv_freq_agg`),
 weights 1/ERR². On a log grid every octave has the same number of
 frequencies: half of 0.1–1 Hz is below 0.3 Hz, where the window holds few
-cycles and the errors are large. Unweighted, those frequencies dominate:
-on 1-day stacks (De Plaen et al. 2016 data, 0.3 % injected) the scatter of
-the 0.1–1 Hz dv/v is 0.163 % with the median, 0.126 % with the weighted
-median (0.5–1 Hz: 0.131 and 0.128 %). The medians resist heavy tails (a few
+cycles and the errors are large. Unweighted, those frequencies dominate
+(on 1-day stacks, 0.1–1 Hz: scatter 0.163 % with the median, 0.126 % with
+the weighted median). The medians resist heavy tails (a few
 frequencies far off).
 
 **Phase wrap.** The delay is unambiguous while :math:`|\delta t| =

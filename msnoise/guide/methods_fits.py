@@ -155,7 +155,7 @@ SNR 5 and 10; at 2 it drops by up to 0.01 at SNR 1 and above, 0.01–0.05
 at SNR 0.5 (``m0``; ``m``: 0.03 and 0.07 at 0.1–1 Hz). ``em0`` and ``em`` include the
 reference noise (reported / actual 1.1–2.0, offset included), but the
 reference noise is common to all moving stacks: it shifts the whole dv/v
-curve of the pair (:ref:`step_refstack`, *Noise in the reference*).
+curve of the pair (:ref:`methods_errors_reference`).
 
 
 WCT at low SNR
@@ -194,8 +194,7 @@ as about 0.9 of the true ones. MWCS: above.
 reference SNR 2 and 0.1–1 Hz it drops by 0.02 at SNR 1. The error includes
 the reference noise (reported / actual 0.9–2.0, offset included, as with a
 noiseless reference), but the reference noise is common to all moving
-stacks: it shifts the whole dv/v curve of the pair (:ref:`step_refstack`,
-*Noise in the reference*).
+stacks: it shifts the whole dv/v curve of the pair (:ref:`methods_errors_reference`).
 
 .. footbibliography::
 '''
