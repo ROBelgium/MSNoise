@@ -192,7 +192,10 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
    gave 0.94–0.99 of the dv/v (noise free, 12-s windows, coda decay 5–40 s);
    at the effective lags, 1.00. A window keeps its centre where the
    effective lag is outside 0.5–2 × the centre, within one window of zero
-   lag, or would make the lags decrease.
+   lag, or would make the lags decrease. With a rolling reference the
+   reference changes from batch to batch: the file keeps the window centres
+   as its lag axis (so a new batch merges into it) and the effective lags
+   of each row in ``TEFF``, which the ``mwcs_dtt`` step fits against.
 
 On a synthetic coda with noise (0.5–2 Hz, 6-s windows, 15–95 s lag window,
 150 noise realisations), the defaults recover 94 % of the dv/v at SNR 1 and
@@ -214,13 +217,15 @@ divided by their smoothed amplitude spectra (:ref:`whitening_dvv`).
 
 from .core import log as _log
 
+import warnings
+
 import numpy as np
 import xarray as xr
 
 from .core.db import connect, get_logger
 from .core.workflow import (resilient_worker, read_fixed_ref, read_batch_stacks, MissingReference, get_t_axis, massive_update_job, refstack_is_rolling, claimed_batches, finish_batch)
 from .core.signal import whiten_ccf
-from .core.compute import mwcs_windows
+from .core.compute import mwcs_effective_lags, mwcs_windows
 from .core.io import xr_save_mwcs, mwcs_phase_vars
 from .core.rotation import pair_components
 
@@ -338,9 +343,29 @@ def main(loglevel="INFO"):
                     params.mwcs.mwcs_wlen, params.mwcs.mwcs_step,
                     smoothing_half_win,
                     coh_smoothing=params.mwcs.mwcs_coh_smoothing,
-                    delay=params.mwcs.mwcs_delay, return_gamma=True)
+                    delay=params.mwcs.mwcs_delay, return_gamma=True,
+                    effective_time=not rolling_mode)
 
                 times_coord = data.times.values
+                extra = {}
+                if rolling_mode and t_centers.size:
+                    # the reference changes from batch to batch: the stored
+                    # lag axis stays the window centres (a new batch merges
+                    # into the file), the effective lags go per row (TEFF)
+                    with np.errstate(all="ignore"), warnings.catch_warnings():
+                        warnings.simplefilter("ignore", RuntimeWarning)
+                        r1 = np.nanmean(np.asarray(rolling_used, dtype=float), axis=0)
+                    teff = mwcs_effective_lags(
+                        np.nan_to_num(r1), t_centers,
+                        freqmin, freqmax, goal_sampling_rate, taxis[0],
+                        params.mwcs.mwcs_wlen, params.mwcs.mwcs_step,
+                        smoothing_half_win,
+                        coh_smoothing=params.mwcs.mwcs_coh_smoothing,
+                        delay=params.mwcs.mwcs_delay)
+                    extra["TEFF"] = xr.DataArray(
+                        np.broadcast_to(teff, M_arr.shape).astype(float),
+                        dims=["times", "taxis"],
+                        coords={"times": times_coord, "taxis": t_centers})
                 ds_out = xr.Dataset(
                     {
                         "MWCS": xr.DataArray(
@@ -354,6 +379,7 @@ def main(loglevel="INFO"):
                         ),
                         # phase test of the mwcs_dtt step (mwcs_phase_pvalue)
                         **mwcs_phase_vars(phase, times_coord, t_centers),
+                        **extra,
                     }
                 )
                 # flow: Write M, EM, MCOH and the coherencies

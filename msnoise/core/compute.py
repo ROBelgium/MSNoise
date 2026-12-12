@@ -5,6 +5,8 @@ Moved from ``msnoise/move2obspy.py``.
 
 __all__ = [
     "mwcs",
+    "mwcs_effective_lags",
+    "mwcs_dtt_fit_rows",
     "myCorr2",
     "pcc_xcorr",
     "smooth",
@@ -667,6 +669,41 @@ def mwcs_phase_pvalue(gd, taxis, tindex, maxdtt=0.02, full=False):
     return (p, uu, ll) if full else p
 
 
+def mwcs_effective_lags(r1, tc, freqmin, freqmax, df, tmin, window_length,
+                        step, smoothing_half_win=5, coh_smoothing=7,
+                        delay="coherent"):
+    """Effective lag of each MWCS window of reference *r1* (1-D).
+
+    The delay of the reference stretched by 0.01 %, divided by 0.01 %:
+    the lag where the window's energy is. A window keeps its centre *tc*
+    where the effective lag is outside 0.5–2 × the centre, within one
+    window of zero lag, or would make the lags decrease.
+    """
+    n = r1.size
+    eps0 = 1e-4
+    lag = tmin + np.arange(n) / df
+    nf2 = sf.next_fast_len(2 * n)
+    drdt = sf.irfft(2j * np.pi * sf.rfftfreq(nf2, 1. / df) * sf.rfft(r1, nf2), nf2)[:n]
+    _, Mc, _, _ = mwcs_windows(r1 + eps0 * lag * drdt, r1, freqmin, freqmax, df,
+                               tmin, window_length, step, smoothing_half_win,
+                               coh_smoothing, delay, effective_time=False)
+    teff = -Mc[0] / eps0
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ratio = teff / tc
+    ok = (np.isfinite(ratio) & (ratio > 0.5) & (ratio < 2.0)
+          & (np.abs(tc) > window_length))
+    # keep the lag axis increasing: windows whose effective lag would
+    # cross a neighbour's keep their centre
+    t_new = np.where(ok, teff, tc)
+    for _ in range(tc.size):
+        bad_t = np.flatnonzero(np.diff(t_new) <= 0)
+        if not bad_t.size:
+            break
+        ok[bad_t] = ok[bad_t + 1] = False
+        t_new = np.where(ok, teff, tc)
+    return t_new
+
+
 def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
                  window_length, step, smoothing_half_win=5, coh_smoothing=7,
                  delay="coherent", effective_time=True, return_gamma=False):
@@ -854,29 +891,9 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     tc = np.array(out_t)
     if effective_time and tc.size:
         r1 = ref if ref.ndim == 1 else ref.mean(axis=0)
-        n = r1.size
-        eps0 = 1e-4
-        lag = tmin + np.arange(n) / df
-        nf2 = sf.next_fast_len(2 * n)
-        drdt = sf.irfft(2j * np.pi * sf.rfftfreq(nf2, 1. / df) * sf.rfft(r1, nf2), nf2)[:n]
-        _, Mc, _, _ = mwcs_windows(r1 + eps0 * lag * drdt, r1, freqmin, freqmax, df,
-                                   tmin, window_length, step, smoothing_half_win,
-                                   coh_smoothing, delay, effective_time=False)
-        teff = -Mc[0] / eps0
-        with np.errstate(invalid="ignore", divide="ignore"):
-            ratio = teff / tc
-        ok = (np.isfinite(ratio) & (ratio > 0.5) & (ratio < 2.0)
-              & (np.abs(tc) > window_length))
-        # keep the lag axis increasing: windows whose effective lag would
-        # cross a neighbour's keep their centre
-        t_new = np.where(ok, teff, tc)
-        for _ in range(tc.size):
-            bad_t = np.flatnonzero(np.diff(t_new) <= 0)
-            if not bad_t.size:
-                break
-            ok[bad_t] = ok[bad_t + 1] = False
-            t_new = np.where(ok, teff, tc)
-        tc = t_new
+        tc = mwcs_effective_lags(r1, tc, freqmin, freqmax, df, tmin,
+                                 window_length, step, smoothing_half_win,
+                                 coh_smoothing, delay)
     if return_gamma:
         Gm = (np.transpose(np.array(out_g), (1, 0, 2)) if out_g
               else np.zeros((cur.shape[0], 0, 0), np.complex64))
@@ -1050,6 +1067,45 @@ def lag_sides(sides, station1, station2, components):
             and components[0] == components[-1]):
         return "right"
     return sides
+
+
+_ROW_KEYS = ("m", "em", "a", "ea", "m0", "em0", "mcoh", "good", "p", "valid")
+
+
+def mwcs_dtt_fit_rows(M, EM, MCOH, taxis, teff=None, gamma=None, **kw):
+    """:func:`mwcs_dtt_fit` with per-row lags.
+
+    *teff* ``(n_times, n_windows)`` (rolling reference: effective lags of
+    each row's batch), or ``None``: *taxis* for every row. Rows sharing a
+    lag axis are fitted together.
+    """
+    if teff is None:
+        return mwcs_dtt_fit(M, EM, MCOH, taxis, gamma=gamma, **kw)
+    teff = np.where(np.isfinite(teff), teff, np.asarray(taxis, float)[None, :])
+    keys, inv = np.unique(np.round(teff, 9), axis=0, return_inverse=True)
+    inv = np.asarray(inv).ravel()
+    out = None
+    n = M.shape[0]
+    for g in range(len(keys)):
+        rows = np.flatnonzero(inv == g)
+        sub_gamma = None
+        if gamma is not None:
+            sub_gamma = {k: (v[rows] if isinstance(v, np.ndarray) and v.ndim == 3
+                             and v.shape[0] == n else v) for k, v in gamma.items()}
+        f = mwcs_dtt_fit(np.asarray(M)[rows], np.asarray(EM)[rows],
+                         np.asarray(MCOH)[rows], keys[g], gamma=sub_gamma, **kw)
+        if out is None:
+            out = dict(f)
+            for k in _ROW_KEYS:
+                if k in f:
+                    v = np.asarray(f[k])
+                    out[k] = np.zeros((n,) + v.shape[1:], dtype=v.dtype)
+                    if v.dtype.kind == "f":
+                        out[k][:] = np.nan
+        for k in _ROW_KEYS:
+            if k in f:
+                out[k][rows] = f[k]
+    return out
 
 
 def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
