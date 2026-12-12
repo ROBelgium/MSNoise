@@ -6,7 +6,7 @@ Covers functions that require no network, no ObsPy client, and no DB:
   - get_auth
 """
 
-from ..core.fdsn import get_auth, is_remote_source, parse_datasource_scheme
+from msnoise.core.fdsn import get_auth, is_remote_source, parse_datasource_scheme
 
 
 # ---------------------------------------------------------------------------

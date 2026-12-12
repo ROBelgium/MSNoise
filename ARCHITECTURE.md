@@ -635,7 +635,7 @@ Failures in step 4 are warnings, not errors (network may be unavailable at init 
 ```sh
 python -m pytest tests -q                      # unit / regression tests (~1 min)
 python -m pytest msnoise/test/test_smoke.py    # lifecycle smoke tests (ordered; run on their own)
-python -m pytest msnoise/test/tests.py msnoise/test/test_core_units.py msnoise/test/test_fdsn.py
+python -m pytest msnoise/test/tests.py
                                                # integration (needs test data, MSNOISE_DATA_DIR)
 msnoise utils test --fast                      # same smoke suite from a project folder
 ```
