@@ -1837,7 +1837,34 @@ def get_job_types(session, jobtype):
 # Workflow-aware job API
 
 
-def get_next_job_for_step(
+def get_next_job_for_step(session, *args, **kwargs):
+    """Claim a batch of jobs of *step_category*.
+
+    Most callers use :func:`get_next_lineage_batch`. Arguments
+    ``step_category="preprocess", flag="T", group_by="day", limit_days=None,
+    chunk_size=0``: *group_by* takes the jobs of one ``(step, day)``
+    (``"day"``), ``(step, pair)`` (``"pair"``), or the same with the lineage
+    (``"day_lineage"``, ``"pair_lineage"``); *chunk_size* (``day_lineage``
+    only) caps the batch so several workers share a day (0: all).
+
+    A locked database (SQLite), a deadlock (MySQL/MariaDB) or a lost
+    connection (``OperationalError``) is retried 10 times with random
+    exponential back-off (capped at 30 s), as for :func:`massive_update_job`.
+    """
+    from sqlalchemy.exc import OperationalError, PendingRollbackError
+    attempts = 10
+    for attempt in range(1, attempts + 1):
+        try:
+            return _claim_batch(session, *args, **kwargs)
+        except (OperationalError, PendingRollbackError) as e:
+            session.rollback()
+            if attempt == attempts:
+                raise RuntimeError(f"Could not claim jobs after {attempts} "
+                                   f"attempts: {e}") from e
+            time.sleep(np.random.random() * min(2 ** attempt, 30))
+
+
+def _claim_batch(
         session,
         step_category="preprocess",
         flag="T",
@@ -1994,7 +2021,7 @@ def get_next_job_for_step(
         jobs = [j for j in jobs if j.ref in mine]
         claimed_refs = [r for r in claimed_refs if r in mine]
         if not jobs:   # another worker took this batch: try the next one
-            return get_next_job_for_step(session, step_category, flag, group_by,
+            return _claim_batch(session, step_category, flag, group_by,
                                          limit_days, chunk_size)
     _CLAIMED_REFS.clear()
     _CLAIMED_REFS.update(claimed_refs)
