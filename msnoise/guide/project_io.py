@@ -5,9 +5,7 @@ r'''.. currentmodule:: msnoise.core.project_io
 Low-level I/O helpers for MSNoise project archives.
 
 A *project archive* is a ``.tar.zst`` file containing a full MSNoise project
-at a given pipeline level (preprocess / cc / stack / dvv …).  It is distinct
-from an :class:`~msnoise.results.MSNoiseResult` *result bundle* (single
-lineage, ``params.yaml`` + ``_output/``).
+at a given pipeline level (preprocess / cc / stack / dvv …).
 
 This module handles filesystem operations (extract, export, checksum, job
 reconstruction).  Higher-level logic lives in :mod:`msnoise.project`.

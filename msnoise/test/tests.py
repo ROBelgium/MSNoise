@@ -2164,37 +2164,3 @@ def test_120041_msnoise_result_get_psd_rms():
         break
     db.close()
 
-
-@pytest.mark.order(120042)
-def test_120042_msnoise_result_export_bundle_and_verify():
-    """export_bundle writes a valid bundle; from_bundle + verify() round-trips."""
-    import tempfile
-    pytest.importorskip("yaml")
-    db = connect()
-    from ..results import MSNoiseResult
-
-    results = MSNoiseResult.list(db, "stack")
-    assert results, "No stack results to bundle"
-    r = results[0]
-
-    with tempfile.TemporaryDirectory() as tmpdir:
-        bundle_dir = os.path.join(tmpdir, "bundle")
-        r.export_bundle(bundle_dir)
-        assert os.path.isdir(bundle_dir), "export_bundle must create output dir"
-
-        manifest = os.path.join(bundle_dir, "MANIFEST.json")
-        assert os.path.isfile(manifest), "export_bundle must write MANIFEST.json"
-
-        params_yaml = os.path.join(bundle_dir, "params.yaml")
-        assert os.path.isfile(params_yaml), "export_bundle must write params.yaml"
-
-        # from_bundle round-trip
-        rb = MSNoiseResult.from_bundle(bundle_dir)
-        assert rb is not None, "from_bundle must return an MSNoiseResult"
-        assert rb.category == r.category, "from_bundle category must match"
-
-        # verify integrity
-        ok = rb.verify()
-        assert ok, "verify() must pass for a freshly exported bundle"
-
-    db.close()
