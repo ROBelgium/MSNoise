@@ -1231,7 +1231,7 @@ def create_cc_jobs_from_preprocess(session, days=None):
         .all()
 
     all_jobs = []
-    crap_all_jobs_text = set()  # set: O(1) lookup vs O(N) list — critical at large N
+    seen_jobs = set()
     count = 0
     now = datetime.datetime.now(datetime.timezone.utc)
 
@@ -1307,10 +1307,10 @@ def create_cc_jobs_from_preprocess(session, days=None):
                             "lineage": lineage,
                         }
 
-                        jobtxt = ''.join(str(x) for x in job_data.values())
-                        if jobtxt not in crap_all_jobs_text:
+                        jobtxt = tuple(job_data.values())
+                        if jobtxt not in seen_jobs:
                             all_jobs.append(job_data)
-                            crap_all_jobs_text.add(jobtxt)
+                            seen_jobs.add(jobtxt)
                             count += 1
 
                 if has_single_station:
@@ -1330,10 +1330,10 @@ def create_cc_jobs_from_preprocess(session, days=None):
                             "lineage": lineage,
                         }
 
-                        jobtxt = ''.join(str(x) for x in job_data.values())
-                        if jobtxt not in crap_all_jobs_text:
+                        jobtxt = tuple(job_data.values())
+                        if jobtxt not in seen_jobs:
                             all_jobs.append(job_data)
-                            crap_all_jobs_text.add(jobtxt)
+                            seen_jobs.add(jobtxt)
                             count += 1
 
     return all_jobs, count
@@ -1609,7 +1609,7 @@ def main(init=False, nocc=False, after=False):
         return
 
     all_jobs = []
-    crap_all_jobs_text = set()  # set: O(1) lookup vs O(N) list — critical at large N
+    seen_jobs = set()
     updated_days = []
     nfs = get_new_files(db)
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -1630,24 +1630,22 @@ def main(init=False, nocc=False, after=False):
 
                 # Create jobs for single-station preprocess steps
                 for step in preprocess_steps:
-                    #todo add filter on component if nf.chan[-1] in step.
-                    if 1:
-                        lineage = step.step_name  # preprocess/qc jobs start their lineage
-                        job = {
-                            "day": date.date().strftime("%Y-%m-%d"),
-                            "pair": "%s.%s.%s" % (nf.net, nf.sta, nf.loc),
-                            "jobtype": step.step_name,  # Use step name as jobtype
-                            "step_id": step.step_id,
-                            "priority": 0,
-                            "flag": "T",
-                            "lastmod": now,
-                            "lineage": lineage,
-                        }
-                        jobtxt = ''.join(str(x) for x in job.values())
-                        if jobtxt not in crap_all_jobs_text:
-                            all_jobs.append(job)
-                            crap_all_jobs_text.add(jobtxt)
-                            count += 1
+                    lineage = step.step_name  # preprocess/qc jobs start their lineage
+                    job = {
+                        "day": date.date().strftime("%Y-%m-%d"),
+                        "pair": "%s.%s.%s" % (nf.net, nf.sta, nf.loc),
+                        "jobtype": step.step_name,  # Use step name as jobtype
+                        "step_id": step.step_id,
+                        "priority": 0,
+                        "flag": "T",
+                        "lastmod": now,
+                        "lineage": lineage,
+                    }
+                    jobtxt = tuple(job.values())
+                    if jobtxt not in seen_jobs:
+                        all_jobs.append(job)
+                        seen_jobs.add(jobtxt)
+                        count += 1
 
             if init and len(all_jobs) > 1e5:
                 logger.debug('Already 100.000 jobs, inserting/updating')
