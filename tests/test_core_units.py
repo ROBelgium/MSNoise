@@ -15,7 +15,7 @@ import xarray as xr
 
 class TestAnalyticPhase:
     def test_unit_magnitude_and_zeros(self):
-        from ..core.compute import _analytic_phase, _analytic_phase_batch
+        from msnoise.core.compute import _analytic_phase, _analytic_phase_batch
         x = np.random.default_rng(42).standard_normal(256)
         y = _analytic_phase(x)
         assert y.shape == x.shape and np.iscomplexobj(y)
@@ -35,13 +35,13 @@ class TestPccXcorr:
         return rng.standard_normal((n_sta, n)).astype(float)
 
     def test_empty_index(self):
-        from ..core.compute import pcc_xcorr
+        from msnoise.core.compute import pcc_xcorr
         data = self._make_data()
         result = pcc_xcorr(data, maxlag=50, energy=None, index=[])
         assert result == {}
 
     def test_output_length(self):
-        from ..core.compute import pcc_xcorr
+        from msnoise.core.compute import pcc_xcorr
         data = self._make_data()
         maxlag = 50
         index = [(0, 0, 1), (1, 0, 2)]
@@ -50,21 +50,21 @@ class TestPccXcorr:
         assert len(result[0]) == 2 * maxlag + 1
 
     def test_normalized_max(self):
-        from ..core.compute import pcc_xcorr
+        from msnoise.core.compute import pcc_xcorr
         data = self._make_data()
         result = pcc_xcorr(data, maxlag=30, energy=None,
                            index=[(0, 0, 1)], normalized="MAX")
         assert result[0].max() == pytest.approx(1.0)
 
     def test_normalized_absmax(self):
-        from ..core.compute import pcc_xcorr
+        from msnoise.core.compute import pcc_xcorr
         data = self._make_data()
         result = pcc_xcorr(data, maxlag=30, energy=None,
                            index=[(0, 0, 1)], normalized="ABSMAX")
         assert np.abs(result[0]).max() == pytest.approx(1.0)
 
     def test_self_correlation_peak_at_zero(self):
-        from ..core.compute import pcc_xcorr
+        from msnoise.core.compute import pcc_xcorr
         rng = np.random.default_rng(7)
         sig = rng.standard_normal((2, 256))
         sig[1] = sig[0]   # identical traces → peak at lag=0
@@ -75,26 +75,26 @@ class TestPccXcorr:
         assert np.argmax(np.abs(ccf)) == maxlag   # zero-lag index
 
     def test_shifted_signal_peak_at_shift(self):
-        from ..core.compute import pcc_xcorr
+        from msnoise.core.compute import pcc_xcorr
         x = np.sin(2 * np.pi * 10 * np.arange(1024) / 1024)
         ccf = pcc_xcorr(np.stack([x, np.roll(x, 30)]), 100, None,
                         [(0, 0, 1)])[0]
         assert np.argmax(ccf) - 100 == 30
 
     def test_uncorrelated_noise_small(self):
-        from ..core.compute import pcc_xcorr
+        from msnoise.core.compute import pcc_xcorr
         data = np.random.default_rng(3).standard_normal((2, 1024))
         assert np.abs(pcc_xcorr(data, 100, None, [(0, 0, 1)])[0]).max() < 0.3
 
     def test_lag0_same_for_ab_and_ba(self):
-        from ..core.compute import pcc_xcorr
+        from msnoise.core.compute import pcc_xcorr
         data = np.random.default_rng(4).standard_normal((2, 1024))
         ab = pcc_xcorr(data, 50, None, [(0, 0, 1)])[0]
         ba = pcc_xcorr(data, 50, None, [(0, 1, 0)])[0]
         assert ab[50] == pytest.approx(ba[50], abs=1e-12)
 
     def test_energy_ignored(self):
-        from ..core.compute import pcc_xcorr
+        from msnoise.core.compute import pcc_xcorr
         data = self._make_data(n_sta=2)
         a = pcc_xcorr(data, 30, None, [(0, 0, 1)])[0]
         b = pcc_xcorr(data, 30, np.array([999.0, 999.0]), [(0, 0, 1)])[0]
@@ -104,7 +104,7 @@ class TestPccXcorr:
 class TestSmooth:
     @pytest.mark.parametrize("window", ["boxcar", "hanning"])
     def test_length_and_constant(self, window):
-        from ..core.compute import smooth
+        from msnoise.core.compute import smooth
         x = np.ones(40) * 5.0
         y = smooth(x, window=window, half_win=3)
         assert len(y) == len(x)
@@ -118,18 +118,18 @@ class TestResolveWctLagMin:
         return types.SimpleNamespace(wavelet_dtt=wdt)
 
     def test_static_returns_minlag(self):
-        from ..core.compute import resolve_wct_lag_min
+        from msnoise.core.compute import resolve_wct_lag_min
         p = self._make_params(lag_type="static", minlag=8.0)
         assert resolve_wct_lag_min(p, dist=100.0) == pytest.approx(8.0)
 
     def test_dynamic_returns_dist_over_v_plus_minlag(self):
-        from ..core.compute import resolve_wct_lag_min
+        from msnoise.core.compute import resolve_wct_lag_min
         p = self._make_params(lag_type="dynamic", v=2.0, minlag=5.0)
         # minlag is the margin after the direct wave: 100/2 + 5
         assert resolve_wct_lag_min(p, dist=100.0) == pytest.approx(55.0)
 
     def test_single_station_starts_at_ac_minlag(self):
-        from ..core.compute import resolve_wct_lag_min
+        from msnoise.core.compute import resolve_wct_lag_min
         for mode in ("dynamic", "static"):
             p = self._make_params(lag_type=mode, v=2.0, minlag=0.0)
             p.wavelet_dtt.wct_ac_minlag = 4.0
@@ -139,7 +139,7 @@ class TestResolveWctLagMin:
                 5.0 if mode == "dynamic" else 0.0)
 
     def test_coda_lag_start_single(self):
-        from ..core.compute import coda_lag_start
+        from msnoise.core.compute import coda_lag_start
         assert coda_lag_start("dynamic", 0.0, 1.0, 20.0) == pytest.approx(20.0)
         assert coda_lag_start("dynamic", 0.0, 1.0, 0.0, single=True,
                               ac_minlag=5.0) == pytest.approx(5.0)
@@ -147,14 +147,14 @@ class TestResolveWctLagMin:
         assert coda_lag_start("dynamic", 3.0, 1.0, 0.0, single=True) == pytest.approx(3.0)
 
     def test_dynamic_none_v_falls_back_to_static(self):
-        from ..core.compute import resolve_wct_lag_min
+        from msnoise.core.compute import resolve_wct_lag_min
         p = self._make_params(lag_type="dynamic", v=None, minlag=7.0)
         assert resolve_wct_lag_min(p, dist=100.0) == pytest.approx(7.0)
 
 
 class TestBuildWctDttDataset:
     def test_output_is_dataset(self):
-        from ..core.compute import build_wct_dtt_dataset
+        from msnoise.core.compute import build_wct_dtt_dataset
         dates = [np.datetime64("2023-01-01"), np.datetime64("2023-01-02")]
         freqs = np.array([0.5, 1.0, 2.0])
         dtt_rows = [np.ones(3), np.ones(3) * 2]
@@ -172,13 +172,13 @@ class TestBuildWctDttDataset:
 
 class TestNextpow2:
     def test_values(self):
-        from ..core.signal import nextpow2
+        from msnoise.core.signal import nextpow2
         assert [nextpow2(n) for n in (1, 8, 9)] == [0, 3, 4]
 
 
 class TestGetCoherence:
     def test_perfect_coherence(self):
-        from ..core.signal import getCoherence
+        from msnoise.core.signal import getCoherence
         n = 10
         dcs = np.ones(n)
         ds1 = np.ones(n)
@@ -187,7 +187,7 @@ class TestGetCoherence:
         assert np.allclose(np.abs(coh), 1.0)
 
     def test_zero_denominator_gives_zero(self):
-        from ..core.signal import getCoherence
+        from msnoise.core.signal import getCoherence
         n = 10
         dcs = np.ones(n)
         ds1 = np.zeros(n)
@@ -196,7 +196,7 @@ class TestGetCoherence:
         assert np.allclose(coh, 0.0)
 
     def test_clipped_to_one(self):
-        from ..core.signal import getCoherence
+        from msnoise.core.signal import getCoherence
         n = 5
         coh = getCoherence(np.ones(n) * 10, np.ones(n), np.ones(n))
         assert np.all(np.abs(coh) <= 1.0 + 1e-10)
@@ -204,14 +204,14 @@ class TestGetCoherence:
 
 class TestPrepareAbsPositiveFft:
     def test_positive_freqs(self):
-        from ..core.signal import prepare_abs_positive_fft
+        from msnoise.core.signal import prepare_abs_positive_fft
         freq, val = prepare_abs_positive_fft(np.random.randn(128), sampling_rate=100.0)
         assert np.all(freq >= 0) and freq.shape == val.shape
 
 
 class TestPsdRms:
     def test_flat_and_zero(self):
-        from ..core.signal import psd_rms
+        from msnoise.core.signal import psd_rms
         f = np.linspace(0.1, 1.0, 100)
         assert psd_rms(np.ones_like(f), f) > 0
         assert psd_rms(np.zeros_like(f), f) == pytest.approx(0.0)
@@ -219,7 +219,7 @@ class TestPsdRms:
 
 class TestStack:
     def test_linear_is_mean(self):
-        from ..core.signal import stack
+        from msnoise.core.signal import stack
         data = np.random.default_rng(0).standard_normal((5, 101))
         assert np.allclose(stack(data, stack_method="linear"), data.mean(axis=0))
 
@@ -237,7 +237,7 @@ class TestParseConfigKey:
         ("a.b.c.d", ValueError),
     ])
     def test_keys(self, key, expected):
-        from ..core.config import parse_config_key
+        from msnoise.core.config import parse_config_key
         if expected is ValueError:
             with pytest.raises(ValueError):
                 parse_config_key(key)
@@ -255,7 +255,7 @@ class TestCastConfigValue:
         ("anything goes", "str", "anything goes"),
     ])
     def test_cast(self, raw, ptype, expected):
-        from ..core.config import _cast_config_value
+        from msnoise.core.config import _cast_config_value
         if expected is ValueError:
             with pytest.raises(ValueError):
                 _cast_config_value("x", raw, ptype)
@@ -265,7 +265,7 @@ class TestCastConfigValue:
 
 class TestLineageToPlotTag:
     def test_tags(self):
-        from ..core.config import lineage_to_plot_tag
+        from msnoise.core.config import lineage_to_plot_tag
         tag = lineage_to_plot_tag(["preprocess_1", "cc_1", "filter_1", "stack_1"])
         assert all(t in tag for t in ("pre1", "cc1", "stk1"))
         assert lineage_to_plot_tag([]) == ""
@@ -273,31 +273,31 @@ class TestLineageToPlotTag:
 
 class TestBuildPlotOutfile:
     def test_explicit_path_unchanged(self):
-        from ..core.config import build_plot_outfile
+        from msnoise.core.config import build_plot_outfile
         out = build_plot_outfile("myfile.png", "ccftime",
                                  ["preprocess_1", "cc_1"])
         assert out == "myfile.png"
 
     def test_none_returns_none(self):
-        from ..core.config import build_plot_outfile
+        from msnoise.core.config import build_plot_outfile
         assert build_plot_outfile(None, "ccftime", []) is None
 
     def test_question_mark_expands(self):
-        from ..core.config import build_plot_outfile
+        from msnoise.core.config import build_plot_outfile
         out = build_plot_outfile("?.png", "ccftime",
                                  ["preprocess_1", "cc_1", "filter_1", "stack_1"])
         assert out.startswith("ccftime__")
         assert out.endswith(".png")
 
     def test_pair_included(self):
-        from ..core.config import build_plot_outfile
+        from msnoise.core.config import build_plot_outfile
         out = build_plot_outfile("?.png", "ccftime",
                                  ["preprocess_1", "cc_1"],
                                  pair="BE.UCC..HHZ:BE.MEM..HHZ")
         assert "BE.UCC..HHZ-BE.MEM..HHZ" in out
 
     def test_mov_stack_tuple(self):
-        from ..core.config import build_plot_outfile
+        from msnoise.core.config import build_plot_outfile
         out = build_plot_outfile("?.png", "dvv",
                                  ["preprocess_1"],
                                  mov_stack=("1D", "1D"))
@@ -313,19 +313,19 @@ class TestGetInterstationDistance:
         return types.SimpleNamespace(X=x, Y=y)
 
     def test_utm_hypot(self):
-        from ..core.stations import get_interstation_distance
+        from msnoise.core.stations import get_interstation_distance
         s1 = self._sta(0.0, 0.0)
         s2 = self._sta(3000.0, 4000.0)   # 5 km
         dist = get_interstation_distance(s1, s2, coordinates="UTM")
         assert dist == pytest.approx(5.0, rel=1e-6)
 
     def test_utm_zero(self):
-        from ..core.stations import get_interstation_distance
+        from msnoise.core.stations import get_interstation_distance
         s = self._sta(1234.0, 5678.0)
         assert get_interstation_distance(s, s, coordinates="UTM") == pytest.approx(0.0)
 
     def test_deg_uses_gps2dist(self):
-        from ..core.stations import get_interstation_distance
+        from msnoise.core.stations import get_interstation_distance
         # Brussels → Paris ≈ 265 km
         brussels = self._sta(4.35, 50.85)
         paris    = self._sta(2.35, 48.85)
@@ -337,7 +337,7 @@ class TestToSds:
     """stations.to_sds path builder (no DB, no ObsPy stream needed)."""
 
     def test_paths(self):
-        from ..core.stations import to_sds
+        from msnoise.core.stations import to_sds
         st = lambda loc="", chan="HHZ": types.SimpleNamespace(  # noqa: E731
             network="BE", station="UCC", location=loc, channel=chan)
         assert to_sds(st(), year=2023, jday=42) == "2023/BE/UCC/HHZ.D/BE.UCC..HHZ.D.2023.042"
@@ -354,7 +354,7 @@ class TestMSNoiseParams:
     """MSNoiseParams construction, access, and serialisation."""
 
     def _make_params(self):
-        from ..params import MSNoiseParams
+        from msnoise.params import MSNoiseParams
         from obspy.core.util.attribdict import AttribDict
         p = MSNoiseParams()
         p._set_lineage_names(["preprocess_1", "cc_1", "filter_1"])
@@ -375,7 +375,7 @@ class TestMSNoiseParams:
         assert "MSNoiseParams" in repr(p) and "filter" in repr(p)
 
     def test_errors(self):
-        from ..params import MSNoiseParams
+        from msnoise.params import MSNoiseParams
         p = self._make_params()
         with pytest.raises(AttributeError):
             _ = p.mwcs
@@ -387,7 +387,7 @@ class TestMSNoiseParams:
             _ = MSNoiseParams().category
 
     def test_yaml_roundtrip(self, tmp_path):
-        from ..params import MSNoiseParams
+        from msnoise.params import MSNoiseParams
         p = self._make_params()
         p2 = MSNoiseParams.from_yaml_string(p.to_yaml_string())
         assert p2.cc.maxlag == pytest.approx(60.0)
@@ -405,8 +405,8 @@ class TestMSNoiseParams:
 def _make_project_db(tmp_path):
     """Helper: initialise a minimal SQLite MSNoise project, return (db, tmp)."""
     import os
-    from ..core.db import create_database_inifile, connect
-    from ..msnoise_table_def import declare_tables
+    from msnoise.core.db import create_database_inifile, connect
+    from msnoise.msnoise_table_def import declare_tables
     cwd = os.getcwd()
     os.chdir(tmp_path)
     try:
@@ -482,7 +482,7 @@ mwcs_dtt_1:
         yaml_path = str(tmp / "project.yaml")
         with open(yaml_path, "w") as f:
             f.write(self.YAML_SRC)
-        from ..core.config import create_project_from_yaml
+        from msnoise.core.config import create_project_from_yaml
         created, warnings = create_project_from_yaml(db, yaml_path)
         return db, yaml_path, created, warnings
 
@@ -502,7 +502,7 @@ mwcs_dtt_1:
 
     def test_import_config_overrides_applied(self, tmp_path):
         db, _, _, _ = self._import(tmp_path)
-        from ..core.config import get_config_set_details
+        from msnoise.core.config import get_config_set_details
         cc = {r["name"]: r["value"]
               for r in get_config_set_details(db, "cc", 1, format="list")}
         assert cc["whitening"] == "N"
@@ -521,7 +521,7 @@ mwcs_dtt_1:
 
     def test_import_links_created(self, tmp_path):
         db, _, _, _ = self._import(tmp_path)
-        from ..core.workflow import get_workflow_links, get_workflow_steps
+        from msnoise.core.workflow import get_workflow_links, get_workflow_steps
         steps = {s.step_name: s.step_id for s in get_workflow_steps(db)}
         links = {(l.from_step_id, l.to_step_id)
                  for l in get_workflow_links(db)}
@@ -535,8 +535,8 @@ mwcs_dtt_1:
         assert (steps["preprocess_1"], steps["cc_1"]) in links
 
     def test_import_bad_file_raises_and_writes_nothing(self, tmp_path):
-        from ..core.config import create_project_from_yaml
-        from ..msnoise_table_def import WorkflowStep
+        from msnoise.core.config import create_project_from_yaml
+        from msnoise.msnoise_table_def import WorkflowStep
         db, tmp = _make_project_db(tmp_path)
         src = (self.YAML_SRC
                .replace("cc_type_single_station_AC: CC",
@@ -557,7 +557,7 @@ mwcs_dtt_1:
         yaml_path = str(tmp / "bad.yaml")
         with open(yaml_path, "w") as f:
             f.write("msnoise_params_version: 1\ncc:\n  maxlag: 60\n")
-        from ..core.config import create_project_from_yaml
+        from msnoise.core.config import create_project_from_yaml
         with pytest.raises(ValueError, match="msnoise_project_version"):
             create_project_from_yaml(db, yaml_path)
 
@@ -566,7 +566,7 @@ mwcs_dtt_1:
     def test_export_all_values(self, tmp_path):
         import yaml
         db, _, _, _ = self._import(tmp_path)
-        from ..core.config import export_project_to_yaml
+        from msnoise.core.config import export_project_to_yaml
         out = str(tmp_path / "exported_all.yaml")
         export_project_to_yaml(db, out, only_non_defaults=False)
         with open(out) as f:
@@ -587,7 +587,7 @@ mwcs_dtt_1:
         """
         import yaml
         db_a, _, created_a, _ = self._import(tmp_path)
-        from ..core.config import export_project_to_yaml
+        from msnoise.core.config import export_project_to_yaml
 
         exported = str(tmp_path / "exported.yaml")
         export_project_to_yaml(db_a, exported, only_non_defaults=True)
@@ -642,7 +642,7 @@ class TestWhiten2PsdBranch:
         return F, np.ones((2, nfft // 2 + 1))
 
     def test_clipping_preserves_phase(self):
-        from ..core.compute import whiten2
+        from msnoise.core.compute import whiten2
         nfft = 2048
         F, psds = self._spiky(nfft)
         before = F.copy()
@@ -657,7 +657,7 @@ class TestWhiten2PsdBranch:
         assert np.abs(np.angle(np.exp(1j * dphi))).max() < 1e-9
 
     def test_taper_is_cos_squared_not_cos_fourth(self):
-        from ..core.compute import whiten2
+        from msnoise.core.compute import whiten2
         nfft, low, porte1 = 2048, 20, 120
         G = np.ones((1, nfft), dtype=complex)
         whiten2(G, nfft, low, 900, porte1, 800,
@@ -672,7 +672,7 @@ class TestWhiten2PsdBranch:
     def test_hermitian_symmetry_even_and_odd_nfft(self, nfft):
         import scipy.fft as sf
 
-        from ..core.compute import whiten2
+        from msnoise.core.compute import whiten2
         rng = np.random.default_rng(nfft)
         F = sf.fft(rng.standard_normal((1, nfft)), nfft, axis=1)
         whiten2(F, nfft, 1, nfft // 2, 2, nfft // 2 - 1,
@@ -692,14 +692,14 @@ class TestMyCorr2LagWindow:
 
     @pytest.mark.parametrize("maxlag,expected", [(10, 21), (63, 127)])
     def test_output_length(self, maxlag, expected):
-        from ..core.compute import myCorr2
+        from msnoise.core.compute import myCorr2
         out = myCorr2(self._ffts(), maxlag, np.ones(2), [("a", 0, 1)], nfft=64)
         assert out["a"].shape == (expected,)
 
     @pytest.mark.parametrize("maxlag", [64, 69])
     def test_maxlag_at_or_beyond_nfft_clamps(self, maxlag):
         """Used to raise a broadcast error (out_len was 2*Nt, folded is 2*Nt-1)."""
-        from ..core.compute import myCorr2
+        from msnoise.core.compute import myCorr2
         out = myCorr2(self._ffts(), maxlag, np.ones(2), [("a", 0, 1)], nfft=64)
         assert out["a"].shape == (127,)
 
@@ -707,7 +707,7 @@ class TestMyCorr2LagWindow:
         """A trace correlated with itself must peak exactly at the centre."""
         import scipy.fft as sf
 
-        from ..core.compute import myCorr2
+        from msnoise.core.compute import myCorr2
         rng = np.random.default_rng(2)
         x = rng.standard_normal(256)
         F = sf.fft(np.vstack([x, x]), 256, axis=1)
@@ -732,7 +732,7 @@ class TestMwcsBandUnwrap:
         return cur, ref
 
     def test_no_cycle_slip_outliers(self):
-        from ..core.compute import mwcs
+        from msnoise.core.compute import mwcs
         dt_true, out = 0.02, []
         for seed in range(10):
             cur, ref = self._pair(dt_true, seed)
@@ -746,19 +746,19 @@ class TestMwcsBandUnwrap:
     @pytest.mark.parametrize("dt_true", [0.02, 0.2, 0.45])
     def test_recovers_dt_within_validity_limit(self, dt_true):
         """Band-anchored unwrap is valid while |dt| < 1/(2*freqmin) = 0.5 s."""
-        from ..core.compute import mwcs
+        from msnoise.core.compute import mwcs
         cur, ref = self._pair(dt_true, 7, noise=0.0)
         v = mwcs(cur, ref, 1.0, 4.0, 20.0, -300.0, 12.0, 4.0)[:, 1]
         assert abs(np.median(v) - dt_true) < 5e-3
 
     def test_returns_four_columns(self):
-        from ..core.compute import mwcs
+        from msnoise.core.compute import mwcs
         cur, ref = self._pair(0.02, 0)
         res = mwcs(cur, ref, 1.0, 4.0, 20.0, -300.0, 12.0, 4.0)
         assert res.ndim == 2 and res.shape[1] == 4
 
     def test_band_with_too_few_bins_raises(self):
-        from ..core.compute import mwcs
+        from msnoise.core.compute import mwcs
         cur, ref = self._pair(0.02, 0)
         with pytest.raises(ValueError, match="FFT bin"):
             mwcs(cur, ref, 9.99, 9.995, 20.0, -300.0, 12.0, 4.0)
@@ -782,7 +782,7 @@ class TestPsdDfRmsUnits:
     @pytest.mark.parametrize("output,omega_power", [("ACC", 0), ("VEL", 2),
                                                     ("DISP", 4)])
     def test_matches_seismorms_reference(self, output, omega_power):
-        from ..core.signal import psd_df_rms
+        from msnoise.core.signal import psd_df_rms
         ds, periods = self._flat_psd()
         fmin, fmax = 1.0, 20.0
         got = psd_df_rms(ds, [(fmin, fmax)], output=output)["RMS"].values[0, 0]
@@ -796,14 +796,14 @@ class TestPsdDfRmsUnits:
         assert got == pytest.approx(ref, rel=1e-9)
 
     def test_band_labels_are_backward_compatible(self):
-        from ..core.signal import psd_df_rms
+        from msnoise.core.signal import psd_df_rms
         ds, _ = self._flat_psd()
         out = psd_df_rms(ds, [(1.0, 20.0), (4.0, 14.0), (4.0, 9.0)])
         assert list(out.bands.values) == ["1.0-20.0", "4.0-14.0", "4.0-9.0"]
 
     def test_sub_decimal_bands_do_not_collide(self):
         """(0.05, 0.1) and (0.06, 0.1) both formatted as '0.1-0.1' before."""
-        from ..core.signal import psd_df_rms
+        from msnoise.core.signal import psd_df_rms
         ds, _ = self._flat_psd()
         out = psd_df_rms(ds, [(0.05, 0.1), (0.06, 0.1)])
         assert len(out.bands) == 2
@@ -817,7 +817,7 @@ class TestMorletScaleMapping:
     def test_centre_frequency_matches_requested(self, f_req):
         import scipy.signal
 
-        from ..core.signal import _morlet_wavelet
+        from msnoise.core.signal import _morlet_wavelet
         fs, W = 20.0, 5.0
         s = W / (2.0 * np.pi * f_req / fs)
         M = max(int(10 * s), 3) | 1
@@ -837,7 +837,7 @@ class TestMorletScaleMapping:
         assert peak == pytest.approx(f_req, rel=0.06)
 
     def test_envelope_is_s_samples_wide(self):
-        from ..core.signal import _morlet_wavelet
+        from msnoise.core.signal import _morlet_wavelet
         s, M = 8.0, 81
         env = np.abs(_morlet_wavelet(M, s, w=5.0))
         x = np.arange(M) - (M - 1) / 2.0
@@ -848,7 +848,7 @@ class TestMorletScaleMapping:
 class TestGetWindowNormalisation:
     @pytest.mark.parametrize("window", ["boxcar", "hanning"])
     def test_sums_to_one(self, window):
-        from ..core.signal import get_window
+        from msnoise.core.signal import get_window
         assert get_window(window, 5).sum().real == pytest.approx(1.0)
 
     def test_mwcs_coherence_is_invariant_to_window_scale(self):
@@ -874,7 +874,7 @@ class TestMwcsSlopeError:
         import scipy.fft as sf
         import scipy.signal
 
-        from ..core.compute import mwcs
+        from msnoise.core.compute import mwcs
         fs, n = 20.0, 6000
         rng = np.random.default_rng(3)
         sos = scipy.signal.butter(4, [1.0, 4.0], btype="band", fs=fs,
@@ -908,7 +908,7 @@ class TestStretching:
         return ref, taxis, n, mid, fs
 
     def _measure(self, dvv_true, str_range=0.02, nstr=1001):
-        from ..s10_stretching import _hwhm_errors, stretch_mat_creation
+        from msnoise.s10_stretching import _hwhm_errors, stretch_mat_creation
         ref, taxis, n, _, _ = self._ccf()
         # dv/v < 0 (slower medium) => arrivals later => cur(t) = ref(t/(1+dt/t))
         cur = np.interp(taxis / (1 - dvv_true), taxis, ref)
@@ -929,7 +929,7 @@ class TestStretching:
 
     def test_error_converts_to_dvv_units(self):
         """The stored Error must share units with Delta - 1, not be an index."""
-        from ..s10_stretching import hwhm_to_dvv
+        from msnoise.s10_stretching import hwhm_to_dvv
         str_range, nstr = 0.02, 1001
         _, _, raw_hwhm = self._measure(-0.01, str_range, nstr)
         converted = hwhm_to_dvv(raw_hwhm, str_range, nstr)
@@ -938,7 +938,7 @@ class TestStretching:
         assert converted == pytest.approx(raw_hwhm * 4e-5, rel=1e-9)
 
     def test_hwhm_to_dvv_is_the_stretch_step(self):
-        from ..s10_stretching import hwhm_to_dvv, stretch_mat_creation
+        from msnoise.s10_stretching import hwhm_to_dvv, stretch_mat_creation
         ref, _, _, _, _ = self._ccf()
         str_range, nstr = 0.02, 101
         _, strvec = stretch_mat_creation(ref, str_range=str_range, nstr=nstr)
@@ -947,14 +947,14 @@ class TestStretching:
             strvec[1] - strvec[0])
 
     def test_hwhm_returns_nan_when_curve_never_drops_to_half(self):
-        from ..s10_stretching import _hwhm_errors
+        from msnoise.s10_stretching import _hwhm_errors
         n = 101
         c = np.linspace(0.0, 1.0, n)
         c[-1] = 0.5                            # peak at n-2, no left crossing
         assert np.isnan(_hwhm_errors(c.reshape(n, 1))[0])
 
     def test_hwhm_matches_analytic_gaussian(self):
-        from ..s10_stretching import _hwhm_errors
+        from msnoise.s10_stretching import _hwhm_errors
         n = 101
         x = np.arange(n)
         c = np.exp(-0.5 * ((x - 50) / 5.0) ** 2)
@@ -963,7 +963,7 @@ class TestStretching:
                                                                  rel=1e-3)
 
     def test_stretch_matrix_shape_and_symmetry(self):
-        from ..s10_stretching import stretch_mat_creation
+        from msnoise.s10_stretching import stretch_mat_creation
         ref, _, n, _, _ = self._ccf()
         M, strvec = stretch_mat_creation(ref, str_range=0.02, nstr=101)
         assert M.shape == (101, n)
@@ -997,7 +997,7 @@ class TestWinsorizingRamn:
         return d
 
     def test_event_segment_is_downweighted(self):
-        from ..core.signal import winsorizing
+        from msnoise.core.signal import winsorizing
         d = self._trace()
         ev = slice(900, 1100)
         p = self._params()
@@ -1011,20 +1011,20 @@ class TestWinsorizingRamn:
         assert np.all(np.isfinite(out))
 
     def test_single_sample_window_equals_one_bit(self):
-        from ..core.signal import winsorizing
+        from msnoise.core.signal import winsorizing
         d = self._trace(event_gain=1.0)
         r = winsorizing(d.copy(), -2, self._params(ramn_window=0.0))
         b = winsorizing(d.copy(), -1.0, self._params())
         assert np.allclose(r, b)
 
     def test_zero_trace_is_safe(self):
-        from ..core.signal import winsorizing
+        from msnoise.core.signal import winsorizing
         out = winsorizing(np.zeros(101), -2, self._params())
         assert np.all(out == 0.0)
         assert np.all(np.isfinite(out))
 
     def test_2d_and_1d_shapes_preserved(self):
-        from ..core.signal import winsorizing
+        from msnoise.core.signal import winsorizing
         d = np.stack([self._trace(seed=1), self._trace(seed=2)])
         out = winsorizing(d.copy(), -2, self._params())
         assert out.shape == d.shape
@@ -1033,7 +1033,7 @@ class TestWinsorizingRamn:
         assert np.allclose(out[0], out1)
 
     def test_eqfilt_weights_path_runs(self):
-        from ..core.signal import winsorizing
+        from msnoise.core.signal import winsorizing
         d = self._trace()
         ev = slice(900, 1100)
         p = self._params(ramn_eqfilt="0.5,4.0")
@@ -1047,7 +1047,7 @@ class TestWinsorizingRamn:
 
     def test_fft_input_roundtrip(self):
         import scipy.fft as sf
-        from ..core.signal import winsorizing
+        from msnoise.core.signal import winsorizing
         d = self._trace()
         nfft = 4096
         f = sf.fftn(d, [nfft])
@@ -1060,7 +1060,7 @@ class TestWinsorizingRamn:
 
     def test_ramn_seconds_auto(self):
         import pytest
-        from ..core.signal import ramn_seconds, winsorizing
+        from msnoise.core.signal import ramn_seconds, winsorizing
         assert ramn_seconds(self._params(ramn_window=2.0), 0.5) == 2.0
         assert ramn_seconds(self._params(ramn_window=0.0), 0.5) == pytest.approx(0.5)
         with pytest.raises(ValueError):
@@ -1071,7 +1071,7 @@ class TestWinsorizingRamn:
         assert np.allclose(a, b)
 
     def test_existing_modes_unchanged(self):
-        from ..core.signal import winsorizing
+        from msnoise.core.signal import winsorizing
         d = self._trace(event_gain=1.0)
         off = winsorizing(d.copy(), 0.0, self._params())
         assert np.array_equal(off, d)
@@ -1087,11 +1087,11 @@ class TestCcfTensorRotation:
     @staticmethod
     def _tensor(seed=0, n=51):
         rng = np.random.default_rng(seed)
-        from ..core.rotation import BASE_COMPS
+        from msnoise.core.rotation import BASE_COMPS
         return {a + b: rng.standard_normal(n) for a in BASE_COMPS for b in BASE_COMPS}
 
     def test_energy_conservation(self):
-        from ..core.rotation import rotate_ccf_tensor
+        from msnoise.core.rotation import rotate_ccf_tensor
         c = self._tensor()
         r = rotate_ccf_tensor(c, az1=33.0, az2=33.0)
         # horizontal energy is invariant under rotation
@@ -1099,7 +1099,7 @@ class TestCcfTensorRotation:
 
     def test_azimuth_zero_maps_R_to_N_T_to_E(self):
         # compass azimuth 0 = due North: R = N, T = E
-        from ..core.rotation import rotate_ccf_tensor
+        from msnoise.core.rotation import rotate_ccf_tensor
         c = self._tensor()
         r = rotate_ccf_tensor(c, az1=0.0, az2=0.0)
         assert np.allclose(r["ZR"], c["ZN"])
@@ -1110,7 +1110,7 @@ class TestCcfTensorRotation:
 
     def test_azimuth_90_maps_R_to_E_T_to_minus_N(self):
         # compass azimuth 90 = due East: R = E, T = -N
-        from ..core.rotation import rotate_ccf_tensor
+        from msnoise.core.rotation import rotate_ccf_tensor
         c = self._tensor()
         r = rotate_ccf_tensor(c, az1=90.0, az2=90.0)
         assert np.allclose(r["RR"], c["EE"])
@@ -1119,7 +1119,7 @@ class TestCcfTensorRotation:
         assert np.allclose(r["RT"], -c["EN"])
 
     def test_matches_obspy_rotate_ne_rt(self):
-        from ..core.rotation import rotate_ccf_tensor
+        from msnoise.core.rotation import rotate_ccf_tensor
         from obspy.signal.rotate import rotate_ne_rt
         rng = np.random.default_rng(0)
         zn, ze = rng.normal(size=50), rng.normal(size=50)
@@ -1133,7 +1133,7 @@ class TestCcfTensorRotation:
 
     def test_dataarray_in_dataarray_out(self):
         import xarray as xr
-        from ..core.rotation import rotate_ccf_tensor
+        from msnoise.core.rotation import rotate_ccf_tensor
         c = {k: xr.DataArray(v[None, :], dims=["times", "taxis"],
                              coords={"times": [0], "taxis": np.arange(v.size)})
              for k, v in self._tensor().items()}
@@ -1143,7 +1143,7 @@ class TestCcfTensorRotation:
 
     def test_same_azimuth_both_sides_preserves_energy(self):
         # flat-Earth case: same compass azimuth at both stations
-        from ..core.rotation import rotate_ccf_tensor
+        from msnoise.core.rotation import rotate_ccf_tensor
         c = self._tensor()
         r = rotate_ccf_tensor(c, az1=57.0, az2=57.0)
         assert np.allclose(r["RR"] + r["TT"], c["EE"] + c["NN"])
@@ -1151,21 +1151,21 @@ class TestCcfTensorRotation:
                            + np.cos(np.deg2rad(57.0)) * c["ZN"])
 
     def test_missing_component_raises_with_hint(self):
-        from ..core.rotation import rotate_ccf_tensor
+        from msnoise.core.rotation import rotate_ccf_tensor
         c = self._tensor()
         del c["NE"]
         with pytest.raises(KeyError, match="NE"):
             rotate_ccf_tensor(c, 0.0, 180.0)
 
     def test_2d_shape_preserved(self):
-        from ..core.rotation import rotate_ccf_tensor, BASE_COMPS
+        from msnoise.core.rotation import rotate_ccf_tensor, BASE_COMPS
         rng = np.random.default_rng(1)
         c = {a + b: rng.standard_normal((4, 51)) for a in BASE_COMPS for b in BASE_COMPS}
         r = rotate_ccf_tensor(c, 10.0, 190.0)
         assert r["RR"].shape == (4, 51)
 
     def test_components_with_rotated(self):
-        from ..core.rotation import components_with_rotated
+        from msnoise.core.rotation import components_with_rotated
         from obspy.core.util.attribdict import AttribDict
         p = AttribDict({"cc": AttribDict({"rotation_components": "ZR,ZT,RR,RT,TT"})})
         assert components_with_rotated(p, "ZZ,ZE") == ["ZZ", "ZE", "ZR", "ZT", "RR", "RT", "TT"]
@@ -1182,11 +1182,11 @@ class TestCcfTensorRotation:
 
 class TestAzimuthFromCoords:
     def test_due_east(self):
-        from ..core.stations import azimuth_from_coords
+        from msnoise.core.stations import azimuth_from_coords
         assert azimuth_from_coords(0.0, 0.0, 1.0, 0.0) == pytest.approx(90.0, abs=1e-6)
 
     def test_due_north(self):
-        from ..core.stations import azimuth_from_coords
+        from msnoise.core.stations import azimuth_from_coords
         assert azimuth_from_coords(0.0, 0.0, 0.0, 1.0) == pytest.approx(0.0, abs=1e-6)
 
 
@@ -1196,14 +1196,14 @@ class TestPopulatePreservesCoords:
     def _session(self):
         from sqlalchemy import create_engine
         from sqlalchemy.orm import sessionmaker
-        from ..msnoise_table_def import declare_tables
+        from msnoise.msnoise_table_def import declare_tables
         schema = declare_tables()
         engine = create_engine("sqlite:///:memory:")
         schema.Base.metadata.create_all(engine)
         return sessionmaker(bind=engine)(), schema
 
     def test_scan_placeholder_keeps_existing_coords(self):
-        from ..core.stations import _add_scanned_station, update_station
+        from msnoise.core.stations import _add_scanned_station, update_station
         db, schema = self._session()
         update_station(db, net="PF", sta="FJS", X=6.23, Y=50.79,
                        altitude=300.0, coordinates="DEG")
@@ -1215,7 +1215,7 @@ class TestPopulatePreservesCoords:
         assert s.altitude == pytest.approx(300.0)
 
     def test_scan_with_real_coords_updates(self):
-        from ..core.stations import _add_scanned_station, update_station
+        from msnoise.core.stations import _add_scanned_station, update_station
         db, schema = self._session()
         update_station(db, net="PF", sta="FJS", X=6.23, Y=50.79,
                        altitude=300.0, coordinates="DEG")
@@ -1226,7 +1226,7 @@ class TestPopulatePreservesCoords:
         assert s.altitude == pytest.approx(310.0)
 
     def test_new_station_gets_placeholder(self):
-        from ..core.stations import _add_scanned_station
+        from msnoise.core.stations import _add_scanned_station
         db, schema = self._session()
         _add_scanned_station(db, "PF", "FOR", 0.0, 0.0, 0.0, "UTM")
         s = db.query(schema.Station).filter_by(net="PF", sta="FOR").one()
@@ -1242,7 +1242,7 @@ class TestToDataframeShapes:
 
     def test_ccf_dataarray_is_wide_times_index(self):
         import xarray as xr
-        from ..results import MSNoiseResult
+        from msnoise.results import MSNoiseResult
         t, tax = self._t()
         da = xr.DataArray(np.zeros((3, 5)), dims=["times", "taxis"],
                           coords={"times": t, "taxis": tax}, name="CCF")
@@ -1254,7 +1254,7 @@ class TestToDataframeShapes:
 
     def test_1d_ref(self):
         import xarray as xr
-        from ..results import MSNoiseResult
+        from msnoise.results import MSNoiseResult
         _, tax = self._t()
         da = xr.DataArray(np.zeros(5), dims=["taxis"], coords={"taxis": tax},
                           name="REF")
@@ -1262,7 +1262,7 @@ class TestToDataframeShapes:
 
     def test_dataset_times_by_taxis_multiindex_columns(self):
         import xarray as xr
-        from ..results import MSNoiseResult
+        from msnoise.results import MSNoiseResult
         t, tax = self._t()
         ds = xr.Dataset({"M": (("times", "taxis"), np.zeros((3, 5))),
                          "EM": (("times", "taxis"), np.zeros((3, 5)))},
@@ -1395,13 +1395,13 @@ class TestDvvAggregation:
 
 class TestRollingRef:
     def test_ref_end_zero_excludes_current(self):
-        from ..core.workflow import compute_rolling_ref
+        from msnoise.core.workflow import compute_rolling_ref
         data = np.arange(10, dtype=float)[:, None] * np.ones((1, 3))
         np.testing.assert_array_equal(compute_rolling_ref(data, -3, 0),
                                       compute_rolling_ref(data, -3, -1))
 
     def test_inclusive_end(self):
-        from ..core.workflow import compute_rolling_ref
+        from msnoise.core.workflow import compute_rolling_ref
         data = np.arange(10, dtype=float)[:, None] * np.ones((1, 3))
         ref = compute_rolling_ref(data, -5, -1)
         assert np.isnan(ref[0]).all()
@@ -1409,7 +1409,7 @@ class TestRollingRef:
         assert ref[1, 0] == pytest.approx(0.0)                        # row 0 only
 
     def test_accepts_ndarray(self):
-        from ..core.workflow import compute_rolling_ref
+        from msnoise.core.workflow import compute_rolling_ref
         out = compute_rolling_ref(np.ones((4, 3)), -2, -1)
         assert out.shape == (4, 3)
 
@@ -1418,7 +1418,7 @@ class TestCodaMaskAndWiener:
     def test_wiener_segments_split_on_time_gaps(self):
         import pandas as pd
         import xarray as xr
-        from ..core.signal import wiener_filt
+        from msnoise.core.signal import wiener_filt
         t = list(pd.date_range("2020-01-01", periods=5, freq="1D")) + \
             list(pd.date_range("2020-01-20", periods=5, freq="1D"))
         rng = np.random.default_rng(0)
@@ -1442,7 +1442,7 @@ class TestWctSidesAndDof:
         return freqs, t, amp, coh, np.vstack([dt, dt])
 
     def test_sides(self):
-        from ..core.signal import compute_wct_dtt
+        from msnoise.core.signal import compute_wct_dtt
         f, t, a, c, d = self._synth()
         kw = dict(lag_min=5, coda_cycles=20, mincoh=0.0, maxdtt=None,
                   min_nonzero=0.1, freqmin=0.4, freqmax=1.1)
@@ -1452,7 +1452,7 @@ class TestWctSidesAndDof:
         assert l[0] == pytest.approx(-0.02, rel=1e-3)
 
     def test_zero_weights_do_not_change_error(self):
-        from ..core.signal import compute_wct_dtt
+        from msnoise.core.signal import compute_wct_dtt
         f, t, a, c, d = self._synth()
         rng = np.random.default_rng(1)
         d = d + rng.normal(0, 0.05, d.shape)
@@ -1471,7 +1471,7 @@ class TestWctSidesAndDof:
 class TestRollingMeanPrecision:
     def test_long_series_precision(self):
         import pandas as pd
-        from ..core.signal import rolling_mean_nan
+        from msnoise.core.signal import rolling_mean_nan
         rng = np.random.default_rng(0)
         a = (1 + 0.01 * rng.standard_normal((40000, 3))).astype(np.float32)
         a[100:200, 1] = np.nan
@@ -1485,7 +1485,7 @@ class TestMovingStackSampling:
     def test_last_row_not_bin_mean(self):
         import pandas as pd
         import xarray as xr
-        from ..s04_stack_mov import sample_rolled_stack
+        from msnoise.s04_stack_mov import sample_rolled_stack
         # rows labelled by window END (06:00 ... 2020-01-03 00:00)
         t = pd.date_range("2020-01-01 06:00", periods=8, freq="6h")
         xx = xr.Dataset({"CCF": (("times", "taxis"),
@@ -1499,8 +1499,8 @@ class TestMovingStackSampling:
     def test_equals_resample_mean_when_window_equals_step(self):
         import pandas as pd
         import xarray as xr
-        from ..s04_stack_mov import sample_rolled_stack
-        from ..core.signal import rolling_mean_nan
+        from msnoise.s04_stack_mov import sample_rolled_stack
+        from msnoise.core.signal import rolling_mean_nan
         rng = np.random.default_rng(0)
         t = pd.date_range("2020-01-01 00:30", periods=96, freq="30min")  # ends
         v = rng.standard_normal((96, 4)).astype(np.float32)
@@ -1516,14 +1516,14 @@ class TestMovingStackSampling:
 class TestRedTeamNumerics:
     def test_ramn_relative_floor(self):
         from types import SimpleNamespace
-        from ..core.signal import _ramn
+        from msnoise.core.signal import _ramn
         p = SimpleNamespace(cc=SimpleNamespace(cc_sampling_rate=20.0,
                                                ramn_window=1.0, ramn_eqfilt=""))
         tr = np.random.default_rng(0).standard_normal(2000) * 1e-13
         assert np.std(_ramn(tr, p)) > 0.1  # normalised, not left at 1e-13
 
     def test_rolling_mean_keeps_float64(self):
-        from ..core.signal import rolling_mean_nan
+        from msnoise.core.signal import rolling_mean_nan
         a = np.random.default_rng(0).standard_normal((50, 4))
         assert rolling_mean_nan(a, 5).dtype == np.float64
 
@@ -1576,7 +1576,7 @@ class TestMwcsWctTuning:
 
     def test_nanmedian_rows(self):
         import warnings
-        from ..core.compute import _nanmedian_rows
+        from msnoise.core.compute import _nanmedian_rows
         rng = np.random.default_rng(0)
         for _ in range(100):
             a = rng.normal(size=(4, rng.integers(1, 9)))
@@ -1587,8 +1587,8 @@ class TestMwcsWctTuning:
             np.testing.assert_allclose(_nanmedian_rows(a), ref, equal_nan=True)
 
     def test_smooth_band_equals_full(self):
-        from ..core.compute import _smooth_spectrum, _smooth_band
-        from ..core.signal import get_window
+        from msnoise.core.compute import _smooth_spectrum, _smooth_band
+        from msnoise.core.signal import get_window
         rng = np.random.default_rng(1)
         a = rng.normal(size=(3, 64)) + 1j * rng.normal(size=(3, 64))
         for half in (1, 5, 12):
@@ -1599,7 +1599,7 @@ class TestMwcsWctTuning:
                                            atol=1e-12)
 
     def test_dtt_needs_one_dof(self):
-        from ..core.compute import mwcs_dtt_fit
+        from msnoise.core.compute import mwcs_dtt_fit
         t = np.arange(10.0, 41.0, 2.0)
         n = t.size
         M = np.tile(0.001 * t, (4, 1))
@@ -1618,7 +1618,7 @@ class TestMwcsWctTuning:
         np.testing.assert_allclose(f["m"][3], 0.001, rtol=1e-6)
 
     def test_wct_width_extends_window(self):
-        from ..core.signal import compute_wct_dtt
+        from msnoise.core.signal import compute_wct_dtt
         fs = 20.0
         t = np.arange(-60, 60 + 1 / fs, 1 / fs)
         freqs = np.array([2.0])
@@ -1638,7 +1638,7 @@ class TestMwcsWctTuning:
 
 class TestLagSides:
     def test_autocorrelation_uses_one_side(self):
-        from ..core.compute import lag_sides
+        from msnoise.core.compute import lag_sides
         assert lag_sides("both", "A.B.00", "A.B.00", "ZZ") == "right"
         assert lag_sides("both", "A.B.00", "A.B.00", "ZE") == "both"
         assert lag_sides("both", "A.B.00", "C.D.00", "ZZ") == "both"
@@ -1647,7 +1647,7 @@ class TestLagSides:
 
 class TestRollingStackRows:
     def test_rows_subset_equals_full(self):
-        from ..core.signal import rolling_stack
+        from msnoise.core.signal import rolling_stack
         rng = np.random.default_rng(0)
         a = rng.standard_normal((30, 201)).astype(np.float32)
         a[5] = np.nan
@@ -1663,7 +1663,7 @@ class TestRollingStackRows:
 class TestStackCoverage:
     def test_resample_min_coverage(self):
         import pandas as pd, xarray as xr
-        from ..core.signal import resample_stack
+        from msnoise.core.signal import resample_stack
         t = pd.date_range("2020-01-01", periods=20, freq="1D") + pd.Timedelta("1D")
         v = np.ones((20, 5))
         v[3:9] = np.nan                         # second 5-day bin: 1 day only
@@ -1677,7 +1677,7 @@ class TestStackCoverage:
 class TestDetrendLinear:
     def test_matches_scipy(self):
         import scipy.signal
-        from ..core.signal import detrend_linear, linear_trend
+        from msnoise.core.signal import detrend_linear, linear_trend
         rng = np.random.default_rng(0)
         x = rng.standard_normal(100001) + 0.003 * np.arange(100001) + 5.0
         ref = scipy.signal.detrend(x, type="linear")
@@ -1691,7 +1691,7 @@ class TestCorrFastPaths:
 
     def test_mycorr2_matches_full_ifft(self):
         import scipy.fft as sf
-        from ..core.compute import myCorr2
+        from msnoise.core.compute import myCorr2
         rng = np.random.default_rng(0)
         x = rng.standard_normal((3, 1000))
         X = sf.fft(x, axis=1)
@@ -1712,7 +1712,7 @@ class TestCorrFastPaths:
 
     def test_ramn_rows_match_single_traces(self):
         from obspy.core.util.attribdict import AttribDict
-        from ..core.signal import _ramn
+        from msnoise.core.signal import _ramn
         p = AttribDict({"cc": AttribDict({"cc_sampling_rate": 20.0,
                                           "ramn_window": 1.0, "ramn_eqfilt": ""})})
         rng = np.random.default_rng(1)
@@ -1724,7 +1724,7 @@ class TestCorrFastPaths:
 
     def test_half_spectrum_whitening_and_corr(self):
         import scipy.fft as sf
-        from ..core.compute import myCorr2, whiten2
+        from msnoise.core.compute import myCorr2, whiten2
         rng = np.random.default_rng(2)
         x = rng.standard_normal((3, 2000))
         full = sf.fft(x, axis=1)
@@ -1740,7 +1740,7 @@ class TestCorrFastPaths:
 
     def test_rms_from_rfft(self):
         import scipy.fft as sf
-        from ..s03_compute_no_rotation import _rms_from_rfft
+        from msnoise.s03_compute_no_rotation import _rms_from_rfft
         rng = np.random.default_rng(3)
         for n in (1000, 1001):
             x = rng.standard_normal((2, n))
