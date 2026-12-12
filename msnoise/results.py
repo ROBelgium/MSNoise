@@ -803,45 +803,7 @@ class MSNoiseResult:
             *mov_stack* are all given; else a dict of Datasets keyed by
             ``(pair_type, comp, mov_stack)`` minus the arguments given.
         """
-        from .core.io import xr_get_dvv_agg
-        dvv_cat   = self.category
-        lineage   = self._lineage_upstream_of(dvv_cat)
-        step_name = self._step_name_for(dvv_cat)
-        root      = self.output_folder
-        if pair_type is not None and components is not None and mov_stack is not None:
-            return xr_get_dvv_agg(root, lineage, step_name, mov_stack,
-                                   pair_type, components)
-        base = os.path.join(root, *lineage, step_name, "_output")
-        results = {}
-        ms_dirs = (
-            [os.path.join(base, "%s_%s" % (mov_stack[0], mov_stack[1]))]
-            if mov_stack is not None
-            else [p for p in self._discover(os.path.join(base, "*")) if os.path.isdir(p)]
-        )
-        for ms_dir in ms_dirs:
-            ms_str   = os.path.basename(ms_dir)
-            ms_tuple = tuple(ms_str.split("_", 1))
-            pattern  = f"dvv_{pair_type or '*'}_{components or '*'}.nc"
-            for nc_file in self._discover(os.path.join(ms_dir, pattern)):
-                fname = os.path.splitext(os.path.basename(nc_file))[0]
-                if fname.startswith("dvv_pairs_"):
-                    continue
-                parts = fname.split("_", 2)
-                if len(parts) < 3:
-                    continue
-                _, pt, comp = parts
-                try:
-                    results[(pt, comp, ms_tuple)] = xr_get_dvv_agg(
-                        root, lineage, step_name, ms_tuple, pt, comp)
-                except Exception as e:  # noqa: BLE001 (logged)
-                    self._skip_unreadable(nc_file, e, lineage + [step_name])
-        if components is not None and mov_stack is not None:
-            return {k[0]: v for k, v in results.items()}
-        if components is not None:
-            return {(k[0], k[2]): v for k, v in results.items()}
-        if mov_stack is not None:
-            return {(k[0], k[1]): v for k, v in results.items()}
-        return results
+        return self._load_dvv("dvv", pair_type, components, mov_stack)
 
     @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
     def get_dvv_pairs(self, pair_type=None, components=None, mov_stack=None,
@@ -906,38 +868,42 @@ class MSNoiseResult:
         return sel.isel(pair=0)
 
     def _get_dvv_pairs(self, pair_type=None, components=None, mov_stack=None):
-        from .core.io import xr_get_dvv_pairs
-        dvv_cat   = self.category
-        lineage   = self._lineage_upstream_of(dvv_cat)
-        step_name = self._step_name_for(dvv_cat)
-        root      = self.output_folder
+        return self._load_dvv("dvv_pairs", pair_type, components, mov_stack, missing_ok=True)
+
+    def _load_dvv(self, kind, pair_type, components, mov_stack, missing_ok=False):
+        """``dvv_<pt>_<comp>.nc`` (*kind* ``"dvv"``) or ``dvv_pairs_…`` files.
+
+        One Dataset when the three keys are given (``None`` if missing and
+        *missing_ok*); else a dict keyed by the keys not given.
+        """
+        from .core.io import xr_get_dvv_agg, xr_get_dvv_pairs
+        load = xr_get_dvv_agg if kind == "dvv" else xr_get_dvv_pairs
+        lineage = self._lineage_upstream_of(self.category)
+        step_name = self._step_name_for(self.category)
+        root = self.output_folder
         if pair_type is not None and components is not None and mov_stack is not None:
             try:
-                return xr_get_dvv_pairs(root, lineage, step_name, mov_stack,
-                                        pair_type, components)
+                return load(root, lineage, step_name, mov_stack, pair_type, components)
             except FileNotFoundError:
-                return None
+                if missing_ok:
+                    return None
+                raise
         base = os.path.join(root, *lineage, step_name, "_output")
+        ms_dirs = ([os.path.join(base, "%s_%s" % tuple(mov_stack))] if mov_stack is not None
+                   else [p for p in self._discover(os.path.join(base, "*")) if os.path.isdir(p)])
         results = {}
-        ms_dirs = (
-            [os.path.join(base, "%s_%s" % (mov_stack[0], mov_stack[1]))]
-            if mov_stack is not None
-            else [p for p in self._discover(os.path.join(base, "*")) if os.path.isdir(p)]
-        )
         for ms_dir in ms_dirs:
-            ms_str   = os.path.basename(ms_dir)
-            ms_tuple = tuple(ms_str.split("_", 1))
-            pattern  = f"dvv_pairs_{pair_type or '*'}_{components or '*'}.nc"
+            ms_tuple = tuple(os.path.basename(ms_dir).split("_", 1))
+            pattern = f"{kind}_{pair_type or '*'}_{components or '*'}.nc"
             for nc_file in self._discover(os.path.join(ms_dir, pattern)):
-                fname = os.path.splitext(os.path.basename(nc_file))[0]
-                # filename: dvv_pairs_<pt>_<comp>
-                parts = fname.split("_", 3)
-                if len(parts) < 4:
+                rest = os.path.splitext(os.path.basename(nc_file))[0][len(kind) + 1:]
+                parts = rest.split("_", 1)
+                if len(parts) < 2 or (kind == "dvv" and parts[0] == "pairs"):
                     continue
-                _, _, pt, comp = parts
+                pt, comp = parts
                 try:
-                    results[(pt, comp, ms_tuple)] = xr_get_dvv_pairs(
-                        root, lineage, step_name, ms_tuple, pt, comp)
+                    results[(pt, comp, ms_tuple)] = load(root, lineage, step_name,
+                                                         ms_tuple, pt, comp)
                 except Exception as e:  # noqa: BLE001 (logged)
                     self._skip_unreadable(nc_file, e, lineage + [step_name])
         if components is not None and mov_stack is not None:
