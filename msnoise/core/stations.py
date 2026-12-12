@@ -257,6 +257,7 @@ def pair_distance(session, pair):
     """Interstation distance (km) of a job pair ``NET.STA.LOC:NET.STA.LOC``.
 
     0 for two channels of one station.
+
     :raises ValueError: a station is not in the project, or the two use
         different coordinate systems.
     """
