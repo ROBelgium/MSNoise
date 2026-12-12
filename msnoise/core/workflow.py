@@ -60,6 +60,7 @@ __all__ = [
 
 import collections
 import datetime
+import os
 import time
 
 import numpy as np
@@ -1957,13 +1958,32 @@ def get_next_job_for_step(
     # scoped to exactly these rows — critical for chunk_size correctness.
     claimed_refs = [j.ref for j in jobs]
 
+    # Guarded claim: only rows still at *flag* are taken, stamped with a
+    # token (lastmod) so this worker keeps exactly the rows it changed.
+    # SQLite ignores FOR UPDATE: two workers can select the same rows, and
+    # both writing one output file corrupts it.
+    now = datetime.datetime.now(datetime.timezone.utc)
+    token = now.replace(microsecond=(now.microsecond // 1000) * 1000
+                        + os.getpid() % 1000)
     for k in range(0, len(claimed_refs), _SQL_IN_CHUNK):
         session.execute(
             update(Job)
             .where(Job.ref.in_(claimed_refs[k:k + _SQL_IN_CHUNK]))
-            .values(flag="I")
+            .where(Job.flag == flag)
+            .values(flag="I", lastmod=token)
             .execution_options(synchronize_session=False))
     session.commit()
+    mine = set()
+    for k in range(0, len(claimed_refs), _SQL_IN_CHUNK):
+        mine.update(r for (r,) in session.query(Job.ref)
+                    .filter(Job.ref.in_(claimed_refs[k:k + _SQL_IN_CHUNK]))
+                    .filter(Job.flag == "I").filter(Job.lastmod == token))
+    if len(mine) < len(claimed_refs):
+        jobs = [j for j in jobs if j.ref in mine]
+        claimed_refs = [r for r in claimed_refs if r in mine]
+        if not jobs:   # another worker took this batch: try the next one
+            return get_next_job_for_step(session, step_category, flag, group_by,
+                                         limit_days, chunk_size)
     _CLAIMED_REFS.clear()
     _CLAIMED_REFS.update(claimed_refs)
 
