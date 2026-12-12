@@ -28,9 +28,23 @@ import contextlib
 
 
 def project_db():
-    """Database session of the project, closed when the command ends (also on an error)."""
+    """Database session of the project, closed when the command ends (also on an error).
+
+    Exits with a message on a MSNoise 1.x database (other config table).
+    """
     from contextlib import closing
-    return click.get_current_context().with_resource(closing(connect()))
+    db = click.get_current_context().with_resource(closing(connect()))
+    try:
+        db.query(Config.category, Config.set_number).limit(1).all()
+    except sqlalchemy.exc.OperationalError as e:
+        if "column" in str(e) and "config" in str(e).lower():
+            raise click.ClickException(
+                "This folder holds a MSNoise 1.x database: MSNoise 2.x cannot read "
+                "or upgrade it in place. Create a new 2.x project in another folder "
+                "('msnoise db init') and copy your settings and stations (see "
+                "'Coming from MSNoise 1.x' in the documentation).")
+        raise
+    return db
 
 
 class HelpCommand(click.Command):
@@ -1406,6 +1420,29 @@ def config_check(ctx, as_json, show_info):
         ctx.exit(1)
 
 
+def _config_key(ctx, key):
+    """``(category, set_number, name)`` of a dotted KEY; exits on a bad key."""
+    from ..core.config import parse_config_key
+    try:
+        return parse_config_key(key)
+    except ValueError as e:
+        click.echo(f"Error: {e}", err=True)
+        ctx.exit(1)
+
+
+def _config_row(ctx, key):
+    """``(db, Config row, category, set_number, name)``; exits if it does not exist."""
+    category, set_number, name = _config_key(ctx, key)
+    db = project_db()
+    row = (db.query(Config).filter(Config.name == name, Config.category == category,
+                                   Config.set_number == set_number).first())
+    if row is None:
+        click.echo(f"Error: parameter '{name}' not found in {category} set "
+                   f"{set_number}.", err=True)
+        ctx.exit(1)
+    return db, row, category, set_number, name
+
+
 @config.command(name='set',
                 context_settings={"ignore_unknown_options": True})
 @click.argument('key')
@@ -1430,15 +1467,9 @@ def config_set(ctx, key, value):
       msnoise config set refstack.ref_begin -5    (negative values work)
       msnoise config set refstack.ref_begin -5D   (rolling, time span)
     """
-    from ..core.config import parse_config_key, set_config_value
+    from ..core.config import set_config_value
 
-    try:
-        category, set_number, name = parse_config_key(key)
-    except ValueError as e:
-        click.echo(f"Error: {e}", err=True)
-        ctx.exit(1)
-        return
-
+    category, set_number, name = _config_key(ctx, key)
     db = project_db()
     _prev = db.query(Config.value).filter(
         Config.category == category, Config.set_number == set_number,
@@ -1528,28 +1559,7 @@ def config_get(ctx, key):
       msnoise config get cc.cc_sampling_rate
       msnoise config get mwcs.2.mwcs_wlen
     """
-    from ..core.config import parse_config_key
-
-    try:
-        category, set_number, name = parse_config_key(key)
-    except ValueError as e:
-        click.echo(f"Error: {e}", err=True)
-        ctx.exit(1)
-        return
-
-    db = project_db()
-    row = (db.query(Config)
-           .filter(Config.name == name)
-           .filter(Config.category == category)
-           .filter(Config.set_number == set_number)
-           .first())
-    if row is None:
-        click.echo(
-            f"Error: parameter '{name}' not found in {category} set {set_number}.",
-            err=True
-        )
-        ctx.exit(1)
-        return
+    db, row, category, set_number, name = _config_row(ctx, key)
     default_marker = " *" if row.value != row.default_value else ""
     click.echo(f"{category}.{set_number}.{name}  =  {row.value}{default_marker}  "
                f"[{row.param_type or 'str'}]  (default: {row.default_value})")
@@ -1645,28 +1655,9 @@ def config_reset(ctx, key):
       msnoise config reset cc.cc_sampling_rate
       msnoise config reset mwcs.2.mwcs_wlen
     """
-    from ..core.config import parse_config_key, update_config
+    from ..core.config import update_config
 
-    try:
-        category, set_number, name = parse_config_key(key)
-    except ValueError as e:
-        click.echo(f"Error: {e}", err=True)
-        ctx.exit(1)
-        return
-
-    db = project_db()
-    row = (db.query(Config)
-           .filter(Config.name == name)
-           .filter(Config.category == category)
-           .filter(Config.set_number == set_number)
-           .first())
-    if row is None:
-        click.echo(
-            f"Error: parameter '{name}' not found in {category} set {set_number}.",
-            err=True
-        )
-        ctx.exit(1)
-        return
+    db, row, category, set_number, name = _config_row(ctx, key)
     update_config(db, name, row.default_value,
                   category=category, set_number=set_number)
     db.commit()
@@ -2849,36 +2840,41 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
 
 
 
-@cli.group(cls=SuggestGroup)
+class PluginGroup(SuggestGroup):
+    """The commands of the plugins listed in ``global.plugins``, read on first use."""
+
+    _loaded = False
+
+    def _load(self):
+        if self._loaded:
+            return
+        self._loaded = True
+        try:
+            db = connect()
+            names = get_config(db, "plugins")
+            db.close()
+        except DBConfigNotFoundError:
+            return
+        if not names:
+            return
+        from importlib.metadata import entry_points
+        names = names.split(",")
+        for ep in entry_points(group='msnoise.plugins.commands'):
+            if ep.value.split(".")[0] in names:
+                self.add_command(ep.load())
+
+    def list_commands(self, ctx):
+        self._load()
+        return super().list_commands(ctx)
+
+    def get_command(self, ctx, name):
+        self._load()
+        return super().get_command(ctx, name)
+
+
+@cli.group(cls=PluginGroup)
 def plugin():
     """Commands added by the plugins listed in global.plugins."""
-
-try:
-    db = connect()   # at import: no click context yet
-    plugins = get_config(db, "plugins")
-    db.close()
-except DBConfigNotFoundError:
-    plugins = None
-except sqlalchemy.exc.OperationalError as e:
-    if "no such column: config." in str(e) or "Unknown column 'config." in str(e) \
-            or ("column" in str(e) and "config.ref" in str(e)):
-        sys.stderr.write(
-            "This folder holds a MSNoise 1.x database: MSNoise 2.x cannot read "
-            "or upgrade it in place.\nCreate a new 2.x project in another "
-            "folder ('msnoise db init') and copy your settings and stations "
-            "(see 'Coming from MSNoise 1.x' in the documentation).\n")
-    else:
-        logging.critical('Unable to read project configuration: error '
-                         'connecting to the database: {}'.format(str(e)))
-    sys.exit(1)
-
-if plugins:
-    from importlib.metadata import entry_points
-    plugins = plugins.split(",")
-    for ep in list(entry_points(group='msnoise.plugins.commands')):
-        module_name = ep.value.split(".")[0]
-        if module_name in plugins:
-            plugin.add_command(ep.load())
 
 
 @cli.group(cls=OrderedGroup)
@@ -2927,12 +2923,6 @@ def utils_test(prefix, fast):
     if exit_code != 0:
         print("Tests failed.")
         sys.exit(int(exit_code))
-
-@utils.command(name="jupyter")
-def utils_jupyter():
-    """Launch a Jupyter notebook in the current folder."""
-    os.system("jupyter notebook --no-browser")
-
 
 @utils.command(name="export-params")
 @click.option('-l', '--lineage', required=True, type=str,
@@ -3310,43 +3300,28 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         return "msnoise " + " ".join(tokens)
 
     if dry_run or export_script:
-        lines = []
-        if export_script:
-            ts = _dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ")
-            cwd = os.getcwd()
-            lines += [
-                "#!/bin/bash",
-                f"# MSNoise workflow script — generated {ts}",
-                f"# Project: {cwd}",
-                f"# Steps: {' '.join(s.category for s in plan)}",
-                "set -e" if on_failure == "stop" else "# set -e  (--on-failure=continue)",
-                "",
-            ]
-
+        rows = []   # (label, command)
         for i, step in enumerate(plan, 1):
-            tag = f"[{i:02d}/{len(plan):02d}] {step.category}"
-            jobs_hint = f"  # {step.job_count} T jobs" if step.job_count else ""
-            cmd_str = _fmt_cmd(_step_argv(step))
-            if export_script:
-                lines.append(f"echo '{tag}'")
-                lines.append(cmd_str + jobs_hint)
-                if step.hpc_after:
-                    hpc_str = _fmt_cmd(_hpc_argv(step.category))
-                    lines.append(f"echo '    [HPC] new-jobs --after {step.category}'")
-                    lines.append(hpc_str)
-                lines.append("")
-            else:
-                click.echo(f"{tag:<30} {cmd_str}{jobs_hint}")
-                if step.hpc_after:
-                    hpc_str = _fmt_cmd(_hpc_argv(step.category))
-                    click.echo(f"{'':30} {hpc_str}  # HPC propagation")
-
-        if export_script:
-            script_text = "\n".join(lines) + "\n"
-            with open(export_script, "w") as fh:
-                fh.write(script_text)
-            os.chmod(export_script, 0o755)
-            click.echo(f"✓ Script written to: {export_script}")
+            hint = f"  # {step.job_count} T jobs" if step.job_count else ""
+            rows.append((f"[{i:02d}/{len(plan):02d}] {step.category}",
+                         _fmt_cmd(_step_argv(step)) + hint))
+            if step.hpc_after:
+                rows.append((f"    [HPC] new-jobs --after {step.category}",
+                             _fmt_cmd(_hpc_argv(step.category)) + "  # HPC propagation"))
+        if not export_script:
+            for label, cmd in rows:
+                click.echo(f"{label:<30} {cmd}")
+            return
+        lines = [x for label, cmd in rows for x in (f"echo '{label}'", cmd)]
+        ts = _dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ")
+        head = ["#!/bin/bash", f"# MSNoise workflow script — generated {ts}",
+                f"# Project: {os.getcwd()}",
+                f"# Steps: {' '.join(s_.category for s_ in plan)}",
+                "set -e" if on_failure == "stop" else "# set -e  (--on-failure=continue)", ""]
+        with open(export_script, "w") as fh:
+            fh.write("\n".join(head + lines) + "\n")
+        os.chmod(export_script, 0o755)
+        click.echo(f"✓ Script written to: {export_script}")
         return
 
     if not hpc_mode and not any(step.job_count for step in plan):
