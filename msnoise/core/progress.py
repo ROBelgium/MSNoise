@@ -218,12 +218,12 @@ def log_path(name):
 class LogTail:
     """New lines of a log file.
 
-    The warnings and errors are shown above the bars; everything stays in the
-    file.
+    Errors are shown above the bars; warnings are only counted (the count is
+    printed at the end of the step). Everything stays in the file.
     """
 
     KEYS = (" WARNING ", " ERROR ", " CRITICAL ", "Traceback", "Error:")
-    MAX_SHOWN = 5          # warnings echoed per step; errors are always shown
+    MAX_SHOWN = 0          # warnings echoed per step; errors are always shown
 
     def __init__(self, path):
         self.path = path
@@ -319,7 +319,7 @@ def _flush_hidden(view, tail):
     """Say how many warnings were kept in the log only."""
     n = tail.reset()
     if n:
-        view.console.print(f"… {n} more warning(s) in {tail.path}",
+        view.console.print(f"{n} warning(s) in {tail.path}",
                            style="yellow", markup=False, highlight=False)
 
 

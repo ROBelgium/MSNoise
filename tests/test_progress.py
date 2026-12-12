@@ -68,11 +68,12 @@ def test_logtail_filters_and_caps(tmp_path):
     lines += ["2026-01-01 00:00:00 ERROR   [cc 1] boom"]
     p.write_text("\n".join(lines) + "\n")
     out = tail.new_lines()
-    assert len(out) == tail.MAX_SHOWN + 1          # 5 warnings + the error
+    assert len(out) == tail.MAX_SHOWN + 1          # the error only
     assert out[-1].endswith("boom")
-    assert tail.reset() == 3
+    assert tail.reset() == 8                       # warnings counted
     p.write_text(p.read_text() + "2026-01-01 00:00:00 WARNING [cc 1] next\n")
-    assert tail.new_lines()[0].endswith("next")    # new step: shown again
+    assert tail.new_lines() == []
+    assert tail.reset() == 1                       # new step: counted again
     assert tail.tail[-1].endswith("next")
 
 
@@ -111,7 +112,7 @@ def _run_step_case(tmp_path, monkeypatch, func, ok):
     logs = list((tmp_path / "logs").glob("cc_*.log"))
     assert len(logs) == 1 and "log: logs" in out
     if ok:
-        assert codes == [0] and "careful" in out
+        assert codes == [0] and "1 warning(s) in logs" in out
     else:
         assert codes[0] != 0
         assert "worker crashed" in logs[0].read_text()
