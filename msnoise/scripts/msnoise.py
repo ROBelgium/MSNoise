@@ -3051,7 +3051,11 @@ def utils_test(prefix, fast):
     a few seconds).
     """
     import matplotlib.pyplot as plt
-    import pytest
+    try:
+        import pytest
+    except ImportError:
+        raise click.ClickException("msnoise utils test needs pytest and "
+                                   "pytest-order: pip install msnoise[test]")
     plt.switch_backend("agg")
 
     os.environ["PREFIX"] = prefix

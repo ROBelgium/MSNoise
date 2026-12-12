@@ -43,7 +43,7 @@ global_1 ──► preprocess_1 ──► cc_1 ──► filter_1 ──► stac
 
 **Pass-through nodes**: `filter_N` and `global_N` appear in lineage strings but have **no worker scripts** and **no jobs**. They are purely parameter namespaces.
 
-**Canonical category order** (from `get_workflow_order()` in `core/workflow.py`, plugin-extensible):
+**Canonical category order** (from `get_workflow_order()` in `core/workflow.py`, fixed):
 `global → preprocess → cc → psd → psd_rms → filter → stack → refstack → mwcs → mwcs_dtt → mwcs_dtt_dvv → stretching → stretching_dvv → wavelet → wavelet_dtt → wavelet_dtt_dvv`
 
 ---
@@ -541,7 +541,7 @@ msnoise utils run-workflow --on-failure continue               # keep going if a
 
 `msnoise reset` accepts either a step name (`cc_1`) or a category (`cc`). Category mode resets all active steps of that category. `--downstream` (`-d`) walks `WorkflowLink` from the seed step(s) and resets every reachable step in BFS order.
 
-`msnoise utils run-workflow` discovers active steps from the DB, performs a topological sort (tie-broken by `_BUILTIN_WORKFLOW_ORDER`), and runs each category's worker in sequence. The `"cli"` key on each entry in `_BUILTIN_WORKFLOW_CHAINS` maps the category to its CLI command tokens — plugin categories just add a `"cli"` key to their `msnoise.plugins.workflow_chains` entry. `--export-script` writes a standalone `.sh` file with all commands in order, suitable for HPC submission or sharing.
+`msnoise utils run-workflow` discovers active steps from the DB, performs a topological sort (tie-broken by `_BUILTIN_WORKFLOW_ORDER`), and runs each category's worker in sequence. The `"cli"` key on each entry in `_BUILTIN_WORKFLOW_CHAINS` maps the category to its CLI command tokens. `--export-script` writes a standalone `.sh` file with all commands in order, suitable for HPC submission or sharing.
 
 `utils create-jobs` (core: `create_day_jobs`) creates T jobs directly without scanning DataAvailability — essential when adding a new FDSN-sourced station. For local/SDS sources they only create jobs where DA records already exist.
 
@@ -689,17 +689,14 @@ repository variable); weekly link check.
 
 18. **`__all__` must include every public function**: when adding a new public function to any `core/*.py` module, add its name to that module's `__all__` list. Missing entries silently break the `from .core import *` chain in `api.py` and `core/__init__.py`.
 
-20. **Workflow topology lives exclusively in `core/workflow.py`** — `msnoise_table_def.py` no longer contains `WORKFLOW_CHAINS` or `WORKFLOW_ORDER`. The single source of truth is `_BUILTIN_WORKFLOW_CHAINS` (enriched dict with `next_steps`, `is_entry_point`, `is_terminal`, `abbrev`, `display_name`, `level` per category) and `_BUILTIN_WORKFLOW_ORDER`. Never reference these dicts directly — always call the plugin-aware accessors:
-    - `get_workflow_chains()` → full adjacency map (merges plugin addenda)
-    - `get_workflow_order()` → canonical pipeline sort order (merges plugin additions)
+20. **Workflow topology lives exclusively in `core/workflow.py`** — `msnoise_table_def.py` no longer contains `WORKFLOW_CHAINS` or `WORKFLOW_ORDER`. The single source of truth is `_BUILTIN_WORKFLOW_CHAINS` (enriched dict with `next_steps`, `is_entry_point`, `is_terminal`, `abbrev`, `display_name`, `level` per category) and `_BUILTIN_WORKFLOW_ORDER`. Prefer the accessors (they return copies):
+    - `get_workflow_chains()` → full adjacency map
+    - `get_workflow_order()` → canonical pipeline sort order
     - `get_step_abbrevs()` → `{category: short_tag}` for plot filenames
     - `get_category_display_info()` → ordered list of `{category, display_name, level}` for admin UI
     - `is_terminal_category(cat)` / `is_entry_category(cat)` → boolean helpers
-    Backward-compat aliases `WORKFLOW_CHAINS = _BUILTIN_WORKFLOW_CHAINS` and `WORKFLOW_ORDER = _BUILTIN_WORKFLOW_ORDER` remain in `workflow.py` as zero-cost references.
 
-21. **Plugin workflow extension entry points**: to add new workflow categories a plugin registers:
-    - `msnoise.plugins.workflow_chains` → callable returning `{category: {next_steps, is_entry_point, is_terminal, abbrev, display_name, level}}`
-    - `msnoise.plugins.workflow_order` → callable returning `[category, ...]` (appended after built-in order)
+21. **Workflow topology is fixed**: plugins add `msnoise plugin` commands (`msnoise.plugins.commands`) and config tables (`msnoise.plugins.table_def`) only; no workflow categories.
 
 19. **`chunk_size` is a CLI-only parameter** (not a config CSV key): pass `--chunk-size N` to `msnoise cc compute` or `msnoise qc compute-psd`. It controls how many pairs (CC) or stations (PSD) a single worker claims per day. Default 0 = claim all (original behaviour). Only effective for `group_by="day_lineage"` steps. Do NOT add it to downstream steps (stack, MWCS, stretching) — those use `pair_lineage` and write to per-pair accumulated files where concurrent writes would corrupt data.
 
@@ -710,7 +707,7 @@ repository variable); weekly link check.
 
 23. **`reset_jobs` accepts category names**: `reset_jobs(session, "cc")` resets all active steps in category `cc` (e.g. `cc_1`, `cc_2`). Pass a step name (`"cc_1"`) for single-step reset. `downstream=True` BFS-walks `WorkflowLink` from the seed and resets everything reachable. The function now returns the list of step names actually reset.
 
-24. **`_BUILTIN_WORKFLOW_CHAINS` is the single source of truth for CLI commands**: the `"cli"` key on each chain entry maps the category to its `msnoise` sub-command token list (e.g. `["cc", "compute-cc"]`). `get_category_cli_command(category)` reads this key. Plugin packages adding new workflow categories via the `msnoise.plugins.workflow_chains` entry point must include a `"cli"` key — no separate entry point is needed. Pass-through categories (``filter``, ``global``) use `"cli": None`.
+24. **`_BUILTIN_WORKFLOW_CHAINS` is the single source of truth for CLI commands**: the `"cli"` key on each chain entry maps the category to its `msnoise` sub-command token list (e.g. `["cc", "compute-cc"]`). `get_category_cli_command(category)` reads this key. Pass-through categories (``filter``, ``global``) use `"cli": None`.
 
 ---
 

@@ -58,7 +58,10 @@ def main(port=5000, host="127.0.0.1", debug=False):
     :param debug: Werkzeug debugger (never on a shared host: it allows remote
         code execution).
     """
-    if host not in ("127.0.0.1", "localhost", "::1"):
+    if host in ("127.0.0.1", "localhost"):
+        # a page on another site cannot reach us through DNS rebinding
+        app.config['TRUSTED_HOSTS'] = ["127.0.0.1", "localhost"]
+    elif host != "::1":
         logger.warning(f"Web interface bound to {host}: it has no authentication; "
                        f"anyone who can reach this port can change the project.")
     if debug:

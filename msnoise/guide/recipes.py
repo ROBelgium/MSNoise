@@ -717,5 +717,5 @@ or from Python:
     db = connect()
     for step in get_workflow_steps(db):
         print(step.step_name, step.category, step.set_number)
-    print(get_workflow_chains())   # all categories and links, with plugins
+    print(get_workflow_chains())   # all categories and their links
 '''

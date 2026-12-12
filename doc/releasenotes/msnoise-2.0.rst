@@ -854,7 +854,7 @@ Running
   (float64, uncompressed) was larger than the CCF. A 560 x 4801 moving stack:
   19 ms instead of 165 ms to write, 16 ms instead of 21 ms to read, 10.1 MB
   instead of 8.5 MB. Opt-in lossy :confval:`global.netcdf_bitround` (16 bits:
-  relative error < 1e-5, 8.7 MB). Results bundles stay zlib (portable).
+  relative error < 1e-5, 8.7 MB).
 - ``run-workflow`` runs ``msnoise cc rotate`` between the stacks and the dv/v
   steps when :confval:`cc.rotation_components` is set (the R/T components
   were missing, with a warning per pair, unless rotate was run by hand).

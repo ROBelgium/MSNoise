@@ -1587,7 +1587,9 @@ def save_preprocessed_streams(stream, output_dir, step_name, goal_day):
     saved = []
     for sid, st in by_station.items():
         output_path = os.path.join(day_dir, f"{sid}.mseed")
-        st.write(output_path, format="MSEED")
+        tmp = f"{output_path}.{os.getpid()}.tmp"
+        st.write(tmp, format="MSEED")
+        os.replace(tmp, output_path)   # a killed worker leaves no truncated file
         saved.append(output_path)
 
     return saved
