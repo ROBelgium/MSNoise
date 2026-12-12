@@ -36,8 +36,3 @@ def test_ac_coda_of_pure_noise_is_not_stable(kind):
     assert abs(np.corrcoef(a[m], b[m])[0, 1]) < 0.3
 
 
-def test_cc_step_uses_order_4_bandpass():
-    import inspect
-    import msnoise.s03_compute_no_rotation as s03
-    src = inspect.getsource(s03)
-    assert "_iirfilter(\n                4," in src

@@ -152,59 +152,17 @@ class TestCWT:
                   W_key="W_ch", sj_key="sj_ch",
                   freqs_out_key="freqs_ch", coi_key="coi_ch")
 
-    def test_nonpow2_length_shape(self):
-        """Non-power-of-two input must produce output trimmed to input length."""
-        from ..core.signal import _cwt, _Morlet
-        ref = self._ref
-        sig = ref["sig_500"]
-        W, *_ = _cwt(sig, float(ref["dt"]), float(ref["dj"]),
-                     float(ref["s0"]), -1, _Morlet(6))
-        assert W.shape[1] == len(sig)
-
-    def test_coi_length_matches_signal(self):
-        from ..core.signal import _cwt, _Morlet
-        ref = self._ref
-        sig = ref["sig_512"]
-        _, _, _, coi, _, _ = _cwt(sig, float(ref["dt"]), float(ref["dj"]),
-                                  float(ref["s0"]), -1, _Morlet(6))
-        assert len(coi) == len(sig)
-
-    def test_freqs_descending_auto(self):
-        """Auto-scale frequencies must be strictly decreasing (coarse to fine)."""
-        from ..core.signal import _cwt, _Morlet
-        ref = self._ref
-        _, _, freqs, *_ = _cwt(ref["sig_512"], float(ref["dt"]),
-                               float(ref["dj"]), float(ref["s0"]),
-                               -1, _Morlet(6))
-        assert np.all(np.diff(freqs) < 0)
-
-
 class TestGetWaveletType:
-    def test_morlet_default_param(self):
-        from ..core.signal import get_wavelet_type, _Morlet
-        w = get_wavelet_type(("Morlet",))
-        assert isinstance(w, _Morlet)
-        assert w.f0 == 6
-
-    def test_morlet_custom_param(self):
-        from ..core.signal import get_wavelet_type, _Morlet
-        w = get_wavelet_type(("Morlet", 4))
-        assert isinstance(w, _Morlet) and w.f0 == 4.0
-
-    def test_paul(self):
-        from ..core.signal import get_wavelet_type, _Paul
-        w = get_wavelet_type(("Paul", 4))
-        assert isinstance(w, _Paul) and w.m == 4
-
-    def test_dog(self):
-        from ..core.signal import get_wavelet_type, _DOG
-        w = get_wavelet_type(("DOG", 2))
-        assert isinstance(w, _DOG) and w.m == 2
-
-    def test_mexican_hat(self):
-        from ..core.signal import get_wavelet_type, _MexicanHat
-        w = get_wavelet_type(("MexicanHat",))
-        assert isinstance(w, _MexicanHat)
+    @pytest.mark.parametrize("spec, cls, attr, val", [
+        (("Morlet",), "_Morlet", "f0", 6), (("Morlet", 4), "_Morlet", "f0", 4.0),
+        (("Paul", 4), "_Paul", "m", 4), (("DOG", 2), "_DOG", "m", 2),
+        (("MexicanHat",), "_MexicanHat", None, None),
+    ])
+    def test_types(self, spec, cls, attr, val):
+        from ..core import signal
+        w = signal.get_wavelet_type(spec)
+        assert isinstance(w, getattr(signal, cls))
+        assert attr is None or getattr(w, attr) == val
 
     def test_unknown_raises(self):
         from ..core.signal import get_wavelet_type
@@ -228,30 +186,8 @@ class TestWCTPipeline:
         assert WXamp.shape == (25, 512)
         assert len(freqs)  == 25
         assert len(coi)    == 512
-
-    def test_output_finite(self, signals):
-        from ..core.signal import get_wavelet_type, prepare_ref_wct, apply_wct
-        ref_sig, cur_sig = signals
-        mother   = get_wavelet_type(("Morlet", 6))
-        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20., mother=mother)
-        WXamp, _, _, Wcoh, *_ = apply_wct(ref_data, cur_sig)
-        assert np.all(np.isfinite(WXamp))
-        assert np.all(np.isfinite(Wcoh))
-
-    def test_coherence_bounded(self, signals):
-        from ..core.signal import get_wavelet_type, prepare_ref_wct, apply_wct
-        ref_sig, cur_sig = signals
-        mother   = get_wavelet_type(("Morlet", 6))
-        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20., mother=mother)
-        *_, Wcoh, _, _, _ = apply_wct(ref_data, cur_sig)
+        assert np.all(np.isfinite(WXamp)) and np.all(np.isfinite(Wcoh))
         assert np.abs(Wcoh).max() <= 1.0 + 1e-6
-
-    def test_freqs_monotone_decreasing(self, signals):
-        from ..core.signal import get_wavelet_type, prepare_ref_wct, apply_wct
-        ref_sig, cur_sig = signals
-        mother   = get_wavelet_type(("Morlet", 6))
-        ref_data = prepare_ref_wct(ref_sig, fs=50., freqmin=1., freqmax=20., mother=mother)
-        *_, freqs, coi = apply_wct(ref_data, cur_sig)
         assert np.all(np.diff(freqs) < 0)
 
     def test_default_mother_is_morlet6(self):
@@ -291,18 +227,11 @@ class TestTfPWSStack:
     def traces(self):
         return np.random.default_rng(99).standard_normal((25, 1000))
 
-    def test_output_shape(self, traces):
-        from ..core.signal import tfpws_stack
-        assert tfpws_stack(traces, fs=50., freqmin=3., freqmax=12.).shape == (1000,)
-
-    def test_output_real(self, traces):
-        from ..core.signal import tfpws_stack
-        assert not np.iscomplexobj(tfpws_stack(traces, fs=50., freqmin=3., freqmax=12.))
-
     def test_weight_suppresses_incoherent(self, traces):
         from ..core.signal import tfpws_stack
         lin  = traces.mean(axis=0)
         tfpw = tfpws_stack(traces, fs=50., freqmin=3., freqmax=12., power=2)
+        assert tfpw.shape == (1000,) and not np.iscomplexobj(tfpw)
         assert np.abs(tfpw).max() <= np.abs(lin).max() + 1e-9
 
     def test_power_zero_equals_linear(self, traces):

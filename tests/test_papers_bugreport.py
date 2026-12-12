@@ -116,3 +116,4 @@ def test_bugreport_sections_and_hidden_secrets(monkeypatch):
     assert out[i + 1] == "  (hidden)"
     assert bugreport.ispresent("surely_not_a_module_xyz").startswith("[ ]")
     assert bugreport.ispresent("numpy").startswith("[X] numpy")
+    assert any(line.startswith("[X] numpy") for line in out)   # requirements listed
