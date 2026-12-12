@@ -1277,6 +1277,18 @@ def _project_rules(session, gparams, ctx):
         out.append(Issue("warning", "data.stations",
                          "Only one station is used: no inter-station pair (CC).",
                          "Add stations or use AC/SC pairs.", (), ()))
+    systems = {}
+    for st in session.query(Station).filter(Station.used == True):  # noqa: E712
+        systems.setdefault((st.coordinates or "DEG").upper(), []).append(f"{st.net}.{st.sta}")
+    if len(systems) > 1:
+        few = min(systems.values(), key=len)
+        out.append(Issue("warning", "data.coordinates",
+                         f"Used stations mix coordinate systems ({', '.join(sorted(systems))}; "
+                         f"e.g. {', '.join(few[:3])}): pairs across them have no "
+                         f"distance (left out by max/min_distance, no dynamic lag "
+                         f"window).",
+                         "msnoise station set NET.STA coordinates=DEG X=lon Y=lat "
+                         "(or all UTM).", (), ()))
     # responses
     if ctx.get("remove_response"):
         rp = str(_s(g, "response_path", "inventory"))

@@ -1372,7 +1372,7 @@ def select_pairs(session, pairs, cc_config, dist_cache=None):
             coords[sid] = None if s is None else (s.X, s.Y, s.coordinates or "DEG")
         return coords[sid]
 
-    kept = []
+    kept, mixed = [], []
     for pair in pairs:
         a, b = pair.split(":")
         if vs and not (_is_source(a) or _is_source(b)):
@@ -1380,8 +1380,13 @@ def select_pairs(session, pairs, cc_config, dist_cache=None):
         if dmax or dmin:
             if pair not in dist_cache:
                 ca, cb = _coords(a), _coords(b)
-                dist_cache[pair] = (None if ca is None or cb is None else
-                                    distance_from_coords(ca[0], ca[1], cb[0], cb[1], ca[2]))
+                if ca is not None and cb is not None and ca[2] != cb[2]:
+                    # degrees against metres: no distance (the pair is left out)
+                    mixed.append(pair)
+                    dist_cache[pair] = None
+                else:
+                    dist_cache[pair] = (None if ca is None or cb is None else
+                                        distance_from_coords(ca[0], ca[1], cb[0], cb[1], ca[2]))
             d = dist_cache[pair]
             if d is None:
                 continue
@@ -1390,6 +1395,10 @@ def select_pairs(session, pairs, cc_config, dist_cache=None):
             if dmin and d < dmin:
                 continue
         kept.append(pair)
+    if mixed:
+        logger.warning(f"{len(mixed)} pair(s) mix DEG and UTM station coordinates "
+                       f"(e.g. {mixed[0]}): no distance, left out by "
+                       f"max_distance/min_distance. Use one coordinate system.")
     if len(kept) < len(pairs):
         logger.info(f"Pair selection (max_distance={dmax}, min_distance={dmin}, "
                     f"virtual_sources={len(vs)}): {len(kept)} of {len(pairs)} pairs")
