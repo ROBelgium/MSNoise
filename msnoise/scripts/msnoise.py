@@ -391,11 +391,8 @@ def datasource_list():
     """List the data sources (id 1 is the project default)."""
     from ..core.stations import list_data_sources
     db = project_db()
-    try:
-        for ds in list_data_sources(db):
-            _print_ds(ds)
-    finally:
-        db.close()
+    for ds in list_data_sources(db):
+        _print_ds(ds)
 
 
 @datasource.command(name="set")
@@ -420,32 +417,29 @@ def datasource_set(name_or_id, uri, data_structure, network_code, channels, new_
     from ..core.stations import (get_data_source, update_data_source,
                                  validate_data_source)
     db = project_db()
+    ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
+          else get_data_source(db, name=name_or_id))
+    if ds is None:
+        raise click.BadParameter(f"No data source {name_or_id!r} "
+                                 f"(see 'msnoise datasource list').")
+    fields = {k: v for k, v in dict(uri=uri, data_structure=data_structure,
+                                     network_code=network_code,
+                                     channels=channels, name=new_name,
+                                     auth_env=auth_env).items()
+              if v is not None}
+    if not fields:
+        raise click.UsageError("Nothing to change: give --uri, --structure, "
+                               "--network, --channels, --auth-env or --name.")
     try:
-        ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
-              else get_data_source(db, name=name_or_id))
-        if ds is None:
-            raise click.BadParameter(f"No data source {name_or_id!r} "
-                                     f"(see 'msnoise datasource list').")
-        fields = {k: v for k, v in dict(uri=uri, data_structure=data_structure,
-                                         network_code=network_code,
-                                         channels=channels, name=new_name,
-                                         auth_env=auth_env).items()
-                  if v is not None}
-        if not fields:
-            raise click.UsageError("Nothing to change: give --uri, --structure, "
-                                   "--network, --channels, --auth-env or --name.")
-        try:
-            validate_data_source(uri=fields.get("uri", ds.uri),
-                                 data_structure=fields.get("data_structure",
-                                                           ds.data_structure))
-        except ValueError as e:
-            raise click.BadParameter(str(e))
-        if "uri" in fields and "://" not in fields["uri"] and not os.path.isdir(fields["uri"]):
-            click.echo(f"⚠ {fields['uri']} is not an existing folder.", err=True)
-        ds = update_data_source(db, ds.ref, **fields)
-        _print_ds(ds)
-    finally:
-        db.close()
+        validate_data_source(uri=fields.get("uri", ds.uri),
+                             data_structure=fields.get("data_structure",
+                                                       ds.data_structure))
+    except ValueError as e:
+        raise click.BadParameter(str(e))
+    if "uri" in fields and "://" not in fields["uri"] and not os.path.isdir(fields["uri"]):
+        click.echo(f"⚠ {fields['uri']} is not an existing folder.", err=True)
+    ds = update_data_source(db, ds.ref, **fields)
+    _print_ds(ds)
 
 
 @datasource.command(name="add")
@@ -467,18 +461,15 @@ def datasource_add(name, uri, data_structure, auth_env, network_code, channels):
     from ..core.stations import add_data_source, update_data_source
     db = project_db()
     try:
-        try:
-            ds = add_data_source(db, name, uri=uri, data_structure=data_structure,
-                                 auth_env=auth_env)
-            extra = {k: v for k, v in dict(network_code=network_code,
-                                           channels=channels).items() if v is not None}
-            if extra:
-                ds = update_data_source(db, ds.ref, **extra)
-        except ValueError as e:
-            raise click.BadParameter(str(e))
-        _print_ds(ds)
-    finally:
-        db.close()
+        ds = add_data_source(db, name, uri=uri, data_structure=data_structure,
+                             auth_env=auth_env)
+        extra = {k: v for k, v in dict(network_code=network_code,
+                                       channels=channels).items() if v is not None}
+        if extra:
+            ds = update_data_source(db, ds.ref, **extra)
+    except ValueError as e:
+        raise click.BadParameter(str(e))
+    _print_ds(ds)
 
 
 @datasource.command(name="remove")
@@ -488,26 +479,23 @@ def datasource_remove(name_or_id):
     from ..core.stations import get_data_source
     from ..msnoise_table_def import DataSource, Station
     db = project_db()
-    try:
-        ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
-              else get_data_source(db, name=name_or_id))
-        if ds is None:
-            raise click.BadParameter(f"No data source {name_or_id!r} "
-                                     f"(see 'msnoise datasource list').")
-        if ds.ref == 1:
-            raise click.ClickException("data source 1 is the project default and "
-                                       "cannot be removed (change it with "
-                                       "'msnoise datasource set').")
-        n = db.query(Station).filter(Station.data_source_id == ds.ref).count()
-        if n:
-            raise click.ClickException(f"{n} station(s) use data source "
-                                       f"{ds.name!r}: assign them to another "
-                                       f"source first.")
-        db.query(DataSource).filter(DataSource.ref == ds.ref).delete()
-        db.commit()
-        click.echo(f"✓ Data source {ds.name!r} removed.")
-    finally:
-        db.close()
+    ds = (get_data_source(db, id=int(name_or_id)) if str(name_or_id).isdigit()
+          else get_data_source(db, name=name_or_id))
+    if ds is None:
+        raise click.BadParameter(f"No data source {name_or_id!r} "
+                                 f"(see 'msnoise datasource list').")
+    if ds.ref == 1:
+        raise click.ClickException("data source 1 is the project default and "
+                                   "cannot be removed (change it with "
+                                   "'msnoise datasource set').")
+    n = db.query(Station).filter(Station.data_source_id == ds.ref).count()
+    if n:
+        raise click.ClickException(f"{n} station(s) use data source "
+                                   f"{ds.name!r}: assign them to another "
+                                   f"source first.")
+    db.query(DataSource).filter(DataSource.ref == ds.ref).delete()
+    db.commit()
+    click.echo(f"✓ Data source {ds.name!r} removed.")
 
 
 # station
@@ -594,33 +582,30 @@ def station_list(patterns, only_used):
     from ..msnoise_table_def import DataAvailability
     from sqlalchemy import func
     db = project_db()
-    try:
-        stas = (_match_stations(db, patterns) if patterns
-                else get_stations(db, all=True))
-        if only_used:
-            stas = [s for s in stas if s.used]
-        if not stas:
-            click.echo("No station" + (" matches." if patterns else
-                       " yet: 'msnoise station add NET.STA', "
-                       "'msnoise utils import-stationxml' or 'msnoise populate'."))
-            return
-        nda = dict(db.query(DataAvailability.net + "." + DataAvailability.sta,
-                            func.count()).group_by(DataAvailability.net,
-                                                   DataAvailability.sta).all())
-        click.echo(f"{'NET.STA':<14}{'used':<6}{'loc':<10}{'chan':<14}"
-                   f"{'X':>10}{'Y':>10}{'alt':>8} {'coord':<6}{'source':<8}files")
-        for s in stas:
-            key = f"{s.net}.{s.sta}"
-            click.echo(f"{key:<14}{'Y' if s.used else 'N':<6}"
-                       f"{s.used_location_codes or '*':<10}"
-                       f"{s.used_channel_names or '*':<14}"
-                       f"{(s.X or 0):>10.4f}{(s.Y or 0):>10.4f}"
-                       f"{(s.altitude or 0):>8.1f} {s.coordinates or '':<6}"
-                       f"{s.data_source_id or 1:<8}{nda.get(key, 0)}")
-        click.echo(f"{len(stas)} station(s), "
-                   f"{sum(1 for s in stas if s.used)} used.")
-    finally:
-        db.close()
+    stas = (_match_stations(db, patterns) if patterns
+            else get_stations(db, all=True))
+    if only_used:
+        stas = [s for s in stas if s.used]
+    if not stas:
+        click.echo("No station" + (" matches." if patterns else
+                   " yet: 'msnoise station add NET.STA', "
+                   "'msnoise utils import-stationxml' or 'msnoise populate'."))
+        return
+    nda = dict(db.query(DataAvailability.net + "." + DataAvailability.sta,
+                        func.count()).group_by(DataAvailability.net,
+                                               DataAvailability.sta).all())
+    click.echo(f"{'NET.STA':<14}{'used':<6}{'loc':<10}{'chan':<14}"
+               f"{'X':>10}{'Y':>10}{'alt':>8} {'coord':<6}{'source':<8}files")
+    for s in stas:
+        key = f"{s.net}.{s.sta}"
+        click.echo(f"{key:<14}{'Y' if s.used else 'N':<6}"
+                   f"{s.used_location_codes or '*':<10}"
+                   f"{s.used_channel_names or '*':<14}"
+                   f"{(s.X or 0):>10.4f}{(s.Y or 0):>10.4f}"
+                   f"{(s.altitude or 0):>8.1f} {s.coordinates or '':<6}"
+                   f"{s.data_source_id or 1:<8}{nda.get(key, 0)}")
+    click.echo(f"{len(stas)} station(s), "
+               f"{sum(1 for s in stas if s.used)} used.")
 
 
 @station.command(name="add")
@@ -652,34 +637,31 @@ def station_add(stations, loc, chan, x, y, altitude, coordinates, source,
     """
     from ..msnoise_table_def import Station
     db = project_db()
-    try:
-        src = _station_value(db, "source", source) if source else None
-        added = []
-        for code in stations:
-            if code.count(".") != 1 or any(c in code for c in "*?["):
-                raise click.BadParameter(f"{code!r}: expected NET.STA "
-                                         f"(no wildcard).")
-            net, sta = code.upper().split(".")
-            if db.query(Station).filter(Station.net == net,
-                                        Station.sta == sta).first():
-                raise click.ClickException(
-                    f"{net}.{sta} exists: change it with "
-                    f"'msnoise station set {net}.{sta} key=value'.")
-            st = Station(net, sta, x, y, altitude, coordinates, not unused)
-            st.used_location_codes = _station_value(db, "loc", loc or "")
-            st.used_channel_names = _station_value(db, "chan", chan or "")
-            st.data_source_id = src
-            db.add(st)
-            added.append(f"{net}.{sta}")
-        db.commit()
-        click.echo(f"✓ Added {', '.join(added)}.")
-        if x == 0.0 and y == 0.0:
-            click.echo("  No coordinates: needed for distances and rotation. "
-                       "Import StationXML or use 'msnoise station set "
-                       "NET.STA x=… y=…'.")
-        click.echo("  Next: msnoise scan-archive --init")
-    finally:
-        db.close()
+    src = _station_value(db, "source", source) if source else None
+    added = []
+    for code in stations:
+        if code.count(".") != 1 or any(c in code for c in "*?["):
+            raise click.BadParameter(f"{code!r}: expected NET.STA "
+                                     f"(no wildcard).")
+        net, sta = code.upper().split(".")
+        if db.query(Station).filter(Station.net == net,
+                                    Station.sta == sta).first():
+            raise click.ClickException(
+                f"{net}.{sta} exists: change it with "
+                f"'msnoise station set {net}.{sta} key=value'.")
+        st = Station(net, sta, x, y, altitude, coordinates, not unused)
+        st.used_location_codes = _station_value(db, "loc", loc or "")
+        st.used_channel_names = _station_value(db, "chan", chan or "")
+        st.data_source_id = src
+        db.add(st)
+        added.append(f"{net}.{sta}")
+    db.commit()
+    click.echo(f"✓ Added {', '.join(added)}.")
+    if x == 0.0 and y == 0.0:
+        click.echo("  No coordinates: needed for distances and rotation. "
+                   "Import StationXML or use 'msnoise station set "
+                   "NET.STA x=… y=…'.")
+    click.echo("  Next: msnoise scan-archive --init")
 
 
 @station.command(name="set")
@@ -696,38 +678,35 @@ def station_set(pattern, assignments):
       msnoise station set "BE.*" source=fdsn_be
     """
     db = project_db()
-    try:
-        stas = _match_stations(db, [pattern])
-        if not stas:
-            raise click.ClickException(f"No station matches {pattern!r} "
-                                       f"(see 'msnoise station list').")
-        changes = {}
-        for a in assignments:
-            if "=" not in a:
-                raise click.BadParameter(f"{a!r}: expected key=value.")
-            k, v = a.split("=", 1)
-            k = k.strip().lower()
-            changes[k] = _station_value(db, k, v.strip())
-        for s in stas:
-            for k, v in changes.items():
-                setattr(s, _STATION_ATTR[k], v)
-            if s.coordinates == "DEG" and not (-90 <= (s.Y or 0) <= 90
-                                               and -180 <= (s.X or 0) <= 180):
-                db.rollback()
-                raise click.ClickException(
-                    f"{s.net}.{s.sta}: x/y are not valid longitude/latitude.")
-        db.commit()
-        shown = {k: ("Y" if v else "N") if k == "used" else
-                 ("" if v is None else v) for k, v in changes.items()}
-        click.echo(f"✓ {len(stas)} station(s) updated: "
-                   + ", ".join(f"{k}={v}" for k, v in shown.items()))
-        if {"loc", "chan", "source"} & set(changes) or changes.get("used"):
-            click.echo("  Next: msnoise scan-archive --init, then msnoise new-jobs")
-        elif "used" in changes:
-            click.echo("  Unused stations get no new jobs; their existing "
-                       "results are kept.")
-    finally:
-        db.close()
+    stas = _match_stations(db, [pattern])
+    if not stas:
+        raise click.ClickException(f"No station matches {pattern!r} "
+                                   f"(see 'msnoise station list').")
+    changes = {}
+    for a in assignments:
+        if "=" not in a:
+            raise click.BadParameter(f"{a!r}: expected key=value.")
+        k, v = a.split("=", 1)
+        k = k.strip().lower()
+        changes[k] = _station_value(db, k, v.strip())
+    for s in stas:
+        for k, v in changes.items():
+            setattr(s, _STATION_ATTR[k], v)
+        if s.coordinates == "DEG" and not (-90 <= (s.Y or 0) <= 90
+                                           and -180 <= (s.X or 0) <= 180):
+            db.rollback()
+            raise click.ClickException(
+                f"{s.net}.{s.sta}: x/y are not valid longitude/latitude.")
+    db.commit()
+    shown = {k: ("Y" if v else "N") if k == "used" else
+             ("" if v is None else v) for k, v in changes.items()}
+    click.echo(f"✓ {len(stas)} station(s) updated: "
+               + ", ".join(f"{k}={v}" for k, v in shown.items()))
+    if {"loc", "chan", "source"} & set(changes) or changes.get("used"):
+        click.echo("  Next: msnoise scan-archive --init, then msnoise new-jobs")
+    elif "used" in changes:
+        click.echo("  Unused stations get no new jobs; their existing "
+                   "results are kept.")
 
 
 @station.command(name="remove")
@@ -743,30 +722,27 @@ def station_remove(patterns, force):
     """
     from ..msnoise_table_def import DataAvailability, Station
     db = project_db()
-    try:
-        stas = _match_stations(db, patterns)
-        if not stas:
-            raise click.ClickException("No station matches "
-                                       + " ".join(patterns) + ".")
-        names = [f"{s.net}.{s.sta}" for s in stas]
-        for s in stas:
-            q = db.query(DataAvailability).filter(
-                DataAvailability.net == s.net, DataAvailability.sta == s.sta)
-            n = q.count()
-            if n and not force:
-                db.rollback()
-                raise click.ClickException(
-                    f"{s.net}.{s.sta} has {n} scanned file(s). Use "
-                    f"'msnoise station set {s.net}.{s.sta} used=N', or "
-                    f"--force to remove it and its data availability.")
-            if n:
-                q.delete(synchronize_session=False)
-            db.query(Station).filter(Station.ref == s.ref).delete(
-                synchronize_session=False)
-        db.commit()
-        click.echo(f"✓ Removed {', '.join(names)}.")
-    finally:
-        db.close()
+    stas = _match_stations(db, patterns)
+    if not stas:
+        raise click.ClickException("No station matches "
+                                   + " ".join(patterns) + ".")
+    names = [f"{s.net}.{s.sta}" for s in stas]
+    for s in stas:
+        q = db.query(DataAvailability).filter(
+            DataAvailability.net == s.net, DataAvailability.sta == s.sta)
+        n = q.count()
+        if n and not force:
+            db.rollback()
+            raise click.ClickException(
+                f"{s.net}.{s.sta} has {n} scanned file(s). Use "
+                f"'msnoise station set {s.net}.{s.sta} used=N', or "
+                f"--force to remove it and its data availability.")
+        if n:
+            q.delete(synchronize_session=False)
+        db.query(Station).filter(Station.ref == s.ref).delete(
+            synchronize_session=False)
+    db.commit()
+    click.echo(f"✓ Removed {', '.join(names)}.")
 
 
 @cli.group(cls=OrderedGroup)
@@ -1260,29 +1236,26 @@ def config_remove_band(filter_number, yes):
     """
     from ..core.actions import band_steps, remove_frequency_band
     db = project_db()
+    steps = band_steps(db, filter_number)
+    if not steps:
+        raise click.ClickException(f"No workflow step filter_{filter_number}.")
+    click.echo("Will delete: " + ", ".join(s.step_name for s in steps))
+    from ..core.actions import _downstream
+    down, _ = _downstream(db, steps[0].step_id)
+    shared = sorted(set(down) - {s.step_id for s in steps})
+    if shared:
+        from ..msnoise_table_def import WorkflowStep
+        names = [w.step_name for w in db.query(WorkflowStep).filter(
+            WorkflowStep.step_id.in_(shared))]
+        click.echo("Kept (also used by other bands): " + ", ".join(sorted(names)))
+    if not yes and not click.confirm("Continue?"):
+        click.echo("Cancelled.")
+        return
     try:
-        steps = band_steps(db, filter_number)
-        if not steps:
-            raise click.ClickException(f"No workflow step filter_{filter_number}.")
-        click.echo("Will delete: " + ", ".join(s.step_name for s in steps))
-        from ..core.actions import _downstream
-        down, _ = _downstream(db, steps[0].step_id)
-        shared = sorted(set(down) - {s.step_id for s in steps})
-        if shared:
-            from ..msnoise_table_def import WorkflowStep
-            names = [w.step_name for w in db.query(WorkflowStep).filter(
-                WorkflowStep.step_id.in_(shared))]
-            click.echo("Kept (also used by other bands): " + ", ".join(sorted(names)))
-        if not yes and not click.confirm("Continue?"):
-            click.echo("Cancelled.")
-            return
-        try:
-            gone = remove_frequency_band(db, filter_number)
-        except ValueError as e:
-            raise click.ClickException(str(e))
-        click.echo(f"✓ Deleted {len(gone)} step(s). Result files on disk are kept.")
-    finally:
-        db.close()
+        gone = remove_frequency_band(db, filter_number)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    click.echo(f"✓ Deleted {len(gone)} step(s). Result files on disk are kept.")
 
 
 def _set_values(db, category, set_number):
@@ -1305,46 +1278,43 @@ def config_explain(ctx, name):
     from ..core.checks import check_project
     from ..web import meta
     db = project_db()
-    try:
-        cat = None
-        if "." in name:
-            cat, name = name.split(".", 1)
-        q = db.query(Config).filter(Config.name == name)
-        if cat:
-            q = q.filter(Config.category == cat)
-        rows = q.order_by(Config.category, Config.set_number).all()
-        if not rows:
-            raise click.ClickException(f"No parameter named {name!r}. "
-                                       f"'msnoise config list' shows them all.")
-        for c in sorted({r.category for r in rows}):
-            r0 = next(r for r in rows if r.category == c)
-            unit = meta.unit(c, name)
-            click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else ""),
-                        bold=True)
-            click.echo(f"  {meta.definition(c, name) or r0.description or ''}")
-            click.echo(f"  type {r0.param_type}, default {r0.default_value!r}"
-                       + (f", one of {r0.possible_values}" if r0.possible_values else ""))
-            from ..core.param_docs import depends_text, inactive_reason
-            if depends_text(c, name):
-                click.echo(f"  {depends_text(c, name)}")
-            step_txt = meta.step_info(c).get("what", "")
-            if step_txt:
-                click.echo(f"  Step: {meta.step_info(c)['title']} — {step_txt}")
-            for r in rows:
-                if r.category == c:
-                    mark = "" if (r.value or "") == (r0.default_value or "") else "   (changed)"
-                    why = inactive_reason(c, name, _set_values(db, c, r.set_number))
-                    if why:
-                        mark += f"   (no effect: {why})"
-                    click.echo(f"    {c}_{r.set_number}: {r.value!r}{mark}")
-        issues = [i for i in check_project(db)
-                  if any(pp.split(".", 1)[-1] == name and (cat is None or pp.startswith(cat + "."))
-                         for pp in i.params)]
-        if issues:
-            click.echo("")
-            _print_issues(issues)
-    finally:
-        db.close()
+    cat = None
+    if "." in name:
+        cat, name = name.split(".", 1)
+    q = db.query(Config).filter(Config.name == name)
+    if cat:
+        q = q.filter(Config.category == cat)
+    rows = q.order_by(Config.category, Config.set_number).all()
+    if not rows:
+        raise click.ClickException(f"No parameter named {name!r}. "
+                                   f"'msnoise config list' shows them all.")
+    for c in sorted({r.category for r in rows}):
+        r0 = next(r for r in rows if r.category == c)
+        unit = meta.unit(c, name)
+        click.secho(f"{c}.{name}" + (f"  ({unit})" if unit else ""),
+                    bold=True)
+        click.echo(f"  {meta.definition(c, name) or r0.description or ''}")
+        click.echo(f"  type {r0.param_type}, default {r0.default_value!r}"
+                   + (f", one of {r0.possible_values}" if r0.possible_values else ""))
+        from ..core.param_docs import depends_text, inactive_reason
+        if depends_text(c, name):
+            click.echo(f"  {depends_text(c, name)}")
+        step_txt = meta.step_info(c).get("what", "")
+        if step_txt:
+            click.echo(f"  Step: {meta.step_info(c)['title']} — {step_txt}")
+        for r in rows:
+            if r.category == c:
+                mark = "" if (r.value or "") == (r0.default_value or "") else "   (changed)"
+                why = inactive_reason(c, name, _set_values(db, c, r.set_number))
+                if why:
+                    mark += f"   (no effect: {why})"
+                click.echo(f"    {c}_{r.set_number}: {r.value!r}{mark}")
+    issues = [i for i in check_project(db)
+              if any(pp.split(".", 1)[-1] == name and (cat is None or pp.startswith(cat + "."))
+                     for pp in i.params)]
+    if issues:
+        click.echo("")
+        _print_issues(issues)
 
 
 @config.command(name='links')
@@ -1397,8 +1367,6 @@ def config_link(from_step, to_step, via, all_lineages, prune_only):
         n = set_link_scope(db, from_step, to_step, () if all_lineages else via)
     except ValueError as e:
         raise click.ClickException(str(e))
-    finally:
-        db.close()
     click.echo(f"✓ {from_step} → {to_step}: "
                + ("every lineage." if all_lineages else f"only after {' or '.join(via)}.")
                + (f" {n} job(s) on excluded lineages deleted." if n else ""))
@@ -1417,10 +1385,7 @@ def config_check(ctx, as_json, show_info):
     """
     from ..core.checks import check_project
     db = project_db()
-    try:
-        issues = check_project(db, disk=True)
-    finally:
-        db.close()
+    issues = check_project(db, disk=True)
     shown = [i for i in issues if show_info or i.level != "info"]
     if as_json:
         import json
@@ -1473,77 +1438,74 @@ def config_set(ctx, key, value):
         return
 
     db = project_db()
+    _prev = db.query(Config.value).filter(
+        Config.category == category, Config.set_number == set_number,
+        Config.name == name).scalar()
     try:
-        _prev = db.query(Config.value).filter(
-            Config.category == category, Config.set_number == set_number,
-            Config.name == name).scalar()
-        try:
-            stored = set_config_value(db, category, set_number, name, value)
-        except ValueError as e:
-            click.echo(f"Error: {e}", err=True)
-            if "not found" in str(e):
-                cats = sorted({r.category for r in db.query(Config)
-                               .filter(Config.name == name)})
-                sets = sorted({n for (n,) in db.query(Config.set_number)
-                               .filter(Config.category == category,
-                                       Config.name == name)})
-                if sets and set_number not in sets:
-                    how = ("msnoise config add-band FMIN FMAX" if category == "filter"
-                           else f"msnoise config create-set {category}")
-                    click.echo(f"{category}_{set_number} does not exist (sets: "
-                               f"{', '.join(f'{category}_{n}' for n in sets)}). "
-                               f"Create one with '{how}'.", err=True)
-                elif cats:
-                    click.echo(f"'{name}' exists in: {', '.join(cats)}. Use e.g. "
-                               f"'msnoise config set {cats[0]}.{name} {value}' "
-                               f"(or {cats[0]}.N.{name} for set N).", err=True)
-                else:
-                    click.echo(f"Use 'msnoise config list {category}' to see "
-                               f"available parameters.", err=True)
-            ctx.exit(1)
-            return
-        click.echo(f"✓  {category}.{set_number}.{name}  =  {stored}")
-        try:  # parameters that this value makes used / unused
-            from ..core.param_docs import inactive_reason, unused_params
-            now = _set_values(db, category, set_number)
-            why = inactive_reason(category, name, now)
-            if why:
-                click.echo(f"   Note: {name} has no effect while {why}.")
-            before = unused_params(category, {**now, name: _prev})
-            after = unused_params(category, now)
-            on = [n for n in before if n not in after and n != name]
-            off = [n for n in after if n not in before and n != name]
-            if on:
-                click.echo(f"   Now used: {', '.join(on)}.")
-            if off:
-                click.echo(f"   Now without effect: {', '.join(off)}.")
-        except Exception:  # noqa: BLE001, S110 (best effort)
-            pass
-        if name == "cc_sampling_rate":
-            other = "preprocess" if category == "cc" else "cc"
-            vals = {v for (v,) in db.query(Config.value).filter(
-                Config.category == other, Config.name == name)}
-            def _f(v):
-                try:
-                    return float(v)
-                except (TypeError, ValueError):
-                    return v
-            if vals and {_f(v) for v in vals} != {_f(stored)}:
-                click.echo(f"   ⚠ {other}.cc_sampling_rate is {', '.join(sorted(vals))}: "
-                           f"both must be equal (msnoise config set "
-                           f"{other}.cc_sampling_rate {stored}).", err=True)
-        try:
-            from ..core.actions import outdated_after_change
-            n_done, n_steps, cmd = outdated_after_change(db, category, set_number)
-            if cmd and str(_prev) != str(stored):
-                click.echo(f"   {n_done} Done job(s) in {n_steps} step(s) were computed "
-                           f"with the old value. To recompute: {cmd} (add --clear "
-                           f"to delete their results first: needed when the change "
-                           f"can remove times, e.g. reference, moving stack, period)")
-        except Exception:  # noqa: BLE001, S110 (best effort)
-            pass
-    finally:
-        db.close()
+        stored = set_config_value(db, category, set_number, name, value)
+    except ValueError as e:
+        click.echo(f"Error: {e}", err=True)
+        if "not found" in str(e):
+            cats = sorted({r.category for r in db.query(Config)
+                           .filter(Config.name == name)})
+            sets = sorted({n for (n,) in db.query(Config.set_number)
+                           .filter(Config.category == category,
+                                   Config.name == name)})
+            if sets and set_number not in sets:
+                how = ("msnoise config add-band FMIN FMAX" if category == "filter"
+                       else f"msnoise config create-set {category}")
+                click.echo(f"{category}_{set_number} does not exist (sets: "
+                           f"{', '.join(f'{category}_{n}' for n in sets)}). "
+                           f"Create one with '{how}'.", err=True)
+            elif cats:
+                click.echo(f"'{name}' exists in: {', '.join(cats)}. Use e.g. "
+                           f"'msnoise config set {cats[0]}.{name} {value}' "
+                           f"(or {cats[0]}.N.{name} for set N).", err=True)
+            else:
+                click.echo(f"Use 'msnoise config list {category}' to see "
+                           f"available parameters.", err=True)
+        ctx.exit(1)
+        return
+    click.echo(f"✓  {category}.{set_number}.{name}  =  {stored}")
+    try:  # parameters that this value makes used / unused
+        from ..core.param_docs import inactive_reason, unused_params
+        now = _set_values(db, category, set_number)
+        why = inactive_reason(category, name, now)
+        if why:
+            click.echo(f"   Note: {name} has no effect while {why}.")
+        before = unused_params(category, {**now, name: _prev})
+        after = unused_params(category, now)
+        on = [n for n in before if n not in after and n != name]
+        off = [n for n in after if n not in before and n != name]
+        if on:
+            click.echo(f"   Now used: {', '.join(on)}.")
+        if off:
+            click.echo(f"   Now without effect: {', '.join(off)}.")
+    except Exception:  # noqa: BLE001, S110 (best effort)
+        pass
+    if name == "cc_sampling_rate":
+        other = "preprocess" if category == "cc" else "cc"
+        vals = {v for (v,) in db.query(Config.value).filter(
+            Config.category == other, Config.name == name)}
+        def _f(v):
+            try:
+                return float(v)
+            except (TypeError, ValueError):
+                return v
+        if vals and {_f(v) for v in vals} != {_f(stored)}:
+            click.echo(f"   ⚠ {other}.cc_sampling_rate is {', '.join(sorted(vals))}: "
+                       f"both must be equal (msnoise config set "
+                       f"{other}.cc_sampling_rate {stored}).", err=True)
+    try:
+        from ..core.actions import outdated_after_change
+        n_done, n_steps, cmd = outdated_after_change(db, category, set_number)
+        if cmd and str(_prev) != str(stored):
+            click.echo(f"   {n_done} Done job(s) in {n_steps} step(s) were computed "
+                       f"with the old value. To recompute: {cmd} (add --clear "
+                       f"to delete their results first: needed when the change "
+                       f"can remove times, e.g. reference, moving stack, period)")
+    except Exception:  # noqa: BLE001, S110 (best effort)
+        pass
 
 
 @config.command(name='get')
@@ -1574,24 +1536,21 @@ def config_get(ctx, key):
         return
 
     db = project_db()
-    try:
-        row = (db.query(Config)
-               .filter(Config.name == name)
-               .filter(Config.category == category)
-               .filter(Config.set_number == set_number)
-               .first())
-        if row is None:
-            click.echo(
-                f"Error: parameter '{name}' not found in {category} set {set_number}.",
-                err=True
-            )
-            ctx.exit(1)
-            return
-        default_marker = " *" if row.value != row.default_value else ""
-        click.echo(f"{category}.{set_number}.{name}  =  {row.value}{default_marker}  "
-                   f"[{row.param_type or 'str'}]  (default: {row.default_value})")
-    finally:
-        db.close()
+    row = (db.query(Config)
+           .filter(Config.name == name)
+           .filter(Config.category == category)
+           .filter(Config.set_number == set_number)
+           .first())
+    if row is None:
+        click.echo(
+            f"Error: parameter '{name}' not found in {category} set {set_number}.",
+            err=True
+        )
+        ctx.exit(1)
+        return
+    default_marker = " *" if row.value != row.default_value else ""
+    click.echo(f"{category}.{set_number}.{name}  =  {row.value}{default_marker}  "
+               f"[{row.param_type or 'str'}]  (default: {row.default_value})")
 
 
 @config.command(name='list')
@@ -1628,49 +1587,46 @@ def config_list(ctx, filter_key):
                 return
 
     db = project_db()
-    try:
-        q = db.query(Config).order_by(
-            Config.category, Config.set_number, Config.name)
-        if filter_category:
-            q = q.filter(Config.category == filter_category)
-        if filter_set is not None:
-            q = q.filter(Config.set_number == filter_set)
+    q = db.query(Config).order_by(
+        Config.category, Config.set_number, Config.name)
+    if filter_category:
+        q = q.filter(Config.category == filter_category)
+    if filter_set is not None:
+        q = q.filter(Config.set_number == filter_set)
 
-        rows = q.all()
-        if not rows:
-            click.echo("No configuration parameters found.")
-            return
+    rows = q.all()
+    if not rows:
+        click.echo("No configuration parameters found.")
+        return
 
-        current_header = None
-        unused = {}
-        for row in rows:
-            k = (row.category, row.set_number)
-            if k not in unused:
-                unused[k] = unused_params(row.category, {
-                    r.name: r.value for r in rows
-                    if (r.category, r.set_number) == k})
-            header = f"{row.category}  (set {row.set_number})"
-            if header != current_header:
-                if current_header is not None:
-                    click.echo("")
-                click.echo(f"\n{header}")
-                click.echo("─" * len(header))
-                current_header = header
+    current_header = None
+    unused = {}
+    for row in rows:
+        k = (row.category, row.set_number)
+        if k not in unused:
+            unused[k] = unused_params(row.category, {
+                r.name: r.value for r in rows
+                if (r.category, r.set_number) == k})
+        header = f"{row.category}  (set {row.set_number})"
+        if header != current_header:
+            if current_header is not None:
+                click.echo("")
+            click.echo(f"\n{header}")
+            click.echo("─" * len(header))
+            current_header = header
 
-            from ..core.param_docs import unit as _unit
-            marker = " *" if row.value != row.default_value else "  "
-            name_col  = f"{row.name:<40}"
-            unit = _unit(row.category, row.name)
-            val_col   = f"{str(row.value) + (' ' + unit if unit else ''):<20}"
-            type_col  = f"[{row.param_type or 'str'}]"
-            why = unused[k].get(row.name)
-            line = f"  {name_col}{val_col}{marker} {type_col}"
-            if why:
-                click.echo(line + click.style(f"  no effect: {why}", dim=True))
-            else:
-                click.echo(line)
-    finally:
-        db.close()
+        from ..core.param_docs import unit as _unit
+        marker = " *" if row.value != row.default_value else "  "
+        name_col  = f"{row.name:<40}"
+        unit = _unit(row.category, row.name)
+        val_col   = f"{str(row.value) + (' ' + unit if unit else ''):<20}"
+        type_col  = f"[{row.param_type or 'str'}]"
+        why = unused[k].get(row.name)
+        line = f"  {name_col}{val_col}{marker} {type_col}"
+        if why:
+            click.echo(line + click.style(f"  no effect: {why}", dim=True))
+        else:
+            click.echo(line)
 
 
 @config.command(name='reset')
@@ -1697,25 +1653,22 @@ def config_reset(ctx, key):
         return
 
     db = project_db()
-    try:
-        row = (db.query(Config)
-               .filter(Config.name == name)
-               .filter(Config.category == category)
-               .filter(Config.set_number == set_number)
-               .first())
-        if row is None:
-            click.echo(
-                f"Error: parameter '{name}' not found in {category} set {set_number}.",
-                err=True
-            )
-            ctx.exit(1)
-            return
-        update_config(db, name, row.default_value,
-                      category=category, set_number=set_number)
-        db.commit()
-        click.echo(f"✓  {category}.{set_number}.{name}  reset to  {row.default_value}")
-    finally:
-        db.close()
+    row = (db.query(Config)
+           .filter(Config.name == name)
+           .filter(Config.category == category)
+           .filter(Config.set_number == set_number)
+           .first())
+    if row is None:
+        click.echo(
+            f"Error: parameter '{name}' not found in {category} set {set_number}.",
+            err=True
+        )
+        ctx.exit(1)
+        return
+    update_config(db, name, row.default_value,
+                  category=category, set_number=set_number)
+    db.commit()
+    click.echo(f"✓  {category}.{set_number}.{name}  reset to  {row.default_value}")
 
 
 
@@ -1751,30 +1704,27 @@ def create_set(ctx, set_name, wire):
             "after them: use 'msnoise config add-band FMIN FMAX' (or "
             "'create-set filter --no-wire' to only create the parameter set).")
     db = project_db()
-    try:
-        set_number = create_config_set(db, set_name)
-        if set_number is None:
-            raise click.BadParameter(f"Unknown category {set_name!r} (no "
-                                     f"config_{set_name}.csv).")
-        click.echo(f"✓ Config set {set_name}_{set_number} created "
-                   f"(edit with 'msnoise config set {set_name}.{set_number}.<name> VALUE').")
-        if wire:
-            from ..core.workflow import add_step_like
-            try:
-                _, n_links = add_step_like(db, set_name, set_number)
-                n_steps, err = 1, None
-            except ValueError as e:
-                n_steps, n_links, err = 0, 0, str(e)
-            if err:
-                click.echo(f"⚠ Workflow wiring: {err}", err=True)
-            else:
-                click.echo(f"✓ Workflow: {n_steps} step(s), {n_links} link(s) added. "
-                           f"Check with 'msnoise config show-workflow-graph'.")
-            click.echo("  Existing results are not recomputed: create jobs for "
-                       "the new branch with 'msnoise reset <upstream step> -a -d' "
-                       "or 'msnoise new-jobs'.")
-    finally:
-        db.close()
+    set_number = create_config_set(db, set_name)
+    if set_number is None:
+        raise click.BadParameter(f"Unknown category {set_name!r} (no "
+                                 f"config_{set_name}.csv).")
+    click.echo(f"✓ Config set {set_name}_{set_number} created "
+               f"(edit with 'msnoise config set {set_name}.{set_number}.<name> VALUE').")
+    if wire:
+        from ..core.workflow import add_step_like
+        try:
+            _, n_links = add_step_like(db, set_name, set_number)
+            n_steps, err = 1, None
+        except ValueError as e:
+            n_steps, n_links, err = 0, 0, str(e)
+        if err:
+            click.echo(f"⚠ Workflow wiring: {err}", err=True)
+        else:
+            click.echo(f"✓ Workflow: {n_steps} step(s), {n_links} link(s) added. "
+                       f"Check with 'msnoise config show-workflow-graph'.")
+        click.echo("  Existing results are not recomputed: create jobs for "
+                   "the new branch with 'msnoise reset <upstream step> -a -d' "
+                   "or 'msnoise new-jobs'.")
 
 
 @config.command()
@@ -1823,8 +1773,6 @@ def delete_set(set_name, set_number, confirm, cascade):
         raise
     except Exception as e:  # noqa: BLE001 (re-raised)
         raise click.ClickException(str(e))
-    finally:
-        session.close()
 
 
 @config.command()
@@ -1853,8 +1801,6 @@ def list_sets(category):
 
     except Exception as e:  # noqa: BLE001 (re-raised)
         raise click.ClickException(str(e))   # exit status 1, not 0
-    finally:
-        session.close()
 
 
 
@@ -1910,8 +1856,6 @@ def copy_set(old_set_name, old_set_number, new_set_name, new_set_number, no_wire
                            f"{old_set_name}_{old_set_number} ({n_links} link(s)).")
     except ValueError as e:
         click.echo(f"Error: {e}", err=True)
-    finally:
-        session.close()
 
 _DEFAULT_CATEGORIES = [
     'preprocess', 'cc', 'filter', 'stack', 'refstack',
@@ -1934,25 +1878,22 @@ def create_all_sets(force, dry_run):
     from ..core.workflow import add_step_like
     from ..msnoise_table_def import Config
     db = project_db()
-    try:
-        have = {c for (c,) in db.query(Config.category).distinct()}
-        todo = [c for c in _DEFAULT_CATEGORIES if force or c not in have]
-        if not todo:
-            click.echo("Every category already has a config set.")
-            return
-        for cat in todo:
-            if dry_run:
-                click.echo(f"would create a {cat} set")
-                continue
-            n = create_config_set(db, cat)
-            if n is None:
-                raise click.ClickException(f"No config_{cat}.csv.")
-            add_step_like(db, cat, n)
-            click.echo(f"✓ {cat}_{n}")
-        if not dry_run:
-            click.echo("Check the result with 'msnoise config check'.")
-    finally:
-        db.close()
+    have = {c for (c,) in db.query(Config.category).distinct()}
+    todo = [c for c in _DEFAULT_CATEGORIES if force or c not in have]
+    if not todo:
+        click.echo("Every category already has a config set.")
+        return
+    for cat in todo:
+        if dry_run:
+            click.echo(f"would create a {cat} set")
+            continue
+        n = create_config_set(db, cat)
+        if n is None:
+            raise click.ClickException(f"No config_{cat}.csv.")
+        add_step_like(db, cat, n)
+        click.echo(f"✓ {cat}_{n}")
+    if not dry_run:
+        click.echo("Check the result with 'msnoise config check'.")
 
 
 
@@ -2047,23 +1988,20 @@ def create_workflow_links(verbose, all_to_all):
     from ..core.workflow import create_workflow_links_from_steps
     from ..msnoise_table_def import WorkflowStep, WorkflowLink
     db = project_db()
-    try:
-        if all_to_all:
-            ids = None
-        else:
-            linked = ({l.from_step_id for l in db.query(WorkflowLink)}
-                      | {l.to_step_id for l in db.query(WorkflowLink)})
-            ids = [s.step_id for s in db.query(WorkflowStep) if s.step_id not in linked]
-            if not ids:
-                click.echo("Every step already has links: nothing to do.")
-                return
-        created, existing = create_workflow_links_from_steps(db, step_ids=ids)
-        click.echo(f"✓ Created {created} workflow link(s)."
-                   + (" Check them with 'msnoise config check'." if created else ""))
-        if verbose:
-            click.echo(f"{existing} link(s) already existed.")
-    finally:
-        db.close()
+    if all_to_all:
+        ids = None
+    else:
+        linked = ({l.from_step_id for l in db.query(WorkflowLink)}
+                  | {l.to_step_id for l in db.query(WorkflowLink)})
+        ids = [s.step_id for s in db.query(WorkflowStep) if s.step_id not in linked]
+        if not ids:
+            click.echo("Every step already has links: nothing to do.")
+            return
+    created, existing = create_workflow_links_from_steps(db, step_ids=ids)
+    click.echo(f"✓ Created {created} workflow link(s)."
+               + (" Check them with 'msnoise config check'." if created else ""))
+    if verbose:
+        click.echo(f"{existing} link(s) already existed.")
 
 @cli.command()
 @click.argument('jobtype')
@@ -2304,8 +2242,6 @@ def new_jobs(init, nocc, after="", force=False):
         except Exception as e:  # noqa: BLE001 (logged) - estimate only: never block on its bugs
             st = None
             click.echo(f"(volume estimate not available: {e})", err=True)
-        finally:
-            db.close()
         if st:
             est, free = st["estimate"], st["output"]["free"]
             click.echo(f"Estimate: {est['stations']} stations, {est['pairs']} pairs, "
@@ -3274,8 +3210,6 @@ def utils_create_jobs(category, date, date_range, set_number):
         created, skipped = create_day_jobs(db, category, dates, set_number)
     except ValueError as e:
         raise click.ClickException(str(e))
-    finally:
-        db.close()
     click.echo(f"Created {created} {category} T job(s) across {len(dates)} day(s) "
                f"({skipped} skipped: no availability record for local sources).")
 
@@ -3333,36 +3267,33 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
             expanded.append(src)
     db = project_db()
     n_fail = tot_c = tot_u = 0
-    try:
-        for source in expanded:
-            try:
-                created, updated, saved_path = import_stationxml(
-                    db, source,
-                    data_source_id=data_source_id,
-                    save_to_response_path=not no_save,
-                    stations=stations.split(",") if stations else None,
-                    channels=channels,
-                    only_existing=only_existing,
-                )
-                tot_c += created
-                tot_u += updated
-                if not created + updated and (stations or channels
-                                              or only_existing):
-                    click.echo(f"· {source}: no station matches the filters.")
-                    continue
-                click.echo(f"✓ {source}: {created} station(s) created, {updated} updated."
-                           + (f" Saved to {saved_path}." if saved_path else ""))
-            except Exception as exc:  # noqa: BLE001 (logged)
-                db.rollback()
-                n_fail += 1
-                click.echo(f"✗ {source}: import failed: {exc}", err=True)
-        if len(expanded) > 1:
-            click.echo(f"Total: {tot_c} created, {tot_u} updated, {n_fail} failed "
-                       f"({len(expanded)} source(s)).")
-        if not no_save and tot_c + tot_u and not get_config(db, "response_path"):
-            click.echo("  (Inventories not saved — response_path not configured.)")
-    finally:
-        db.close()
+    for source in expanded:
+        try:
+            created, updated, saved_path = import_stationxml(
+                db, source,
+                data_source_id=data_source_id,
+                save_to_response_path=not no_save,
+                stations=stations.split(",") if stations else None,
+                channels=channels,
+                only_existing=only_existing,
+            )
+            tot_c += created
+            tot_u += updated
+            if not created + updated and (stations or channels
+                                          or only_existing):
+                click.echo(f"· {source}: no station matches the filters.")
+                continue
+            click.echo(f"✓ {source}: {created} station(s) created, {updated} updated."
+                       + (f" Saved to {saved_path}." if saved_path else ""))
+        except Exception as exc:  # noqa: BLE001 (logged)
+            db.rollback()
+            n_fail += 1
+            click.echo(f"✗ {source}: import failed: {exc}", err=True)
+    if len(expanded) > 1:
+        click.echo(f"Total: {tot_c} created, {tot_u} updated, {n_fail} failed "
+                   f"({len(expanded)} source(s)).")
+    if not no_save and tot_c + tot_u and not get_config(db, "response_path"):
+        click.echo("  (Inventories not saved — response_path not configured.)")
     if n_fail:
         ctx.exit(1)
 
@@ -3580,10 +3511,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         _logfh = open(_logfile, "a", buffering=1, encoding="utf-8")
         _tail = _progress.LogTail(_logfile)
         _db = project_db()
-        try:
-            _base = _progress.snapshot(_db)
-        finally:
-            _db.close()
+        _base = _progress.snapshot(_db)
         _view = _progress.ProgressView(
             list(dict.fromkeys(s_.category for s_ in plan)), baseline=_base)
         _view.__enter__()

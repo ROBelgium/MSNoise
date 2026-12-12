@@ -1792,21 +1792,6 @@ def test_120023_msnoise_result_get_mwcs_dtt_both_formats():
 
 
 @pytest.mark.order(120024)
-def test_120024_msnoise_result_list_include_empty():
-    """MSNoiseResult.list(include_empty=True) returns >= done results."""
-    db = connect()
-    from ..results import MSNoiseResult
-    done = MSNoiseResult.list(db, 'cc', include_empty=False)
-    all_steps = MSNoiseResult.list(db, 'cc', include_empty=True)
-    assert isinstance(all_steps, list)
-    assert len(all_steps) >= len(done), \
-        "include_empty=True should return >= done results"
-    for r in all_steps:
-        assert r.category == 'filter'
-    db.close()
-
-
-@pytest.mark.order(120025)
 def test_120025_msnoise_result_list_psd():
     """MSNoiseResult.list works for PSD root step category."""
     db = connect()

@@ -5,11 +5,8 @@ from __future__ import annotations
 import logging
 import glob
 import os
-import contextlib
 
-# Step prefix registry
-# Derived from the plugin-aware workflow order so plugin categories are
-# automatically included without editing this file.
+# Step prefix registry, derived from the workflow order.
 
 def _get_step_prefixes():
     from .core.workflow import get_workflow_order
@@ -112,7 +109,7 @@ class MSNoiseResult:
         return cls(db, parts)
 
     @classmethod
-    def list(cls, db, category: str, include_empty: bool = False) -> list:
+    def list(cls, db, category: str) -> list:
         """Return all done MSNoiseResult objects for a step category.
 
         ``cc`` and ``filter``: the CC outputs are stored per frequency band,
@@ -137,17 +134,8 @@ class MSNoiseResult:
                     if st is not None and st.category == "filter":
                         results.append(cls(db, names + [st.step_name]))
             return results
-        results = []
-        if include_empty:
-            for step in get_workflow_steps(db):
-                if step.category == category:
-                    for names in _upstream_lineage_for_step(db, step):
-                        if names:
-                            results.append(cls(db, names))
-        else:
-            for names in get_done_lineages_for_category(db, category):
-                results.append(cls(db, names))
-        return results
+        return [cls(db, names)
+                for names in get_done_lineages_for_category(db, category)]
 
     # dynamic gating
 
@@ -185,7 +173,7 @@ class MSNoiseResult:
     def _station_map(self) -> dict:
         """Return ``{'NET.STA': AttribDict}`` parsed from project.yaml.
 
-        Used by :meth:`get_distance` and :meth:`get_distances` in DB-free
+        Used by :meth:`get_distance` in DB-free
         archive mode.  Result is cached on the instance after first call.
         """
         if hasattr(self, "_cached_station_map"):
@@ -238,37 +226,6 @@ class MSNoiseResult:
 
         coords = getattr(st1, "coordinates", "DEG")
         return get_interstation_distance(st1, st2, coordinates=coords)
-
-    def get_distances(self, pairs=None, components=None) -> dict:
-        """Return ``{pair: dist_km}`` for all (or selected) pairs.
-
-        Discovers available pairs by scanning the ``_output`` filesystem tree
-        so no DB is required.  Distances are computed via :meth:`get_distance`.
-
-        :param pairs:      Iterable of pair strings to restrict the result.
-                           ``None`` = all discovered pairs.
-        :param components: Component filter (e.g. ``"ZZ"``).  ``None`` = all.
-        :returns: Dict mapping pair string → distance in km.
-        """
-        import os, glob
-
-        # Discover pairs from _output tree
-        output_base = os.path.join(self.output_folder, *self.lineage_names, "_output")
-        discovered: set[str] = set()
-        for nc in glob.glob(os.path.join(output_base, "**", "*.nc"), recursive=True):
-            stem = os.path.splitext(os.path.basename(nc))[0]
-            if "_" in stem:
-                pair_str = stem.replace("_", ":", 1)
-                discovered.add(pair_str)
-
-        if pairs is not None:
-            discovered = discovered & set(pairs)
-
-        result = {}
-        for pair in sorted(discovered):
-            with contextlib.suppress(KeyError, FileNotFoundError):
-                result[pair] = self.get_distance(pair)
-        return result
 
     def branches(self, include_empty: bool = False) -> list:
         """Return downstream MSNoiseResult objects one step below this lineage.
@@ -1242,34 +1199,3 @@ def _build_datasource_provenance(db, station_ids: list) -> tuple:
         default_flow_style=False, sort_keys=False, allow_unicode=True
     )
     return data_sources_yaml, stations_yaml
-
-
-def _upstream_lineage_for_step(db, step) -> list:
-    """Walk WorkflowLinks upstream from *step*, return all root-to-step paths."""
-    from .core.workflow import get_workflow_links
-    from .msnoise_table_def import declare_tables
-    schema = declare_tables()
-    WorkflowStep = schema.WorkflowStep
-    links = get_workflow_links(db)
-    parent_map: dict = {}
-    for lnk in links:
-        parent_map.setdefault(lnk.to_step_id, []).append(lnk.from_step_id)
-
-    def _walk(step_id, visited):
-        step_obj = db.query(WorkflowStep).filter(
-            WorkflowStep.step_id == step_id).first()
-        if step_obj is None or step_obj.category == "global":
-            return [[]]
-        if step_id in visited:
-            return [[step_obj.step_name]]
-        visited = visited | {step_id}
-        parent_ids = parent_map.get(step_id, [])
-        if not parent_ids:
-            return [[step_obj.step_name]]
-        paths = []
-        for parent_id in parent_ids:
-            for upstream_path in _walk(parent_id, visited):
-                paths.append(upstream_path + [step_obj.step_name])
-        return paths
-
-    return [p for p in _walk(step.step_id, set()) if p]

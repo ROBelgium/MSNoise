@@ -27,7 +27,6 @@ from matplotlib.dates import DateFormatter
 from ..core.db import connect, get_logger
 from ..core.config import get_config_set_details
 from ..core.stations import get_station_pairs
-from ..core.workflow import build_movstack_datelist
 from ..results import MSNoiseResult
 from . import finish
 
@@ -87,8 +86,6 @@ def main(mov_stackid=None, dttname="m", components="ZZ",
     # ------------------------------------------------------------------
     # Moving stacks
     # ------------------------------------------------------------------
-    build_movstack_datelist(db)
-
     if mov_stackid and mov_stackid != 0:
         mov_stacks = [params.stack.mov_stack[mov_stackid - 1]]
     else:
