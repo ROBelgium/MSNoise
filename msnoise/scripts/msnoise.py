@@ -782,10 +782,12 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
                 _doc = yaml.safe_load(fh)
         except (yaml.YAMLError, UnicodeDecodeError) as e:
             raise click.ClickException(f"{from_yaml!r} is not valid YAML: {e}")
-        if not isinstance(_doc, dict) or _doc.get("msnoise_project_version") != 1:
+        from ..core.config import check_project_yaml
+        problems = check_project_yaml(_doc)
+        if problems:
             raise click.ClickException(
-                f"{from_yaml!r} is not an MSNoise project file "
-                f"(expected 'msnoise_project_version: 1' at the top).")
+                f"{from_yaml!r}: nothing created, fix the file first:\n  - "
+                + "\n  - ".join(problems))
     if yes and tech is None:
         tech = 1  # non-interactive: SQLite with default file name
     click.echo('Launching the init')
@@ -807,8 +809,7 @@ def db_init(tech, auto_workflow, from_yaml, yes, prefix):
         click.echo(f'Created: {", ".join(created)}')
         for w in warnings:
             click.echo(f'Warning: {w}', err=True)
-        click.echo('Setup complete!' if not warnings
-                   else "Setup complete (with warnings: check the links with 'msnoise config links').")
+        click.echo('Setup complete!')
 
         _DEFAULT_START, _DEFAULT_END = "1970-01-01", "2100-01-01"
         startdate = get_config(db, "startdate")

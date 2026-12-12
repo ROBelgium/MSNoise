@@ -3,6 +3,7 @@
 __all__ = [
     "build_plot_outfile",
     "create_config_set",
+    "check_project_yaml",
     "create_project_from_yaml",
     "export_project_to_yaml",
     "delete_config_set",
@@ -262,17 +263,94 @@ def create_config_set(session, set_name, set_number_hint=None):
 
 
 
+_YAML_META = {"msnoise_project_version", "generated", "description",
+              "data_sources", "stations"}
+
+
+def _yaml_list(value):
+    """YAML list → config string (``a,b``; list of pairs → tuple repr)."""
+    if isinstance(value, list):
+        if value and isinstance(value[0], (list, tuple)):
+            return str(tuple(tuple(v) for v in value))
+        return ",".join(str(v) for v in value)
+    return value
+
+
+def check_project_yaml(doc):
+    """Every problem of a project YAML document, before anything is written.
+
+    Checks the ``category_N`` keys, the parameter names and values, the
+    ``after`` parents (present in the file, upstream in the workflow) and the
+    ``via`` parents.
+
+    :param doc: the parsed YAML (dict).
+    :returns: list of error strings (empty when the file is valid).
+    """
+    import re
+    from .workflow import _downstream_categories
+    if not isinstance(doc, dict) or doc.get("msnoise_project_version") != 1:
+        return ["not a project YAML (expected 'msnoise_project_version: 1'; "
+                "MSNoiseParams.to_yaml() writes a per-lineage file, not a "
+                "project file)"]
+    key_re = re.compile(r"^(?P<category>.+)_(?P<set_number>\d+)$")
+    errors, cats = [], {}
+    for key, body in doc.items():
+        if key in _YAML_META:
+            continue
+        m = key_re.match(key)
+        rows = csv_parameters(m.group("category")) if m else None
+        if rows is None:
+            errors.append(f"{key}: not a 'category_N' key of a known category")
+            continue
+        cats[key] = m.group("category")
+        body = body or {}
+        if not isinstance(body, dict):
+            errors.append(f"{key}: expected a mapping of parameters")
+            continue
+        by_name = {r["name"]: r for r in rows}
+        for name, value in body.items():
+            if name in ("after", "via"):
+                continue
+            if name not in by_name:
+                errors.append(f"{key}: unknown parameter {name!r}")
+                continue
+            try:
+                _validate_config_row(config_row(cats[key], 1, by_name[name]),
+                                     str(_yaml_list(value)))
+            except ValueError as e:
+                errors.append(f"{key}: {e}")
+    for key, cat in cats.items():
+        body = doc[key] or {}
+        after = body.get("after") or []
+        after = [after] if isinstance(after, str) else list(after)
+        for parent in after:
+            if parent not in cats:
+                errors.append(f"{key}: after {parent!r}, which is not in this file")
+            elif cat not in _downstream_categories(cats[parent]):
+                errors.append(f"{key}: after {parent!r}, but {cat} is not "
+                              f"downstream of {cats[parent]}")
+        via = body.get("via") or {}
+        if not isinstance(via, dict):
+            errors.append(f"{key}: 'via' must map a parent step to the step(s) "
+                          f"its link is limited to, e.g. via: {{mwcs_1: stack_1}}")
+            continue
+        for parent in via:
+            if parent not in after:
+                errors.append(f"{key}: via {parent!r}, which is not in its 'after'")
+    return errors
+
+
 def create_project_from_yaml(session, yaml_path):
     """Seed a fresh database from a project YAML.
 
     ``category_N`` keys, ``after:`` parents (:ref:`workflow_project_yaml`).
-    Missing ``after`` targets give a warning, not an error.
+    The whole file is checked first (:func:`check_project_yaml`); nothing is
+    written when it has an error.
 
     :returns: ``(created_steps, warnings)``.
-    :raises ValueError: no ``msnoise_project_version``, or a key not in
-        ``category_N`` form.
+    :raises ValueError: listing every problem of the file, or a failed
+        ``station_endpoint`` fetch.
     """
-    import re
     import logging
     import yaml
     from ..core.workflow import create_workflow_step, create_workflow_link
@@ -281,75 +359,34 @@ def create_project_from_yaml(session, yaml_path):
 
     with open(yaml_path, encoding="utf-8") as fh:
         doc = yaml.safe_load(fh)
+    errors = check_project_yaml(doc)
+    if errors:
+        raise ValueError(f"{yaml_path}: " + "; ".join(errors))
 
-    if doc.get("msnoise_project_version") != 1:
-        raise ValueError(
-            f"{yaml_path!r} is not a project YAML "
-            f"(missing or wrong msnoise_project_version). "
-            f"Note: MSNoiseParams.to_yaml() produces a per-lineage YAML; "
-            f"use a project YAML with 'category_N' keys instead."
-        )
-
-    _SKIP = {"msnoise_project_version", "generated", "description", "data_sources", "stations"}
-    _KEY_RE = re.compile(r"^(?P<category>.+)_(?P<set_number>\d+)$")
-
-    # Parse entries, preserving YAML order (insertion order in py3.7+ dicts).
+    # Parse entries, preserving YAML order.
     entries = []       # [(yaml_key, category, set_number_hint, after_list, overrides)]
     via_by_parent = {}
     for key, body in doc.items():
-        if key in _SKIP:
+        if key in _YAML_META:
             continue
-        m = _KEY_RE.match(key)
-        if not m:
-            raise ValueError(
-                f"Project YAML key {key!r} is not in 'category_N' format."
-            )
-        body = body or {}
+        category, _, set_number = key.rpartition("_")
+        body = dict(body or {})
         after_raw = body.pop("after", None)
-        after_list = (
-            [after_raw] if isinstance(after_raw, str)
-            else list(after_raw) if after_raw
-            else []
-        )
-        via_raw = body.pop("via", None) or {}
-        if not isinstance(via_raw, dict):
-            raise ValueError(f"{key}: 'via' must map a parent step to the step(s) "
-                             f"its link is limited to, e.g. via: {{mwcs_1: stack_1}}.")
+        after_list = ([after_raw] if isinstance(after_raw, str)
+                      else list(after_raw or []))
         via_by_parent[key] = {p: ([v] if isinstance(v, str) else list(v))
-                              for p, v in via_raw.items()}
-        entries.append((key, m.group("category"), int(m.group("set_number")),
-                        after_list, body))
+                              for p, v in (body.pop("via", None) or {}).items()}
+        entries.append((key, category, int(set_number), after_list, body))
 
-    # Pass 1: create config sets and workflow steps, collect step objects.
+    # Pass 1: config sets and workflow steps.
     step_by_yaml_key = {}   # yaml_key → WorkflowStep
     created_steps = []
     warnings = []
-
-    for yaml_key, category, _set_number_hint, _after, overrides in entries:
-        set_number = create_config_set(session, category, set_number_hint=_set_number_hint)
-        if set_number is None:
-            w = f"No config CSV for category {category!r} (key {yaml_key!r}) — skipped."
-            warnings.append(w)
-            logger.warning(w)
-            continue
+    for yaml_key, category, set_number_hint, _after, overrides in entries:
+        set_number = create_config_set(session, category, set_number_hint=set_number_hint)
         for key, value in overrides.items():
-            if isinstance(value, list):
-                if value and isinstance(value[0], (list, tuple)):
-                    value = str(tuple(tuple(v) for v in value))
-                else:
-                    value = ",".join(str(v) for v in value)
-            try:
-                set_config_value(session, category, set_number, key, str(value))
-            except ValueError as e:
-                if "not found" in str(e):
-                    w = f"{yaml_key!r}: unknown key {key!r} — ignored (typo?)."
-                else:
-                    # keep the YAML value (explicit user choice) but warn
-                    update_config(session, key, str(value),
-                                  category=category, set_number=set_number)
-                    w = f"{yaml_key!r}: {e} — stored as given."
-                warnings.append(w)
-                logger.warning(w)
+            set_config_value(session, category, set_number, key,
+                             str(_yaml_list(value)))
         step = create_workflow_step(
             session, f"{category}_{set_number}", category, set_number,
             description=f"Created from {yaml_path}", validate=False,
@@ -372,40 +409,16 @@ def create_project_from_yaml(session, yaml_path):
                         f"(a reference is computed for the moving stacks of "
                         f"its filter).")
 
-    # Pass 2: create links from after declarations.
+    # Pass 2: links from the after declarations, then their scopes (via).
+    from ..core.workflow import set_link_scope
     for yaml_key, _cat, _sn, after_list, _overrides in entries:
-        if yaml_key not in step_by_yaml_key:
-            continue   # step was skipped (no CSV)
         to_step = step_by_yaml_key[yaml_key]
         for parent_key in after_list:
-            if parent_key not in step_by_yaml_key:
-                w = (f"Link {parent_key!r} → {yaml_key!r}: "
-                     f"{parent_key!r} not found in this YAML — "
-                     f"add it with 'msnoise config link'.")
-                warnings.append(w)
-                logger.warning(w)
-                continue
-            from_step = step_by_yaml_key[parent_key]
-            try:
-                create_workflow_link(session, from_step.step_id, to_step.step_id)
-            except ValueError as e:
-                # unusual topology: keep it (the YAML is explicit) but warn
-                create_workflow_link(session, from_step.step_id,
-                                     to_step.step_id, validate=False)
-                w = f"Link {parent_key!r} → {yaml_key!r}: {e}"
-                warnings.append(w)
-                logger.warning(w)
-
-    # Pass 2b: link scopes ("via")
-    from ..core.workflow import set_link_scope
+            create_workflow_link(session, step_by_yaml_key[parent_key].step_id,
+                                 to_step.step_id)
     for yaml_key, via_map in via_by_parent.items():
         for parent, vias in via_map.items():
-            try:
-                set_link_scope(session, parent, yaml_key, tuple(vias), prune=False)
-            except ValueError as e:
-                w = f"via {parent!r} → {yaml_key!r}: {e}"
-                warnings.append(w)
-                logger.warning(w)
+            set_link_scope(session, parent, yaml_key, tuple(vias), prune=False)
 
     # Pass 3: data sources
     # The first declared data source overwrites the installer default
@@ -439,14 +452,12 @@ def create_project_from_yaml(session, yaml_path):
             if endpoint:
                 try:
                     created_s, updated_s, _ = import_stationxml(session, endpoint)
-                    logger.info(
-                        f"Stations via endpoint: {created_s} created, "
-                        f"{updated_s} updated."
-                    )
-                except Exception as e:  # noqa: BLE001 (logged)
-                    w = f"station_endpoint fetch failed: {e}"
-                    warnings.append(w)
-                    logger.warning(w)
+                except Exception as e:  # noqa: BLE001 (re-raised)
+                    raise ValueError(f"station_endpoint {endpoint!r}: {e}. The "
+                                     f"steps are created; add the stations with "
+                                     f"'msnoise utils import-stationxml'.") from e
+                logger.info(f"Stations via endpoint: {created_s} created, "
+                            f"{updated_s} updated.")
         elif isinstance(stations_section, list):
             for s in stations_section:
                 update_station(

@@ -160,8 +160,9 @@ Minimal example::
       dtt_minlag: 5.0
       dtt_width:  30.0
 
-List only the values that differ from the defaults. An unknown key gives a
-warning, to catch typos.
+List only the values that differ from the defaults. The whole file is checked
+before anything is created: an unknown key, an invalid value or an ``after``
+missing from the file stops ``msnoise db init`` with the list of problems.
 
 A link can be limited to some lineages with ``via:`` (see
 :ref:`link scopes <concepts_steps_links>`)::
