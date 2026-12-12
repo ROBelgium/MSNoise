@@ -88,6 +88,12 @@ Available get_* methods
    * - ``get_dvv``
      - any dvv step
      - Aggregated dv/v written by ``compute_<method>_dvv``
+   * - ``get_dvv_pairs``
+     - any dvv step
+     - dv/v of every pair (``pair``, ``times``); ``pairs=`` / ``stations=`` select
+   * - ``get_dvv_pair``
+     - any dvv step
+     - dv/v of one pair, e.g. ``get_dvv_pair("JRC2:TOW2", "ZZ", ("1D", "1D"))``
    * - ``get_psd``
      - ``psd``
      - Daily PSD written by ``psd_compute``

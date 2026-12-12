@@ -840,18 +840,68 @@ class MSNoiseResult:
         return results
 
     @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
-    def get_dvv_pairs(self, pair_type=None, components=None, mov_stack=None):
+    def get_dvv_pairs(self, pair_type=None, components=None, mov_stack=None,
+                      pairs=None, stations=None):
         """dv/v of every pair in the aggregate.
 
         Dataset ``(pair, times)`` with ``dvv`` and ``err``: per-pair checks and
         selection. Same arguments as :meth:`get_dvv`; ``None`` where the pairs
         file does not exist.
 
+        :param pairs: keep these pairs only: ``"JRC2:TOW2"``,
+            ``"CI.JRC2.--:CI.TOW2.--"``, ``("JRC2", "TOW2")`` or a list of
+            them; a station is ``STA``, ``NET.STA`` or ``NET.STA.LOC``; the
+            order of the two stations does not matter.
+        :param stations: keep the pairs with one of these stations (same
+            forms), e.g. ``stations="TOW2"`` or ``["TOW2", "CLC"]``.
+
         Example::
 
             ds = r.get_dvv_pairs("CC", "ZZ", ("1D", "1D"))
             good = ds["dvv"].where(ds["err"] < 0.01).mean("pair")
+            near = r.get_dvv_pairs("CC", "ZZ", ("1D", "1D"), stations="TOW2")
+
+        One pair, as a ``times`` Dataset: :meth:`get_dvv_pair`.
         """
+        out = self._get_dvv_pairs(pair_type, components, mov_stack)
+        if pairs is None and stations is None:
+            return out
+        if isinstance(out, dict):
+            return {k: select_pairs(v, pairs, stations) for k, v in out.items()}
+        return None if out is None else select_pairs(out, pairs, stations)
+
+    @_lineage_method(["mwcs_dtt_dvv", "stretching_dvv", "wavelet_dtt_dvv"])
+    def get_dvv_pair(self, pair, components, mov_stack, pair_type=None):
+        """dv/v of one pair: Dataset ``(times)`` with ``dvv`` and ``err``.
+
+        :param pair: ``"JRC2:TOW2"``, ``"CI.JRC2.--:CI.TOW2.--"`` or
+            ``("JRC2", "TOW2")`` (see :meth:`get_dvv_pairs`).
+        :param pair_type: ``"CC"``, ``"SC"`` or ``"AC"``; default: ``CC`` for
+            two stations, else ``AC`` when the two components are the same
+            letter (``"ZZ"``) and ``SC`` otherwise.
+        :raises KeyError: if the pair is not in the file (the message lists
+            the pairs that are).
+
+        Example::
+
+            s = r.get_dvv_pair("JRC2:TOW2", "ZZ", ("1D", "1D"))
+            s["dvv"].plot()
+        """
+        a, b = _pair_parts(pair)
+        if pair_type is None:
+            sta = lambda x: x.split(".")[1] if "." in x else x  # noqa: E731
+            pair_type = ("CC" if sta(a) != sta(b) else
+                         "AC" if components[0] == components[1] else "SC")
+        ds = self._get_dvv_pairs(pair_type, components, mov_stack)
+        if ds is None:
+            raise KeyError(f"No {pair_type} {components} dv/v pairs file for mov_stack {mov_stack}")
+        sel = select_pairs(ds, pair)
+        if sel.sizes["pair"] != 1:
+            raise KeyError(f"{pair!r} matches {sel.sizes['pair']} pairs; "
+                           f"available: {[str(p) for p in ds['pair'].values]}")
+        return sel.isel(pair=0)
+
+    def _get_dvv_pairs(self, pair_type=None, components=None, mov_stack=None):
         from .core.io import xr_get_dvv_pairs
         dvv_cat   = self.category
         lineage   = self._lineage_upstream_of(dvv_cat)
@@ -1199,3 +1249,44 @@ def _build_datasource_provenance(db, station_ids: list) -> tuple:
         default_flow_style=False, sort_keys=False, allow_unicode=True
     )
     return data_sources_yaml, stations_yaml
+
+
+def _station_matches(spec, sid):
+    """*spec* (STA, NET.STA or NET.STA.LOC) names station *sid* (NET.STA.LOC)."""
+    spec = str(spec).strip()
+    parts = sid.split(".")
+    return spec in (parts[1] if len(parts) > 1 else sid,
+                    ".".join(parts[:2]), sid)
+
+
+def _pair_parts(pair):
+    if isinstance(pair, (tuple, list)) and len(pair) == 2:
+        return str(pair[0]), str(pair[1])
+    s = str(pair)
+    for sep in (":", "-", " "):
+        if sep in s:
+            a, b = s.split(sep, 1)
+            return a.strip(), b.strip()
+    raise ValueError(f"Not a pair: {pair!r} (use 'STA1:STA2' or ('STA1', 'STA2'))")
+
+
+def select_pairs(ds, pairs=None, stations=None):
+    """Pairs of a per-pair Dataset (``pair`` dimension, labels
+    ``NET.STA.LOC:NET.STA.LOC``) chosen by pair and/or station names; see
+    :meth:`MSNoiseResult.get_dvv_pairs`."""
+    labels = [str(p) for p in ds["pair"].values]
+    ids = [tuple(lbl.split(":", 1)) if ":" in lbl else (lbl, lbl) for lbl in labels]
+    keep = [True] * len(labels)
+    if pairs is not None:
+        specs = [pairs] if isinstance(pairs, str) or (
+            isinstance(pairs, tuple) and len(pairs) == 2 and all(isinstance(x, str) for x in pairs)) else list(pairs)
+        wanted = [_pair_parts(p) for p in specs]
+        keep = [k and any((_station_matches(a, s1) and _station_matches(b, s2)) or
+                          (_station_matches(a, s2) and _station_matches(b, s1))
+                          for a, b in wanted)
+                for k, (s1, s2) in zip(keep, ids)]
+    if stations is not None:
+        sts = [stations] if isinstance(stations, str) else list(stations)
+        keep = [k and any(_station_matches(st, s1) or _station_matches(st, s2) for st in sts)
+                for k, (s1, s2) in zip(keep, ids)]
+    return ds.isel(pair=[i for i, k in enumerate(keep) if k])
