@@ -11,7 +11,7 @@ license = "EUPL-1.1"
 authors = [
     { name = "Thomas Lecocq & MSNoise dev team", email = "Thomas.Lecocq@seismology.be" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.13"  # SPEC 0, see tools/spec0.py
 
 keywords = [
     "noise", "monitoring", "seismic", "velocity", "change",
@@ -26,9 +26,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
@@ -37,20 +34,20 @@ classifiers = [
 
 dependencies = [
     "setuptools",
-    "numpy>=1.20",        # practical minimum for array operations used
-    "scipy",
+    "numpy>=2.3",         # SPEC 0 floors (tools/spec0.py)
+    "scipy>=1.15",
     "rich",               # progress bars (msnoise.core.progress)
-    "pandas>=2.0",        # pandas 2.x required; patch4 removed the deprecated .append()
-    "matplotlib",
+    "pandas>=2.3",
+    "matplotlib>=3.11",
     "sqlalchemy",
     "sqlalchemy-utils",
-    "obspy",
+    "obspy>=1.5",         # first release with NumPy 2 support
     "click",
     "pymysql",
     "flask>=3.1",
     "folium",
     "jinja2",
-    "xarray",
+    "xarray>=2025.1",
     "pooch",
     "netcdf4",
     "pyyaml",

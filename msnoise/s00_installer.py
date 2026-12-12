@@ -70,17 +70,12 @@ Check
 
 import logging
 import os
-import sys
 from getpass import getpass
 from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 import pickle
 
-
-
-if sys.version_info[0] >= 3:
-    raw_input = input
 
 
 DEFAULT_INPUTS = {
@@ -136,14 +131,14 @@ def main(tech=None, hostname=None, username=None, password=None,
             print(" [2] mysql")
             print(" [3] postgresql")
             try:
-                tech = int(raw_input('Choice: '))
+                tech = int(input('Choice: '))
             except ValueError:
                 tech = 0
             else:
                 if tech not in (1, 2, 3):
                     tech = 0
 
-        def ask(prompt, default, input_func=raw_input):
+        def ask(prompt, default, input_func=input):
             return input_func(prompt.format(default)) or default
 
         if tech == 1:

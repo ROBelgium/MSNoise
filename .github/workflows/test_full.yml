@@ -36,6 +36,12 @@ jobs:
             label: linux-64
             prefix: /usr/share/miniconda3/envs/test
 
+          # oldest supported Python (SPEC 0, see tools/spec0.py)
+          - os: ubuntu-latest
+            python-version: '3.13'
+            label: linux-64
+            prefix: /usr/share/miniconda3/envs/test
+
           - os: macos-latest
             label: osx-64
             prefix: /Users/runner/miniconda3/envs/test
