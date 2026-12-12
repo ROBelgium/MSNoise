@@ -946,20 +946,17 @@ and <em>max_paths</em> guard against cycles and explosion.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.get_next_job_for_step">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_next_job_for_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'preprocess'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'T'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'day'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit_days</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_next_job_for_step" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_next_job_for_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_next_job_for_step" title="Link to this definition"></a></dt>
 <dd><p>Claim a batch of jobs of <em>step_category</em>.</p>
-<p>Most callers use <a class="reference internal" href="#msnoise.core.workflow.get_next_lineage_batch" title="msnoise.core.workflow.get_next_lineage_batch"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_next_lineage_batch()</span></code></a>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>group_by</strong> – jobs of one <code class="docutils literal notranslate"><span class="pre">(step,</span> <span class="pre">day)</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;day&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">(step,</span> <span class="pre">pair)</span></code>
-(<code class="docutils literal notranslate"><span class="pre">&quot;pair&quot;</span></code>), or the same with the lineage (<code class="docutils literal notranslate"><span class="pre">&quot;day_lineage&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;pair_lineage&quot;</span></code>).</p></li>
-<li><p><strong>chunk_size</strong> – <code class="docutils literal notranslate"><span class="pre">day_lineage</span></code> only: at most this many jobs, so
-several workers share a day (0: all).</p></li>
-</ul>
-</dd>
-</dl>
+<p>Most callers use <a class="reference internal" href="#msnoise.core.workflow.get_next_lineage_batch" title="msnoise.core.workflow.get_next_lineage_batch"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_next_lineage_batch()</span></code></a>. Arguments
+<code class="docutils literal notranslate"><span class="pre">step_category=&quot;preprocess&quot;,</span> <span class="pre">flag=&quot;T&quot;,</span> <span class="pre">group_by=&quot;day&quot;,</span> <span class="pre">limit_days=None,</span>
+<span class="pre">chunk_size=0</span></code>: <em>group_by</em> takes the jobs of one <code class="docutils literal notranslate"><span class="pre">(step,</span> <span class="pre">day)</span></code>
+(<code class="docutils literal notranslate"><span class="pre">&quot;day&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">(step,</span> <span class="pre">pair)</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;pair&quot;</span></code>), or the same with the lineage
+(<code class="docutils literal notranslate"><span class="pre">&quot;day_lineage&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pair_lineage&quot;</span></code>); <em>chunk_size</em> (<code class="docutils literal notranslate"><span class="pre">day_lineage</span></code>
+only) caps the batch so several workers share a day (0: all).</p>
+<p>A locked database (SQLite), a deadlock (MySQL/MariaDB) or a lost
+connection (<code class="docutils literal notranslate"><span class="pre">OperationalError</span></code>) is retried 10 times with random
+exponential back-off (capped at 30 s), as for <a class="reference internal" href="#msnoise.core.workflow.massive_update_job" title="msnoise.core.workflow.massive_update_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">massive_update_job()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1571,6 +1568,12 @@ by the <code class="docutils literal notranslate"><span class="pre">*_dvv</span>
 <li><p>PSD: <a class="reference internal" href="#msnoise.core.io.xr_save_psd" title="msnoise.core.io.xr_save_psd"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_psd()</span></code></a>, <a class="reference internal" href="#msnoise.core.io.xr_load_psd" title="msnoise.core.io.xr_load_psd"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_load_psd()</span></code></a>, <a class="reference internal" href="#msnoise.core.io.xr_save_rms" title="msnoise.core.io.xr_save_rms"><code class="xref py py-func docutils literal notranslate"><span class="pre">xr_save_rms()</span></code></a></p></li>
 </ul>
 <p id="module-msnoise.core.io">Reading and writing results (NetCDF via xarray).</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="msnoise.core.io.NoDvvData">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">NoDvvData</span></span><a class="headerlink" href="#msnoise.core.io.NoDvvData" title="Link to this definition"></a></dt>
+<dd><p>No dt/t result for a dv/v aggregate (nothing to write, not an error).</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.aggregate_dvv_pairs">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">aggregate_dvv_pairs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent_lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent_step_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent_category</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">mov_stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pairs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dataset</span></span></span><a class="headerlink" href="#msnoise.core.io.aggregate_dvv_pairs" title="Link to this definition"></a></dt>
@@ -1731,19 +1734,14 @@ variables <code class="docutils literal notranslate"><span class="pre">dvv</span
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.io.xr_get_ref">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_get_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ignore_network</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_get_ref" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.io.</span></span><span class="sig-name descname"><span class="pre">xr_get_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.io.xr_get_ref" title="Link to this definition"></a></dt>
 <dd><p>Load the reference CCF of one pair and component.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ignore_network</strong> – match the file by station and location only (the
-wavelet step uses it for references written under another network
-code).</p>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code> <code class="docutils literal notranslate"><span class="pre">(taxis,)</span></code>.</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code> <code class="docutils literal notranslate"><span class="pre">(taxis,)</span></code>.</p>
-</dd>
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>FileNotFoundError</strong> – no reference file (run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>FileNotFoundError</strong> – no reference file (run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span>
 <span class="pre">refstack</span></code> first, or <code class="docutils literal notranslate"><span class="pre">cc</span> <span class="pre">rotate</span></code> for R/T components).</p>
 </dd>
 </dl>
@@ -2521,6 +2519,25 @@ valid only while <code class="docutils literal notranslate"><span class="pre">|d
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.compute.mwcs_effective_lags">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs_effective_lags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing_half_win</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coh_smoothing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'coherent'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs_effective_lags" title="Link to this definition"></a></dt>
+<dd><p>Effective lag of each MWCS window of reference <em>r1</em> (1-D).</p>
+<p>The delay of the reference stretched by 0.01 %, divided by 0.01 %:
+the lag where the window’s energy is. A window keeps its centre <em>tc</em>
+where the effective lag is outside 0.5–2 × the centre, within one
+window of zero lag, or would make the lags decrease.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.compute.mwcs_dtt_fit_rows">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">mwcs_dtt_fit_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">M</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">EM</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">MCOH</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">taxis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">teff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.mwcs_dtt_fit_rows" title="Link to this definition"></a></dt>
+<dd><p><a class="reference internal" href="#msnoise.core.compute.mwcs_dtt_fit" title="msnoise.core.compute.mwcs_dtt_fit"><code class="xref py py-func docutils literal notranslate"><span class="pre">mwcs_dtt_fit()</span></code></a> with per-row lags.</p>
+<p><em>teff</em> <code class="docutils literal notranslate"><span class="pre">(n_times,</span> <span class="pre">n_windows)</span></code> (rolling reference: effective lags of
+each row’s batch), or <code class="docutils literal notranslate"><span class="pre">None</span></code>: <em>taxis</em> for every row. Rows sharing a
+lag axis are fitted together.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.compute.myCorr2">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.compute.</span></span><span class="sig-name descname"><span class="pre">myCorr2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxlag</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalized</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.compute.myCorr2" title="Link to this definition"></a></dt>
 <dd><p>Cross-correlate the FFTs <em>data</em> for every pair of <em>index</em> (chunked over pairs).</p>
@@ -2834,6 +2851,17 @@ archive (SDS or another structure) or an FDSN/EIDA service.
 <li><p>reading: <a class="reference internal" href="#msnoise.core.stations.read_waveforms_from_availability" title="msnoise.core.stations.read_waveforms_from_availability"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_waveforms_from_availability()</span></code></a>, <a class="reference internal" href="#msnoise.core.stations.get_waveform_path" title="msnoise.core.stations.get_waveform_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_waveform_path()</span></code></a></p></li>
 </ul>
 <p id="module-msnoise.core.stations">Stations, data sources and data availability.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.stations.pair_distance">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">pair_distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pair</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.pair_distance" title="Link to this definition"></a></dt>
+<dd><p>Interstation distance (km) of a job pair <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC:NET.STA.LOC</span></code>.</p>
+<p>0 for two channels of one station.
+:raises ValueError: a station is not in the project, or the two use</p>
+<blockquote>
+<div><p>different coordinate systems.</p>
+</div></blockquote>
+</dd></dl>
+
 <dl class="py data">
 <dt class="sig sig-object py" id="msnoise.core.stations.ARCHIVE_STRUCTURES">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">ARCHIVE_STRUCTURES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'BUD':</span> <span class="pre">'NET/STA/STA.NET.LOC.CHAN.YEAR.DAY',</span> <span class="pre">'IDDS':</span> <span class="pre">'YEAR/NET/STA/CHAN.TYPE/DAY/NET.STA.LOC.CHAN.TYPE.YEAR.DAY.HOUR',</span> <span class="pre">'PDF':</span> <span class="pre">'YEAR/STA/CHAN.TYPE/NET.STA.LOC.CHAN.TYPE.YEAR.DAY',</span> <span class="pre">'SDS':</span> <span class="pre">'YEAR/NET/STA/CHAN.TYPE/NET.STA.LOC.CHAN.TYPE.YEAR.DAY'}</span></span><a class="headerlink" href="#msnoise.core.stations.ARCHIVE_STRUCTURES" title="Link to this definition"></a></dt>
@@ -3110,6 +3138,12 @@ Archive. Values accepted are {‘N’, ‘M’, ‘A’}</p></li>
 </ul>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.stations.mark_data_availability_refs">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">mark_data_availability_refs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.mark_data_availability_refs" title="Link to this definition"></a></dt>
+<dd><p>Set the flag of the data availability rows <em>refs</em> (their <code class="docutils literal notranslate"><span class="pre">ref</span></code> ids).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -4270,7 +4304,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 00:52.
+      <span class="lastupdated">Last updated on 2026-12-12 02:37.
       </span></p>
   </div>
 

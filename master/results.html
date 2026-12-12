@@ -175,12 +175,12 @@ as the data you want to read:</p>
 <span class="c1"># ----- read stacked CCFs and everything downstream -----</span>
 <span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
                            <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">refstack</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">da</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ:BE.MEM..HHZ"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+<span class="n">da</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">(</span><span class="s2">"BE.UCC.--:BE.MEM.--"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
 
 <span class="c1"># ----- read raw (pre-stack) CC outputs only -----</span>
 <span class="c1"># Initialise only to filter level — get_ccf_raw is still available.</span>
 <span class="n">r_cc</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">da</span> <span class="o">=</span> <span class="n">r_cc</span><span class="o">.</span><span class="n">get_ccf_raw</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ:BE.MEM..HHZ"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span>
+<span class="n">da</span> <span class="o">=</span> <span class="n">r_cc</span><span class="o">.</span><span class="n">get_ccf_raw</span><span class="p">(</span><span class="s2">"BE.UCC.--:BE.MEM.--"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span>
                        <span class="n">date</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
 
 <span class="c1"># ----- read all the way to dv/v -----</span>
@@ -236,11 +236,11 @@ as the data you want to read:</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_wct</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">wavelet</span></code></p></td>
-<td><p>Wavelet coherence results written by <code class="docutils literal notranslate"><span class="pre">compute_wavelet</span></code></p></td>
+<td><p>Wavelet coherence results written by <code class="docutils literal notranslate"><span class="pre">compute-wct</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_wct_dtt</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">wavelet_dtt</span></code></p></td>
-<td><p>WCT dt/t results written by <code class="docutils literal notranslate"><span class="pre">compute_wavelet_dtt</span></code></p></td>
+<td><p>WCT dt/t results written by <code class="docutils literal notranslate"><span class="pre">compute-wct-dtt</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_dvv</span></code></p></td>
 <td><p>any dvv step</p></td>
@@ -272,11 +272,11 @@ filter-level result without needing <code class="docutils literal notranslate"><
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
 <span class="c1"># Single day — per-window DataArray with dims (times, taxis)</span>
-<span class="n">da</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf_raw</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ:BE.MEM..HHZ"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span>
+<span class="n">da</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf_raw</span><span class="p">(</span><span class="s2">"BE.UCC.--:BE.MEM.--"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span>
                     <span class="n">date</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>
 
 <span class="c1"># All days for one pair, daily stacks — dict keyed by date string</span>
-<span class="n">d</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf_raw</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ:BE.MEM..HHZ"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"daily"</span><span class="p">)</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_ccf_raw</span><span class="p">(</span><span class="s2">"BE.UCC.--:BE.MEM.--"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"daily"</span><span class="p">)</span>
 
 <span class="c1"># Concatenate all days into a single DataArray (times, taxis)</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
@@ -304,7 +304,7 @@ each branch by checking for an <code class="docutils literal notranslate"><span 
 <p><a class="reference internal" href="#msnoise.results.MSNoiseResult.list" title="msnoise.results.MSNoiseResult.list"><code class="xref py py-meth docutils literal notranslate"><span class="pre">list()</span></code></a> returns every <code class="docutils literal notranslate"><span class="pre">MSNoiseResult</span></code> for which at least one Done job
 exists in the given category:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">"mwcs_dtt"</span><span class="p">):</span>
-    <span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_mwcs_dtt</span><span class="p">(</span><span class="s2">"BE.UCC..HHZ:BE.MEM..HHZ"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
+    <span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_mwcs_dtt</span><span class="p">(</span><span class="s2">"BE.UCC.--:BE.MEM.--"</span><span class="p">,</span> <span class="s2">"ZZ"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1D"</span><span class="p">,</span> <span class="s2">"1D"</span><span class="p">))</span>
 </pre></div>
 </div>
 </section>
@@ -594,7 +594,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 00:52.
+      <span class="lastupdated">Last updated on 2026-12-12 02:37.
       </span></p>
   </div>
 

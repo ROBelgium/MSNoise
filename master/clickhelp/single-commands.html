@@ -168,15 +168,18 @@
 
 Usage: msnoise admin [OPTIONS]
 
-  Start the web interface (http://127.0.0.1:5000 by default).
+  Start the web interface (http://localhost:5000 by default).
 
-  Step pages with live checks and previews of the parameters, workflow, jobs,
-  stations and results. Run it from the project folder (where db.ini is).
+  Open the printed URL: it carries the access token (MSNOISE_ADMIN_TOKEN, or
+  random). Step pages with live checks and previews of the parameters,
+  workflow, jobs, stations and results. Run it from the project folder (where
+  db.ini is).
 
 Options:
   -p, --port INTEGER  Port to open  [default: 5000]
-  --host TEXT         Interface to bind. The admin has no authentication: only
-                      use 0.0.0.0 on a trusted network.  [default: 127.0.0.1]
+  --host TEXT         Interface to bind. Plain HTTP (the access token travels
+                      in clear): only use 0.0.0.0 on a trusted network.
+                      [default: 127.0.0.1]
   --debug             Enable the Flask/Werkzeug debugger (allows code
                       execution; never on a shared host).
   --help              Show this message and exit.
@@ -317,7 +320,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 00:52.
+      <span class="lastupdated">Last updated on 2026-12-12 02:37.
       </span></p>
   </div>
 

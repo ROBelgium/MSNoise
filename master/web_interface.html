@@ -141,12 +141,16 @@
              
   <section id="the-web-interface">
 <span id="web-interface"></span><h1>The web interface<a class="headerlink" href="#the-web-interface" title="Link to this heading"></a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code>, run from the project folder, opens a web page at
-<a class="reference external" href="http://127.0.0.1:5000">http://127.0.0.1:5000</a> to set up, check and follow a project. It changes the
-same database as the command line: use whichever is handier, or both.</p>
+<p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">admin</span></code>, run from the project folder, serves a web page to set
+up, check and follow a project. It changes the same database as the command
+line: use whichever is handier, or both.</p>
+<p>It prints the address to open, with an access token
+(<code class="docutils literal notranslate"><span class="pre">http://localhost:5000/?token=…</span></code>): other users of the machine reach the
+port too, but not without the token. Set <code class="docutils literal notranslate"><span class="pre">MSNOISE_ADMIN_TOKEN</span></code> to choose
+it (a random one otherwise, new at each start).</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>admin<span class="w">                    </span><span class="c1"># this computer only</span>
 msnoise<span class="w"> </span>admin<span class="w"> </span>--port<span class="w"> </span><span class="m">5001</span>
-msnoise<span class="w"> </span>admin<span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w">     </span><span class="c1"># reachable from other machines: no login, trusted networks only</span>
+msnoise<span class="w"> </span>admin<span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w">     </span><span class="c1"># other machines too: plain HTTP, trusted networks only</span>
 </pre></div>
 </div>
 <section id="pages">
@@ -318,7 +322,7 @@ unreliable locking for parallel workers).</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 00:52.
+      <span class="lastupdated">Last updated on 2026-12-12 02:37.
       </span></p>
   </div>
 

@@ -427,6 +427,7 @@ daily stack of 2024-01-01 is labelled 2024-01-02 00:00; the <code class="docutil
 stack labelled 06:00 holds the data of 04:00–06:00. MWCS, stretching, WCT
 and dv/v keep these labels. MSNoise 1.x labelled the daily stack of
 2024-01-01 as 2024-01-01: compared with 1.x, a 2.0 series is one day later.
+The dv/v files say so in their <code class="docutils literal notranslate"><span class="pre">time_label</span></code> attribute (<code class="docutils literal notranslate"><span class="pre">window_end</span></code>).
 A job for day <code class="docutils literal notranslate"><span class="pre">d</span></code> recomputes every label whose
 window contains part of <code class="docutils literal notranslate"><span class="pre">d</span></code> (<code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">&lt;</span> <span class="pre">L</span> <span class="pre">&lt;</span> <span class="pre">d</span> <span class="pre">+</span> <span class="pre">1</span> <span class="pre">day</span> <span class="pre">+</span> <span class="pre">rolling</span></code>).</p>
 <p><strong>PSD and RMS</strong> keep ObsPy’s PPSD convention: a time is the start of
@@ -558,7 +559,7 @@ other values. The synthetic tests are in the notebooks of the documentation.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 00:52.
+      <span class="lastupdated">Last updated on 2026-12-12 02:37.
       </span></p>
   </div>
 

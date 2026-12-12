@@ -225,14 +225,14 @@ as SDS, format).</p>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id2">
-<div class="graphviz"><object data="../_images/graphviz-e90c3bef5ad2b6fe9cef40326b35b9c59a6f7df0.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-d0f0c3ecc82ef933475dabfa2e9152248eda0575.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s01_scan_archive.main: --init?; Scan every file; Only files modified in the last crondays; archives of the data sources (no --path)?; List the station folders of each local data source (startdate…enddate); each data source; Read the files, update the data availability (scan_data_files); Scan the files under --path (and subfolders with -r); Read the files, update the data availability (scan_data_files)</p></object></div>
 <figcaption>
 <p><span class="caption-text">The scan, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <figure class="align-center" id="id3">
-<div class="graphviz"><object data="../_images/graphviz-1436dbde2d45db2456125a40190e1f80ecca4744.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-de05f4242801e2f772fae74dda18ba02bb6398a1.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s01_scan_archive.scan_data_files: each file (in parallel processes with -t); Read the headers only; each trace id; location not used by the station?; Insert or update its data availability row; flag N(ew) or M(odified)</p></object></div>
 <figcaption>
 <p><span class="caption-text">What is done with each file.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
@@ -267,7 +267,7 @@ channel codes. Then add the stations from the data availability
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 00:52.
+      <span class="lastupdated">Last updated on 2026-12-12 02:37.
       </span></p>
   </div>
 

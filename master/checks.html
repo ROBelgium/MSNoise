@@ -262,6 +262,10 @@ at run time.</p>
 <li><p><strong>warning</strong> — … not checked (…: …). <em>Fix:</em> This is a bug: please report it (msnoise utils bugreport).</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">data.coordinates</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — Used stations mix coordinate systems (…; e.g. …): pairs across them have no distance (left out by max/min_distance, no dynamic lag window). <em>Fix:</em> msnoise station set NET.STA coordinates=DEG X=lon Y=lat (or all UTM).</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">data.source</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — No data source is defined. <em>Fix:</em> msnoise datasource set local –uri /path/to/SDS –structure SDS</p></li>
 <li><p><strong>error</strong> — Data source ‘…’ has no URI. <em>Fix:</em> msnoise datasource set … –uri PATH</p></li>
@@ -328,6 +332,10 @@ at run time.</p>
 <li><p><strong>warning</strong> — The outputs still to write are estimated at up to … (uncompressed), … free on …. <em>Fix:</em> Free some space, set output_folder on a larger disk, or reduce the volume (keep_all = N, fewer moving stacks or pairs: cc.max_distance). msnoise admin shows the estimate per step.</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">global.files</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — The CC step will write about … million files: above inode quotas on many HPC file systems, and slow to list or back up. <em>Fix:</em> cc.output_layout = tile (one file per block of stations), keep_all = N, or fewer pairs.</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">mwcs.band</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — …: freqmin … Hz ≥ freqmax … Hz. <em>Fix:</em> Use freqmin &lt; freqmax.</p></li>
 <li><p><strong>warning</strong> — … …–… Hz extends outside … …–… Hz: there is (almost) no energy there. <em>Fix:</em> Use …–… Hz.…</p></li>
@@ -369,6 +377,10 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">preprocess.band</span></code></dt><dd><ul class="simple">
 <li><p><strong>error</strong> — preprocess_highpass … Hz ≥ preprocess_lowpass … Hz. <em>Fix:</em> Use highpass &lt; lowpass.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">preprocess.decimate</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — preprocess_…: Decimate to … Hz needs an integer factor; data at … Hz would be skipped every day. <em>Fix:</em> resampling_method = Lanczos (or Resample), or a cc_sampling_rate that divides every rate.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">preprocess.lowpass</span></code></dt><dd><ul class="simple">
@@ -506,6 +518,10 @@ at run time.</p>
 <li><p><strong>warning</strong> — …: no valid lineage reaches this step, its parameters are not checked (missing link, e.g. stack → refstack?). <em>Fix:</em> Link the steps as msnoise db init does (msnoise config link).</p></li>
 </ul>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">workflow.no_reference</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — Step … follows a stack without a reference step (refstack): it has no reference to measure against. <em>Fix:</em> msnoise config link refstack_1 … (or remove the stack → … link).</p></li>
+</ul>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">workflow.orphan</span></code></dt><dd><ul class="simple">
 <li><p><strong>warning</strong> — Step … has no upstream link: it never gets jobs. <em>Fix:</em> Link it in the workflow (or delete it).</p></li>
 </ul>
@@ -609,7 +625,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 00:52.
+      <span class="lastupdated">Last updated on 2026-12-12 02:37.
       </span></p>
   </div>
 
