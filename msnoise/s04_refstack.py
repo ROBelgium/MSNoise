@@ -50,7 +50,7 @@ Check
 
 - ``msnoise cc plot distance``: all references against interstation
   distance; the direct waves should line up (:mod:`msnoise.plots.distance`).
-- Benchmark: :doc:`/notebooks/nb_unit_03_stacking`,
+- Benchmark: :doc:`/notebooks/nb_tutorial_stacking` (section 1b),
   :doc:`/notebooks/nb_unit_09_rolling_reference`.
 
 .. figure:: /.static/diagrams/reference_fixed_rolling.svg
@@ -69,9 +69,9 @@ Check
          pws and tfpws, log-log. Right: correlation of the stack with the true
          waveform against N; linear ends highest.
 
-   What the benchmark shows (Benchmark 03): SNR of the stack (left) and
+   What the benchmark shows (:doc:`/notebooks/nb_tutorial_stacking`, section 1b): SNR of the stack (left) and
    correlation of its coda with the true waveform (right) against the number
-   of traces N. For N = 200: linear SNR 5.8, correlation 0.991; pws SNR 270,
+   of traces N. For N = 200: linear SNR 5.8, correlation 0.991; pws SNR 198,
    correlation 0.903. Phase-weighted stacks remove more noise but change the
    waveform that dv/v is measured on.
 

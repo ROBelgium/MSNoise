@@ -49,9 +49,9 @@ Check
 - ``msnoise cc plot interferogram STA1 STA2``: stacks against time; gaps and
   sudden changes show at once (:mod:`msnoise.plots.interferogram`).
 - Benchmark: :doc:`/notebooks/nb_unit_04_moving_stacks` (moving windows and
-  labels), :doc:`/notebooks/nb_unit_03_stacking` (stacking methods).
-- Tutorial on real records: how a CCF converges with the number of windows
-  (:doc:`/notebooks/nb_tutorial_stacking`).
+  labels).
+- Stacking methods against a known answer, and how a CCF converges with the
+  number of windows on real records: :doc:`/notebooks/nb_tutorial_stacking`.
 
 .. figure:: /.static/benchmarks/unit_04_labels.png
    :width: 100%

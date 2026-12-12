@@ -538,80 +538,40 @@ whitening tapers (fractions of the band) and all error estimates.
 dv/v across a large earthquake
 ------------------------------
 
-Example: Ridgecrest 2019 (M6.4 on July 4, M7.1 on July 6), 5 CI stations
-10–50 km from the rupture, 0.5–2 Hz, June to October 2019.
+Worked example: :doc:`notebooks/nb_case_large_earthquake` (Ridgecrest 2019,
+M6.4 and M7.1, 0.5–2 Hz).
 
-**The aftershocks replace the noise source.** After the M7.1 the daily CCFs
-no longer look like the pre-event reference, in every lag window (direct
-waves included): correlation 0.6–0.8 before, about 0 after. They are stable
-from day to day, with new arrivals: the CCFs of the aftershock wavefield.
+- **The aftershocks replace the noise source.** After a large event the
+  daily CCFs may no longer look like the pre-event reference, in every lag
+  window: at Ridgecrest the correlation drops from 0.6–0.8 to about 0. Then
+  MWCS and stretching return NaN against that reference (quality gates): the
+  right answer, not a failure. The WCT keeps the frequencies that pass its
+  phase test; right after the event its values scatter widely: check them
+  pair by pair. Stacking methods and
+  one-bit normalisation do not bring the match back; the clustering example
+  (:doc:`notebooks/nb_clustering_ridgecrest`) shows the switch of wavefield
+  window by window.
+- **Add a reference after the event** in a second ``refstack`` config set.
+  It is wired like the first one, and every dv/v step then runs once per
+  reference (one lineage each):
 
-.. figure:: /.static/howto/rc_daily_ccfs.png
-   :width: 90%
+  .. code-block:: sh
 
-   Daily CCFs of two pairs. One-bit normalisation after the band-pass
-   lifts the match with the pre-event reference from about 0 to 0.1–0.3,
-   not more. Stacking methods (pws, tfpws, median, window selection) do
-   not change it.
+      msnoise config create-set refstack
+      msnoise config set refstack.2.ref_begin 2019-07-21
+      msnoise config set refstack.2.ref_end 2019-08-10
 
-- With the pre-event reference, MSNoise returns NaN for most of these days
-  (quality gates of MWCS and stretching, phase-consistency test of the
-  WCT): the CCFs are not a stretched version of the reference.
-- The clustering example (:doc:`notebooks/nb_clustering_ridgecrest`) shows
-  the switch from the noise cluster to aftershock clusters, window by
-  window.
-
-**A reference after the event.** dv/v within the aftershock period is
-measurable against a reference taken in that period (here 07-09 → 07-20,
-``refstack.ref_begin`` / ``ref_end``). All methods and normalisations then
-agree:
-
-.. figure:: /.static/howto/rc_post_event_dvv.png
-   :width: 100%
-
-   Network dv/v (median of 10 pairs) against a post-event reference: 5-day
-   stacks (solid) and 1-day stacks (dotted), with the default
-   normalisation, one-bit and RAMN.
-
-**Two references, "back in time".** A second reference late after the event
-(here October) is set in a second ``refstack`` config set, each with its own
-dv/v steps (:ref:`workflow_configsets`):
-
-.. code-block:: yaml
-
-    refstack_1: {after: filter_1, ref_begin: '2019-06-20', ref_end: '2019-07-03'}
-    refstack_2: {after: filter_1, ref_begin: '2019-10-01', ref_end: '2019-10-31'}
-    wavelet_2: {after: refstack_2}
-    wavelet_dtt_2: {after: wavelet_2}
-    wavelet_dtt_dvv_2: {after: wavelet_dtt_2}
-
-.. figure:: /.static/howto/rc_two_references.png
-   :width: 90%
-
-   Top: similarity of the 5-day stacks with each reference. Bottom: WCT
-   dv/v against each reference, and stretching against the late one.
-
-- Against the late reference, the WCT dv/v drops by 0.7 % after the M7.1
-  and recovers over about a month. Stretching gives a similar trend where
-  its quality gates pass (from mid-August), with a larger amplitude and a
-  jump in late September (not in the WCT): check such features pair by
-  pair.
-- The two WCT curves differ by about 0.45 % at every date: the pre-event
-  medium was faster than in October. Against the pre-event reference only
-  1–4 of the 10 pairs pass the WCT phase test after the M7.1 (3–10 against
-  the October one): read ``n_pairs`` in the dv/v files with the curve.
-- Those WCT values are not false alarms: with the reference of another pair
-  (no shared signal) the phase test passes 4 % of the pair-days, as
-  expected from :confval:`wavelet_dtt.wct_pmax`. They come from the low end
-  of the band: after the M7.1, 35 % of the frequency bins pass at 0.5–0.9 Hz,
-  16 % at 2 Hz. The low frequencies keep more of the noise wavefield; a lower
-  band, or the WCT per frequency (``msnoise cc dtt dvv plot wavelet-dvv -v
-  heatmap``), sees more. All three methods give 0.25–0.5 %
-  between the two references.
-- Even in October the stacks correlate with the pre-event reference at only
-  0.1–0.15 (0.6 with the October one): the wavefield has not returned to its
-  pre-event state. Compare the two references
-  (``msnoise cc plot interferogram``) before trusting the offset.
+- **Read the two curves together.** Against the post-event reference dv/v
+  shows the recovery. The coseismic change is the offset between the two
+  references, meaningful only once the stacks resemble the pre-event
+  reference again; with 5 Ridgecrest stations and a reference in October
+  the offset is 0.25–0.5 % with all three methods, while the stacks still
+  correlate with the pre-event reference at only 0.1–0.15.
+- **Count the values.** Read ``n_pairs`` with the network dv/v: right after
+  the event few pairs pass the tests (at Ridgecrest 1–4 of 10 against the
+  pre-event reference). The low end of the band keeps more of the noise
+  wavefield; the WCT per frequency
+  (``msnoise cc dtt dvv plot wavelet-dvv -v heatmap``) shows where.
 
 Config-set recipes
 ------------------

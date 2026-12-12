@@ -32,7 +32,6 @@ summarised in :doc:`../benchmarks`.
 
    nb_unit_01_preprocessing
    nb_unit_02_cross_correlation
-   nb_unit_03_stacking
    nb_unit_04_moving_stacks
    nb_unit_05_mwcs
    nb_unit_06_stretching
@@ -61,6 +60,7 @@ MSNoise on real records, from the data to a result.
 .. nbgallery::
 
    nb_case_three_components
+   nb_case_large_earthquake
    nb_clustering_ridgecrest
    nb_hvsr_psd
 
@@ -78,4 +78,3 @@ groups, seasonal removal, virtual sources): ``nb_dvv_pairs``.
    nb_results_plots
    nb_dvv_pairs
    nb_mrp_analysis
-   nb_mrp_2014_lecocq
