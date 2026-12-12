@@ -162,6 +162,11 @@ class MRP:
         entries = self._registry.get(kind) or []
         ids = [p["id"] for p in entries]
         if entry_id not in ids:
+            # the cached registry may predate this entry: refresh once
+            self._registry = self._fetch_registry(force_refresh=True)
+            entries = self._registry.get(kind) or []
+            ids = [p["id"] for p in entries]
+        if entry_id not in ids:
             raise KeyError(f"{entry_id!r} not in registry {kind}.  Available: {ids}")
         entry = next(p for p in entries if p["id"] == entry_id)
 

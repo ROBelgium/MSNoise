@@ -128,6 +128,16 @@ filter-level result without needing ``stack`` or anything further::
     import xarray as xr
     da_all = xr.concat(d.values(), dim="times").sortby("times")
 
+Per-pair dv/v
+-------------
+
+The ``*_dvv`` steps also write the dv/v of every pair. One pair:
+``r.get_dvv_pair("LDH:LME", "ZZ", ("30D", "1D"))``; the pairs of a station:
+``r.get_dvv_pairs("CC", "ZZ", ("30D", "1D"), stations="LRR")``; plots by
+virtual source: :mod:`msnoise.plots.virtual_source`. Worked example (close and
+distant pairs, seasonal removal per pair, station effects):
+:doc:`/notebooks/nb_dvv_pairs`.
+
 Navigating branches
 --------------------
 
