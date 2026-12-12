@@ -16,6 +16,25 @@ MSNoise is developed by Thomas Lecocq (Royal Observatory of Belgium, ROB). Coren
 The group of active users (providing questions, feedback, snippets of code) is growing and the full list of Contributors is available here: https://robelgium.github.io/MSNoise/master/contributors.html. 
 
 
+MSNoise 2.0 quick start
+-----------------------
+
+```sh
+pip install git+https://github.com/ROBelgium/MSNoise.git   # 2.0 (master), Python >= 3.10
+mkdir myproject && cd myproject
+msnoise db init --tech 1 -y               # SQLite project, default workflow
+msnoise datasource set local --uri /path/to/SDS --structure SDS
+msnoise utils import-stationxml /path/to/stationxml/*.xml
+msnoise config check                      # parameters wrong together?
+msnoise scan-archive --init && msnoise new-jobs --init
+msnoise utils run-workflow                # preprocess -> CC -> stacks -> dv/v (MWCS, stretching, WCT)
+msnoise admin                             # web interface (opens with the printed token)
+```
+
+Full walk-through: [Getting started](https://robelgium.github.io/MSNoise/master/getting_started.html).
+Coming from 1.x: [migration guide](https://robelgium.github.io/MSNoise/master/migration_1x.html).
+
+
 History
 -------
 
