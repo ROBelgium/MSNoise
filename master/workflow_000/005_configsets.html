@@ -335,8 +335,15 @@ missing from the file stops <code class="docutils literal notranslate"><span cla
     <span class="n">altitude</span><span class="p">:</span> <span class="mf">2700.0</span>
     <span class="n">coordinates</span><span class="p">:</span> <span class="n">DEG</span>
     <span class="n">data_source_id</span><span class="p">:</span> <span class="mi">0</span>
+    <span class="n">loc</span><span class="p">:</span> <span class="s2">"00,10"</span>           <span class="c1"># optional: location codes used (default: all)</span>
+    <span class="n">chan</span><span class="p">:</span> <span class="n">HHZ</span><span class="p">,</span><span class="n">HHE</span><span class="p">,</span><span class="n">HHN</span>      <span class="c1"># optional: channels used (default: all)</span>
 </pre></div>
 </div>
+<p>Several sensors on one <code class="docutils literal notranslate"><span class="pre">NET.STA</span></code> that differ only by location code are
+separate stations in the workflow (pairs <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC:NET.STA.LOC</span></code>, CC between
+them), but share the coordinates of the <code class="docutils literal notranslate"><span class="pre">NET.STA</span></code> row: their distance is 0,
+so distance limits, dynamic lag windows and RR/TT rotation do not separate
+them. Give them different station codes if they are not co-located.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>There are two YAML formats. Do not confuse them:</p>
@@ -389,7 +396,7 @@ or skip. If the dates keep their defaults (<code class="docutils literal notrans
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 23:28.
+      <span class="lastupdated">Last updated on 2026-12-13 10:51.
       </span></p>
   </div>
 

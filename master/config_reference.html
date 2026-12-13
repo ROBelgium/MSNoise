@@ -325,6 +325,13 @@ Grouped by workflow category in pipeline order.</p>
 <p>Y: remove the instrument response (files in <code class="docutils literal notranslate"><span class="pre">global.response_path</span></code>, or the stations’ StationXML).</p>
 </dd></dl>
 
+<dl class="std confval" id="param-preprocess-rotate-to-zne">
+<dt class="sig sig-object std" id="confval-preprocess.rotate_to_zne">
+<span class="sig-name descname"><span class="pre">preprocess.rotate_to_zne</span></span><a class="headerlink" href="#confval-preprocess.rotate_to_zne" title="Link to this definition"></a></dt>
+<dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
+<p>Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as <code class="docutils literal notranslate"><span class="pre">remove_response</span></code>). For misoriented or replaced sensors, and channels named 1, 2: correct the orientation in the StationXML, per epoch. Times where one of the three components is missing are dropped.</p>
+</dd></dl>
+
 <dl class="std confval" id="param-preprocess-response-prefilt">
 <dt class="sig sig-object std" id="confval-preprocess.response_prefilt">
 <span class="sig-name descname"><span class="pre">preprocess.response_prefilt</span></span><a class="headerlink" href="#confval-preprocess.response_prefilt" title="Link to this definition"></a></dt>
@@ -1588,7 +1595,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 23:28.
+      <span class="lastupdated">Last updated on 2026-12-13 10:51.
       </span></p>
   </div>
 

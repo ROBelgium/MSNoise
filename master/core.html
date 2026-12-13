@@ -946,7 +946,7 @@ exponential back-off (capped at 30 s), as for <a class="reference internal" href
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.workflow.get_next_lineage_batch">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_next_lineage_batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_category</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pair_lineage'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loglevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'INFO'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_next_lineage_batch" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.workflow.</span></span><span class="sig-name descname"><span class="pre">get_next_lineage_batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_category</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pair_lineage'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loglevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'INFO'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit_days</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.workflow.get_next_lineage_batch" title="Link to this definition"></a></dt>
 <dd><p>Claim the next batch of jobs of <em>step_category</em> and build its context.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -955,6 +955,8 @@ exponential back-off (capped at 30 s), as for <a class="reference internal" href
 <code class="docutils literal notranslate"><span class="pre">&quot;pair_lineage&quot;</span></code>…).</p></li>
 <li><p><strong>chunk_size</strong> – <code class="docutils literal notranslate"><span class="pre">day_lineage</span></code> only: at most this many jobs per
 batch, so several workers share a day (0: all).</p></li>
+<li><p><strong>limit_days</strong> – <code class="docutils literal notranslate"><span class="pre">pair_lineage</span></code> only: at most this many days per
+batch (<code class="docutils literal notranslate"><span class="pre">None</span></code>: all), so a long series is done in parts.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -2777,7 +2779,8 @@ reference, Rice formula, no fitted constant; <a class="reference internal" href=
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.preprocessing.</span></span><span class="sig-name descname"><span class="pre">apply_preprocessing_to_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.preprocessing.apply_preprocessing_to_stream" title="Link to this definition"></a></dt>
 <dd><p>Preprocess a raw Stream of one station (archive or FDSN path).</p>
 <p>Sub-sample alignment, gap filling (<code class="docutils literal notranslate"><span class="pre">preprocess_max_gap</span></code>), resampling,
-detrend, taper, high/low-pass, response removal (<code class="docutils literal notranslate"><span class="pre">remove_response</span></code>).
+detrend, taper, high/low-pass, response removal (<code class="docutils literal notranslate"><span class="pre">remove_response</span></code>),
+rotation to ZNE (<code class="docutils literal notranslate"><span class="pre">rotate_to_zne</span></code>).
 Returns an empty Stream if the data cannot be processed.</p>
 </dd></dl>
 
@@ -4256,7 +4259,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-12 23:28.
+      <span class="lastupdated">Last updated on 2026-12-13 10:51.
       </span></p>
   </div>
 
