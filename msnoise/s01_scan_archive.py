@@ -443,9 +443,11 @@ def worker(queue, scan_func, scan_args, data_source=("", None), counter=None,
     """
     global _data_source_root, _data_source_id
     _data_source_root, _data_source_id = data_source
-    if logfile:   # a progress bar is drawn: log into its file, not on screen
-        _log.setup(scan_args[-1], stream=open(logfile, "a", buffering=1,
-                                              encoding="utf-8"))
+    if logfile:   # a progress bar is drawn: log into a file, not on screen
+        # one file per worker, appended to *logfile* by await_children:
+        # appends to one file from several processes lose lines on Windows
+        _log.setup(scan_args[-1], stream=open(f"{logfile}.w{os.getpid()}", "a",
+                                              buffering=1, encoding="utf-8"))
     while True:
         folder_slice = queue.get()
         if folder_slice is None:  # Sentinel value to signal the worker to exit
@@ -470,9 +472,15 @@ def spawn_processes(queue, nproc, scan_func, scan_args, counter=None):
 
 
 def await_children(children):
-    """Wait for every worker process to finish."""
+    """Wait for every worker process to finish; merge their log files."""
     for child in children:
         child.join()
+    if _bar_log:
+        with open(_bar_log, "a", encoding="utf-8") as out:
+            for fn in sorted(glob.glob(glob.escape(_bar_log) + ".w*")):
+                with open(fn, encoding="utf-8") as f:
+                    out.write(f.read())
+                os.remove(fn)
 
 
 def scan_archive(folder_globs, nproc, mintime, startdate, enddate,
