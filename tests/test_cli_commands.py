@@ -536,3 +536,34 @@ def test_lineage_id_cache(proj):
     db.rollback()
     assert db.info["_lineage_ids"] == {}
     db.close()
+
+
+def test_stale_stack_times_is_a_sliding_max():
+    # moving stacks: the time of stack day X is the latest CC time of the
+    # days X-span+1..X (same result as the former day-by-day loop)
+    import datetime
+    import random
+    from msnoise.s02_new_jobs import _stale_stack_times
+
+    def day_by_day(cc_time, desired, span):
+        for (sid, day, pair, lid), t in list(cc_time.items()):
+            d0 = datetime.date.fromisoformat(day)
+            for k in range(1, span.get(sid, 1)):
+                k2 = (sid, (d0 + datetime.timedelta(days=k)).isoformat(), pair, lid)
+                if k2 in desired and t > cc_time.get(k2, t):
+                    cc_time[k2] = t
+
+    rng = random.Random(1)
+    t0 = datetime.datetime(2026, 1, 1)
+    for _ in range(200):
+        span = {1: rng.choice([1, 2, 5, 30]), 2: rng.choice([1, 3, 10])}
+        cc = {(rng.choice([1, 2]),
+               (datetime.date(2020, 1, 1) + datetime.timedelta(days=rng.randint(0, 60))).isoformat(),
+               rng.choice(["A:B", "A:C"]), rng.choice([7, 8])):
+              t0 + datetime.timedelta(minutes=rng.randint(0, 50))
+              for _ in range(rng.randint(0, 150))}
+        desired = {k for k in cc if rng.random() < 0.9}
+        a, b = dict(cc), dict(cc)
+        day_by_day(a, desired, span)
+        _stale_stack_times(b, desired, span)
+        assert a == b
