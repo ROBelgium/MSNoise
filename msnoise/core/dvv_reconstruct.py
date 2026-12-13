@@ -288,7 +288,12 @@ def reconstruct(times, m, err, ref_begin, ref_end, smooth=0.01,
         Ca = np.zeros(nu)
         for c0 in range(0, B.shape[1], 256):
             Bc = B[1:, c0:c0 + 256].toarray()
-            Y = np.vstack([np.zeros((1, Bc.shape[1])), lu.solve(Bc)])
+            # one right-hand side per call: a 2-D one crashed the process
+            # (uncatchable C++ exception) with scipy 1.17 on Windows
+            Yc = np.empty_like(Bc)
+            for j in range(Bc.shape[1]):
+                Yc[:, j] = lu.solve(Bc[:, j])
+            Y = np.vstack([np.zeros((1, Bc.shape[1])), Yc])
             diagC += np.sum(Y ** 2, axis=1)
             Ca += Y @ (Y.T @ a)
         var = np.clip(diagC - 2 * Ca + a @ Ca, 0, None)

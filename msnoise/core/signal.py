@@ -83,13 +83,14 @@ def validate_stack_data(dataset, stack_type="reference"):
 
 
 def nextpow2(x):
-    """Returns the next power of 2 of `x`.
+    """Exponent of the next power of 2 of `x` (MATLAB ``nextpow2``).
 
-    :param x: any value
-
-    :returns: the next power of 2 of `x`
+    :param x: any non-zero value
+    :returns: ``p`` with ``2**p >= abs(x)``, e.g. ``nextpow2(100) == 7.0``
+    :raises ValueError: for ``x == 0``
     """
-
+    if np.any(np.asarray(x) == 0):
+        raise ValueError("nextpow2(0) is undefined")
     return np.ceil(np.log2(np.abs(x)))
 
 
@@ -481,18 +482,21 @@ def get_window(window="boxcar", half_win=3):
 
 
 def getCoherence(dcs, ds1, ds2):
-    """Compute cross-coherence between two spectra.
+    """Coherence ``|X| / (A1 A2)`` of two spectra.
 
-    :param dcs: Cross-spectrum magnitudes (1-D array, length *n*).
-    :param ds1: Auto-spectrum of signal 1 (1-D array, length *n*).
-    :param ds2: Auto-spectrum of signal 2 (1-D array, length *n*).
-    :returns: Complex coherence array of length *n*, clipped to ``|coh| <= 1``.
+    :param dcs: smoothed cross-spectrum magnitude ``|X|`` (1-D, length *n*).
+    :param ds1: amplitude spectrum of signal 1: the square root of its
+        smoothed power spectrum (not the power spectrum itself).
+    :param ds2: amplitude spectrum of signal 2, likewise.
+    :returns: complex array of length *n* (0 where an amplitude is 0),
+        clipped to ``|coh| <= 1``.
     """
     n = len(dcs)
     coh = np.zeros(n).astype("complex")
     valids = np.argwhere(np.logical_and(np.abs(ds1) > 0, np.abs(ds2) > 0))
     coh[valids] = dcs[valids] / (ds1[valids] * ds2[valids])
-    coh[coh > (1.0 + 0j)] = 1.0 + 0j
+    big = np.abs(coh) > 1.0
+    coh[big] /= np.abs(coh[big])
     return coh
 
 

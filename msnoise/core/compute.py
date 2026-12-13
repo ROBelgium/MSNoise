@@ -346,7 +346,7 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
             np.divide(fft[i][:Nfft // 2 + 1], psds[i], out=fft[i][:Nfft // 2 + 1],
                       where=psds[i] > 0)
             fft[i][:Nfft // 2 + 1] *= taper
-            tmp = fft[i, porte1:porte2]
+            tmp = fft[i, porte1:porte2 + 1]       # porte2: last flat bin
             # Percentiles, the outlier mask and the clip must all be taken on
             # the MAGNITUDE.  Applied to the complex array (as they were),
             # numpy resolves them lexicographically on the real part, and
@@ -363,7 +363,7 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
             if rms > 0:
                 scale = np.ones_like(amp)
                 np.divide(rms, amp, out=scale, where=amp > rms)
-                fft[i, porte1:porte2] = tmp * scale
+                fft[i, porte1:porte2 + 1] = tmp * scale
             fft[i, 0:low] *= 0
             fft[i, high:] *= 0
         else:  # HANN
