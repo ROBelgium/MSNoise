@@ -468,6 +468,14 @@ def create_project_from_yaml(session, yaml_path):
                     coordinates=s.get("coordinates", "DEG"),
                     used=s.get("used", True),
                 )
+                if s.get("loc") is not None or s.get("chan") is not None:
+                    from .stations import get_station
+                    st = get_station(session, s["net"], s["sta"])
+                    if s.get("loc") is not None:
+                        st.used_location_codes = str(s["loc"])
+                    if s.get("chan") is not None:
+                        st.used_channel_names = str(s["chan"])
+                    session.commit()
 
     # Pass 4b: if YAML declared datasources, assign the first one to all
     # stations whose data_source_id is still NULL (installer default).
@@ -603,6 +611,11 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
                 "altitude":       s.altitude,
                 "coordinates":    s.coordinates or "DEG",
                 "data_source_id": 0,   # index into data_sources list above
+                # location codes and channels in use (several sensors on one
+                # NET.STA differ by location code); omitted when not set
+                **({"loc": s.used_location_codes} if s.used_location_codes else {}),
+                **({"chan": s.used_channel_names} if s.used_channel_names else {}),
+                **({} if s.used else {"used": False}),
             }
             for s in stations
         ]
