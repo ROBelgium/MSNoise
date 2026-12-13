@@ -809,10 +809,17 @@ def propagate_dvv_jobs_from_dtt_done(session, source_category: str, lineages=Non
         logger.debug(f"[--after {source_category}] DVV aggregate jobs created: 0")
         return 0
 
-    # one aggregate job per lineage; an existing one goes back to To do
+    # one aggregate job per lineage; an existing one goes back to To do. A
+    # running one (I) is not started twice: it is marked dirty and set back
+    # to To do when it finishes.
     created, bumped = _upsert(
         session, {(sid, "DVV", "ALL", lid): (name, 0) for sid, name, lid in desired.values()},
-        now, lambda k, flag, t: flag != "T")
+        now, lambda k, flag, t: flag in ("D", "F"))
+    from .core.workflow import mark_dirty
+    for sid in {v[0] for v in desired.values()}:
+        lids = [v[2] for v in desired.values() if v[0] == sid]
+        bumped += mark_dirty(session, [Job.step_id == sid, Job.day == "DVV",
+                                       Job.lineage_id.in_(lids)])
     session.commit()
     logger.debug(
         f"[--after {source_category}] DVV aggregate jobs created: {created}, bumped: {bumped}"
