@@ -78,6 +78,7 @@ from .core import log as _log
 import logging as _logging
 import datetime
 import glob
+import math
 import multiprocessing
 import os
 import random
@@ -498,20 +499,24 @@ def parse_crondays(crondays):
     """
     Parse the 'crondays' option and return it as a datetime.timedelta object.
     """
+    text = "" if crondays is None else str(crondays).strip()
+    if not text:
+        raise FatalError("crondays is empty: give days (e.g. 1.5) or "
+                         "'1w 2d 3h'")
     try:
-        crondays = float(crondays)
+        crondays = float(text)
     except ValueError:
         # The provided value is not a float: it must match '[Xw][Xd][Xh]'
         # (with optional blank characters between groups)
         match = re.search(r'^(?:(\d+)w\s*)?(?:(\d+)d\s*)?(?:(\d+)h\s*)?$',
-                          crondays)
+                          text)
         if not match:
             raise FatalError("Unrecognized format for "
                              "configuration parameter 'crondays'")
         delta_days = 7 * int(match.group(1) or 0) + int(match.group(2) or 0)
         delta_seconds = 3600 * int(match.group(3) or 0)
     else:
-        if crondays < 0:
+        if not math.isfinite(crondays) or crondays < 0:
             raise FatalError("crondays must be positive (days, or e.g. "
                              "'1w 2d 3h')")
         delta_days = crondays
