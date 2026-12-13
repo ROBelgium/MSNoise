@@ -518,3 +518,21 @@ def test_export_yaml_keeps_location_codes(proj, tmp_path):
     doc = yaml.safe_load(out.read_text())
     st = [s for s in doc["stations"] if s["sta"] == "AAA"][0]
     assert st["loc"] == "00,10" and st["chan"] == "HHZ"
+
+
+def test_lineage_id_cache(proj):
+    # propagation asks for the same lineage once per job: one query, cached;
+    # a rollback (which may undo a new lineage) clears the cache
+    from msnoise.core.db import connect
+    from msnoise.core.workflow import _get_or_create_lineage_id
+    from sqlalchemy import event
+    db = connect()
+    lid = _get_or_create_lineage_id(db, "preprocess_1/cc_1/filter_1/stack_1")
+    n = []
+    event.listen(db.get_bind(), "before_cursor_execute", lambda *a: n.append(1))
+    for _ in range(100):
+        assert _get_or_create_lineage_id(db, "preprocess_1/cc_1/filter_1/stack_1") == lid
+    assert not n
+    db.rollback()
+    assert db.info["_lineage_ids"] == {}
+    db.close()
