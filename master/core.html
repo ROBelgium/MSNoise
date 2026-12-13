@@ -184,24 +184,31 @@ many of the other API methods.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.db.create_database_inifile">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.db.</span></span><span class="sig-name descname"><span class="pre">create_database_inifile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tech</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hostname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.db.create_database_inifile" title="Link to this definition"></a></dt>
-<dd><p>Creates the db.ini file based on supplied parameters.</p>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.db.</span></span><span class="sig-name descname"><span class="pre">create_database_inifile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tech</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hostname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.db.create_database_inifile" title="Link to this definition"></a></dt>
+<dd><p>Write <code class="docutils literal notranslate"><span class="pre">db.ini</span></code> (JSON, owner read/write only).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>tech</strong> – The database technology used: 1=sqlite 2=mysql</p></li>
-<li><p><strong>hostname</strong> – The hostname of the server (if tech=2) or the name of the
-sqlite file if tech=1)</p></li>
-<li><p><strong>database</strong> – The database name</p></li>
-<li><p><strong>username</strong> – The user name</p></li>
-<li><p><strong>prefix</strong> – The prefix to use for all tables</p></li>
-<li><p><strong>password</strong> – The password of <cite>user</cite></p></li>
+<li><p><strong>tech</strong> – 1=sqlite, 2=mysql, 3=postgresql</p></li>
+<li><p><strong>hostname</strong> – the server <code class="docutils literal notranslate"><span class="pre">host[:port]</span></code> (tech 2, 3) or the SQLite file</p></li>
+<li><p><strong>database</strong> – database name</p></li>
+<li><p><strong>username</strong> – user name</p></li>
+<li><p><strong>password</strong> – password of <em>username</em></p></li>
+<li><p><strong>prefix</strong> – prefix of all tables</p></li>
+<li><p><strong>path</strong> – file to write; default <code class="docutils literal notranslate"><span class="pre">db.ini</span></code> in the current folder</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
-</dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.core.db.engine_from">
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.db.</span></span><span class="sig-name descname"><span class="pre">engine_from</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tech</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hostname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">server_pool</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.db.engine_from" title="Link to this definition"></a></dt>
+<dd><p>SQLAlchemy Engine from the <code class="docutils literal notranslate"><span class="pre">db.ini</span></code> fields.</p>
+<p><em>hostname</em> is the SQLite file for <code class="docutils literal notranslate"><span class="pre">tech=1</span></code> (relative to <em>base_dir</em> if
+given), <code class="docutils literal notranslate"><span class="pre">host[:port]</span></code> otherwise; the URL is built with
+<a class="reference external" href="https://docs.sqlalchemy.org/en/20/core/engines.html#sqlalchemy.engine.URL.create" title="(in SQLAlchemy v2.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sqlalchemy.engine.URL.create()</span></code></a>, so special characters in the
+password are safe.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -234,14 +241,16 @@ Helpers pass no level and never change it.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.db.read_db_inifile">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.db.</span></span><span class="sig-name descname"><span class="pre">read_db_inifile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inifile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.db.read_db_inifile" title="Link to this definition"></a></dt>
-<dd><p>Reads the parameters from the db.ini file.</p>
+<dd><p>Read <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>.</p>
+<p>JSON since MSNoise 2.0. A legacy (1.x) pickled file is still read, with a
+restricted unpickler that loads plain values only; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span></code>
+writes the JSON form.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>inifile</strong> – The path to the db.ini file to use. Defaults to os.cwd() +
-db.ini</p>
+<dd class="field-odd"><p><strong>inifile</strong> – path of <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>; default <code class="docutils literal notranslate"><span class="pre">db.ini</span></code> in the current folder</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>tech, hostname, database, username, password</p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">IniFile(tech,</span> <span class="pre">hostname,</span> <span class="pre">database,</span> <span class="pre">username,</span> <span class="pre">password,</span> <span class="pre">prefix)</span></code></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2056,17 +2065,19 @@ new segment; shorter spans are bridged.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.getCoherence">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">getCoherence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dcs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ds1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ds2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.getCoherence" title="Link to this definition"></a></dt>
-<dd><p>Compute cross-coherence between two spectra.</p>
+<dd><p>Coherence <code class="docutils literal notranslate"><span class="pre">|X|</span> <span class="pre">/</span> <span class="pre">(A1</span> <span class="pre">A2)</span></code> of two spectra.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dcs</strong> – Cross-spectrum magnitudes (1-D array, length <em>n</em>).</p></li>
-<li><p><strong>ds1</strong> – Auto-spectrum of signal 1 (1-D array, length <em>n</em>).</p></li>
-<li><p><strong>ds2</strong> – Auto-spectrum of signal 2 (1-D array, length <em>n</em>).</p></li>
+<li><p><strong>dcs</strong> – smoothed cross-spectrum magnitude <code class="docutils literal notranslate"><span class="pre">|X|</span></code> (1-D, length <em>n</em>).</p></li>
+<li><p><strong>ds1</strong> – amplitude spectrum of signal 1: the square root of its
+smoothed power spectrum (not the power spectrum itself).</p></li>
+<li><p><strong>ds2</strong> – amplitude spectrum of signal 2, likewise.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Complex coherence array of length <em>n</em>, clipped to <code class="docutils literal notranslate"><span class="pre">|coh|</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code>.</p>
+<dd class="field-even"><p>complex array of length <em>n</em> (0 where an amplitude is 0),
+clipped to <code class="docutils literal notranslate"><span class="pre">|coh|</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -2143,13 +2154,16 @@ Supported names: <code class="docutils literal notranslate"><span class="pre">&q
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.nextpow2">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">nextpow2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.nextpow2" title="Link to this definition"></a></dt>
-<dd><p>Returns the next power of 2 of <cite>x</cite>.</p>
+<dd><p>Exponent of the next power of 2 of <cite>x</cite> (MATLAB <code class="docutils literal notranslate"><span class="pre">nextpow2</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>x</strong> – any value</p>
+<dd class="field-odd"><p><strong>x</strong> – any non-zero value</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>the next power of 2 of <cite>x</cite></p>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">p</span></code> with <code class="docutils literal notranslate"><span class="pre">2**p</span> <span class="pre">&gt;=</span> <span class="pre">abs(x)</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">nextpow2(100)</span> <span class="pre">==</span> <span class="pre">7.0</span></code></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – for <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">==</span> <span class="pre">0</span></code></p>
 </dd>
 </dl>
 </dd></dl>
@@ -4259,7 +4273,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 10:51.
+      <span class="lastupdated">Last updated on 2026-12-13 12:02.
       </span></p>
   </div>
 
