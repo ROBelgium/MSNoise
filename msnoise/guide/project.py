@@ -43,9 +43,18 @@ call, and the named methods run the common CLI commands in it —
     print(p.info())                     # job counts per step
     results = p.list("mwcs_dtt_dvv")     # MSNoiseResult objects, as above
 
+From a project YAML (config sets, links, data sources, stations — e.g. a
+reproducible paper's ``project.yaml``), the archive is optional::
+
+    p = msnoise.MSNoiseProject.create("/tmp/paper", from_yaml="project.yaml")
+    p = msnoise.MSNoiseProject.create("/tmp/paper", "/data/SDS",
+                                    from_yaml="project.yaml")  # local copy
+
 ``create`` also scans the archive and creates the initial jobs
 (``init=True``, with ``force=True`` skipping the disk-size check of
-``new-jobs --init`` — right for small/demo projects).  On a large
+``new-jobs --init`` — right for small/demo projects); with an FDSN/EIDA
+data source it creates the preprocessing jobs of the period instead
+(``utils create-jobs preprocess``).  On a large
 archive, pass ``init=False`` and finish step by step, keeping the disk
 check: ``p.scan_archive(init=True)`` then ``p.new_jobs(init=True)``.
 

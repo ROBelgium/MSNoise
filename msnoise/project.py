@@ -27,8 +27,10 @@ def _check_overwrite(folder, data):
     if not (folder / "db.ini").exists():
         raise ValueError(f"overwrite=True: {folder} is not an MSNoise project "
                          f"(no db.ini); not deleted.")
-    for inner, what in ((Path(data).resolve(), "the data archive"),
-                        (Path.cwd().resolve(), "the current folder")):
+    inner_paths = [(Path.cwd().resolve(), "the current folder")]
+    if data is not None:
+        inner_paths.append((Path(data).resolve(), "the data archive"))
+    for inner, what in inner_paths:
         if inner == folder or folder in inner.parents:
             raise ValueError(f"overwrite=True: {folder} contains {what} "
                              f"({inner}); not deleted.")
@@ -88,28 +90,37 @@ class MSNoiseProject:
     # ------------------------------------------------------------------
 
     @classmethod
-    def create(cls, folder, data, structure="SDS", stations=None, config=None,
-               stationxml=None, startdate=None, enddate=None, overwrite=False,
-               init=True, force=True) -> "MSNoiseProject":
+    def create(cls, folder, data=None, structure="SDS", stations=None,
+               config=None, stationxml=None, startdate=None, enddate=None,
+               from_yaml=None, overwrite=False, init=True,
+               force=True) -> "MSNoiseProject":
         """Create a SQLite project in *folder* reading the archive *data*.
 
-        Runs the command line as a user would (``db init``, ``datasource
-        set``, stations, config) and, with *init*, ``scan-archive --init``
-        and ``new-jobs --init`` (``--force`` with *force*: no disk-size
-        check). Large archives: ``init=False``, then :meth:`scan_archive`
-        and :meth:`new_jobs` (guide: :ref:`msnoise_project`).
+        Runs the command line as a user would: ``db init`` (``--from-yaml``
+        with *from_yaml*: config sets, links, data sources, stations), the
+        archive *data* as data source 1, stations, config; then with *init*
+        ``scan-archive --init`` and ``new-jobs --init`` (``--force`` with
+        *force*: no disk-size check) for a local archive, ``utils
+        create-jobs preprocess`` over the period for FDSN/EIDA sources.
+        Large archives: ``init=False``, then :meth:`scan_archive` and
+        :meth:`new_jobs` (guide: :ref:`msnoise_project`).
 
+        :param data: archive folder; optional with *from_yaml*.
         :param stations: ``{"NET.STA": (x, y[, "UTM"])}``, or *stationxml*
             files (stations, coordinates, responses).
-        :param config: ``{"category.name": value}``, set before scanning.
+        :param config: ``{"category.name": value}``, set after the YAML.
         :param overwrite: delete the whole existing *folder* first; only an
             MSNoise project (``db.ini``) holding neither *data* nor the
             current folder. Otherwise an existing folder raises
             :exc:`FileExistsError` (open it with :meth:`from_current`).
         :returns: the live project (as :meth:`from_current`).
         """
+        if data is None and from_yaml is None:
+            raise ValueError("create(): give the archive *data*, or a project "
+                             "YAML (from_yaml) with its data sources")
         folder = Path(folder).resolve()
-        data = os.path.abspath(data)
+        data = os.path.abspath(data) if data is not None else None
+        from_yaml = os.path.abspath(from_yaml) if from_yaml else None
         if folder.exists() and any(folder.iterdir()):
             if not overwrite:
                 raise FileExistsError(
@@ -120,9 +131,12 @@ class MSNoiseProject:
             _check_overwrite(folder, data)
             shutil.rmtree(folder)
         folder.mkdir(parents=True, exist_ok=True)
-        run_cli(folder, "db", "init", "--tech", "1", "-y")
-        run_cli(folder, "datasource", "set", "local", "--uri", data,
-                "--structure", structure)
+        run_cli(folder, "db", "init", "--tech", "1", "-y",
+                *(["--from-yaml", from_yaml] if from_yaml else []))
+        if data is not None:
+            # data source 1: "local" of db init, or the first of the YAML
+            run_cli(folder, "datasource", "set", "1", "--uri", data,
+                    "--structure", structure)
         if stationxml:
             # absolute: the commands run in *folder*
             run_cli(folder, "utils", "import-stationxml",
@@ -140,14 +154,39 @@ class MSNoiseProject:
             run_cli(folder, "config", "set", "global.enddate", enddate)
         for k, v in (config or {}).items():
             run_cli(folder, "config", "set", k, v)
+        p = cls.from_current(folder)
         if init:
-            run_cli(folder, "scan-archive", "--init")
-            run_cli(folder, "db", "update-loc-chan")  # location codes / channels found
-            args = ["new-jobs", "--init"] + (["--force"] if force else [])
-            out = run_cli(folder, *args)
-            if "[ERROR]" in out:
-                raise RuntimeError(f"msnoise new-jobs:\n{out}")
-        return cls.from_current(folder)
+            local, remote = p._source_kinds()
+            if local:
+                run_cli(folder, "scan-archive", "--init")
+                run_cli(folder, "db", "update-loc-chan")  # location codes / channels found
+                out = run_cli(folder, "new-jobs", "--init",
+                              *(["--force"] if force else []))
+                if "[ERROR]" in out:
+                    raise RuntimeError(f"msnoise new-jobs:\n{out}")
+            if remote:
+                start, end = p._period()
+                run_cli(folder, "utils", "create-jobs", "preprocess",
+                        "--date-range", start, end)
+        return p
+
+    def _source_kinds(self):
+        """``(local, remote)``: the project has local / FDSN-EIDA data sources."""
+        from .core.fdsn import is_remote_source
+        from .msnoise_table_def import DataSource
+        uris = [d.uri or "" for d in self.db.query(DataSource)]
+        remote = [is_remote_source(u) for u in uris]
+        return (not all(remote)) if uris else True, any(remote)
+
+    def _period(self):
+        """``(startdate, enddate)`` of the project; ValueError when unset."""
+        from .core.config import get_config
+        start = str(get_config(self.db, "startdate"))[:10]
+        end = str(get_config(self.db, "enddate"))[:10]
+        if start.startswith("1970") or end.startswith("2100"):
+            raise ValueError("FDSN/EIDA data source: set startdate and enddate "
+                             "(arguments or YAML) to create the jobs")
+        return start, end
 
     def run(self, command, *args, check=True, quiet=True) -> str:
         """Run ``msnoise <command>`` in this project; returns the output (str).
