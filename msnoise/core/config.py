@@ -184,7 +184,10 @@ def update_config(session, name, value, plugin=None, category='global', set_numb
     config = query.first()
     if config is None:
         return
-    if "NULL" in str(value):
+    if table is Config:
+        # same checks as the CLI / web (raises ValueError); NULL clears
+        config.value = _validate_config_row(config, value)
+    elif value is None or str(value).strip().upper() == "NULL":
         config.value = None
     else:
         config.value = value
@@ -468,6 +471,15 @@ def create_project_from_yaml(session, yaml_path):
                     coordinates=s.get("coordinates", "DEG"),
                     used=s.get("used", True),
                 )
+                _ds = s.get("data_source_id")
+                if _ds is not None and created_ds_ids:
+                    if not 0 <= int(_ds) < len(created_ds_ids):
+                        raise ValueError(f"station {s['net']}.{s['sta']}: data_source_id "
+                                         f"{_ds} is not an index of data_sources")
+                    from .stations import get_station
+                    get_station(session, s["net"], s["sta"]).data_source_id = \
+                        created_ds_ids[int(_ds)]
+                    session.commit()
                 if s.get("loc") is not None or s.get("chan") is not None:
                     from .stations import get_station
                     st = get_station(session, s["net"], s["sta"])
@@ -486,9 +498,9 @@ def create_project_from_yaml(session, yaml_path):
         for sta in stations:
             sta.data_source_id = target_ds_id
         session.commit()
-        if len(created_ds_ids) > 1:
+        if len(created_ds_ids) > 1 and stations:
             w = (f"Multiple data_sources declared; assigned datasource id={target_ds_id} "
-                 f"to all stations. Update manually for per-station assignment.")
+                 f"to {len(stations)} station(s) without data_source_id.")
             warnings.append(w)
             logger.warning(w)
 
@@ -600,6 +612,7 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
         ]
 
     # stations
+    _ds_index = {ds.ref: i for i, ds in enumerate(data_sources or [])}
     stations = session.query(Station).order_by(Station.net, Station.sta).all()
     if stations:
         doc["stations"] = [
@@ -610,7 +623,7 @@ def export_project_to_yaml(session, yaml_path, only_non_defaults=True):
                 "Y":              s.Y,
                 "altitude":       s.altitude,
                 "coordinates":    s.coordinates or "DEG",
-                "data_source_id": 0,   # index into data_sources list above
+                "data_source_id": _ds_index.get(s.data_source_id, 0),   # index into data_sources above
                 # location codes and channels in use (several sensors on one
                 # NET.STA differ by location code); omitted when not set
                 **({"loc": s.used_location_codes} if s.used_location_codes else {}),
