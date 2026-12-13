@@ -90,7 +90,7 @@ p.run("config", "copy-set", "psd", 1, "psd", 2)
 p.config_set("psd.2.psd_response", "counts")
 p.run("utils create-jobs psd --date-range 2014-06-20 2014-06-22",
                 "--set-number", 2)
-p.run("qc compute-psd")
+p.run("stats compute-psd")
 print(p.info())
 os.chdir(p.project_dir)
 

@@ -1367,7 +1367,7 @@ def test_400_run_manually(setup_environment):
     for args in ("cc stack", "cc refstack", "cc dtt compute-stretching",
                  "cc dtt dvv compute-stretching-dvv", "cc dtt compute-wct",
                  "cc dtt compute-wct-dtt", "cc dtt dvv compute-wavelet-dtt-dvv",
-                 "qc compute-psd", "qc compute-psd-rms"):
+                 "stats compute-psd", "stats compute-psd-rms"):
         run(args)
 
 

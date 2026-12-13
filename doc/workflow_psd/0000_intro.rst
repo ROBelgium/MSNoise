@@ -1,6 +1,6 @@
 .. include:: ../configs.hrst
 
-.. _workflow_qc:
+.. _workflow_stats:
 
 **********************************
 Workflow: power spectral densities

@@ -13,13 +13,13 @@ or instrument problem.
 
 .. code-block:: sh
 
-    msnoise qc plot-psd YA.UV01.00.HHZ -o uv01.png
-    msnoise qc plot-psd YA.UV01.00.HHZ --period-lim 0.1:20
+    msnoise stats plot-psd YA.UV01.00.HHZ -o uv01.png
+    msnoise stats plot-psd YA.UV01.00.HHZ --period-lim 0.1:20
 
 Options
 ~~~~~~~
 
-.. include:: /clickhelp/msnoise-qc-plot-psd.rst
+.. include:: /clickhelp/msnoise-stats-plot-psd.rst
 
 .. footbibliography::
 """
@@ -62,7 +62,7 @@ def main(seed_id, psd_id=1, period_lim=None, cmap="viridis",
     da = load_psd(seed_id, psd_id)
     if da is None or da.sizes.get("times", 0) == 0:
         logger.error(f"No PSD data for {seed_id} in psd_{psd_id}: run "
-                     f"'msnoise qc compute-psd' first (or check the SEED id "
+                     f"'msnoise stats compute-psd' first (or check the SEED id "
                      f"NET.STA.LOC.CHAN).")
         return None
 

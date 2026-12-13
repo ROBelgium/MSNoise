@@ -192,13 +192,13 @@ _BUILTIN_WORKFLOW_CHAINS = {
         "next_steps": ["psd_rms"],
         "is_entry_point": False, "is_terminal": False,
         "abbrev": "psd", "display_name": "PSD", "level": 1,
-        "cli": ["qc", "compute-psd"],
+        "cli": ["stats", "compute-psd"],
     },
     "psd_rms": {
         "next_steps": [],
         "is_entry_point": False, "is_terminal": True,
         "abbrev": "rms", "display_name": "PSD RMS", "level": 2,
-        "cli": ["qc", "compute-psd-rms"],
+        "cli": ["stats", "compute-psd-rms"],
     },
 }
 
@@ -268,7 +268,7 @@ def run_workflow_plan(
 
     :param from_category, until_category: first and last category (inclusive).
     :param hpc: override ``global.hpc``.
-    :param chunk_size: ``--chunk-size`` of ``cc compute-cc`` and ``qc compute-psd``.
+    :param chunk_size: ``--chunk-size`` of ``cc compute-cc`` and ``stats compute-psd``.
     """
     from sqlalchemy import func as _func
 
@@ -2129,7 +2129,7 @@ def _claim_batch(
 def is_next_job_for_step(session, step_category="preprocess", flag='T'):
     """True if jobs of *step_category* have the flag *flag*.
 
-    :param step_category: Workflow step category (e.g., "preprocess", "qc")
+    :param step_category: Workflow step category (e.g., "preprocess", "psd")
     :param flag: Status of the Job: "T"odo, "I"n Progress, "D"one.
 
     :returns: True if at least one Job matches the criteria, False otherwise.

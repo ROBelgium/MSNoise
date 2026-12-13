@@ -29,7 +29,7 @@ check names the command or Python call that shows it.
   against time. Stable waveforms in the lag window are what dv/v measures; a
   window dominated by a few bright days (earthquakes, a noisy period) is not
   measuring the medium.
-- ``msnoise qc plot-psd``: a change in the noise level or its spectrum
+- ``msnoise stats plot-psd``: a change in the noise level or its spectrum
   (seasonal sources, a pump, a new road) can move dv/v without any change in
   the medium.
 

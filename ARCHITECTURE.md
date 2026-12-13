@@ -551,7 +551,7 @@ msnoise cc preprocess                    # preprocessing
 msnoise cc compute-cc                    # cross-correlation
 msnoise cc compute-cc --chunk-size 50   # claim 50 pairs/day (large networks, ≥50 stations)
 msnoise -t 8 cc compute-cc --chunk-size 50  # 8 parallel workers × 50 pairs each
-msnoise qc compute-psd --chunk-size 20  # claim 20 stations/day for PSD
+msnoise stats compute-psd --chunk-size 20  # claim 20 stations/day for PSD
 msnoise cc stack                         # moving stack
 msnoise cc refstack                # reference stack
 msnoise cc dtt compute-mwcs             # MWCS
@@ -562,9 +562,9 @@ msnoise cc dtt dvv compute-stretching-dvv # Stretching DVV aggregate
 msnoise cc dtt compute-wct              # Wavelet coherence
 msnoise cc dtt compute-wct-dtt          # Wavelet DTT
 msnoise cc dtt dvv compute-wavelet-dtt-dvv # WCT DVV aggregate
-msnoise qc compute-psd                  # PSD
-msnoise qc compute-psd-rms              # PSD RMS
-msnoise -t 4 qc compute-psd             # parallel (4 workers)
+msnoise stats compute-psd                  # PSD
+msnoise stats compute-psd-rms              # PSD RMS
+msnoise -t 4 stats compute-psd             # parallel (4 workers)
 ```
 
 **Configuration** (dot-notation, see §9):
@@ -697,7 +697,7 @@ repository variable); weekly link check.
 
 21. **Workflow topology is fixed**: plugins add `msnoise plugin` commands (`msnoise.plugins.commands`) and config tables (`msnoise.plugins.table_def`) only; no workflow categories.
 
-19. **`chunk_size` is a CLI-only parameter** (not a config CSV key): pass `--chunk-size N` to `msnoise cc compute` or `msnoise qc compute-psd`. It controls how many pairs (CC) or stations (PSD) a single worker claims per day. Default 0 = claim all (original behaviour). Only effective for `group_by="day_lineage"` steps. Do NOT add it to downstream steps (stack, MWCS, stretching) — those use `pair_lineage` and write to per-pair accumulated files where concurrent writes would corrupt data.
+19. **`chunk_size` is a CLI-only parameter** (not a config CSV key): pass `--chunk-size N` to `msnoise cc compute` or `msnoise stats compute-psd`. It controls how many pairs (CC) or stations (PSD) a single worker claims per day. Default 0 = claim all (original behaviour). Only effective for `group_by="day_lineage"` steps. Do NOT add it to downstream steps (stack, MWCS, stretching) — those use `pair_lineage` and write to per-pair accumulated files where concurrent writes would corrupt data.
 
 22. **Propagator shared helpers in `core/workflow.py`**: all `propagate_*` functions in `s02_new_jobs.py` use three shared utilities — do not inline these patterns again:
     - `query_active_steps(session, categories)` — returns active `WorkflowStep` rows for one or more category strings.

@@ -21,8 +21,8 @@ A quick look at the noise content of the data:
 
     msnoise scan-archive --init
     msnoise new-jobs --init
-    msnoise qc compute-psd
-    msnoise qc compute-psd-rms
+    msnoise stats compute-psd
+    msnoise stats compute-psd-rms
 
 The PSD results are read with
 :meth:`MSNoiseResult.get_psd <msnoise.results.MSNoiseResult.get_psd>`.
@@ -270,7 +270,7 @@ contains:
 The last line matters: compute nodes usually have no display, and Matplotlib
 fails if it expects one.
 
-Submit the job with ``qsub qc.job``. The scheduler usually writes stdout and
+Submit the job with ``qsub cc.job``. The scheduler usually writes stdout and
 stderr to files in the current folder: read them if jobs seem to fail.
 Running ``msnoise info -j`` from the login or interactive node then shows the
 Todo, In progress and Done jobs.
