@@ -66,8 +66,12 @@ def main(filterid, components, ampli=1, show=True, outfile=None,
     for pair in pairs:
         station1, station2 = pair
         # TODO get distance for LOCids!!
-        dist = get_interstation_distance(station1, station2,
-                                         station1.coordinates)
+        try:
+            dist = get_interstation_distance(station1, station2,
+                                             station1.coordinates)
+        except ValueError as e:     # degrees against metres
+            logger.warning("%s: pair skipped" % e)
+            continue
         if dist == 0 and station1 != station2:
             logger.warning("Distance is 0.0 km for %s.%s:%s.%s" % (station1.net, station1.sta, station2.net, station2.sta))
         for loc1 in station1.locs():

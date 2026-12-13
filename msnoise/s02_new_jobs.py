@@ -997,6 +997,26 @@ def propagate_first_runnable_from_category(session, source_category, skip_catego
     return total_created
 
 
+def _upsert_day_jobs(db, jobs, force=True):
+    """Insert or set back to To do the *jobs* (with *force*, Done ones too:
+    new or modified data). A job inserted meanwhile by another ``new-jobs``
+    (unique key) is updated instead: the batch is redone once."""
+    from sqlalchemy.exc import IntegrityError
+    for attempt in (1, 2):
+        try:
+            for job in jobs:
+                update_job(db, job['day'], job['pair'], job['jobtype'],
+                           job['flag'], step_id=job.get('step_id'),
+                           priority=job.get('priority', 0),
+                           lineage=job.get('lineage'), commit=False, force=force)
+            db.commit()
+            return
+        except IntegrityError:
+            db.rollback()
+            if attempt == 2:
+                raise
+
+
 def create_cc_jobs_from_preprocess(session, days=None):
     """
     Create CC jobs based on completed preprocess jobs.
@@ -1457,14 +1477,7 @@ def main(init=False, nocc=False, after=False):
         if init:
             massive_insert_job(db, all_jobs)
         else:
-            for job in all_jobs:
-                # new or modified data: Done days are processed again
-                update_job(db, job['day'], job['pair'],
-                                    job['jobtype'], job['flag'],
-                                    step_id=job.get('step_id'),
-                                    priority=job.get('priority', 0),
-                                    lineage=job.get('lineage'),
-                                    commit=False, force=True)
+            _upsert_day_jobs(db, all_jobs)
     db.commit()
 
     # flow: Flag the files A(rchived)
@@ -1489,13 +1502,7 @@ def main(init=False, nocc=False, after=False):
                 if init:
                     massive_insert_job(db, cc_jobs)
                 else:
-                    for job in cc_jobs:
-                        update_job(db, job['day'], job['pair'],
-                                            job['jobtype'], job['flag'],
-                                            step_id=job.get('step_id'),
-                                            priority=job.get('priority', 0),
-                                            lineage=job.get('lineage'),
-                                            commit=False)
+                    _upsert_day_jobs(db, cc_jobs, force=False)
                 db.commit()
                 logger.info(f"Created {cc_count} CC jobs")
 

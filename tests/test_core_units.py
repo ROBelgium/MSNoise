@@ -1014,9 +1014,11 @@ class TestWinsorizingRamn:
     def test_single_sample_window_equals_one_bit(self):
         from msnoise.core.signal import winsorizing
         d = self._trace(event_gain=1.0)
-        r = winsorizing(d.copy(), -2, self._params(ramn_window=0.0))
+        r = winsorizing(d.copy(), -2, self._params(), ramn_s=0.0)
         b = winsorizing(d.copy(), -1.0, self._params())
         assert np.allclose(r, b)
+        with pytest.raises(ValueError, match="auto"):   # 0 = auto, not one-bit
+            winsorizing(d.copy(), -2, self._params(ramn_window=0.0))
 
     def test_zero_trace_is_safe(self):
         from msnoise.core.signal import winsorizing

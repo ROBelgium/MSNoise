@@ -140,8 +140,9 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
          \delta t = \arg\max_{d}\; \mathrm{Re} \sum_k w_k^2\,
              e^{\,i(\phi_k - \nu_k d)},
 
-     found on a grid of step :math:`0.1/f_\text{max}` within
-     :math:`\pm\min(T/2,\, 1/(2 f_\text{min}))`, then refined by two
+     found on a grid of step :math:`0.1/f_\text{max}` (or finer) within
+     :math:`\pm T/2` (half the window: the coherent sum is unambiguous over
+     the padded window), then refined by two
      Gauss-Newton steps on the wrapped residuals. No unwrapping: a noisy
      bin does not shift the others by :math:`2\pi`;
    - ``unwrap``: the phase is unwrapped in the band and fitted by a line

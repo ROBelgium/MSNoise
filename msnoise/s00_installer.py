@@ -69,6 +69,7 @@ Check
 """
 
 import logging
+import os
 from getpass import getpass
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
@@ -98,6 +99,8 @@ def main(tech=None, hostname=None, username=None, password=None,
     Information input by the user must also be allowed to be passed as function
     argument for the automatic tests.
     """
+    # MSNOISE_DB_PASSWORD: used to connect, not written to db.ini
+    env_pw = os.environ.get("MSNOISE_DB_PASSWORD")
     if tech is None:
         database = None
         print("Welcome to MSNoise")
@@ -136,6 +139,8 @@ def main(tech=None, hostname=None, username=None, password=None,
                 database = ask('Database name [{}]: ', DEFAULT_INPUTS['mysql_db'])
             if username is None:
                 username = ask('Username [{}]: ', DEFAULT_INPUTS['mysql_user'])
+            if password is None and env_pw:
+                password = env_pw       # MSNOISE_DB_PASSWORD: not prompted
             if password is None:
                 password = ''
                 while not password:
@@ -153,6 +158,8 @@ def main(tech=None, hostname=None, username=None, password=None,
                 database = ask('Database name [{}]: ', DEFAULT_INPUTS['mysql_db'])
             if username is None:
                 username = ask('Username [{}]: ', DEFAULT_INPUTS['mysql_user'])
+            if password is None and env_pw:
+                password = env_pw       # MSNOISE_DB_PASSWORD: not prompted
             if password is None:
                 password = ''
                 while not password:
@@ -165,6 +172,8 @@ def main(tech=None, hostname=None, username=None, password=None,
     else:
         tech = int(tech)
         prefix = prefix or ""
+        if not password and env_pw:
+            password = env_pw
 
     if tech == 1:
         if not filename:
@@ -186,7 +195,8 @@ def main(tech=None, hostname=None, username=None, password=None,
             logging.info("Database does not exist. Creating it right away!")
             create_database(engine.url)
 
-    create_database_inifile(tech, hostname, database, username, password,
+    create_database_inifile(tech, hostname, database, username,
+                            "" if (env_pw and password == env_pw) else password,
                             prefix)
 
     from .msnoise_table_def import Base, DataSource, set_table_prefix

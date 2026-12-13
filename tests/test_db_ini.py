@@ -40,3 +40,14 @@ def test_legacy_pickle_refuses_code(tmp_path):
     p.write_bytes(pickle.dumps([_Evil(), "a", "b", "c", "d", "e"], protocol=2))
     with pytest.raises(ValueError, match="refused"):
         read_db_inifile(str(p))
+
+
+def test_password_from_environment(tmp_path, monkeypatch):
+    p = tmp_path / "db.ini"
+    create_database_inifile(3, "h:5099", "db", "u", "", "", path=str(p))
+    monkeypatch.delenv("MSNOISE_DB_PASSWORD", raising=False)
+    assert read_db_inifile(str(p)).password is None
+    monkeypatch.setenv("MSNOISE_DB_PASSWORD", "s3cret")
+    assert read_db_inifile(str(p)).password == "s3cret"
+    create_database_inifile(3, "h:5099", "db", "u", "file", "", path=str(p))
+    assert read_db_inifile(str(p)).password == "file"     # the file wins

@@ -161,7 +161,8 @@ def read_db_inifile(inifile=None):
 
     JSON since MSNoise 2.0. A legacy (1.x) pickled file is still read, with a
     restricted unpickler that loads plain values only; ``msnoise db init``
-    writes the JSON form.
+    writes the JSON form. An empty password is taken from the environment
+    variable ``MSNOISE_DB_PASSWORD`` (not stored in the file).
 
     :param inifile: path of ``db.ini``; default ``db.ini`` in the current folder
     :returns: ``IniFile(tech, hostname, database, username, password, prefix)``
@@ -180,7 +181,8 @@ def read_db_inifile(inifile=None):
     if raw.lstrip()[:1] == b"{":
         d = json.loads(raw.decode("utf-8"))
         return IniFile(int(d["tech"]), d.get("hostname"), d.get("database"),
-                       d.get("username"), d.get("password"), d.get("prefix") or "")
+                       d.get("username"), d.get("password") or _env_password(),
+                       d.get("prefix") or "")
     try:
         vals = _PlainUnpickler(io.BytesIO(raw)).load()
     except Exception as e:  # noqa: BLE001 (re-raised)
@@ -188,4 +190,10 @@ def read_db_inifile(inifile=None):
     if not isinstance(vals, (list, tuple)) or len(vals) not in (5, 6):
         raise ValueError(f"{inifile}: not a valid db.ini")
     vals = list(vals) + [""] * (6 - len(vals))      # 1.x without prefix
+    vals[4] = vals[4] or _env_password()
     return IniFile(*vals)
+
+
+def _env_password():
+    """``MSNOISE_DB_PASSWORD`` or None."""
+    return os.environ.get("MSNOISE_DB_PASSWORD") or None

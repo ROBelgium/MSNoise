@@ -215,7 +215,7 @@ def info_db_ini():
         click.echo(' - hostname: {}'.format(dbini.hostname))
         click.echo(' - database: {}'.format(dbini.database))
         click.echo(' - username: {}'.format(dbini.username))
-        click.echo(' - password: {}'.format('*' * len(dbini.password)))
+        click.echo(' - password: {}'.format('*' * len(dbini.password or '')))
         click.echo(' - table prefix: {}'.format(dbini.prefix if dbini.prefix else '(none)'))
 
 
@@ -929,6 +929,36 @@ def db_da_stations_update_loc_chan(ctx):
         sta.used_channel_names = ",".join(chans)
         session.commit()
 
+def split_sql(sql):
+    """SQL statements of *sql*, split on ``;`` outside quotes and comments."""
+    out, cur, i, q = [], [], 0, None
+    while i < len(sql):
+        c = sql[i]
+        if q:
+            cur.append(c)
+            if c == q:
+                if i + 1 < len(sql) and sql[i + 1] == q:   # doubled quote
+                    cur.append(sql[i + 1])
+                    i += 1
+                else:
+                    q = None
+        elif c in "'\"`":
+            q = c
+            cur.append(c)
+        elif sql.startswith("--", i):
+            j = sql.find("\n", i)
+            i = len(sql) if j < 0 else j
+            continue
+        elif c == ";":
+            out.append("".join(cur))
+            cur = []
+        else:
+            cur.append(c)
+        i += 1
+    out.append("".join(cur))
+    return [s.strip() for s in out if s.strip()]
+
+
 @db.command(name="execute")
 @click.argument('sql_command')
 @click.option('-o', '--outfile', help='Output filename (?="request.csv")',
@@ -942,12 +972,12 @@ def db_execute(ctx, sql_command, outfile=None, show=True):
     Use this command at your own risk!
     """
     db = project_db()
-    for cmd in sql_command.split(";"):
-        if not len(cmd):
-            continue
+    conn = db.connection()
+    for cmd in split_sql(sql_command):
         logger.info("Executing '%s'" % cmd)
-        r = db.execute(text(cmd))
-        if cmd.count("select") or cmd.count("SELECT"):
+        # sent as is: ':' in a value ('10:00:00') is not a bind parameter
+        r = conn.exec_driver_sql(cmd)
+        if r.returns_rows:
             result = r.fetchall()
             if not len(result):
                 logger.info("The query returned no results, sorry.")

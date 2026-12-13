@@ -268,6 +268,15 @@ def _xr_insert_or_update(dataset, new):
     for v in out.data_vars:
         if "times" in out[v].dims and v in dataset.data_vars:
             out[v] = out[v].where(~old, dataset[v].reindex(times=out["times"]))
+    # stored variables the new batch does not write (e.g. TEFF after a
+    # reference change) are kept, NaN at the recomputed times, not dropped
+    for v in dataset.data_vars:
+        if v in out.data_vars or "times" not in dataset[v].dims:
+            continue
+        if any(d not in out.dims or out.sizes[d] != dataset.sizes[d]
+               for d in dataset[v].dims if d != "times"):
+            continue
+        out[v] = dataset[v].reindex(times=out["times"]).where(old)
     return out
 
 
