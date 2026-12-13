@@ -3297,6 +3297,40 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         finally:
             db_.close()
 
+    def _done_since(category, since):
+        """Number of jobs of *category* marked Done after *since*."""
+        from ..msnoise_table_def import Job, WorkflowStep
+        from sqlalchemy import func
+        db_ = connect()
+        try:
+            return (db_.query(func.count(Job.ref))
+                    .join(WorkflowStep, Job.step_id == WorkflowStep.step_id)
+                    .filter(WorkflowStep.category == category, Job.flag == "D",
+                            Job.lastmod >= since).scalar() or 0)
+        finally:
+            db_.close()
+
+    def _next_jobs_missing(category):
+        """True when *category* has Done jobs but its next steps (through
+        filter steps, which have no jobs) have none: e.g. preprocess jobs
+        marked Done outside run-workflow."""
+        from ..msnoise_table_def import Job, WorkflowStep, WorkflowLink
+        db_ = connect()
+        try:
+            steps = {s.step_id: s.category for s in db_.query(WorkflowStep)}
+            links = db_.query(WorkflowLink.from_step_id, WorkflowLink.to_step_id).all()
+            frontier = {i for i, c in steps.items() if c == category}
+            nxt = set()
+            while frontier:
+                kids = {t for f, t in links if f in frontier}
+                nxt |= {k for k in kids if steps.get(k) != "filter"}
+                frontier = {k for k in kids if steps.get(k) == "filter"}
+            if not nxt or not _flag_count(category, "D"):
+                return False
+            return not db_.query(Job.ref).filter(Job.step_id.in_(nxt)).first()
+        finally:
+            db_.close()
+
     def _failed_jobs(category):
         """Number of Failed jobs of the steps of *category*."""
         return _flag_count(category, "F")
@@ -3384,6 +3418,9 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
               if m.get("is_entry_point")} | {"psd"}
     results = []   # (category, status, elapsed, detail)
     t_total_start = time.time()
+    # jobs marked Done from now on need their next jobs (HPC propagation)
+    _run_start = (_dt.datetime.now(_dt.timezone.utc)
+                  - _dt.timedelta(seconds=1))
     failed_cats = []
 
     from ..core import progress as _progress
@@ -3494,9 +3531,12 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                     _say("      Stopping (--on-failure=stop).", err=True)
                     break
 
-        # HPC propagation step
-        if step.hpc_after and (not todo or result.returncode == 0
-                               or on_failure == "continue"):
+        # HPC propagation step: only when this run marked jobs Done (going
+        # through all the Done jobs of a big project takes seconds per step)
+        if (step.hpc_after and (not todo or result.returncode == 0
+                                or on_failure == "continue")
+                and (_done_since(step.category, _run_start)
+                     or _next_jobs_missing(step.category))):
             hpc_argv = _hpc_argv(step.category)
             _say(f"      → {_fmt_cmd(hpc_argv)}  [HPC propagation]")
             if _propagate(step.category) != 0:
