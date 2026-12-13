@@ -128,7 +128,9 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
 
        w_k^2 = \frac{\gamma_k^2}{1-\gamma_k^2}\,\sqrt{|X_k|}
 
-   (:math:`\gamma` capped at 0.99, after :footcite:t:`Clarke2011`), the
+   (:math:`\gamma` capped at 0.99; the coherence factor after
+   :footcite:t:`Clarke2011`, the :math:`\sqrt{|X_k|}` amplitude factor
+   MSNoise's own, calibrated in :doc:`/methods_errors`), the
    delay between :confval:`mwcs.freqmin` and :confval:`mwcs.freqmax` is
    (:confval:`mwcs.mwcs_delay`):
 

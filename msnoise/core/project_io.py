@@ -666,6 +666,12 @@ def import_project_archive(
         entry = available[lv]
         url = entry["url"]
         expected_sha = entry.get("sha256", "")
+        from urllib.parse import urlsplit
+        if urlsplit(url).scheme not in ("https", "http", "ftp"):
+            raise ValueError(f"level={lv!r}: {url!r}: only https, http and ftp URLs")
+        if not expected_sha:
+            raise ValueError(f"level={lv!r}: no sha256 in bundle_pointer.yaml, "
+                             f"the archive cannot be verified")
 
         print(f"Downloading level={lv!r}: {url} …", flush=True)
 
@@ -676,12 +682,7 @@ def import_project_archive(
         print()
 
         actual_sha = file_sha256(tmp_path)
-        if not expected_sha:
-            import logging
-            logging.getLogger("msnoise.project_io").warning(
-                "level=%r: bundle_pointer.yaml gives no sha256, the archive "
-                "is extracted unverified (sha256 %s)", lv, actual_sha)
-        elif actual_sha != expected_sha:
+        if not expected_sha or actual_sha != expected_sha:
             tmp_path.unlink(missing_ok=True)
             raise ValueError(
                 f"SHA-256 mismatch for level={lv!r}: "

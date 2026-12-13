@@ -38,32 +38,33 @@ def test_run_cli_command_forms(monkeypatch, tmp_path):
     monkeypatch.setattr(proj_mod.subprocess, "run", fake_run)
     bin_ = proj_mod._bin()
 
+
     proj_mod.run_cli(tmp_path, "utils run-workflow --until cc")
-    assert calls[-1] == [bin_, "utils", "run-workflow", "--until", "cc"]
+    assert calls[-1] == [*bin_, "utils", "run-workflow", "--until", "cc"]
     proj_mod.run_cli(tmp_path, "info", "-j")
-    assert calls[-1] == [bin_, "info", "-j"]
+    assert calls[-1] == [*bin_, "info", "-j"]
 
     p = MSNoiseProject(tmp_path)
     p.run("cc compute-cc")
-    assert calls[-1] == [bin_, "cc", "compute-cc"]
+    assert calls[-1] == [*bin_, "cc", "compute-cc"]
     p.run_workflow("--until", "cc")
-    assert calls[-1] == [bin_, "utils", "run-workflow", "--until", "cc"]
+    assert calls[-1] == [*bin_, "utils", "run-workflow", "--until", "cc"]
     p.run_workflow()
-    assert calls[-1] == [bin_, "utils", "run-workflow"]
+    assert calls[-1] == [*bin_, "utils", "run-workflow"]
     p.info()
-    assert calls[-1] == [bin_, "info", "-j"]
+    assert calls[-1] == [*bin_, "info", "-j"]
     p.info(jobs=False)
-    assert calls[-1] == [bin_, "info"]
+    assert calls[-1] == [*bin_, "info"]
     p.config_set("cc.keep_all", "Y")
-    assert calls[-1] == [bin_, "config", "set", "cc.keep_all", "Y"]
+    assert calls[-1] == [*bin_, "config", "set", "cc.keep_all", "Y"]
     p.config_check()
-    assert calls[-1] == [bin_, "config", "check"]
+    assert calls[-1] == [*bin_, "config", "check"]
     p.scan_archive(init=True)
-    assert calls[-1] == [bin_, "scan-archive", "--init"]
+    assert calls[-1] == [*bin_, "scan-archive", "--init"]
     p.new_jobs(init=True, force=True)
-    assert calls[-1] == [bin_, "new-jobs", "--init", "--force"]
+    assert calls[-1] == [*bin_, "new-jobs", "--init", "--force"]
     p.reset("cc", "-a")
-    assert calls[-1] == [bin_, "reset", "cc", "-a"]
+    assert calls[-1] == [*bin_, "reset", "cc", "-a"]
 
 
 def test_create_init_flag_controls_scan_and_jobs(monkeypatch, tmp_path):
@@ -84,20 +85,20 @@ def test_create_init_flag_controls_scan_and_jobs(monkeypatch, tmp_path):
     monkeypatch.setattr(MSNoiseProject, "_source_kinds", lambda self: (True, False))
 
     MSNoiseProject.create(tmp_path / "a", tmp_path, init=True, force=True)
-    cmds = [c[1:] for c in calls]
+    cmds = [c[3:] for c in calls]
     assert ["scan-archive", "--init"] in cmds
     assert ["new-jobs", "--init", "--force"] in cmds
 
     calls.clear()
     MSNoiseProject.create(tmp_path / "b", tmp_path, init=False)
-    cmds = [c[1:] for c in calls]
+    cmds = [c[3:] for c in calls]
     assert ["db", "init", "--tech", "1", "-y"] in cmds
     assert ["datasource", "set"] in [c[:2] for c in cmds]
     assert not any(c[:1] == ["scan-archive"] or c[:1] == ["new-jobs"] for c in cmds)
 
     calls.clear()
     MSNoiseProject.create(tmp_path / "c", tmp_path, init=True, force=False)
-    assert ["new-jobs", "--init"] in [c[1:] for c in calls]
+    assert ["new-jobs", "--init"] in [c[3:] for c in calls]
 
 
 def _real_project(folder, data):
@@ -210,7 +211,7 @@ def test_create_from_yaml_wiring(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "p.yaml").write_text("msnoise_project_version: 1\n")
     MSNoiseProject.create(tmp_path / "a", from_yaml="p.yaml")
-    cmds = [c[1:] for c in calls]
+    cmds = [c[3:] for c in calls]
     assert ["db", "init", "--tech", "1", "-y", "--from-yaml", str(tmp_path / "p.yaml")] in cmds
     assert not any(c[:1] == ["datasource"] for c in cmds)
     assert ["utils", "create-jobs", "preprocess", "--date-range",
@@ -219,7 +220,7 @@ def test_create_from_yaml_wiring(monkeypatch, tmp_path):
     calls.clear()
     MSNoiseProject.create(tmp_path / "b", "sds", from_yaml="p.yaml")
     assert ["datasource", "set", "1", "--uri", str(tmp_path / "sds"),
-            "--structure", "SDS"] in [c[1:] for c in calls]
+            "--structure", "SDS"] in [c[3:] for c in calls]
     with pytest.raises(ValueError, match="from_yaml"):
         MSNoiseProject.create(tmp_path / "c")
 

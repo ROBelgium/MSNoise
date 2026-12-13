@@ -7,8 +7,10 @@ Every action here calls the same core function as the CLI
 import glob
 import json
 import logging
+import math
 import os
 from collections import OrderedDict
+from urllib.parse import urlsplit
 
 from flask import (Blueprint, abort, flash, g, jsonify, redirect,
                    render_template, request, url_for)
@@ -779,7 +781,11 @@ def jobs_reset(step_name):
               f"to recompute.", "success")
     except Exception as e:
         flash(f"Reset failed: {e}", "danger")
-    return redirect(request.referrer or url_for("web.jobs"))
+    # back to the page of this site the form was on, never another host
+    ref = urlsplit(request.referrer or "")
+    back = (ref.path + ("?" + ref.query if ref.query else "")
+            if ref.netloc in ("", request.host) and ref.path.startswith("/") else "")
+    return redirect(back or url_for("web.jobs"))
 
 
 @bp.route("/data")
@@ -907,7 +913,8 @@ def api_check():
 def _compact(o):
     """Round floats to 5 significant digits: previews stay small."""
     if isinstance(o, float):
-        return float(f"{o:.5g}") if o == o else None
+        # NaN and ±inf: null (JSON.parse rejects NaN and Infinity)
+        return float(f"{o:.5g}") if math.isfinite(o) else None
     if isinstance(o, dict):
         return {k: _compact(v) for k, v in o.items()}
     if isinstance(o, (list, tuple)):

@@ -18,8 +18,9 @@ __all__ = ["MSNoiseProject", "run_cli"]
 
 
 def _bin():
-    b = Path(sys.executable).parent / "msnoise"
-    return str(b) if b.exists() else (shutil.which("msnoise") or "msnoise")
+    """The ``msnoise`` command of this Python (no PATH or ``.exe`` lookup)."""
+    return [sys.executable, "-c", "import sys; sys.argv[0] = 'msnoise'; "
+            "from msnoise.scripts.msnoise import run; run()"]
 
 
 def _clear_project(folder, data):
@@ -82,10 +83,13 @@ def run_cli(folder, command, *args, check=True, quiet=True):
     """
     import shlex
     folder = getattr(folder, "project_dir", folder)
-    parts = shlex.split(command) if isinstance(command, str) else [command]
+    # Windows: posix=False keeps the backslashes of paths (quotes stripped)
+    parts = ([t.strip('"') for t in shlex.split(command, posix=False)]
+             if os.name == "nt" else shlex.split(command)) \
+        if isinstance(command, str) else [command]
     args = (*parts, *args)
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    r = subprocess.run([_bin(), *map(str, args)], cwd=str(folder),
+    r = subprocess.run([*_bin(), *map(str, args)], cwd=str(folder),
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace", env=env)
     out = r.stdout + r.stderr

@@ -359,11 +359,18 @@ def _mov_stacks(session, stack_step):
 
 
 def _mov_stack_days(session, stack_step):
-    """Longest moving-stack window of a stack step, in whole days (>= 1)."""
+    """Stack jobs (days D, D+1, ...) a recomputed CC of day D makes stale.
+
+    A stack job of day X writes the labels in ``(X, X+1D]``; the CC of day D
+    is in the labels ``D < L < D + 1D + W`` (window W, step S): days D to
+    D + max(ceil(W/1D) - 1, ceil((W - S)/1D)). ``('12h', '6h')``: 2 (the
+    label D+1 06:00 holds D 18:00 to D+1 06:00); ``('5D', '1D')``: 5.
+    """
     import math
     import pandas as pd
-    return max(1, max(math.ceil(w / pd.Timedelta("1D"))
-                      for w, _ in _mov_stacks(session, stack_step)))
+    day = pd.Timedelta("1D")
+    return 1 + max(max(math.ceil(w / day) - 1, math.ceil(max(w - s, pd.Timedelta(0)) / day))
+                   for w, s in _mov_stacks(session, stack_step))
 
 
 def _ref_window(session, ref_step):

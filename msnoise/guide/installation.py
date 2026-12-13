@@ -74,8 +74,9 @@ msnoise`` installs 1.6, which does not match this documentation. Until the
 
     pip install git+https://github.com/ROBelgium/MSNoise.git
 
-``msnoise --version`` shows a ``1.6.2.devN`` number until 2.0 is tagged;
-``msnoise utils run-workflow --help`` working means you have 2.x.
+``msnoise --version`` shows a ``2.0.0aN.devM`` number (development
+version after the last 2.0 alpha tag); ``msnoise utils run-workflow
+--help`` working means you have 2.x.
 
 Verify the installation:
 

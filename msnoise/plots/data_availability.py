@@ -57,14 +57,14 @@ def main(chan, show=False, outfile=None, loglevel="INFO"):
                      "to populate the channels/location codes?")
         return
     # this is needed in case users use classic FDSN requests with ? as wildcard
-    chan = chan.replace("?",".")
-    matcher = re.compile(chan)
+    wild = "?" in chan
+    matcher = re.compile(re.escape(chan).replace(r"\?", "."))
     for day in datelist:
         daystart = datetime.datetime.combine(day, datetime.time(0, 0, 0))
         dayend = datetime.datetime.combine(day, datetime.time(23, 59, 59))
         data = get_data_availability(db, starttime=daystart, endtime=dayend)
         for di in data:
-            if chan.count('.') and matcher.fullmatch(di.chan):
+            if wild and matcher.fullmatch(di.chan):
                 pass
             elif di.chan != chan:
                 continue

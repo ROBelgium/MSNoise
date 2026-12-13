@@ -1,3 +1,4 @@
+import html
 r"""Plot: station map
 -----------------
 
@@ -49,7 +50,7 @@ def _plot_leaflet(stations, coords, outfile):
     for sta in stations:
         folium.RegularPolygonMarker(
             location=[sta.Y, sta.X],
-            popup="%s_%s" % (sta.net, sta.sta),
+            popup=html.escape("%s_%s" % (sta.net, sta.sta)),   # HTML popup
             fill_color="red",
             number_of_sides=3,
             radius=12,

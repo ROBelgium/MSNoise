@@ -119,6 +119,8 @@ def update_availability(db, folder, basename, data):
     # gaps_duration is stored but never read by any processing step —
     # skip the expensive get_gaps() merge+sort.
     gaps_duration = 0
+    if not len(data):
+        return 0
 
     data_duration = 0
     start = datetime.datetime(year=2100, month=1, day=1)

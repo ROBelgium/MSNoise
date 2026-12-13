@@ -1161,7 +1161,10 @@ def cast_config_value(raw, param_type):
     if raw == "":
         return "" if pt == "str" else None
     if pt == "int":
-        return int(float(raw))
+        v = float(raw)
+        if not v.is_integer():     # "3.7" was read as 3
+            raise ValueError(f"{raw!r} is not an integer")
+        return int(v)
     if pt == "float":
         return float(raw)
     if pt == "eval":
