@@ -62,6 +62,7 @@ MSNoise on real records, from the data to a result.
 
    nb_case_three_components
    nb_case_large_earthquake
+   nb_case_amplitude
    nb_clustering_ridgecrest
    nb_hvsr_psd
 

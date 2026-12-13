@@ -73,6 +73,9 @@ With ``r = MSNoiseResult.from_ids(db, amplitude=1)``:
    * - ``r.get_noise_class_counts(seed, window="1D")``
      - fraction of the windows in each class, per day
 
+Worked example: :doc:`/notebooks/nb_case_amplitude` (Ridgecrest 2019, and the
+classes compared with the SKIENCE 2025 notebook).
+
 ``window`` is a pandas offset (``"1min"``, ``"10min"``, ``"1h"``); windows are
 labelled by their start. Ratios are computed when read: nothing more is stored.
 """
