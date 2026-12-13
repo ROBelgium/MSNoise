@@ -261,9 +261,9 @@ Running
 -------
 
 ``msnoise utils run-workflow`` runs every step in order (``-t N`` workers,
-``--dry-run``, ``--export-script``); with :confval:`global.hpc` = ``Y`` the
-workers do not create the next jobs and ``run-workflow --hpc`` inserts
-``msnoise new-jobs --after X`` between steps. All options:
+``--dry-run``, ``--export-script``) in HPC mode: its workers do not create
+the next jobs and ``msnoise new-jobs --after X`` runs once between steps.
+:confval:`global.hpc` = ``Y`` does the same for workers started by hand. All options:
 :ref:`run_workflow`.
 
 

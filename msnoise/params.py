@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime
+import os
 from collections import OrderedDict
 from obspy.core.util.attribdict import AttribDict
 
@@ -32,6 +33,10 @@ class MSNoiseParams:
         :param attrib_dict: ``AttribDict`` (or any mapping) of key→value for
             this category's config set.
         """
+        if category == "global" and os.environ.get("MSNOISE_HPC"):
+            # run-workflow sets it for its workers: the plan and the
+            # workers must agree on who creates the next step's jobs
+            attrib_dict["hpc"] = os.environ["MSNOISE_HPC"].upper() in ("Y", "1", "TRUE")
         self._layers[category] = attrib_dict
 
     def _set_lineage_names(self, names: list[str]) -> None:

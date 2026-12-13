@@ -249,6 +249,29 @@ def test_run_workflow_hpc_skips_empty_steps(proj):
     assert "nothing to do" in out
     assert "compute-cc" not in out and "new-jobs --after" in out
 
+def test_run_workflow_hpc_by_default(proj, tmp_path):
+    # steps run in sequence: next jobs once per step, workers told so
+    res = run("utils", "run-workflow", "--dry-run", "--no-check")
+    assert "HPC propagation" in res.output
+    res = run("utils", "run-workflow", "--dry-run", "--no-check", "--no-hpc")
+    assert "HPC propagation" not in res.output
+    script = tmp_path / "wf.sh"
+    run("utils", "run-workflow", "--no-check", "--export-script", str(script))
+    assert "export MSNOISE_HPC=Y" in script.read_text()
+
+
+def test_hpc_environment_overrides_config(monkeypatch):
+    from msnoise.params import MSNoiseParams
+    from obspy.core.util.attribdict import AttribDict
+    monkeypatch.setenv("MSNOISE_HPC", "Y")
+    p = MSNoiseParams()
+    p._add_layer("global", AttribDict({"hpc": False}))
+    assert p.global_.hpc is True
+    monkeypatch.setenv("MSNOISE_HPC", "N")
+    p._add_layer("global", AttribDict({"hpc": True}))
+    assert p.global_.hpc is False
+
+
 def test_run_workflow_from_until_is_graph_closure(proj):
     res = run("utils", "run-workflow", "--dry-run", "--no-check", "--until", "psd_rms")
     assert "compute-psd" in res.output and "compute-cc" not in res.output
@@ -472,15 +495,15 @@ def test_run_workflow_creates_downstream_after_a_crash(proj, monkeypatch):
     db.close()
     calls = []
 
-    def fake_run(argv, cwd=None):
+    def fake_run(argv, cwd=None, env=None):
         calls.append([str(a) for a in argv])
         return types.SimpleNamespace(returncode=1 if "stack" in argv else 0)
     monkeypatch.setattr(subprocess, "run", fake_run)
     import msnoise.s02_new_jobs as s02
     monkeypatch.setattr(s02, "main", lambda init, nocc, after: calls.append(
         ["new-jobs", "--after", after]))   # run in-process
-    run("utils", "run-workflow", "--no-check", "--from", "stack", "--until", "stack",
-        ok=None)
+    run("utils", "run-workflow", "--no-check", "--no-hpc", "--from", "stack",
+        "--until", "stack", ok=None)
     assert any(c[-3:] == ["new-jobs", "--after", "stack"] for c in calls), calls
 
 

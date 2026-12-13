@@ -3188,9 +3188,11 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
 @click.option("-t", "--threads", default=None, type=int,
               help="Number of parallel workers per step (default: the "
                    "top-level 'msnoise -t N', else 1).")
-@click.option("--hpc", is_flag=True, default=None,
-              help="Force HPC mode: insert 'new-jobs --after' between steps "
-                   "(overrides db config).")
+@click.option("--hpc/--no-hpc", default=True, show_default=True,
+              help="HPC mode: the workers do not create the next step's "
+                   "jobs; 'new-jobs --after' runs once between steps (faster). "
+                   "--no-hpc: each worker batch creates them (global.hpc is "
+                   "ignored here).")
 @click.option("--from", "from_category", default=None, metavar="CATEGORY",
               help="Run this category and the steps that come after it in "
                    "the workflow graph.")
@@ -3255,14 +3257,11 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
             ctx.exit(1)
             return
 
-    # Resolve HPC: CLI flag wins; otherwise read from config
+    # Steps run one after the other: creating the next step's jobs once per
+    # step (HPC) is always faster. The workers read the mode from the
+    # environment (msnoise.params), whatever global.hpc says.
     hpc_mode = hpc
-    if hpc_mode is None:
-        try:
-            params = get_params(session)
-            hpc_mode = params.global_.hpc
-        except Exception:  # noqa: BLE001 (fallback)
-            hpc_mode = False
+    _hpc_env = "Y" if hpc_mode else "N"
 
     try:
         plan = run_workflow_plan(
@@ -3359,7 +3358,8 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
         head = ["#!/bin/bash", f"# MSNoise workflow script — generated {ts}",
                 f"# Project: {os.getcwd()}",
                 f"# Steps: {' '.join(s_.category for s_ in plan)}",
-                "set -e" if on_failure == "stop" else "# set -e  (--on-failure=continue)", ""]
+                "set -e" if on_failure == "stop" else "# set -e  (--on-failure=continue)",
+                f"export MSNOISE_HPC={_hpc_env}  # workers follow the plan", ""]
         with open(export_script, "w") as fh:
             fh.write("\n".join(head + lines) + "\n")
         os.chmod(export_script, 0o755)
@@ -3406,7 +3406,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
                                     highlight=False)
 
         def _run(argv_, category=None):
-            env = dict(os.environ, MSNOISE_PROGRESS="0")
+            env = dict(os.environ, MSNOISE_PROGRESS="0", MSNOISE_HPC=_hpc_env)
             if category:
                 _view.begin(category)
             p_ = subprocess.Popen(argv_, cwd=os.getcwd(), stdout=_logfh,
@@ -3423,7 +3423,8 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
             click.echo(msg, err=err)
 
         def _run(argv_, category=None):
-            return subprocess.run(argv_, cwd=os.getcwd())
+            return subprocess.run(argv_, cwd=os.getcwd(),
+                                  env=dict(os.environ, MSNOISE_HPC=_hpc_env))
 
     for i, step in enumerate(plan, 1):
         n = len(plan)
