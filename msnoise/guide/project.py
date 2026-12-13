@@ -27,6 +27,43 @@ All three paths converge on the same API::
         ds = result.get_ccf()
 
 
+Creating a project and running the workflow
+-------------------------------------------
+
+:meth:`MSNoiseProject.create` builds a project folder from an archive in one
+call, and the named methods run the common CLI commands in it —
+``p.run("cc compute-cc")`` remains the escape hatch for everything else::
+
+    import msnoise
+    p = msnoise.MSNoiseProject.create("/tmp/demo", "/data/SDS",
+                                    stationxml=["resp/PF.FJS.xml", ...],
+                                    startdate="2014-06-20", enddate="2014-06-22")
+    p.config_set("filter.freqmin", 0.5)
+    p.run_workflow()                    # msnoise utils run-workflow
+    print(p.info())                     # job counts per step
+    results = p.list("mwcs_dtt_dvv")     # MSNoiseResult objects, as above
+
+``create`` also scans the archive and creates the initial jobs
+(``init=True``, with ``force=True`` skipping the disk-size check of
+``new-jobs --init`` — right for small/demo projects).  On a large
+archive, pass ``init=False`` and finish step by step, keeping the disk
+check: ``p.scan_archive(init=True)`` then ``p.new_jobs(init=True)``.
+
+An existing non-empty folder is never touched silently: ``create``
+raises :exc:`FileExistsError` unless ``overwrite=True`` is passed
+explicitly, which deletes the **whole folder** — refused unless it is an
+MSNoise project (``db.ini``) holding neither the data archive nor the
+current folder.  To work on an
+existing project instead, open it with ``MSNoiseProject.from_current``
+and clear steps with ``p.reset(...)`` — no need to recreate anything.
+
+Multiple projects at once — the object binds the folder, no cwd juggling::
+
+    for folder in folders:
+        p = msnoise.MSNoiseProject.from_current(folder)
+        p.run_workflow()
+
+
 Entry levels
 ------------
 

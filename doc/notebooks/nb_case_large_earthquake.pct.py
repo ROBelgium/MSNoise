@@ -39,7 +39,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from msnoise.demo import project
 from msnoise.demo.data import RIDGECREST, fetch_ridgecrest
 from msnoise.project import MSNoiseProject
 
@@ -49,7 +48,7 @@ START, END = "2019-06-20", "2019-08-10"
 EVENTS = {"M6.4": "2019-07-04 17:33", "M7.1": "2019-07-06 03:19"}
 sds = fetch_ridgecrest(START, END)   # SCEDC, cached after the first run
 
-p = project.create(os.path.join(work, "large_earthquake"), sds, stations=RIDGECREST,
+p = MSNoiseProject.create(os.path.join(work, "large_earthquake"), sds, stations=RIDGECREST, overwrite=True,
                    startdate=START, enddate=END,
                    config={"preprocess.preprocess_components": "Z",
                            "preprocess.remove_response": "N",
@@ -63,14 +62,14 @@ p = project.create(os.path.join(work, "large_earthquake"), sds, stations=RIDGECR
                            "wavelet.wct_freqmin": 0.5, "wavelet.wct_freqmax": 2.0,
                            "wavelet_dtt.wct_dtt_freqmin": 0.5, "wavelet_dtt.wct_dtt_freqmax": 2.0})
 # the second reference: a new refstack set, wired like the first one
-project.msnoise(p, "config", "create-set", "refstack")
-project.msnoise(p, "config", "set", "refstack.2.ref_begin", "2019-07-21")
-project.msnoise(p, "config", "set", "refstack.2.ref_end", "2019-08-10")
-log = project.msnoise(p, "utils", "run-workflow")
+p.run("config", "create-set", "refstack")
+p.config_set("refstack.2.ref_begin", "2019-07-21")
+p.config_set("refstack.2.ref_end", "2019-08-10")
+log = p.run_workflow()
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
-os.chdir(p)   # the output folder is relative to the project
-proj = MSNoiseProject.from_current(p)
+os.chdir(p.project_dir)   # the output folder is relative to the project
+proj = p   # create() returns the live project
 PAIR, COMP = "CI.JRC2.--:CI.TOW2.--", "ZZ"
 
 

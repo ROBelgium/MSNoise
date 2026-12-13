@@ -43,7 +43,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from msnoise.demo import metrics, project, synth
+from msnoise.demo import metrics, synth
+from msnoise.project import MSNoiseProject
 
 work = tempfile.mkdtemp(prefix="msnoise_unit99_")
 stations = {"S1": (0.0, 0.0), "S2": (12.0, 0.0), "S3": (5.0, 9.0)}    # km
@@ -70,19 +71,19 @@ whose dv/v is reconstructed by the aggregation steps (Benchmark 09).
 """
 
 # %%
-p = project.create(os.path.join(work, "project"), os.path.join(work, "SDS"),
+p = MSNoiseProject.create(os.path.join(work, "project"), os.path.join(work, "SDS"), overwrite=True,
                    stations={f"SY.{k}": (x * 1000, y * 1000, "UTM")
                              for k, (x, y) in stations.items()},
                    startdate=str(days[0].date()), enddate=str(days[-1].date()),
                    config={"cc.components_to_compute": "ZZ",
                            "stack.mov_stack": "(('1D','1D'),('5D','1D'))"})
-project.msnoise(p, "config", "copy-set", "refstack", 1, "refstack", 2)
-project.msnoise(p, "config", "set", "refstack.2.ref_begin", -10)
-project.msnoise(p, "config", "set", "refstack.2.ref_end", -6)
-log = project.msnoise(p, "utils", "run-workflow")
+p.run("config", "copy-set", "refstack", 1, "refstack", 2)
+p.config_set("refstack.2.ref_begin", -10)
+p.config_set("refstack.2.ref_end", -6)
+log = p.run_workflow()
 print(next(line for line in log.splitlines() if "Run complete" in line))
 # every job must be Done: a step that fails its jobs still exits with 0
-jobs = project.msnoise(p, "info", "-j")
+jobs = p.info()
 assert "Failed: 0" in jobs, jobs
 
 # %% [markdown]
@@ -94,7 +95,7 @@ r"""
 from msnoise.core.db import connect
 from msnoise.results import MSNoiseResult
 
-os.chdir(p)
+os.chdir(p.project_dir)
 db = connect()
 hours = pd.date_range(days[0], days[-1] + pd.Timedelta("1D"), freq="1h", inclusive="left")
 hourly = np.repeat(truth_daily, 24)

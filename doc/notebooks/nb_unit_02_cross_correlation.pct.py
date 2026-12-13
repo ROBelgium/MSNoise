@@ -44,7 +44,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from scipy.signal import butter, sosfiltfilt
 
-from msnoise.demo import project, synth
+from msnoise.demo import synth
+from msnoise.project import MSNoiseProject
 
 work = tempfile.mkdtemp(prefix="msnoise_unit02_")
 stations = {"S1": (0.0, 0.0), "S2": (20.0, 0.0), "S3": (10.0, 15.0)}   # km
@@ -76,7 +77,7 @@ r"""
 """
 
 # %%
-p = project.create(os.path.join(work, "project"), os.path.join(work, "SDS"),
+p = MSNoiseProject.create(os.path.join(work, "project"), os.path.join(work, "SDS"), overwrite=True,
                    stations={f"SY.{k}": (x * 1000, y * 1000, "UTM")
                              for k, (x, y) in stations.items()},
                    startdate="2024-01-01", enddate="2024-01-02",
@@ -86,10 +87,10 @@ setups = {2: {"whitening": "N", "time_norm_before_whiten": 0,
           3: {"time_norm_before_whiten": -1, "time_norm_after_whiten": 0},
           4: {"cc_type": "PCC"}}
 for n, values in setups.items():
-    project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n)
+    p.run("config", "copy-set", "cc", 1, "cc", n)
     for k, v in values.items():
-        project.msnoise(p, "config", "set", f"cc.{n}.{k}", v)
-log = project.msnoise(p, "utils", "run-workflow", "--until", "stack")
+        p.config_set(f"cc.{n}.{k}", v)
+log = p.run_workflow("--until", "stack")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %% [markdown]
@@ -101,7 +102,7 @@ r"""
 from msnoise.core.db import connect
 from msnoise.results import MSNoiseResult
 
-os.chdir(p)
+os.chdir(p.project_dir)
 db = connect()
 sos = butter(4, truth["band"], "bandpass", fs=20.0, output="sos")
 labels = {1: "cc_1 defaults", 2: "cc_2 no normalisation", 3: "cc_3 one-bit",

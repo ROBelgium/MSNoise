@@ -134,25 +134,25 @@ def build_reference_ccf(workdir, out=None, freqmin=0.1, freqmax=1.0,
     """
     import glob
     import xarray as xr
-    from . import project
+    from ..project import MSNoiseProject
     import msnoise
     data, resp = folders or fetch_testdata("3C")
-    p = project.create(
+    p = MSNoiseProject.create(
         workdir, data, structure="SDS",
         stationxml=sorted(glob.glob(os.path.join(resp, "*.xml"))),
-        startdate="2014-06-20", enddate="2014-06-22",
+        startdate="2014-06-20", enddate="2014-06-22", overwrite=True,
         config={"filter.freqmin": freqmin, "filter.freqmax": freqmax,
                 "filter.AC": "Y",
                 "cc.components_to_compute": "ZZ",
                 "cc.components_to_compute_single_station": "ZZ"})
-    project.msnoise(p, "utils", "run-workflow", "--until", "refstack")
+    p.run("utils", "run-workflow", "--until", "refstack")
     out = out or REFERENCE_FILE
     ds = xr.Dataset()
     for name, (a, b, comp) in REFERENCE_PAIRS.items():
-        fn = glob.glob(os.path.join(p, "OUTPUT", "**", "_output", "REF", comp,
-                                    f"{a}_{b}.nc"), recursive=True)
+        fn = glob.glob(os.path.join(p.project_dir, "OUTPUT", "**", "_output",
+                                    "REF", comp, f"{a}_{b}.nc"), recursive=True)
         if not fn:
-            raise RuntimeError(f"no reference for {a}:{b} {comp} in {p}")
+            raise RuntimeError(f"no reference for {a}:{b} {comp} in {p.project_dir}")
         ref = xr.load_dataset(fn[0])["REF"].astype("float64")
         ds[name] = (ref / float(abs(ref).max())).astype("float32")
     ds.attrs.update({

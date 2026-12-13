@@ -134,8 +134,6 @@ The building blocks
 :mod:`msnoise.demo.dvv`
     dv/v of one trace with each method and the default parameters, to
     compare methods on the same input.
-:mod:`msnoise.demo.project`
-    Create and run a small project from Python.
 :mod:`msnoise.demo.metrics`
     Recovery slope, RMS, correlation.
 
