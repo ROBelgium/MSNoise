@@ -39,3 +39,9 @@ def test_download_assigns_stations_to_archive(project, tmp_path, monkeypatch):
     # second download: already assigned, nothing to say or change
     out = CliRunner().invoke(cli, ["utils", "download"], obj={}).output
     assert "now read from" not in out
+    # -c is passed on as the connections per data source
+    seen = {}
+    monkeypatch.setattr(fdsn, "mass_download",
+                        lambda *a, **k: seen.update(k) or tmp_path / "DL")
+    CliRunner().invoke(cli, ["utils", "download", "-c", "6"], obj={})
+    assert seen["connections"] == 6

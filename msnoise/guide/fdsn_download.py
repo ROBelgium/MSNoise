@@ -67,6 +67,15 @@ is not overwritten. Traces without an instrument response are kept
     # Override the SDS path or restrict the date range:
     msnoise utils download --sds-path /data/SDS
     msnoise utils download --startdate 2013-06-01 --enddate 2013-06-30
+    msnoise utils download -c 6     # 6 parallel connections per data source
+
+**Speed.** The time is mostly set by the data volume and the data center: a
+100 Hz channel is 5–15 MB per day, so a station-year of three channels is
+5–15 GB. The download runs 3 parallel connections per data source by default
+(``-c``); more help when the data center limits each connection (on one
+test, 1 → 3 connections doubled the rate, 3 → 8 added 10 %). The log gives
+the rate reached ("Downloaded ... MB [... KB/sec]"). Check the data center's
+usage policy before raising it.
 
 
 On-demand download (stream)
