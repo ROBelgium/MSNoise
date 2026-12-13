@@ -13,12 +13,15 @@ for ``-t N`` parallel processing.
 __all__ = [
     "connect",
     "create_database_inifile",
+    "engine_from",
     "get_engine",
     "get_logger",
     "read_db_inifile",
 ]
 
 import collections
+import io
+import json
 import os
 import pickle
 
@@ -59,28 +62,42 @@ def get_engine(inifile=None):
 
     :returns: An :class:`~sqlalchemy.engine.Engine` Object
     """
+    dbini = read_db_inifile(inifile)
+    base = os.path.dirname(os.path.abspath(inifile)) if inifile else None
+    return engine_from(dbini.tech, dbini.hostname, dbini.database,
+                       dbini.username, dbini.password, base_dir=base)
+
+
+def engine_from(tech, hostname, database, username, password, base_dir=None,
+                server_pool=True):
+    """SQLAlchemy Engine from the ``db.ini`` fields.
+
+    *hostname* is the SQLite file for ``tech=1`` (relative to *base_dir* if
+    given), ``host[:port]`` otherwise; the URL is built with
+    :meth:`sqlalchemy.engine.URL.create`, so special characters in the
+    password are safe.
+    """
     from sqlalchemy import create_engine
     from sqlalchemy.pool import NullPool
-    dbini = read_db_inifile(inifile)
-    if dbini.tech == 1:
-        path = dbini.hostname
-        if inifile and not os.path.isabs(path):
+    tech = int(tech)
+    if tech == 1:
+        path = hostname
+        if base_dir and not os.path.isabs(path):
             # relative to the project folder (db.ini), not the cwd
-            path = os.path.join(os.path.dirname(os.path.abspath(inifile)), path)
-        engine = create_engine('sqlite:///%s' % path, echo=False,
-                               connect_args={'check_same_thread': False})
-    elif dbini.tech in (2, 3):
+            path = os.path.join(base_dir, path)
+        return create_engine('sqlite:///%s' % path, echo=False,
+                             connect_args={'check_same_thread': False})
+    if tech in (2, 3):
         from sqlalchemy.engine import URL
-        host, _, port = str(dbini.hostname).partition(":")
-        url = URL.create("mysql+pymysql" if dbini.tech == 2 else "postgresql+psycopg2",
-                         username=dbini.username, password=dbini.password,
+        host, _, port = str(hostname).partition(":")
+        url = URL.create("mysql+pymysql" if tech == 2 else "postgresql+psycopg2",
+                         username=username, password=password,
                          host=host, port=int(port) if port else None,
-                         database=dbini.database)   # quoted: '@' or ':' in a password is safe
-        engine = create_engine(url, echo=False, poolclass=NullPool,
-                               connect_args={'connect_timeout': 15})
-    else:
-        raise ValueError("tech value must be 1, 2 or 3")
-    return engine
+                         database=database)
+        kw = {"poolclass": NullPool, "connect_args": {'connect_timeout': 15}} \
+            if server_pool else {}
+        return create_engine(url, echo=False, **kw)
+    raise ValueError("tech value must be 1, 2 or 3")
 
 
 
@@ -105,54 +122,70 @@ def connect(inifile=None):
 
 
 
+_INI_KEYS = ("tech", "hostname", "database", "username", "password", "prefix")
+
+
 def create_database_inifile(tech, hostname, database, username, password,
-                            prefix=""):
-    """Creates the db.ini file based on supplied parameters.
+                            prefix="", path=None):
+    """Write ``db.ini`` (JSON, owner read/write only).
 
-    :param tech: The database technology used: 1=sqlite 2=mysql
-    :param hostname: The hostname of the server (if tech=2) or the name of the
-        sqlite file if tech=1)
-    :param database: The database name
-    :param username: The user name
-    :param prefix: The prefix to use for all tables
-    :param password: The password of `user`
-
-    :return: None
+    :param tech: 1=sqlite, 2=mysql, 3=postgresql
+    :param hostname: the server ``host[:port]`` (tech 2, 3) or the SQLite file
+    :param database: database name
+    :param username: user name
+    :param password: password of *username*
+    :param prefix: prefix of all tables
+    :param path: file to write; default ``db.ini`` in the current folder
     """
-    f = open(os.path.join(os.getcwd(), 'db.ini'), 'wb')
-    pickle.dump([tech, hostname, database, username, password, prefix], f,
-                 protocol=2)
-    f.close()
+    path = path or os.path.join(os.getcwd(), 'db.ini')
+    values = dict(zip(_INI_KEYS, (int(tech), hostname, database, username,
+                                  password, prefix or "")))
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(values, f, indent=1)
 
+
+class _PlainUnpickler(pickle.Unpickler):
+    """Unpickler of the legacy ``db.ini`` (a list of str/int/None).
+
+    Any class or function reference is refused: a crafted file cannot run code.
+    """
+
+    def find_class(self, module, name):
+        raise pickle.UnpicklingError(
+            f"db.ini: {module}.{name} refused (legacy db.ini holds plain values only)")
 
 
 def read_db_inifile(inifile=None):
-    """Reads the parameters from the db.ini file.
+    """Read ``db.ini``.
 
-    :param inifile: The path to the db.ini file to use. Defaults to os.cwd() +
-        db.ini
+    JSON since MSNoise 2.0. A legacy (1.x) pickled file is still read, with a
+    restricted unpickler that loads plain values only; ``msnoise db init``
+    writes the JSON form.
 
-    :returns: tech, hostname, database, username, password
+    :param inifile: path of ``db.ini``; default ``db.ini`` in the current folder
+    :returns: ``IniFile(tech, hostname, database, username, password, prefix)``
     """
-    IniFile = collections.namedtuple('IniFile', ['tech', 'hostname',
-        'database', 'username', 'password', 'prefix'])
+    IniFile = collections.namedtuple('IniFile', _INI_KEYS)
     if not inifile:
         inifile = os.path.join(os.getcwd(), 'db.ini')
-
     try:
-        f = open(inifile, 'rb')
+        with open(inifile, 'rb') as f:
+            raw = f.read()
     except IOError:
         raise DBConfigNotFoundError(
                 "No db.ini file in this directory, please run "
                 "'msnoise db init' in this folder to initialize it as "
                 "an MSNoise project folder.")
+    if raw.lstrip()[:1] == b"{":
+        d = json.loads(raw.decode("utf-8"))
+        return IniFile(int(d["tech"]), d.get("hostname"), d.get("database"),
+                       d.get("username"), d.get("password"), d.get("prefix") or "")
     try:
-        # New ini file with prefix support
-        tech, hostname, database, username, password, prefix = pickle.load(f)
-    except Exception:  # noqa: BLE001 (fallback)
-        # Old ini file without prefix
-        f.seek(0)
-        tech, hostname, database, username, password = pickle.load(f)
-        prefix = ""
-    f.close()
-    return IniFile(tech, hostname, database, username, password, prefix)
+        vals = _PlainUnpickler(io.BytesIO(raw)).load()
+    except Exception as e:  # noqa: BLE001 (re-raised)
+        raise ValueError(f"{inifile}: not a valid db.ini ({e})") from e
+    if not isinstance(vals, (list, tuple)) or len(vals) not in (5, 6):
+        raise ValueError(f"{inifile}: not a valid db.ini")
+    vals = list(vals) + [""] * (6 - len(vals))      # 1.x without prefix
+    return IniFile(*vals)

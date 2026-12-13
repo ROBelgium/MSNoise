@@ -69,12 +69,11 @@ Check
 """
 
 import logging
-import os
 from getpass import getpass
-from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
-import pickle
+
+from .core.db import create_database_inifile, engine_from
 
 
 
@@ -87,26 +86,6 @@ DEFAULT_INPUTS = {
         'mysql_user': 'msnoise',
         }
 
-
-
-def create_database_inifile(tech, hostname, database, username, password,
-                            prefix=""):
-    """Creates the db.ini file based on supplied parameters.
-
-    :param tech: The database technology used: 1=sqlite 2=mysql 3=postgresql
-    :param hostname: The hostname of the server (if tech>=2) or the name of the
-        sqlite file if tech=1)
-    :param database: The database name
-    :param username: The user name
-    :param prefix: The prefix to use for all tables
-    :param password: The password of `user`
-
-    :return: None
-    """
-    f = open(os.path.join(os.getcwd(), 'db.ini'), 'wb')
-    pickle.dump([tech, hostname, database, username, password, prefix], f,
-                 protocol=2)
-    f.close()
 
 
 def main(tech=None, hostname=None, username=None, password=None,
@@ -190,21 +169,13 @@ def main(tech=None, hostname=None, username=None, password=None,
     if tech == 1:
         if not filename:
             filename = "db.sqlite"
-        engine = create_engine('sqlite:///%s' % filename, echo=False)
         database = None
         username = None
         password = None
         hostname = filename
-    elif tech == 2:
-        engine = create_engine('mysql+pymysql://%s:%s@%s/%s'
-                               % (username, password, hostname, database),
-                               echo=False)
-    elif tech == 3:
-        engine = create_engine('postgresql+psycopg2://%s:%s@%s/%s'
-                               % (username, password, hostname, database),
-                               echo=False)
-
-
+    # URL.create: special characters in the password are safe
+    engine = engine_from(tech, hostname, database, username, password,
+                         server_pool=False)
 
     if tech != 1:
         # Only needed for server-based DBs; imported lazily so that a broken
