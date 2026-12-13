@@ -211,6 +211,12 @@ from .core.signal import (xwt, prepare_ref_wct, apply_wct, wct_kappa, wct_lagmap
 from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
 from .core.io import xr_save_wct, xr_save_wct_dtt
 
+
+# days per batch: a long series (one station, years) is done and saved in
+# parts, so a stopped worker loses at most one part (outputs are merged)
+BATCH_DAYS = 365
+
+
 @resilient_worker
 def main(loglevel="INFO"):
     """Worker of ``msnoise cc dtt compute-wct``: claims WCT batches (one pair, a set of days) and computes the WCT, and in fused mode the dt/t, of each moving stack against the reference.
@@ -225,7 +231,7 @@ def main(loglevel="INFO"):
 
     # flow: ? next batch To do (one pair, a set of days)
     for batch in claimed_batches(db, "wavelet",
-                                 group_by="pair_lineage", loglevel=loglevel):
+                                 group_by="pair_lineage", limit_days=BATCH_DAYS, loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
         jobs = batch["jobs"]
         pair = batch["pair"]
