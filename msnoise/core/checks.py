@@ -1151,6 +1151,29 @@ def _rule_amplitude(p, names, ctx):
                                  f"of the {sr:g} Hz raw data ({sr / 2:g} Hz): fmax is lowered "
                                  f"to it, bands starting above it are skipped.",
                                  f"Keep fmax < {sr / 2:g} Hz.", step, (f"amplitude.{key}",)))
+    yes = lambda v: str(v).strip().upper() in ("Y", "TRUE", "1")  # noqa: E731
+    if yes(_s(lay, "amp_remove_response", "N")) and sr:
+        import ast
+        try:
+            f = [float(v) for v in ast.literal_eval(str(_s(lay, "amp_response_prefilt",
+                                                           "(0.005, 0.006, 45, 50)")))]
+            if len(f) == 4 and f[3] >= sr / 2:
+                out.append(Issue("info", "amplitude.prefilt",
+                                 f"amp_response_prefilt upper corners ({f[2]:g}, {f[3]:g} Hz) "
+                                 f"reach the Nyquist frequency of the {sr:g} Hz raw data: "
+                                 f"they are lowered to {0.9 * sr / 2:g} and "
+                                 f"{0.98 * sr / 2:g} Hz.",
+                                 f"Set them below {sr / 2:g} Hz.", step,
+                                 ("amplitude.amp_response_prefilt",)))
+        except (ValueError, SyntaxError, TypeError):
+            pass
+    if yes(_s(lay, "amp_envelope_integrate", "N")) and not yes(_s(lay, "amp_remove_response", "N")):
+        out.append(Issue("info", "amplitude.integrate",
+                         "amp_envelope_integrate = Y without amp_remove_response: the "
+                         "envelopes are integrated counts (counts s), not displacement.",
+                         "Set amp_remove_response = Y for metres (DSAR of Caudron et al.).",
+                         step, ("amplitude.amp_envelope_integrate",
+                                "amplitude.amp_remove_response")))
     w = _f(lay, "amp_stats_window")
     if w is not None and w > 0 and 86400 % w:
         out.append(Issue("info", "amplitude.window",

@@ -774,7 +774,7 @@ def _check_mov_stack(value):
 
 _PAIR_COMPONENTS = ("components_to_compute", "components_to_compute_single_station",
                     "rotation_components")
-_SINGLE_COMPONENTS = ("preprocess_components", "psd_components")
+_SINGLE_COMPONENTS = ("preprocess_components", "psd_components", "amp_components")
 
 
 def _check_components_and_rates(name, value):

@@ -307,10 +307,8 @@ def main(loglevel="INFO", chunk_size=0):
                     )
                     failed_jobs.append(job)
                     continue
-                # Normalise "" location → "--"
-                for tr in st:
-                    if tr.stats.location == "":
-                        tr.stats.location = "--"
+                # empty location kept as "" (SEED id NET.STA..CHA), as for
+                # local archives: psd_rms reads the files with that id
             else:
                 # flow: Read the day (plus margins) from the archive
                 da_records = get_data_availability(

@@ -92,6 +92,8 @@ CATEGORY = "amplitude"
 
 
 def _components(value):
+    if isinstance(value, (list, tuple)):
+        return [str(c).strip().upper() for c in value if str(c).strip()] or ["Z"]
     return [c.strip().upper() for c in str(value or "Z").split(",") if c.strip()]
 
 
@@ -192,9 +194,6 @@ def main(loglevel="INFO", chunk_size=0):
                 if remote:
                     st = fetch_raw_waveforms(db, [job], job.day, params, t_start=t_start,
                                              t_end=t_end, components=comps)
-                    for tr in st:
-                        if tr.stats.location == "":
-                            tr.stats.location = "--"
                 else:
                     da = get_data_availability(db, net=net, sta=sta, loc=loc,
                                                starttime=t_start.datetime,
