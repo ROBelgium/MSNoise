@@ -92,6 +92,7 @@ ARCHIVE_OUTPUT = "OUTPUT"
 LEVEL_CATEGORIES: dict[str, list[str]] = {
     "preprocess": ["preprocess"],
     "psd":        ["psd", "psd_rms"],
+    "amplitude":  ["amplitude"],
     "cc":         ["cc"],
     "stack":      ["stack", "refstack"],
     "mwcs":       ["mwcs", "mwcs_dtt"],
@@ -436,6 +437,9 @@ def _jobs_for_step(category, step_dir, start, end):
     elif category == "psd":                  # daily/<seed>/<day>.nc
         for f in out.glob("daily/*/*.nc"):
             jobs.add((_station_from_seed(f.parent.name), f.stem))
+    elif category == "amplitude":            # envelope|distribution/<seed>/<day>.nc
+        for f in out.glob("*/*/*.nc"):
+            jobs.add((_station_from_seed(f.parent.name), f.stem))
     elif category == "psd_rms":              # <seed>/<day>.nc
         for f in out.glob("*/*.nc"):
             jobs.add((_station_from_seed(f.parent.name), f.stem))
@@ -462,7 +466,7 @@ def reconstruct_jobs_from_filesystem(session, schema, level: str,
     """Insert ``flag=D`` jobs from the outputs of an imported *level*.
 
     Follows the job conventions of each step: station jobs for
-    ``preprocess``/``psd``/``psd_rms``, pair-day jobs for CC-derived steps,
+    ``preprocess``/``psd``/``psd_rms``/``amplitude``, pair-day jobs for CC-derived steps,
     ``REF`` for ``refstack``, one ``ALL``/``DVV`` job per dv/v lineage.
     ``msnoise new-jobs --after <step>`` (see :data:`LEVEL_NEXT`) then
     creates the next jobs.
@@ -518,7 +522,7 @@ def reconstruct_jobs_from_filesystem(session, schema, level: str,
 
 #: ``msnoise new-jobs --after <category>`` to continue from each level.
 LEVEL_NEXT: dict[str, "str | None"] = {
-    "preprocess": "preprocess", "psd": None, "cc": "cc",
+    "preprocess": "preprocess", "psd": None, "amplitude": None, "cc": "cc",
     "stack": "refstack", "mwcs": "mwcs_dtt", "stretching": "stretching",
     "wavelet": "wavelet_dtt", "dvv": None,
 }

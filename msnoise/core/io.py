@@ -1886,6 +1886,24 @@ def xr_load_psd(root, lineage, step_name, seed_id, day):
     return xr.open_dataset(fn)
 
 
+def amplitude_path(root, step_name, kind, seed_id, day):
+    """``<root>/<step_name>/_output/<kind>/<seed_id>/<YYYY-MM-DD>.nc``.
+
+    *kind*: ``envelope`` or ``distribution``.
+    """
+    if kind not in ("envelope", "distribution"):
+        raise ValueError(f"kind must be envelope or distribution, not {kind!r}")
+    day_str = day if isinstance(day, str) else day.strftime("%Y-%m-%d")
+    return os.path.join(root, step_name, "_output", kind, seed_id, f"{day_str}.nc")
+
+
+def xr_save_amplitude(root, step_name, kind, seed_id, day, dataset):
+    """Save one channel-day of the amplitude step (see :func:`amplitude_path`)."""
+    fn = amplitude_path(root, step_name, kind, seed_id, day)
+    os.makedirs(os.path.dirname(fn), exist_ok=True)
+    _xr_save_and_close(dataset, fn)
+
+
 def xr_save_rms(root, lineage, step_name, seed_id, ds, days=None):
     """Save PSD RMS results, one NetCDF per station-channel and day.
 

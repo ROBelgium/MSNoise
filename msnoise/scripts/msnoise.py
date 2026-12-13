@@ -874,8 +874,9 @@ def _create_default_workflow():
     from ..core.workflow import (create_workflow_steps_from_config_sets,
                             create_workflow_links_from_steps)
 
-    from ..core.workflow import _BUILTIN_WORKFLOW_ORDER
-    ALL_CATEGORIES = [c for c in _BUILTIN_WORKFLOW_ORDER if c != "global"]
+    from ..core.workflow import _BUILTIN_WORKFLOW_ORDER, OPT_IN_CATEGORIES
+    ALL_CATEGORIES = [c for c in _BUILTIN_WORKFLOW_ORDER
+                      if c != "global" and c not in OPT_IN_CATEGORIES]
 
     db = project_db()
 
@@ -2722,7 +2723,7 @@ def dtt_plot_mwcs_timing(ctx, mov_stack, comp, dttname, filterid, refstackid, mw
 
 @cli.group(name="stats", cls=OrderedGroup)
 def stats_group():
-    """Single-station noise statistics: PSD, PSD RMS (the counterpart of ``cc``)."""
+    """Single-station noise statistics: PSD, PSD RMS, amplitude (the counterpart of ``cc``)."""
 
 
 @stats_group.command(name='compute-psd')
@@ -2778,6 +2779,20 @@ def qc_compute_rms(ctx):
     """
     from ..s21_psd_compute_rms import main
     run_threaded(main, ctx)
+
+
+@stats_group.command(name='compute-amplitude')
+@click.option('--chunk-size', default=0, type=int,
+              help='Max stations to process per worker per day (0 = all, default).')
+@click.pass_context
+def stats_compute_amplitude(ctx, chunk_size):
+    """Compute the amplitude jobs (amplitude_N): band envelopes and amplitude distributions.
+
+    Opt-in step: 'msnoise config create-set amplitude' first.
+    Documentation: https://docs.msnoise.org/latest/workflow_psd/020_compute_amplitude.html
+    """
+    from ..s22_amplitude_compute import main
+    run_threaded(main, ctx, chunk_size=chunk_size)
 
 
 @stats_group.command(name='plot-psd-rms')
@@ -3062,7 +3077,7 @@ def utils_export_dvv(ctx, lineage, pair_type, components, mov_stack, output):
 
 
 @utils.command(name="create-jobs")
-@click.argument("category", type=click.Choice(["preprocess", "psd"]))
+@click.argument("category", type=click.Choice(["preprocess", "psd", "amplitude"]))
 @click.option("--date", default=None, type=str,
               help="Single date to create jobs for (YYYY-MM-DD).")
 @click.option("--date-range", "date_range", nargs=2, default=(None, None), type=str,
@@ -3071,7 +3086,7 @@ def utils_export_dvv(ctx, lineage, pair_type, components, mov_stack, output):
 @click.option("--set-number", default=1, type=int,
               help="Config set number of the step (default 1).")
 def utils_create_jobs(category, date, date_range, set_number):
-    """Create preprocess or psd jobs for dates, without scan_archive.
+    """Create preprocess, psd or amplitude jobs for dates, without scan_archive.
 
     FDSN/EIDA stations get a job for every date (the worker downloads);
     local archives only where the availability table has files.
@@ -3416,7 +3431,7 @@ def utils_run_workflow(ctx, threads, hpc, from_category, until_category,
     # Execute
     from ..core.workflow import get_workflow_chains
     _entry = {c for c, m in get_workflow_chains().items()
-              if m.get("is_entry_point")} | {"psd"}
+              if m.get("is_entry_point")} | {"psd", "amplitude"}
     results = []   # (category, status, elapsed, detail)
     t_total_start = time.time()
     # jobs marked Done from now on need their next jobs (HPC propagation)
