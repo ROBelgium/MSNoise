@@ -27,9 +27,10 @@ It also computes PSDs and noise levels from the same archive.
      wct  [label="Wavelet\ncoherence", URL="workflow_dvv/010_compute_wct.html"];
      dvv  [label="dv/v", fillcolor="#24467f", fontcolor="white", URL="workflow_dvv/009_compute_dvv.html"];
      psd  [label="PSD → RMS", URL="workflow_psd/0000_intro.html"];
+     amp  [label="Envelopes,\namplitude classes", URL="workflow_psd/020_compute_amplitude.html"];
      archive -> pre -> cc -> stk;
      stk -> mwcs -> dvv; stk -> str -> dvv; stk -> wct -> dvv;
-     archive -> psd;
+     archive -> psd; archive -> amp;
    }
 
 Start here

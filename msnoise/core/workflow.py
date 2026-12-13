@@ -96,7 +96,7 @@ _BUILTIN_WORKFLOW_CHAINS = {
     #       cli          → ``msnoise`` sub-command token list to run this category's worker
     #                      None for pass-through categories (filter, global) — no jobs
     "global": {
-        "next_steps": ["preprocess", "psd"],
+        "next_steps": ["preprocess", "psd", "amplitude"],
         "is_entry_point": True, "is_terminal": False,
         "abbrev": "g", "display_name": "Global Parameters", "level": 0,
         "cli": None,
@@ -200,11 +200,22 @@ _BUILTIN_WORKFLOW_CHAINS = {
         "abbrev": "rms", "display_name": "PSD RMS", "level": 2,
         "cli": ["stats", "compute-psd-rms"],
     },
+    # Amplitude (level=1: child of global, reads the raw data like psd).
+    # Opt-in: not created by db init (see OPT_IN_CATEGORIES).
+    "amplitude": {
+        "next_steps": [],
+        "is_entry_point": False, "is_terminal": True,
+        "abbrev": "amp", "display_name": "Amplitude", "level": 1,
+        "cli": ["stats", "compute-amplitude"],
+    },
 }
+
+#: Categories that ``db init`` does not create (``msnoise config create-set <cat>``).
+OPT_IN_CATEGORIES = ("amplitude",)
 
 # Canonical display order for UI sorting and config-set creation.
 _BUILTIN_WORKFLOW_ORDER = [
-    "global", "preprocess", "cc", "psd", "psd_rms",
+    "global", "preprocess", "cc", "psd", "psd_rms", "amplitude",
     "filter", "stack", "refstack",
     "mwcs", "mwcs_dtt", "mwcs_dtt_dvv",
     "stretching", "stretching_dvv",
@@ -386,7 +397,7 @@ def run_workflow_plan(
         cmd_tokens = list(get_category_cli_command(cat))
 
         # Inject --chunk-size for the day_lineage steps
-        if chunk_size > 0 and cat in ("preprocess", "cc", "psd"):
+        if chunk_size > 0 and cat in ("preprocess", "cc", "psd", "amplitude"):
             cmd_tokens += ["--chunk-size", str(chunk_size)]
 
         # Inject --threads (msnoise -t N is a top-level flag, handled by caller)
@@ -483,7 +494,7 @@ def get_category_display_info():
         "mwcs", "mwcs_dtt", "mwcs_dtt_dvv",
         "stretching", "stretching_dvv",
         "wavelet", "wavelet_dtt", "wavelet_dtt_dvv",
-        "psd", "psd_rms",
+        "psd", "psd_rms", "amplitude",
     ]
     return [{
         "category":     cat,
@@ -1694,7 +1705,7 @@ def resilient_worker(fn):
 def create_day_jobs(session, category, dates, set_number=1):
     """Create ``T`` jobs of a day step for *dates*, for every used station.
 
-    *category*: ``preprocess`` or ``psd``. Always for FDSN/EIDA sources, only
+    *category*: ``preprocess``, ``psd`` or ``amplitude``. Always for FDSN/EIDA sources, only
     where the availability table has files for local archives.
 
     :returns: ``(created, skipped)``. :raises ValueError: no such step.

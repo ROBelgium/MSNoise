@@ -148,7 +148,7 @@ def _params_for(step, overrides=None):
 def band_label(step):
     """'0.1–1 Hz' for steps under a single filter, '' otherwise."""
     from ..core.workflow import get_lineages_to_step_id
-    if step.category in ("global", "preprocess", "cc", "psd", "psd_rms"):
+    if step.category in ("global", "preprocess", "cc", "psd", "psd_rms", "amplitude"):
         return ""
     cache = g.setdefault("msn_band", {})
     if step.step_id in cache:
@@ -244,7 +244,7 @@ def _context(step, p, names):
                 pass
             bands.append((st.step_name, a, b, col))
         ctx["downstream_bands"] = bands
-    if cat in ("global", "refstack", "preprocess", "psd", "psd_rms"):
+    if cat in ("global", "refstack", "preprocess", "psd", "psd_rms", "amplitude"):
         try:
             from sqlalchemy import func
             rows = (s.query(func.date(DataAvailability.starttime),
@@ -684,7 +684,7 @@ def _layout(steps, links, scopes=None):
 
     def lane(s):
         b = bands[s.step_id]
-        if s.category in ("psd", "psd_rms"):
+        if s.category in ("psd", "psd_rms", "amplitude"):
             return (2, 0)
         return (1, fset.get(b, 0)) if b else (0, 0)
     cols = {}

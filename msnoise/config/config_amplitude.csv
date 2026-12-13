@@ -1,0 +1,13 @@
+name,default,definition,type,possible_values,unit,level,depends
+amp_components,Z,"Components to process, comma separated (e.g. 'Z' or 'E,N,Z'): last letter of the channel code.",str,,,essential,
+amp_remove_response,N,"Y: remove the instrument response (output ground velocity, m/s; channels without a usable response are skipped). N: counts. The amplitude thresholds of the corrupt-data classes (NC10, NC11, NC12 clipping) only apply in m/s.",bool,Y/N,,essential,
+amp_response_prefilt,"(0.005, 0.006, 45.0, 50.0)","Pre-filter of the response removal (Hz), see ObsPy Trace.remove_response. Keep its upper corners above the highest band.",eval,,Hz,advanced,amp_remove_response=Y
+amp_compute_envelope,Y,"Y: band envelopes (|analytic signal| of the band-passed data, averaged in blocks of 1/amp_envelope_rate s): RSAM, SSAM, DSAR and SARA are computed from them.",bool,Y/N,,essential,
+amp_envelope_bands,"[(1.0, 5.0), (4.5, 8.0), (8.0, 16.0), (5.0, 15.0)]","Frequency bands of the envelopes, [(fmin, fmax), ...] in Hz. Bands above the Nyquist frequency of a channel are skipped.",eval,,Hz,essential,amp_compute_envelope=Y
+amp_envelope_rate,1.0,Sampling rate of the envelopes (blocks of 1/rate s).,float,,Hz,essential,amp_compute_envelope=Y
+amp_envelope_integrate,N,"Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019).",bool,Y/N,,advanced,amp_compute_envelope=Y
+amp_envelope_agg,mean,"Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max.",str,mean/median/max,,advanced,amp_compute_envelope=Y
+amp_compute_stats,Y,"Y: amplitude distribution per window and band: percentile intervals I68, I95, I99, their ratios, symmetry and the noise class of Groos & Ritter (2009).",bool,Y/N,,essential,
+amp_stats_bands,"[(1.0, 50.0)]","Frequency bands of the distribution statistics, [(fmin, fmax), ...] in Hz. fmax above 0.999 x Nyquist is lowered to it.",eval,,Hz,essential,amp_compute_stats=Y
+amp_stats_window,600.0,"Window length of the distribution statistics. Groos & Ritter (2009) derived the class thresholds on 4-h windows at 100 Hz: shorter windows give noisier tail percentiles, so fewer windows reach the Gaussian classes NC1 and NC2.",float,,s,essential,amp_compute_stats=Y
+amp_filter_order,2,"Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009).",int,,,advanced,

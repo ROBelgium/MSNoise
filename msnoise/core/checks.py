@@ -800,6 +800,8 @@ _POSITIVE = [
     ("stretching", "stretching_max"), ("wavelet", "wct_vpo"),
     ("wavelet_dtt", "wct_codacycles"), ("wavelet_dtt", "wct_v"),
     ("psd", "psd_ppsd_length"),
+    ("amplitude", "amp_envelope_rate"), ("amplitude", "amp_stats_window"),
+    ("amplitude", "amp_filter_order"),
 ]
 
 
@@ -1125,11 +1127,46 @@ def _rule_psd(p, names, ctx):
     return out
 
 
+def _rule_amplitude(p, names, ctx):
+    from .amplitude import parse_bands
+    out = []
+    lay = _layer(p, "amplitude")
+    if lay is None:
+        return out
+    sr = ctx.get("raw_sr")
+    step = (_step_of(names, "amplitude"),)
+    for key in ("amp_envelope_bands", "amp_stats_bands"):
+        try:
+            bands = parse_bands(_s(lay, key, "[]"), key)
+        except (ValueError, SyntaxError, TypeError, IndexError) as e:
+            out.append(Issue("error", "amplitude.bands", str(e),
+                             f"Give {key} as [(fmin, fmax), ...] with 0 < fmin < fmax.",
+                             step, (f"amplitude.{key}",)))
+            continue
+        if sr:
+            high = [b for b in bands if b[1] > 0.999 * sr / 2]
+            if high:
+                out.append(Issue("warning", "amplitude.nyquist",
+                                 f"{key}: band(s) {high} reach above the Nyquist frequency "
+                                 f"of the {sr:g} Hz raw data ({sr / 2:g} Hz): fmax is lowered "
+                                 f"to it, bands starting above it are skipped.",
+                                 f"Keep fmax < {sr / 2:g} Hz.", step, (f"amplitude.{key}",)))
+    w = _f(lay, "amp_stats_window")
+    if w is not None and w > 0 and 86400 % w:
+        out.append(Issue("info", "amplitude.window",
+                         f"amp_stats_window = {w:g} s does not divide a day: the last "
+                         f"{86400 % w:g} s of each day are not used.",
+                         "Use a divisor of 86400 s (600, 1800, 3600, 14400).",
+                         step, ("amplitude.amp_stats_window",)))
+    return out
+
+
 # rule -> category whose step "owns" it (it runs once per lineage ending there)
 LINEAGE_RULES = [
     ("cc", _rule_positive), ("mwcs_dtt", _rule_positive), ("stretching", _rule_positive),
     ("wavelet_dtt", _rule_positive), ("psd", _rule_positive),
     ("stack", _rule_stack), ("psd", _rule_psd), ("psd_rms", _rule_psd),
+    ("amplitude", _rule_amplitude),
     ("cc", _rule_sampling),
     ("cc", _rule_cc_windows),
     ("cc", _rule_tile_layout),

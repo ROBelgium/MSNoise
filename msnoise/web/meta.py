@@ -14,7 +14,7 @@ GROUPS = [
     ("mwcs", "dv/v · MWCS"),
     ("stretching", "dv/v · Stretching"),
     ("wavelet", "dv/v · Wavelet"),
-    ("psd", "Noise levels (PSD)"),
+    ("psd", "Single-station statistics"),
 ]
 
 STEPS = {
@@ -89,10 +89,14 @@ STEPS = {
                      "(McNamara & Buland method), to follow noise levels."),
     "psd_rms": dict(group="psd", order=71, icon="graph-down", title="PSD RMS",
                     what="Ground-motion RMS in frequency bands, from the PSDs."),
+    "amplitude": dict(group="psd", order=72, icon="soundwave", title="Amplitude",
+                      what="Band envelopes (RSAM, DSAR, SARA) and amplitude "
+                           "distributions with noise classes (Groos & Ritter "
+                           "2009), from the raw data. Opt-in."),
 }
 
 # indentation level on the Parameters page (position in the workflow tree)
-DEPTH = {"global": 0, "preprocess": 1, "psd": 1, "psd_rms": 2, "cc": 2, "filter": 3,
+DEPTH = {"global": 0, "preprocess": 1, "psd": 1, "psd_rms": 2, "amplitude": 1, "cc": 2, "filter": 3,
          "stack": 4, "refstack": 4, "mwcs": 5, "mwcs_dtt": 6, "mwcs_dtt_dvv": 7,
          "stretching": 5, "stretching_dvv": 6, "wavelet": 5, "wavelet_dtt": 6,
          "wavelet_dtt_dvv": 7}

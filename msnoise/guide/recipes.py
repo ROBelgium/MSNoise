@@ -28,6 +28,36 @@ The PSD results are read with
 :meth:`MSNoiseResult.get_psd <msnoise.results.MSNoiseResult.get_psd>`.
 
 
+.. _recipe_volcano_amplitude:
+
+Follow a volcano: RSAM, DSAR, SARA and noise classes
+----------------------------------------------------
+
+Band envelopes and amplitude statistics of the raw data, next to (or without)
+the dv/v workflow:
+
+.. code-block:: sh
+
+    msnoise config create-set amplitude               # opt-in step amplitude_1
+    msnoise config set amplitude.amp_components Z
+    msnoise config set amplitude.amp_remove_response Y      # m/s
+    msnoise config set amplitude.amp_envelope_integrate Y   # displacement (DSAR)
+    msnoise utils create-jobs amplitude --date-range 2019-01-01 2019-12-31
+    msnoise stats compute-amplitude
+
+Then in Python:
+
+.. code-block:: python
+
+    from msnoise.results import MSNoiseResult
+    r = MSNoiseResult.from_ids(db, amplitude=1)
+    rsam = r.get_rsam("NZ.WIZ.10.HHZ", "1-5", window="10min")
+    dsar = r.get_dsar("NZ.WIZ.10.HHZ", "4.5-8", "8-16").resample(times="1D").median()
+    sara = r.get_sara_ratio("NZ.WIZ.10.HHZ", "NZ.WSRZ.10.HHZ", "5-15", window="10min")
+    classes = r.get_noise_class_counts("NZ.WIZ.10.HHZ")    # fraction per class and day
+
+Details: :mod:`msnoise.s22_amplitude_compute`.
+
 The shortest complete run
 -------------------------
 

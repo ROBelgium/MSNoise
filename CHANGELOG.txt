@@ -58,6 +58,10 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   OUTPUT/PSD/PNG, shared by all sets); PSD RMS one file per channel-day
   (<seed>/<YYYY-MM-DD>.nc, was one RMS.nc per channel rewritten by every
   worker).
+* New opt-in step amplitude (msnoise config create-set amplitude; msnoise
+  stats compute-amplitude): from the raw data, band envelopes (RSAM, SSAM,
+  DSAR; SARA with MSNoiseResult.get_sara_ratio) and amplitude distributions
+  per window with the noise classes of Groos & Ritter (2009).
 * Python >= 3.14.
 
 Changes during 2.0 development, newest first, follow. Items marked IMPACT

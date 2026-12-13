@@ -1438,8 +1438,9 @@ def main(init=False, nocc=False, after=False):
 
     # Get all workflow steps with category "preprocess"
     workflow_steps = get_workflow_steps(db)
-    # flow: Find the preprocess and psd steps
-    preprocess_steps = [step for step in workflow_steps if step.category in ["preprocess", "psd"]]
+    # flow: Find the preprocess, psd and amplitude steps
+    preprocess_steps = [step for step in workflow_steps
+                        if step.category in ["preprocess", "psd", "amplitude"]]
 
     logger.info('Entry steps (jobs from the data): '
                 + (', '.join(s.step_name for s in preprocess_steps) or 'none'))
