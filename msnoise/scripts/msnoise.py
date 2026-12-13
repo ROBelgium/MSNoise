@@ -2078,6 +2078,7 @@ def populate(ctx, fromda):
 def scan_archive(ctx, init, crondays, path, recursively):
     """Scan the archive and insert into the Data Availability table."""
     from .. import s01_scan_archive as s01scan_archive
+    from ..core import progress as _progress
     nthreads = ctx.obj['MSNOISE_threads']
     if path:
         if not os.path.isdir(path):
@@ -2086,9 +2087,11 @@ def scan_archive(ctx, init, crondays, path, recursively):
         logging.info('Overriding workflow: only scanning path'
                      ' %s (%srecursively)'
                      % (path, '' if recursively else 'non-'))
-        s01scan_archive.main(init, nthreads, crondays, path, recursively)
+        s01scan_archive.main(init, nthreads, crondays, path, recursively,
+                             progress=_progress.wanted(ctx.obj))
     else:
-        s01scan_archive.main(init, nthreads, crondays)
+        s01scan_archive.main(init, nthreads, crondays,
+                             progress=_progress.wanted(ctx.obj))
 
 
 @cli.group(name="plot", cls=SuggestGroup)

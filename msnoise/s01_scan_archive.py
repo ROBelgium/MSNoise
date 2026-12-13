@@ -46,7 +46,7 @@ Check
 How it works
 ------------
 
-.. msnoise-flow:: msnoise.s01_scan_archive.main
+.. msnoise-flow:: msnoise.s01_scan_archive._main
    :caption: The scan, drawn from the ``# flow:`` comments in the code.
 
 .. msnoise-flow:: msnoise.s01_scan_archive.scan_data_files
@@ -104,6 +104,7 @@ logger = api.get_logger('msnoise.scan_archive', loglevel="INFO")
 _data_source_root = ""   # DataSource.uri (absolute path); used to make DA paths relative
 _data_source_id   = None # DataSource.ref; stored on DA rows
 _warned_locs = set()     # (net, sta, loc) not used: warned once per process
+_bar_log = None          # log file while a progress bar is drawn (main(progress=True))
 
 
 def update_availability(db, folder, basename, data):
@@ -293,7 +294,7 @@ def list_directory(folder, mintime):
 
 
 def scan_folders(folders, mintime, startdate, enddate, goal_sampling_rate,
-                 archive_format, loglevel=None):
+                 archive_format, loglevel=None, on_folder=None):
     """Read the files of *folders* and update their data availability
     (non-matching files and empty folders are ignored).
 
@@ -303,6 +304,7 @@ def scan_folders(folders, mintime, startdate, enddate, goal_sampling_rate,
     :param goal_sampling_rate: the sampling rate.
     :param archive_format: ObsPy format ("" or ``None``: autodetect).
     :param loglevel: log level of the child processes (``None``: the global one).
+    :param on_folder: called after each folder (progress bar).
     """
     global logger
     # Reconfigure logger to show the pid number in log records
@@ -313,25 +315,32 @@ def scan_folders(folders, mintime, startdate, enddate, goal_sampling_rate,
     stations = api.get_stations(db)
     station_map = {(s.net.upper(), s.sta.upper()): s for s in stations}
     for folder in folders:
-        logger.debug('scanning dir %s' % folder)
-        if not os.path.isdir(folder):
-            logger.warning('Ignoring untidy file %s' % folder)
-            continue
-
-        # Get the files of the directory matching our requirements
-        files = list_directory(folder, mintime)
-        if mintime is not None:
-            debug_msg = 'Found %d files with mtime >= %d in %s' \
-                            % (len(files), mintime, folder)
-        else:
-            debug_msg = 'Found %d files in %s' % (len(files), folder)
-        logger.debug(debug_msg)
-        if files:
-            scan_data_files(db, folder, files, startdate, enddate,
-                            goal_sampling_rate, archive_format, logger,
-                            stations=stations, station_map=station_map)
-        # else: no matching files found in this directory, nothing to do
+        try:
+            _scan_folder(db, folder, mintime, startdate, enddate,
+                         goal_sampling_rate, archive_format, stations, station_map)
+        finally:
+            if on_folder is not None:
+                on_folder()
     db.close()
+
+
+def _scan_folder(db, folder, mintime, startdate, enddate, goal_sampling_rate,
+                 archive_format, stations, station_map):
+    """Update the data availability of the files of one folder."""
+    logger.debug('scanning dir %s' % folder)
+    if not os.path.isdir(folder):
+        logger.warning('Ignoring untidy file %s' % folder)
+        return
+    files = list_directory(folder, mintime)
+    if mintime is not None:
+        logger.debug('Found %d files with mtime >= %d in %s'
+                     % (len(files), mintime, folder))
+    else:
+        logger.debug('Found %d files in %s' % (len(files), folder))
+    if files:
+        scan_data_files(db, folder, files, startdate, enddate,
+                        goal_sampling_rate, archive_format, logger,
+                        stations=stations, station_map=station_map)
 
 
 def get_archives_folders(data_folder, data_structure,
@@ -419,7 +428,8 @@ def get_data_structure(config_data_st):
     return None
 
 
-def worker(queue, scan_func, scan_args, data_source=("", None)):
+def worker(queue, scan_func, scan_args, data_source=("", None), counter=None,
+           logfile=None):
     """Process: scan folder slices from *queue* until a ``None`` sentinel.
 
     *data_source* ``(root, id)`` is set in the process: the module globals
@@ -428,20 +438,27 @@ def worker(queue, scan_func, scan_args, data_source=("", None)):
     """
     global _data_source_root, _data_source_id
     _data_source_root, _data_source_id = data_source
+    if logfile:   # a progress bar is drawn: log into its file, not on screen
+        _log.setup(scan_args[-1], stream=open(logfile, "a", buffering=1,
+                                              encoding="utf-8"))
     while True:
         folder_slice = queue.get()
         if folder_slice is None:  # Sentinel value to signal the worker to exit
             break
         scan_func([folder_slice], *scan_args)
+        if counter is not None:
+            with counter.get_lock():
+                counter.value += 1
 
 
-def spawn_processes(queue, nproc, scan_func, scan_args):
+def spawn_processes(queue, nproc, scan_func, scan_args, counter=None):
     """Start *nproc* :func:`worker` processes; return them."""
     children = []
     for _ in range(nproc):
         p = multiprocessing.Process(
             target=worker, args=(queue, scan_func, scan_args,
-                                 (_data_source_root, _data_source_id)))
+                                 (_data_source_root, _data_source_id),
+                                 counter, _bar_log))
         p.start()
         children.append(p)
     return children
@@ -473,10 +490,13 @@ def scan_archive(folder_globs, nproc, mintime, startdate, enddate,
         dir_list.extend(glob.glob(f))
 
     logger.info('Scanning {} directories...'.format(len(dir_list)))
+    bar = _ProgressBar(len(dir_list)) if _bar_log else None
     if nproc == 1:
         # In single process mode, we simply call scan_folder()
         scan_folders(dir_list, mintime, startdate, enddate, goal_sampling_rate,
-                     archive_format)
+                     archive_format, on_folder=bar.advance if bar else None)
+        if bar:
+            bar.close()
     else:
         scan_func = scan_folders
         scan_args = (mintime, startdate, enddate, goal_sampling_rate, archive_format,
@@ -491,8 +511,40 @@ def scan_archive(folder_globs, nproc, mintime, startdate, enddate,
         for _ in range(nproc):
             queue.put(None)
 
-        children = spawn_processes(queue, nproc, scan_func, scan_args)
+        counter = multiprocessing.Value("i", 0) if bar else None
+        children = spawn_processes(queue, nproc, scan_func, scan_args, counter)
+        if bar:
+            while any(c.is_alive() for c in children):
+                bar.update(counter.value)
+                for c in children:
+                    c.join(timeout=0.5)
+            bar.update(counter.value)
+            bar.close()
         await_children(children)
+
+
+class _ProgressBar:
+    """Folders scanned out of *total* (rich), drawn on the terminal."""
+
+    def __init__(self, total):
+        from rich.progress import (BarColumn, MofNCompleteColumn, Progress,
+                                   TextColumn, TimeElapsedColumn,
+                                   TimeRemainingColumn)
+        self.progress = Progress(TextColumn("scan-archive"), BarColumn(),
+                                 MofNCompleteColumn(), TextColumn("folders"),
+                                 TimeElapsedColumn(), TimeRemainingColumn(),
+                                 transient=False)
+        self.task = self.progress.add_task("scan", total=total)
+        self.progress.start()
+
+    def advance(self):
+        self.progress.advance(self.task)
+
+    def update(self, done):
+        self.progress.update(self.task, completed=done)
+
+    def close(self):
+        self.progress.stop()
 
 
 def parse_crondays(crondays):
@@ -525,7 +577,7 @@ def parse_crondays(crondays):
 
 
 def main(init=False, threads=1, crondays=None, forced_path=None,
-         forced_path_recursive=True):
+         forced_path_recursive=True, progress=False):
     """
     Update data availibility information from modified miniseed files.
 
@@ -544,7 +596,38 @@ def main(init=False, threads=1, crondays=None, forced_path=None,
         archive path.
     :para forced_path_recursive: whether to also scan files from subdirectories
         of forced_path.
+    :param progress: draw a progress bar of the folders scanned; the log
+        goes to ``logs/scan_archive_<time>.log`` meanwhile.
     """
+    global _bar_log
+    if progress:
+        from .core import progress as _progress
+        _bar_log = _progress.log_path("scan_archive")
+        _log.setup(_logging.getLevelName(logger.getEffectiveLevel()),
+                   stream=open(_bar_log, "a", buffering=1, encoding="utf-8"))
+    try:
+        _main(init, threads, crondays, forced_path, forced_path_recursive)
+    finally:
+        if progress:
+            _log.setup(stream=sys.stdout)
+            _bar_summary(_bar_log)
+            _bar_log = None
+
+
+def _bar_summary(path):
+    """After a progress bar: the errors of the log, the number of warnings."""
+    from .core.progress import LogTail
+    tail = LogTail(path)
+    lines = tail.new_lines()
+    for ln in lines:
+        if " WARNING " not in ln:
+            print(ln)
+    n = tail.reset()
+    print(f"log: {path}" + (f" ({n} warning(s))" if n else ""))
+
+
+def _main(init, threads, crondays, forced_path, forced_path_recursive):
+    """:func:`main` without the progress bar set-up."""
     _log.start(logger, 'scan_archive')
     db = api.connect()
 
