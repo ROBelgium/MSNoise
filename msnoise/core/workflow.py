@@ -1534,8 +1534,8 @@ def massive_insert_job(session, jobs):
 # Refs of the jobs this process claimed (flag I) and has not finished yet;
 # used by resilient_worker to mark them Failed when the batch crashes.
 _CLAIMED_REFS: set = set()
-# lastmod token of the batch this process holds (set by the claim)
-_CLAIM_TOKEN: dict = {"t": None}
+# claim token (lastmod) of each job this process claimed, by ref
+_CLAIM_TOKENS: dict = {}
 # a running job whose inputs changed meanwhile gets lastmod = now + this
 # (see mark_dirty); more than the 1 s a TIMESTAMP(0) column may round to
 DIRTY_OFFSET = datetime.timedelta(seconds=2)
@@ -1622,6 +1622,7 @@ def resilient_worker(fn):
         n_failed_batches = 0
         while True:
             _CLAIMED_REFS.clear()
+            _CLAIM_TOKENS.clear()
             try:
                 out = fn(*args, **kwargs)
             except Exception:
@@ -1723,12 +1724,16 @@ def massive_update_job(session, jobs, flag="D"):
         _log.count_failed(len(jobs))
     _now = datetime.datetime.now(datetime.timezone.utc)
     mappings = [{'ref': job.ref, 'flag': flag, 'lastmod': _now} for job in jobs]
+    # dirty check only for jobs of one claim of this process (a token of
+    # another claim would send them back to To do, over and over)
     dirty_after = None
-    if (_CLAIM_TOKEN["t"] is not None and mappings
-            and all(m['ref'] in _CLAIMED_REFS for m in mappings)):
-        dirty_after = _CLAIM_TOKEN["t"] + DIRTY_OFFSET / 2
+    _tok = {_CLAIM_TOKENS.get(m['ref']) for m in mappings}
+    if mappings and len(_tok) == 1 and None not in _tok:
+        dirty_after = _tok.pop() + DIRTY_OFFSET / 2
     if flag != "I":
         _CLAIMED_REFS.difference_update(m['ref'] for m in mappings)
+        for m in mappings:
+            _CLAIM_TOKENS.pop(m['ref'], None)
     attempts = 10
     for attempt in range(1, attempts + 1):
         try:
@@ -2060,7 +2065,8 @@ def _claim_batch(
                                          limit_days, chunk_size)
     _CLAIMED_REFS.clear()
     _CLAIMED_REFS.update(claimed_refs)
-    _CLAIM_TOKEN["t"] = token
+    _CLAIM_TOKENS.clear()
+    _CLAIM_TOKENS.update(dict.fromkeys(claimed_refs, token))
 
     return jobs, step
 
