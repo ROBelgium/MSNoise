@@ -81,9 +81,11 @@ jobs:
 
       - name: Build HTML docs
         working-directory: doc
-        env:
-          MSNOISE_RC_SDS: ${{ github.workspace }}/../msnoise_rc_sds
         run: |
+          # same folder as the "Cache Ridgecrest records" path (~): with
+          # $GITHUB_WORKSPACE/../ the cache was never saved and every build
+          # downloaded all the records again from SCEDC
+          export MSNOISE_RC_SDS="$HOME/msnoise_rc_sds"
           # pipefail: a crashed build must fail the job (with "| tee" alone the
           # exit code of tee was used and a failed build was published empty)
           set -o pipefail
