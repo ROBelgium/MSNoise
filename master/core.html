@@ -1176,7 +1176,8 @@ a value from a web form or another user.</p></li>
 <li><p><strong>lineage</strong> – lineage string, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;preprocess_1/cc_1/filter_1&quot;</span></code>.</p></li>
 <li><p><strong>ref</strong> – look the job up by primary key instead of
 (day, pair, jobtype, lineage).</p></li>
-<li><p><strong>force</strong> – put a Done job back to Todo (by default a Done job is never demoted).</p></li>
+<li><p><strong>force</strong> – put a Done job back to Todo (by default a Done job is never
+demoted); a running job is marked dirty instead (<code class="xref py py-func docutils literal notranslate"><span class="pre">mark_dirty()</span></code>).</p></li>
 <li><p><strong>returnjob</strong> – return the job.</p></li>
 </ul>
 </dd>
@@ -1434,9 +1435,10 @@ stack       ━━━━━━━━━━━━━━━━━━━━━━�
 by every step command (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">compute-cc</span></code>…): the log lines then go to
 <code class="docutils literal notranslate"><span class="pre">logs/&lt;step&gt;_&lt;time&gt;.log</span></code> in the project folder; errors are printed above
 the bars, warnings are counted (the number is printed at the end of each
-step). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">watch</span></code> follows the workers of a
-project from another terminal. <code class="docutils literal notranslate"><span class="pre">--no-progress</span></code>, <code class="docutils literal notranslate"><span class="pre">-v</span></code> or
-<code class="docutils literal notranslate"><span class="pre">MSNOISE_PROGRESS=0</span></code> print the log lines as before.</p>
+step). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan-archive</span></code> draws a bar of the folders scanned (log in
+<code class="docutils literal notranslate"><span class="pre">logs/scan_archive_&lt;time&gt;.log</span></code>). <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">watch</span></code> follows the
+workers of a project from another terminal. <code class="docutils literal notranslate"><span class="pre">--no-progress</span></code>, <code class="docutils literal notranslate"><span class="pre">-v</span></code> or
+<code class="docutils literal notranslate"><span class="pre">MSNOISE_PROGRESS=0</span></code> print the log lines instead.</p>
 <p id="module-msnoise.core.progress">Progress bars of a run, read from the job table.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.progress.snapshot">
@@ -2588,8 +2590,9 @@ transform comes first).</p></li>
 <dd><p>Whiten a batch of FFTs in place, in the filter band (<a class="reference internal" href="config_reference.html#confval-cc.whitening_type"><code class="xref std std-confval docutils literal notranslate"><span class="pre">cc.whitening_type</span></code></a>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">brutal</span></code>: unit amplitude with cosine tapers; <code class="docutils literal notranslate"><span class="pre">HANN</span></code>: unit amplitude
 times a Hann window over the band; <code class="docutils literal notranslate"><span class="pre">PSD</span></code>: divided by the smoothed
-amplitude spectrum <em>psds</em>, then every bin above the RMS of the 5–95 %
-magnitudes is scaled down to it (Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>). On white
+amplitude spectrum <em>psds</em>, then every bin of the flat band
+(<em>porte1</em>–<em>porte2</em>) above the RMS of its 5–95 % magnitudes is scaled down
+to it (Bensen <em>et al.</em><a class="footnote-reference brackets" href="#footcite-bensen2007" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>); the tapers are not clipped. On white
 noise that clips about 40 % of the bins (Rayleigh magnitudes), so PSD
 whitening sits between a pure 1/PSD division and the brutal mode.
 Hermitian symmetry is restored afterwards.</p>
@@ -4484,7 +4487,7 @@ first of several arguments (<code class="docutils literal notranslate"><span cla
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 14:08.
+      <span class="lastupdated">Last updated on 2026-12-13 18:01.
       </span></p>
   </div>
 

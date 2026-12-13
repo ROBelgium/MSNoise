@@ -154,7 +154,7 @@
 <li><p>the <strong>dv/v time series</strong> — the relative velocity change measured from the coda of that CCF.</p></li>
 </ol>
 <ul class="simple">
-<li><p><strong>Data:</strong> the “3C” test dataset: network PF (Piton de la Fournaise volcano observatory, La Réunion), stations CSS, FJS and FOR a few km apart, channel HHZ at 20 Hz, 3 days (2014-06-20 to 06-22), with StationXML responses. Downloaded once and cached (~180 MB, <code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_testdata</span></code>).</p></li>
+<li><p><strong>Data:</strong> the “3C” test dataset: network PF (Piton de la Fournaise volcano observatory, La Réunion), stations CSS, FJS and FOR a few km apart, channels HH? at 20 Hz (the defaults correlate ZZ), 3 days (2014-06-20 to 06-22), with StationXML responses. Downloaded once and cached (~180 MB, <code class="docutils literal notranslate"><span class="pre">msnoise.demo.data.fetch_testdata</span></code>).</p></li>
 <li><p><strong>Config:</strong> all defaults — ZZ correlations, 0.1–1.0 Hz, daily moving stacks, MWCS dv/v. Nothing to tune for a first run.</p></li>
 <li><p><strong>Runtime:</strong> about 5 minutes.</p></li>
 </ul>
@@ -172,7 +172,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
@@ -336,7 +335,7 @@ network dv/v over the 3 days: -0.046 % ± 0.100 % (mean ± mean error)
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 14:08.
+      <span class="lastupdated">Last updated on 2026-12-13 18:01.
       </span></p>
   </div>
 

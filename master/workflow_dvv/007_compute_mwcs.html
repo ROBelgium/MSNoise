@@ -299,7 +299,7 @@ coherent windows inside the lag window (green).</span><a class="headerlink" href
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id7">
-<div class="graphviz"><object data="../_images/graphviz-bb6a99450333f9ffce02e4e1c16c216deabafa5e.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-1697283e6cfad51cefe1b5f2fe92d8d740686f9e.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the batch's stacks; rolling ref: mean of earlier stacks; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH and the coherencies; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -333,7 +333,9 @@ linearly with frequency, <span class="math notranslate nohighlight">\(\phi(f) = 
 With <span class="math notranslate nohighlight">\(\nu = 2\pi f\)</span> and the weights</p>
 <div class="math notranslate nohighlight">
 \[w_k^2 = \frac{\gamma_k^2}{1-\gamma_k^2}\,\sqrt{|X_k|}\]</div>
-<p>(<span class="math notranslate nohighlight">\(\gamma\)</span> capped at 0.99, after Clarke <em>et al.</em><a class="footnote-reference brackets" href="#footcite-clarke2011" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>), the
+<p>(<span class="math notranslate nohighlight">\(\gamma\)</span> capped at 0.99; the coherence factor after
+Clarke <em>et al.</em><a class="footnote-reference brackets" href="#footcite-clarke2011" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, the <span class="math notranslate nohighlight">\(\sqrt{|X_k|}\)</span> amplitude factor
+MSNoise’s own, calibrated in <a class="reference internal" href="../methods_errors.html"><span class="doc">Error bars</span></a>), the
 delay between <a class="reference internal" href="../config_reference.html#confval-mwcs.freqmin"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmin</span></code></a> and <a class="reference internal" href="../config_reference.html#confval-mwcs.freqmax"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.freqmax</span></code></a> is
 (<a class="reference internal" href="../config_reference.html#confval-mwcs.mwcs_delay"><code class="xref std std-confval docutils literal notranslate"><span class="pre">mwcs.mwcs_delay</span></code></a>):</p>
 <ul>
@@ -428,7 +430,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 14:08.
+      <span class="lastupdated">Last updated on 2026-12-13 18:01.
       </span></p>
   </div>
 

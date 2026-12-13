@@ -199,7 +199,7 @@ by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess_components</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code></p></td>
-<td><p>Components to preprocess: <code class="docutils literal notranslate"><span class="pre">Z</span></code> only is enough for ZZ Cross-Correlation (CC) jobs, while <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code> is needed if e.g. SC jobs are desired.</p></td>
+<td><p>Components to preprocess: <code class="docutils literal notranslate"><span class="pre">Z</span></code> only is enough for ZZ Cross-Correlation (CC) jobs, while <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code> is needed if e.g. SC jobs are desired. Channels named 1, 2: <code class="docutils literal notranslate"><span class="pre">1,2,Z</span></code> with <code class="docutils literal notranslate"><span class="pre">rotate_to_zne</span></code> (they come out as N and E).</p></td>
 </tr>
 </tbody>
 </table>
@@ -227,7 +227,7 @@ by <code class="docutils literal notranslate"><span class="pre">msnoise</span> <
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../config_reference.html#confval-preprocess.rotate_to_zne"><code class="xref std std-confval docutils literal notranslate"><span class="pre">rotate_to_zne</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">N</span></code></p></td>
-<td><p>Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as <code class="docutils literal notranslate"><span class="pre">remove_response</span></code>). For misoriented or replaced sensors, and channels named 1, 2: correct the orientation in the StationXML, per epoch. Times where one of the three components is missing are dropped.</p></td>
+<td><p>Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as <code class="docutils literal notranslate"><span class="pre">remove_response</span></code>). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in <code class="docutils literal notranslate"><span class="pre">preprocess_components</span></code>). Times where one of the three components is missing are dropped.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../config_reference.html#confval-preprocess.response_prefilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">response_prefilt</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(0.005,</span> <span class="pre">0.006,</span> <span class="pre">30.0,</span> <span class="pre">35.0)</span></code> Hz</p></td>
@@ -307,6 +307,13 @@ frequency domain, <span class="math notranslate nohighlight">\(X(f)/I(f)\)</span
 <a class="reference internal" href="../config_reference.html#confval-preprocess.response_prefilt"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.response_prefilt</span></code></a> (four corner frequencies) that keeps
 the division away from the frequencies where <span class="math notranslate nohighlight">\(I(f)\)</span> is small. The
 output is ground velocity (m/s, ObsPy’s default), whatever the sensor.</p>
+<p><strong>Orientation.</strong> With <a class="reference internal" href="../config_reference.html#confval-preprocess.rotate_to_zne"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.rotate_to_zne</span></code></a>, the components
+are rotated to Z, N, E with the azimuth and dip of each channel in the
+StationXML, for the epoch of the day (ObsPy <code class="docutils literal notranslate"><span class="pre">Stream.rotate(&quot;-&gt;ZNE&quot;)</span></code>).
+This corrects misoriented sensors (fix the azimuths in the StationXML) and
+turns channels named 1, 2 (listed in <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_components"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_components</span></code></a>)
+into N and E. Times where one of the three components is missing are
+dropped; a day that cannot be rotated is skipped.</p>
 <p>The days are written as <code class="docutils literal notranslate"><span class="pre">float32</span></code> MiniSEED (about 7 MB per station-day at
 20 Hz). With <a class="reference internal" href="../config_reference.html#confval-preprocess.preprocess_store"><code class="xref std std-confval docutils literal notranslate"><span class="pre">preprocess.preprocess_store</span></code></a> = N nothing is written:
 this step only marks its jobs Done and the CC step preprocesses each day in
@@ -315,7 +322,7 @@ from the local archive or the FDSN/EIDA DataSource. Use it for long or large
 projects (or FDSN, day by day, with no local copy); the preprocessing is
 redone by each CC step that reads this preprocess set.</p>
 <figure class="align-center" id="id5">
-<div class="graphviz"><object data="../_images/graphviz-d9fc41c5b1f4dc26106bbe51bcff4a1ecad4caba.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-6390451cee3df8f1f4a5de175f41400afc8868f4.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s02_preprocessing.main: next day with jobs To do; Claim the day's jobs (one per station), mark them In progress; preprocess_store = N?; Nothing to do here: the CC step preprocesses the day in memory; Load the instrument responses (remove_response); msnoise.core.preprocessing.preprocess_day; Write one MiniSEED per station; Mark jobs Done (Failed: station missing), create the cc jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -323,7 +330,7 @@ redone by each CC step that reads this preprocess set.</p>
 </figcaption>
 </figure>
 <figure class="align-center" id="id6">
-<div class="graphviz"><object data="../_images/graphviz-7c0497d776ab43c2cdc5a1edcb35ee383d171c53.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-fdb45ad97ec4f01a094f93972b50bbf4a095feb6.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.core.preprocessing.apply_preprocessing_to_stream: Shift each trace onto the sample grid (sub-sample, frequency domain); gaps?; Interpolate gaps up to preprocess_max_gap, keep longer ones; Drop traces below cc_sampling_rate or too short; detrend and taper the others; High-pass (preprocess_highpass); sampling rate != cc_sampling_rate?; Low-pass (preprocess_lowpass), then resample (resampling_method); Shift again onto the cc_sampling_rate grid; remove_response?; Remove the instrument response (response_prefilt); rotate_to_zne?; Rotate to ZNE (azimuth and dip of each channel's epoch)</p></object></div>
 <figcaption>
 <p><span class="caption-text">What is done to the traces of each station (local and FDSN).</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
@@ -355,7 +362,7 @@ traces of the day.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 14:08.
+      <span class="lastupdated">Last updated on 2026-12-13 18:01.
       </span></p>
   </div>
 

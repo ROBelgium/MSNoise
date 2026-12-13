@@ -65,7 +65,7 @@ Configuration set category: ``global``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Y: workers do not create the jobs of the next step; run ``msnoise new-jobs --after <category>`` between steps (``run-workflow --hpc`` does it). For schedulers that run each step as a separate job.
+   Y: workers do not create the jobs of the next step; run ``msnoise new-jobs --after <category>`` between steps. For workers started by hand or by a scheduler, one step at a time (``msnoise utils run-workflow`` always works this way).
 
 .. _param-global-output_folder:
 
@@ -193,7 +193,7 @@ Configuration set category: ``preprocess``
 
    bool · default ``N`` · one of ``Y/N``
 
-   Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as ``remove_response``). For misoriented or replaced sensors, and channels named 1, 2: correct the orientation in the StationXML, per epoch. Times where one of the three components is missing are dropped.
+   Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as ``remove_response``). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in ``preprocess_components``). Times where one of the three components is missing are dropped.
 
 .. _param-preprocess-response_prefilt:
 
@@ -211,7 +211,7 @@ Configuration set category: ``preprocess``
 
    str · default ``E,N,Z`` · essential
 
-   Components to preprocess: ``Z`` only is enough for ZZ Cross-Correlation (CC) jobs, while ``E,N,Z`` is needed if e.g. SC jobs are desired.
+   Components to preprocess: ``Z`` only is enough for ZZ Cross-Correlation (CC) jobs, while ``E,N,Z`` is needed if e.g. SC jobs are desired. Channels named 1, 2: ``1,2,Z`` with ``rotate_to_zne`` (they come out as N and E).
 
 .. _param-preprocess-preprocess_store:
 
@@ -477,7 +477,7 @@ Configuration set category: ``cc``
 
    str
 
-   Rotated component CCFs produced by 'msnoise cc rotate' and picked up by downstream steps; empty (default) = no rotated components. Set e.g. 'ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT' to enable them. Needs Z/E/N channels: Z12 (unoriented 1/2) components cannot be rotated
+   Rotated component CCFs produced by 'msnoise cc rotate' and picked up by downstream steps; empty (default) = no rotated components. Set e.g. 'ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT' to enable them. Needs Z, E, N components: for channels named 1, 2, set ``preprocess.rotate_to_zne``
 
 .. _param-cc-rotation_azimuth_single_station:
 

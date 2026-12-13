@@ -364,8 +364,11 @@ Usage: msnoise utils run-workflow [OPTIONS]
 Options:
   -t, --threads INTEGER         Number of parallel workers per step (default:
                                 the top-level 'msnoise -t N', else 1).
-  --hpc                         Force HPC mode: insert 'new-jobs --after'
-                                between steps (overrides db config).
+  --hpc / --no-hpc              HPC mode: the workers do not create the next
+                                step's jobs; 'new-jobs --after' runs once
+                                between steps (faster). --no-hpc: each worker
+                                batch creates them (global.hpc is ignored
+                                here).  [default: hpc]
   --from CATEGORY               Run this category and the steps that come
                                 after it in the workflow graph.
   --until CATEGORY              Run this category and the steps it needs (e.g.
@@ -437,7 +440,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 14:08.
+      <span class="lastupdated">Last updated on 2026-12-13 18:01.
       </span></p>
   </div>
 

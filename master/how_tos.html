@@ -197,9 +197,11 @@ each step runs after the steps it depends on (the CC branch before the PSD
 branch). Then it runs the worker of each category in turn. A summary lists
 the failed steps. <code class="docutils literal notranslate"><span class="pre">--export-script</span></code> writes an executable <code class="docutils literal notranslate"><span class="pre">.sh</span></code> file, to
 submit to an HPC scheduler or to share with colleagues.</p>
-<p>In HPC mode (<code class="docutils literal notranslate"><span class="pre">global.hpc</span></code> = Y), pass <code class="docutils literal notranslate"><span class="pre">--hpc</span></code> to insert
-<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> calls automatically between steps:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>--hpc<span class="w"> </span>-t<span class="w"> </span><span class="m">20</span>
+<p>run-workflow runs in HPC mode, whatever <code class="docutils literal notranslate"><span class="pre">global.hpc</span></code> says: the workers do
+not create the jobs of the next step, and <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span>
+<span class="pre">&lt;category&gt;</span></code> runs once between steps, only for the steps that finished jobs.
+<code class="docutils literal notranslate"><span class="pre">--no-hpc</span></code>: each batch creates the next jobs as it ends.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>utils<span class="w"> </span>run-workflow<span class="w"> </span>-t<span class="w"> </span><span class="m">20</span>
 </pre></div>
 </div>
 </section>
@@ -349,7 +351,7 @@ the STACK + REF jobs</p></li>
 <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">refstack</span></code>: creates the MWCS / stretching /
 wavelet jobs</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">cc</span> <span class="pre">dtt</span> <span class="pre">compute-mwcs</span></code>, then <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">mwcs</span></code>…</p></li>
-<li><p>… (or <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span> <span class="pre">--hpc</span></code>, or <code class="docutils literal notranslate"><span class="pre">--export-script</span></code> to get
+<li><p>… (or <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code>, or <code class="docutils literal notranslate"><span class="pre">--export-script</span></code> to get
 this sequence as a shell script for the scheduler)</p></li>
 </ul>
 </section>
@@ -749,7 +751,7 @@ No other config set is needed:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 14:08.
+      <span class="lastupdated">Last updated on 2026-12-13 18:01.
       </span></p>
   </div>
 

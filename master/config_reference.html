@@ -220,7 +220,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-global.hpc">
 <span class="sig-name descname"><span class="pre">global.hpc</span></span><a class="headerlink" href="#confval-global.hpc" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Y: workers do not create the jobs of the next step; run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> between steps (<code class="docutils literal notranslate"><span class="pre">run-workflow</span> <span class="pre">--hpc</span></code> does it). For schedulers that run each step as a separate job.</p>
+<p>Y: workers do not create the jobs of the next step; run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span> <span class="pre">--after</span> <span class="pre">&lt;category&gt;</span></code> between steps. For workers started by hand or by a scheduler, one step at a time (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> always works this way).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-global-output-folder">
@@ -329,7 +329,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-preprocess.rotate_to_zne">
 <span class="sig-name descname"><span class="pre">preprocess.rotate_to_zne</span></span><a class="headerlink" href="#confval-preprocess.rotate_to_zne" title="Link to this definition"></a></dt>
 <dd><p>bool · default <code class="docutils literal notranslate"><span class="pre">N</span></code> · one of <code class="docutils literal notranslate"><span class="pre">Y/N</span></code></p>
-<p>Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as <code class="docutils literal notranslate"><span class="pre">remove_response</span></code>). For misoriented or replaced sensors, and channels named 1, 2: correct the orientation in the StationXML, per epoch. Times where one of the three components is missing are dropped.</p>
+<p>Y: rotate the components to Z, N, E with the azimuth and dip of each channel in the StationXML (same files as <code class="docutils literal notranslate"><span class="pre">remove_response</span></code>). For misoriented or replaced sensors (correct the orientation in the StationXML, per epoch) and channels named 1, 2 (list them in <code class="docutils literal notranslate"><span class="pre">preprocess_components</span></code>). Times where one of the three components is missing are dropped.</p>
 </dd></dl>
 
 <dl class="std confval" id="param-preprocess-response-prefilt">
@@ -344,7 +344,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-preprocess.preprocess_components">
 <span class="sig-name descname"><span class="pre">preprocess.preprocess_components</span></span><a class="headerlink" href="#confval-preprocess.preprocess_components" title="Link to this definition"></a></dt>
 <dd><p>str · default <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code> · essential</p>
-<p>Components to preprocess: <code class="docutils literal notranslate"><span class="pre">Z</span></code> only is enough for ZZ Cross-Correlation (CC) jobs, while <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code> is needed if e.g. SC jobs are desired.</p>
+<p>Components to preprocess: <code class="docutils literal notranslate"><span class="pre">Z</span></code> only is enough for ZZ Cross-Correlation (CC) jobs, while <code class="docutils literal notranslate"><span class="pre">E,N,Z</span></code> is needed if e.g. SC jobs are desired. Channels named 1, 2: <code class="docutils literal notranslate"><span class="pre">1,2,Z</span></code> with <code class="docutils literal notranslate"><span class="pre">rotate_to_zne</span></code> (they come out as N and E).</p>
 </dd></dl>
 
 <dl class="std confval" id="param-preprocess-preprocess-store">
@@ -567,7 +567,7 @@ Grouped by workflow category in pipeline order.</p>
 <dt class="sig sig-object std" id="confval-cc.rotation_components">
 <span class="sig-name descname"><span class="pre">cc.rotation_components</span></span><a class="headerlink" href="#confval-cc.rotation_components" title="Link to this definition"></a></dt>
 <dd><p>str</p>
-<p>Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them. Needs Z/E/N channels: Z12 (unoriented 1/2) components cannot be rotated</p>
+<p>Rotated component CCFs produced by ‘msnoise cc rotate’ and picked up by downstream steps; empty (default) = no rotated components. Set e.g. ‘ZZ,ZR,ZT,RZ,RR,RT,TZ,TR,TT’ to enable them. Needs Z, E, N components: for channels named 1, 2, set <code class="docutils literal notranslate"><span class="pre">preprocess.rotate_to_zne</span></code></p>
 </dd></dl>
 
 <dl class="std confval" id="param-cc-rotation-azimuth-single-station">
@@ -1595,7 +1595,7 @@ Grouped by workflow category in pipeline order.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 14:08.
+      <span class="lastupdated">Last updated on 2026-12-13 18:01.
       </span></p>
   </div>
 
