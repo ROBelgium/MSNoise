@@ -59,11 +59,16 @@ change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
 
-db.ini (2026-12-13):
+db.ini, links (2026-12-13):
 
 * msnoise db init writes db.ini as JSON (owner read/write only). A 1.x
   (pickled) db.ini is still read, with plain values only: a crafted file
   can no longer run code.
+* MSNOISE_DB_PASSWORD: when set, msnoise db init stores an empty
+  password and every msnoise command takes it from the environment.
+* A workflow link must go to a next step (stack: also to the steps after
+  refstack). A link skipping a step (cc -> mwcs) is refused: it never got
+  jobs.
 
 Examples become notebooks (2026-12-08):
 
