@@ -17,7 +17,7 @@
 <!-- n1 -->
 <g id="node3" class="node">
 <title>n1</title>
-<g id="a_node3"><a xlink:title="(None, &#39;s20_psd_compute.py:248&#39;)">
+<g id="a_node3"><a xlink:title="(None, &#39;s20_psd_compute.py:252&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="199.68,-743.37 149.76,-768.89 49.92,-768.89 0,-743.37 49.92,-717.85 149.76,-717.85 199.68,-743.37"/>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-746.62" font-family="Helvetica,sans-Serif" font-size="10.00">next batch To do (one</text>
 <text xml:space="preserve" text-anchor="middle" x="99.84" y="-733.87" font-family="Helvetica,sans-Serif" font-size="10.00">station, some days)</text>
@@ -46,7 +46,7 @@
 <!-- n2 -->
 <g id="node4" class="node">
 <title>n2</title>
-<g id="a_node4"><a xlink:title="(None, &#39;s20_psd_compute.py:251&#39;)">
+<g id="a_node4"><a xlink:title="(None, &#39;s20_psd_compute.py:255&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M253.73,-684.6C253.73,-684.6 141.95,-684.6 141.95,-684.6 135.95,-684.6 129.95,-678.6 129.95,-672.6 129.95,-672.6 129.95,-660.6 129.95,-660.6 129.95,-654.6 135.95,-648.6 141.95,-648.6 141.95,-648.6 253.73,-648.6 253.73,-648.6 259.73,-648.6 265.73,-654.6 265.73,-660.6 265.73,-660.6 265.73,-672.6 265.73,-672.6 265.73,-678.6 259.73,-684.6 253.73,-684.6"/>
 <text xml:space="preserve" text-anchor="middle" x="197.84" y="-669.85" font-family="Helvetica,sans-Serif" font-size="10.00">Claim the batch, mark it</text>
 <text xml:space="preserve" text-anchor="middle" x="197.84" y="-657.1" font-family="Helvetica,sans-Serif" font-size="10.00">In progress</text>
@@ -63,7 +63,7 @@
 <!-- n3 -->
 <g id="node5" class="node">
 <title>n3</title>
-<g id="a_node5"><a xlink:title="(None, &#39;s20_psd_compute.py:281&#39;)">
+<g id="a_node5"><a xlink:title="(None, &#39;s20_psd_compute.py:285&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="284.26,-607.6 263.55,-625.6 222.13,-625.6 201.42,-607.6 222.13,-589.6 263.55,-589.6 284.26,-607.6"/>
 <text xml:space="preserve" text-anchor="middle" x="242.84" y="-604.47" font-family="Helvetica,sans-Serif" font-size="10.00">each day</text>
 </a>
@@ -78,7 +78,7 @@
 <!-- n4 -->
 <g id="node6" class="node">
 <title>n4</title>
-<g id="a_node6"><a xlink:title="(None, &#39;s20_psd_compute.py:292&#39;)">
+<g id="a_node6"><a xlink:title="(None, &#39;s20_psd_compute.py:296&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="242.84,-556.35 115.31,-525.09 242.84,-493.83 370.37,-525.09 242.84,-556.35"/>
 <text xml:space="preserve" text-anchor="middle" x="242.84" y="-528.34" font-family="Helvetica,sans-Serif" font-size="10.00">remote source (FDSN /</text>
 <text xml:space="preserve" text-anchor="middle" x="242.84" y="-515.59" font-family="Helvetica,sans-Serif" font-size="10.00">EIDA)?</text>
@@ -95,7 +95,7 @@
 <!-- n12 -->
 <g id="node14" class="node">
 <title>n12</title>
-<g id="a_node14"><a xlink:title="(None, &#39;s20_psd_compute.py:439&#39;)">
+<g id="a_node14"><a xlink:title="(None, &#39;s20_psd_compute.py:441&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M512.86,-547.09C512.86,-547.09 404.83,-547.09 404.83,-547.09 398.83,-547.09 392.83,-541.09 392.83,-535.09 392.83,-535.09 392.83,-515.08 392.83,-515.08 392.83,-509.08 398.83,-503.08 404.83,-503.08 404.83,-503.08 512.86,-503.08 512.86,-503.08 518.86,-503.08 524.86,-509.08 524.86,-515.08 524.86,-515.08 524.86,-535.09 524.86,-535.09 524.86,-541.09 518.86,-547.09 512.86,-547.09"/>
 <text xml:space="preserve" text-anchor="middle" x="458.84" y="-534.71" font-family="Helvetica,sans-Serif" font-size="10.00">Mark days Done (Failed</text>
 <text xml:space="preserve" text-anchor="middle" x="458.84" y="-521.96" font-family="Helvetica,sans-Serif" font-size="10.00">if no PSD), create the</text>
@@ -113,7 +113,7 @@
 <!-- n5 -->
 <g id="node7" class="node">
 <title>n5</title>
-<g id="a_node7"><a xlink:title="(None, &#39;s20_psd_compute.py:294&#39;)">
+<g id="a_node7"><a xlink:title="(None, &#39;s20_psd_compute.py:298&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M237.98,-456.57C237.98,-456.57 151.7,-456.57 151.7,-456.57 145.7,-456.57 139.7,-450.57 139.7,-444.57 139.7,-444.57 139.7,-432.57 139.7,-432.57 139.7,-426.57 145.7,-420.57 151.7,-420.57 151.7,-420.57 237.98,-420.57 237.98,-420.57 243.98,-420.57 249.98,-426.57 249.98,-432.57 249.98,-432.57 249.98,-444.57 249.98,-444.57 249.98,-450.57 243.98,-456.57 237.98,-456.57"/>
 <text xml:space="preserve" text-anchor="middle" x="194.84" y="-441.82" font-family="Helvetica,sans-Serif" font-size="10.00">Fetch the day (plus</text>
 <text xml:space="preserve" text-anchor="middle" x="194.84" y="-429.07" font-family="Helvetica,sans-Serif" font-size="10.00">margins)</text>
@@ -130,7 +130,7 @@
 <!-- n6 -->
 <g id="node8" class="node">
 <title>n6</title>
-<g id="a_node8"><a xlink:title="(None, &#39;s20_psd_compute.py:311&#39;)">
+<g id="a_node8"><a xlink:title="(None, &#39;s20_psd_compute.py:313&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M369.23,-460.58C369.23,-460.58 284.45,-460.58 284.45,-460.58 278.45,-460.58 272.45,-454.58 272.45,-448.58 272.45,-448.58 272.45,-428.57 272.45,-428.57 272.45,-422.57 278.45,-416.57 284.45,-416.57 284.45,-416.57 369.23,-416.57 369.23,-416.57 375.23,-416.57 381.23,-422.57 381.23,-428.57 381.23,-428.57 381.23,-448.58 381.23,-448.58 381.23,-454.58 375.23,-460.58 369.23,-460.58"/>
 <text xml:space="preserve" text-anchor="middle" x="326.84" y="-448.2" font-family="Helvetica,sans-Serif" font-size="10.00">Read the day (plus</text>
 <text xml:space="preserve" text-anchor="middle" x="326.84" y="-435.45" font-family="Helvetica,sans-Serif" font-size="10.00">margins) from the</text>
@@ -148,7 +148,7 @@
 <!-- n7 -->
 <g id="node9" class="node">
 <title>n7</title>
-<g id="a_node9"><a xlink:title="(None, &#39;s20_psd_compute.py:353&#39;)">
+<g id="a_node9"><a xlink:title="(None, &#39;s20_psd_compute.py:355&#39;)">
 <polygon fill="#fff6e0" stroke="#c08a1e" points="312.88,-357.79 267.86,-383.32 177.82,-383.32 132.8,-357.79 177.82,-332.27 267.86,-332.27 312.88,-357.79"/>
 <text xml:space="preserve" text-anchor="middle" x="222.84" y="-361.04" font-family="Helvetica,sans-Serif" font-size="10.00">each component in</text>
 <text xml:space="preserve" text-anchor="middle" x="222.84" y="-348.29" font-family="Helvetica,sans-Serif" font-size="10.00">psd_components</text>
@@ -177,7 +177,7 @@
 <!-- n8 -->
 <g id="node10" class="node">
 <title>n8</title>
-<g id="a_node10"><a xlink:title="(None, &#39;s20_psd_compute.py:362&#39;)">
+<g id="a_node10"><a xlink:title="(None, &#39;s20_psd_compute.py:364&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M276.86,-299.02C276.86,-299.02 168.83,-299.02 168.83,-299.02 162.83,-299.02 156.83,-293.02 156.83,-287.02 156.83,-287.02 156.83,-254.26 156.83,-254.26 156.83,-248.26 162.83,-242.26 168.83,-242.26 168.83,-242.26 276.86,-242.26 276.86,-242.26 282.86,-242.26 288.86,-248.26 288.86,-254.26 288.86,-254.26 288.86,-287.02 288.86,-287.02 288.86,-293.02 282.86,-299.02 276.86,-299.02"/>
 <text xml:space="preserve" text-anchor="middle" x="222.84" y="-286.64" font-family="Helvetica,sans-Serif" font-size="10.00">Clip</text>
 <text xml:space="preserve" text-anchor="middle" x="222.84" y="-273.89" font-family="Helvetica,sans-Serif" font-size="10.00">psd_ppsd_period_limits</text>
@@ -196,7 +196,7 @@
 <!-- n9 -->
 <g id="node11" class="node">
 <title>n9</title>
-<g id="a_node11"><a xlink:title="(None, &#39;s20_psd_compute.py:374&#39;)">
+<g id="a_node11"><a xlink:title="(None, &#39;s20_psd_compute.py:376&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M283.98,-219.26C283.98,-219.26 161.7,-219.26 161.7,-219.26 155.7,-219.26 149.7,-213.26 149.7,-207.26 149.7,-207.26 149.7,-187.25 149.7,-187.25 149.7,-181.25 155.7,-175.25 161.7,-175.25 161.7,-175.25 283.98,-175.25 283.98,-175.25 289.98,-175.25 295.98,-181.25 295.98,-187.25 295.98,-187.25 295.98,-207.26 295.98,-207.26 295.98,-213.26 289.98,-219.26 283.98,-219.26"/>
 <text xml:space="preserve" text-anchor="middle" x="222.84" y="-206.88" font-family="Helvetica,sans-Serif" font-size="10.00">PPSD per window (ObsPy):</text>
 <text xml:space="preserve" text-anchor="middle" x="222.84" y="-194.13" font-family="Helvetica,sans-Serif" font-size="10.00">response removed or</text>
@@ -213,7 +213,7 @@
 <!-- n10 -->
 <g id="node12" class="node">
 <title>n10</title>
-<g id="a_node12"><a xlink:title="(None, &#39;s20_psd_compute.py:385&#39;)">
+<g id="a_node12"><a xlink:title="(None, &#39;s20_psd_compute.py:387&#39;)">
 <polygon fill="#ffffff" stroke="#4a7ab5" points="222.84,-152.25 126.36,-134.25 222.84,-116.25 319.32,-134.25 222.84,-152.25"/>
 <text xml:space="preserve" text-anchor="middle" x="222.84" y="-131.12" font-family="Helvetica,sans-Serif" font-size="10.00">no usable response?</text>
 </a>
@@ -228,7 +228,7 @@
 <!-- n11 -->
 <g id="node13" class="node">
 <title>n11</title>
-<g id="a_node13"><a xlink:title="(None, &#39;s20_psd_compute.py:414&#39;)">
+<g id="a_node13"><a xlink:title="(None, &#39;s20_psd_compute.py:416&#39;)">
 <path fill="#e8f0fa" stroke="#4a7ab5" d="M272.73,-83C272.73,-83 172.95,-83 172.95,-83 166.95,-83 160.95,-77 160.95,-71 160.95,-71 160.95,-59 160.95,-59 160.95,-53 166.95,-47 172.95,-47 172.95,-47 272.73,-47 272.73,-47 278.73,-47 284.73,-53 284.73,-59 284.73,-59 284.73,-71 284.73,-71 284.73,-77 278.73,-83 272.73,-83"/>
 <text xml:space="preserve" text-anchor="middle" x="222.84" y="-68.25" font-family="Helvetica,sans-Serif" font-size="10.00">Write the PSDs of the</text>
 <text xml:space="preserve" text-anchor="middle" x="222.84" y="-55.5" font-family="Helvetica,sans-Serif" font-size="10.00">day (times × periods)</text>

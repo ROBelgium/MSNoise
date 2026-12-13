@@ -64,7 +64,7 @@
 <li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
@@ -177,10 +177,94 @@
 </li>
       <li><a href="core.html#msnoise.demo.synth.ambient_records">ambient_records() (in module msnoise.demo.synth)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="papers.html#msnoise.papers.AmbiguousProject">AmbiguousProject</a>
 </li>
+      <li>
+    amplitude.amp_components
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_components">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_compute_envelope
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_compute_envelope">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_compute_stats
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_compute_stats">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_envelope_agg
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_envelope_agg">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_envelope_bands
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_envelope_bands">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_envelope_integrate
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_envelope_integrate">configuration value</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    amplitude.amp_envelope_rate
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_envelope_rate">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_filter_order
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_filter_order">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_remove_response
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_remove_response">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_response_prefilt
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_response_prefilt">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_stats_bands
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_stats_bands">configuration value</a>
+</li>
+      </ul></li>
+      <li>
+    amplitude.amp_stats_window
+
+      <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_stats_window">configuration value</a>
+</li>
+      </ul></li>
       <li><a href="core.html#msnoise.core.preprocessing.apply_preprocessing_to_stream">apply_preprocessing_to_stream() (in module msnoise.core.preprocessing)</a>
 </li>
       <li><a href="core.html#msnoise.core.signal.apply_wct">apply_wct() (in module msnoise.core.signal)</a>
@@ -504,6 +588,30 @@
     configuration value
 
       <ul>
+        <li><a href="config_reference.html#confval-amplitude.amp_components">amplitude.amp_components</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_compute_envelope">amplitude.amp_compute_envelope</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_compute_stats">amplitude.amp_compute_stats</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_envelope_agg">amplitude.amp_envelope_agg</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_envelope_bands">amplitude.amp_envelope_bands</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_envelope_integrate">amplitude.amp_envelope_integrate</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_envelope_rate">amplitude.amp_envelope_rate</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_filter_order">amplitude.amp_filter_order</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_remove_response">amplitude.amp_remove_response</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_response_prefilt">amplitude.amp_response_prefilt</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_stats_bands">amplitude.amp_stats_bands</a>
+</li>
+        <li><a href="config_reference.html#confval-amplitude.amp_stats_window">amplitude.amp_stats_window</a>
+</li>
         <li><a href="config_reference.html#confval-cc.cc_normalisation">cc.cc_normalisation</a>
 </li>
         <li><a href="config_reference.html#confval-cc.cc_sampling_rate">cc.cc_sampling_rate</a>
@@ -1054,6 +1162,8 @@
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="results.html#msnoise.results.MSNoiseResult.get_amplitude_stats">get_amplitude_stats() (msnoise.results.MSNoiseResult method)</a>
+</li>
       <li><a href="core.html#msnoise.core.fdsn.get_auth">get_auth() (in module msnoise.core.fdsn)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.get_category_cli_command">get_category_cli_command() (in module msnoise.core.workflow)</a>
@@ -1084,6 +1194,8 @@
       </ul></li>
       <li><a href="core.html#msnoise.core.workflow.get_done_lineages_for_category">get_done_lineages_for_category() (in module msnoise.core.workflow)</a>
 </li>
+      <li><a href="results.html#msnoise.results.MSNoiseResult.get_dsar">get_dsar() (msnoise.results.MSNoiseResult method)</a>
+</li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.get_dvv">get_dvv() (msnoise.results.MSNoiseResult method)</a>
 </li>
       <li><a href="results.html#msnoise.results.MSNoiseResult.get_dvv_pair">get_dvv_pair() (msnoise.results.MSNoiseResult method)</a>
@@ -1091,6 +1203,8 @@
       <li><a href="results.html#msnoise.results.MSNoiseResult.get_dvv_pairs">get_dvv_pairs() (msnoise.results.MSNoiseResult method)</a>
 </li>
       <li><a href="core.html#msnoise.core.db.get_engine">get_engine() (in module msnoise.core.db)</a>
+</li>
+      <li><a href="results.html#msnoise.results.MSNoiseResult.get_envelope">get_envelope() (msnoise.results.MSNoiseResult method)</a>
 </li>
       <li><a href="papers.html#msnoise.papers.MRP.get_example">get_example() (msnoise.papers.MRP method)</a>
 </li>
@@ -1120,6 +1234,8 @@
 </li>
       <li><a href="core.html#msnoise.core.workflow.get_next_lineage_batch">get_next_lineage_batch() (in module msnoise.core.workflow)</a>
 </li>
+      <li><a href="results.html#msnoise.results.MSNoiseResult.get_noise_class_counts">get_noise_class_counts() (msnoise.results.MSNoiseResult method)</a>
+</li>
       <li><a href="papers.html#msnoise.papers.MRP.get_paper">get_paper() (msnoise.papers.MRP method)</a>
 </li>
       <li><a href="core.html#msnoise.core.config.get_params">get_params() (in module msnoise.core.config)</a>
@@ -1136,8 +1252,16 @@
 </li>
       <li><a href="core.html#msnoise.core.workflow.get_refstack_lineage_for_filter">get_refstack_lineage_for_filter() (in module msnoise.core.workflow)</a>
 </li>
+      <li><a href="results.html#msnoise.results.MSNoiseResult.get_rsam">get_rsam() (msnoise.results.MSNoiseResult method)</a>
+</li>
+      <li><a href="results.html#msnoise.results.MSNoiseResult.get_sara_ratio">get_sara_ratio() (msnoise.results.MSNoiseResult method)</a>
+</li>
+      <li><a href="results.html#msnoise.results.MSNoiseResult.get_ssam">get_ssam() (msnoise.results.MSNoiseResult method)</a>
+</li>
       <li><a href="core.html#msnoise.core.stations.get_station">get_station() (in module msnoise.core.stations)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.stations.get_station_pairs">get_station_pairs() (in module msnoise.core.stations)</a>
 </li>
       <li><a href="core.html#msnoise.core.stations.get_stations">get_stations() (in module msnoise.core.stations)</a>
@@ -1146,8 +1270,6 @@
         <li><a href="core.html#msnoise.project.MSNoiseProject.get_stations">(msnoise.project.MSNoiseProject method)</a>, <a href="project.html#msnoise.project.MSNoiseProject.get_stations">[1]</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="core.html#msnoise.core.workflow.get_step_abbrevs">get_step_abbrevs() (in module msnoise.core.workflow)</a>
 </li>
       <li><a href="core.html#msnoise.core.workflow.get_step_successors">get_step_successors() (in module msnoise.core.workflow)</a>
@@ -1519,6 +1641,8 @@
 </li>
         <li><a href="core.html#module-msnoise.params">msnoise.params</a>
 </li>
+        <li><a href="workflow_psd/020b_plot_amplitude.html#module-msnoise.plots.amplitude">msnoise.plots.amplitude</a>
+</li>
         <li><a href="workflow_ccf/005b_plot_ccftime.html#module-msnoise.plots.ccftime">msnoise.plots.ccftime</a>
 </li>
         <li><a href="workflow_000/003b_plot_data_availability.html#module-msnoise.plots.data_availability">msnoise.plots.data_availability</a>
@@ -1586,6 +1710,8 @@
         <li><a href="workflow_psd/009_compute_psd.html#module-msnoise.s20_psd_compute">msnoise.s20_psd_compute</a>
 </li>
         <li><a href="workflow_psd/010_compute_psd_rms.html#module-msnoise.s21_psd_compute_rms">msnoise.s21_psd_compute_rms</a>
+</li>
+        <li><a href="workflow_psd/020_compute_amplitude.html#module-msnoise.s22_amplitude_compute">msnoise.s22_amplitude_compute</a>
 </li>
       </ul></li>
       <li><a href="glossary.html#term-mov_stack"><strong>mov_stack</strong></a>
@@ -1916,6 +2042,13 @@
 </li>
       </ul></li>
       <li>
+    msnoise.plots.amplitude
+
+      <ul>
+        <li><a href="workflow_psd/020b_plot_amplitude.html#module-msnoise.plots.amplitude">module</a>
+</li>
+      </ul></li>
+      <li>
     msnoise.plots.ccftime
 
       <ul>
@@ -2151,6 +2284,13 @@
 
       <ul>
         <li><a href="workflow_psd/010_compute_psd_rms.html#module-msnoise.s21_psd_compute_rms">module</a>
+</li>
+      </ul></li>
+      <li>
+    msnoise.s22_amplitude_compute
+
+      <ul>
+        <li><a href="workflow_psd/020_compute_amplitude.html#module-msnoise.s22_amplitude_compute">module</a>
 </li>
       </ul></li>
       <li><a href="core.html#msnoise.params.MSNoiseParams">MSNoiseParams (class in msnoise.params)</a>
@@ -3572,7 +3712,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

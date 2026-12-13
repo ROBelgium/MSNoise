@@ -67,7 +67,7 @@
 <li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
@@ -202,6 +202,26 @@ at run time.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">&lt;category&gt;.wiener_nlen</span></code></dt><dd><ul class="simple">
 <li><p><strong>warning</strong> — wiener_nlen … s spans more than a period of the filter’s freqmax (… s): the local mean of the Wiener filter smooths the CCF waveform. <em>Fix:</em> Use wiener_nlen ≤ … s.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">amplitude.bands</span></code></dt><dd><ul class="simple">
+<li><p><strong>error</strong> — … <em>Fix:</em> Give … as [(fmin, fmax), …] with 0 &lt; fmin &lt; fmax.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">amplitude.integrate</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — amp_envelope_integrate = Y without amp_remove_response: the envelopes are integrated counts (counts s), not displacement. <em>Fix:</em> Set amp_remove_response = Y for metres (DSAR of Caudron et al.).</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">amplitude.nyquist</span></code></dt><dd><ul class="simple">
+<li><p><strong>warning</strong> — …: band(s) … reach above the Nyquist frequency of the … Hz raw data (… Hz): fmax is lowered to it, bands starting above it are skipped. <em>Fix:</em> Keep fmax &lt; … Hz.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">amplitude.prefilt</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — amp_response_prefilt upper corners (…, … Hz) reach the Nyquist frequency of the … Hz raw data: they are lowered to … and … Hz. <em>Fix:</em> Set them below … Hz.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">amplitude.window</span></code></dt><dd><ul class="simple">
+<li><p><strong>info</strong> — amp_stats_window = … s does not divide a day: the last … s of each day are not used. <em>Fix:</em> Use a divisor of 86400 s (600, 1800, 3600, 14400).</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cc.components</span></code></dt><dd><ul class="simple">
@@ -631,7 +651,7 @@ disk space (counts the jobs: not for live checks); a dict from
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

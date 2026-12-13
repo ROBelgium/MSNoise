@@ -33,9 +33,9 @@ msnoise utils create-jobs
 
     msnoise utils create-jobs --help
 
-    Usage: msnoise utils create-jobs [OPTIONS] {preprocess|psd}
+    Usage: msnoise utils create-jobs [OPTIONS] {preprocess|psd|amplitude}
     
-      Create preprocess or psd jobs for dates, without scan_archive.
+      Create preprocess, psd or amplitude jobs for dates, without scan_archive.
     
       FDSN/EIDA stations get a job for every date (the worker downloads); local
       archives only where the availability table has files.
@@ -78,14 +78,24 @@ msnoise utils download
           msnoise utils download
           msnoise utils download --sds-path /data/SDS
           msnoise utils download --startdate 2013-06-01 --enddate 2013-06-30
+          msnoise utils download -c 6        # 6 parallel connections per source
+    
+      The rate is mostly set by the data volume (a 100 Hz channel is 5–15 MB per
+      day) and by the data center: the log gives it ("Downloaded ... MB [...
+      KB/sec]").
     
     Options:
-      --sds-path PATH         SDS archive root to write into.  Auto-detected from
-                              the DataSource table when unambiguous; falls back to
-                              ./SDS.
-      --startdate YYYY-MM-DD  Override project startdate.
-      --enddate YYYY-MM-DD    Override project enddate.
-      --help                  Show this message and exit.
+      --sds-path PATH                 SDS archive root to write into.  Auto-
+                                      detected from the DataSource table when
+                                      unambiguous; falls back to ./SDS.
+      --startdate YYYY-MM-DD          Override project startdate.
+      --enddate YYYY-MM-DD            Override project enddate.
+      -c, --connections INTEGER RANGE
+                                      Parallel connections per data source. More
+                                      can help when the data center limits each
+                                      connection; mind its usage policy.
+                                      [default: 3; 1<=x<=20]
+      --help                          Show this message and exit.
 
 
 msnoise utils export-dvv
@@ -225,9 +235,10 @@ msnoise utils run-workflow
                                     --until psd_rms runs psd and psd_rms only).
       --on-failure [stop|continue]  What to do when a step exits non-zero.
                                     [default: stop]
-      --chunk-size INTEGER          --chunk-size passed to 'cc preprocess' and 'qc
-                                    compute-psd' (stations per batch) and 'cc
-                                    compute-cc' (pairs per batch).  [default: 0]
+      --chunk-size INTEGER          --chunk-size passed to 'cc preprocess' and
+                                    'stats compute-psd' (stations per batch) and
+                                    'cc compute-cc' (pairs per batch).  [default:
+                                    0]
       --dry-run                     Print the execution plan without running
                                     anything.
       --export-script PATH          Write a shell script to PATH instead of

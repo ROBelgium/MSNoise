@@ -33,7 +33,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Plot: PSD of one channel" href="010_plot_psd.html" />
-    <link rel="prev" title="Workflow: power spectral densities" href="0000_intro.html" /> 
+    <link rel="prev" title="Workflow: single-station statistics (stats)" href="0000_intro.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -69,11 +69,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: power spectral densities</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">PSD: noise spectra per station</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010_plot_psd.html">Plot: PSD of one channel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010_compute_psd_rms.html">PSD RMS: noise level in frequency bands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010b_plot_psd_rms.html">Plot: PSD RMS (noise levels)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="020_compute_amplitude.html">Reading the results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="020b_plot_amplitude.html">Plot: amplitude of one channel (envelopes, noise classes), SARA</a></li>
 </ul>
 </li>
 </ul>
@@ -133,7 +135,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: power spectral densities</a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
       <li class="breadcrumb-item active">PSD: noise spectra per station</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/workflow_psd/009_compute_psd.rst.txt" rel="nofollow"> View page source</a>
@@ -153,7 +155,7 @@ cross-correlation workflow; the reference noise models (NLNM / NHNM) are
 those of Peterson<a class="footnote-reference brackets" href="#footcite-peterson1993" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>qc<span class="w"> </span>compute-psd<span class="w">               </span><span class="c1"># msnoise -t 4 qc compute-psd: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>stats<span class="w"> </span>compute-psd<span class="w">               </span><span class="c1"># msnoise -t 4 stats compute-psd: 4 workers</span>
 </pre></div>
 </div>
 <p>One job per station and day.</p>
@@ -232,6 +234,10 @@ those of Peterson<a class="footnote-reference brackets" href="#footcite-peterson
 </div>
 <p>Variable <code class="docutils literal notranslate"><span class="pre">PSD</span></code> (dB) with dimensions <code class="docutils literal notranslate"><span class="pre">times</span></code> (start of each PPSD window)
 and <code class="docutils literal notranslate"><span class="pre">periods</span></code> (bin centres, s).</p>
+<p>and the PPSD figure of each channel-day (ObsPy):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">output_folder</span><span class="o">&gt;/</span><span class="n">psd_N</span><span class="o">/</span><span class="n">_output</span><span class="o">/</span><span class="n">png</span><span class="o">/&lt;</span><span class="n">SDS</span> <span class="n">path</span> <span class="n">of</span> <span class="n">the</span> <span class="n">channel</span><span class="o">-</span><span class="n">day</span><span class="o">&gt;.</span><span class="n">png</span>
+</pre></div>
+</div>
 <p>In Python, with <code class="docutils literal notranslate"><span class="pre">r</span></code> an <a class="reference internal" href="../results.html#msnoise-result"><span class="std std-ref">MSNoiseResult</span></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_psd</span><span class="p">(</span><span class="n">seed_id</span><span class="o">=</span><span class="s2">"BE.UCC..HHZ"</span><span class="p">,</span> <span class="n">day</span><span class="o">=</span><span class="s2">"2023-06-15"</span><span class="p">)</span>
 </pre></div>
@@ -240,7 +246,7 @@ and <code class="docutils literal notranslate"><span class="pre">periods</span><
 <section id="check">
 <h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">qc</span> <span class="pre">plot-psd</span> <span class="pre">BE.UCC..HHZ</span></code>: percentiles against the noise models
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stats</span> <span class="pre">plot-psd</span> <span class="pre">BE.UCC..HHZ</span></code>: percentiles against the noise models
 and the spectrogram (<a class="reference internal" href="010_plot_psd.html#module-msnoise.plots.ppsd" title="msnoise.plots.ppsd"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.ppsd</span></code></a>).</p></li>
 <li><p>Benchmark on a known spectrum: <a class="reference internal" href="../notebooks/nb_unit_10_psd.html"><span class="doc">Benchmark 10: PSD and RMS of a known signal</span></a>.</p></li>
 </ul>
@@ -258,7 +264,7 @@ smoothing: see <a class="reference internal" href="010_compute_psd_rms.html#step
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id9">
-<div class="graphviz"><object data="../_images/graphviz-1cf566994e18c2962d2f30e7c6cf2fcceeafde05.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-01cbb8ce68c878d2e074f8a29085f5c55468a2e6.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s20_psd_compute.main: next batch To do (one station, some days); Claim the batch, mark it In progress; each day; remote source (FDSN / EIDA)?; Fetch the day (plus margins); Read the day (plus margins) from the archive; each component in psd_components; Clip psd_ppsd_period_limits to the longest usable period; PPSD per window (ObsPy): response removed or counts (psd_response); no usable response?; Write the PSDs of the day (times × periods); Mark days Done (Failed if no PSD), create the psd_rms jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -335,7 +341,7 @@ response cancels in the ratio), not in absolute level.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="0000_intro.html" class="btn btn-neutral float-left" title="Workflow: power spectral densities" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="0000_intro.html" class="btn btn-neutral float-left" title="Workflow: single-station statistics (stats)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="010_plot_psd.html" class="btn btn-neutral float-right" title="Plot: PSD of one channel" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -343,7 +349,7 @@ response cancels in the ratio), not in absolute level.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

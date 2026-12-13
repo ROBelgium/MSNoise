@@ -29,10 +29,10 @@ Every command, as printed by ``--help``, one page per group.
      - Commands added by the plugins listed in global.plugins.
    * - :ref:`msnoise project <cli_project>`
      - Commands for exporting and importing MSNoise project archives.
-   * - :ref:`msnoise qc <cli_qc>`
-     - Commands for computing PSD, RMS, etc...
    * - :ref:`msnoise station <cli_station>`
      - Add, list, change and remove stations.
+   * - :ref:`msnoise stats <cli_stats>`
+     - Single-station noise statistics: PSD, PSD RMS, amplitude (the counterpart of ``cc``).
    * - :ref:`msnoise utils <cli_utils>`
      - Command group for smaller tools.
 
@@ -48,6 +48,6 @@ Every command, as printed by ``--help``, one page per group.
    group-plot
    group-plugin
    group-project
-   group-qc
    group-station
+   group-stats
    group-utils

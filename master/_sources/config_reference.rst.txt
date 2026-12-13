@@ -1707,3 +1707,121 @@ Configuration set category: ``psd_rms``
 
    Ground-motion unit of the RMS: DISP (displacement), VEL (velocity) or ACC (acceleration).
 
+
+.. _amplitude_params:
+
+Amplitude
+---------
+
+Configuration set category: ``amplitude``
+
+.. _param-amplitude-amp_components:
+
+.. confval:: amplitude.amp_components
+
+   str · default ``Z`` · essential
+
+   Components to process, comma separated (e.g. 'Z' or 'E,N,Z'): last letter of the channel code.
+
+.. _param-amplitude-amp_remove_response:
+
+.. confval:: amplitude.amp_remove_response
+
+   bool · default ``N`` · one of ``Y/N`` · essential
+
+   Y: remove the instrument response (output ground velocity, m/s; channels without a usable response are skipped). N: counts. The amplitude thresholds of the corrupt-data classes (NC10, NC11, NC12 clipping) only apply in m/s.
+
+.. _param-amplitude-amp_response_prefilt:
+
+.. confval:: amplitude.amp_response_prefilt
+
+   Hz · eval · default ``(0.005, 0.006, 45.0, 50.0)``
+
+   Pre-filter of the response removal (Hz), see ObsPy Trace.remove_response. Keep its upper corners above the highest band.
+
+   *Used when amp_remove_response = Y.*
+
+.. _param-amplitude-amp_compute_envelope:
+
+.. confval:: amplitude.amp_compute_envelope
+
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Y: band envelopes (|analytic signal| of the band-passed data, averaged in blocks of 1/amp_envelope_rate s): RSAM, SSAM, DSAR and SARA are computed from them.
+
+.. _param-amplitude-amp_envelope_bands:
+
+.. confval:: amplitude.amp_envelope_bands
+
+   Hz · eval · default ``[(1.0, 5.0), (4.5, 8.0), (8.0, 16.0), (5.0, 15.0)]`` · essential
+
+   Frequency bands of the envelopes, [(fmin, fmax), ...] in Hz. Bands above the Nyquist frequency of a channel are skipped.
+
+   *Used when amp_compute_envelope = Y.*
+
+.. _param-amplitude-amp_envelope_rate:
+
+.. confval:: amplitude.amp_envelope_rate
+
+   Hz · float · default ``1.0`` · essential
+
+   Sampling rate of the envelopes (blocks of 1/rate s).
+
+   *Used when amp_compute_envelope = Y.*
+
+.. _param-amplitude-amp_envelope_integrate:
+
+.. confval:: amplitude.amp_envelope_integrate
+
+   bool · default ``N`` · one of ``Y/N``
+
+   Y: integrate before filtering (velocity → displacement, m with amp_remove_response = Y), as for the DSAR of Caudron et al. (2019).
+
+   *Used when amp_compute_envelope = Y.*
+
+.. _param-amplitude-amp_envelope_agg:
+
+.. confval:: amplitude.amp_envelope_agg
+
+   str · default ``mean`` · one of ``mean/median/max``
+
+   Aggregation of the envelope in each block: mean (RSAM-like), median (robust to spikes) or max.
+
+   *Used when amp_compute_envelope = Y.*
+
+.. _param-amplitude-amp_compute_stats:
+
+.. confval:: amplitude.amp_compute_stats
+
+   bool · default ``Y`` · one of ``Y/N`` · essential
+
+   Y: amplitude distribution per window and band: percentile intervals I68, I95, I99, their ratios, symmetry and the noise class of Groos & Ritter (2009).
+
+.. _param-amplitude-amp_stats_bands:
+
+.. confval:: amplitude.amp_stats_bands
+
+   Hz · eval · default ``[(1.0, 50.0)]`` · essential
+
+   Frequency bands of the distribution statistics, [(fmin, fmax), ...] in Hz. fmax above 0.999 x Nyquist is lowered to it.
+
+   *Used when amp_compute_stats = Y.*
+
+.. _param-amplitude-amp_stats_window:
+
+.. confval:: amplitude.amp_stats_window
+
+   s · float · default ``600.0`` · essential
+
+   Window length of the distribution statistics. Groos & Ritter (2009) derived the class thresholds on 4-h windows at 100 Hz: shorter windows give noisier tail percentiles, so fewer windows reach the Gaussian classes NC1 and NC2.
+
+   *Used when amp_compute_stats = Y.*
+
+.. _param-amplitude-amp_filter_order:
+
+.. confval:: amplitude.amp_filter_order
+
+   int · default ``2``
+
+   Order of the zero-phase Butterworth band-pass (applied forward and backward, as in Groos & Ritter 2009).
+

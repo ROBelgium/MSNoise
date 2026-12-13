@@ -7,7 +7,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>msnoise qc &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
+  <title>msnoise stats &mdash; MSNoise | A Python Package for Monitoring Seismic Velocity Changes using Ambient Seismic Noise</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -30,8 +30,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="msnoise station" href="group-station.html" />
-    <link rel="prev" title="msnoise project" href="group-project.html" /> 
+    <link rel="next" title="msnoise utils" href="group-utils.html" />
+    <link rel="prev" title="msnoise station" href="group-station.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -67,7 +67,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
@@ -106,8 +106,8 @@
 <li class="toctree-l2"><a class="reference internal" href="group-plot.html">msnoise plot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="group-plugin.html">msnoise plugin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="group-project.html">msnoise project</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">msnoise qc</a></li>
 <li class="toctree-l2"><a class="reference internal" href="group-station.html">msnoise station</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">msnoise stats</a></li>
 <li class="toctree-l2"><a class="reference internal" href="group-utils.html">msnoise utils</a></li>
 </ul>
 </li>
@@ -140,9 +140,9 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="msnoise.html">Command reference</a></li>
-      <li class="breadcrumb-item active">msnoise qc</li>
+      <li class="breadcrumb-item active">msnoise stats</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/clickhelp/group-qc.rst.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/clickhelp/group-stats.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -150,23 +150,45 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="msnoise-qc">
-<span id="cli-qc"></span><h1>msnoise qc<a class="headerlink" href="#msnoise-qc" title="Link to this heading"></a></h1>
-<p>Commands for computing PSD, RMS, etc…</p>
+  <section id="msnoise-stats">
+<span id="cli-stats"></span><h1>msnoise stats<a class="headerlink" href="#msnoise-stats" title="Link to this heading"></a></h1>
+<p>Single-station noise statistics: PSD, PSD RMS, amplitude (the counterpart of <code class="docutils literal notranslate"><span class="pre">cc</span></code>).</p>
 <nav class="contents local" id="commands">
 <p class="topic-title">Commands</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#msnoise-qc-compute-psd" id="id1">msnoise qc compute-psd</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-qc-compute-psd-rms" id="id2">msnoise qc compute-psd-rms</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-qc-plot-psd" id="id3">msnoise qc plot-psd</a></p></li>
-<li><p><a class="reference internal" href="#msnoise-qc-plot-psd-rms" id="id4">msnoise qc plot-psd-rms</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-stats-compute-amplitude" id="id1">msnoise stats compute-amplitude</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-stats-compute-psd" id="id2">msnoise stats compute-psd</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-stats-compute-psd-rms" id="id3">msnoise stats compute-psd-rms</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-stats-plot-amplitude" id="id4">msnoise stats plot-amplitude</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-stats-plot-psd" id="id5">msnoise stats plot-psd</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-stats-plot-psd-rms" id="id6">msnoise stats plot-psd-rms</a></p></li>
+<li><p><a class="reference internal" href="#msnoise-stats-plot-sara" id="id7">msnoise stats plot-sara</a></p></li>
 </ul>
 </nav>
-<section id="msnoise-qc-compute-psd">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise qc compute-psd</a><a class="headerlink" href="#msnoise-qc-compute-psd" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc compute-psd --help
+<section id="msnoise-stats-compute-amplitude">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">msnoise stats compute-amplitude</a><a class="headerlink" href="#msnoise-stats-compute-amplitude" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise stats compute-amplitude --help
 
-Usage: msnoise qc compute-psd [OPTIONS]
+Usage: msnoise stats compute-amplitude [OPTIONS]
+
+  Compute the amplitude jobs (amplitude_N): band envelopes and amplitude
+  distributions.
+
+  Opt-in step: 'msnoise config create-set amplitude' first. Documentation:
+  https://docs.msnoise.org/latest/workflow_psd/020_compute_amplitude.html
+
+Options:
+  --chunk-size INTEGER  Max stations to process per worker per day (0 = all,
+                        default).
+  --help                Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-stats-compute-psd">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise stats compute-psd</a><a class="headerlink" href="#msnoise-stats-compute-psd" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise stats compute-psd --help
+
+Usage: msnoise stats compute-psd [OPTIONS]
 
   Compute the PSD jobs (psd_N), saved as NetCDF files.
 
@@ -183,11 +205,11 @@ Options:
 </pre></div>
 </div>
 </section>
-<section id="msnoise-qc-compute-psd-rms">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise qc compute-psd-rms</a><a class="headerlink" href="#msnoise-qc-compute-psd-rms" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc compute-psd-rms --help
+<section id="msnoise-stats-compute-psd-rms">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise stats compute-psd-rms</a><a class="headerlink" href="#msnoise-stats-compute-psd-rms" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise stats compute-psd-rms --help
 
-Usage: msnoise qc compute-psd-rms [OPTIONS]
+Usage: msnoise stats compute-psd-rms [OPTIONS]
 
   Compute the RMS in frequency bands from the PSDs (psd_rms_N).
 
@@ -199,11 +221,41 @@ Options:
 </pre></div>
 </div>
 </section>
-<section id="msnoise-qc-plot-psd">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">msnoise qc plot-psd</a><a class="headerlink" href="#msnoise-qc-plot-psd" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot-psd --help
+<section id="msnoise-stats-plot-amplitude">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise stats plot-amplitude</a><a class="headerlink" href="#msnoise-stats-plot-amplitude" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise stats plot-amplitude --help
 
-Usage: msnoise qc plot-psd [OPTIONS] SEED_ID
+Usage: msnoise stats plot-amplitude [OPTIONS] SEED_ID
+
+  Plot the envelopes, noise classes and class fractions of SEED_ID.
+
+  SEED_ID: NET.STA.LOC.CHAN, from the amplitude_N outputs. Documentation:
+  https://docs.msnoise.org/latest/workflow_psd/020b_plot_amplitude.html
+
+Options:
+  --amplitude-id INTEGER          amplitude config set number  [default: 1]
+  -t, --type [envelope|classes|fractions|all]
+                                  Panel(s): envelopes (RSAM per band), noise
+                                  classes, daily class fractions  [default:
+                                  all]
+  --band TEXT                     Stats band of the fractions (e.g. 1-50), if
+                                  several
+  --start TEXT                    First day YYYY-MM-DD
+  --end TEXT                      Last day YYYY-MM-DD
+  --window TEXT                   Window of the envelopes (pandas offset:
+                                  1min, 10min, 1h)  [default: 10min]
+  -o, --outfile TEXT              Save the figure to this file
+  --show / --no-show              Open the figure in a window.  [default:
+                                  show]
+  --help                          Show this message and exit.
+</pre></div>
+</div>
+</section>
+<section id="msnoise-stats-plot-psd">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">msnoise stats plot-psd</a><a class="headerlink" href="#msnoise-stats-plot-psd" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise stats plot-psd --help
+
+Usage: msnoise stats plot-psd [OPTIONS] SEED_ID
 
   Plot the PSD percentiles and spectrogram of SEED_ID.
 
@@ -219,11 +271,11 @@ Options:
 </pre></div>
 </div>
 </section>
-<section id="msnoise-qc-plot-psd-rms">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">msnoise qc plot-psd-rms</a><a class="headerlink" href="#msnoise-qc-plot-psd-rms" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot-psd-rms --help
+<section id="msnoise-stats-plot-psd-rms">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">msnoise stats plot-psd-rms</a><a class="headerlink" href="#msnoise-stats-plot-psd-rms" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise stats plot-psd-rms --help
 
-Usage: msnoise qc plot-psd-rms [OPTIONS] [SEED_ID...]
+Usage: msnoise stats plot-psd-rms [OPTIONS] [SEED_ID...]
 
   Plot PSD-RMS results: time-series, clock plots, hour-maps, grid-maps.
 
@@ -231,16 +283,16 @@ Usage: msnoise qc plot-psd-rms [OPTIONS] [SEED_ID...]
   omitted, all stations found on disk for the given psd/psd_rms lineage are
   plotted.  Uses MSNoiseResult for lineage-correct path resolution.
 
-      msnoise qc plot-psd-rms BE.UCC..HHZ
-      msnoise qc plot-psd-rms                           # all stations
-      msnoise qc plot-psd-rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
-      msnoise qc plot-psd-rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
-      msnoise qc plot-psd-rms BE.UCC..HHZ --type all --outfile noise.pdf
-      msnoise qc plot-psd-rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
-      msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 8 --day-end 20
-      msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
-      msnoise qc plot-psd-rms BE.UCC..HHZ --resample-freq 1h --agg-func median
-      msnoise qc plot-psd-rms BE.UCC..HHZ -R 15min -A max
+      msnoise stats plot-psd-rms BE.UCC..HHZ
+      msnoise stats plot-psd-rms                           # all stations
+      msnoise stats plot-psd-rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
+      msnoise stats plot-psd-rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
+      msnoise stats plot-psd-rms BE.UCC..HHZ --type all --outfile noise.pdf
+      msnoise stats plot-psd-rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
+      msnoise stats plot-psd-rms BE.UCC..HHZ --day-start 8 --day-end 20
+      msnoise stats plot-psd-rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
+      msnoise stats plot-psd-rms BE.UCC..HHZ --resample-freq 1h --agg-func median
+      msnoise stats plot-psd-rms BE.UCC..HHZ -R 15min -A max
 
 Options:
   --psd-id INTEGER                Config-set number for the psd step (matches
@@ -280,21 +332,47 @@ Options:
 </pre></div>
 </div>
 </section>
+<section id="msnoise-stats-plot-sara">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">msnoise stats plot-sara</a><a class="headerlink" href="#msnoise-stats-plot-sara" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise stats plot-sara --help
+
+Usage: msnoise stats plot-sara [OPTIONS] SEED_A SEED_B
+
+  Plot the seismic amplitude ratio SEED_A / SEED_B of one envelope band.
+
+  Documentation:
+  https://docs.msnoise.org/latest/workflow_psd/020b_plot_amplitude.html
+
+Options:
+  --band TEXT                Envelope band, e.g. 5-15  [required]
+  --amplitude-id INTEGER     amplitude config set number  [default: 1]
+  --start TEXT               First day YYYY-MM-DD
+  --end TEXT                 Last day YYYY-MM-DD
+  --window TEXT              Window of the envelopes before the ratio (pandas
+                             offset)  [default: 10min]
+  --normalise [median|none]  median: each envelope divided by its median over
+                             the period  [default: median]
+  -o, --outfile TEXT         Save the figure to this file
+  --show / --no-show         Open the figure in a window.  [default: show]
+  --help                     Show this message and exit.
+</pre></div>
+</div>
+</section>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="group-project.html" class="btn btn-neutral float-left" title="msnoise project" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="group-station.html" class="btn btn-neutral float-right" title="msnoise station" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="group-station.html" class="btn btn-neutral float-left" title="msnoise station" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="group-utils.html" class="btn btn-neutral float-right" title="msnoise utils" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

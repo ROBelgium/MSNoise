@@ -34,7 +34,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="H/V from the PSDs, with or without the instrument response" href="nb_hvsr_psd.html" />
-    <link rel="prev" title="dv/v across a large earthquake: Ridgecrest 2019" href="nb_case_large_earthquake.html" /> 
+    <link rel="prev" title="Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019" href="nb_case_amplitude.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -70,7 +70,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
@@ -199,38 +199,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">FDSNNoServiceException</span>                    Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[2]</span><span class="ansi-green-fg">, line 3</span>
-<span class="ansi-green-fg">      1</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> obspy <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> UTCDateTime
-<span class="ansi-green-fg">      2</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">3</span> sds = fetch_ridgecrest(START, END)   <span style="color: rgb(95,135,135)"># SCEDC, cached after the first run</span>
-<span class="ansi-green-fg">      4</span> print(<span class="ansi-yellow-fg">&#34;archive:&#34;</span>, sds)
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">~/work/MSNoise/MSNoise/msnoise/demo/data.py:230</span>, in <span class="ansi-cyan-fg">fetch_ridgecrest</span><span class="ansi-blue-fg">(start, end, stations, channel, sds, client)</span>
-<span class="ansi-green-fg">    228</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> cl <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(0,135,0)">None</span>:
-<span class="ansi-green-fg">    229</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">from</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-blue-intense-fg ansi-bold">obspy</span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">clients</span><span class="ansi-blue-intense-fg ansi-bold">.</span><span class="ansi-blue-intense-fg ansi-bold">fdsn</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-bold" style="color: rgb(0,135,0)">import</span> Client
-<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">230</span>     cl = <span class="ansi-black-fg ansi-yellow-bg">Client</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">client</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">120</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">    231</span> st = cl.get_waveforms(net, sta, <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">*</span><span class="ansi-yellow-fg">&#34;</span>, channel, u, u + <span class="ansi-green-fg">86400</span>)
-<span class="ansi-green-fg">    232</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> c <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> <span style="color: rgb(0,135,0)">sorted</span>({tr.stats.channel <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> tr <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> st}):
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/obspy/clients/fdsn/client.py:321</span>, in <span class="ansi-cyan-fg">Client.__init__</span><span class="ansi-blue-fg">(self, base_url, major_versions, user, password, user_agent, debug, timeout, service_mappings, force_redirect, eida_token, _discover_services, use_gzip)</span>
-<span class="ansi-green-fg">    318</span>     <span style="color: rgb(0,135,0)">print</span>(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">Request Headers: </span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span class="ansi-yellow-fg">&#34;</span> % <span style="color: rgb(0,135,0)">str</span>(<span style="color: rgb(0,135,0)">self</span>.request_headers))
-<span class="ansi-green-fg">    320</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> _discover_services:
-<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">321</span>     <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_discover_services</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
-<span class="ansi-green-fg">    322</span> <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
-<span class="ansi-green-fg">    323</span>     <span style="color: rgb(0,135,0)">self</span>.services = DEFAULT_SERVICES.copy()
-
-<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/obspy/clients/fdsn/client.py:1662</span>, in <span class="ansi-cyan-fg">Client._discover_services</span><span class="ansi-blue-fg">(self)</span>
-<span class="ansi-green-fg">   1657</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> FDSNRedirectException(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">, </span><span class="ansi-yellow-fg">&#34;</span>.join(redirect_messages))
-<span class="ansi-green-fg">   1659</span>     msg = (<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">No FDSN services could be discovered at </span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span class="ansi-yellow-fg">&#39;</span><span class="ansi-yellow-fg">. This could </span><span class="ansi-yellow-fg">&#34;</span>
-<span class="ansi-green-fg">   1660</span>            <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">be due to a temporary service outage or an invalid FDSN </span><span class="ansi-yellow-fg">&#34;</span>
-<span class="ansi-green-fg">   1661</span>            <span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">service address.</span><span class="ansi-yellow-fg">&#34;</span> % <span style="color: rgb(0,135,0)">self</span>.base_url)
-<span class="ansi-green-fg">-&gt; </span><span class="ansi-green-fg">1662</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> FDSNNoServiceException(msg)
-<span class="ansi-green-fg">   1663</span> <span style="color: rgb(95,135,135)"># Cache.</span>
-<span class="ansi-green-fg">   1664</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">self</span>.debug <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(0,135,0)">True</span>:
-
-<span class="ansi-red-fg">FDSNNoServiceException</span>: No FDSN services could be discovered at &#39;https://service.scedc.caltech.edu&#39;. This could be due to a temporary service outage or an invalid FDSN service address.
+archive: /home/runner/msnoise_rc_sds
 </pre></div></div>
 </div>
 </section>
@@ -254,19 +223,12 @@
 </div>
 </div>
 <div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[3]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> p = MSNoiseProject.create(os.path.join(work, &#34;project&#34;), sds, stations=STATIONS, overwrite=True,
-<span class="ansi-green-fg">      2</span>                    startdate=START, enddate=END,
-<span class="ansi-green-fg">      3</span>                    config={&#34;preprocess.preprocess_components&#34;: &#34;Z&#34;,
-<span class="ansi-green-fg">      4</span>                            <span class="ansi-yellow-fg">&#34;preprocess.remove_response&#34;</span>: <span class="ansi-yellow-fg">&#34;N&#34;</span>,
-
-<span class="ansi-red-fg">NameError</span>: name &#39;sds&#39; is not defined
+&#39;2026-12-13 23:28:28 INFO    [cc 3787] start cc\n2026-12-13 23:28:28 INFO    [cc 3787] job cc_1: 2019-06-20, 1 job\n2026-12-13 23:28:28 INFO    [cc 3787] job cc_1: 2019-06-21, 1 job\n2026-12-13 23:28:28 INFO    [cc 3787] job cc_1: 2019-06-22, 1 job\n2026-12-13 23:28:28 INFO    [cc 3787] job cc_1: 2019-06-23, 1 job\n2026-12-13 23:28:29 INFO    [cc 3787] job cc_1: 2019-06-24, 1 job\n2026-12-13 23:28:29 INFO    [cc 3787] job cc_1: 2019-06-25, 1 job\n2026-12-13 23:28:29 INFO    [cc 3787] job cc_1: 2019-06-26, 1 job\n2026-12-13 23:28:29 INFO    [cc 3787] job cc_1: 2019-06-27, 1 job\n2026-12-13 23:28:29 INFO    [cc 3787] job cc_1: 2019-06-28, 1 job\n2026-12-13 23:28:29 INFO    [cc 3787] job cc_1: 2019-06-29, 1 job\n2026-12-13 23:28:30 INFO    [cc 3787] job cc_1: 2019-06-30, 1 job\n2026-12-13 23:28:30 INFO    [cc 3787] job cc_1: 2019-07-01, 1 job\n2026-12-13 23:28:30 INFO    [cc 3787] job cc_1: 2019-07-02, 1 job\n2026-12-13 23:28:30 INFO    [cc 3787] job cc_1: 2019-07-03, 1 job\n2026-12-13 23:28:30 INFO    [cc 3787] job cc_1: 2019-07-04, 1 job\n2026-12-13 23:28:31 INFO    [cc 3787] job cc_1: 2019-07-05, 1 job\n2026-12-13 23:28:31 INFO    [cc 3787] job cc_1: 2019-07-06, 1 job\n2026-12-13 23:28:31 INFO    [cc 3787] job cc_1: 2019-07-07, 1 job\n2026-12-13 23:28:31 INFO    [cc 3787] job cc_1: 2019-07-08, 1 job\n2026-12-13 23:28:32 INFO    [cc 3787] job cc_1: 2019-07-09, 1 job\n2026-12-13 23:28:32 INFO    [cc 3787] job cc_1: 2019-07-10, 1 job\n2026-12-13 23:28:32 INFO    [cc 3787] job cc_1: 2019-07-11, 1 job\n2026-12-13 23:28:32 INFO    [cc 3787] job cc_1: 2019-07-12, 1 job\n2026-12-13 23:28:32 INFO    [cc 3787] job cc_1: 2019-07-13, 1 job\n2026-12-13 23:28:32 INFO    [cc 3787] job cc_1: 2019-07-14, 1 job\n2026-12-13 23:28:33 INFO    [cc 3787] job cc_1: 2019-07-15, 1 job\n2026-12-13 23:28:33 INFO    [cc 3787] job cc_1: 2019-07-16, 1 job\n2026-12-13 23:28:33 INFO    [cc 3787] job cc_1: 2019-07-17, 1 job\n2026-12-13 23:28:33 INFO    [cc 3787] job cc_1: 2019-07-18, 1 job\n2026-12-13 23:28:33 INFO    [cc 3787] job cc_1: 2019-07-19, 1 job\n2026-12-13 23:28:34 INFO    [cc 3787] job cc_1: 2019-07-20, 1 job\n2026-12-13 23:28:34 INFO    [cc 3787] end cc: 31 jobs in 6.3 s\n&#39;
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
@@ -294,18 +256,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[4]</span><span class="ansi-green-fg">, line 4</span>
-<span class="ansi-green-fg">      1</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.core.db <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> connect
-<span class="ansi-green-fg">      2</span> <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> msnoise.results <span class="ansi-bold" style="color: rgb(0,135,0)">import</span> MSNoiseResult
-<span class="ansi-green-fg">      3</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">4</span> os.chdir(p.project_dir)
-<span class="ansi-green-fg">      5</span> db = connect()
-<span class="ansi-green-fg">      6</span> res = MSNoiseResult.from_ids(db, preprocess=<span class="ansi-green-fg">1</span>, cc=<span class="ansi-green-fg">1</span>, filter=<span class="ansi-green-fg">1</span>)
-<span class="ansi-green-fg">      7</span> raw = res.get_ccf_raw(components=<span class="ansi-yellow-fg">&#34;ZZ&#34;</span>, kind=<span class="ansi-yellow-fg">&#34;all&#34;</span>)
-
-<span class="ansi-red-fg">NameError</span>: name &#39;p&#39; is not defined
+CI.JRC2.--:CI.TOW2.-- (1488, 4801) windows × lags
 </pre></div></div>
 </div>
 </section>
@@ -332,15 +283,10 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[5]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> lags = np.abs(taxis) &lt;= <span class="ansi-green-fg">30</span>
-<span class="ansi-green-fg">      2</span> Y = X[:, lags]
-<span class="ansi-green-fg">      3</span> ok = np.isfinite(Y).all(<span class="ansi-green-fg">1</span>) &amp; (np.abs(Y).sum(<span class="ansi-green-fg">1</span>) &gt; <span class="ansi-green-fg">0</span>)
-<span class="ansi-green-fg">      4</span> ok &amp;= times &lt; pd.Timestamp(END) + pd.Timedelta(<span class="ansi-yellow-fg">&#34;1D&#34;</span>)
-
-<span class="ansi-red-fg">NameError</span>: name &#39;taxis&#39; is not defined
+2 clusters, sizes: [616 871]
+3 clusters, sizes: [616 242 629]
+4 clusters, sizes: [616 242 344 285]
+5 clusters, sizes: [ 69 547 242 344 285]
 </pre></div></div>
 </div>
 <div class="nbinput docutils container">
@@ -369,18 +315,8 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[6]</span><span class="ansi-green-fg">, line 2</span>
-<span class="ansi-green-fg">      1</span> K = <span class="ansi-green-fg">4</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">2</span> labels = fcluster(Z, K, <span class="ansi-yellow-fg">&#34;maxclust&#34;</span>)
-<span class="ansi-green-fg">      3</span> <span style="color: rgb(95,135,135)"># number the clusters by the median time of their windows</span>
-<span class="ansi-green-fg">      4</span> mid = {c: np.median(times[labels == c].asi8) <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> c <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> range(<span class="ansi-green-fg">1</span>, K + <span class="ansi-green-fg">1</span>)}
-<span class="ansi-green-fg">      5</span> order = {c: i + <span class="ansi-green-fg">1</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> i, c <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> enumerate(sorted(mid, key=mid.get))}
-
-<span class="ansi-red-fg">NameError</span>: name &#39;Z&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_9_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_9_0.png" />
+</div>
 </div>
 </section>
 <section id="4-·-When-does-each-cluster-occur?">
@@ -410,17 +346,8 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[7]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> day = times.floor(<span class="ansi-yellow-fg">&#34;D&#34;</span>)
-<span class="ansi-green-fg">      2</span> counts = pd.crosstab(day, labels)
-<span class="ansi-green-fg">      3</span> fig, ax = plt.subplots(figsize=(<span class="ansi-green-fg">10</span>, <span class="ansi-green-fg">3.5</span>))
-<span class="ansi-green-fg">      4</span> bottom = np.zeros(len(counts))
-
-<span class="ansi-red-fg">NameError</span>: name &#39;times&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_11_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_11_0.png" />
+</div>
 </div>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
@@ -438,29 +365,11 @@
 </pre></div>
 </div>
 </div>
-<div class="nboutput docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[8]</span><span class="ansi-green-fg">, line 3</span>
-<span class="ansi-green-fg">      1</span> fig, ax = plt.subplots(figsize=(<span class="ansi-green-fg">10</span>, <span class="ansi-green-fg">4</span>))
-<span class="ansi-green-fg">      2</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> c <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> range(<span class="ansi-green-fg">1</span>, K + <span class="ansi-green-fg">1</span>):
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">3</span>     s = Y[labels == c].mean(<span class="ansi-green-fg">0</span>)
-<span class="ansi-green-fg">      4</span>     ax.plot(taxis[lags], s / np.abs(s).max() + <span class="ansi-green-fg">2.2</span> * (c - <span class="ansi-green-fg">1</span>), color=colors[c - <span class="ansi-green-fg">1</span>])
-<span class="ansi-green-fg">      5</span>     ax.text(-<span class="ansi-green-fg">29</span>, <span class="ansi-green-fg">2.2</span> * (c - <span class="ansi-green-fg">1</span>) + <span class="ansi-green-fg">0.6</span>, f&#34;cluster {c}: {np.sum(labels == c)} windows&#34;, fontsize=<span class="ansi-green-fg">8</span>)
-<span class="ansi-green-fg">      6</span> ax.set_xlabel(<span class="ansi-yellow-fg">&#34;lag (s)&#34;</span>)
-
-<span class="ansi-red-fg">NameError</span>: name &#39;Y&#39; is not defined
-</pre></div></div>
-</div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_nb_clustering_ridgecrest_12_1.png" src="../_images/notebooks_nb_clustering_ridgecrest_12_1.png" />
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_12_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_12_0.png" />
 </div>
 </div>
 </section>
@@ -496,17 +405,8 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<div class="highlight"><pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[9]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">1</span> c0 = pd.Series(labels[times &lt; EVENTS[<span class="ansi-yellow-fg">&#34;M6.4&#34;</span>]]).mode()[<span class="ansi-green-fg">0</span>]   <span style="color: rgb(95,135,135)"># the pre-event cluster</span>
-<span class="ansi-green-fg">      2</span> ref = Y[(labels == c0) &amp; (times &lt; EVENTS[<span class="ansi-yellow-fg">&#34;M6.4&#34;</span>])].mean(<span class="ansi-green-fg">0</span>)
-<span class="ansi-green-fg">      3</span> rows = []
-<span class="ansi-green-fg">      4</span> <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> d <span class="ansi-bold" style="color: rgb(0,135,0)">in</span> day.unique():
-
-<span class="ansi-red-fg">NameError</span>: name &#39;labels&#39; is not defined
-</pre></div></div>
+<img alt="../_images/notebooks_nb_clustering_ridgecrest_14_0.png" src="../_images/notebooks_nb_clustering_ridgecrest_14_0.png" />
+</div>
 </div>
 </section>
 <section id="Reading-the-result">
@@ -532,7 +432,7 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="nb_case_large_earthquake.html" class="btn btn-neutral float-left" title="dv/v across a large earthquake: Ridgecrest 2019" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="nb_case_amplitude.html" class="btn btn-neutral float-left" title="Amplitude: RSAM, DSAR, SARA and noise classes at Ridgecrest 2019" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="nb_hvsr_psd.html" class="btn btn-neutral float-right" title="H/V from the PSDs, with or without the instrument response" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -540,7 +440,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

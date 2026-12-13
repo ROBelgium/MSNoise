@@ -37,10 +37,12 @@ run through 1.6.5, the last pre-2.0 version and 2.0 are compared in
    :align: center
    :caption: 2.0: a workflow graph. Here two bands, two references (before and
              after an event) and three dv/v methods give twelve lineages, each
-             computed and stored on its own; PSD runs next to it.
+             computed and stored on its own; the single-station statistics
+             (PSD, amplitude) run next to it.
    :alt: A graph from global, preprocess and cc to two filters, each with moving
          stacks and two references, each reference feeding MWCS, stretching
-         and wavelet coherence, each ending in a dv/v step; a PSD branch.
+         and wavelet coherence, each ending in a dv/v step; PSD and amplitude
+         branches from global.
 
    digraph v2 {
      rankdir=LR; bgcolor="transparent"; nodesep=0.12; ranksep=0.32;
@@ -49,8 +51,9 @@ run through 1.6.5, the last pre-2.0 version and 2.0 are compared in
      edge [color="#4a7ab5", arrowsize=0.5];
      pre [label="preprocess_1"]; cc [label="cc_1"];
      psd [label="psd_1"]; rms [label="psd_rms_1"];
+     amp [label="amplitude_1\n(opt-in)", style="rounded,filled,dashed"];
      g [label="global_1", fillcolor="#ffffff"];
-     g -> pre -> cc; g -> psd -> rms;
+     g -> pre -> cc; g -> psd -> rms; g -> amp;
      f1 [label="filter_1\n0.1–1 Hz"]; f2 [label="filter_2\n1–2 Hz"];
      cc -> f1; cc -> f2;
      node [fillcolor="#ffffff"];
@@ -81,7 +84,9 @@ Highlights
   and dv/v methods in one project (:ref:`workflow_concepts`).
 - **New steps.** Preprocessing (cached per day), reference stack (fixed or
   rolling), rotation to R/T, stretching, wavelet coherence (WCT) dt/t,
-  network dv/v aggregation, PSD and PSD-RMS quality control.
+  network dv/v aggregation, PSD and PSD-RMS quality control, amplitude
+  (band envelopes for RSAM/DSAR/SARA, noise classes of Groos & Ritter
+  2009; opt-in).
 - **NetCDF/xarray results**, sub-daily CCFs and moving stacks
   (``(window, step)`` pairs), read with
   :class:`~msnoise.results.MSNoiseResult` (:doc:`../results`).
@@ -119,7 +124,8 @@ Upgrading from 1.x
   now means a *rolling* reference (1.x: a fixed REF over the last days). Use
   dates for a fixed REF.
 - Commands are grouped by step and kebab-case (``msnoise cc compute-cc``,
-  ``msnoise cc dtt compute-mwcs``…); a 1.x name prints the 2.x one. Full
+  ``msnoise cc dtt compute-mwcs``…); ``qc`` is now ``stats`` (``msnoise
+  stats compute-psd``); a 1.x name prints the 2.x one. Full
   map: :doc:`../migration_1x`.
 - Results are NetCDF under ``OUTPUT/<lineage>/_output/``; pair names include
   the location (``NET.STA.LOC:NET.STA.LOC``); network dv/v is in percent by

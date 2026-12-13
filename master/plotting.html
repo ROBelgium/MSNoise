@@ -67,7 +67,7 @@
 <li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="current">
@@ -215,15 +215,24 @@ project: Ridgecrest 2019 (5 CI stations, 0.5–2 Hz, June to October 2019,
 and time per pair (<code class="docutils literal notranslate"><span class="pre">-v</span> <span class="pre">heatmap</span></code>).</p></td>
 <td><p><a class="reference internal" href="workflow_dvv/010c_plot_wct.html"><span class="doc">Plot: dv/v (wavelet coherence)</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">qc</span> <span class="pre">plot-psd</span> <span class="pre">SEED_ID</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stats</span> <span class="pre">plot-psd</span> <span class="pre">SEED_ID</span></code></p></td>
 <td><p>The PSD percentiles of one channel against the noise models, and its
 spectrogram.</p></td>
 <td><p><a class="reference internal" href="workflow_psd/010_plot_psd.html"><span class="doc">Plot: PSD of one channel</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">qc</span> <span class="pre">plot-psd-rms</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stats</span> <span class="pre">plot-psd-rms</span></code></p></td>
 <td><p>The noise level in frequency bands: time series, clock plots, hour
 maps, grid maps, daily plots.</p></td>
 <td><p><a class="reference internal" href="workflow_psd/010b_plot_psd_rms.html"><span class="doc">Plot: PSD RMS (noise levels)</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stats</span> <span class="pre">plot-amplitude</span> <span class="pre">SEED_ID</span></code></p></td>
+<td><p>Envelopes (RSAM per band), noise classes per window and their daily
+fractions.</p></td>
+<td><p><a class="reference internal" href="workflow_psd/020b_plot_amplitude.html"><span class="doc">Plot: amplitude of one channel (envelopes, noise classes), SARA</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stats</span> <span class="pre">plot-sara</span> <span class="pre">SEED_A</span> <span class="pre">SEED_B</span> <span class="pre">--band</span> <span class="pre">5-15</span></code></p></td>
+<td><p>The amplitude ratio of one band at two channels (SARA).</p></td>
+<td><p><a class="reference internal" href="workflow_psd/020b_plot_amplitude.html"><span class="doc">Plot: amplitude of one channel (envelopes, noise classes), SARA</span></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -245,7 +254,7 @@ msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </s
 </pre></div>
 </div>
 <p>To save without opening a window (on a server or in a script), add
-<code class="docutils literal notranslate"><span class="pre">--no-show</span></code>. For <code class="docutils literal notranslate"><span class="pre">qc</span> <span class="pre">plot-psd-rms</span></code>, <code class="docutils literal notranslate"><span class="pre">-o</span></code> is a base
+<code class="docutils literal notranslate"><span class="pre">--no-show</span></code>. For <code class="docutils literal notranslate"><span class="pre">stats</span> <span class="pre">plot-psd-rms</span></code>, <code class="docutils literal notranslate"><span class="pre">-o</span></code> is a base
 name: the plot type is added to it, one file per type.</p>
 </section>
 <section id="choosing-what-to-plot">
@@ -303,7 +312,7 @@ the moving stack instead (1-based index, 0 for all). Other shared options:</p>
 (<code class="docutils literal notranslate"><span class="pre">ccftime</span></code>, <code class="docutils literal notranslate"><span class="pre">interferogram</span></code>, <code class="docutils literal notranslate"><span class="pre">spectime</span></code>, <code class="docutils literal notranslate"><span class="pre">distance</span></code>).</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">&lt;command&gt;</span> <span class="pre">--help</span></code> lists all the options of a command, and so does
-<a class="reference internal" href="clickhelp/group-cc.html#cli-cc"><span class="std std-ref">msnoise cc</span></a>, <a class="reference internal" href="clickhelp/group-cc-dtt.html#cli-cc-dtt"><span class="std std-ref">msnoise cc dtt</span></a>, <a class="reference internal" href="clickhelp/group-plot.html#cli-plot"><span class="std std-ref">msnoise plot</span></a> and <a class="reference internal" href="clickhelp/group-qc.html#cli-qc"><span class="std std-ref">msnoise qc</span></a>.</p>
+<a class="reference internal" href="clickhelp/group-cc.html#cli-cc"><span class="std std-ref">msnoise cc</span></a>, <a class="reference internal" href="clickhelp/group-cc-dtt.html#cli-cc-dtt"><span class="std std-ref">msnoise cc dtt</span></a>, <a class="reference internal" href="clickhelp/group-plot.html#cli-plot"><span class="std std-ref">msnoise plot</span></a> and <a class="reference internal" href="clickhelp/group-stats.html#cli-stats"><span class="std std-ref">msnoise stats</span></a>.</p>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
@@ -323,7 +332,7 @@ msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </s
 msnoise<span class="w"> </span>cc<span class="w"> </span>dtt<span class="w"> </span>dvv<span class="w"> </span>plot<span class="w"> </span>wavelet-dvv<span class="w"> </span>-v<span class="w"> </span>heatmap
 
 <span class="c1"># noise level per hour of the day, local time</span>
-msnoise<span class="w"> </span>qc<span class="w"> </span>plot-psd-rms<span class="w"> </span>BE.UCC..HHZ<span class="w"> </span>-t<span class="w"> </span>clockplot<span class="w"> </span>-z<span class="w"> </span>Europe/Brussels
+msnoise<span class="w"> </span>stats<span class="w"> </span>plot-psd-rms<span class="w"> </span>BE.UCC..HHZ<span class="w"> </span>-t<span class="w"> </span>clockplot<span class="w"> </span>-z<span class="w"> </span>Europe/Brussels
 </pre></div>
 </div>
 <p>The CCF plots also take <code class="docutils literal notranslate"><span class="pre">xlim=</span></code> or <code class="docutils literal notranslate"><span class="pre">ylim=</span></code> as a last argument to set an
@@ -353,7 +362,7 @@ xarray objects, which you plot as you like.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

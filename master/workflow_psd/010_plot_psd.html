@@ -67,11 +67,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: power spectral densities</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="009_compute_psd.html">PSD: noise spectra per station</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Plot: PSD of one channel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010_compute_psd_rms.html">PSD RMS: noise level in frequency bands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010b_plot_psd_rms.html">Plot: PSD RMS (noise levels)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="020_compute_amplitude.html">Reading the results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="020b_plot_amplitude.html">Plot: amplitude of one channel (envelopes, noise classes), SARA</a></li>
 </ul>
 </li>
 </ul>
@@ -131,7 +133,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: power spectral densities</a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
       <li class="breadcrumb-item active">Plot: PSD of one channel</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/workflow_psd/010_plot_psd.rst.txt" rel="nofollow"> View page source</a>
@@ -153,15 +155,15 @@ models of Peterson<a class="footnote-reference brackets" href="#footcite-peterso
 </ul>
 <p>A station far above the high noise model, or a narrow peak, points to a site
 or instrument problem.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>qc<span class="w"> </span>plot-psd<span class="w"> </span>YA.UV01.00.HHZ<span class="w"> </span>-o<span class="w"> </span>uv01.png
-msnoise<span class="w"> </span>qc<span class="w"> </span>plot-psd<span class="w"> </span>YA.UV01.00.HHZ<span class="w"> </span>--period-lim<span class="w"> </span><span class="m">0</span>.1:20
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>stats<span class="w"> </span>plot-psd<span class="w"> </span>YA.UV01.00.HHZ<span class="w"> </span>-o<span class="w"> </span>uv01.png
+msnoise<span class="w"> </span>stats<span class="w"> </span>plot-psd<span class="w"> </span>YA.UV01.00.HHZ<span class="w"> </span>--period-lim<span class="w"> </span><span class="m">0</span>.1:20
 </pre></div>
 </div>
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading"></a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise qc plot-psd --help
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise stats plot-psd --help
 
-Usage: msnoise qc plot-psd [OPTIONS] SEED_ID
+Usage: msnoise stats plot-psd [OPTIONS] SEED_ID
 
   Plot the PSD percentiles and spectrogram of SEED_ID.
 
@@ -203,7 +205,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

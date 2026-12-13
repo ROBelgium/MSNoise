@@ -31,7 +31,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Plots" href="plotting.html" />
-    <link rel="prev" title="Plot: PSD RMS (noise levels)" href="workflow_psd/010b_plot_psd_rms.html" /> 
+    <link rel="prev" title="Plot: amplitude of one channel (envelopes, noise classes), SARA" href="workflow_psd/020b_plot_amplitude.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -67,7 +67,7 @@
 <li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="current">
@@ -258,6 +258,15 @@ as the data you want to read:</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">psd_rms</span></code></p></td>
 <td><p>PSD RMS written by <code class="docutils literal notranslate"><span class="pre">psd_compute_rms</span></code></p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_envelope</span></code>, <code class="docutils literal notranslate"><span class="pre">get_rsam</span></code>, <code class="docutils literal notranslate"><span class="pre">get_ssam</span></code>, <code class="docutils literal notranslate"><span class="pre">get_dsar</span></code>, <code class="docutils literal notranslate"><span class="pre">get_sara_ratio</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">amplitude</span></code></p></td>
+<td><p>Band envelopes written by <code class="docutils literal notranslate"><span class="pre">stats</span> <span class="pre">compute-amplitude</span></code>, and RSAM, SSAM,
+DSAR and SARA computed from them (<a class="reference internal" href="workflow_psd/020_compute_amplitude.html#module-msnoise.s22_amplitude_compute" title="msnoise.s22_amplitude_compute"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s22_amplitude_compute</span></code></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_amplitude_stats</span></code>, <code class="docutils literal notranslate"><span class="pre">get_noise_class_counts</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">amplitude</span></code></p></td>
+<td><p>Amplitude distributions and noise classes per window, class fractions</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -360,7 +369,7 @@ step), <code class="docutils literal notranslate"><span class="pre">params</span
 
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.from_ids">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_ids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preprocess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psd_rms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refstack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mwcs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mwcs_dtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mwcs_dtt_dvv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stretching</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stretching_dvv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet_dtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet_dtt_dvv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><span class="pre">MSNoiseResult</span></a></span></span><a class="headerlink" href="#msnoise.results.MSNoiseResult.from_ids" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_ids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preprocess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psd_rms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refstack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mwcs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mwcs_dtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mwcs_dtt_dvv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stretching</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stretching_dvv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet_dtt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet_dtt_dvv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">amplitude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.results.MSNoiseResult" title="msnoise.results.MSNoiseResult"><span class="pre">MSNoiseResult</span></a></span></span><a class="headerlink" href="#msnoise.results.MSNoiseResult.from_ids" title="Link to this definition"></a></dt>
 <dd><p>Build from integer configset IDs in canonical workflow order.</p>
 </dd></dl>
 
@@ -589,6 +598,107 @@ the pairs that are).</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_envelope">
+<span class="sig-name descname"><span class="pre">get_envelope</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_envelope" title="Link to this definition"></a></dt>
+<dd><p>Band envelopes (<code class="docutils literal notranslate"><span class="pre">ENV(band,</span> <span class="pre">times)</span></code>). Requires ‘amplitude’ in lineage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>seed_id</strong> – <code class="docutils literal notranslate"><span class="pre">NET.STA.LOC.CHA</span></code>; None: all, as a dict by seed id.</p></li>
+<li><p><strong>end</strong> (<em>start</em><em>,</em>) – first and last day (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>, inclusive).</p></li>
+<li><p><strong>band</strong> – label (<code class="docutils literal notranslate"><span class="pre">&quot;1-5&quot;</span></code>) or <code class="docutils literal notranslate"><span class="pre">(fmin,</span> <span class="pre">fmax)</span></code>: select one band.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> (days concatenated), or dict of them;
+None if no file.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_amplitude_stats">
+<span class="sig-name descname"><span class="pre">get_amplitude_stats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_amplitude_stats" title="Link to this definition"></a></dt>
+<dd><p>Amplitude distributions and noise classes per window. Requires ‘amplitude’ in lineage.</p>
+<p>Variables I68, I95, I99, I100, sigma2, sigma3, pf, P84STD, SI68, SI95
+and <code class="docutils literal notranslate"><span class="pre">noise_class</span></code> (int8, see <code class="xref py py-data docutils literal notranslate"><span class="pre">msnoise.core.amplitude.CLASS_NAMES</span></code>).
+Arguments as <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_envelope" title="msnoise.results.MSNoiseResult.get_envelope"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_envelope()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_rsam">
+<span class="sig-name descname"><span class="pre">get_rsam</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'10min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_rsam" title="Link to this definition"></a></dt>
+<dd><p>RSAM: envelope of one band averaged in windows (Endo &amp; Murray 1991).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>band</strong> – label (<code class="docutils literal notranslate"><span class="pre">&quot;1-5&quot;</span></code>) or <code class="docutils literal notranslate"><span class="pre">(fmin,</span> <span class="pre">fmax)</span></code> of <code class="docutils literal notranslate"><span class="pre">amp_envelope_bands</span></code>.</p></li>
+<li><p><strong>window</strong> – pandas offset (<code class="docutils literal notranslate"><span class="pre">&quot;1min&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;10min&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;1h&quot;</span></code>); None:
+the stored envelope (<code class="docutils literal notranslate"><span class="pre">1/amp_envelope_rate</span></code> s).</p></li>
+<li><p><strong>agg</strong> – <code class="docutils literal notranslate"><span class="pre">mean</span></code> (RSAM), <code class="docutils literal notranslate"><span class="pre">median</span></code> (robust to spikes) or <code class="docutils literal notranslate"><span class="pre">max</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code> (<code class="docutils literal notranslate"><span class="pre">times</span></code>: window start), or None.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_ssam">
+<span class="sig-name descname"><span class="pre">get_ssam</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'10min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_ssam" title="Link to this definition"></a></dt>
+<dd><p>SSAM: envelopes of all bands averaged in windows (several-band RSAM).</p>
+<p>Arguments as <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_rsam" title="msnoise.results.MSNoiseResult.get_rsam"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rsam()</span></code></a>. :returns: <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code>
+<code class="docutils literal notranslate"><span class="pre">(band,</span> <span class="pre">times)</span></code>, or None.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_dsar">
+<span class="sig-name descname"><span class="pre">get_dsar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band_lo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'4.5-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band_hi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'8-16'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'10min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_dsar" title="Link to this definition"></a></dt>
+<dd><p>DSAR: low-band over high-band amplitude per window (Caudron et al. 2019).</p>
+<p>Envelopes aggregated per <em>window</em> (<em>agg</em>), then their ratio; the paper
+then takes daily medians: <code class="docutils literal notranslate"><span class="pre">.resample(times=&quot;1D&quot;).median()</span></code>. Caudron
+et al. use displacement: set <code class="docutils literal notranslate"><span class="pre">amp_envelope_integrate</span> <span class="pre">=</span> <span class="pre">Y</span></code> (and
+<code class="docutils literal notranslate"><span class="pre">amp_remove_response</span> <span class="pre">=</span> <span class="pre">Y</span></code> for metres); otherwise the ratio is on
+velocity (or counts). :returns: <code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code>, or None.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_sara_ratio">
+<span class="sig-name descname"><span class="pre">get_sara_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed_b</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalise</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_terms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_sara_ratio" title="Link to this definition"></a></dt>
+<dd><p>SARA: amplitude ratio A/B of one envelope band at two channels (Taisne et al. 2011).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>normalise</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code>: each envelope divided by its median over
+the period, which removes constant site and instrument differences
+(<strong>not</strong> the coda-calibrated site amplification of Taisne et al.);
+None: raw ratio.</p></li>
+<li><p><strong>site_terms</strong> – <code class="docutils literal notranslate"><span class="pre">{seed_id:</span> <span class="pre">factor}</span></code> (e.g. from coda calibration),
+used instead of <em>normalise</em>.</p></li>
+<li><p><strong>agg</strong> (<em>window</em><em>,</em>) – envelopes aggregated first, as <a class="reference internal" href="#msnoise.results.MSNoiseResult.get_rsam" title="msnoise.results.MSNoiseResult.get_rsam"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rsam()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code> on the common times, or None.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_noise_class_counts">
+<span class="sig-name descname"><span class="pre">get_noise_class_counts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1D'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_noise_class_counts" title="Link to this definition"></a></dt>
+<dd><p>Fraction of the windows in each noise class, per <em>window</em> (default: per day).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code></a> (rows: window start; columns: class
+names of <code class="xref py py-data docutils literal notranslate"><span class="pre">msnoise.core.amplitude.CLASS_NAMES</span></code> present; values
+in 0–1 of the windows with data), or None.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="msnoise.results.MSNoiseResult.get_psd_rms">
 <span class="sig-name descname"><span class="pre">get_psd_rms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.results.MSNoiseResult.get_psd_rms" title="Link to this definition"></a></dt>
 <dd><p>Load PSD RMS results. Requires ‘psd_rms’ in lineage.</p>
@@ -647,7 +757,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="workflow_psd/010b_plot_psd_rms.html" class="btn btn-neutral float-left" title="Plot: PSD RMS (noise levels)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="workflow_psd/020b_plot_amplitude.html" class="btn btn-neutral float-left" title="Plot: amplitude of one channel (envelopes, noise classes), SARA" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="plotting.html" class="btn btn-neutral float-right" title="Plots" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -655,7 +765,7 @@ or one <code class="docutils literal notranslate"><span class="pre">.nc</span></
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

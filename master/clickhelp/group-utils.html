@@ -31,7 +31,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Core modules" href="../core.html" />
-    <link rel="prev" title="msnoise station" href="group-station.html" /> 
+    <link rel="prev" title="msnoise stats" href="group-stats.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -67,7 +67,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
@@ -106,8 +106,8 @@
 <li class="toctree-l2"><a class="reference internal" href="group-plot.html">msnoise plot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="group-plugin.html">msnoise plugin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="group-project.html">msnoise project</a></li>
-<li class="toctree-l2"><a class="reference internal" href="group-qc.html">msnoise qc</a></li>
 <li class="toctree-l2"><a class="reference internal" href="group-station.html">msnoise station</a></li>
+<li class="toctree-l2"><a class="reference internal" href="group-stats.html">msnoise stats</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">msnoise utils</a></li>
 </ul>
 </li>
@@ -188,9 +188,9 @@ Options:
 <h2><a class="toc-backref" href="#id2" role="doc-backlink">msnoise utils create-jobs</a><a class="headerlink" href="#msnoise-utils-create-jobs" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>msnoise utils create-jobs --help
 
-Usage: msnoise utils create-jobs [OPTIONS] {preprocess|psd}
+Usage: msnoise utils create-jobs [OPTIONS] {preprocess|psd|amplitude}
 
-  Create preprocess or psd jobs for dates, without scan_archive.
+  Create preprocess, psd or amplitude jobs for dates, without scan_archive.
 
   FDSN/EIDA stations get a job for every date (the worker downloads); local
   archives only where the availability table has files.
@@ -232,14 +232,24 @@ Usage: msnoise utils download [OPTIONS]
       msnoise utils download
       msnoise utils download --sds-path /data/SDS
       msnoise utils download --startdate 2013-06-01 --enddate 2013-06-30
+      msnoise utils download -c 6        # 6 parallel connections per source
+
+  The rate is mostly set by the data volume (a 100 Hz channel is 5–15 MB per
+  day) and by the data center: the log gives it ("Downloaded ... MB [...
+  KB/sec]").
 
 Options:
-  --sds-path PATH         SDS archive root to write into.  Auto-detected from
-                          the DataSource table when unambiguous; falls back to
-                          ./SDS.
-  --startdate YYYY-MM-DD  Override project startdate.
-  --enddate YYYY-MM-DD    Override project enddate.
-  --help                  Show this message and exit.
+  --sds-path PATH                 SDS archive root to write into.  Auto-
+                                  detected from the DataSource table when
+                                  unambiguous; falls back to ./SDS.
+  --startdate YYYY-MM-DD          Override project startdate.
+  --enddate YYYY-MM-DD            Override project enddate.
+  -c, --connections INTEGER RANGE
+                                  Parallel connections per data source. More
+                                  can help when the data center limits each
+                                  connection; mind its usage policy.
+                                  [default: 3; 1&lt;=x&lt;=20]
+  --help                          Show this message and exit.
 </pre></div>
 </div>
 </section>
@@ -375,9 +385,10 @@ Options:
                                 --until psd_rms runs psd and psd_rms only).
   --on-failure [stop|continue]  What to do when a step exits non-zero.
                                 [default: stop]
-  --chunk-size INTEGER          --chunk-size passed to 'cc preprocess' and 'qc
-                                compute-psd' (stations per batch) and 'cc
-                                compute-cc' (pairs per batch).  [default: 0]
+  --chunk-size INTEGER          --chunk-size passed to 'cc preprocess' and
+                                'stats compute-psd' (stations per batch) and
+                                'cc compute-cc' (pairs per batch).  [default:
+                                0]
   --dry-run                     Print the execution plan without running
                                 anything.
   --export-script PATH          Write a shell script to PATH instead of
@@ -432,7 +443,7 @@ Options:
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="group-station.html" class="btn btn-neutral float-left" title="msnoise station" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="group-stats.html" class="btn btn-neutral float-left" title="msnoise stats" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="../core.html" class="btn btn-neutral float-right" title="Core modules" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -440,7 +451,7 @@ Options:
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

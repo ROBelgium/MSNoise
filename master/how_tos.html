@@ -67,7 +67,7 @@
 <li class="toctree-l1"><a class="reference internal" href="workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
@@ -90,6 +90,7 @@
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">How-to recipes</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#compute-only-the-power-spectral-densities">Compute only the power spectral densities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#follow-a-volcano-rsam-dsar-sara-and-noise-classes">Follow a volcano: RSAM, DSAR, SARA and noise classes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#the-shortest-complete-run">The shortest complete run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#run-the-whole-workflow">Run the whole workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#large-arrays-hundreds-of-stations-nodes">Large arrays (hundreds of stations, nodes)</a></li>
@@ -166,12 +167,35 @@ msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">se
 
 msnoise<span class="w"> </span>scan-archive<span class="w"> </span>--init
 msnoise<span class="w"> </span>new-jobs<span class="w"> </span>--init
-msnoise<span class="w"> </span>qc<span class="w"> </span>compute-psd
-msnoise<span class="w"> </span>qc<span class="w"> </span>compute-psd-rms
+msnoise<span class="w"> </span>stats<span class="w"> </span>compute-psd
+msnoise<span class="w"> </span>stats<span class="w"> </span>compute-psd-rms
 </pre></div>
 </div>
 <p>The PSD results are read with
 <a class="reference internal" href="results.html#msnoise.results.MSNoiseResult.get_psd" title="msnoise.results.MSNoiseResult.get_psd"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseResult.get_psd</span></code></a>.</p>
+</section>
+<section id="follow-a-volcano-rsam-dsar-sara-and-noise-classes">
+<span id="recipe-volcano-amplitude"></span><h2>Follow a volcano: RSAM, DSAR, SARA and noise classes<a class="headerlink" href="#follow-a-volcano-rsam-dsar-sara-and-noise-classes" title="Link to this heading"></a></h2>
+<p>Band envelopes and amplitude statistics of the raw data, next to (or without)
+the dv/v workflow:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>config<span class="w"> </span>create-set<span class="w"> </span>amplitude<span class="w">               </span><span class="c1"># opt-in step amplitude_1</span>
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>amplitude.amp_components<span class="w"> </span>Z
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>amplitude.amp_remove_response<span class="w"> </span>Y<span class="w">      </span><span class="c1"># m/s</span>
+msnoise<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>amplitude.amp_envelope_integrate<span class="w"> </span>Y<span class="w">   </span><span class="c1"># displacement (DSAR)</span>
+msnoise<span class="w"> </span>utils<span class="w"> </span>create-jobs<span class="w"> </span>amplitude<span class="w"> </span>--date-range<span class="w"> </span><span class="m">2019</span>-01-01<span class="w"> </span><span class="m">2019</span>-12-31
+msnoise<span class="w"> </span>stats<span class="w"> </span>compute-amplitude
+</pre></div>
+</div>
+<p>Then in Python:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">rsam</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_rsam</span><span class="p">(</span><span class="s2">"NZ.WIZ.10.HHZ"</span><span class="p">,</span> <span class="s2">"1-5"</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="s2">"10min"</span><span class="p">)</span>
+<span class="n">dsar</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_dsar</span><span class="p">(</span><span class="s2">"NZ.WIZ.10.HHZ"</span><span class="p">,</span> <span class="s2">"4.5-8"</span><span class="p">,</span> <span class="s2">"8-16"</span><span class="p">)</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">times</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">)</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="n">sara</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_sara_ratio</span><span class="p">(</span><span class="s2">"NZ.WIZ.10.HHZ"</span><span class="p">,</span> <span class="s2">"NZ.WSRZ.10.HHZ"</span><span class="p">,</span> <span class="s2">"5-15"</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="s2">"10min"</span><span class="p">)</span>
+<span class="n">classes</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get_noise_class_counts</span><span class="p">(</span><span class="s2">"NZ.WIZ.10.HHZ"</span><span class="p">)</span>    <span class="c1"># fraction per class and day</span>
+</pre></div>
+</div>
+<p>Details: <a class="reference internal" href="workflow_psd/020_compute_amplitude.html#module-msnoise.s22_amplitude_compute" title="msnoise.s22_amplitude_compute"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.s22_amplitude_compute</span></code></a>.</p>
 </section>
 <section id="the-shortest-complete-run">
 <h2>The shortest complete run<a class="headerlink" href="#the-shortest-complete-run" title="Link to this heading"></a></h2>
@@ -409,7 +433,7 @@ export MPLBACKEND="Agg"
 </div>
 <p>The last line matters: compute nodes usually have no display, and Matplotlib
 fails if it expects one.</p>
-<p>Submit the job with <code class="docutils literal notranslate"><span class="pre">qsub</span> <span class="pre">qc.job</span></code>. The scheduler usually writes stdout and
+<p>Submit the job with <code class="docutils literal notranslate"><span class="pre">qsub</span> <span class="pre">cc.job</span></code>. The scheduler usually writes stdout and
 stderr to files in the current folder: read them if jobs seem to fail.
 Running <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">info</span> <span class="pre">-j</span></code> from the login or interactive node then shows the
 Todo, In progress and Done jobs.</p>
@@ -751,7 +775,7 @@ No other config set is needed:</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

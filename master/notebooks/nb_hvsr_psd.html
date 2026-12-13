@@ -70,7 +70,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: power spectral densities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../workflow_psd/0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul>
@@ -204,7 +204,7 @@
 <span class="n">p</span><span class="o">.</span><span class="n">config_set</span><span class="p">(</span><span class="s2">"psd.2.psd_response"</span><span class="p">,</span> <span class="s2">"counts"</span><span class="p">)</span>
 <span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"utils create-jobs psd --date-range 2014-06-20 2014-06-22"</span><span class="p">,</span>
                 <span class="s2">"--set-number"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"qc compute-psd"</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"stats compute-psd"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">info</span><span class="p">())</span>
 <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">project_dir</span><span class="p">)</span>
 </pre></div>
@@ -368,7 +368,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.legend.Legend at 0x7a1f3c7c8ec0&gt;
+&lt;matplotlib.legend.Legend at 0x7d45dcdf1160&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -410,7 +410,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7a1f38470050&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7d45d8a942f0&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -449,7 +449,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7a1f381123c0&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x7d45d8722660&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -483,7 +483,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 

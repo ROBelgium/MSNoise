@@ -69,11 +69,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../workflow_000/0000_intro.html">Project initialisation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_ccf/0000_intro.html">Workflow: cross-correlations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../workflow_dvv/0000_intro.html">Workflow: dv/v</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: power spectral densities</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="009_compute_psd.html">PSD: noise spectra per station</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010_plot_psd.html">Plot: PSD of one channel</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">PSD RMS: noise level in frequency bands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="010b_plot_psd_rms.html">Plot: PSD RMS (noise levels)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="020_compute_amplitude.html">Reading the results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="020b_plot_amplitude.html">Plot: amplitude of one channel (envelopes, noise classes), SARA</a></li>
 </ul>
 </li>
 </ul>
@@ -133,7 +135,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: power spectral densities</a></li>
+          <li class="breadcrumb-item"><a href="0000_intro.html">Workflow: single-station statistics (<code class="docutils literal notranslate"><span class="pre">stats</span></code>)</a></li>
       <li class="breadcrumb-item active">PSD RMS: noise level in frequency bands</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/workflow_psd/010_compute_psd_rms.rst.txt" rel="nofollow"> View page source</a>
@@ -152,7 +154,7 @@ or acceleration (<a class="reference internal" href="../config_reference.html#co
 against time (traffic, wind, lockdowns…).</p>
 <section id="run">
 <h2>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>qc<span class="w"> </span>compute-psd-rms<span class="w">           </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>msnoise<span class="w"> </span>stats<span class="w"> </span>compute-psd-rms<span class="w">           </span><span class="c1"># msnoise -t 4 ...: 4 workers</span>
 </pre></div>
 </div>
 </section>
@@ -184,8 +186,8 @@ against time (traffic, wind, lockdowns…).</p>
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
-<p>One NetCDF per station-channel:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">output_folder</span><span class="o">&gt;/</span><span class="n">psd_N</span><span class="o">/</span><span class="n">psd_rms_M</span><span class="o">/</span><span class="n">_output</span><span class="o">/&lt;</span><span class="n">NET</span><span class="o">.</span><span class="n">STA</span><span class="o">.</span><span class="n">LOC</span><span class="o">.</span><span class="n">CHAN</span><span class="o">&gt;/</span><span class="n">RMS</span><span class="o">.</span><span class="n">nc</span>
+<p>One NetCDF per station-channel and day (windows by the UTC day of their time):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">output_folder</span><span class="o">&gt;/</span><span class="n">psd_N</span><span class="o">/</span><span class="n">psd_rms_M</span><span class="o">/</span><span class="n">_output</span><span class="o">/&lt;</span><span class="n">NET</span><span class="o">.</span><span class="n">STA</span><span class="o">.</span><span class="n">LOC</span><span class="o">.</span><span class="n">CHAN</span><span class="o">&gt;/&lt;</span><span class="n">YYYY</span><span class="o">-</span><span class="n">MM</span><span class="o">-</span><span class="n">DD</span><span class="o">&gt;.</span><span class="n">nc</span>
 </pre></div>
 </div>
 <p>Dimensions <code class="docutils literal notranslate"><span class="pre">times</span></code> (one row per PSD window) and <code class="docutils literal notranslate"><span class="pre">bands</span></code> (one column per
@@ -198,7 +200,7 @@ band).</p>
 <section id="check">
 <h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">qc</span> <span class="pre">plot-psd-rms</span> <span class="pre">BE.UCC..HHZ</span></code>: time series, clock plots,
+<li><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">stats</span> <span class="pre">plot-psd-rms</span> <span class="pre">BE.UCC..HHZ</span></code>: time series, clock plots,
 hour maps (<a class="reference internal" href="010b_plot_psd_rms.html#module-msnoise.plots.psd_rms" title="msnoise.plots.psd_rms"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msnoise.plots.psd_rms</span></code></a>).</p></li>
 <li><p>Benchmark: <a class="reference internal" href="../notebooks/nb_unit_10_psd.html"><span class="doc">Benchmark 10: PSD and RMS of a known signal</span></a>.</p></li>
 </ul>
@@ -255,7 +257,7 @@ log say so.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 18:01.
+      <span class="lastupdated">Last updated on 2026-12-13 23:48.
       </span></p>
   </div>
 
