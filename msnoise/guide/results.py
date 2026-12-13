@@ -100,6 +100,13 @@ Available get_* methods
    * - ``get_psd_rms``
      - ``psd_rms``
      - PSD RMS written by ``psd_compute_rms``
+   * - ``get_envelope``, ``get_rsam``, ``get_ssam``, ``get_dsar``, ``get_sara_ratio``
+     - ``amplitude``
+     - Band envelopes written by ``stats compute-amplitude``, and RSAM, SSAM,
+       DSAR and SARA computed from them (:mod:`msnoise.s22_amplitude_compute`)
+   * - ``get_amplitude_stats``, ``get_noise_class_counts``
+     - ``amplitude``
+     - Amplitude distributions and noise classes per window, class fractions
 
 Reading raw CC outputs (pre-stack)
 ------------------------------------

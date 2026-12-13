@@ -116,11 +116,13 @@ def _aggregate(y, blocks, how):
     return ks, np.array([fn(y[a:b]) for _, a, b in blocks])
 
 
-def envelope_day(segments, day_start, bands, rate=1.0, agg="mean", order=2):
+def envelope_day(segments, day_start, bands, rate=1.0, agg="mean", order=2,
+                 integrate=False):
     """Band envelopes of one channel-day on the block grid.
 
     :param segments: ``[(t0, fs, data)]``: start (s, same origin as
         *day_start*), sampling rate, samples (raw, one contiguous segment each).
+    :param integrate: integrate (velocity → displacement) before filtering.
     :returns: ``(nbands, nblocks)`` float array, NaN where no valid block.
     """
     if agg not in ("mean", "median", "max"):
@@ -134,6 +136,9 @@ def envelope_day(segments, day_start, bands, rate=1.0, agg="mean", order=2):
         if not blocks:
             continue
         x = prepare(data, fs, taper_s)
+        if integrate:
+            from scipy.signal import detrend
+            x = detrend(np.cumsum(x) / fs, type="linear")
         for ib, (f1, f2) in enumerate(bands):
             if f1 >= 0.999 * fs / 2:
                 continue

@@ -166,7 +166,7 @@ def test_end_to_end_and_api(project, tmp_path):
     r = CliRunner()
     out = r.invoke(cli, ["config", "create-set", "amplitude"], obj={})
     assert out.exit_code == 0, out.output
-    for k, v in (("amp_envelope_bands", "[(1.0, 5.0)]"), ("amp_stats_bands", "[(1.0, 20.0)]"),
+    for k, v in (("amp_envelope_bands", "[(1.0, 5.0), (5.0, 15.0)]"), ("amp_stats_bands", "[(1.0, 20.0)]"),
                  ("amp_envelope_rate", "0.1")):
         out = r.invoke(cli, ["config", "set", f"amplitude.1.{k}", v], obj={})
         assert out.exit_code == 0, out.output
@@ -189,7 +189,7 @@ def test_end_to_end_and_api(project, tmp_path):
 
     res = MSNoiseResult.from_ids(db, amplitude=1)
     env = res.get_envelope("XX.AAA..HHZ")
-    assert env is not None and env["ENV"].shape == (1, 2 * 8640)
+    assert env is not None and env["ENV"].shape == (2, 2 * 8640)
     assert str(env.times.values[0])[:19] == "2019-06-20T00:00:00"
     # day boundary: the neighbour day is read, midnight is not a segment edge
     i = 8640
@@ -201,6 +201,36 @@ def test_end_to_end_and_api(project, tmp_path):
     np.testing.assert_allclose(np.nanmedian(sara.values), 3.0, rtol=1e-3)
     sara_n = res.get_sara_ratio("XX.BBB..HHZ", "XX.AAA..HHZ", "1-5")
     np.testing.assert_allclose(np.nanmedian(sara_n.values), 1.0, rtol=1e-3)
+
+    # readers computed from the envelopes
+    rsam = res.get_rsam("XX.AAA..HHZ", "1-5", window="10min")
+    assert rsam.sizes["times"] == 2 * 144 and rsam.name == "RSAM"
+    assert str(rsam.times.values[1])[:19] == "2019-06-20T00:10:00"   # window start
+    env1 = env["ENV"].sel(band="1-5").values[60:120]                 # 10 s blocks
+    np.testing.assert_allclose(rsam.values[1], np.nanmean(env1), rtol=1e-5)
+    ssam = res.get_ssam("XX.AAA..HHZ", window="1h")
+    assert ssam.dims == ("band", "times") and ssam.shape == (2, 48)
+    dsar = res.get_dsar("XX.AAA..HHZ", "1-5", "5-15")
+    assert dsar.name == "DSAR" and 0.5 < float(dsar.median()) < 0.8   # ~sqrt(4/10), white noise
+    daily = dsar.resample(times="1D").median()
+    assert daily.sizes["times"] == 2
+    sara_w = res.get_sara_ratio("XX.BBB..HHZ", "XX.AAA..HHZ", "1-5", normalise=None,
+                                window="10min")
+    assert sara_w.sizes["times"] == 2 * 144
+    np.testing.assert_allclose(np.nanmedian(sara_w.values), 3.0, rtol=1e-3)
+    frac = res.get_noise_class_counts("XX.AAA..HHZ")
+    assert len(frac) == 2 and np.allclose(frac.sum(axis=1), 1.0)
+    assert "NC1 Gaussian" in frac.columns
+
+
+def test_integrated_envelope_is_displacement():
+    """Integrated envelope of a sine: amplitude / (2 pi f)."""
+    f = np.sqrt(5.0)
+    t = np.arange(int(3600 * FS)) / FS
+    x = 2.0 * np.sin(2 * np.pi * f * t)
+    env = amp.envelope_day([(DAY0, FS, x)], DAY0, [(1.0, 5.0)], rate=0.1, integrate=True)
+    v = env[0][np.isfinite(env[0])]
+    np.testing.assert_allclose(v, 2.0 / (2 * np.pi * f), rtol=2e-2)
 
 
 def test_config_check_rule():

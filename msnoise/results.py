@@ -1028,25 +1028,88 @@ class MSNoiseResult:
         """
         return self._load_amplitude("distribution", seed_id, start, end, band)
 
+    def _env_band(self, seed_id, band, start, end, window, agg):
+        """ENV of one band, aggregated in *window* blocks (labels: block start)."""
+        ds = self.get_envelope(seed_id, start, end, band)
+        if ds is None:
+            return None
+        da = ds["ENV"]
+        if window is not None:
+            if agg not in ("mean", "median", "max"):
+                raise ValueError(f"agg must be mean, median or max, not {agg!r}")
+            r = da.resample(times=window, label="left", closed="left")
+            da = getattr(r, agg)(skipna=True)
+        return da
+
+    @_lineage_method("amplitude")
+    def get_rsam(self, seed_id, band, start=None, end=None, window="10min", agg="mean"):
+        """RSAM: envelope of one band averaged in windows (Endo & Murray 1991).
+
+        :param band: label (``"1-5"``) or ``(fmin, fmax)`` of ``amp_envelope_bands``.
+        :param window: pandas offset (``"1min"``, ``"10min"``, ``"1h"``); None:
+            the stored envelope (``1/amp_envelope_rate`` s).
+        :param agg: ``mean`` (RSAM), ``median`` (robust to spikes) or ``max``.
+        :returns: :class:`xarray.DataArray` (``times``: window start), or None.
+        """
+        da = self._env_band(seed_id, band, start, end, window, agg)
+        if da is not None:
+            da.name = "RSAM"
+        return da
+
+    @_lineage_method("amplitude")
+    def get_ssam(self, seed_id, start=None, end=None, window="10min", agg="mean"):
+        """SSAM: envelopes of all bands averaged in windows (several-band RSAM).
+
+        Arguments as :meth:`get_rsam`. :returns: :class:`xarray.DataArray`
+        ``(band, times)``, or None.
+        """
+        da = self._env_band(seed_id, None, start, end, window, agg)
+        if da is not None:
+            da.name = "SSAM"
+        return da
+
+    @_lineage_method("amplitude")
+    def get_dsar(self, seed_id, band_lo="4.5-8", band_hi="8-16", start=None, end=None,
+                 window="10min", agg="mean"):
+        """DSAR: low-band over high-band amplitude per window (Caudron et al. 2019).
+
+        Envelopes aggregated per *window* (*agg*), then their ratio; the paper
+        then takes daily medians: ``.resample(times="1D").median()``. Caudron
+        et al. use displacement: set ``amp_envelope_integrate = Y`` (and
+        ``amp_remove_response = Y`` for metres); otherwise the ratio is on
+        velocity (or counts). :returns: :class:`xarray.DataArray`, or None.
+        """
+        lo = self._env_band(seed_id, band_lo, start, end, window, agg)
+        hi = self._env_band(seed_id, band_hi, start, end, window, agg)
+        if lo is None or hi is None:
+            return None
+        drop = ("band", "fmin", "fmax")
+        r = lo.drop_vars(drop, errors="ignore") / hi.drop_vars(drop, errors="ignore")
+        r.name = "DSAR"
+        r.attrs = {"seed_id": seed_id, "band_lo": str(band_lo), "band_hi": str(band_hi),
+                   "window": str(window), "agg": agg}
+        return r
+
     @_lineage_method("amplitude")
     def get_sara_ratio(self, seed_a, seed_b, band, start=None, end=None,
-                       normalise="median", site_terms=None):
-        """Seismic amplitude ratio A/B of one envelope band at two channels.
+                       normalise="median", site_terms=None, window=None, agg="mean"):
+        """SARA: amplitude ratio A/B of one envelope band at two channels (Taisne et al. 2011).
 
         :param normalise: ``"median"``: each envelope divided by its median over
-            the period (a normalisation that removes constant site and
-            instrument differences; **not** the coda-calibrated site
-            amplification of Taisne et al. 2011); None: raw ratio.
-        :param site_terms: ``{seed_id: factor}``: envelopes divided by these
-            factors (e.g. from coda calibration) instead of ``normalise``.
+            the period, which removes constant site and instrument differences
+            (**not** the coda-calibrated site amplification of Taisne et al.);
+            None: raw ratio.
+        :param site_terms: ``{seed_id: factor}`` (e.g. from coda calibration),
+            used instead of *normalise*.
+        :param window, agg: envelopes aggregated first, as :meth:`get_rsam`.
         :returns: :class:`xarray.DataArray` on the common times, or None.
         """
-        a = self.get_envelope(seed_a, start, end, band)
-        b = self.get_envelope(seed_b, start, end, band)
+        import xarray as xr
+        a = self._env_band(seed_a, band, start, end, window, agg)
+        b = self._env_band(seed_b, band, start, end, window, agg)
         if a is None or b is None:
             return None
-        import xarray as xr
-        ea, eb = xr.align(a["ENV"], b["ENV"], join="inner")
+        ea, eb = xr.align(a, b, join="inner")
         if site_terms:
             ea = ea / float(site_terms.get(seed_a, 1.0))
             eb = eb / float(site_terms.get(seed_b, 1.0))
@@ -1060,6 +1123,33 @@ class MSNoiseResult:
         r.attrs = {"seed_a": seed_a, "seed_b": seed_b, "band": str(band),
                    "normalise": "site_terms" if site_terms else str(normalise)}
         return r
+
+    @_lineage_method("amplitude")
+    def get_noise_class_counts(self, seed_id, band=None, start=None, end=None, window="1D"):
+        """Fraction of the windows in each noise class, per *window* (default: per day).
+
+        :returns: :class:`pandas.DataFrame` (rows: window start; columns: class
+            names of :data:`msnoise.core.amplitude.CLASS_NAMES` present; values
+            in 0–1 of the windows with data), or None.
+        """
+        import pandas as pd
+        from .core.amplitude import CLASS_NAMES
+        ds = self.get_amplitude_stats(seed_id, start, end, band)
+        if ds is None:
+            return None
+        c = ds["noise_class"]
+        if "band" in c.dims:
+            if c.sizes["band"] != 1:
+                raise ValueError("several stats bands: give band=")
+            c = c.isel(band=0)
+        s = pd.Series(c.values, index=pd.DatetimeIndex(c.times.values))
+        s = s[s >= 0]
+        if s.empty:
+            return pd.DataFrame()
+        tab = s.groupby([pd.Grouper(freq=window), s]).size().unstack(fill_value=0)
+        tab = tab.div(tab.sum(axis=1), axis=0)
+        tab.columns = [CLASS_NAMES[int(k)] for k in tab.columns]
+        return tab
 
     @_lineage_method("psd_rms")
     def get_psd_rms(self, seed_id=None):

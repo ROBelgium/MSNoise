@@ -45,8 +45,36 @@ Which amplitude? ``psd_rms`` gives response-corrected band RMS from the PPSD
 (windows of ``psd_ppsd_length``); the envelopes give 1-s band amplitudes for
 volcano and tremor monitoring (RSAM, DSAR, SARA :cite:`Taisne2011`).
 
-Results: :meth:`~msnoise.results.MSNoiseResult.get_envelope`,
-:meth:`~msnoise.results.MSNoiseResult.get_amplitude_stats`.
+Reading the results
+-------------------
+
+With ``r = MSNoiseResult.from_ids(db, amplitude=1)``:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Method
+     - Returns
+   * - ``r.get_envelope(seed, start, end, band)``
+     - stored envelopes ``ENV(band, times)``
+   * - ``r.get_rsam(seed, "1-5", window="10min")``
+     - RSAM :cite:`EndoMurray1991`: one band, mean per window
+   * - ``r.get_ssam(seed, window="10min")``
+     - SSAM: all bands, mean per window
+   * - ``r.get_dsar(seed, "4.5-8", "8-16", window="10min")``
+     - DSAR :cite:`Caudron2019`: low/high band ratio per window; daily
+       medians with ``.resample(times="1D").median()``; displacement with
+       ``amp_envelope_integrate = Y``
+   * - ``r.get_sara_ratio(seed_a, seed_b, "5-15", window="10min")``
+     - SARA :cite:`Taisne2011`: ratio of one band at two stations
+       (median-normalised, or ``site_terms=``)
+   * - ``r.get_amplitude_stats(seed, start, end, band)``
+     - I68 … SI95 and ``noise_class`` per window
+   * - ``r.get_noise_class_counts(seed, window="1D")``
+     - fraction of the windows in each class, per day
+
+``window`` is a pandas offset (``"1min"``, ``"10min"``, ``"1h"``); windows are
+labelled by their start. Ratios are computed when read: nothing more is stored.
 """
 from .core import log as _log
 import traceback
@@ -79,7 +107,8 @@ def _day_datasets(segments, day, bands_env, bands_st, prm, units, seed_id):
              "time_label": "block start"}
     if bands_env:
         env = amp.envelope_day(segments, d0, bands_env, rate=float(prm.amp_envelope_rate),
-                               agg=str(prm.amp_envelope_agg), order=int(prm.amp_filter_order))
+                               agg=str(prm.amp_envelope_agg), order=int(prm.amp_filter_order),
+                               integrate=bool(prm.get("amp_envelope_integrate", False)))
         if np.isfinite(env).any():
             dt = 1.0 / float(prm.amp_envelope_rate)
             times = t_day + (np.arange(env.shape[1]) * dt * 1e9).astype("timedelta64[ns]")
@@ -91,7 +120,10 @@ def _day_datasets(segments, day, bands_env, bands_st, prm, units, seed_id):
                 attrs=dict(attrs, rate=float(prm.amp_envelope_rate),
                            agg=str(prm.amp_envelope_agg),
                            edge_s=amp.edge_seconds(bands_env)))
-            out_env["ENV"].attrs["units"] = units
+            out_env["ENV"].attrs["units"] = (
+                ({"m/s": "m", "counts": "counts s"}[units])
+                if prm.get("amp_envelope_integrate", False) else units)
+            out_env.attrs["integrated"] = int(bool(prm.get("amp_envelope_integrate", False)))
     if bands_st:
         st, cls = amp.distribution_day(segments, d0, bands_st, window=float(prm.amp_stats_window),
                                        order=int(prm.amp_filter_order), units=units)
