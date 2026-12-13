@@ -51,6 +51,7 @@ How it works
 from .msnoise_table_def import Lineage
 
 from .core import log as _log
+import collections
 import datetime
 
 import pandas as pd
@@ -126,11 +127,11 @@ def _upsert(session, desired, now, requeue):
         # per refstack job, 2 400 s for the step)
         q = q.filter(_Job.pair.in_(list(pairs)))
     existing, to_bump = set(), []
-    for r in q.all():
-        k = (r.step_id, r.day, r.pair, r.lineage_id)
+    for ref, step_id, day, pair, lid, flag, lastmod in q.all():
+        k = (step_id, day, pair, lid)
         existing.add(k)
-        if k in desired and requeue(k, r.flag, _naive(r.lastmod)):
-            to_bump.append(r.ref)
+        if k in desired and requeue(k, flag, _naive(lastmod)):
+            to_bump.append(ref)
     to_insert = [
         {"day": day, "pair": pair, "jobtype": jobtype, "step_id": step_id,
          "priority": priority, "flag": "T", "lastmod": now, "lineage_id": lid}
@@ -313,16 +314,8 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
 
     # A moving stack longer than one day also contains the CC of the days
     # before it: a recomputed CC of day D makes the stacks of D+1..D+k-1 stale.
-    _span = {st.step_id: _mov_stack_days(session, st) for st in stack_steps}
-    for (sid, day, pair, lid), t in list(cc_time.items()):
-        extra = _span.get(sid, 1) - 1
-        if extra <= 0:
-            continue
-        d0 = datetime.date.fromisoformat(day[:10])
-        for k in range(1, extra + 1):
-            k2 = (sid, (d0 + datetime.timedelta(days=k)).isoformat(), pair, lid)
-            if k2 in desired and t > cc_time.get(k2, t):
-                cc_time[k2] = t
+    _stale_stack_times(cc_time, desired,
+                       {st.step_id: _mov_stack_days(session, st) for st in stack_steps})
 
     # new jobs; Failed ones and Done ones whose CC was recomputed after them
     # (new or modified data) back to To do. Done jobs with older CC are left
@@ -333,6 +326,38 @@ def propagate_stack_jobs_from_cc_done(session, days=None):
     session.commit()
     logger.debug(f"[--after cc] MOV STACK jobs: created={created}, bumped_to_T={bumped}")
     return created + bumped
+
+
+def _stale_stack_times(cc_time, desired, span):
+    """A moving stack of *span* days also holds the CC of the days before:
+    the time of stack day X becomes the latest CC time of days X-span+1..X
+    (in place, for the keys of *desired* that have a CC time).
+
+    One pass per (step, pair, lineage) over its sorted days (sliding maximum).
+
+    :param cc_time: ``{(step_id, day, pair, lineage_id): datetime}``.
+    :param span: ``{step_id: days}`` (:func:`_mov_stack_days`).
+    """
+    series: dict = {}
+    for (sid, day, pair, lid), t in cc_time.items():
+        if span.get(sid, 1) > 1:
+            series.setdefault((sid, pair, lid), []).append(
+                (datetime.date.fromisoformat(day[:10]).toordinal(), day, t))
+    for (sid, pair, lid), rows in series.items():
+        extra = span[sid] - 1
+        rows.sort()
+        window = collections.deque()   # indices of rows, decreasing times
+        for i, (o, day, t) in enumerate(rows):
+            while window and rows[window[0]][0] < o - extra:
+                window.popleft()
+            while window and rows[window[-1]][2] <= t:
+                window.pop()
+            window.append(i)
+            latest = rows[window[0]][2]
+            if latest > t:
+                key = (sid, day, pair, lid)
+                if key in desired:
+                    cc_time[key] = latest
 
 
 def _mov_stacks(session, stack_step):

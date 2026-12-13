@@ -1092,6 +1092,26 @@ def _get_or_create_lineage_id(session, lineage_str):
     if lineage_str is None:
         return None
 
+    # 0. Cache of this session (lineage rows are never deleted; a rollback
+    # clears it, in case it undid a lineage created meanwhile). Propagation
+    # asks for the same few lineages for every job: one query each, not one
+    # per job.
+    cache = session.info.get("_lineage_ids")
+    if cache is None:
+        from sqlalchemy import event
+        cache = session.info["_lineage_ids"] = {}
+        event.listen(session, "after_rollback",
+                     lambda s: s.info.get("_lineage_ids", {}).clear())
+    if lineage_str in cache:
+        return cache[lineage_str]
+    lid = _lookup_or_insert_lineage(session, lineage_str)
+    if lid is not None:
+        cache[lineage_str] = lid
+    return lid
+
+
+def _lookup_or_insert_lineage(session, lineage_str):
+    """:func:`_get_or_create_lineage_id` without the cache."""
     # 1. Check identity map (persistent rows already loaded this session)
     for obj in session.identity_map.values():
         if isinstance(obj, Lineage) and obj.lineage_str == lineage_str:
