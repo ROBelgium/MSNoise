@@ -200,8 +200,9 @@ Workflow, CLI and web interface
   ``msnoise config list-sets | create-set | copy-set | delete-set |
   add-band | link``.
 - **Running** (:ref:`run_workflow`): ``msnoise utils run-workflow`` runs
-  every step in order; failed batches are marked Failed and the run goes on;
-  ``--hpc`` and ``--export-script`` for clusters.
+  every step in order, in HPC mode (next jobs created once per step;
+  ``--no-hpc`` to opt out); failed batches are marked Failed and the run goes
+  on; ``--export-script`` for clusters.
 - **Checks**: ``msnoise config check`` (also before every run and live in
   the web interface; :ref:`project_checks`) and ``msnoise config explain
   NAME``.
