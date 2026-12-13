@@ -238,15 +238,22 @@ def get_azimuth(station1, station2, coordinates="DEG"):
 def get_interstation_distance(station1, station2, coordinates="DEG"):
     """Returns the distance in km between `station1` and `station2`.
 
-    .. warning:: Currently the stations coordinates system have to be the same!
-
     :param station1: A Station object
     :param station2: A Station object
     :param coordinates: The coordinates system. "DEG" is WGS84 latitude/
         longitude in degrees. "UTM" is expressed in meters.
 
     :returns: The interstation distance in km
+    :raises ValueError: the stations use different coordinate systems
+        (degrees against metres gave a meaningless distance).
     """
+    c1 = str(getattr(station1, "coordinates", None) or "DEG").upper()
+    c2 = str(getattr(station2, "coordinates", None) or "DEG").upper()
+    if c1 != c2:
+        raise ValueError(f"{getattr(station1, 'net', '')}.{getattr(station1, 'sta', '')} "
+                         f"({c1}) and {getattr(station2, 'net', '')}."
+                         f"{getattr(station2, 'sta', '')} ({c2}): different "
+                         f"coordinate systems, no distance")
     return distance_from_coords(
         station1.X, station1.Y, station2.X, station2.Y, coordinates
     )

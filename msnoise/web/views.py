@@ -280,13 +280,15 @@ def _load_dvv(p, names):
                     0 if comp == "ZZ" else 1 if ("R" in comp or "T" in comp) else 2,
                     f)
         files.sort(key=_rank)
+        # every curve in percent: files may differ (dvv_output_percent);
+        # stored as a fraction unless dvv_unit says percent
         series, unit = {}, "%"
         for fpath in files[:6]:
             with xr.open_dataset(fpath) as ds:
                 var = "weighted_mean" if "weighted_mean" in ds else "mean"
                 x = [str(t)[:19] for t in ds["times"].values]
-                y = [None if v != v else float(v) for v in ds[var].values]
-                unit = "%" if ds.attrs.get("dvv_unit", "percent") == "percent" else "fraction"
+                scale = 1.0 if ds.attrs.get("dvv_unit") == "percent" else 100.0
+                y = [None if v != v else float(v) * scale for v in ds[var].values]
                 ms = os.path.basename(os.path.dirname(fpath))
                 lbl = os.path.basename(fpath)[4:-3].replace("_", " ")
                 series[f"{lbl} · {ms} · {var}"] = (x, y)

@@ -46,6 +46,14 @@ def _check_token():
     abort(403, "Open the URL printed by 'msnoise admin' (it carries the access token).")
 
 
+@app.after_request
+def _no_referrer(resp):
+    # the start URL carries the token (removed by a redirect at once, as in
+    # Jupyter): never send a URL of this site in a Referer header
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    return resp
+
+
 @app.before_request
 def _check_csrf():
     # every POST carries the session token: form field or X-CSRFToken (htmx)
