@@ -33,6 +33,10 @@ One NetCDF per station-channel and day::
 Variable ``PSD`` (dB) with dimensions ``times`` (start of each PPSD window)
 and ``periods`` (bin centres, s).
 
+and the PPSD figure of each channel-day (ObsPy)::
+
+    <output_folder>/psd_N/_output/png/<SDS path of the channel-day>.png
+
 In Python, with ``r`` an :ref:`MSNoiseResult <msnoise_result>`:
 
 .. code-block:: python
@@ -422,7 +426,7 @@ def main(loglevel="INFO", chunk_size=0):
 
                 try:
                     out = to_sds(tr.stats, gd.year, int(gd.strftime("%j")))
-                    pngout = os.path.join(output_folder, "PSD", "PNG", out)
+                    pngout = os.path.join(output_folder, step_name, "_output", "png", out)
                     os.makedirs(os.path.dirname(pngout), exist_ok=True)
                     ppsd.plot(pngout + ".png", show_noise_models=unit != "counts")
                 except Exception:  # noqa: BLE001 (logged)

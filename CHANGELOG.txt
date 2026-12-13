@@ -54,6 +54,10 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   points msnoise.plugins.*).
 * Command groups: cc (station pairs) and stats (single stations: PSD, PSD
   RMS; was qc in 1.x: msnoise qc compute_psd -> msnoise stats compute-psd).
+* PSD outputs per set and per day: PPSD figures in psd_N/_output/png/ (was
+  OUTPUT/PSD/PNG, shared by all sets); PSD RMS one file per channel-day
+  (<seed>/<YYYY-MM-DD>.nc, was one RMS.nc per channel rewritten by every
+  worker).
 * Python >= 3.14.
 
 Changes during 2.0 development, newest first, follow. Items marked IMPACT

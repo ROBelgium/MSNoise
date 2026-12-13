@@ -436,11 +436,9 @@ def _jobs_for_step(category, step_dir, start, end):
     elif category == "psd":                  # daily/<seed>/<day>.nc
         for f in out.glob("daily/*/*.nc"):
             jobs.add((_station_from_seed(f.parent.name), f.stem))
-    elif category == "psd_rms":              # <seed>/RMS.nc
+    elif category == "psd_rms":              # <seed>/<day>.nc
         for f in out.glob("*/*.nc"):
-            sta = _station_from_seed(f.parent.name)
-            for d in _job_days(_nc_times(f), None, start, end):
-                jobs.add((sta, d))
+            jobs.add((_station_from_seed(f.parent.name), f.stem))
     elif category == "refstack":             # REF/<comp>/<A_B>.nc
         for f in out.glob("REF/*/*.nc"):
             jobs.add((_pair_from_stem(f.stem), "REF"))

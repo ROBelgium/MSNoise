@@ -1886,32 +1886,41 @@ def xr_load_psd(root, lineage, step_name, seed_id, day):
     return xr.open_dataset(fn)
 
 
-def xr_save_rms(root, lineage, step_name, seed_id, ds):
-    """Save per-station PSD RMS results to a NetCDF file.
+def xr_save_rms(root, lineage, step_name, seed_id, ds, days=None):
+    """Save PSD RMS results, one NetCDF per station-channel and day.
+
+    Path: ``<root>/<lineage>/<step_name>/_output/<seed_id>/<YYYY-MM-DD>.nc``.
+    Each window goes to the UTC day of its time; a day file is replaced
+    whole (one writer per station-day: no file shared between workers).
 
     :param ds: :class:`xarray.Dataset` with a ``RMS`` variable and dims
-        ``(times, bands)`` (from :func:`~msnoise.core.signal.psd_df_rms`);
-        times already in the file are replaced, new ones added.
+        ``(times, bands)`` (from :func:`~msnoise.core.signal.psd_df_rms`).
+    :param days: write only these days (``YYYY-MM-DD``); None: every day in *ds*.
     """
-    fn = os.path.join(root, *lineage, step_name, "_output", seed_id, "RMS.nc")
-    os.makedirs(os.path.dirname(fn), exist_ok=True)
-    if os.path.isfile(fn):
-        existing_ds = xr.load_dataset(fn)
-        merged = _xr_insert_or_update(existing_ds, ds)
-        _xr_save_and_close(merged, fn)
-    else:
-        _xr_save_and_close(ds, fn)
+    import pandas as pd
+    base = os.path.join(root, *lineage, step_name, "_output", seed_id)
+    os.makedirs(base, exist_ok=True)
+    keys = np.asarray(pd.DatetimeIndex(ds["times"].values).strftime("%Y-%m-%d"))
+    want = None if days is None else {str(d)[:10] for d in days}
+    for day in sorted(set(keys)):
+        if want is not None and day not in want:
+            continue
+        _xr_save_and_close(ds.isel(times=np.flatnonzero(keys == day)),
+                           os.path.join(base, f"{day}.nc"))
 
 
 def xr_load_rms(root, lineage, step_name, seed_id):
-    """Load per-station PSD RMS results from a NetCDF file.
+    """Load the PSD RMS of a station-channel (all its day files, in time order).
 
     Returns
     -------
     :class:`xarray.Dataset` or None
-        The stored dataset, or ``None`` if the file does not exist.
+        The stored dataset, or ``None`` if there is no file.
     """
-    fn = os.path.join(root, *lineage, step_name, "_output", seed_id, "RMS.nc")
-    if not os.path.isfile(fn):
+    import glob
+    base = os.path.join(root, *lineage, step_name, "_output", seed_id)
+    files = sorted(glob.glob(os.path.join(base, "????-??-??.nc")))
+    if not files:
         return None
-    return xr.open_dataset(fn)
+    ds = xr.concat([xr.load_dataset(f) for f in files], dim="times")
+    return ds.sortby("times")
