@@ -482,3 +482,16 @@ def test_run_workflow_creates_downstream_after_a_crash(proj, monkeypatch):
     run("utils", "run-workflow", "--no-check", "--from", "stack", "--until", "stack",
         ok=None)
     assert any(c[-3:] == ["new-jobs", "--after", "stack"] for c in calls), calls
+
+
+def test_export_yaml_keeps_location_codes(proj, tmp_path):
+    # several sensors on one NET.STA differ by location code: the project
+    # YAML keeps which location codes and channels are used
+    run("station", "add", "XX.AAA")
+    run("station", "set", "XX.AAA", "loc=00,10", "chan=HHZ", "x=1", "y=2")
+    out = tmp_path / "p.yaml"
+    run("db", "export-yaml", str(out))
+    import yaml
+    doc = yaml.safe_load(out.read_text())
+    st = [s for s in doc["stations"] if s["sta"] == "AAA"][0]
+    assert st["loc"] == "00,10" and st["chan"] == "HHZ"

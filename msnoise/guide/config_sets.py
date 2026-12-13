@@ -201,6 +201,14 @@ Or, when data are not on a public FDSN service, list stations explicitly
         altitude: 2700.0
         coordinates: DEG
         data_source_id: 0
+        loc: "00,10"           # optional: location codes used (default: all)
+        chan: HHZ,HHE,HHN      # optional: channels used (default: all)
+
+Several sensors on one ``NET.STA`` that differ only by location code are
+separate stations in the workflow (pairs ``NET.STA.LOC:NET.STA.LOC``, CC between
+them), but share the coordinates of the ``NET.STA`` row: their distance is 0,
+so distance limits, dynamic lag windows and RR/TT rotation do not separate
+them. Give them different station codes if they are not co-located.
 
 .. note::
 
