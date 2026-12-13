@@ -487,7 +487,7 @@ def _stationxml_storage(xml_root: Path):
 
 
 def mass_download(session, schema, sds_root=None,
-                  startdate_override=None, enddate_override=None):
+                  startdate_override=None, enddate_override=None, connections=3):
     """Download waveforms for all remote DataSources into an SDS archive.
 
     Builds an ObsPy :class:`~obspy.core.inventory.Inventory` from the station
@@ -504,6 +504,8 @@ def mass_download(session, schema, sds_root=None,
         to auto-resolve (see :func:`_resolve_sds_root`).
     :param startdate_override: Override project startdate (``YYYY-MM-DD``).
     :param enddate_override: Override project enddate (``YYYY-MM-DD``).
+    :param connections: parallel connections per data source
+        (``threads_per_client`` of the MassDownloader).
     :returns: the SDS root written to.
     :raises ValueError: If no remote DataSource or no valid stations found.
     """
@@ -601,12 +603,14 @@ def mass_download(session, schema, sds_root=None,
         sanitize=False,
     )
     mdl = MassDownloader(providers=[build_client(ds) for ds in remote_sources])
-    logger.info("Starting MassDownload: %s → %s, %d source(s), SDS: %s",
-                startdate, enddate, len(remote_sources), sds_root)
+    logger.info("Starting MassDownload: %s → %s, %d source(s), %d connection(s) "
+                "each, SDS: %s", startdate, enddate, len(remote_sources),
+                connections, sds_root)
     mdl.download(
         GlobalDomain(), restr,
         mseed_storage=_sds_mseed_storage(sds_root),
         stationxml_storage=_stationxml_storage(xml_root),
+        threads_per_client=connections,
     )
     logger.info("MassDownload complete.")
     return sds_root

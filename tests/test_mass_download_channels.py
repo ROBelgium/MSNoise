@@ -21,9 +21,12 @@ def test_channel_union_follows_preprocess_components(project, monkeypatch, tmp_p
 
         def download(self, domain, restr, **kw):
             seen["channel"] = restr.channel
+            seen["threads"] = kw.get("threads_per_client")
 
     import obspy.clients.fdsn.mass_downloader as md
     monkeypatch.setattr(md, "MassDownloader", FakeMDL)
     monkeypatch.setattr(fdsn, "build_client", lambda ds: None)
     fdsn.mass_download(project, declare_tables(), sds_root=tmp_path / "SDS")
-    assert seen["channel"] == "HHZ"
+    assert seen["channel"] == "HHZ" and seen["threads"] == 3
+    fdsn.mass_download(project, declare_tables(), sds_root=tmp_path / "SDS", connections=6)
+    assert seen["threads"] == 6

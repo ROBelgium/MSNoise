@@ -3591,8 +3591,11 @@ def utils_watch(interval, steps):
               help="Override project startdate.")
 @click.option("--enddate", default=None, metavar="YYYY-MM-DD",
               help="Override project enddate.")
+@click.option("-c", "--connections", default=3, show_default=True, type=click.IntRange(1, 20),
+              help="Parallel connections per data source. More can help when the "
+                   "data center limits each connection; mind its usage policy.")
 @click.pass_context
-def utils_download(ctx, sds_path, startdate, enddate):
+def utils_download(ctx, sds_path, startdate, enddate, connections):
     """Download waveforms from FDSN/EIDA sources into an SDS archive.
 
     Reads remote DataSource entries and the station table from the database,
@@ -3611,6 +3614,11 @@ def utils_download(ctx, sds_path, startdate, enddate):
         msnoise utils download
         msnoise utils download --sds-path /data/SDS
         msnoise utils download --startdate 2013-06-01 --enddate 2013-06-30
+        msnoise utils download -c 6        # 6 parallel connections per source
+
+    The rate is mostly set by the data volume (a 100 Hz channel is 5–15 MB
+    per day) and by the data center: the log gives it
+    ("Downloaded ... MB [... KB/sec]").
     """
     from ..msnoise_table_def import declare_tables
     from ..core.fdsn import is_remote_source, mass_download
@@ -3622,7 +3630,8 @@ def utils_download(ctx, sds_path, startdate, enddate):
     sds_root = mass_download(db, _schema,
                              sds_root=Path(sds_path) if sds_path else None,
                              startdate_override=startdate,
-                             enddate_override=enddate).resolve()
+                             enddate_override=enddate,
+                             connections=connections).resolve()
     # the next steps read the stations' data source: point them to the archive
     # (later downloads still use every remote source, whatever the station's)
     local = [ds for ds in db.query(_schema.DataSource)
