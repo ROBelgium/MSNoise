@@ -135,6 +135,7 @@ with ``:term:`CCF```.
    hpc
       ``global.hpc = Y``: Done jobs do not create the next step's jobs;
       ``msnoise new-jobs --after <category>`` does, between steps (clusters).
+      ``msnoise utils run-workflow`` always works this way.
 
    data source
       Where waveforms are read: a local archive (SDS, …) or an FDSN / EIDA

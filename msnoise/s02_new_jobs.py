@@ -20,8 +20,8 @@ Run
 
 ``--init`` only once: it inserts without checking for existing jobs.
 ``--after`` takes a step category (``cc``, ``stack``, ``refstack``, ``mwcs``,
-``psd``…). ``msnoise utils run-workflow`` runs every step in order, and with
-``--hpc`` inserts the ``new-jobs --after`` calls between them (options:
+``psd``…). ``msnoise utils run-workflow`` runs every step in order and inserts the
+``new-jobs --after`` calls between them (options:
 ``--from``, ``--until``, ``--dry-run``, ``--export-script``,
 ``--on-failure``).
 

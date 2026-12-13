@@ -18,6 +18,9 @@ Run
     msnoise -t 2 scan-archive            # then (e.g. nightly): files modified
                                          # in the last crondays, 2 processes
 
+In a terminal, a bar shows the folders scanned; the log goes to
+``logs/scan_archive_<time>.log``.
+
 Options: ``--crondays`` overrides :confval:`global.crondays` for one run
 (a number of days, or ``'Xw Xd Xh'``); ``--path DIR`` scans a folder instead
 of the archives (``-r``: its subfolders too).

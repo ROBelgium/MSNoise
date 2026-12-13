@@ -20,7 +20,8 @@ Shown, when the output is a terminal, by ``msnoise utils run-workflow`` and
 by every step command (``msnoise cc compute-cc``…): the log lines then go to
 ``logs/<step>_<time>.log`` in the project folder; errors are printed above
 the bars, warnings are counted (the number is printed at the end of each
-step). ``msnoise utils watch`` follows the workers of a
-project from another terminal. ``--no-progress``, ``-v`` or
-``MSNOISE_PROGRESS=0`` print the log lines as before.
+step). ``msnoise scan-archive`` draws a bar of the folders scanned (log in
+``logs/scan_archive_<time>.log``). ``msnoise utils watch`` follows the
+workers of a project from another terminal. ``--no-progress``, ``-v`` or
+``MSNOISE_PROGRESS=0`` print the log lines instead.
 '''
