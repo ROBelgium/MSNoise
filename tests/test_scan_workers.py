@@ -18,3 +18,56 @@ def test_spawned_worker_gets_data_source(monkeypatch):
     children = s01.spawn_processes(q, 1, _record, (out,))
     s01.await_children(children)
     assert out.get(timeout=30) == (["2020/XX"], "/data/sds", 3)
+
+
+def _log_and_record(folders, out, loglevel):
+    import logging
+    logging.getLogger("msnoise.scan_archive").warning("scanned %s", folders[0])
+    out.put(folders[0])
+
+
+def test_spawned_workers_count_folders_and_log_to_file(monkeypatch, tmp_path):
+    # progress bar: the workers count the folders and log into the bar's file
+    from msnoise import s01_scan_archive as s01
+    ctx = multiprocessing.get_context("spawn")
+    monkeypatch.setattr(s01.multiprocessing, "Process", ctx.Process)
+    logfile = tmp_path / "scan.log"
+    monkeypatch.setattr(s01, "_bar_log", str(logfile))
+    q, out, counter = ctx.Queue(), ctx.Queue(), ctx.Value("i", 0)
+    for f in ("a", "b", "c", None, None):
+        q.put(f)
+    children = s01.spawn_processes(q, 2, _log_and_record, (out, "INFO"), counter)
+    s01.await_children(children)
+    assert counter.value == 3
+    assert sorted(out.get(timeout=30) for _ in range(3)) == ["a", "b", "c"]
+    assert logfile.read_text().count("scanned") == 3
+
+
+def test_scan_archive_single_process_bar(monkeypatch, tmp_path):
+    from msnoise import s01_scan_archive as s01
+    for d in ("x", "y", "z"):
+        (tmp_path / d).mkdir()
+    seen = []
+
+    class FakeBar:
+        def __init__(self, total):
+            seen.append(("total", total))
+
+        def advance(self):
+            seen.append("+")
+
+        def update(self, done):
+            pass
+
+        def close(self):
+            seen.append("closed")
+
+    def fake_scan(folders, *args, on_folder=None):
+        for _ in folders:
+            on_folder()
+
+    monkeypatch.setattr(s01, "_ProgressBar", FakeBar)
+    monkeypatch.setattr(s01, "scan_folders", fake_scan)
+    monkeypatch.setattr(s01, "_bar_log", str(tmp_path / "scan.log"))
+    s01.scan_archive([str(tmp_path / "*")], 1, None, None, None, 0.0, "")
+    assert seen == [("total", 3), "+", "+", "+", "closed"]
