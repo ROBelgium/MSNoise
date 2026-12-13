@@ -80,7 +80,11 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                             stream[gap[1]], method=1,
                             fill_value="interpolate")
                         stream.remove(stream[gap[1]])
-                    except Exception:  # noqa: BLE001 (fallback)
+                    except Exception as e:  # noqa: BLE001 (fallback)
+                        # the chunk after the gap is dropped: say so
+                        logger.warning(f"{stream[gap[1]].id}: gap of "
+                                       f"{gap[-1]:.0f} samples not filled ({e}); "
+                                       f"chunk from {stream[gap[1]].stats.starttime} dropped")
                         stream.remove(stream[gap[1]])
                     break
                 else:
@@ -94,7 +98,9 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     # 3. Sampling-rate check
     # flow: Drop traces below cc_sampling_rate or too short; detrend and taper the others
     for tr in list(stream):
-        if tr.stats.sampling_rate < (cc_sr - 1):
+        # a rounding tolerance (19.9999 Hz is 20 Hz), not 1 Hz: 19.5 Hz
+        # was kept and upsampled
+        if tr.stats.sampling_rate < cc_sr * (1 - 1e-4):
             logger.warning(
                 f"Trace {tr.id} sampling rate {tr.stats.sampling_rate} < "
                 f"cc_sampling_rate {cc_sr}, removing")

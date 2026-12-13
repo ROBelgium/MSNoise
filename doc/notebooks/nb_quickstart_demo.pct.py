@@ -26,7 +26,7 @@ shows the two figures every MSNoise user should be able to produce:
 
 - **Data:** the "3C" test dataset: network PF (Piton de la Fournaise volcano
   observatory, La Réunion), stations CSS, FJS and FOR a few km apart,
-  channel HHZ at 20 Hz, 3 days (2014-06-20 to 06-22), with StationXML
+  channels HH? at 20 Hz (the defaults correlate ZZ), 3 days (2014-06-20 to 06-22), with StationXML
   responses. Downloaded once and cached (~180 MB,
   `msnoise.demo.data.fetch_testdata`).
 - **Config:** all defaults — ZZ correlations, 0.1–1.0 Hz, daily moving
@@ -57,7 +57,6 @@ import os
 import tempfile
 import warnings
 
-import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 

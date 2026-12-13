@@ -276,8 +276,9 @@ def ccf_from_cross(cross, b0, nfft, maxlag):
 def _whiten_taper(Nfft, low, high, porte1, porte2):
     """Spectral window of :func:`whiten2` on the non-negative frequencies.
 
-    ``Nfft // 2 + 1`` values: 0 below *low*, cos² up to *porte1*, 1 to
-    *porte2*, cos² down to 0 at *high*, 0 above.
+    ``Nfft // 2 + 1`` values: 0 below *low*, cos² rising to 1 at
+    *porte1* - 1, 1 to *porte2*, cos² falling to 0 at *high* - 1, 0 from
+    *high*.
     """
     taper = np.ones(Nfft // 2 + 1)
     taper[0:low] *= 0
@@ -310,8 +311,9 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
 
     ``brutal``: unit amplitude with cosine tapers; ``HANN``: unit amplitude
     times a Hann window over the band; ``PSD``: divided by the smoothed
-    amplitude spectrum *psds*, then every bin above the RMS of the 5–95 %
-    magnitudes is scaled down to it (:footcite:t:`Bensen2007`). On white
+    amplitude spectrum *psds*, then every bin of the flat band
+    (*porte1*–*porte2*) above the RMS of its 5–95 % magnitudes is scaled down
+    to it (:footcite:t:`Bensen2007`); the tapers are not clipped. On white
     noise that clips about 40 % of the bins (Rayleigh magnitudes), so PSD
     whitening sits between a pure 1/PSD division and the brutal mode.
     Hermitian symmetry is restored afterwards.
@@ -357,9 +359,10 @@ def whiten2(fft, Nfft, low, high, porte1, porte2, psds, whiten_type):
             imin = scoreatpercentile(amp, 5)
             imax = scoreatpercentile(amp, 95)
             not_outliers = np.where((amp >= imin) & (amp <= imax))[0]
-            # std() of a (zero-mean) complex spectrum == RMS of its magnitudes,
-            # which is the "A" of the docstring formula.
-            rms = float(tmp[not_outliers].std()) if not_outliers.size else 0.0
+            # RMS of the 5-95 % magnitudes (std() of the complex values
+            # equals it only for a zero-mean, random-phase selection)
+            rms = (float(np.sqrt(np.mean(amp[not_outliers] ** 2)))
+                   if not_outliers.size else 0.0)
             if rms > 0:
                 scale = np.ones_like(amp)
                 np.divide(rms, amp, out=scale, where=amp > rms)
@@ -764,11 +767,12 @@ def mwcs_windows(current, reference, freqmin, freqmax, df, tmin,
     bcorr = mwcs_bin_correlation(padd / wl, smoothing_half_win, wl)
     if delay == "coherent":
         # delays: ±half a window, every <= 0.1/freqmax (resolves the main
-        # lobe; refined by Gauss-Newton below). The coherent sum over the
-        # band is unambiguous over the padded window (its DFT period), so
-        # delays beyond half a period of freqmin are found too (the old
-        # limit 0.5/freqmin clipped 0.25 s at 2 Hz without a flag). A maximum
-        # on the edge of the grid is not a measurement: NaN. The coherent
+        # lobe; refined by Gauss-Newton below). Delays beyond half a period
+        # of freqmin are found too (the old limit 0.5/freqmin clipped 0.25 s
+        # at 2 Hz without a flag), but not beyond ±T/2: a larger true delay
+        # gives a sidelobe inside the grid, kept as a measurement unless the
+        # dt/t gates (dtt_maxdtt, coherence) reject it. A maximum on the edge
+        # of the grid is not a measurement: NaN. The coherent
         # sum over the uniform frequency bins is a DFT: one FFT of length nfg
         # per window gives it on the whole grid, whatever the band and fs.
         dmax = 0.5 * window_length

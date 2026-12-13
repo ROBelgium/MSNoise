@@ -99,6 +99,10 @@ def main(tech=None, hostname=None, username=None, password=None,
     Information input by the user must also be allowed to be passed as function
     argument for the automatic tests.
     """
+    if os.path.isfile("db.ini"):
+        # (the CLI checks too) never overwrite the db.ini of a project
+        logging.error("This folder is already an MSNoise project (db.ini exists).")
+        return 1
     # MSNOISE_DB_PASSWORD: used to connect, not written to db.ini
     env_pw = os.environ.get("MSNOISE_DB_PASSWORD")
     if tech is None:

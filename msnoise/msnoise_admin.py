@@ -30,6 +30,15 @@ app.jinja_env.globals["csrf_token"] = csrf_token
 
 
 @app.before_request
+def _check_host():
+    # bound to ::1: only the Host [::1] (DNS rebinding)
+    if app.config.get("IPV6_LOOPBACK"):
+        h = request.host
+        if not (h == "[::1]" or h.startswith("[::1]:")):
+            abort(400, "Untrusted Host header")
+
+
+@app.before_request
 def _check_token():
     # ACCESS_TOKEN (set by main): the start URL carries ?token=…; the browser
     # session then remembers it. Other users of a shared machine reach the
@@ -38,7 +47,7 @@ def _check_token():
     if not want or session.get("access_ok"):
         return
     sent = request.args.get("token", "")
-    if sent and hmac.compare_digest(sent, want):
+    if sent and hmac.compare_digest(sent.encode(), want.encode()):   # bytes: non-ASCII ok
         session["access_ok"] = True
         from urllib.parse import urlencode
         args = [(k, v) for k, v in request.args.items(multi=True) if k != "token"]
@@ -51,6 +60,8 @@ def _no_referrer(resp):
     # the start URL carries the token (removed by a redirect at once, as in
     # Jupyter): never send a URL of this site in a Referer header
     resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
     return resp
 
 
@@ -60,7 +71,8 @@ def _check_csrf():
     if request.method != "POST" or not app.config.get("CSRF_ENABLED", True):
         return
     sent = request.form.get("csrf_token") or request.headers.get("X-CSRFToken", "")
-    if not session.get("csrf_token") or not hmac.compare_digest(sent, session["csrf_token"]):
+    if not session.get("csrf_token") or not hmac.compare_digest(
+            sent.encode(), session["csrf_token"].encode()):
         abort(400, "CSRF token missing or invalid")
 
 
@@ -88,7 +100,10 @@ def main(port=5000, host="127.0.0.1", debug=False):
     if host in ("127.0.0.1", "localhost"):
         # a page on another site cannot reach us through DNS rebinding
         app.config['TRUSTED_HOSTS'] = ["127.0.0.1", "localhost"]
-    elif host != "::1":
+    elif host == "::1":
+        # Werkzeug's TRUSTED_HOSTS rejects every IPv6 Host: _check_host
+        app.config['IPV6_LOOPBACK'] = True
+    else:
         logger.warning(f"Web interface bound to {host}: plain HTTP, the access "
                        f"token travels in clear on the network.")
     if debug:

@@ -60,12 +60,14 @@ branch). Then it runs the worker of each category in turn. A summary lists
 the failed steps. ``--export-script`` writes an executable ``.sh`` file, to
 submit to an HPC scheduler or to share with colleagues.
 
-In HPC mode (``global.hpc`` = Y), pass ``--hpc`` to insert
-``msnoise new-jobs --after <category>`` calls automatically between steps:
+run-workflow always runs in HPC mode: the workers do not create the jobs of
+the next step, and ``msnoise new-jobs --after <category>`` runs once between
+steps. This is faster than creating them after every batch, whatever
+``global.hpc`` says (``--no-hpc`` restores the per-batch behaviour):
 
 .. code-block:: sh
 
-    msnoise utils run-workflow --hpc -t 20
+    msnoise utils run-workflow -t 20
 
 Large arrays (hundreds of stations, nodes)
 ------------------------------------------
@@ -198,7 +200,7 @@ Commands and actions with ``hpc`` = Y :
   ``msnoise new-jobs --after refstack``: creates the MWCS / stretching /
   wavelet jobs
 * ``msnoise cc dtt compute-mwcs``, then ``msnoise new-jobs --after mwcs``…
-* … (or ``msnoise utils run-workflow --hpc``, or ``--export-script`` to get
+* … (or ``msnoise utils run-workflow``, or ``--export-script`` to get
   this sequence as a shell script for the scheduler)
 
 Set up the HPC
