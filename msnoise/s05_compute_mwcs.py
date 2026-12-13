@@ -183,7 +183,8 @@ Each window is detrended, tapered (cosine taper, 85 %), zero-padded to
    lag, or would make the lags decrease. With a rolling reference the
    reference changes from batch to batch: the file keeps the window centres
    as its lag axis (so a new batch merges into it) and the effective lags
-   of each row in ``TEFF``, which the ``mwcs_dtt`` step fits against.
+   in ``TEFF`` (computed from the batch's mean rolling reference, the same
+   for every row of a batch), which the ``mwcs_dtt`` step fits against.
 
 On a synthetic coda with noise (0.5–2 Hz, 6-s windows, 15–95 s lag window,
 150 noise realisations), the defaults recover 94 % of the dv/v at SNR 1 and
@@ -336,7 +337,8 @@ def main(loglevel="INFO"):
                 if rolling_mode and t_centers.size:
                     # the reference changes from batch to batch: the stored
                     # lag axis stays the window centres (a new batch merges
-                    # into the file), the effective lags go per row (TEFF)
+                    # into the file), the effective lags (TEFF, from the
+                    # batch's mean reference) are stored on every row
                     with np.errstate(all="ignore"), warnings.catch_warnings():
                         warnings.simplefilter("ignore", RuntimeWarning)
                         r1 = np.nanmean(np.asarray(rolling_used, dtype=float), axis=0)

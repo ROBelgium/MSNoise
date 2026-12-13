@@ -64,7 +64,7 @@ def main(chan, show=False, outfile=None, loglevel="INFO"):
         dayend = datetime.datetime.combine(day, datetime.time(23, 59, 59))
         data = get_data_availability(db, starttime=daystart, endtime=dayend)
         for di in data:
-            if chan.count('.') and matcher.search(di.chan):
+            if chan.count('.') and matcher.fullmatch(di.chan):
                 pass
             elif di.chan != chan:
                 continue

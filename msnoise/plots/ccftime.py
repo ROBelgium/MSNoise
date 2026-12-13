@@ -100,7 +100,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1, stackid_item
         if envelope:
             line = obspy_envelope(line)
         if normalize == "individual":
-            line /= line.max()
+            line /= np.nanmax(np.abs(line))
         plt.plot(t, line * ampli + i, c='k', lw=0.5)
         if seismic:
             y1 = np.ones(len(line)) * i

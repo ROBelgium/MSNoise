@@ -125,7 +125,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
     cscale = np.nanpercentile(_alldt.values, 99)
     im.set_clim(-cscale, cscale)
     cb = plt.colorbar()
-    cb.set_label("dt")
+    cb.set_label("dt (s)")
     plt.ylabel("Lag Time (s)")
     plt.axhline(0, lw=0.5, c="k")
     plt.grid()
@@ -144,9 +144,11 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
     plt.plot(_alldt.mean("times").values, _taxis, c="k")
     plt.grid()
     plot_lags(minlag, maxlag2)
-    plt.axvline(-maxDt, c="r", ls="--")
-    plt.axvline( maxDt, c="r", ls="--")
-    plt.xlabel("dt")
+    # dtt_maxdtt is |dt/t| (a fraction): the dt limit grows with the lag
+    _lag = np.abs(np.asarray(_taxis, dtype=float))
+    plt.plot(-maxDt * _lag, _taxis, c="r", ls="--")
+    plt.plot(maxDt * _lag, _taxis, c="r", ls="--")
+    plt.xlabel("dt (s)")
     plt.ylabel("Lag Time (s)")
 
     ax2 = plt.subplot(gs[2], sharex=ax1, sharey=ax1)

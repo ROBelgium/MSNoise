@@ -60,7 +60,7 @@ __all__ = [
 
 import collections
 import datetime
-import os
+import secrets
 import time
 
 import numpy as np
@@ -1534,6 +1534,11 @@ def massive_insert_job(session, jobs):
 # Refs of the jobs this process claimed (flag I) and has not finished yet;
 # used by resilient_worker to mark them Failed when the batch crashes.
 _CLAIMED_REFS: set = set()
+# claim token (lastmod) of each job this process claimed, by ref
+_CLAIM_TOKENS: dict = {}
+# a running job whose inputs changed meanwhile gets lastmod = now + this
+# (see mark_dirty); more than the 1 s a TIMESTAMP(0) column may round to
+DIRTY_OFFSET = datetime.timedelta(seconds=2)
 
 
 _TILE_LAYOUT_CACHE = {}
@@ -1617,6 +1622,7 @@ def resilient_worker(fn):
         n_failed_batches = 0
         while True:
             _CLAIMED_REFS.clear()
+            _CLAIM_TOKENS.clear()
             try:
                 out = fn(*args, **kwargs)
             except Exception:
@@ -1680,6 +1686,24 @@ def create_day_jobs(session, category, dates, set_number=1):
     return created, skipped
 
 
+def mark_dirty(session, criteria):
+    """Flag In-progress jobs whose inputs changed while they run.
+
+    Their ``lastmod`` is set to now + :data:`DIRTY_OFFSET` (the flag stays
+    ``I``, so no second worker starts them); when the running worker marks
+    them Done, :func:`massive_update_job` puts them back To do instead.
+
+    :param criteria: SQLAlchemy filter clauses selecting the jobs.
+    :returns: number of jobs marked.
+    """
+    from sqlalchemy import update
+    t = datetime.datetime.now(datetime.timezone.utc) + DIRTY_OFFSET
+    res = session.execute(update(Job).where(Job.flag == "I", *criteria)
+                          .values(lastmod=t)
+                          .execution_options(synchronize_session=False))
+    return max(res.rowcount or 0, 0)
+
+
 def massive_update_job(session, jobs, flag="D"):
     """Set the flag of many jobs in one bulk update.
 
@@ -1700,8 +1724,16 @@ def massive_update_job(session, jobs, flag="D"):
         _log.count_failed(len(jobs))
     _now = datetime.datetime.now(datetime.timezone.utc)
     mappings = [{'ref': job.ref, 'flag': flag, 'lastmod': _now} for job in jobs]
+    # dirty check only for jobs of one claim of this process (a token of
+    # another claim would send them back to To do, over and over)
+    dirty_after = None
+    _tok = {_CLAIM_TOKENS.get(m['ref']) for m in mappings}
+    if mappings and len(_tok) == 1 and None not in _tok:
+        dirty_after = _tok.pop() + DIRTY_OFFSET / 2
     if flag != "I":
         _CLAIMED_REFS.difference_update(m['ref'] for m in mappings)
+        for m in mappings:
+            _CLAIM_TOKENS.pop(m['ref'], None)
     attempts = 10
     for attempt in range(1, attempts + 1):
         try:
@@ -1711,10 +1743,15 @@ def massive_update_job(session, jobs, flag="D"):
                 from sqlalchemy import update
                 refs = [m['ref'] for m in mappings]
                 for k in range(0, len(refs), _SQL_IN_CHUNK):
-                    session.execute(update(Job)
-                                    .where(Job.ref.in_(refs[k:k + _SQL_IN_CHUNK]))
-                                    .where(Job.flag == "I")
-                                    .values(flag=flag, lastmod=_now)
+                    q = (update(Job)
+                         .where(Job.ref.in_(refs[k:k + _SQL_IN_CHUNK]))
+                         .where(Job.flag == "I"))
+                    if flag == "D" and dirty_after is not None:
+                        # marked dirty while running (mark_dirty): To do again
+                        session.execute(q.where(Job.lastmod > dirty_after)
+                                        .values(flag="T", lastmod=_now)
+                                        .execution_options(synchronize_session=False))
+                    session.execute(q.values(flag=flag, lastmod=_now)
                                     .execution_options(synchronize_session=False))
             else:
                 session.bulk_update_mappings(Job, mappings)
@@ -1995,22 +2032,31 @@ def _claim_batch(
     # token (lastmod) so this worker keeps exactly the rows it changed.
     # SQLite ignores FOR UPDATE: two workers can select the same rows, and
     # both writing one output file corrupts it.
+    # The token keeps millisecond time order (lastmod); its last 3 digits are
+    # random (per claim, not per pid: two workers whose pids were equal mod
+    # 1000 shared them). The UPDATE row count settles the usual cases: all
+    # rows changed are this worker's, none means another worker took them.
     now = datetime.datetime.now(datetime.timezone.utc)
     token = now.replace(microsecond=(now.microsecond // 1000) * 1000
-                        + os.getpid() % 1000)
+                        + secrets.randbelow(1000))
+    changed = 0
     for k in range(0, len(claimed_refs), _SQL_IN_CHUNK):
-        session.execute(
+        res = session.execute(
             update(Job)
             .where(Job.ref.in_(claimed_refs[k:k + _SQL_IN_CHUNK]))
             .where(Job.flag == flag)
             .values(flag="I", lastmod=token)
             .execution_options(synchronize_session=False))
+        changed += max(res.rowcount or 0, 0)
     session.commit()
     mine = set()
-    for k in range(0, len(claimed_refs), _SQL_IN_CHUNK):
-        mine.update(r for (r,) in session.query(Job.ref)
-                    .filter(Job.ref.in_(claimed_refs[k:k + _SQL_IN_CHUNK]))
-                    .filter(Job.flag == "I").filter(Job.lastmod == token))
+    if changed == len(claimed_refs):
+        mine = set(claimed_refs)
+    elif changed:
+        for k in range(0, len(claimed_refs), _SQL_IN_CHUNK):
+            mine.update(r for (r,) in session.query(Job.ref)
+                        .filter(Job.ref.in_(claimed_refs[k:k + _SQL_IN_CHUNK]))
+                        .filter(Job.flag == "I").filter(Job.lastmod == token))
     if len(mine) < len(claimed_refs):
         jobs = [j for j in jobs if j.ref in mine]
         claimed_refs = [r for r in claimed_refs if r in mine]
@@ -2019,6 +2065,8 @@ def _claim_batch(
                                          limit_days, chunk_size)
     _CLAIMED_REFS.clear()
     _CLAIMED_REFS.update(claimed_refs)
+    _CLAIM_TOKENS.clear()
+    _CLAIM_TOKENS.update(dict.fromkeys(claimed_refs, token))
 
     return jobs, step
 

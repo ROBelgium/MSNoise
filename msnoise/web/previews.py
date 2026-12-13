@@ -140,15 +140,15 @@ def preview_preprocess(p, ctx):
 
 
 def preview_filter(p, ctx):
-    """The CC band-pass (order-8 Butterworth, as in the CC step) on the CC sampling rate, with the whitening band."""
+    """The CC band-pass (order-4 Butterworth, as in the CC step) on the CC sampling rate, with the whitening band."""
     flt, cc, pp = _layer(p, "filter"), _layer(p, "cc"), _layer(p, "preprocess")
     fs = _f(cc, "cc_sampling_rate", 20.0)
     a, b = _f(flt, "freqmin", 0.1), _f(flt, "freqmax", 1.0)
     f = np.logspace(np.log10(max(a / 10, 1e-4)), np.log10(fs / 2 * 0.999), 600)
     data, shapes, ann = [], [], []
     whit = str(_s(cc, "whitening", "N")).upper()
-    # iirfilter(8, [a, b], btype='band') as in s03: order 8 per edge
-    r = _response(8, [a, b], "bandpass", fs, f, False) if 0 < a < b < fs / 2 else None
+    # iirfilter(4, [a, b], btype='band') as in s03: order 4 per edge
+    r = _response(4, [a, b], "bandpass", fs, f, False) if 0 < a < b < fs / 2 else None
     if r is not None:
         data.append({"x": f.tolist(), "y": r.tolist(), "name": f"band-pass {a:g}–{b:g} Hz",
                      "line": {"color": C["main"], "width": 3}})
@@ -179,7 +179,7 @@ def preview_filter(p, ctx):
     ctype = str(_s(cc, "cc_type", "CC")).upper()
     wtxt = {"A": "all pairs except autocorrelations",
             "C": "cross-component pairs only"}.get(whit, "")
-    note = ("Causal Butterworth band-pass (order 8 per edge) of the cross-correlation "
+    note = ("Causal Butterworth band-pass (order 4 per edge) of the cross-correlation "
             "step, applied to the pairs that are not whitened. "
             + (f"Whitening={whit}: for {wtxt}, the spectrum is flattened between "
                f"freqmin and freqmax instead (autocorrelations always use the "

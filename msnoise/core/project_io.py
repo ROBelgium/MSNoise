@@ -676,7 +676,12 @@ def import_project_archive(
         print()
 
         actual_sha = file_sha256(tmp_path)
-        if expected_sha and actual_sha != expected_sha:
+        if not expected_sha:
+            import logging
+            logging.getLogger("msnoise.project_io").warning(
+                "level=%r: bundle_pointer.yaml gives no sha256, the archive "
+                "is extracted unverified (sha256 %s)", lv, actual_sha)
+        elif actual_sha != expected_sha:
             tmp_path.unlink(missing_ok=True)
             raise ValueError(
                 f"SHA-256 mismatch for level={lv!r}: "
