@@ -173,7 +173,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">NullFormatter</span><span class="p">,</span> <span class="n">ScalarFormatter</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_testdata</span>
 
 <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
@@ -190,23 +190,23 @@
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
     <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"project"</span><span class="p">),</span> <span class="n">data</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="s2">"SDS"</span><span class="p">,</span>
     <span class="n">stationxml</span><span class="o">=</span><span class="nb">sorted</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"*.xml"</span><span class="p">))),</span>
-    <span class="n">startdate</span><span class="o">=</span><span class="s2">"2014-06-20"</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="s2">"2014-06-22"</span><span class="p">,</span>
+    <span class="n">startdate</span><span class="o">=</span><span class="s2">"2014-06-20"</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="s2">"2014-06-22"</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"psd.psd_response"</span><span class="p">:</span> <span class="s2">"remove"</span><span class="p">})</span>
 <span class="k">for</span> <span class="n">category</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"psd_rms"</span><span class="p">,</span> <span class="s2">"mwcs_dtt_dvv"</span><span class="p">,</span> <span class="s2">"mwcs_dtt"</span><span class="p">,</span> <span class="s2">"mwcs"</span><span class="p">,</span> <span class="s2">"stretching_dvv"</span><span class="p">,</span>
                  <span class="s2">"stretching"</span><span class="p">,</span> <span class="s2">"wavelet_dtt_dvv"</span><span class="p">,</span> <span class="s2">"wavelet_dtt"</span><span class="p">,</span> <span class="s2">"wavelet"</span><span class="p">,</span>
                  <span class="s2">"refstack"</span><span class="p">,</span> <span class="s2">"stack"</span><span class="p">,</span> <span class="s2">"filter"</span><span class="p">,</span> <span class="s2">"cc"</span><span class="p">,</span> <span class="s2">"preprocess"</span><span class="p">):</span>
-    <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"delete-set"</span><span class="p">,</span> <span class="n">category</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"--confirm"</span><span class="p">,</span> <span class="s2">"--cascade"</span><span class="p">,</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"config"</span><span class="p">,</span> <span class="s2">"delete-set"</span><span class="p">,</span> <span class="n">category</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"--confirm"</span><span class="p">,</span> <span class="s2">"--cascade"</span><span class="p">,</span>
                     <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"copy-set"</span><span class="p">,</span> <span class="s2">"psd"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"psd"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="s2">"set"</span><span class="p">,</span> <span class="s2">"psd.2.psd_response"</span><span class="p">,</span> <span class="s2">"counts"</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"utils"</span><span class="p">,</span> <span class="s2">"create-jobs"</span><span class="p">,</span> <span class="s2">"psd"</span><span class="p">,</span> <span class="s2">"--date-range"</span><span class="p">,</span> <span class="s2">"2014-06-20"</span><span class="p">,</span> <span class="s2">"2014-06-22"</span><span class="p">,</span>
+<span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"config"</span><span class="p">,</span> <span class="s2">"copy-set"</span><span class="p">,</span> <span class="s2">"psd"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"psd"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">config_set</span><span class="p">(</span><span class="s2">"psd.2.psd_response"</span><span class="p">,</span> <span class="s2">"counts"</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"utils create-jobs psd --date-range 2014-06-20 2014-06-22"</span><span class="p">,</span>
                 <span class="s2">"--set-number"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"qc"</span><span class="p">,</span> <span class="s2">"compute-psd"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"info"</span><span class="p">,</span> <span class="s2">"-j"</span><span class="p">))</span>
-<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"qc compute-psd"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">info</span><span class="p">())</span>
+<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">project_dir</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -368,7 +368,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.legend.Legend at 0x7d06a2350590&gt;
+&lt;matplotlib.legend.Legend at 0x72671a1c8d70&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -410,7 +410,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7d069d1c3620&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x726714e37e00&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -449,7 +449,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.colorbar.Colorbar at 0x7d069cea5a90&gt;
+&lt;matplotlib.colorbar.Colorbar at 0x726714b0a270&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -483,7 +483,7 @@ PF.FOR.00: counts / response removed: median 1.0067; with the sensitivities: 1.0
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 13:12.
+      <span class="lastupdated">Last updated on 2026-12-13 14:08.
       </span></p>
   </div>
 

@@ -16,6 +16,7 @@ in order.
 
 .. nbgallery::
 
+   nb_quickstart_demo
    nb_tutorial_preprocessing
    nb_tutorial_stacking
    nb_tutorial_cc_pcc

@@ -215,14 +215,14 @@ the M6.4): 14 days of 30-minute windows, kept by MSNoise (`cc.keep_all = Y`).
 from obspy import UTCDateTime
 from msnoise.demo.data import RIDGECREST, fetch_ridgecrest
 
-from msnoise.demo import project
+from msnoise.project import MSNoiseProject
 
 work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_ridgecrest"))
 STATIONS = RIDGECREST
 START, END = "2019-06-20", "2019-07-03"
 sds = fetch_ridgecrest(START, END)   # SCEDC, cached after the first run
 
-p = project.create(os.path.join(work, "tutorial2"), sds, stations=STATIONS,
+p = MSNoiseProject.create(os.path.join(work, "tutorial2"), sds, stations=STATIONS, overwrite=True,
                    startdate=START, enddate=END,
                    config={"preprocess.preprocess_components": "Z",
                            "preprocess.remove_response": "N",
@@ -231,13 +231,13 @@ p = project.create(os.path.join(work, "tutorial2"), sds, stations=STATIONS,
                            "cc.keep_all": "Y",
                            "filter.freqmin": 0.5, "filter.freqmax": 2.0,
                            "filter.AC": "N"})
-log = project.msnoise(p, "utils", "run-workflow", "--until", "cc")
+log = p.run_workflow("--until", "cc")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 from msnoise.core.db import connect
 from msnoise.results import MSNoiseResult
 
-os.chdir(p)
+os.chdir(p.project_dir)
 r = MSNoiseResult.from_ids(connect(), preprocess=1, cc=1, filter=1)
 raw = r.get_ccf_raw(pair="CI.JRC2.--:CI.TOW2.--", components="ZZ", kind="all")
 das = [raw[k] for k in sorted(raw)]

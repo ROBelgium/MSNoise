@@ -44,7 +44,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from scipy.cluster.hierarchy import dendrogram, fcluster, linkage
 
-from msnoise.demo import project
+from msnoise.project import MSNoiseProject
 
 warnings.simplefilter("ignore")
 work = os.environ.get("MSNOISE_NB_WORK", os.path.join(tempfile.gettempdir(), "msnoise_nb_clustering"))
@@ -71,7 +71,7 @@ r"""
 """
 
 # %%
-p = project.create(os.path.join(work, "project"), sds, stations=STATIONS,
+p = MSNoiseProject.create(os.path.join(work, "project"), sds, stations=STATIONS, overwrite=True,
                    startdate=START, enddate=END,
                    config={"preprocess.preprocess_components": "Z",
                            "preprocess.remove_response": "N",
@@ -79,14 +79,14 @@ p = project.create(os.path.join(work, "project"), sds, stations=STATIONS,
                            "cc.keep_all": "Y",
                            "filter.freqmin": 0.5, "filter.freqmax": 2.0,
                            "filter.CC": "Y", "filter.AC": "N"})
-project.msnoise(p, "cc", "preprocess")
-project.msnoise(p, "cc", "compute-cc")
+p.run("cc preprocess")
+p.run("cc compute-cc")
 
 # %%
 from msnoise.core.db import connect
 from msnoise.results import MSNoiseResult
 
-os.chdir(p)
+os.chdir(p.project_dir)
 db = connect()
 res = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1)
 raw = res.get_ccf_raw(components="ZZ", kind="all")

@@ -43,7 +43,8 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from IPython.display import Image, display
 
-from msnoise.demo import project, synth
+from msnoise.demo import synth
+from msnoise.project import MSNoiseProject
 
 work = os.environ.get("MSNOISE_NB_WORK", tempfile.gettempdir())
 work = os.path.join(work, "msnoise_nb_results")
@@ -57,22 +58,22 @@ streams, _ = synth.ambient_records(stations, days, fs=20.0, maxlag=120.0,
                                    local_snr=2.0, transients=2, seed=11)
 synth.write_sds(streams, os.path.join(work, "SDS"))
 
-p = project.create(os.path.join(work, "project"), os.path.join(work, "SDS"),
+p = MSNoiseProject.create(os.path.join(work, "project"), os.path.join(work, "SDS"), overwrite=True,
                    stations={f"SY.{k}": (x * 1000, y * 1000, "UTM")
                              for k, (x, y) in stations.items()},
                    startdate=str(days[0].date()), enddate=str(days[-1].date()),
                    config={"cc.components_to_compute": "ZZ",
                            "stack.mov_stack": "(('1D','1D'),('5D','1D'))"})
-project.msnoise(p, "utils", "run-workflow")
-jobs = project.msnoise(p, "info", "-j")
+p.run_workflow()
+jobs = p.info()
 assert "Failed: 0" in jobs, jobs
-os.chdir(p)
+os.chdir(p.project_dir)
 
 
 def run_plot(*args, png):
     """Run an ``msnoise`` plot command in the project and show its PNG."""
-    project.msnoise(p, *args, "--no-show", "-o", png)
-    display(Image(filename=os.path.join(p, png)))
+    p.run(*args, "--no-show", "-o", png)
+    display(Image(filename=os.path.join(p.project_dir, png)))
 
 
 # %% [markdown]

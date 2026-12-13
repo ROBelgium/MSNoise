@@ -165,7 +165,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">dvv</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">synth</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.demo</span><span class="w"> </span><span class="kn">import</span> <span class="n">dvv</span><span class="p">,</span> <span class="n">synth</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.project</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseProject</span>
 
 <span class="n">work</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"msnoise_unit04_"</span><span class="p">)</span>
 <span class="n">stations</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"S1"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="s2">"S2"</span><span class="p">:</span> <span class="p">(</span><span class="mf">18.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)}</span>
@@ -175,13 +176,13 @@
                                        <span class="n">velocity</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">dvv</span><span class="o">=</span><span class="n">daily</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">synth</span><span class="o">.</span><span class="n">write_sds</span><span class="p">(</span><span class="n">streams</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"SDS"</span><span class="p">))</span>
 
-<span class="n">p</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"project"</span><span class="p">),</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"SDS"</span><span class="p">),</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"project"</span><span class="p">),</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">"SDS"</span><span class="p">),</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                    <span class="n">stations</span><span class="o">=</span><span class="p">{</span><span class="sa">f</span><span class="s2">"SY.</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">y</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"UTM"</span><span class="p">)</span>
                              <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="ow">in</span> <span class="n">stations</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
                    <span class="n">startdate</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">()),</span> <span class="n">enddate</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">()),</span>
                    <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"cc.maxlag"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span> <span class="s2">"cc.components_to_compute"</span><span class="p">:</span> <span class="s2">"ZZ"</span><span class="p">,</span>
                            <span class="s2">"stack.mov_stack"</span><span class="p">:</span> <span class="s2">"(('1D','1D'),('2D','1D'),('12h','6h'))"</span><span class="p">})</span>
-<span class="n">log</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">msnoise</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"utils"</span><span class="p">,</span> <span class="s2">"run-workflow"</span><span class="p">,</span> <span class="s2">"--until"</span><span class="p">,</span> <span class="s2">"refstack"</span><span class="p">)</span>
+<span class="n">log</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">run_workflow</span><span class="p">(</span><span class="s2">"--until"</span><span class="p">,</span> <span class="s2">"refstack"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">log</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="s2">"Run complete"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -191,7 +192,7 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
- Run complete in 7.1s: 4 ✓  0 ✗  0 skipped
+ Run complete in 8.4s: 4 ✓  0 ✗  0 skipped
 </pre></div></div>
 </div>
 </section>
@@ -204,7 +205,7 @@
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.core.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">msnoise.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSNoiseResult</span>
 
-<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">project_dir</span><span class="p">)</span>
 <span class="n">db</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
 <span class="n">r</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stack</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">ref</span> <span class="o">=</span> <span class="n">MSNoiseResult</span><span class="o">.</span><span class="n">from_ids</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cc</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -333,7 +334,7 @@
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 13:12.
+      <span class="lastupdated">Last updated on 2026-12-13 14:08.
       </span></p>
   </div>
 

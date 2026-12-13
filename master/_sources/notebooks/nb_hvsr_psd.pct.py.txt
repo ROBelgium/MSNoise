@@ -58,7 +58,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import NullFormatter, ScalarFormatter
 
-from msnoise.demo import project
+from msnoise.project import MSNoiseProject
 from msnoise.demo.data import fetch_testdata
 
 warnings.simplefilter("ignore")
@@ -76,23 +76,23 @@ of the workflow is removed: only the PSDs are needed.
 """
 
 # %%
-p = project.create(
+p = MSNoiseProject.create(
     os.path.join(work, "project"), data, structure="SDS",
     stationxml=sorted(glob.glob(os.path.join(resp, "*.xml"))),
-    startdate="2014-06-20", enddate="2014-06-22",
+    startdate="2014-06-20", enddate="2014-06-22", overwrite=True,
     config={"psd.psd_response": "remove"})
 for category in ("psd_rms", "mwcs_dtt_dvv", "mwcs_dtt", "mwcs", "stretching_dvv",
                  "stretching", "wavelet_dtt_dvv", "wavelet_dtt", "wavelet",
                  "refstack", "stack", "filter", "cc", "preprocess"):
-    project.msnoise(p, "config", "delete-set", category, 1, "--confirm", "--cascade",
+    p.run("config", "delete-set", category, 1, "--confirm", "--cascade",
                     check=False)
-project.msnoise(p, "config", "copy-set", "psd", 1, "psd", 2)
-project.msnoise(p, "config", "set", "psd.2.psd_response", "counts")
-project.msnoise(p, "utils", "create-jobs", "psd", "--date-range", "2014-06-20", "2014-06-22",
+p.run("config", "copy-set", "psd", 1, "psd", 2)
+p.config_set("psd.2.psd_response", "counts")
+p.run("utils create-jobs psd --date-range 2014-06-20 2014-06-22",
                 "--set-number", 2)
-project.msnoise(p, "qc", "compute-psd")
-print(project.msnoise(p, "info", "-j"))
-os.chdir(p)
+p.run("qc compute-psd")
+print(p.info())
+os.chdir(p.project_dir)
 
 # %% [markdown]
 r"""

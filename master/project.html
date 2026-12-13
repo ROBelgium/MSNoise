@@ -74,6 +74,7 @@
 <li class="toctree-l1"><a class="reference internal" href="results.html">Reading outputs with MSNoiseResult</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Unified project access (MSNoiseProject)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#creating-a-project-and-running-the-workflow">Creating a project and running the workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#entry-levels">Entry levels</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#exporting-a-project-archive">Exporting a project archive</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#importing-a-project-archive">Importing a project archive</a></li>
@@ -166,6 +167,50 @@ registry</a>.</p>
     <span class="n">ds</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get_ccf</span><span class="p">()</span>
 </pre></div>
 </div>
+<section id="creating-a-project-and-running-the-workflow">
+<h2>Creating a project and running the workflow<a class="headerlink" href="#creating-a-project-and-running-the-workflow" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="#msnoise.project.MSNoiseProject.create" title="msnoise.project.MSNoiseProject.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseProject.create()</span></code></a> builds a project folder from an archive in one
+call, and the named methods run the common CLI commands in it —
+<code class="docutils literal notranslate"><span class="pre">p.run(&quot;cc</span> <span class="pre">compute-cc&quot;)</span></code> remains the escape hatch for everything else:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">msnoise</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">msnoise</span><span class="o">.</span><span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"/tmp/demo"</span><span class="p">,</span> <span class="s2">"/data/SDS"</span><span class="p">,</span>
+                                <span class="n">stationxml</span><span class="o">=</span><span class="p">[</span><span class="s2">"resp/PF.FJS.xml"</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+                                <span class="n">startdate</span><span class="o">=</span><span class="s2">"2014-06-20"</span><span class="p">,</span> <span class="n">enddate</span><span class="o">=</span><span class="s2">"2014-06-22"</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">config_set</span><span class="p">(</span><span class="s2">"filter.freqmin"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">run_workflow</span><span class="p">()</span>                    <span class="c1"># msnoise utils run-workflow</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">info</span><span class="p">())</span>                     <span class="c1"># job counts per step</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"mwcs_dtt_dvv"</span><span class="p">)</span>     <span class="c1"># MSNoiseResult objects, as above</span>
+</pre></div>
+</div>
+<p>From a project YAML (config sets, links, data sources, stations — e.g. a
+reproducible paper’s <code class="docutils literal notranslate"><span class="pre">project.yaml</span></code>), the archive is optional:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">msnoise</span><span class="o">.</span><span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"/tmp/paper"</span><span class="p">,</span> <span class="n">from_yaml</span><span class="o">=</span><span class="s2">"project.yaml"</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">msnoise</span><span class="o">.</span><span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"/tmp/paper"</span><span class="p">,</span> <span class="s2">"/data/SDS"</span><span class="p">,</span>
+                                <span class="n">from_yaml</span><span class="o">=</span><span class="s2">"project.yaml"</span><span class="p">)</span>  <span class="c1"># local copy</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">create</span></code> also scans the archive and creates the initial jobs
+(<code class="docutils literal notranslate"><span class="pre">init=True</span></code>, with <code class="docutils literal notranslate"><span class="pre">force=True</span></code> skipping the disk-size check of
+<code class="docutils literal notranslate"><span class="pre">new-jobs</span> <span class="pre">--init</span></code> — right for small/demo projects); with an FDSN/EIDA
+data source it creates the preprocessing jobs of the period instead
+(<code class="docutils literal notranslate"><span class="pre">utils</span> <span class="pre">create-jobs</span> <span class="pre">preprocess</span></code>).  On a large
+archive, pass <code class="docutils literal notranslate"><span class="pre">init=False</span></code> and finish step by step, keeping the disk
+check: <code class="docutils literal notranslate"><span class="pre">p.scan_archive(init=True)</span></code> then <code class="docutils literal notranslate"><span class="pre">p.new_jobs(init=True)</span></code>.</p>
+<p>An existing project is never touched silently: <code class="docutils literal notranslate"><span class="pre">create</span></code> raises
+<code class="xref py py-exc docutils literal notranslate"><span class="pre">FileExistsError</span></code> unless <code class="docutils literal notranslate"><span class="pre">overwrite=True</span></code> is passed, which deletes
+only what MSNoise created there — <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>, its SQLite file, the output
+folder and <code class="docutils literal notranslate"><span class="pre">logs/</span></code>, each only if inside the project folder (refused for a
+database server, or an output folder holding the data or the current
+folder). Other files in the folder are never deleted. To work on an
+existing project instead, open it with <code class="docutils literal notranslate"><span class="pre">MSNoiseProject.from_current</span></code>
+and clear steps with <code class="docutils literal notranslate"><span class="pre">p.reset(...)</span></code> — no need to recreate anything.</p>
+<p>Multiple projects at once — the object binds the folder, no cwd juggling:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">folder</span> <span class="ow">in</span> <span class="n">folders</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">msnoise</span><span class="o">.</span><span class="n">MSNoiseProject</span><span class="o">.</span><span class="n">from_current</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">run_workflow</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
 <section id="entry-levels">
 <h2>Entry levels<a class="headerlink" href="#entry-levels" title="Link to this heading"></a></h2>
 <p>A project archive is created at a specific <em>entry level</em> — the lowest
@@ -272,7 +317,11 @@ the pipeline can be resumed immediately afterwards:</p>
 </pre></div>
 </div>
 </section>
-<p id="module-msnoise.project">Portable project archives: MSNoiseProject (guide: <a class="reference internal" href="#msnoise-project"><span class="std std-ref">Unified project access (MSNoiseProject)</span></a>).</p>
+<p id="module-msnoise.project">MSNoise projects: creation, portable archives, result access.</p>
+<p><code class="docutils literal notranslate"><span class="pre">MSNoiseProject</span></code> (guide: <a class="reference internal" href="#msnoise-project"><span class="std std-ref">Unified project access (MSNoiseProject)</span></a>) is the unified entry
+point: create a project from scratch with <a class="reference internal" href="#msnoise.project.MSNoiseProject.create" title="msnoise.project.MSNoiseProject.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseProject.create()</span></code></a>,
+run CLI commands in it with <a class="reference internal" href="#msnoise.project.MSNoiseProject.run" title="msnoise.project.MSNoiseProject.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseProject.run()</span></code></a> (or the module-level
+<a class="reference internal" href="#msnoise.project.run_cli" title="msnoise.project.run_cli"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_cli()</span></code></a>), and read results with <a class="reference internal" href="#msnoise.project.MSNoiseProject.list" title="msnoise.project.MSNoiseProject.list"><code class="xref py py-meth docutils literal notranslate"><span class="pre">MSNoiseProject.list()</span></code></a>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="msnoise.project.MSNoiseProject">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">msnoise.project.</span></span><span class="sig-name descname"><span class="pre">MSNoiseProject</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_db</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_tmpdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_imported_levels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/2.7/library/constants.html#None" title="(in Python v2.7)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.project.MSNoiseProject" title="Link to this definition"></a></dt>
@@ -286,6 +335,84 @@ the pipeline can be resumed immediately afterwards:</p>
 </dl>
 </dd>
 </dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.create">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">structure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SDS'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stationxml</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">startdate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enddate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_yaml</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overwrite</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><span class="pre">MSNoiseProject</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.create" title="Link to this definition"></a></dt>
+<dd><p>Create a SQLite project in <em>folder</em> reading the archive <em>data</em>.</p>
+<p>The command line as a user would run it: <code class="docutils literal notranslate"><span class="pre">db</span> <span class="pre">init</span></code> (<code class="docutils literal notranslate"><span class="pre">--from-yaml</span></code>
+with <em>from_yaml</em>; <em>data</em> then optional), <em>data</em> as data source 1,
+<em>stations</em> <code class="docutils literal notranslate"><span class="pre">{&quot;NET.STA&quot;:</span> <span class="pre">(x,</span> <span class="pre">y[,</span> <span class="pre">&quot;UTM&quot;])}</span></code> or <em>stationxml</em>, the
+period, <em>config</em> <code class="docutils literal notranslate"><span class="pre">{&quot;category.name&quot;:</span> <span class="pre">value}</span></code>; with <em>init</em> the
+initial jobs (<code class="docutils literal notranslate"><span class="pre">--force</span></code>: no disk-size check). Large archives:
+<code class="docutils literal notranslate"><span class="pre">init=False</span></code>, then <a class="reference internal" href="#msnoise.project.MSNoiseProject.scan_archive" title="msnoise.project.MSNoiseProject.scan_archive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">scan_archive()</span></code></a> and <a class="reference internal" href="#msnoise.project.MSNoiseProject.new_jobs" title="msnoise.project.MSNoiseProject.new_jobs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">new_jobs()</span></code></a>.
+An existing project raises <code class="xref py py-exc docutils literal notranslate"><span class="pre">FileExistsError</span></code>; <em>overwrite</em>
+deletes only its MSNoise files (<code class="xref py py-func docutils literal notranslate"><span class="pre">_clear_project()</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the live project (as <a class="reference internal" href="#msnoise.project.MSNoiseProject.from_current" title="msnoise.project.MSNoiseProject.from_current"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_current()</span></code></a>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">command</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.run" title="Link to this definition"></a></dt>
+<dd><p>Run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">&lt;command&gt;</span></code> in this project; returns the output (str).</p>
+<p>Accepts a single string (<code class="docutils literal notranslate"><span class="pre">p.run(&quot;cc</span> <span class="pre">compute-cc&quot;)</span></code>) or separate
+arguments (<code class="docutils literal notranslate"><span class="pre">p.run(&quot;cc&quot;,</span> <span class="pre">&quot;compute-cc&quot;)</span></code>).  For the common
+operations, prefer the named methods: <a class="reference internal" href="#msnoise.project.MSNoiseProject.run_workflow" title="msnoise.project.MSNoiseProject.run_workflow"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run_workflow()</span></code></a>,
+<a class="reference internal" href="#msnoise.project.MSNoiseProject.info" title="msnoise.project.MSNoiseProject.info"><code class="xref py py-meth docutils literal notranslate"><span class="pre">info()</span></code></a>, <a class="reference internal" href="#msnoise.project.MSNoiseProject.config_set" title="msnoise.project.MSNoiseProject.config_set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">config_set()</span></code></a>, <a class="reference internal" href="#msnoise.project.MSNoiseProject.config_check" title="msnoise.project.MSNoiseProject.config_check"><code class="xref py py-meth docutils literal notranslate"><span class="pre">config_check()</span></code></a>,
+<a class="reference internal" href="#msnoise.project.MSNoiseProject.scan_archive" title="msnoise.project.MSNoiseProject.scan_archive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">scan_archive()</span></code></a>, <a class="reference internal" href="#msnoise.project.MSNoiseProject.new_jobs" title="msnoise.project.MSNoiseProject.new_jobs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">new_jobs()</span></code></a>, <a class="reference internal" href="#msnoise.project.MSNoiseProject.reset" title="msnoise.project.MSNoiseProject.reset"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reset()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/constants.html#None" title="(in Python v2.7)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.close" title="Link to this definition"></a></dt>
+<dd><p>Close the database connection (releases the SQLite file).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.run_workflow">
+<span class="sig-name descname"><span class="pre">run_workflow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.run_workflow" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">utils</span> <span class="pre">run-workflow</span></code> — e.g. <code class="docutils literal notranslate"><span class="pre">p.run_workflow(&quot;--until&quot;,</span> <span class="pre">&quot;cc&quot;)</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">jobs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.info" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">info</span></code> (with <code class="docutils literal notranslate"><span class="pre">-j</span></code> by default: job counts per step).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.config_set">
+<span class="sig-name descname"><span class="pre">config_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.config_set" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">set</span> <span class="pre">&lt;key&gt;</span> <span class="pre">&lt;value&gt;</span></code> — e.g. <code class="docutils literal notranslate"><span class="pre">p.config_set(&quot;cc.keep_all&quot;,</span> <span class="pre">&quot;Y&quot;)</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.config_check">
+<span class="sig-name descname"><span class="pre">config_check</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.config_check" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">config</span> <span class="pre">check</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.scan_archive">
+<span class="sig-name descname"><span class="pre">scan_archive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">init</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.scan_archive" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">scan-archive</span></code> (<code class="docutils literal notranslate"><span class="pre">init=True</span></code> → <code class="docutils literal notranslate"><span class="pre">--init</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.new_jobs">
+<span class="sig-name descname"><span class="pre">new_jobs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">init</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.new_jobs" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">new-jobs</span></code> (<code class="docutils literal notranslate"><span class="pre">init=True</span></code> → <code class="docutils literal notranslate"><span class="pre">--init</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">steps</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.reset" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">&lt;steps...&gt;</span></code> — e.g. <code class="docutils literal notranslate"><span class="pre">p.reset(&quot;cc&quot;,</span> <span class="pre">&quot;-a&quot;)</span></code>.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="msnoise.project.MSNoiseProject.from_current">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_current</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/2.7/library/functions.html#str" title="(in Python v2.7)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'.'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><span class="pre">MSNoiseProject</span></a></span></span><a class="headerlink" href="#msnoise.project.MSNoiseProject.from_current" title="Link to this definition"></a></dt>
@@ -422,6 +549,21 @@ sorted by lineage.</p>
 
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="msnoise.project.run_cli">
+<span class="sig-prename descclassname"><span class="pre">msnoise.project.</span></span><span class="sig-name descname"><span class="pre">run_cli</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">command</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.project.run_cli" title="Link to this definition"></a></dt>
+<dd><p>Run <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">&lt;command&gt;</span></code> in <em>folder</em>; returns the output (str).</p>
+<p><em>folder</em> may be a path or an <a class="reference internal" href="#msnoise.project.MSNoiseProject" title="msnoise.project.MSNoiseProject"><code class="xref py py-class docutils literal notranslate"><span class="pre">MSNoiseProject</span></code></a>.  <em>command</em> is a
+single string (<code class="docutils literal notranslate"><span class="pre">&quot;utils</span> <span class="pre">run-workflow</span> <span class="pre">--until</span> <span class="pre">cc&quot;</span></code>, split like a shell
+line: give paths and values with spaces as separate arguments) or the
+first of several arguments (<code class="docutils literal notranslate"><span class="pre">&quot;utils&quot;,</span> <span class="pre">&quot;run-workflow&quot;</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>check</strong> – raise <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> (with the output) on failure.</p>
+</dd>
+</dl>
+</dd></dl>
+
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
@@ -445,7 +587,7 @@ Papers (MRP) registry.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 13:12.
+      <span class="lastupdated">Last updated on 2026-12-13 14:08.
       </span></p>
   </div>
 
