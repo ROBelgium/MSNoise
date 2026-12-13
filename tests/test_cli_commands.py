@@ -244,10 +244,46 @@ def test_config_set_validates_components_and_sets(proj):
 
 
 def test_run_workflow_hpc_skips_empty_steps(proj):
-    # no job To do: no worker is started, the steps only create the next jobs
+    # no job at all: no worker is started, nothing to propagate
     out = run("-t", "4", "utils", "run-workflow", "--hpc", "--no-check").output
     assert "nothing to do" in out
-    assert "compute-cc" not in out and "new-jobs --after" in out
+    assert "compute-cc" not in out and "new-jobs --after" not in out
+
+
+def _add_job(category, day, flag, lastmod):
+    from msnoise.core.db import connect
+    from msnoise.msnoise_table_def import Job, WorkflowStep
+    db = connect()
+    st = db.query(WorkflowStep).filter(WorkflowStep.category == category).first()
+    db.add(Job(day=day, pair="XX.A.--:XX.B.--", jobtype=st.step_name,
+               step_id=st.step_id, flag=flag, lastmod=lastmod, priority=0))
+    db.commit()
+    db.close()
+
+
+def _propagations(monkeypatch, *args):
+    import msnoise.s02_new_jobs as s02
+    calls = []
+    monkeypatch.setattr(s02, "main", lambda init, nocc, after: calls.append(after))
+    run("utils", "run-workflow", "--no-check", *args, ok=None)
+    return calls
+
+
+def test_run_workflow_no_propagation_without_new_done(proj, monkeypatch):
+    # old Done cc jobs whose stack jobs exist: nothing new to propagate
+    import datetime
+    old = datetime.datetime(2020, 1, 1)
+    _add_job("cc", "2020-01-01", "D", old)
+    _add_job("stack", "2020-01-01", "D", old)
+    _add_job("refstack", "REF", "D", old)
+    assert _propagations(monkeypatch, "--from", "cc", "--until", "stack") == []
+
+
+def test_run_workflow_propagates_done_without_next_jobs(proj, monkeypatch):
+    # Done before the run (e.g. shared preprocessed days) but no next jobs yet
+    import datetime
+    _add_job("cc", "2020-01-01", "D", datetime.datetime(2020, 1, 1))
+    assert "cc" in _propagations(monkeypatch, "--from", "cc", "--until", "stack")
 
 def test_run_workflow_hpc_by_default(proj, tmp_path):
     # steps run in sequence: next jobs once per step, workers told so
