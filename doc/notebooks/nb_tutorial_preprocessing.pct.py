@@ -231,9 +231,9 @@ the same preprocessing, filter (0.5–2 Hz) and daily stacks:
 """
 
 # %%
-from msnoise.demo import project
+from msnoise.project import MSNoiseProject
 
-p = project.create(os.path.join(work, "tutorial1"), sds, stations=STATIONS,
+p = MSNoiseProject.create(os.path.join(work, "tutorial1"), sds, stations=STATIONS, overwrite=True,
                    startdate=str(DAYS[0].date()), enddate=str(DAYS[-1].date()),
                    config={"preprocess.preprocess_components": "Z",
                            "preprocess.remove_response": "N",
@@ -249,17 +249,17 @@ setups = {2: {"time_norm_before_whiten": 0, "time_norm_after_whiten": 0,
           5: {"time_norm_before_whiten": -2, "time_norm_after_whiten": 0,
               "ramn_window": 2.5}}
 for n_, values in setups.items():
-    project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n_)
+    p.run("config", "copy-set", "cc", 1, "cc", n_)
     for k_, v in values.items():
-        project.msnoise(p, "config", "set", f"cc.{n_}.{k_}", v)
-log = project.msnoise(p, "utils", "run-workflow", "--until", "stack")
+        p.config_set(f"cc.{n_}.{k_}", v)
+log = p.run_workflow("--until", "stack")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %%
 from msnoise.core.db import connect
 from msnoise.results import MSNoiseResult
 
-os.chdir(p)
+os.chdir(p.project_dir)
 db = connect()
 labels = {1: "defaults (clip, RAMN in the band)", 2: "raw", 3: "one-bit broadband",
           4: "one-bit in the band", 5: "RAMN broadband"}

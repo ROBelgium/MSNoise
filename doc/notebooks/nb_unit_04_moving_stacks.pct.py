@@ -40,7 +40,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from msnoise.demo import dvv, project, synth
+from msnoise.demo import dvv, synth
+from msnoise.project import MSNoiseProject
 
 work = tempfile.mkdtemp(prefix="msnoise_unit04_")
 stations = {"S1": (0.0, 0.0), "S2": (18.0, 0.0)}
@@ -50,13 +51,13 @@ streams, truth = synth.ambient_records(stations, days, fs=20.0, maxlag=60.0,
                                        velocity=2.0, dvv=daily, seed=4)
 synth.write_sds(streams, os.path.join(work, "SDS"))
 
-p = project.create(os.path.join(work, "project"), os.path.join(work, "SDS"),
+p = MSNoiseProject.create(os.path.join(work, "project"), os.path.join(work, "SDS"), overwrite=True,
                    stations={f"SY.{k}": (x * 1000, y * 1000, "UTM")
                              for k, (x, y) in stations.items()},
                    startdate=str(days[0].date()), enddate=str(days[-1].date()),
                    config={"cc.maxlag": 60, "cc.components_to_compute": "ZZ",
                            "stack.mov_stack": "(('1D','1D'),('2D','1D'),('12h','6h'))"})
-log = project.msnoise(p, "utils", "run-workflow", "--until", "refstack")
+log = p.run_workflow("--until", "refstack")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %% [markdown]
@@ -68,7 +69,7 @@ r"""
 from msnoise.core.db import connect
 from msnoise.results import MSNoiseResult
 
-os.chdir(p)
+os.chdir(p.project_dir)
 db = connect()
 r = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1, stack=1)
 ref = MSNoiseResult.from_ids(db, preprocess=1, cc=1, filter=1,

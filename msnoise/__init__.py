@@ -31,3 +31,6 @@ class FatalError(MSNoiseError):
 
 # Convenience: connect is the universal entry point
 from .core.db import connect  # noqa: F401,E402
+
+# Project object (creation + CLI + results); stdlib-only imports, stays cheap
+from .project import MSNoiseProject, run_cli  # noqa: F401,E402

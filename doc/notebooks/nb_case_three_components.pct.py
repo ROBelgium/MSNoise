@@ -48,7 +48,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import NullFormatter, ScalarFormatter
 from IPython.display import Image, display
 
-from msnoise.demo import project
+from msnoise.project import MSNoiseProject
 from msnoise.demo.data import fetch_testdata
 
 warnings.simplefilter("ignore")
@@ -91,10 +91,10 @@ a dv/v time series. `msnoise config check` then reports no problem.
 """
 
 # %%
-p = project.create(
+p = MSNoiseProject.create(
     os.path.join(work, "project"), data, structure="SDS",
     stationxml=sorted(glob.glob(os.path.join(resp, "*.xml"))),
-    startdate="2014-06-20", enddate="2014-06-22",
+    startdate="2014-06-20", enddate="2014-06-22", overwrite=True,
     config={"preprocess.remove_response": "Y",
             "cc.whitening": "N",
             "cc.time_norm_before_whiten": 0,
@@ -107,23 +107,23 @@ p = project.create(
             "filter.CC": "Y", "filter.AC": "N",
             "psd_rms.psd_rms_frequency_ranges":
                 "[(0.1, 1.0), (1.0, 4.0), (4.0, 9.0)]"})
-project.msnoise(p, "config", "copy-set", "filter", 1, "filter", 2)
+p.run("config", "copy-set", "filter", 1, "filter", 2)
 for key, value in {"freqmin": 0.2, "freqmax": 8.0, "CC": "N", "AC": "Y"}.items():
-    project.msnoise(p, "config", "set", f"filter.2.{key}", value)
+    p.config_set(f"filter.2.{key}", value)
 for category in ("mwcs_dtt_dvv", "mwcs_dtt", "mwcs", "stretching_dvv",
                  "stretching", "wavelet_dtt_dvv", "wavelet_dtt", "wavelet"):
-    project.msnoise(p, "config", "delete-set", category, 1, "--confirm",
+    p.run("config", "delete-set", category, 1, "--confirm",
                     "--cascade")
-print(project.msnoise(p, "config", "check"))
+print(p.config_check())
 
-project.msnoise(p, "utils", "run-workflow")
-jobs = project.msnoise(p, "info", "-j")
+p.run_workflow()
+jobs = p.info()
 assert "Failed: 0" in jobs, jobs
 # rotate the stacks and references of filter 1 (the inter-station band)
-log = project.msnoise(p, "cc", "rotate", "-f", 1, "-m", 1)
+log = p.run("cc rotate -f 1 -m 1")
 print("\n".join(line.split("]: ")[-1] for line in log.splitlines()
                 if "refstack" in line))
-os.chdir(p)
+os.chdir(p.project_dir)
 
 
 def run_plot(*args, png):
@@ -131,8 +131,8 @@ def run_plot(*args, png):
 
     Some commands add a suffix to the file name (``rms_timeseries.png``).
     """
-    project.msnoise(p, *args, "--no-show", "-o", png)
-    for fn in sorted(glob.glob(os.path.join(p, os.path.splitext(png)[0] + "*.png"))):
+    p.run(*args, "--no-show", "-o", png)
+    for fn in sorted(glob.glob(os.path.join(p.project_dir, os.path.splitext(png)[0] + "*.png"))):
         display(Image(filename=fn))
 
 

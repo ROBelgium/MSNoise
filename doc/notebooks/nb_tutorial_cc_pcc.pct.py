@@ -214,9 +214,9 @@ STATIONS = RIDGECREST
 DAYS = list(pd.date_range("2019-06-27", "2019-07-09"))
 sds = fetch_ridgecrest(DAYS[0], DAYS[-1])   # SCEDC, cached after the first run
 
-from msnoise.demo import project
+from msnoise.project import MSNoiseProject
 
-p = project.create(os.path.join(work, "tutorial3"), sds, stations=STATIONS,
+p = MSNoiseProject.create(os.path.join(work, "tutorial3"), sds, stations=STATIONS, overwrite=True,
                    startdate=str(DAYS[0].date()), enddate=str(DAYS[-1].date()),
                    config={"preprocess.preprocess_components": "Z",
                            "preprocess.remove_response": "N",
@@ -229,17 +229,17 @@ setups = {2: {"cc_type": "PCC"},
           3: {"cc_type": "PCC", "time_norm_before_whiten": 0,
               "time_norm_after_whiten": 0, "whitening": "N"}}
 for n_, values in setups.items():
-    project.msnoise(p, "config", "copy-set", "cc", 1, "cc", n_)
+    p.run("config", "copy-set", "cc", 1, "cc", n_)
     for k_, v in values.items():
-        project.msnoise(p, "config", "set", f"cc.{n_}.{k_}", v)
-log = project.msnoise(p, "utils", "run-workflow", "--until", "stack")
+        p.config_set(f"cc.{n_}.{k_}", v)
+log = p.run_workflow("--until", "stack")
 print(next(line for line in log.splitlines() if "Run complete" in line))
 
 # %%
 from msnoise.core.db import connect
 from msnoise.results import MSNoiseResult
 
-os.chdir(p)
+os.chdir(p.project_dir)
 db = connect()
 labels = {1: "CC (defaults)", 2: "PCC, clip + whitening", 3: "PCC alone"}
 ccf = {n_: MSNoiseResult.from_ids(db, preprocess=1, cc=n_, filter=1, stack=1)

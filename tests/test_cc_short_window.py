@@ -38,22 +38,23 @@ def _daily(folder):
 
 @pytest.mark.slow
 def test_short_window_running_sum_matches_keep_all(tmp_path):
-    from msnoise.demo import project
+    from msnoise.project import MSNoiseProject
     _sds(tmp_path / "sds")
     sta = {f"SY.S{i}": (6.0 + 0.01 * i, 50.5) for i in range(3)}
-    f = project.create(tmp_path / "p", tmp_path / "sds", stations=sta,
+    p = MSNoiseProject.create(tmp_path / "p", tmp_path / "sds", stations=sta, overwrite=True,
                        startdate="2025-01-01", enddate="2025-01-01",
                        config={"cc.keep_all": "N",
                                "cc.components_to_compute": "ZZ"})
-    project.msnoise(f, "utils", "run-workflow", "--until", "cc")
+    f = p.project_dir
+    p.run_workflow("--until", "cc")
     res = {"N": _daily(f)}
     files = glob.glob(f"{f}/OUTPUT/**/daily/ZZ/*/2025-01-01.nc", recursive=True)
     for fn in files:
         os.utime(fn, (0, 0))
     # same project, keep_all=Y: only the CC step runs again
-    project.msnoise(f, "config", "set", "cc.keep_all", "Y")
-    project.msnoise(f, "reset", "cc", "-a")
-    project.msnoise(f, "cc", "compute-cc")
+    p.config_set("cc.keep_all", "Y")
+    p.reset("cc", "-a")
+    p.run("cc compute-cc")
     res["Y"] = _daily(f)
     assert all(os.path.getmtime(fn) > 0 for fn in files)  # really recomputed
     assert len(res["N"]) == 3 and res["N"].keys() == res["Y"].keys()

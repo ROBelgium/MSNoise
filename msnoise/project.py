@@ -1,9 +1,99 @@
-"""Portable project archives: MSNoiseProject (guide: :ref:`msnoise_project`)."""
+"""MSNoise projects: creation, portable archives, result access.
+
+``MSNoiseProject`` (guide: :ref:`msnoise_project`) is the unified entry
+point: create a project from scratch with :meth:`MSNoiseProject.create`,
+run CLI commands in it with :meth:`MSNoiseProject.run` (or the module-level
+:func:`run_cli`), and read results with :meth:`MSNoiseProject.list`.
+"""
 from __future__ import annotations
 
 import os
+import shutil
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
+
+__all__ = ["MSNoiseProject", "run_cli"]
+
+
+def _bin():
+    b = Path(sys.executable).parent / "msnoise"
+    return str(b) if b.exists() else (shutil.which("msnoise") or "msnoise")
+
+
+def _clear_project(folder, data):
+    """Delete what MSNoise created in the project *folder*, nothing else.
+
+    ``db.ini``, its SQLite file, the output folder (``global.output_folder``)
+    and the step logs (``logs/``), each only when inside *folder*. Refused for
+    a server database, or an output folder holding *data* or the cwd.
+    :returns: the paths deleted.
+    """
+    from .core.config import get_config
+    from .core.db import connect, read_db_inifile
+    ini = read_db_inifile(str(folder / "db.ini"))
+    if int(ini.tech) != 1:
+        raise ValueError(f"overwrite=True: {folder} uses a database server; "
+                         "drop the database yourself, nothing deleted.")
+    db = connect(str(folder / "db.ini"))
+    try:
+        out = folder / str(get_config(db, "output_folder") or "OUTPUT")
+    finally:
+        db.close()
+        db.get_bind().dispose()      # Windows: an open connection locks the file
+    # the SQLite file first: locked (a project still open), nothing is deleted
+    targets = [folder / ini.hostname, folder / "db.ini", out, folder / "logs"]
+    keep = [Path.cwd().resolve()] + ([Path(data).resolve()] if data else [])
+    for t in targets:
+        t = t.resolve()
+        if folder not in t.parents:
+            raise ValueError(f"overwrite=True: {t} is outside {folder}; nothing deleted.")
+        for k in keep:
+            if t.is_dir() and (k == t or t in k.parents):
+                raise ValueError(f"overwrite=True: {t} contains {k}; nothing deleted.")
+    try:
+        if targets[0].exists():
+            targets[0].unlink()
+    except PermissionError as e:
+        raise PermissionError(f"overwrite=True: {targets[0]} is in use (a project "
+                              f"still open? p.close()); nothing deleted.") from e
+    deleted = [targets[0]]
+    for t in targets[1:]:
+        if t.is_dir():
+            shutil.rmtree(t)
+        elif t.exists():
+            t.unlink()
+        else:
+            continue
+        deleted.append(t)
+    return deleted
+
+
+def run_cli(folder, command, *args, check=True, quiet=True):
+    """Run ``msnoise <command>`` in *folder*; returns the output (str).
+
+    *folder* may be a path or an :class:`MSNoiseProject`.  *command* is a
+    single string (``"utils run-workflow --until cc"``, split like a shell
+    line: give paths and values with spaces as separate arguments) or the
+    first of several arguments (``"utils", "run-workflow"``).
+
+    :param check: raise ``RuntimeError`` (with the output) on failure.
+    """
+    import shlex
+    folder = getattr(folder, "project_dir", folder)
+    parts = shlex.split(command) if isinstance(command, str) else [command]
+    args = (*parts, *args)
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    r = subprocess.run([_bin(), *map(str, args)], cwd=str(folder),
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", env=env)
+    out = r.stdout + r.stderr
+    if check and r.returncode != 0:
+        raise RuntimeError(f"msnoise {' '.join(map(str, args))} failed:\n{out}")
+    if not quiet:
+        print(out)
+    return out
 
 
 class MSNoiseProject:
@@ -34,6 +124,150 @@ class MSNoiseProject:
     # ------------------------------------------------------------------
 
     @classmethod
+    def create(cls, folder, data=None, structure="SDS", stations=None,
+               config=None, stationxml=None, startdate=None, enddate=None,
+               from_yaml=None, overwrite=False, init=True,
+               force=True) -> "MSNoiseProject":
+        """Create a SQLite project in *folder* reading the archive *data*.
+
+        The command line as a user would run it: ``db init`` (``--from-yaml``
+        with *from_yaml*; *data* then optional), *data* as data source 1,
+        *stations* ``{"NET.STA": (x, y[, "UTM"])}`` or *stationxml*, the
+        period, *config* ``{"category.name": value}``; with *init* the
+        initial jobs (``--force``: no disk-size check). Large archives:
+        ``init=False``, then :meth:`scan_archive` and :meth:`new_jobs`.
+        An existing project raises :exc:`FileExistsError`; *overwrite*
+        deletes only its MSNoise files (:func:`_clear_project`).
+
+        :returns: the live project (as :meth:`from_current`).
+        """
+        if data is None and from_yaml is None:
+            raise ValueError("create(): give the archive *data*, or a project "
+                             "YAML (from_yaml) with its data sources")
+        folder = Path(folder).resolve()
+        data = os.path.abspath(data) if data is not None else None
+        from_yaml = os.path.abspath(from_yaml) if from_yaml else None
+        if (folder / "db.ini").exists():
+            if not overwrite:
+                raise FileExistsError(
+                    f"{folder} is already an MSNoise project. Open it with "
+                    f"MSNoiseProject.from_current({str(folder)!r}), reset "
+                    f"steps with p.reset(...), or pass overwrite=True to "
+                    f"delete its database, outputs and logs (other files kept).")
+            _clear_project(folder, data)
+        folder.mkdir(parents=True, exist_ok=True)
+        run_cli(folder, "db", "init", "--tech", "1", "-y",
+                *(["--from-yaml", from_yaml] if from_yaml else []))
+        if data is not None:
+            # data source 1: "local" of db init, or the first of the YAML
+            run_cli(folder, "datasource", "set", "1", "--uri", data,
+                    "--structure", structure)
+        if stationxml:
+            # absolute: the commands run in *folder*
+            run_cli(folder, "utils", "import-stationxml",
+                    *(os.path.abspath(f) for f in stationxml))
+        for code, xy in (stations or {}).items():
+            args = ["station", "add", code]
+            if xy is not None:
+                args += ["--x", xy[0], "--y", xy[1]]
+                if len(xy) > 2:
+                    args += ["--coordinates", xy[2]]
+            run_cli(folder, *args)
+        if startdate:
+            run_cli(folder, "config", "set", "global.startdate", startdate)
+        if enddate:
+            run_cli(folder, "config", "set", "global.enddate", enddate)
+        for k, v in (config or {}).items():
+            run_cli(folder, "config", "set", k, v)
+        p = cls.from_current(folder)
+        if init:
+            p._initial_jobs(force)
+        return p
+
+    def _initial_jobs(self, force):
+        """Initial jobs: scan + ``new-jobs --init``, or ``create-jobs`` (FDSN)."""
+        local, remote = self._source_kinds()
+        if local:
+            self.run("scan-archive --init")
+            self.run("db update-loc-chan")   # location codes / channels found
+            out = self.run("new-jobs --init" + (" --force" if force else ""))
+            if "[ERROR]" in out:
+                raise RuntimeError(f"msnoise new-jobs:\n{out}")
+        if remote:
+            start, end = self._period()
+            self.run("utils", "create-jobs", "preprocess", "--date-range", start, end)
+
+    def _source_kinds(self):
+        """``(local, remote)``: the project has local / FDSN-EIDA data sources."""
+        from .core.fdsn import is_remote_source
+        from .msnoise_table_def import DataSource
+        uris = [d.uri or "" for d in self.db.query(DataSource)]
+        remote = [is_remote_source(u) for u in uris]
+        return (not all(remote)) if uris else True, any(remote)
+
+    def _period(self):
+        """``(startdate, enddate)`` of the project; ValueError when unset."""
+        from .core.config import get_config
+        start = str(get_config(self.db, "startdate"))[:10]
+        end = str(get_config(self.db, "enddate"))[:10]
+        if start.startswith("1970") or end.startswith("2100"):
+            raise ValueError("FDSN/EIDA data source: set startdate and enddate "
+                             "(arguments or YAML) to create the jobs")
+        return start, end
+
+    def run(self, command, *args, check=True, quiet=True) -> str:
+        """Run ``msnoise <command>`` in this project; returns the output (str).
+
+        Accepts a single string (``p.run("cc compute-cc")``) or separate
+        arguments (``p.run("cc", "compute-cc")``).  For the common
+        operations, prefer the named methods: :meth:`run_workflow`,
+        :meth:`info`, :meth:`config_set`, :meth:`config_check`,
+        :meth:`scan_archive`, :meth:`new_jobs`, :meth:`reset`.
+        """
+        return run_cli(self, command, *args, check=check, quiet=quiet)
+
+    def close(self) -> None:
+        """Close the database connection (releases the SQLite file)."""
+        if self._db is not None:
+            self._db.close()
+            self._db.get_bind().dispose()
+            self._db = None
+            self._live = False
+
+    # ------------------------------------------------------------------
+    # Named wrappers for the common CLI commands
+    # ------------------------------------------------------------------
+
+    def run_workflow(self, *args, **kwargs) -> str:
+        """``msnoise utils run-workflow`` — e.g. ``p.run_workflow("--until", "cc")``."""
+        return self.run("utils run-workflow", *args, **kwargs)
+
+    def info(self, jobs=True, **kwargs) -> str:
+        """``msnoise info`` (with ``-j`` by default: job counts per step)."""
+        return self.run("info -j" if jobs else "info", **kwargs)
+
+    def config_set(self, key, value, **kwargs) -> str:
+        """``msnoise config set <key> <value>`` — e.g. ``p.config_set("cc.keep_all", "Y")``."""
+        return self.run("config", "set", key, value, **kwargs)
+
+    def config_check(self, **kwargs) -> str:
+        """``msnoise config check``."""
+        return self.run("config check", **kwargs)
+
+    def scan_archive(self, init=False, **kwargs) -> str:
+        """``msnoise scan-archive`` (``init=True`` → ``--init``)."""
+        return self.run("scan-archive --init" if init else "scan-archive", **kwargs)
+
+    def new_jobs(self, init=False, force=False, **kwargs) -> str:
+        """``msnoise new-jobs`` (``init=True`` → ``--init``)."""
+        cmd = "new-jobs" + (" --init" if init else "") + (" --force" if force else "")
+        return self.run(cmd, **kwargs)
+
+    def reset(self, *steps, **kwargs) -> str:
+        """``msnoise reset <steps...>`` — e.g. ``p.reset("cc", "-a")``."""
+        return self.run("reset", *steps, **kwargs)
+
+    @classmethod
     def from_current(cls, project_dir: str | Path = ".") -> "MSNoiseProject":
         """Load a live project from *project_dir* (default: current directory).
 
@@ -46,7 +280,7 @@ class MSNoiseProject:
         """
         from .core.db import connect
 
-        project_dir = Path(project_dir).resolve()
+        project_dir = Path(getattr(project_dir, "project_dir", project_dir)).resolve()
         inifile = project_dir / "db.ini"
         if not inifile.exists():
             raise FileNotFoundError(

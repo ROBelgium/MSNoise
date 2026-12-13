@@ -134,5 +134,5 @@ See :ref:`benchmarks`.
 .. automodule:: msnoise.demo.data
    :members: fetch_testdata, reference_ccf, build_reference_ccf
 
-.. automodule:: msnoise.demo.project
+.. automodule:: msnoise.project
    :members:

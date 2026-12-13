@@ -27,6 +27,53 @@ All three paths converge on the same API::
         ds = result.get_ccf()
 
 
+Creating a project and running the workflow
+-------------------------------------------
+
+:meth:`MSNoiseProject.create` builds a project folder from an archive in one
+call, and the named methods run the common CLI commands in it —
+``p.run("cc compute-cc")`` remains the escape hatch for everything else::
+
+    import msnoise
+    p = msnoise.MSNoiseProject.create("/tmp/demo", "/data/SDS",
+                                    stationxml=["resp/PF.FJS.xml", ...],
+                                    startdate="2014-06-20", enddate="2014-06-22")
+    p.config_set("filter.freqmin", 0.5)
+    p.run_workflow()                    # msnoise utils run-workflow
+    print(p.info())                     # job counts per step
+    results = p.list("mwcs_dtt_dvv")     # MSNoiseResult objects, as above
+
+From a project YAML (config sets, links, data sources, stations — e.g. a
+reproducible paper's ``project.yaml``), the archive is optional::
+
+    p = msnoise.MSNoiseProject.create("/tmp/paper", from_yaml="project.yaml")
+    p = msnoise.MSNoiseProject.create("/tmp/paper", "/data/SDS",
+                                    from_yaml="project.yaml")  # local copy
+
+``create`` also scans the archive and creates the initial jobs
+(``init=True``, with ``force=True`` skipping the disk-size check of
+``new-jobs --init`` — right for small/demo projects); with an FDSN/EIDA
+data source it creates the preprocessing jobs of the period instead
+(``utils create-jobs preprocess``).  On a large
+archive, pass ``init=False`` and finish step by step, keeping the disk
+check: ``p.scan_archive(init=True)`` then ``p.new_jobs(init=True)``.
+
+An existing project is never touched silently: ``create`` raises
+:exc:`FileExistsError` unless ``overwrite=True`` is passed, which deletes
+only what MSNoise created there — ``db.ini``, its SQLite file, the output
+folder and ``logs/``, each only if inside the project folder (refused for a
+database server, or an output folder holding the data or the current
+folder). Other files in the folder are never deleted. To work on an
+existing project instead, open it with ``MSNoiseProject.from_current``
+and clear steps with ``p.reset(...)`` — no need to recreate anything.
+
+Multiple projects at once — the object binds the folder, no cwd juggling::
+
+    for folder in folders:
+        p = msnoise.MSNoiseProject.from_current(folder)
+        p.run_workflow()
+
+
 Entry levels
 ------------
 
