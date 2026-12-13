@@ -133,6 +133,9 @@ Command map
    * - ``msnoise plot timing``
      - ``msnoise cc dtt plot mwcs-dtt-timing``
      -
+   * - ``msnoise qc compute_psd``
+     - ``msnoise stats compute-psd``
+     - then ``stats compute-psd-rms``; plots ``stats plot-psd``, ``stats plot-psd-rms``
    * - ``msnoise compute_cc_rot``
      - ``msnoise cc rotate`` (on stacked CCFs)
      - 9 Z/E/N components, see pitfalls

@@ -1480,7 +1480,7 @@ def main(init=False, nocc=False, after=False):
 
                 # Create jobs for single-station preprocess steps
                 for step in preprocess_steps:
-                    lineage = step.step_name  # preprocess/qc jobs start their lineage
+                    lineage = step.step_name  # preprocess/psd jobs start their lineage
                     job = {
                         "day": date.date().strftime("%Y-%m-%d"),
                         "pair": "%s.%s.%s" % (nf.net, nf.sta, nf.loc),

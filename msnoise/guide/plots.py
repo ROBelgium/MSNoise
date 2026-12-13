@@ -60,11 +60,11 @@ The plot commands
      - The network dv/v from the wavelet method, or dv/v against frequency
        and time per pair (``-v heatmap``).
      - :doc:`workflow_dvv/010c_plot_wct`
-   * - ``msnoise qc plot-psd SEED_ID``
+   * - ``msnoise stats plot-psd SEED_ID``
      - The PSD percentiles of one channel against the noise models, and its
        spectrogram.
      - :doc:`workflow_psd/010_plot_psd`
-   * - ``msnoise qc plot-psd-rms``
+   * - ``msnoise stats plot-psd-rms``
      - The noise level in frequency bands: time series, clock plots, hour
        maps, grid maps, daily plots.
      - :doc:`workflow_psd/010b_plot_psd_rms`
@@ -90,7 +90,7 @@ time instead.
     msnoise cc dtt dvv plot mwcs-dvv -o mydvv.jpg   # explicit name
 
 To save without opening a window (on a server or in a script), add
-``--no-show``. For ``qc plot-psd-rms``, ``-o`` is a base
+``--no-show``. For ``stats plot-psd-rms``, ``-o`` is a base
 name: the plot type is added to it, one file per type.
 
 Choosing what to plot
@@ -135,7 +135,7 @@ the moving stack instead (1-based index, 0 for all). Other shared options:
   (``ccftime``, ``interferogram``, ``spectime``, ``distance``).
 
 ``msnoise <command> --help`` lists all the options of a command, and so does
-:ref:`cli_cc`, :ref:`cli_cc_dtt`, :ref:`cli_plot` and :ref:`cli_qc`.
+:ref:`cli_cc`, :ref:`cli_cc_dtt`, :ref:`cli_plot` and :ref:`cli_stats`.
 
 Examples
 --------
@@ -158,7 +158,7 @@ Examples
     msnoise cc dtt dvv plot wavelet-dvv -v heatmap
 
     # noise level per hour of the day, local time
-    msnoise qc plot-psd-rms BE.UCC..HHZ -t clockplot -z Europe/Brussels
+    msnoise stats plot-psd-rms BE.UCC..HHZ -t clockplot -z Europe/Brussels
 
 The CCF plots also take ``xlim=`` or ``ylim=`` as a last argument to set an
 axis range, e.g. ``msnoise cc plot ccftime BE.UCC.00 BE.MEM.00 xlim=[-50,50]``

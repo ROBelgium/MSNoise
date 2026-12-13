@@ -97,6 +97,7 @@ _TOP_ALIASES = {
     "add-band": "msnoise config add-band",
     "download": "msnoise utils download",
     "rotate": "msnoise cc rotate",
+    "qc": "msnoise stats",
 }
 
 
@@ -2719,12 +2720,12 @@ def dtt_plot_mwcs_timing(ctx, mov_stack, comp, dttname, filterid, refstackid, mw
 #
 
 
-@cli.group(cls=OrderedGroup)
-def qc():
-    """Commands for computing PSD, RMS, etc..."""
+@cli.group(name="stats", cls=OrderedGroup)
+def stats_group():
+    """Single-station noise statistics: PSD, PSD RMS (the counterpart of ``cc``)."""
 
 
-@qc.command(name='compute-psd')
+@stats_group.command(name='compute-psd')
 @click.option('--chunk-size', default=0, type=int,
               help='Max stations to process per worker per day (0 = all, default). '
                    'Set >0 to share a day across multiple parallel workers '
@@ -2743,7 +2744,7 @@ def qc_compute_psd(ctx, chunk_size):
 
 
 
-@qc.command(name='plot-psd')
+@stats_group.command(name='plot-psd')
 @click.argument('seed_id')
 @click.option('--psd-id', default=1, show_default=True, type=int,
               help='psd config set number')
@@ -2768,7 +2769,7 @@ def qc_plot_psd(ctx, seed_id, psd_id, period_lim, outfile, show):
          outfile=outfile, loglevel=ctx.obj.get('MSNOISE_verbosity', 'INFO'))
 
 
-@qc.command(name='compute-psd-rms')
+@stats_group.command(name='compute-psd-rms')
 @click.pass_context
 def qc_compute_rms(ctx):
     """Compute the RMS in frequency bands from the PSDs (psd_rms_N).
@@ -2779,7 +2780,7 @@ def qc_compute_rms(ctx):
     run_threaded(main, ctx)
 
 
-@qc.command(name='plot-psd-rms')
+@stats_group.command(name='plot-psd-rms')
 @click.argument('seed_ids', nargs=-1, required=False, metavar='[SEED_ID...]')
 @click.option('--psd-id', default=1, show_default=True, type=int,
               help='Config-set number for the psd step (matches psd_N in workflow)')
@@ -2827,16 +2828,16 @@ def qc_plot_psd_rms(ctx, seed_ids, psd_id, psd_rms_id, plot_type, band, scale, u
     plotted.  Uses MSNoiseResult for lineage-correct path resolution.
 
     \b
-        msnoise qc plot-psd-rms BE.UCC..HHZ
-        msnoise qc plot-psd-rms                           # all stations
-        msnoise qc plot-psd-rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
-        msnoise qc plot-psd-rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
-        msnoise qc plot-psd-rms BE.UCC..HHZ --type all --outfile noise.pdf
-        msnoise qc plot-psd-rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
-        msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 8 --day-end 20
-        msnoise qc plot-psd-rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
-        msnoise qc plot-psd-rms BE.UCC..HHZ --resample-freq 1h --agg-func median
-        msnoise qc plot-psd-rms BE.UCC..HHZ -R 15min -A max
+        msnoise stats plot-psd-rms BE.UCC..HHZ
+        msnoise stats plot-psd-rms                           # all stations
+        msnoise stats plot-psd-rms BE.UCC..HHZ BE.MEM..HHZ --type timeseries
+        msnoise stats plot-psd-rms BE.UCC..HHZ --type clockplot --timezone Europe/Brussels
+        msnoise stats plot-psd-rms BE.UCC..HHZ --type all --outfile noise.pdf
+        msnoise stats plot-psd-rms --psd-id 2 --psd-rms-id 2 BE.UCC..HHZ
+        msnoise stats plot-psd-rms BE.UCC..HHZ --day-start 8 --day-end 20
+        msnoise stats plot-psd-rms BE.UCC..HHZ --day-start 0 --day-end 24  # disable
+        msnoise stats plot-psd-rms BE.UCC..HHZ --resample-freq 1h --agg-func median
+        msnoise stats plot-psd-rms BE.UCC..HHZ -R 15min -A max
     """
     import matplotlib
     if not show:
@@ -3207,7 +3208,7 @@ def utils_import_stationxml(ctx, sources, data_source_id, no_save, stations,
               show_default=True,
               help="What to do when a step exits non-zero.")
 @click.option("--chunk-size", "chunk_size", default=0, show_default=True,
-              help="--chunk-size passed to 'cc preprocess' and 'qc compute-psd' "
+              help="--chunk-size passed to 'cc preprocess' and 'stats compute-psd' "
                    "(stations per batch) and 'cc compute-cc' (pairs per batch).")
 @click.option("--dry-run", is_flag=True,
               help="Print the execution plan without running anything.")

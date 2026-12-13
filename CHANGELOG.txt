@@ -52,6 +52,8 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   the command line.
 * Plugins can add workflow steps, job types, tables and commands (entry
   points msnoise.plugins.*).
+* Command groups: cc (station pairs) and stats (single stations: PSD, PSD
+  RMS; was qc in 1.x: msnoise qc compute_psd -> msnoise stats compute-psd).
 * Python >= 3.14.
 
 Changes during 2.0 development, newest first, follow. Items marked IMPACT
