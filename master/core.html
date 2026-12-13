@@ -244,7 +244,8 @@ Helpers pass no level and never change it.</p>
 <dd><p>Read <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>.</p>
 <p>JSON since MSNoise 2.0. A legacy (1.x) pickled file is still read, with a
 restricted unpickler that loads plain values only; <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span></code>
-writes the JSON form.</p>
+writes the JSON form. An empty password is taken from the environment
+variable <code class="docutils literal notranslate"><span class="pre">MSNOISE_DB_PASSWORD</span></code> (not stored in the file).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>inifile</strong> – path of <code class="docutils literal notranslate"><span class="pre">db.ini</span></code>; default <code class="docutils literal notranslate"><span class="pre">db.ini</span></code> in the current folder</p>
@@ -1147,7 +1148,9 @@ is computed on-the-fly at MWCS/stretching/WCT time via
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>alljobs</strong> – all jobs; else only In progress (<em>reset_i</em>) and Failed (<em>reset_e</em>).</p></li>
 <li><p><strong>downstream</strong> – also the steps reachable through active links.</p></li>
-<li><p><strong>rule</strong> – SQL condition on the jobs table, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;day</span> <span class="pre">&gt;=</span> <span class="pre">'2019-01-01'&quot;</span></code>.</p></li>
+<li><p><strong>rule</strong> – SQL condition on the jobs table, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;day</span> <span class="pre">&gt;=</span> <span class="pre">'2019-01-01'&quot;</span></code>,
+inserted as is: trusted input only (<code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">reset</span> <span class="pre">--rule</span></code>), never
+a value from a web form or another user.</p></li>
 <li><p><strong>counts</strong> – dict filled with <code class="docutils literal notranslate"><span class="pre">{step_name:</span> <span class="pre">n_reset}</span></code>.</p></li>
 </ul>
 </dd>
@@ -2353,14 +2356,16 @@ duration with <em>row_spacing</em>; default half of it). Without
 
 <dl class="py function">
 <dt class="sig sig-object py" id="msnoise.core.signal.winsorizing">
-<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">winsorizing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'timeseries'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eqfilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ramn_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.winsorizing" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">msnoise.core.signal.</span></span><span class="sig-name descname"><span class="pre">winsorizing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'timeseries'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nfft</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eqfilt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ramn_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">npts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.signal.winsorizing" title="Link to this definition"></a></dt>
 <dd><p>Clip or normalise each row in time.</p>
 <p>Clip or normalise each row in time (<code class="docutils literal notranslate"><span class="pre">cc.time_norm_before_whiten</span></code>,
 <code class="docutils literal notranslate"><span class="pre">cc.time_norm_after_whiten</span></code>): <em>mode</em> &gt; 0 clip at <em>mode</em> × RMS, -1
 one-bit, -2 RAMN (<code class="xref py py-func docutils literal notranslate"><span class="pre">_ramn()</span></code>, needs <em>params</em>; <code class="docutils literal notranslate"><span class="pre">cc.ramn_eqfilt</span></code> with
 <em>eqfilt</em>, the broadband stage; <em>ramn_s</em>: half-window in s, see
 <a class="reference internal" href="#msnoise.core.signal.ramn_seconds" title="msnoise.core.signal.ramn_seconds"><code class="xref py py-func docutils literal notranslate"><span class="pre">ramn_seconds()</span></code></a>), 0 none. <code class="docutils literal notranslate"><span class="pre">input=&quot;fft&quot;</span></code>: <em>data</em> are FFTs (<code class="docutils literal notranslate"><span class="pre">nfft</span></code>,
-or the <code class="docutils literal notranslate"><span class="pre">rfft</span></code> half), processed in the time domain and transformed back.</p>
+or the <code class="docutils literal notranslate"><span class="pre">rfft</span></code> half), processed in the time domain and transformed back;
+<em>npts</em>: samples of the trace before zero-padding (the clip RMS is taken
+on them, not diluted by the padding).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -2976,10 +2981,6 @@ in DB-free archive mode.</p>
 <dt class="sig sig-object py" id="msnoise.core.stations.get_interstation_distance">
 <span class="sig-prename descclassname"><span class="pre">msnoise.core.stations.</span></span><span class="sig-name descname"><span class="pre">get_interstation_distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'DEG'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#msnoise.core.stations.get_interstation_distance" title="Link to this definition"></a></dt>
 <dd><p>Returns the distance in km between <cite>station1</cite> and <cite>station2</cite>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Currently the stations coordinates system have to be the same!</p>
-</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2991,6 +2992,10 @@ longitude in degrees. “UTM” is expressed in meters.</p></li>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The interstation distance in km</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – the stations use different coordinate systems
+(degrees against metres gave a meaningless distance).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -4273,7 +4278,7 @@ coordinates, responses).</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 12:02.
+      <span class="lastupdated">Last updated on 2026-12-13 13:12.
       </span></p>
   </div>
 

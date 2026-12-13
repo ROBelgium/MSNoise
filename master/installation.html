@@ -299,7 +299,10 @@ msnoisedb<span class="w"> </span>stop
 <p>These work from any folder (MSNoiseDB remembers the data directory). The
 server does not restart by itself after a reboot: run <code class="docutils literal notranslate"><span class="pre">msnoisedb</span> <span class="pre">start</span></code>.
 <code class="docutils literal notranslate"><span class="pre">msnoisedb</span> <span class="pre">password</span></code> changes the <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> password; then update the
-<code class="docutils literal notranslate"><span class="pre">db.ini</span></code> of your projects.</p>
+<code class="docutils literal notranslate"><span class="pre">db.ini</span></code> of your projects. <code class="docutils literal notranslate"><span class="pre">db.ini</span></code> holds the password in clear (readable
+by you only); to keep it out of the file, set <code class="docutils literal notranslate"><span class="pre">MSNOISE_DB_PASSWORD</span></code> in the
+environment of <code class="docutils literal notranslate"><span class="pre">msnoise</span> <span class="pre">db</span> <span class="pre">init</span></code> and of every later <code class="docutils literal notranslate"><span class="pre">msnoise</span></code> command
+(workers included): <code class="docutils literal notranslate"><span class="pre">db.ini</span></code> then stores an empty password.</p>
 <p>HPC: workers on compute nodes connect to the server on the login node. Allow
 their network with <code class="docutils literal notranslate"><span class="pre">msnoisedb</span> <span class="pre">start</span> <span class="pre">--allow</span> <span class="pre">node</span></code> (this node’s /24) or
 <code class="docutils literal notranslate"><span class="pre">--allow</span> <span class="pre">10.1.0.0/16</span></code> (ask your admins which network), and give the login
@@ -514,7 +517,7 @@ python<span class="w"> </span>tools/spec0.py<span class="w"> </span>--date<span 
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 12:02.
+      <span class="lastupdated">Last updated on 2026-12-13 13:12.
       </span></p>
   </div>
 

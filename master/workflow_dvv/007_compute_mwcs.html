@@ -299,7 +299,7 @@ coherent windows inside the lag window (green).</span><a class="headerlink" href
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
 <figure class="align-center" id="id7">
-<div class="graphviz"><object data="../_images/graphviz-0f1c8dc6fceb99afc7bdce6d692c55d64cd8b1d3.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../_images/graphviz-bb6a99450333f9ffce02e4e1c16c216deabafa5e.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">Flow chart of msnoise.s05_compute_mwcs.main: next batch To do (one pair, a set of days); Claim the batch, mark it In progress; each component; Read the fixed REF (fixed reference); each moving stack; Read the batch's stacks; rolling ref: mean of earlier stacks; mwcs_whiten?; Whiten stacks and reference in the MWCS band; Delay, error and coherence in each lag window (mwcs_windows); Write M, EM, MCOH and the coherencies; fixed REF missing?; Mark the batch Failed; Mark Done, create the mwcs_dtt jobs</p></object></div>
 <figcaption>
 <p><span class="caption-text">The worker, drawn from the <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">flow:</span></code> comments in the code
@@ -342,8 +342,9 @@ phases,</p>
 <div class="math notranslate nohighlight">
 \[\delta t = \arg\max_{d}\; \mathrm{Re} \sum_k w_k^2\,
     e^{\,i(\phi_k - \nu_k d)},\]</div>
-<p>found on a grid of step <span class="math notranslate nohighlight">\(0.1/f_\text{max}\)</span> within
-<span class="math notranslate nohighlight">\(\pm\min(T/2,\, 1/(2 f_\text{min}))\)</span>, then refined by two
+<p>found on a grid of step <span class="math notranslate nohighlight">\(0.1/f_\text{max}\)</span> (or finer) within
+<span class="math notranslate nohighlight">\(\pm T/2\)</span> (half the window: the coherent sum is unambiguous over
+the padded window), then refined by two
 Gauss-Newton steps on the wrapped residuals. No unwrapping: a noisy
 bin does not shift the others by <span class="math notranslate nohighlight">\(2\pi\)</span>;</p>
 </li>
@@ -427,7 +428,7 @@ divided by their smoothed amplitude spectra (<a class="reference internal" href=
 
   <div role="contentinfo">
     <p>&#169; Copyright 2026, Lecocq, T. &amp; the MSNoise devs.
-      <span class="lastupdated">Last updated on 2026-12-13 12:02.
+      <span class="lastupdated">Last updated on 2026-12-13 13:12.
       </span></p>
   </div>
 
