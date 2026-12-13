@@ -68,6 +68,13 @@ The plot commands
      - The noise level in frequency bands: time series, clock plots, hour
        maps, grid maps, daily plots.
      - :doc:`workflow_psd/010b_plot_psd_rms`
+   * - ``msnoise stats plot-amplitude SEED_ID``
+     - Envelopes (RSAM per band), noise classes per window and their daily
+       fractions.
+     - :doc:`workflow_psd/020b_plot_amplitude`
+   * - ``msnoise stats plot-sara SEED_A SEED_B --band 5-15``
+     - The amplitude ratio of one band at two channels (SARA).
+     - :doc:`workflow_psd/020b_plot_amplitude`
 
 Stations are written ``NET.STA.LOC`` (e.g. ``BE.UCC.00``), a pair
 ``NET.STA.LOC:NET.STA.LOC`` and a channel ``NET.STA.LOC.CHAN``

@@ -1038,7 +1038,7 @@ class MSNoiseResult:
             if agg not in ("mean", "median", "max"):
                 raise ValueError(f"agg must be mean, median or max, not {agg!r}")
             r = da.resample(times=window, label="left", closed="left")
-            da = getattr(r, agg)(skipna=True)
+            da = getattr(r, agg)(skipna=True, keep_attrs=True)
         return da
 
     @_lineage_method("amplitude")

@@ -2795,6 +2795,63 @@ def stats_compute_amplitude(ctx, chunk_size):
     run_threaded(main, ctx, chunk_size=chunk_size)
 
 
+@stats_group.command(name='plot-amplitude')
+@click.argument('seed_id')
+@click.option('--amplitude-id', default=1, show_default=True, type=int,
+              help='amplitude config set number')
+@click.option('--type', '-t', 'plot_type', default='all', show_default=True,
+              type=click.Choice(['envelope', 'classes', 'fractions', 'all']),
+              help='Panel(s): envelopes (RSAM per band), noise classes, daily class fractions')
+@click.option('--band', default=None, help='Stats band of the fractions (e.g. 1-50), if several')
+@click.option('--start', default=None, help='First day YYYY-MM-DD')
+@click.option('--end', default=None, help='Last day YYYY-MM-DD')
+@click.option('--window', default='10min', show_default=True,
+              help='Window of the envelopes (pandas offset: 1min, 10min, 1h)')
+@click.option('-o', '--outfile', default=None, help='Save the figure to this file')
+@show_option
+@click.pass_context
+def stats_plot_amplitude(ctx, seed_id, amplitude_id, plot_type, band, start, end,
+                         window, outfile, show):
+    """Plot the envelopes, noise classes and class fractions of SEED_ID.
+
+    SEED_ID: NET.STA.LOC.CHAN, from the amplitude_N outputs.
+    Documentation: https://docs.msnoise.org/latest/workflow_psd/020b_plot_amplitude.html
+    """
+    from ..plots.amplitude import main
+    main(seed_id, amplitude_id=amplitude_id, plot_type=plot_type, band=band,
+         start=start, end=end, window=window, show=show, outfile=outfile,
+         loglevel=ctx.obj.get('MSNOISE_verbosity', 'INFO'))
+
+
+@stats_group.command(name='plot-sara')
+@click.argument('seed_a')
+@click.argument('seed_b')
+@click.option('--band', required=True, help='Envelope band, e.g. 5-15')
+@click.option('--amplitude-id', default=1, show_default=True, type=int,
+              help='amplitude config set number')
+@click.option('--start', default=None, help='First day YYYY-MM-DD')
+@click.option('--end', default=None, help='Last day YYYY-MM-DD')
+@click.option('--window', default='10min', show_default=True,
+              help='Window of the envelopes before the ratio (pandas offset)')
+@click.option('--normalise', default='median', show_default=True,
+              type=click.Choice(['median', 'none']),
+              help='median: each envelope divided by its median over the period')
+@click.option('-o', '--outfile', default=None, help='Save the figure to this file')
+@show_option
+@click.pass_context
+def stats_plot_sara(ctx, seed_a, seed_b, band, amplitude_id, start, end, window,
+                    normalise, outfile, show):
+    """Plot the seismic amplitude ratio SEED_A / SEED_B of one envelope band.
+
+    Documentation: https://docs.msnoise.org/latest/workflow_psd/020b_plot_amplitude.html
+    """
+    from ..plots.amplitude import main_sara
+    main_sara(seed_a, seed_b, band, amplitude_id=amplitude_id, start=start, end=end,
+              window=window, normalise=None if normalise == 'none' else normalise,
+              show=show, outfile=outfile,
+              loglevel=ctx.obj.get('MSNOISE_verbosity', 'INFO'))
+
+
 @stats_group.command(name='plot-psd-rms')
 @click.argument('seed_ids', nargs=-1, required=False, metavar='[SEED_ID...]')
 @click.option('--psd-id', default=1, show_default=True, type=int,

@@ -691,6 +691,42 @@ def preview_psd(p, ctx):
                  f"has few cycles.", shapes, height=200, annotations=ann)]
 
 
+def preview_amplitude(p, ctx):
+    """Envelope and stats bands (zero-phase Butterworth) against the raw sampling rate."""
+    from ..core.amplitude import parse_bands, edge_seconds, taper_seconds
+    lay = _layer(p, "amplitude")
+    sr = ctx.get("raw_sampling_rate") or 100.0
+    order = int(_f(lay, "amp_filter_order", 2.0))
+    groups = []
+    for key, dash in (("amp_envelope_bands", "solid"), ("amp_stats_bands", "dot")):
+        try:
+            groups.append((key, dash, parse_bands(_s(lay, key, "[]"), key)))
+        except Exception:  # noqa: BLE001, S112 (an invalid list: config check says why)
+            continue
+    allb = [b for _, _, bs in groups for b in bs]
+    if not allb:
+        return []
+    f = np.logspace(np.log10(min(b[0] for b in allb) / 4), np.log10(sr / 2 * 0.999), 600)
+    data = []
+    for key, dash, bands in groups:
+        for a, b in bands:
+            r = _response(order, [a, min(b, 0.999 * sr / 2)], "bandpass", sr, f, True)
+            if r is not None:
+                data.append({"x": f.tolist(), "y": r.tolist(),
+                             "name": f"{'envelope' if 'envelope' in key else 'stats'} "
+                                     f"{a:g}–{b:g} Hz",
+                             "line": {"dash": dash, "width": 2}})
+    w = _f(lay, "amp_stats_window", 600.0)
+    note = (f"Zero-phase Butterworth (order {order}, forward and backward) at the raw "
+            f"sampling rate ({sr:g} Hz). Solid: envelope bands; dotted: stats bands. "
+            f"Taper {taper_seconds(allb):g} s; blocks within {edge_seconds(allb):g} s of "
+            f"a gap or the archive ends are NaN. {int(86400 // w)} stats windows of "
+            f"{w:g} s per day.")
+    return [_fig(data, "Amplitude bands", _logx(f),
+                 {"title": {"text": "Gain"}, "range": [0, 1.08]}, note,
+                 [_vline(sr / 2, C["alt"])], annotations=[_nyq(sr / 2, C["alt"])])]
+
+
 PREVIEWS = {k[len("preview_"):]: v for k, v in list(globals().items())
             if k.startswith("preview_") and callable(v)}
 

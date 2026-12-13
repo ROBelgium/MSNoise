@@ -222,6 +222,24 @@ def test_end_to_end_and_api(project, tmp_path):
     assert len(frac) == 2 and np.allclose(frac.sum(axis=1), 1.0)
     assert "NC1 Gaussian" in frac.columns
 
+    # plots
+    import matplotlib
+    matplotlib.use("Agg")
+    from msnoise.plots import amplitude as pa
+    fig = pa.main("XX.AAA..HHZ", outfile=str(tmp_path / "amp.png"))
+    assert fig is not None and (tmp_path / "amp.png").stat().st_size > 10000
+    assert len(fig.axes) == 3
+    fig = pa.main_sara("XX.BBB..HHZ", "XX.AAA..HHZ", "1-5", outfile=str(tmp_path / "sara.png"))
+    assert fig is not None and (tmp_path / "sara.png").is_file()
+    assert pa.main("XX.ZZZ..HHZ") is None
+    out = r.invoke(cli, ["stats", "plot-amplitude", "XX.AAA..HHZ", "-t", "classes",
+                         "--no-show", "-o", str(tmp_path / "c.png")], obj={})
+    assert out.exit_code == 0 and (tmp_path / "c.png").is_file(), out.output
+    out = r.invoke(cli, ["stats", "plot-sara", "XX.BBB..HHZ", "XX.AAA..HHZ", "--band", "1-5",
+                         "--normalise", "none", "--no-show", "-o", str(tmp_path / "s.png")],
+                   obj={})
+    assert out.exit_code == 0 and (tmp_path / "s.png").is_file(), out.output
+
 
 def test_integrated_envelope_is_displacement():
     """Integrated envelope of a sine: amplitude / (2 pi f)."""
@@ -244,3 +262,27 @@ def test_config_check_rule():
     out = _rule_amplitude(P(), ["global", "amplitude_1"], {"raw_sr": 100.0})
     codes = sorted(i.code for i in out)
     assert codes == ["amplitude.bands", "amplitude.nyquist", "amplitude.window"]
+
+    class Q:
+        _layers = {"amplitude": AttribDict(amp_envelope_bands="[(1, 5)]",
+                                           amp_stats_bands="[(1, 15)]", amp_stats_window=600.0,
+                                           amp_remove_response="N",
+                                           amp_envelope_integrate="Y")}
+    out = _rule_amplitude(Q(), ["global", "amplitude_1"], {"raw_sr": 40.0})
+    assert [i.code for i in out] == ["amplitude.integrate"]
+    Q._layers["amplitude"].update(dict(amp_remove_response="Y",
+                                       amp_response_prefilt="(0.005, 0.006, 45, 50)"))
+    out = _rule_amplitude(Q(), ["global", "amplitude_1"], {"raw_sr": 40.0})
+    assert [i.code for i in out] == ["amplitude.prefilt"]
+
+
+def test_web_preview():
+    from msnoise.web.previews import preview_amplitude
+    from obspy.core.util import AttribDict
+
+    class P:
+        _layers = {"amplitude": AttribDict(amp_envelope_bands="[(1, 5), (8, 16)]",
+                                           amp_stats_bands="[(1, 50)]",
+                                           amp_stats_window=600.0, amp_filter_order=2)}
+    figs = preview_amplitude(P(), {"raw_sampling_rate": 100.0})
+    assert len(figs) == 1 and len(figs[0]["data"]) == 3 and "144 stats windows" in str(figs[0])

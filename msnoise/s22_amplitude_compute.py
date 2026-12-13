@@ -73,6 +73,9 @@ With ``r = MSNoiseResult.from_ids(db, amplitude=1)``:
    * - ``r.get_noise_class_counts(seed, window="1D")``
      - fraction of the windows in each class, per day
 
+Worked example: :doc:`/notebooks/nb_case_amplitude` (Ridgecrest 2019, and the
+classes compared with the SKIENCE 2025 notebook).
+
 ``window`` is a pandas offset (``"1min"``, ``"10min"``, ``"1h"``); windows are
 labelled by their start. Ratios are computed when read: nothing more is stored.
 """
@@ -92,6 +95,8 @@ CATEGORY = "amplitude"
 
 
 def _components(value):
+    if isinstance(value, (list, tuple)):
+        return [str(c).strip().upper() for c in value if str(c).strip()] or ["Z"]
     return [c.strip().upper() for c in str(value or "Z").split(",") if c.strip()]
 
 
@@ -192,9 +197,6 @@ def main(loglevel="INFO", chunk_size=0):
                 if remote:
                     st = fetch_raw_waveforms(db, [job], job.day, params, t_start=t_start,
                                              t_end=t_end, components=comps)
-                    for tr in st:
-                        if tr.stats.location == "":
-                            tr.stats.location = "--"
                 else:
                     da = get_data_availability(db, net=net, sta=sta, loc=loc,
                                                starttime=t_start.datetime,

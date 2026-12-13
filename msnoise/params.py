@@ -265,6 +265,7 @@ def _build_msnoise_params(
             "components_to_compute_single_station",
             "preprocess_components",
             "psd_components",
+            "amp_components",
         }
         for key in _LIST_PARAMS:
             val = cfg.get(key, None)

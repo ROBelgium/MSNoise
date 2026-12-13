@@ -57,7 +57,10 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
 * PSD outputs per set and per day: PPSD figures in psd_N/_output/png/ (was
   OUTPUT/PSD/PNG, shared by all sets); PSD RMS one file per channel-day
   (<seed>/<YYYY-MM-DD>.nc, was one RMS.nc per channel rewritten by every
-  worker).
+  worker). Projects with RMS.nc files: run psd_rms again (msnoise reset
+  psd_rms -a). PSD of FDSN/EIDA sources: an empty location is now "" in the
+  file names (NET.STA..CHA, as for local archives; was "--", which psd_rms
+  did not find).
 * New opt-in step amplitude (msnoise config create-set amplitude; msnoise
   stats compute-amplitude): from the raw data, band envelopes (RSAM, SSAM,
   DSAR; SARA with MSNoiseResult.get_sara_ratio) and amplitude distributions
