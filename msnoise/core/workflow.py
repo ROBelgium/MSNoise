@@ -622,11 +622,13 @@ def validate_workflow_step(session, step_name, category, set_number):
 def validate_workflow_link(session, from_step_id, to_step_id):
     """Check a new workflow link before it is created.
 
-    The target category must lie downstream of the source category in the
-    workflow DAG (directly or through intermediate categories, so manual
-    links such as ``stack -> mwcs`` stay valid).
+    The target category must be a next step of the source category, or, for
+    ``stack``, a next step of ``refstack`` (``stack -> mwcs``: the dv/v steps
+    join the stacks and the reference). A link skipping a step that makes
+    their input (``cc -> mwcs``) would never get jobs. Plugin categories:
+    anywhere downstream.
 
-    :raises ValueError: self-link, missing step, or backwards/unrelated link.
+    :raises ValueError: self-link, missing step, or backwards/unrelated/skipping link.
     """
     try:
         from_step_id, to_step_id = int(from_step_id), int(to_step_id)
@@ -642,6 +644,16 @@ def validate_workflow_link(session, from_step_id, to_step_id):
     if dst.category not in _downstream_categories(src.category):
         raise ValueError(f"Cannot link {src.step_name} → {dst.step_name}: "
                          f"{dst.category} is not downstream of {src.category}.")
+    if src.category in _BUILTIN_WORKFLOW_CHAINS and dst.category in _BUILTIN_WORKFLOW_CHAINS:
+        chains = get_workflow_chains()
+        ok = set(chains[src.category].get("next_steps", []))
+        if src.category == "stack":
+            ok |= set(chains["refstack"].get("next_steps", []))
+        if dst.category not in ok:
+            raise ValueError(
+                f"Cannot link {src.step_name} → {dst.step_name}: it skips a step "
+                f"({dst.category} comes after {', '.join(sorted(ok)) or 'nothing'} "
+                f"of {src.category}), so it would never get jobs.")
 
 
 def create_workflow_step(session, step_name, category, set_number,
@@ -1099,15 +1111,16 @@ def _get_or_create_lineage_id(session, lineage_str):
     if row is not None:
         return row.lineage_id
 
-    # 4. Truly new — insert and flush to get the generated ID
+    # 4. Truly new — insert and flush to get the generated ID, in a
+    # savepoint: when another worker inserted it meanwhile, only this insert
+    # is undone (session.rollback() discarded the caller's pending work)
     try:
-        row = Lineage(lineage_str=lineage_str)
-        session.add(row)
-        session.flush()
+        with session.begin_nested():
+            row = Lineage(lineage_str=lineage_str)
+            session.add(row)
+            session.flush()
         return row.lineage_id
     except IntegrityError:
-        # Another worker inserted it concurrently — roll back and re-query
-        session.rollback()
         with session.no_autoflush:
             row = session.query(Lineage).filter(
                 Lineage.lineage_str == lineage_str).first()
@@ -1255,8 +1268,7 @@ def bulk_upsert_jobs(session, to_insert, to_bump_refs, now, *, bump_flag_filter=
             )
             if bump_flag_filter is not None:
                 stmt = stmt.where(Job.flag == bump_flag_filter)
-            session.execute(stmt)
-        bumped = len(to_bump_refs)
+            bumped += max(session.execute(stmt).rowcount or 0, 0)
 
     return created, bumped
 
@@ -1534,6 +1546,7 @@ def massive_insert_job(session, jobs):
 # Refs of the jobs this process claimed (flag I) and has not finished yet;
 # used by resilient_worker to mark them Failed when the batch crashes.
 _CLAIMED_REFS: set = set()
+_MAX_LOST_CLAIMS = 1000
 # claim token (lastmod) of each job this process claimed, by ref
 _CLAIM_TOKENS: dict = {}
 # a running job whose inputs changed meanwhile gets lastmod = now + this
@@ -1774,7 +1787,9 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
 
     :param alljobs: all jobs; else only In progress (*reset_i*) and Failed (*reset_e*).
     :param downstream: also the steps reachable through active links.
-    :param rule: SQL condition on the jobs table, e.g. ``"day >= '2019-01-01'"``.
+    :param rule: SQL condition on the jobs table, e.g. ``"day >= '2019-01-01'"``,
+        inserted as is: trusted input only (``msnoise reset --rule``), never
+        a value from a web form or another user.
     :param counts: dict filled with ``{step_name: n_reset}``.
     """
     from sqlalchemy import update as sa_update
@@ -1886,7 +1901,15 @@ def get_next_job_for_step(session, *args, **kwargs):
     attempts = 10
     for attempt in range(1, attempts + 1):
         try:
-            return _claim_batch(session, *args, **kwargs)
+            # a batch taken by another worker meanwhile (None): next one,
+            # in a loop (it was a recursion without bound)
+            for lost in range(_MAX_LOST_CLAIMS):
+                jobs, step = _claim_batch(session, *args, **kwargs)
+                if jobs is not None:
+                    return jobs, step
+                time.sleep(np.random.random() * 0.05 * min(lost + 1, 20))
+            raise RuntimeError(f"{_MAX_LOST_CLAIMS} batches in a row were "
+                               "taken by other workers")
         except (OperationalError, PendingRollbackError) as e:
             session.rollback()
             if attempt == attempts:
@@ -2053,6 +2076,9 @@ def _claim_batch(
     if changed == len(claimed_refs):
         mine = set(claimed_refs)
     elif changed:
+        # partly taken: only reached without row locks (SQLite ignores FOR
+        # UPDATE; MySQL/PostgreSQL lock the selected rows), where lastmod
+        # keeps its microseconds and the token comparison is exact
         for k in range(0, len(claimed_refs), _SQL_IN_CHUNK):
             mine.update(r for (r,) in session.query(Job.ref)
                         .filter(Job.ref.in_(claimed_refs[k:k + _SQL_IN_CHUNK]))
@@ -2060,9 +2086,8 @@ def _claim_batch(
     if len(mine) < len(claimed_refs):
         jobs = [j for j in jobs if j.ref in mine]
         claimed_refs = [r for r in claimed_refs if r in mine]
-        if not jobs:   # another worker took this batch: try the next one
-            return _claim_batch(session, step_category, flag, group_by,
-                                         limit_days, chunk_size)
+        if not jobs:   # another worker took this batch: the caller retries
+            return None, step
     _CLAIMED_REFS.clear()
     _CLAIMED_REFS.update(claimed_refs)
     _CLAIM_TOKENS.clear()

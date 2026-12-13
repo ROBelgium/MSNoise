@@ -240,10 +240,16 @@ def _build_msnoise_params(
     p._add_layer("global", global_attrib)
 
     # One layer per step in lineage order
+    seen = {}
     for step, cfg in zip(lineage_steps, step_configs):
         cat = step.category
         if cat == "global":
             continue  # already added
+        if cat in seen:
+            # one layer per category: the second set would replace the first
+            raise ValueError(f"Lineage {'/'.join(lineage_names)}: {seen[cat]} and "
+                             f"{getattr(step, 'step_name', cat)} are both {cat!r} steps")
+        seen[cat] = getattr(step, "step_name", cat)
 
         # Post-process cc layer: split comma-separated component strings
         # Split comma-separated list params into Python lists.
