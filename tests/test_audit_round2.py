@@ -222,3 +222,22 @@ def test_data_availability_wildcard_is_literal(chk_project):
     from msnoise.plots.data_availability import main
     main("HH(", show=False)        # regex metacharacters: no crash
     main("HH?", show=False)
+
+
+def test_missing_param_uses_csv_default(chk_project, monkeypatch):
+    """A parameter added after the project was created: default + warning."""
+    from msnoise.core import config as cfgmod
+    from msnoise.msnoise_table_def import Config
+    chk_project.query(Config).filter_by(category="preprocess", set_number=1,
+                                        name="rotate_to_zne").delete()
+    chk_project.commit()
+    cfgmod._WARNED_MISSING.clear()
+    said = []
+
+    class L:
+        def warning(self, msg):
+            said.append(msg)
+    monkeypatch.setattr(cfgmod, "get_logger", lambda *a, **k: L())
+    d = cfgmod.get_config_set_details(chk_project, "preprocess", 1, format="AttribDict")
+    assert d.rotate_to_zne is False
+    assert len(said) == 1 and "db upgrade" in said[0]

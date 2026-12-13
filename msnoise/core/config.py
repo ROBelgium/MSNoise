@@ -1017,7 +1017,22 @@ def get_config_set_details(session, set_name, set_number, format="list"):
         except (TypeError, ValueError, SyntaxError) as e:
             raise ValueError(f"{set_name}_{set_number}.{c.name} = {c.value!r} is not "
                              f"a valid {c.param_type}: {e}") from e
+    # parameters added to MSNoise after the project was created (no row in
+    # the database): their default, until 'msnoise db upgrade' adds them
+    missing = [r for r in (csv_parameters(set_name) or [])
+               if configs and r["name"] not in attrib_dict]
+    for r in missing:
+        attrib_dict[r["name"]] = cast_config_value(r["default"], r["type"])
+    if missing and (set_name, set_number) not in _WARNED_MISSING:
+        _WARNED_MISSING.add((set_name, set_number))
+        get_logger("msnoise").warning(
+            f"{set_name}_{set_number}: {', '.join(r['name'] for r in missing)} "
+            f"not in the database (added to MSNoise later): defaults used. "
+            f"Run 'msnoise db upgrade' to add them.")
     return attrib_dict
+
+
+_WARNED_MISSING: set = set()
 
 
 def get_config_categories_definition():
