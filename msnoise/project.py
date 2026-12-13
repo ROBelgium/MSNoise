@@ -41,7 +41,9 @@ def _clear_project(folder, data):
         out = folder / str(get_config(db, "output_folder") or "OUTPUT")
     finally:
         db.close()
-    targets = [folder / "logs", out, folder / ini.hostname, folder / "db.ini"]
+        db.get_bind().dispose()      # Windows: an open connection locks the file
+    # the SQLite file first: locked (a project still open), nothing is deleted
+    targets = [folder / ini.hostname, folder / "db.ini", out, folder / "logs"]
     keep = [Path.cwd().resolve()] + ([Path(data).resolve()] if data else [])
     for t in targets:
         t = t.resolve()
@@ -50,8 +52,14 @@ def _clear_project(folder, data):
         for k in keep:
             if t.is_dir() and (k == t or t in k.parents):
                 raise ValueError(f"overwrite=True: {t} contains {k}; nothing deleted.")
-    deleted = []
-    for t in targets:
+    try:
+        if targets[0].exists():
+            targets[0].unlink()
+    except PermissionError as e:
+        raise PermissionError(f"overwrite=True: {targets[0]} is in use (a project "
+                              f"still open? p.close()); nothing deleted.") from e
+    deleted = [targets[0]]
+    for t in targets[1:]:
         if t.is_dir():
             shutil.rmtree(t)
         elif t.exists():
@@ -217,6 +225,14 @@ class MSNoiseProject:
         :meth:`scan_archive`, :meth:`new_jobs`, :meth:`reset`.
         """
         return run_cli(self, command, *args, check=check, quiet=quiet)
+
+    def close(self) -> None:
+        """Close the database connection (releases the SQLite file)."""
+        if self._db is not None:
+            self._db.close()
+            self._db.get_bind().dispose()
+            self._db = None
+            self._live = False
 
     # ------------------------------------------------------------------
     # Named wrappers for the common CLI commands

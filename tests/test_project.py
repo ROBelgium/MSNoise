@@ -111,14 +111,14 @@ def test_create_overwrite_deletes_only_msnoise_files(tmp_path):
     target = tmp_path / "p"
     target.mkdir()
     (target / "notes.txt").write_text("mine")         # a folder with the user's files
-    _real_project(target, data)
+    _real_project(target, data).close()
     (target / "OUTPUT" / "x").mkdir(parents=True)
     (target / "logs").mkdir()
     (target / "logs" / "a.log").write_text("log")
     with pytest.raises(FileExistsError, match="overwrite=True"):
         _real_project(target, data)
     assert (target / "OUTPUT" / "x").exists()
-    MSNoiseProject.create(target, data, init=False, overwrite=True)
+    MSNoiseProject.create(target, data, init=False, overwrite=True).close()
     assert (target / "notes.txt").read_text() == "mine"  # never touched
     assert not (target / "OUTPUT").exists() and not (target / "logs").exists()
     assert (target / "db.ini").exists()
@@ -130,12 +130,14 @@ def test_create_overwrite_refusals(tmp_path):
     data = tmp_path / "sds"
     data.mkdir()
     a = tmp_path / "a"                      # output folder = the project folder
-    _real_project(a, data).config_set("global.output_folder", ".")
+    pa = _real_project(a, data)
+    pa.config_set("global.output_folder", ".")
+    pa.close()
     with pytest.raises(ValueError, match="outside"):
         _clear_project(a.resolve(), data)
     b = tmp_path / "b"                      # output folder holding the data
     (b / "OUTPUT" / "sds").mkdir(parents=True)
-    _real_project(b, b / "OUTPUT" / "sds")
+    _real_project(b, b / "OUTPUT" / "sds").close()
     with pytest.raises(ValueError, match="contains"):
         MSNoiseProject.create(b, b / "OUTPUT" / "sds", init=False, overwrite=True)
     assert (b / "OUTPUT" / "sds").exists() and (b / "db.ini").exists()
