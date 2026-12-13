@@ -167,3 +167,58 @@ def test_hourmap_across_leap_year():
     idx = pd.date_range("2020-12-30", "2021-01-03", freq="1h", inclusive="left")
     p = pivot_for_hourmap(pd.DataFrame({"b": np.arange(len(idx), dtype=float)}, index=idx))
     assert list(p.index) == [0.0, 1.0, 2.0, 3.0]
+
+
+def test_bundle_import_refuses_unverified(tmp_path):
+    from msnoise.core.project_io import import_project_archive
+    for entry, msg in (({"url": "https://x/a.tar.zst"}, "no sha256"),
+                       ({"url": "file:///etc/passwd", "sha256": "ab"}, "only https")):
+        (tmp_path / "bp.yaml").write_text(
+            __import__("yaml").safe_dump({"levels": {"stack": entry}}))
+        with pytest.raises(ValueError, match=msg):
+            import_project_archive(tmp_path / "bp.yaml", "stack", tmp_path / "p")
+
+
+def test_wct_unit_peak():
+    import numpy as np
+    from msnoise.s08_compute_wct import _unit_peak
+    assert np.allclose(_unit_peak(np.array([-4.0, -2.0])), [-1.0, -0.5])   # sign kept
+    assert np.isnan(_unit_peak(np.zeros(3))).all()
+
+
+def test_installer_refuses_existing_project(tmp_path, monkeypatch):
+    from msnoise.s00_installer import main
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "db.ini").write_text("{}")
+    assert main(tech=1) == 1 and (tmp_path / "db.ini").read_text() == "{}"
+
+
+def test_scan_empty_stream():
+    from obspy import Stream
+    from msnoise.s01_scan_archive import update_availability
+    assert update_availability(None, "/x", "f", Stream()) == 0
+
+
+def test_admin_ipv6_host_and_redirect(chk_project):
+    from msnoise.msnoise_admin import get_app
+    app = get_app()
+    app.config.update(TESTING=True, IPV6_LOOPBACK=True, CSRF_ENABLED=False)
+    try:
+        c = app.test_client()
+        assert c.get("/", headers={"Host": "evil.example"}).status_code == 400
+        assert c.get("/", headers={"Host": "[::1]:5000"}).status_code != 400
+        step = chk_project.query(WorkflowStep).first().step_name
+        r = c.post(f"/jobs/reset/{step}", headers={"Host": "[::1]:5000",
+                                                    "Referer": "http://evil.example/x"})
+        assert r.status_code == 302 and "evil" not in r.headers["Location"]
+        r = c.post(f"/jobs/reset/{step}", headers={"Host": "[::1]:5000",
+                                                    "Referer": "http://[::1]:5000/jobs?x=1"})
+        assert r.headers["Location"].endswith("/jobs?x=1")
+    finally:
+        app.config.update(IPV6_LOOPBACK=False, CSRF_ENABLED=True)
+
+
+def test_data_availability_wildcard_is_literal(chk_project):
+    from msnoise.plots.data_availability import main
+    main("HH(", show=False)        # regex metacharacters: no crash
+    main("HH?", show=False)
