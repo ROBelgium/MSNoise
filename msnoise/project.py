@@ -22,18 +22,44 @@ def _bin():
     return str(b) if b.exists() else (shutil.which("msnoise") or "msnoise")
 
 
-def _check_overwrite(folder, data):
-    """Refuse to delete *folder* unless it is a project without *data* or the cwd."""
-    if not (folder / "db.ini").exists():
-        raise ValueError(f"overwrite=True: {folder} is not an MSNoise project "
-                         f"(no db.ini); not deleted.")
-    inner_paths = [(Path.cwd().resolve(), "the current folder")]
-    if data is not None:
-        inner_paths.append((Path(data).resolve(), "the data archive"))
-    for inner, what in inner_paths:
-        if inner == folder or folder in inner.parents:
-            raise ValueError(f"overwrite=True: {folder} contains {what} "
-                             f"({inner}); not deleted.")
+def _clear_project(folder, data):
+    """Delete what MSNoise created in the project *folder*, nothing else.
+
+    ``db.ini``, its SQLite file, the output folder (``global.output_folder``)
+    and the step logs (``logs/``), each only when inside *folder*. Refused for
+    a server database, or an output folder holding *data* or the cwd.
+    :returns: the paths deleted.
+    """
+    from .core.config import get_config
+    from .core.db import connect, read_db_inifile
+    ini = read_db_inifile(str(folder / "db.ini"))
+    if int(ini.tech) != 1:
+        raise ValueError(f"overwrite=True: {folder} uses a database server; "
+                         "drop the database yourself, nothing deleted.")
+    db = connect(str(folder / "db.ini"))
+    try:
+        out = folder / str(get_config(db, "output_folder") or "OUTPUT")
+    finally:
+        db.close()
+    targets = [folder / "logs", out, folder / ini.hostname, folder / "db.ini"]
+    keep = [Path.cwd().resolve()] + ([Path(data).resolve()] if data else [])
+    for t in targets:
+        t = t.resolve()
+        if folder not in t.parents:
+            raise ValueError(f"overwrite=True: {t} is outside {folder}; nothing deleted.")
+        for k in keep:
+            if t.is_dir() and (k == t or t in k.parents):
+                raise ValueError(f"overwrite=True: {t} contains {k}; nothing deleted.")
+    deleted = []
+    for t in targets:
+        if t.is_dir():
+            shutil.rmtree(t)
+        elif t.exists():
+            t.unlink()
+        else:
+            continue
+        deleted.append(t)
+    return deleted
 
 
 def run_cli(folder, command, *args, check=True, quiet=True):
@@ -96,23 +122,15 @@ class MSNoiseProject:
                force=True) -> "MSNoiseProject":
         """Create a SQLite project in *folder* reading the archive *data*.
 
-        Runs the command line as a user would: ``db init`` (``--from-yaml``
-        with *from_yaml*: config sets, links, data sources, stations), the
-        archive *data* as data source 1, stations, config; then with *init*
-        ``scan-archive --init`` and ``new-jobs --init`` (``--force`` with
-        *force*: no disk-size check) for a local archive, ``utils
-        create-jobs preprocess`` over the period for FDSN/EIDA sources.
-        Large archives: ``init=False``, then :meth:`scan_archive` and
-        :meth:`new_jobs` (guide: :ref:`msnoise_project`).
+        The command line as a user would run it: ``db init`` (``--from-yaml``
+        with *from_yaml*; *data* then optional), *data* as data source 1,
+        *stations* ``{"NET.STA": (x, y[, "UTM"])}`` or *stationxml*, the
+        period, *config* ``{"category.name": value}``; with *init* the
+        initial jobs (``--force``: no disk-size check). Large archives:
+        ``init=False``, then :meth:`scan_archive` and :meth:`new_jobs`.
+        An existing project raises :exc:`FileExistsError`; *overwrite*
+        deletes only its MSNoise files (:func:`_clear_project`).
 
-        :param data: archive folder; optional with *from_yaml*.
-        :param stations: ``{"NET.STA": (x, y[, "UTM"])}``, or *stationxml*
-            files (stations, coordinates, responses).
-        :param config: ``{"category.name": value}``, set after the YAML.
-        :param overwrite: delete the whole existing *folder* first; only an
-            MSNoise project (``db.ini``) holding neither *data* nor the
-            current folder. Otherwise an existing folder raises
-            :exc:`FileExistsError` (open it with :meth:`from_current`).
         :returns: the live project (as :meth:`from_current`).
         """
         if data is None and from_yaml is None:
@@ -121,15 +139,14 @@ class MSNoiseProject:
         folder = Path(folder).resolve()
         data = os.path.abspath(data) if data is not None else None
         from_yaml = os.path.abspath(from_yaml) if from_yaml else None
-        if folder.exists() and any(folder.iterdir()):
+        if (folder / "db.ini").exists():
             if not overwrite:
                 raise FileExistsError(
-                    f"{folder} already exists and is not empty. Open it with "
+                    f"{folder} is already an MSNoise project. Open it with "
                     f"MSNoiseProject.from_current({str(folder)!r}), reset "
                     f"steps with p.reset(...), or pass overwrite=True to "
-                    f"delete the whole folder and recreate it.")
-            _check_overwrite(folder, data)
-            shutil.rmtree(folder)
+                    f"delete its database, outputs and logs (other files kept).")
+            _clear_project(folder, data)
         folder.mkdir(parents=True, exist_ok=True)
         run_cli(folder, "db", "init", "--tech", "1", "-y",
                 *(["--from-yaml", from_yaml] if from_yaml else []))
@@ -156,19 +173,21 @@ class MSNoiseProject:
             run_cli(folder, "config", "set", k, v)
         p = cls.from_current(folder)
         if init:
-            local, remote = p._source_kinds()
-            if local:
-                run_cli(folder, "scan-archive", "--init")
-                run_cli(folder, "db", "update-loc-chan")  # location codes / channels found
-                out = run_cli(folder, "new-jobs", "--init",
-                              *(["--force"] if force else []))
-                if "[ERROR]" in out:
-                    raise RuntimeError(f"msnoise new-jobs:\n{out}")
-            if remote:
-                start, end = p._period()
-                run_cli(folder, "utils", "create-jobs", "preprocess",
-                        "--date-range", start, end)
+            p._initial_jobs(force)
         return p
+
+    def _initial_jobs(self, force):
+        """Initial jobs: scan + ``new-jobs --init``, or ``create-jobs`` (FDSN)."""
+        local, remote = self._source_kinds()
+        if local:
+            self.run("scan-archive --init")
+            self.run("db update-loc-chan")   # location codes / channels found
+            out = self.run("new-jobs --init" + (" --force" if force else ""))
+            if "[ERROR]" in out:
+                raise RuntimeError(f"msnoise new-jobs:\n{out}")
+        if remote:
+            start, end = self._period()
+            self.run("utils", "create-jobs", "preprocess", "--date-range", start, end)
 
     def _source_kinds(self):
         """``(local, remote)``: the project has local / FDSN-EIDA data sources."""

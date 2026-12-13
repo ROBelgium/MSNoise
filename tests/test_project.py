@@ -100,55 +100,51 @@ def test_create_init_flag_controls_scan_and_jobs(monkeypatch, tmp_path):
     assert ["new-jobs", "--init"] in [c[1:] for c in calls]
 
 
-def test_create_refuses_existing_folder_by_default(monkeypatch, tmp_path):
-    """An existing non-empty folder raises unless overwrite=True."""
-    import msnoise.project as proj_mod
+def _real_project(folder, data):
+    """A real (empty) SQLite project, created without a workflow run."""
+    return MSNoiseProject.create(folder, data, init=False)
 
-    class R:
-        returncode = 0
-        stdout = "ok"
-        stderr = ""
 
-    monkeypatch.setattr(proj_mod.subprocess, "run", lambda cmd, **kw: R())
-    monkeypatch.setattr(MSNoiseProject, "from_current", classmethod(lambda c, f: c(f)))
-    monkeypatch.setattr(MSNoiseProject, "_source_kinds", lambda self: (True, False))
+def test_create_overwrite_deletes_only_msnoise_files(tmp_path):
+    data = tmp_path / "sds"
+    data.mkdir()
     target = tmp_path / "p"
-    MSNoiseProject.create(target, tmp_path / "sds")  # fresh: ok
-    (target / "db.ini").write_text("{}")              # (subprocess is faked)
-    (target / "keepme.txt").write_text("data")
+    target.mkdir()
+    (target / "notes.txt").write_text("mine")         # a folder with the user's files
+    _real_project(target, data)
+    (target / "OUTPUT" / "x").mkdir(parents=True)
+    (target / "logs").mkdir()
+    (target / "logs" / "a.log").write_text("log")
     with pytest.raises(FileExistsError, match="overwrite=True"):
-        MSNoiseProject.create(target, tmp_path / "sds")      # exists: refuse
-    assert (target / "keepme.txt").exists()           # nothing deleted
-    MSNoiseProject.create(target, tmp_path / "sds", overwrite=True)   # explicit: wipe
-    assert not (target / "keepme.txt").exists()
+        _real_project(target, data)
+    assert (target / "OUTPUT" / "x").exists()
+    MSNoiseProject.create(target, data, init=False, overwrite=True)
+    assert (target / "notes.txt").read_text() == "mine"  # never touched
+    assert not (target / "OUTPUT").exists() and not (target / "logs").exists()
+    assert (target / "db.ini").exists()
 
 
-def test_create_overwrite_guards(monkeypatch, tmp_path):
-    """overwrite=True never deletes a non-project folder, the data or the cwd."""
-    import msnoise.project as proj_mod
-
-    class R:
-        returncode = 0
-        stdout = "ok"
-        stderr = ""
-
-    monkeypatch.setattr(proj_mod.subprocess, "run", lambda cmd, **kw: R())
-    monkeypatch.setattr(MSNoiseProject, "from_current", classmethod(lambda c, f: c(f)))
-    monkeypatch.setattr(MSNoiseProject, "_source_kinds", lambda self: (True, False))
-    other = tmp_path / "mydata"
-    other.mkdir()
-    (other / "x.mseed").write_text("x")
-    with pytest.raises(ValueError, match="not an MSNoise project"):
-        MSNoiseProject.create(other, tmp_path / "sds", overwrite=True)
-    proj = tmp_path / "proj"
-    (proj / "SDS").mkdir(parents=True)
-    (proj / "db.ini").write_text("{}")
-    with pytest.raises(ValueError, match="data archive"):
-        MSNoiseProject.create(proj, proj / "SDS", overwrite=True)
-    monkeypatch.chdir(proj)
-    with pytest.raises(ValueError, match="current folder"):
-        MSNoiseProject.create(proj, tmp_path / "sds", overwrite=True)
-    assert (other / "x.mseed").exists() and (proj / "SDS").exists()
+def test_create_overwrite_refusals(tmp_path):
+    from msnoise.core.db import create_database_inifile
+    from msnoise.project import _clear_project
+    data = tmp_path / "sds"
+    data.mkdir()
+    a = tmp_path / "a"                      # output folder = the project folder
+    _real_project(a, data).config_set("global.output_folder", ".")
+    with pytest.raises(ValueError, match="outside"):
+        _clear_project(a.resolve(), data)
+    b = tmp_path / "b"                      # output folder holding the data
+    (b / "OUTPUT" / "sds").mkdir(parents=True)
+    _real_project(b, b / "OUTPUT" / "sds")
+    with pytest.raises(ValueError, match="contains"):
+        MSNoiseProject.create(b, b / "OUTPUT" / "sds", init=False, overwrite=True)
+    assert (b / "OUTPUT" / "sds").exists() and (b / "db.ini").exists()
+    c = tmp_path / "c"                      # database server
+    c.mkdir()
+    create_database_inifile(3, "h:5099", "x", "u", "pw", "", path=str(c / "db.ini"))
+    with pytest.raises(ValueError, match="server"):
+        _clear_project(c.resolve(), data)
+    assert (c / "db.ini").exists()
 
 
 def test_run_cli_check_raises(monkeypatch, tmp_path):

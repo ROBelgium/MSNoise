@@ -58,11 +58,12 @@ data source it creates the preprocessing jobs of the period instead
 archive, pass ``init=False`` and finish step by step, keeping the disk
 check: ``p.scan_archive(init=True)`` then ``p.new_jobs(init=True)``.
 
-An existing non-empty folder is never touched silently: ``create``
-raises :exc:`FileExistsError` unless ``overwrite=True`` is passed
-explicitly, which deletes the **whole folder** — refused unless it is an
-MSNoise project (``db.ini``) holding neither the data archive nor the
-current folder.  To work on an
+An existing project is never touched silently: ``create`` raises
+:exc:`FileExistsError` unless ``overwrite=True`` is passed, which deletes
+only what MSNoise created there — ``db.ini``, its SQLite file, the output
+folder and ``logs/``, each only if inside the project folder (refused for a
+database server, or an output folder holding the data or the current
+folder). Other files in the folder are never deleted. To work on an
 existing project instead, open it with ``MSNoiseProject.from_current``
 and clear steps with ``p.reset(...)`` — no need to recreate anything.
 
