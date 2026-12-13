@@ -52,12 +52,18 @@ documentation, "Migrating from 1.x", for the command map and pitfalls).
   the command line.
 * Plugins can add workflow steps, job types, tables and commands (entry
   points msnoise.plugins.*).
-* Python >= 3.10.
+* Python >= 3.14.
 
 Changes during 2.0 development, newest first, follow. Items marked IMPACT
 change results computed with earlier 2.0 development versions (several,
 e.g. MWCS phase unwrapping, PSD whitening, stretching coda mask, also
 affect results of 1.6).
+
+db.ini (2026-12-13):
+
+* msnoise db init writes db.ini as JSON (owner read/write only). A 1.x
+  (pickled) db.ini is still read, with plain values only: a crafted file
+  can no longer run code.
 
 Examples become notebooks (2026-12-08):
 
@@ -181,9 +187,9 @@ keep their stored values (msnoise config explain NAME shows both).
   wct_vpo was not used before). The wavelet dv/v averages over these
   frequencies: linear leans on the high frequencies (lower scatter), log
   weights every octave the same (consider dvv_freq_agg = median).
-* IMPACT: cc.ramn_window default 2.5 s (was 10 s): a quarter of the
-  longest period of the default band, so the full RAMN window is about
-  half of it (Bensen et al. 2007), as its description said.
+* IMPACT: cc.ramn_window default 0 = auto (was 10 s): a quarter of the
+  longest period of the band, 1/(4·freqmin) (2.5 s at 0.1 Hz), so the
+  full RAMN window is about half of it (Bensen et al. 2007).
 * PSD RMS bands reaching above the Nyquist frequency of the raw data are
   integrated up to it (the PSD stops there; labels kept): config check
   says so as info (was a warning), the worker logs it once per band. A

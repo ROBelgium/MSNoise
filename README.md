@@ -21,7 +21,7 @@ MSNoise 2.0 quick start
 -----------------------
 
 ```sh
-pip install git+https://github.com/ROBelgium/MSNoise.git   # 2.0 (master), Python >= 3.10
+pip install git+https://github.com/ROBelgium/MSNoise.git   # 2.0 (master), Python >= 3.14
 mkdir myproject && cd myproject
 msnoise db init --tech 1 -y               # SQLite project, default workflow
 msnoise datasource set local --uri /path/to/SDS --structure SDS

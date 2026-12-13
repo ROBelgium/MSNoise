@@ -349,12 +349,11 @@ def main(loglevel="INFO"):
                     continue
                 if ref is None:
                     continue
+                if not len(ref):
+                    continue
                 if _whiten is not None:
                     ref = whiten_ccf(ref, **_whiten)
                 ori_waveform = ref / ref.max() if wct_norm else ref
-
-                if not len(ref):
-                    continue
 
                 # Pre-compute CWT + smoothed power of the reference ONCE.
                 # In Mode A the reference never changes, so we avoid repeating
