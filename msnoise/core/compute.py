@@ -1146,23 +1146,20 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
         tindex = np.where((tArray >= lMlag) & (tArray <= lmlag))[0]
     else:
         tindex = np.where((tArray >= rmlag) & (tArray <= rMlag))[0]
-    tmp = np.setdiff1d(np.arange(len(tArray)), tindex)
-    EM[:, tmp] = 1.0
-    MCOH[:, tmp] = 0.0
-
-    MCOH[MCOH < mincoh] = 0.0
-    if maxerr > 0:
-        EM[EM > maxerr] = 1.0
-    # |dt/t| > maxdtt rejected (zero-lag windows: inf, rejected too)
-    dtt_values = np.abs(np.divide(M, tArray, where=tArray != 0,
-                                  out=np.full_like(M, np.inf)))
-    bad = dtt_values > maxdtt
-    EM[bad] = 1.0
-    MCOH[bad] = 0.0
-
+    # explicit masks (the sentinels EM = 1.0 / MCOH = 0.0 used before also
+    # dropped a real window whose error was exactly 1 s)
+    inwin = np.zeros(len(tArray), dtype=bool)
+    inwin[tindex] = True
+    with np.errstate(invalid="ignore"):
+        coh_ok = inwin[None, :] & (MCOH >= mincoh) & (MCOH > 0)
+        err_ok = (EM <= maxerr) if maxerr > 0 else np.ones_like(EM, dtype=bool)
+        # |dt/t| > maxdtt rejected (zero-lag windows: inf, rejected too)
+        dtt_values = np.abs(np.divide(M, tArray, where=tArray != 0,
+                                      out=np.full_like(M, np.inf)))
+        coh_ok &= ~(dtt_values > maxdtt)
     # non-finite windows (no maximum inside the delay search, NaN data) are
-    # not measurements: NaN compares unequal to the sentinels, so test it
-    valid = ((EM != 1.0) & (MCOH != 0.0) & np.isfinite(M) & np.isfinite(EM)
+    # not measurements
+    valid = (coh_ok & err_ok & np.isfinite(M) & np.isfinite(EM)
              & np.isfinite(MCOH))
     # weights 1/EM; EM == 0 (perfect fit) gets the largest weight, via the
     # smallest positive EM
@@ -1229,12 +1226,11 @@ def mwcs_dtt_fit(M, EM, MCOH, taxis, start, width, wlen, sides="both",
             arr[dec] = np.nan
         good = good & ~dec
 
-    if len(tindex):
-        coh_sum = MCOH[:, tindex].sum(axis=1)
-        coh_cnt = np.maximum((MCOH[:, tindex] != 0).sum(axis=1), 1)
-        mcoh = coh_sum / coh_cnt
-    else:
-        mcoh = np.zeros(n_times)
+    # mean coherence of the windows passing the coherence and dt/t gates
+    # (the error gate does not change it, as before)
+    keep = coh_ok & np.isfinite(MCOH)
+    mcoh = (np.where(keep, MCOH, 0.0).sum(axis=1)
+            / np.maximum(keep.sum(axis=1), 1))
     return {"m": m, "em": em, "a": a, "ea": ea, "m0": m0, "em0": em0,
             "mcoh": mcoh, "good": good, "tindex": tindex, "valid": valid, "p": p}
 

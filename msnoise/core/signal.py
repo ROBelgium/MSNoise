@@ -337,7 +337,8 @@ def _ramn(trace, params, eqfilt=True, half_s=None):
     """Running absolute mean normalisation (:footcite:t:`Bensen2007`).
 
     Divide by the running mean of ``|trace|`` over *half_s* s on each side
-    (default ``cc.ramn_window``; see :func:`ramn_seconds`). With
+    (default ``cc.ramn_window``; with ``ramn_window = 0`` (auto) *half_s*
+    is required, see :func:`ramn_seconds`; ``half_s=0``: one-bit). With
     ``cc.ramn_eqfilt = "fmin,fmax"`` (and *eqfilt*: the broadband stage) the
     mean is taken on a zero-phase band-passed copy (earthquake band) and
     applied to the raw trace. Shrunk windows at the edges; near-zero means are
@@ -345,8 +346,13 @@ def _ramn(trace, params, eqfilt=True, half_s=None):
     """
     import scipy.signal
     fs = float(params.cc.cc_sampling_rate)
-    half_win = int(round(float(half_s if half_s is not None
-                               else params.cc.ramn_window) * fs))
+    if half_s is None:
+        half_s = float(params.cc.ramn_window or 0)
+        if half_s <= 0:
+            # 0 is "auto" (depends on the band), not a one-sample window
+            raise ValueError("ramn_window = 0 (auto): pass half_s="
+                             "ramn_seconds(params, freqmin)")
+    half_win = int(round(float(half_s) * fs))
     src = trace
     eqfilt = params.cc.ramn_eqfilt if eqfilt else ""
     if eqfilt.count(",") == 1:
@@ -418,7 +424,7 @@ def day_windows(stream, day, corr_duration, overlap, dt, with_start=False):
 
 
 def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
-                eqfilt=True, ramn_s=None):
+                eqfilt=True, ramn_s=None, npts=None):
     """Clip or normalise each row in time.
 
     Clip or normalise each row in time (``cc.time_norm_before_whiten``,
@@ -426,7 +432,9 @@ def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
     one-bit, -2 RAMN (:func:`_ramn`, needs *params*; ``cc.ramn_eqfilt`` with
     *eqfilt*, the broadband stage; *ramn_s*: half-window in s, see
     :func:`ramn_seconds`), 0 none. ``input="fft"``: *data* are FFTs (``nfft``,
-    or the ``rfft`` half), processed in the time domain and transformed back.
+    or the ``rfft`` half), processed in the time domain and transformed back;
+    *npts*: samples of the trace before zero-padding (the clip RMS is taken
+    on them, not diluted by the padding).
     """
     mode = float(mode or 0)
     if mode == 0:
@@ -441,11 +449,6 @@ def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
         # discards the imaginary part behind a ComplexWarning.  The input is
         # Hermitian (whiten2 enforces it) so the imaginary part is numerical
         # noise, but the intent should be explicit.
-        # NOTE: the array is nfft long while the trace is only npts long, so
-        # the trailing zero-padding slightly dilutes the RMS below and makes
-        # the clip threshold marginally tighter than on the broadband trace.
-        # next_fast_len keeps nfft/npts under ~1.05, so the effect is under
-        # ~2.5 % on the threshold.
         half = data.shape[1] == nfft // 2 + 1 and nfft > data.shape[1]
         data = (sf.irfft(data, n=nfft, axis=1) if half
                 else np.real(sf.ifftn(data, [nfft, ], axes=[1, ])))
@@ -455,7 +458,9 @@ def winsorizing(data, mode, params=None, input="timeseries", nfft=0,
     elif mode == -2:
         data = _ramn(data, params, eqfilt=eqfilt, half_s=ramn_s)
     else:
-        rms = data.std(axis=1, keepdims=True) * mode
+        # RMS of the trace, not of its zero-padding (fft input, *npts*)
+        ref = data[:, :npts] if (input == "fft" and npts) else data
+        rms = ref.std(axis=1, keepdims=True) * mode
         np.clip(data, -rms, rms, out=data)
     if input == "fft":
         data = (sf.rfft(data, n=nfft, axis=1) if half

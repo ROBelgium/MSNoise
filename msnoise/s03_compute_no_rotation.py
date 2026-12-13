@@ -411,7 +411,8 @@ def _correlate(data_raw, data_bp, index, cc_type, do_whiten, params, dt,
             whiten2(ffts, nfft, low, high, p1, p2, psds, params.cc.whitening_type)
         if after:
             ffts = winsorizing(ffts, after, params, input="fft", nfft=nfft,
-                               eqfilt=False, ramn_s=ramn_s)
+                               eqfilt=False, ramn_s=ramn_s,
+                               npts=data_raw.shape[1])
             ffts *= _whiten_taper(nfft, low, high, p1, p2)[None, :]
         energy = _rms_from_rfft(ffts, nfft) if norm == "POW" else None
         if as_cross:
