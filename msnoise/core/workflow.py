@@ -1849,6 +1849,10 @@ def reset_jobs(session, jobtype, alljobs=False, reset_i=True, reset_e=True,
         q = sa_update(Job).where(Job.jobtype == step.step_name)
         if rule:
             q = q.where(_text(rule))
+        # synchronize_session=False: the session must not try to evaluate the
+        # WHERE clause in Python — a raw TextClause rule cannot be evaluated
+        # ("Cannot evaluate TextClause"), and these UPDATEs don't need it.
+        q = q.execution_options(synchronize_session=False)
         n = 0
         if alljobs:
             n = session.execute(q.where(Job.flag != 'T').values(
