@@ -217,6 +217,12 @@ from .core.io import xr_save_wct, xr_save_wct_dtt
 BATCH_DAYS = 365
 
 
+def _unit_peak(x):
+    """*x* / max |x| (``x / x.max()`` flipped an all-negative trace; NaN if 0)."""
+    m = np.nanmax(np.abs(x)) if len(x) else 0.0
+    return x / m if m > 0 else np.full_like(x, np.nan, dtype=float)
+
+
 @resilient_worker
 def main(loglevel="INFO"):
     """Worker of ``msnoise cc dtt compute-wct``: claims WCT batches (one pair, a set of days) and computes the WCT, and in fused mode the dt/t, of each moving stack against the reference.
@@ -353,7 +359,7 @@ def main(loglevel="INFO"):
                     continue
                 if _whiten is not None:
                     ref = whiten_ccf(ref, **_whiten)
-                ori_waveform = ref / ref.max() if wct_norm else ref
+                ori_waveform = _unit_peak(ref) if wct_norm else ref
 
                 # Pre-compute CWT + smoothed power of the reference ONCE.
                 # In Mode A the reference never changes, so we avoid repeating
@@ -400,7 +406,7 @@ def main(loglevel="INFO"):
                 for _i_row, date in enumerate(data.coords["times"].values):
                     waveform = data_np[_i_row]
                     if wct_norm:
-                        new_waveform = waveform / waveform.max()
+                        new_waveform = _unit_peak(waveform)
                     else:
                         new_waveform = waveform
 

@@ -80,7 +80,11 @@ class MRP:
         """
         import urllib.request
         import sys
+        from urllib.parse import urlsplit
 
+        # file:// and other schemes would copy any local file into the cache
+        if urlsplit(url).scheme not in ("https", "http", "ftp"):
+            raise ValueError(f"{url!r}: only https, http and ftp URLs are downloaded")
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_suffix(".tmp")
 
@@ -187,6 +191,9 @@ class MRP:
         files = ([r["file"] for r in runs] or entry.get("project_files")
                  or ["project.yaml"])
         for pf in files:
+            # a name from the remote registry: no folder, no "..", no escape
+            if Path(pf).name != pf or pf in ("", ".", ".."):
+                raise ValueError(f"{entry_id}: invalid project file name {pf!r} in the registry")
             dest = paper_cache / pf
             if not dest.exists():
                 with contextlib.suppress(OSError):   # not in the registry
@@ -408,22 +415,22 @@ class MRPPaper:
             entry = available_levels[lv]
             url = entry["url"]
             expected_sha = entry.get("sha256", "")
+            if not expected_sha:
+                raise ValueError(f"{self.paper_id!r} level={lv!r}: no sha256 in "
+                                 f"bundle_pointer.yaml, the archive cannot be verified")
 
-            archive_name = f"level_{lv}_{expected_sha[:12] if expected_sha else 'nosha'}.tar.zst"
-            archive_path = self._cache_dir / archive_name
-
+            archive_path = self._cache_dir / f"level_{lv}_{expected_sha[:12]}.tar.zst"
             if not archive_path.exists():
                 print(f"Downloading level={lv!r}: {url} …")
                 self._mrp._download(url, archive_path)
-
-                if expected_sha:
-                    actual = file_sha256(archive_path)
-                    if actual != expected_sha:
-                        archive_path.unlink(missing_ok=True)
-                        raise ValueError(
-                            f"SHA-256 mismatch for {self.paper_id!r} level={lv!r}: "
-                            f"expected {expected_sha!r}, got {actual!r}"
-                        )
+            # checked before every extraction, cached copies too
+            actual = file_sha256(archive_path)
+            if actual != expected_sha:
+                archive_path.unlink(missing_ok=True)
+                raise ValueError(
+                    f"SHA-256 mismatch for {self.paper_id!r} level={lv!r}: "
+                    f"expected {expected_sha!r}, got {actual!r} (file deleted)"
+                )
 
             extract_archive(archive_path, extract_dir)
 

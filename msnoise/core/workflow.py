@@ -1458,7 +1458,8 @@ def update_job(session, day, pair, jobtype, flag,
     :param lineage: lineage string, e.g. ``"preprocess_1/cc_1/filter_1"``.
     :param ref: look the job up by primary key instead of
         (day, pair, jobtype, lineage).
-    :param force: put a Done job back to Todo (by default a Done job is never demoted).
+    :param force: put a Done job back to Todo (by default a Done job is never
+        demoted); a running job is marked dirty instead (:func:`mark_dirty`).
     :param returnjob: return the job.
     """
     from sqlalchemy import text
@@ -1490,8 +1491,12 @@ def update_job(session, day, pair, jobtype, flag,
         session.add(job)
     else:
         # Never demote a Done job back to Todo, unless forced (new_jobs:
-        # the data of that day changed and must be processed again)
-        if (force or not (job.flag == "D" and flag == "T")) and job.flag != flag:
+        # the data of that day changed and must be processed again). A
+        # running job is never set back to Todo (a second worker would start
+        # it): marked dirty, it goes back to Todo when it finishes.
+        if force and job.flag == "I" and flag == "T":
+            job.lastmod = datetime.datetime.now(datetime.timezone.utc) + DIRTY_OFFSET
+        elif (force or not (job.flag == "D" and flag == "T")) and job.flag != flag:
             job.flag = flag
             # lastmod = time of the last state change: propagation compares
             # it with the upstream jobs to decide what to recompute
@@ -2151,7 +2156,7 @@ def get_workflow_job_counts(db, by_step=False):
         func.count(Job.ref).label('count')
     ).group_by(Job.flag).all()
 
-    result = {'T': 0, 'I': 0, 'D': 0}
+    result = {'T': 0, 'I': 0, 'D': 0, 'F': 0}
     for flag, count in counts:
         result[flag] = count
 

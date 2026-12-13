@@ -96,3 +96,74 @@ def test_claim_lost_batches_loop(monkeypatch):
     monkeypatch.setattr(wf, "_claim_batch", lambda *a, **k: next(seq))
     monkeypatch.setattr(wf.time, "sleep", lambda s: None)
     assert wf.get_next_job_for_step(object(), "stack") == (["job"], "s")
+
+
+# ── red-team round 2 (2026-12-13) ──────────────────────────────────────
+
+def test_force_never_demotes_running_job(chk_project):
+    from msnoise.core.workflow import update_job
+    st = chk_project.query(WorkflowStep).filter_by(category="preprocess").first()
+    j = Job(day="2020-01-01", pair="A.B.00", jobtype=st.step_name, step_id=st.step_id,
+            flag="I", priority=0, lastmod=datetime.datetime(2020, 1, 1))
+    chk_project.add(j)
+    chk_project.commit()
+    update_job(chk_project, "2020-01-01", "A.B.00", st.step_name, "T", step_id=st.step_id,
+               lineage=None, force=True)
+    chk_project.expire_all()
+    row = chk_project.query(Job).one()
+    assert row.flag == "I" and row.lastmod.replace(tzinfo=None) > datetime.datetime(2026, 1, 1)
+
+
+def test_mov_stack_days_sub_daily():
+    import pandas as pd
+    from msnoise import s02_new_jobs as nj
+    cases = {(("12h", "6h"),): 2, (("1D", "1D"),): 1, (("2D", "1D"),): 2,
+             (("5D", "5D"),): 5, (("12h", "12h"),): 1, (("1D", "12h"),): 2}
+    for ms, want in cases.items():
+        nj_ms = [(pd.to_timedelta(w), pd.to_timedelta(s)) for w, s in ms]
+        orig = nj._mov_stacks
+        nj._mov_stacks = lambda session, step, v=nj_ms: v
+        try:
+            assert nj._mov_stack_days(None, None) == want, ms
+        finally:
+            nj._mov_stacks = orig
+
+
+def test_int_config_not_truncated():
+    from msnoise.core.config import cast_config_value
+    assert cast_config_value("3", "int") == 3 and cast_config_value("1e2", "int") == 100
+    with pytest.raises(ValueError):
+        cast_config_value("3.7", "int")
+
+
+def test_papers_refuses_bad_scheme_and_names(tmp_path):
+    from msnoise.papers import MRP
+    with pytest.raises(ValueError, match="only https"):
+        MRP._download("file:///etc/passwd", tmp_path / "x")
+
+
+def test_web_json_nonfinite_is_null():
+    import json
+    from msnoise.web.views import tojson_fig
+    out = json.loads(tojson_fig({"data": [{"y": [1.0, float("inf"), float("nan")]}]}))
+    assert out["data"][0]["y"] == [1.0, None, None]
+
+
+def test_admin_token_non_ascii_is_403():
+    from msnoise.msnoise_admin import get_app
+    app = get_app()
+    app.config.update(ACCESS_TOKEN="secret", TESTING=True)
+    try:
+        r = app.test_client().get("/?token=%C3%A9t%C3%A9")
+        assert r.status_code == 403
+    finally:
+        app.config.pop("ACCESS_TOKEN")
+
+
+def test_hourmap_across_leap_year():
+    import numpy as np
+    import pandas as pd
+    from msnoise.plots.psd_rms import pivot_for_hourmap
+    idx = pd.date_range("2020-12-30", "2021-01-03", freq="1h", inclusive="left")
+    p = pivot_for_hourmap(pd.DataFrame({"b": np.arange(len(idx), dtype=float)}, index=idx))
+    assert list(p.index) == [0.0, 1.0, 2.0, 3.0]

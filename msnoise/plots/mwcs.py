@@ -122,7 +122,7 @@ def main(sta1, sta2, preprocessid=1, ccid=1, filterid=1, stackid=1,
     ax1 = plt.subplot(gs[0])
     im = plt.imshow(_alldt.values.T, extent=xextent, aspect="auto",
                     interpolation="none", origin="lower", cmap=cm.seismic)
-    cscale = np.nanpercentile(_alldt.values, 99)
+    cscale = np.nanpercentile(np.abs(_alldt.values), 99) or 1.0   # > 0, symmetric
     im.set_clim(-cscale, cscale)
     cb = plt.colorbar()
     cb.set_label("dt (s)")
