@@ -2287,6 +2287,7 @@ def get_next_lineage_batch(
         loglevel="INFO",
         day_value=None,
         chunk_size=0,
+        limit_days=None,
 ):
     """Claim the next batch of jobs of *step_category* and build its context.
 
@@ -2294,6 +2295,8 @@ def get_next_lineage_batch(
         ``"pair_lineage"``…).
     :param chunk_size: ``day_lineage`` only: at most this many jobs per
         batch, so several workers share a day (0: all).
+    :param limit_days: ``pair_lineage`` only: at most this many days per
+        batch (``None``: all), so a long series is done in parts.
     :returns: ``None`` if nothing was claimed, else a dict: ``jobs``,
         ``step``, ``pair``, ``lineage_str``, ``lineage_steps``,
         ``lineage_names`` (with the current step), ``lineage_names_upstream``
@@ -2313,6 +2316,7 @@ def get_next_lineage_batch(
         group_by=group_by,
         flag="T",
         chunk_size=chunk_size,
+        limit_days=limit_days,
     )
 
     if not jobs:

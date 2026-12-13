@@ -274,6 +274,11 @@ from .core.compute import compute_wct_dtt_batch, build_wct_dtt_dataset
 from .core.io import xr_load_wct, xr_save_wct_dtt
 
 
+# days per batch: a long series (one station, years) is done and saved in
+# parts, so a stopped worker loses at most one part (outputs are merged)
+BATCH_DAYS = 365
+
+
 @resilient_worker
 def main(loglevel="INFO"):
     """
@@ -293,7 +298,7 @@ def main(loglevel="INFO"):
     db = connect()
     # flow: ? next batch To do (one pair, a set of days)
     for batch in claimed_batches(db, "wavelet_dtt",
-                                 group_by="pair_lineage", loglevel=loglevel):
+                                 group_by="pair_lineage", limit_days=BATCH_DAYS, loglevel=loglevel):
         # flow: Claim the batch, mark it In progress
         jobs = batch["jobs"]
         pair = batch["pair"]
