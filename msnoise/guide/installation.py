@@ -158,7 +158,10 @@ Start and stop
 These work from any folder (MSNoiseDB remembers the data directory). The
 server does not restart by itself after a reboot: run ``msnoisedb start``.
 ``msnoisedb password`` changes the ``msnoise`` password; then update the
-``db.ini`` of your projects.
+``db.ini`` of your projects. ``db.ini`` holds the password in clear (readable
+by you only); to keep it out of the file, set ``MSNOISE_DB_PASSWORD`` in the
+environment of ``msnoise db init`` and of every later ``msnoise`` command
+(workers included): ``db.ini`` then stores an empty password.
 
 HPC: workers on compute nodes connect to the server on the login node. Allow
 their network with ``msnoisedb start --allow node`` (this node's /24) or
