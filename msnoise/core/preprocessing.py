@@ -35,7 +35,8 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     """Preprocess a raw Stream of one station (archive or FDSN path).
 
     Sub-sample alignment, gap filling (``preprocess_max_gap``), resampling,
-    detrend, taper, high/low-pass, response removal (``remove_response``).
+    detrend, taper, high/low-pass, response removal (``remove_response``),
+    rotation to ZNE (``rotate_to_zne``).
     Returns an empty Stream if the data cannot be processed.
     """
     import numpy as np
@@ -56,6 +57,7 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
     max_gap_s      = float(pp.preprocess_max_gap)
     resamp_method  = pp.resampling_method
     do_response    = pp.remove_response
+    do_rotate      = bool(getattr(pp, "rotate_to_zne", False))
 
     # 1. Phase-shift alignment
     # flow: Shift each trace onto the sample grid (sub-sample, frequency domain)
@@ -200,6 +202,18 @@ def apply_preprocessing_to_stream(stream, params, responses=None, logger=None):
                 f"{exc}. Import the StationXML with 'msnoise utils "
                 f"import-stationxml FILE', or set "
                 f"'msnoise config set preprocess.remove_response N'.")
+            return _Stream()
+
+    # 6. Rotation to Z, N, E with the channel orientations of the StationXML
+    # flow: ? rotate_to_zne?
+    if do_rotate and responses is not None and len(stream) > 1:
+        # flow: Rotate to ZNE (azimuth and dip of each channel's epoch)
+        try:
+            stream.rotate("->ZNE", inventory=responses,
+                          components=("ZNE", "Z12", "123"))
+        except Exception as exc:  # noqa: BLE001 (logged)
+            logger.error(f"Could not rotate {stream[0].id} to ZNE: {exc}. The "
+                         f"day is skipped (rotate_to_zne = Y).")
             return _Stream()
 
     for tr in stream:

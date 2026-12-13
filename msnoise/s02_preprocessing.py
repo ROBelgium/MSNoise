@@ -191,7 +191,8 @@ def main(loglevel="INFO", chunk_size=0):
                 done_jobs, failed_jobs = jobs, []
             else:
                 # flow: Load the instrument responses (remove_response)
-                if params.preprocess.remove_response in ('Y', 'y', True):
+                if params.preprocess.remove_response in ('Y', 'y', True) or \
+                        params.preprocess.rotate_to_zne:
                     if _responses is None:
                         logger.debug('Pre-loading all instrument responses')
                         _responses = preload_instrument_responses(db, return_format="inventory")
