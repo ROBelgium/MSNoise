@@ -23,9 +23,9 @@ Parameters
 Outputs
 -------
 
-One NetCDF per station-channel::
+One NetCDF per station-channel and day (windows by the UTC day of their time)::
 
-    <output_folder>/psd_N/psd_rms_M/_output/<NET.STA.LOC.CHAN>/RMS.nc
+    <output_folder>/psd_N/psd_rms_M/_output/<NET.STA.LOC.CHAN>/<YYYY-MM-DD>.nc
 
 Dimensions ``times`` (one row per PSD window) and ``bands`` (one column per
 band).
@@ -218,7 +218,7 @@ def main(loglevel="INFO"):
 
             try:
                 # flow: Write RMS (times × bands)
-                xr_save_rms(output_folder, rms_lineage, step_name, seed_id, rms)
+                xr_save_rms(output_folder, rms_lineage, step_name, seed_id, rms, days=days)
                 logger.info(
                     f"Saved RMS NC for {seed_id} under "
                     f"{psd_step_name}/{step_name}/"
