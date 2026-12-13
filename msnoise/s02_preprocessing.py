@@ -99,6 +99,14 @@ frequency domain, :math:`X(f)/I(f)`, within the cosine pre-filter
 the division away from the frequencies where :math:`I(f)` is small. The
 output is ground velocity (m/s, ObsPy's default), whatever the sensor.
 
+**Orientation.** With :confval:`preprocess.rotate_to_zne`, the components
+are rotated to Z, N, E with the azimuth and dip of each channel in the
+StationXML, for the epoch of the day (ObsPy ``Stream.rotate("->ZNE")``).
+This corrects misoriented sensors (fix the azimuths in the StationXML) and
+turns channels named 1, 2 (listed in :confval:`preprocess.preprocess_components`)
+into N and E. Times where one of the three components is missing are
+dropped; a day that cannot be rotated is skipped.
+
 The days are written as ``float32`` MiniSEED (about 7 MB per station-day at
 20 Hz). With :confval:`preprocess.preprocess_store` = N nothing is written:
 this step only marks its jobs Done and the CC step preprocesses each day in

@@ -60,10 +60,10 @@ branch). Then it runs the worker of each category in turn. A summary lists
 the failed steps. ``--export-script`` writes an executable ``.sh`` file, to
 submit to an HPC scheduler or to share with colleagues.
 
-run-workflow always runs in HPC mode: the workers do not create the jobs of
-the next step, and ``msnoise new-jobs --after <category>`` runs once between
-steps. This is faster than creating them after every batch, whatever
-``global.hpc`` says (``--no-hpc`` restores the per-batch behaviour):
+run-workflow runs in HPC mode, whatever ``global.hpc`` says: the workers do
+not create the jobs of the next step, and ``msnoise new-jobs --after
+<category>`` runs once between steps, only for the steps that finished jobs.
+``--no-hpc``: each batch creates the next jobs as it ends.
 
 .. code-block:: sh
 
